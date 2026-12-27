@@ -20,6 +20,11 @@ BODIES = {
               "possível.\n\nSolicito que me confirmem por escrito o cancelamento e a data de término do contrato.",
         "ru": "Настоящим уведомляю о расторжении указанного выше договора в ближайший возможный срок.\n\n"
               "Прошу письменно подтвердить расторжение и дату окончания договора.",
+        # Hindi: no verb in the first person, whose ending would name the writer a man or a woman
+        "hi": "कृपया ऊपर बताए गए अनुबंध को जल्द से जल्द संभव तारीख़ से समाप्त करें। यह पत्र अनुबंध समाप्त करने की मेरी सूचना है।\n\n"
+              "कृपया अनुबंध की समाप्ति और समाप्ति की तारीख़ की लिखित पुष्टि भेजें।",
+        "id": "Dengan surat ini saya memberitahukan pengakhiran kontrak tersebut di atas pada tanggal paling awal yang "
+              "dimungkinkan.\n\nMohon konfirmasikan secara tertulis pengakhiran ini dan tanggal berakhirnya kontrak.",
         "tr": "Yukarıda belirtilen sözleşmemi mümkün olan en erken tarih itibarıyla feshettiğimi bildiririm.\n\n"
               "Fesih işleminin ve sözleşmenin sona erdiği tarihin tarafıma yazılı olarak onaylanmasını rica ederim.",
     },
@@ -45,6 +50,12 @@ BODIES = {
         "ru": "Настоящим оспариваю {noun}{of_date}{amount}.\n\n"
               "Мои доводы: [Укажите здесь свои доводы.]\n\n"
               "Прошу подтвердить получение этого письма.",
+        "hi": "{of_date}{amount}{noun} पर यह मेरी आपत्ति है।\n\n"
+              "कारण: [कृपया अपने कारण यहाँ लिखें।]\n\n"
+              "कृपया इस पत्र की प्राप्ति की पुष्टि करें।",
+        "id": "Dengan surat ini saya mengajukan keberatan atas {noun}{of_date}{amount}.\n\n"
+              "Alasan saya: [Mohon tuliskan alasan Anda di sini.]\n\n"
+              "Mohon konfirmasikan bahwa surat ini telah Anda terima.",
         "tr": "{of_date}{amount}{noun_dat} itiraz ediyorum.\n\n"
               "Gerekçe: [Lütfen gerekçelerinizi buraya yazınız.]\n\n"
               "Bu yazının tarafınıza ulaştığını onaylamanızı rica ederim.",
@@ -76,6 +87,13 @@ BODIES = {
         "ru": "Отвечаю на {noun}{of_date}: сейчас у меня нет возможности оплатить причитающуюся сумму{amount} одним "
               "платежом.\n\nПоэтому прошу разрешить мне оплату до [дата] или ежемесячными платежами по [сумма].\n\n"
               "Причина: [Укажите здесь причину.]\n\nПрошу письменно подтвердить договоренность.",
+        "hi": "{of_date}{noun} के संदर्भ में: फ़िलहाल मेरे लिए बकाया राशि{amount} एक साथ चुकाना संभव नहीं है।\n\n"
+              "इसलिए अनुरोध है कि मुझे [तारीख़] तक भुगतान करने या [राशि] की मासिक क़िस्तों में भुगतान करने की अनुमति दें।\n\n"
+              "कारण: [कृपया अपना कारण यहाँ लिखें।]\n\nकृपया इस व्यवस्था की लिखित पुष्टि भेजें।",
+        "id": "Sehubungan dengan {noun}{of_date}: saat ini saya tidak mampu membayar jumlah yang terutang{amount} "
+              "sekaligus.\n\nOleh karena itu, saya mohon diizinkan membayar paling lambat [tanggal] atau dengan cicilan "
+              "bulanan sebesar [jumlah].\n\nAlasan: [Mohon tuliskan alasan Anda di sini.]\n\n"
+              "Mohon konfirmasikan kesepakatan ini secara tertulis.",
         "tr": "{of_date}{noun_dat} ilişkin olarak{amount} borcu şu anda tek seferde ödeyemiyorum.\n\n"
               "Bu nedenle ödemenin [tarih] tarihine kadar ertelenmesini veya aylık [tutar] taksitlerle ödenmesini "
               "rica ediyorum.\n\nGerekçe: [Lütfen gerekçenizi buraya yazınız.]\n\n"
@@ -96,6 +114,10 @@ BODIES = {
               "Solicito que verifiquem a fatura e me enviem uma fatura corrigida.",
         "ru": "{bill}{of_date}{amount} содержит ошибку: [Опишите здесь, что неверно.]\n\n"
               "Прошу проверить счет и прислать мне исправленный счет.",
+        "hi": "{of_date}{amount}{bill} में एक ग़लती है: [कृपया यहाँ लिखें कि क्या ग़लत है।]\n\n"
+              "कृपया बिल की जाँच करें और मुझे सही किया हुआ बिल भेजें।",
+        "id": "Saya menemukan kesalahan pada {bill}{of_date}{amount}: [Mohon jelaskan di sini apa yang salah.]\n\n"
+              "Mohon periksa tagihan tersebut dan kirimkan tagihan yang sudah diperbaiki kepada saya.",
         "tr": "{of_date}{amount}faturanızda bir hata tespit ettim: [Lütfen neyin yanlış olduğunu buraya "
               "yazınız.]\n\nFaturayı kontrol ederek tarafıma düzeltilmiş bir fatura göndermenizi rica ederim.",
     },
@@ -121,6 +143,12 @@ BODIES = {
         "ru": "Отвечаю на {noun}{of_date}{amount}: я не даю согласия на требуемое повышение арендной платы.\n\n"
               "Мои доводы: [Укажите здесь свои доводы.]\n\n"
               "Прошу подтвердить получение этого письма.",
+        "hi": "{of_date}{amount}{noun} के संदर्भ में: आपने किराये में जो बढ़ोतरी माँगी है, उसके लिए मेरी सहमति नहीं है।\n\n"
+              "कारण: [कृपया अपने कारण यहाँ लिखें।]\n\n"
+              "कृपया इस पत्र की प्राप्ति की पुष्टि करें।",
+        "id": "Sehubungan dengan {noun}{of_date}{amount}: saya tidak menyetujui kenaikan sewa yang Anda minta.\n\n"
+              "Alasan saya: [Mohon tuliskan alasan Anda di sini.]\n\n"
+              "Mohon konfirmasikan bahwa surat ini telah Anda terima.",
         "tr": "{of_date}{amount}{noun_dat} ilişkin olarak talep edilen kira artışını kabul etmiyorum.\n\n"
               "Gerekçe: [Lütfen gerekçelerinizi buraya yazınız.]\n\n"
               "Bu yazının tarafınıza ulaştığını onaylamanızı rica ederim.",
@@ -145,6 +173,10 @@ BODIES = {
               "revogação por escrito.",
         "ru": "Настоящим отзываю выданный вам мандат на прямое дебетование SEPA{mandate}; отзыв действует немедленно.\n\n"
               "Прошу больше не списывать средства с моего счета и письменно подтвердить отзыв.",
+        "hi": "आपको दिया गया मेरा SEPA डायरेक्ट डेबिट मैंडेट{mandate} तुरंत प्रभाव से रद्द माना जाए।\n\n"
+              "कृपया मेरे खाते से आगे कोई राशि न काटें और मैंडेट रद्द होने की लिखित पुष्टि भेजें।",
+        "id": "Dengan surat ini saya mencabut mandat debit langsung SEPA{mandate} yang saya berikan kepada Anda, berlaku "
+              "segera.\n\nMohon tidak lagi menarik dana dari rekening saya dan konfirmasikan pencabutan ini secara tertulis.",
         "tr": "Tarafınıza vermiş olduğum SEPA otomatik ödeme talimatını{mandate} derhal geçerli olmak üzere iptal "
               "ediyorum.\n\nHesabımdan başka tahsilat yapmamanızı ve iptali yazılı olarak onaylamanızı rica ederim.",
     },
