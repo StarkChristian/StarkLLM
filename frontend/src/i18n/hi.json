@@ -3297,5 +3297,7 @@
   "a web search service": "एक वेब खोज सेवा",
   "the websites of the web task": "वेब काम की वेबसाइटें",
   "the tools you connected": "आपके जोड़े हुए टूल",
-  "an AI service that may be online": "एक AI सेवा, जो ऑनलाइन हो सकती है"
+  "an AI service that may be online": "एक AI सेवा, जो ऑनलाइन हो सकती है",
+  "Ctrl+Shift+Space": "Ctrl+Shift+Space",
+  "Talk with StarkLLM": "StarkLLM से बात करें"
 }
