@@ -41,4 +41,5 @@
     <string name="privacy_switch_note">端末からはプライバシーを高めることしかできません。元に戻すにはパソコンで変更してください。</string>
     <string name="language_system">端末の言語</string>
     <string name="deadlines_kept">この端末に保存された内容です。最新でない可能性があります。</string>
+    <string name="error_pair_again">パソコンが端末との接続を更新しましたが、この端末は期限までに切り替わりませんでした。使うには、もう一度ペアリングしてください。</string>
 </resources>

@@ -121,7 +121,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // the top bar says "away · direct" or "away · via relay" from the way the last answer really came, not only
             // from the hello at the start
             _state.update { s -> s.hello?.takeIf { it.route != route }?.let { s.copy(hello = it.copy(viaRelay = route == Route.RELAY, via = route.wire)) } ?: s }
-        }, calendar = { _state.value.calendar })
+        }, calendar = { _state.value.calendar }, onPinsChanged = { store.updatePins(link.id, it) })
     }
 
     /** again: what "Try again" does, for a read the PC was too busy for */
@@ -130,7 +130,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val problem = (e as? ApiException)?.problem ?: Problem.UNREACHABLE
         // only the paired PC's own "not-paired" removes the pairing; another device at its address (WRONG_PC) does not
         if (problem.removesPairing) _state.update { it.copy(notice = Notice(problem)) }.also { forgetCurrent() }   // first: it is kept
-        val unreachable = problem == Problem.UNREACHABLE || problem == Problem.UNREACHABLE_AWAY || problem == Problem.WRONG_PC ||
+        val unreachable = problem == Problem.UNREACHABLE || problem == Problem.UNREACHABLE_AWAY || problem == Problem.WRONG_PC || problem == Problem.PAIR_AGAIN ||
             problem == Problem.PC_OFFLINE
         val silent = problem == Problem.NO_ANSWER
         _state.update { it.copy(notice = it.noticeAfter(Notice(problem, again = again?.takeIf { silent })), hello = if (unreachable) null else it.hello, silent = silent) }
@@ -238,9 +238,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             _state.update { it.copy(busy = true, notice = null) }
             try {
-                val earlier = store.all().firstOrNull { it.fingerprint == info.fingerprint }
+                val earlier = store.all().firstOrNull { it.fingerprint == info.fingerprint || it.nextPin == info.fingerprint }
                 val r = StarkApi(info.addresses, info.port, info.fingerprint, token = null).pair(info.code, deviceName(getApplication()), earlier)
-                val link = Link(r.pcName.ifBlank { info.pcName }, info.addresses, info.port, info.fingerprint, r.deviceId, r.token, info.relayUrl, info.relayId)
+                val link = Link(r.pcName.ifBlank { info.pcName }, info.addresses, info.port, info.fingerprint, r.deviceId, r.token, info.relayUrl, info.relayId, linkId = earlier?.id)
                 store.save(link)
                 switchTo(link)
             } catch (e: CancellationException) {

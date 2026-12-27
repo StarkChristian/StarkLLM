@@ -41,4 +41,5 @@
     <string name="privacy_switch_note">کلید روی دستگاه فقط خصوصی‌تر می‌کند. برای برگشتن، آن را روی رایانه تغییر دهید.</string>
     <string name="language_system">زبان دستگاه</string>
     <string name="deadlines_kept">ذخیره‌شده در این دستگاه. ممکن است به‌روز نباشد.</string>
+    <string name="error_pair_again">رایانه اتصال خود با دستگاه‌ها را تازه کرد و این دستگاه به‌موقع به‌روز نشد: برای استفاده، آن را دوباره جفت کنید.</string>
 </resources>

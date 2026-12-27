@@ -41,4 +41,5 @@
     <string name="privacy_switch_note">Cihaz yalnızca daha gizli hâle getirebilir. Geri almak için bilgisayarda değiştirin.</string>
     <string name="language_system">Cihazın dili</string>
     <string name="deadlines_kept">Bu cihazda kayıtlı. Güncel olmayabilir.</string>
+    <string name="error_pair_again">Bilgisayar cihazlarla bağlantısını yeniledi ve bu cihaz zamanında geçiş yapmadı: kullanmak için yeniden eşleyin.</string>
 </resources>

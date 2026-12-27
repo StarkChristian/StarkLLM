@@ -33,6 +33,7 @@
     <string name="pairing_progress">Connessione…</string>
     <string name="error_unreachable">Il computer non è raggiungibile. È acceso, StarkLLM è in funzione, e telefono e computer sono sulla stessa Wi-Fi?</string>
     <string name="error_wrong_pc">All\'indirizzo del computer ha risposto un altro dispositivo, non il computer associato (il suo certificato è diverso). Non è stato inviato nulla e l\'associazione resta. Se StarkLLM è stato reinstallato sul computer, associ di nuovo con un nuovo codice QR.</string>
+    <string name="error_pair_again">Il computer ha rinnovato la sua connessione con i telefoni e questo telefono non si è aggiornato in tempo: lo associ di nuovo per usarlo.</string>
     <string name="error_code_closed">Questo codice è scaduto o è già stato usato. Mostri un nuovo codice QR sul computer.</string>
     <string name="error_wrong_code">Il computer non ha accettato il codice. Mostri un nuovo codice QR sul computer.</string>
     <string name="error_too_many">Questo computer ha già dieci telefoni associati. Ne rimuova prima uno sul computer (Impostazioni &gt; Telefono).</string>

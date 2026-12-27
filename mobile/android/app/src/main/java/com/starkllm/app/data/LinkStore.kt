@@ -4,7 +4,11 @@ import android.content.Context
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 
-/** A paired PC. The token is the phone's key to it. The id is the PC's certificate fingerprint. */
+/**
+ * A paired PC. The token is the phone's key to it. [fingerprint] is the pin: the PC's certificate fingerprint now;
+ * [nextPin] its next one during a renewal (PinRollover). The id never changes: the fingerprint at pairing (links made
+ * before it was kept apart: their fingerprint), so the token, waiting questions and settings stay under it.
+ */
 data class Link(
     val pcName: String,
     val addresses: List<String>,
@@ -14,8 +18,10 @@ data class Link(
     val token: String,
     val relayUrl: String? = null,
     val relayId: String? = null,
+    val nextPin: String? = null,
+    private val linkId: String? = null,
 ) {
-    val id: String get() = fingerprint
+    val id: String get() = linkId ?: fingerprint
 }
 
 @Serializable
@@ -29,7 +35,11 @@ private data class StoredLink(
     val iv: String,
     val relayUrl: String? = null,
     val relayId: String? = null,
-)
+    val id: String? = null,       // none: the id is the fingerprint (also links written before they had an id of their own)
+    val nextPin: String? = null,
+) {
+    val linkId: String get() = id ?: fingerprint
+}
 
 /**
  * Keeps the paired PCs on this phone (home, office, ...). Every device token is encrypted with an AES key that lives in
@@ -46,7 +56,7 @@ class LinkStore(context: Context) {
     }
 
     fun all(): List<Link> = stored().mapNotNull { s ->
-        runCatching { Link(s.pcName, s.addresses, s.port, s.fingerprint, s.deviceId, decrypt(s.token, s.iv), s.relayUrl, s.relayId) }.getOrNull()
+        runCatching { Link(s.pcName, s.addresses, s.port, s.fingerprint, s.deviceId, decrypt(s.token, s.iv), s.relayUrl, s.relayId, s.nextPin, s.id) }.getOrNull()
     }
 
     /** the PC in use; the first one when none was chosen */
@@ -59,8 +69,9 @@ class LinkStore(context: Context) {
     /** adds a PC or replaces the pairing with the same PC, and makes it the current one */
     fun save(link: Link) {
         val (cipherText, iv) = encrypt(link.token)
-        val entry = StoredLink(link.pcName, link.addresses, link.port, link.fingerprint, link.deviceId, cipherText, iv, link.relayUrl, link.relayId)
-        write(stored().filter { it.fingerprint != link.fingerprint } + entry)
+        val entry = StoredLink(link.pcName, link.addresses, link.port, link.fingerprint, link.deviceId, cipherText, iv, link.relayUrl, link.relayId,
+            link.id.takeIf { it != link.fingerprint }, link.nextPin)
+        write(stored().filter { it.linkId != link.id } + entry)
         prefs.edit().putString("current", link.id).commit()
     }
 
@@ -71,13 +82,20 @@ class LinkStore(context: Context) {
     /** the address that answered last goes first next time */
     fun preferAddress(id: String, address: String) {
         val list = stored()
-        val s = list.firstOrNull { it.fingerprint == id } ?: return
+        val s = list.firstOrNull { it.linkId == id } ?: return
         if (s.addresses.firstOrNull() == address || address !in s.addresses) return
-        write(list.map { if (it.fingerprint == id) it.copy(addresses = listOf(address) + (it.addresses - address)) else it })
+        write(list.map { if (it.linkId == id) it.copy(addresses = listOf(address) + (it.addresses - address)) else it })
+    }
+
+    /** after a hello changed them (PinRollover): the link keeps its id, token and place in the list */
+    fun updatePins(id: String, pins: Pins) {
+        val list = stored()
+        if (list.none { it.linkId == id }) return
+        write(list.map { if (it.linkId == id) it.copy(fingerprint = pins.pin, nextPin = pins.nextPin, id = id.takeIf { it != pins.pin }) else it })
     }
 
     fun remove(id: String) {
-        val rest = stored().filter { it.fingerprint != id }
+        val rest = stored().filter { it.linkId != id }
         write(rest)
         if (prefs.getString("current", null) == id) prefs.edit().remove("current").commit()
         if (rest.isEmpty()) box.destroy()

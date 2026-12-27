@@ -33,6 +33,7 @@
     <string name="pairing_progress">Bağlanıyor…</string>
     <string name="error_unreachable">Bilgisayara ulaşılamıyor. Açık mı, StarkLLM çalışıyor mu, telefon ve bilgisayar aynı Wi-Fi ağında mı?</string>
     <string name="error_wrong_pc">Bilgisayarın adresinde eşlenen bilgisayar değil, başka bir cihaz yanıt verdi (sertifikası farklı). Hiçbir şey gönderilmedi ve eşleme korunuyor. StarkLLM bilgisayara yeniden yüklendiyse yeni bir QR koduyla tekrar eşleyin.</string>
+    <string name="error_pair_again">Bilgisayar telefonlarla bağlantısını yeniledi ve bu telefon zamanında geçiş yapmadı: kullanmak için yeniden eşleyin.</string>
     <string name="error_code_closed">Bu kodun süresi doldu ya da zaten kullanıldı. Bilgisayarda yeni bir QR kodu gösterin.</string>
     <string name="error_wrong_code">Bilgisayar kodu kabul etmedi. Bilgisayarda yeni bir QR kodu gösterin.</string>
     <string name="error_too_many">Bu bilgisayarla zaten on telefon eşlendi. Önce bilgisayarda birini kaldırın (Ayarlar &gt; Telefon).</string>

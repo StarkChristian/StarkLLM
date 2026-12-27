@@ -40,4 +40,5 @@
     <string name="privacy_switch_note">O dispositivo só pode deixar tudo mais privado. Para voltar atrás, mude no computador.</string>
     <string name="language_system">Idioma do dispositivo</string>
     <string name="deadlines_kept">Salvo neste dispositivo. Pode estar desatualizado.</string>
+    <string name="error_pair_again">O computador renovou sua conexão com os dispositivos e este dispositivo não acompanhou a tempo: pareie-o novamente para usá-lo.</string>
 </resources>

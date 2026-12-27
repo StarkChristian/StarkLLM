@@ -35,6 +35,7 @@
     <string name="pairing_progress">Conectando…</string>
     <string name="error_unreachable">Não é possível acessar o computador. Ele está ligado, o StarkLLM está aberto, e o celular e o computador estão no mesmo Wi-Fi?</string>
     <string name="error_wrong_pc">Outro aparelho respondeu no endereço do computador, não o computador pareado (o certificado dele é diferente). Nada foi enviado e o pareamento continua. Se o StarkLLM foi reinstalado no computador, pareie de novo com um novo código QR.</string>
+    <string name="error_pair_again">O computador renovou sua conexão com os celulares e este celular não acompanhou a tempo: pareie-o novamente para usá-lo.</string>
     <string name="error_code_closed">Este código expirou ou já foi usado. Mostre um novo código QR no computador.</string>
     <string name="error_wrong_code">O computador não aceitou o código. Mostre um novo código QR no computador.</string>
     <string name="error_too_many">Já há dez celulares pareados com este computador. Remova um no computador primeiro (Configurações &gt; Celular).</string>

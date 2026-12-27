@@ -39,6 +39,10 @@ data class Hello(
     val via: String = "",
     /** what this PC does for a phone beyond the basics (FEATURE_...); a PC that sends none offers none of it */
     val features: List<String> = emptyList(),
+    /** the PC's next certificate fingerprint, during a renewal (PinRollover); none: no renewal under way */
+    @SerialName("next_pin") val nextPin: String? = null,
+    /** the day the PC switches at the latest (YYYY-MM-DD): information only, the phone never decides by its own clock */
+    @SerialName("pin_switch") val pinSwitch: String? = null,
 )
 
 /** the PC searches the web for a question of this phone ("use_web_search" is not dropped by its phone link) */

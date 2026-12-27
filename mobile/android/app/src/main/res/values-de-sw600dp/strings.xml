@@ -41,4 +41,5 @@
     <string name="privacy_switch_note">Das Gerät kann es nur privater machen. Zurück geht es am Computer.</string>
     <string name="language_system">Sprache des Geräts</string>
     <string name="deadlines_kept">Auf diesem Gerät gespeichert. Kann veraltet sein.</string>
+    <string name="error_pair_again">Der Computer hat seine Verbindung für Geräte erneuert, und dieses Gerät hat die Änderung nicht rechtzeitig übernommen: Koppeln Sie es erneut, um es zu verwenden.</string>
 </resources>

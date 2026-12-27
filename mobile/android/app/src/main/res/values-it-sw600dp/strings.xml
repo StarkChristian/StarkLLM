@@ -41,4 +41,5 @@
     <string name="privacy_switch_note">Il dispositivo può solo renderlo più privato. Per tornare indietro, lo cambi sul computer.</string>
     <string name="language_system">Lingua del dispositivo</string>
     <string name="deadlines_kept">Salvato su questo dispositivo. Potrebbe non essere aggiornato.</string>
+    <string name="error_pair_again">Il computer ha rinnovato la sua connessione con i dispositivi e questo dispositivo non si è aggiornato in tempo: lo associ di nuovo per usarlo.</string>
 </resources>
