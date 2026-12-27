@@ -83,6 +83,16 @@ def test_only_where_the_tier_model_is_poor_and_not_for_a_turn_with_tools():
     assert choose("qwen3:4b-instruct", [QWEN, g12], "fa", hw=PC_16, tools_needed=True) == "qwen3:4b-instruct"
 
 
+def test_a_turn_with_tools_never_goes_to_a_model_whose_tools_were_not_measured():
+    """model_languages.json: gemma4 has tools null (not measured). Second review, 27 Dec 2026."""
+    g4 = {"name": "gemma4:12b", "size": int(8.1 * GB)}
+    assert choose("qwen3:4b-instruct", [QWEN, g4], "fa", hw=PC_16) == "gemma4:12b"
+    assert choose("qwen3:4b-instruct", [QWEN, g4], "fa", hw=PC_16, tools_needed=True) == "qwen3:4b-instruct"
+    assert choose("qwen3:4b-instruct", [QWEN, g4], "fa", hw=PC_16, chat_id=9) == "gemma4:12b"
+    assert choose("qwen3:4b-instruct", [QWEN, g4], "fa", hw=PC_16, chat_id=9, tools_needed=True) == "qwen3:4b-instruct"
+    assert choose("qwen3:4b-instruct", [QWEN, g4], None, hw=PC_16, chat_id=9, tools_needed=True) == "qwen3:4b-instruct"
+
+
 def test_the_notice_and_the_tip_in_russian():
     line = model_route.notice("qwen3:4b-instruct", "gemma3:4b", "ru-RU")
     assert line.startswith("\u042d\u0442\u043e\u0442 \u043e\u0442\u0432\u0435\u0442") and "gemma3:4b" in line

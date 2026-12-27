@@ -52,7 +52,7 @@ def _usable(name: str, installed: List[dict], hw: dict, code: str, tools_needed:
         return None
     if model_languages.grade(real, code) == "poor":
         return None
-    if tools_needed and model_languages.tools(real) is False:
+    if tools_needed and model_languages.tools(real) is not True:   # a turn with tools: only a model measured with them
         return None
     if model_fit.assess(entry.get("size") or 0, hw, installed=True)["fit"] == "no":
         return None
