@@ -139,7 +139,7 @@ PROTECTED = ["Documents you add (the original files)", "Chat messages and the so
 PROTECTED_SECURE = ["The search index itself: its numbers, and the file names, pages and paths stored with every piece of text"]
 NOT_PROTECTED = ["Names of files in your Knowledge Base folder and of documents added before protection was turned on (the files carry the same names on disk)",
                  "Files in your Knowledge Base folder (they are your own files and stay where they are)",
-                 "Anything on your PC while StarkLLM is open and you are signed in to Windows",
+                 "Anything on your computer while StarkLLM is open and you are signed in to Windows",
                  "Other programs running under your Windows account"]
 NOT_PROTECTED_PLAIN_INDEX = ["The numbers the search index uses to find similar text, and the file names, pages and paths "
                              "stored with each piece of text (they show topics, not words). Turn on the encrypted search index to lock them."]

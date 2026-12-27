@@ -102,14 +102,14 @@ def resume_interrupted_indexing():
         if attempts >= MAX_RESUMES:
             # a limit on how often a file is read again (reading it may need more memory than there is)
             _set_doc_status(doc_id, DocStatus.FAILED, error_message="Reading this file was interrupted several times. "
-                            "It may be too large for this PC. Press \"Re-index\" to try again.")
+                            "It may be too large for this computer. Press \"Re-index\" to try again.")
             continue
         if not path or not os.path.exists(path):
             from app.services import meetings
             if meetings.resume(doc_id):
                 continue  # a meeting cut off while it was written down: its recording is written down again
             _set_doc_status(doc_id, DocStatus.FAILED, error_message="Indexing was interrupted and the file is no longer "
-                            "on this PC. Delete this entry and upload the file again.")
+                            "on this computer. Delete this entry and upload the file again.")
             continue
         logger.info(f"Document {doc_id}: indexing was interrupted when StarkLLM closed; indexing it again")
         # what it has in the index stays until the new passages are embedded (Ollama may not be running yet)
@@ -1181,7 +1181,7 @@ def reindex_document(
         raise HTTPException(status_code=404, detail="Document not found")
 
     if not doc.filepath or not os.path.exists(doc.filepath):
-        raise HTTPException(status_code=400, detail="The original file is no longer on this PC. Delete this entry and upload the file again.")
+        raise HTTPException(status_code=400, detail="The original file is no longer on this computer. Delete this entry and upload the file again.")
 
     # Set status to EXTRACTING to let client know re-index started
     doc.status = DocStatus.EXTRACTING
@@ -1249,7 +1249,7 @@ def read_restored(db, doc, ws, user_id: int):
     from app.services import meetings
     if not meetings.resume(doc.id):
         _set_doc_status(doc.id, DocStatus.FAILED, error_message="Indexing was interrupted and the file is no longer "
-                        "on this PC. Delete this entry and upload the file again.")
+                        "on this computer. Delete this entry and upload the file again.")
 
 
 @router.get("/{workspace_id}/documents/{document_id}/file")
