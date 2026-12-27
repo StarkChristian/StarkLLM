@@ -130,4 +130,43 @@ class LanguagesScreenTest : ScreenTest() {
         }
         screenshot("home-pt")
     }
+
+    /** Russian (2.10.0): Russia, Kazakhstan and a plain "ru" all get the app's Russian, left to right, not English */
+    @Test
+    fun russianIsLeftToRight() {
+        for (tag in listOf("ru-rRU-ldltr", "ru-rKZ-ldltr", "ru-ldltr")) {
+            home(tag)
+            assertTranslated(tag)
+            assertEquals("ru", activity.resources.configuration.locales[0].language)
+            assertDirection(rtl = false)
+            assertDates(activity.resources.configuration.locales[0].toLanguageTag())
+        }
+        screenshot("home-ru")
+    }
+
+    /** Hindi (2.11.0): the app's own texts, left to right, not English */
+    @Test
+    fun hiIsLeftToRight() {
+        for (tag in listOf("hi-rIN-ldltr", "hi-ldltr")) {
+            home(tag)
+            assertTranslated(tag)
+            assertEquals("hi", activity.resources.configuration.locales[0].language)
+            assertDirection(rtl = false)
+            assertDates(activity.resources.configuration.locales[0].toLanguageTag())
+        }
+        screenshot("home-hi")
+    }
+
+    /** Indonesian (2.12.0): the app's own texts, left to right, not English; Android's folder code is "in" (res/values-in) */
+    @Test
+    fun indonesianIsLeftToRight() {
+        for (tag in listOf("in-rID-ldltr", "in-ldltr")) {
+            home(tag)
+            assertTranslated(tag)
+            assertTrue(activity.resources.configuration.locales[0].language in setOf("in", "id"))
+            assertDirection(rtl = false)
+            assertDates(activity.resources.configuration.locales[0].toLanguageTag())
+        }
+        screenshot("home-id")
+    }
 }

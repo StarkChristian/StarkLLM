@@ -1,10 +1,11 @@
 from fastapi import APIRouter
 from app.api import (
     cloud_key, search_key,
-    workspaces, documents, document_tables, chat, voice, auth, knowledge_base,
+    workspaces, documents, document_tables, pdf_forms, chat, voice, auth, knowledge_base,
     dashboard, search, prompts, system, mcp, models_router, memory_router, studio,
     connections, ocr, protection, backup, privacy, watch_folders, tax_pack, meetings, reranker, letters, hints, mail, household, engine_proof,
-    side_questions, help, chat_context, chat_branch, trash, file_questions, web_pages, voice_packages, ui_language,
+    side_questions, help, chat_context, chat_folders, chat_branch, trash, file_questions, web_pages, voice_packages,
+    ui_language, temporary_chat,
     action_cards,
 )
 
@@ -14,13 +15,16 @@ api_router.include_router(auth.router, prefix="/auth", tags=["auth"])
 api_router.include_router(workspaces.router, prefix="/workspaces", tags=["workspaces"])
 api_router.include_router(documents.router, prefix="/documents", tags=["documents"])
 api_router.include_router(document_tables.router, prefix="/documents", tags=["documents"])
+api_router.include_router(pdf_forms.router, prefix="/documents", tags=["documents"])
 api_router.include_router(studio.router, prefix="/studio", tags=["studio"])
 api_router.include_router(chat.router, prefix="/chat", tags=["chat"])
+api_router.include_router(chat_folders.router, prefix="/chat", tags=["chat"])
 api_router.include_router(models_router.router, prefix="/chat", tags=["models"])
 api_router.include_router(side_questions.router, prefix="/chat", tags=["side questions"])
 api_router.include_router(file_questions.router, prefix="/chat", tags=["file questions"])
 api_router.include_router(chat_context.router, prefix="/chat", tags=["chat summary"])
 api_router.include_router(chat_branch.router, prefix="/chat", tags=["chat rewind"])
+api_router.include_router(temporary_chat.router, prefix="/chat", tags=["temporary chat"])
 api_router.include_router(memory_router.router, prefix="/chat", tags=["memory"])
 api_router.include_router(voice.router, prefix="/voice", tags=["voice"])
 api_router.include_router(voice_packages.router, prefix="/voice/packages", tags=["voice"])

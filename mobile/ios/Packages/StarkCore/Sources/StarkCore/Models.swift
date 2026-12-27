@@ -58,7 +58,7 @@ public struct PairResponse: Decodable, Equatable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         deviceID = try c.decode(String.self, forKey: .deviceID)
         token = try c.decode(String.self, forKey: .token)
-        pcName = try c.value(.pcName, "")
+        pcName = PairingInfo.cleanName(try c.value(.pcName, ""))
         version = try c.value(.version, "")
         level = try c.value(.level, "work")
     }
@@ -79,6 +79,8 @@ public struct Hello: Decodable, Equatable, Sendable {
     public var features: [String]
     /// the PC searches the web for a question of this phone; an older one drops `use_web_search` without a word
     public var searchesWeb: Bool { features.contains("web_search") }
+    /// the PC keeps the user's reports of its answers ("Report this answer")
+    public var keepsReports: Bool { features.contains("answer_reports") }
 
     enum CodingKeys: String, CodingKey {
         case pcName = "pc_name", version, deviceID = "device_id", signedIn = "signed_in", level, viaRelay = "via_relay", via, features
