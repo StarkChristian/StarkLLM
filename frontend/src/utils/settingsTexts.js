@@ -27,6 +27,8 @@ export const SETTING_TEXT = {
   shortcuts: [t('Keyboard Shortcuts'), t('keys, hotkeys, keyboard'), 'Ctrl'],
 
   model: [t('AI model'), t('AI model, change the model, faster, better'), 'LLM Ollama qwen llama gemma mistral'],
+  'model-by-language': [t('Choose the model by the language of my message'), t('language, model, other model, Persian, Arabic, Japanese')],
+  'model-tip': [t('Show a tip when a better model for my language is not installed'), t('tip, better model, install, Persian, Turkish')],
   'answer-language': [t('Answer language'), t('always answer in my language, Persian, German, language of the answers')],
   'call-me': [t('Call me'), t('my name, how to address me, greeting')],
   'about-you': [t('About you'), t('about me, who I am, my job, my name')],

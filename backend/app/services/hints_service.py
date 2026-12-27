@@ -4,10 +4,21 @@ next step, such as a cancellation letter before the last day to give notice.
 A hint is built only from an entry of the deadline list (deadlines_service), so it has the same source: the letter, its
 page and line. It is always an offer: nothing is written, sent or stored by a hint. No model, no network, no memory.
 The functions are pure; the API (api/hints.py) hands in the deadlines and the stored states.
+
+Working days: the last stage of a deadline the user has to act on (notice, objection, payment) counts working days, so
+a weekend or a public holiday makes the hint come earlier, never later. Days off are Saturday, Sunday, the German public
+holidays of every Land, and Friday for a user who reads the app in Persian or Arabic or a letter whose date line is in
+Arabic script. An extra day off only moves a hint earlier; a missing one would move it later, so the list is the union.
+The date counted to is always the date in the letter: a deadline on a Sunday is not moved to the Monday (§ 193 BGB), so
+the hint never relies on the later legal day. Calendar days still hold: 3 days before the date the hint is there anyway.
 """
 import json
+import re
 from datetime import date, timedelta
+from functools import lru_cache
 from typing import Dict, Iterable, List, Optional
+
+from app.services.action_cards import holidays_de
 
 # The owner's values, all here (design section 11, decided 25 December 2026: 30, 14 and 3 days; on by default).
 STAGES = {                          # days before the date at which each kind of hint is shown again
@@ -21,6 +32,10 @@ ON_BY_DEFAULT = True                # "Show hints before deadlines" for an accou
 MAX_SHOWN = 3                       # at most three hints at a time, the nearest date first
 KEEP_DAYS = 62                      # stored states of deadlines further in the past are dropped
 STATES = ("later", "never")         # "Not now" (until the next stage) and "Not for this letter" (for good)
+
+WORKING_DAY_KINDS = ("notice_ahead", "objection_ahead", "payment_ahead")  # their last stage counts working days
+FRIDAY_OFF_LANGUAGES = ("fa", "ar")  # app languages whose readers usually have Friday off
+_ARABIC_SCRIPT = re.compile("[\u0600-\u06ff]")
 
 # the reply letter a hint offers to prepare (services/reply_letters.KINDS); the dialog shows it, nothing is sent
 ACTIONS = {"notice_ahead": "cancel", "objection_ahead": "objection"}
@@ -40,15 +55,57 @@ def kind_of(d: Dict) -> Optional[str]:
             "appointment": "appointment_ahead"}.get(d["kind"])
 
 
-def stage_of(kind: str, days: int) -> Optional[int]:
+@lru_cache(maxsize=8)
+def _holidays(year: int) -> frozenset:
+    """The German public holidays of a year in any Land (the union: see the module's note on working days)."""
+    out = set()
+    for land in holidays_de.LANDS:
+        out |= holidays_de.holidays(year, land)
+    return frozenset(out)
+
+
+def is_day_off(day: date, friday_off: bool = False) -> bool:
+    return day.weekday() >= 5 or (friday_off and day.weekday() == 4) or day in _holidays(day.year)
+
+
+def working_days_left(today: date, due: date, friday_off: bool = False) -> int:
+    """The working days from today up to the day before the date: the days left to act (a letter sent on the date
+    itself may be too late)."""
+    return sum(1 for n in range(max(0, (due - today).days)) if not is_day_off(today + timedelta(days=n), friday_off))
+
+
+def stage_of(kind: str, days: int, working: Optional[int] = None) -> Optional[int]:
     """The stage a date is in: the smallest stage it has reached (20 days before a notice date: stage 30, 10 days:
-    stage 14). None before the first stage. A stage that was missed is not shown late: the current one is."""
+    stage 14). None before the first stage. A stage that was missed is not shown late: the current one is.
+    working: the working days left (working_days_left); with it, the last stage of WORKING_DAY_KINDS is also reached
+    when no more working days than its number are left (3 days before a date after Easter: from the Tuesday before)."""
     if kind == "overdue":
         return 0 if days < 0 else None
     if days < 0:
         return None
     reached = [s for s in STAGES[kind] if days <= s]
+    last = min(STAGES[kind])
+    if working is not None and kind in WORKING_DAY_KINDS and working <= last:
+        reached.append(last)
     return min(reached) if reached else None
+
+
+def _working(d: Dict, kind: str, friday_off: bool) -> Optional[int]:
+    """The working days left before the entry's date, only where they can matter (a few weeks at most)."""
+    if kind not in WORKING_DAY_KINDS or not 0 <= d["days"] <= 31:
+        return None
+    try:
+        due = date.fromisoformat(d["date"])
+    except (TypeError, ValueError):
+        return None
+    friday_off = friday_off or bool(_ARABIC_SCRIPT.search(d.get("text") or ""))
+    return working_days_left(due - timedelta(days=d["days"]), due, friday_off)
+
+
+def friday_off_for_app() -> bool:
+    """Friday counts as a day off when the app is read in Persian or Arabic (the saved interface language)."""
+    from app.core import ui_language
+    return ui_language.saved() in FRIDAY_OFF_LANGUAGES
 
 
 def hint_key(kind: str, deadline_key: str) -> str:
@@ -81,13 +138,16 @@ def _hint(d: Dict, kind: str, stage: int) -> Dict:
     }
 
 
-def hints(deadlines: Iterable[Dict], states: Dict) -> Dict:
+def hints(deadlines: Iterable[Dict], states: Dict, friday_off: Optional[bool] = None) -> Dict:
     """{"hints": at most MAX_SHOWN, nearest first, "more": how many wait, "off": deadlines with hints off for good}.
-    states: {(kind, deadline_key): {"state", "stage"}} with kind "*" for "never" (see states_of)."""
+    states: {(kind, deadline_key): {"state", "stage"}} with kind "*" for "never" (see states_of). friday_off: whether
+    Friday is a day off for the user; None reads it from the app language (friday_off_for_app)."""
+    if friday_off is None:
+        friday_off = friday_off_for_app()
     found = []
     for d in deadlines:
         kind = kind_of(d)
-        stage = stage_of(kind, d["days"]) if kind else None
+        stage = stage_of(kind, d["days"], _working(d, kind, friday_off)) if kind else None
         if stage is None or _hidden(d.get("keys") or [d["key"]], kind, stage, states):
             continue
         found.append(_hint(d, kind, stage))

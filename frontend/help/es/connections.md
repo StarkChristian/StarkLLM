@@ -59,4 +59,4 @@ En la conversación ya puede pedir al asistente que liste, explique, cree, cambi
 - **Conexión:** al abrir esta página, StarkLLM comprueba que n8n responde; **Volver a conectar** lo comprueba de nuevo. Si n8n no estaba en marcha, la conexión vuelve sola en pocos minutos. Si n8n rechaza el token guardado (ocurre cuando n8n se reinicia), StarkLLM lo quita: cree un token nuevo en n8n y péguelo aquí.
 - **Dónde:** solo una dirección en este PC o en su red doméstica, o un host que añada en **Otros hosts** (solo https). El token se guarda en el Administrador de credenciales de Windows.
 
-> **Nota:** n8n es un programa independiente de sus propios creadores. StarkLLM no lo incluye ni lo instala; usted ejecuta su propio n8n.
+> **Nota:** n8n es un programa independiente de sus propios creadores. StarkLLM no lo incluye ni lo instala; usted ejecuta su propio n8n. Use una versión actual de n8n (2.50.19 o posterior, 3.7.5 o posterior, o 3.8.1 o posterior) y manténgala actualizada: sus creadores publican correcciones con regularidad.
