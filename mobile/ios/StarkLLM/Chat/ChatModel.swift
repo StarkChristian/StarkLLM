@@ -1,7 +1,8 @@
 import Foundation
 import Observation
 import StarkCore
-import UIKit
+import StarkLink
+import SwiftUI
 
 /// One chat: its questions and answers, and the answer that is coming in. It is the value of the navigation, so an
 /// answer goes on (and is shown again) when the screen is left.
@@ -147,6 +148,42 @@ final class ChatModel {
                 last = text
             }
             if !Task.isCancelled { self?.polling = nil }
+        }
+    }
+
+    // MARK: reporting
+
+    /// Report stands under a whole answer the PC has saved, not under a question or an answer that is being written
+    func offersReport(_ line: ChatLine) -> Bool {
+        !line.isQuestion && !line.streaming && !line.text.isEmpty && line.id != nil && pc.offersReports
+    }
+
+    /// the question an answer belongs to: the last one before it
+    func question(of line: ChatLine) -> String {
+        guard let id = line.id, let i = lines.firstIndex(where: { $0.id == id }) else { return "" }
+        return lines[..<i].last(where: \.isQuestion)?.text ?? ""
+    }
+
+    /// Marks an answer as reported on the PC, or takes that back (nil). Nil: the request failed and `pc.notice` says why.
+    func report(_ line: ChatLine, _ report: AnswerReport?) async -> Reported? {
+        guard let id = line.id else { return nil }
+        pc.notice = nil
+        do {
+            let result = try await pc.service.reportAnswer(messageID: id, report: report)
+            switch result {
+            case .done:
+                if let i = lines.firstIndex(where: { $0.id == id }) { lines[i].report = report }
+                AccessibilityNotification.Announcement(String(localized: report == nil ? "report_taken_back" : "report_marked")).post()
+            case .pcCannot:
+                pc.notice = String(localized: "report_pc_too_old")
+            case .gone:
+                await reload()
+                pc.info = String(localized: "report_gone")
+            }
+            return result
+        } catch {
+            pc.failed(error)
+            return nil
         }
     }
 
