@@ -420,7 +420,7 @@ public actor PhoneLink {
         }
         guard response.isSuccess else {
             throw APIError(Problem.of(status: response.status, body: body),
-                           "\(response.status) \(String(decoding: body.prefix(200), as: UTF8.self))")
+                           "\(response.status) \(String(decoding: body.prefix(200), as: UTF8.self))", reason: Problem.reason(in: body))
         }
         return body
     }

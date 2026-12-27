@@ -36,6 +36,33 @@ struct UploadTests {
         await until { upload.phase == .failed(String(localized: "upload_unreadable")) }
     }
 
+    @Test func thePcsReasonIsShown() async throws {
+        let service = FakeChat()
+        for (code, helps, key) in [("index_model_mismatch", true, "upload_reason_reindex"), ("password_protected", false, "upload_reason_password"),
+                                   ("a-new-code", false, "upload_unreadable"), ("a-new-code", true, "upload_reason_reindex"),
+                                   ("unknown", false, "upload_unreadable")] {
+            (service.statuses, service.uploadReason, service.reindexHelps) = (["embedding", "failed"], code, helps)
+            let upload = UploadModel(name: "a.pdf", workspace: letters)
+            upload.start(try UploadFile.from(try source("a.pdf", Data([1]))), pc: model(service), poll: .milliseconds(5))
+            await until { upload.phase == .failed(String(localized: String.LocalizationValue(key))) }
+        }
+        (service.uploadFails, service.uploadReason) = (.server, "disk_full")
+        let pc = model(service)
+        let file = try UploadFile.from(try source("a.pdf", Data([1])))
+        let upload = UploadModel(name: "a.pdf", workspace: letters)
+        upload.start(file, pc: pc)
+        await until { upload.phase == .failed(String(localized: "upload_reason_disk_full")) }
+        #expect(pc.notice == nil && !FileManager.default.fileExists(atPath: file.url.path))
+    }
+
+    @Test func everyCodeHasItsText() {
+        for code in ["unsupported_type", "too_large", "empty_file", "disk_full", "save_failed", "index_model_mismatch", "no_text",
+                     "damaged_file", "password_protected", "embedding_unavailable"] {
+            #expect(UploadReason.text(code)?.hasPrefix("upload_") == false, "\(code)")
+        }
+        #expect(UploadReason.text(nil) == nil && UploadReason.text("unknown") == nil && UploadReason.text("missing") == nil)
+    }
+
     @Test func aRefusedUploadSaysWhyAndLeavesNothing() async throws {
         let service = FakeChat()
         service.uploadFails = .notAllowed

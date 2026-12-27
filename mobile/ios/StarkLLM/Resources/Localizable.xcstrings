@@ -30376,6 +30376,816 @@
         }
       }
     },
+    "upload_reason_damaged": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏تعذّر على الكمبيوتر فتح هذا الملف. قد يكون تالفًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Computer konnte diese Datei nicht öffnen. Vielleicht ist sie beschädigt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The computer could not open this file. It may be damaged."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El ordenador no ha podido abrir este archivo. Puede que esté dañado."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏رایانه نتوانست این فایل را باز کند. شاید خراب باشد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L'ordinateur n'a pas pu ouvrir ce fichier. Il est peut-être endommagé."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "कंप्यूटर इस फ़ाइल को खोल नहीं पाया। हो सकता है यह ख़राब हो।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Komputer tidak dapat membuka file ini. Mungkin file rusak."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il computer non è riuscito ad aprire questo file. Potrebbe essere danneggiato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "パソコンはこのファイルを開けませんでした。破損している可能性があります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O computador não conseguiu abrir este arquivo. Ele pode estar danificado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Компьютер не смог открыть этот файл. Возможно, он поврежден."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilgisayar bu dosyayı açamadı. Dosya bozuk olabilir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "电脑无法打开此文件。文件可能已损坏。"
+          }
+        }
+      }
+    },
+    "upload_reason_disk_full": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏لا توجد مساحة خالية كافية على الكمبيوتر."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Computer ist nicht genug Speicherplatz frei."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is not enough free space on the computer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No hay suficiente espacio libre en el ordenador."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏روی رایانه فضای خالی کافی وجود ندارد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il n'y a pas assez d'espace libre sur l'ordinateur."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "कंप्यूटर पर पर्याप्त खाली जगह नहीं है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ruang kosong di komputer tidak cukup."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sul computer non c'è abbastanza spazio libero."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "パソコンの空き容量が足りません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Não há espaço livre suficiente no computador."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "На компьютере недостаточно свободного места."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilgisayarda yeterli boş alan yok."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "电脑上的可用空间不足。"
+          }
+        }
+      }
+    },
+    "upload_reason_embedding": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏هذا المستند موجود على الكمبيوتر، لكن تعذّرت إضافته إلى البحث: نموذج الذكاء الاصطناعي الخاص بالبحث لم يستجب أو غير موجود. يُرجى التحقق من StarkLLM على الكمبيوتر."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Computer hat dieses Dokument, konnte es aber nicht in die Suche aufnehmen: Das KI-Modell für die Suche hat nicht geantwortet oder fehlt. Bitte prüfen Sie StarkLLM auf dem Computer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The computer has this document, but could not add it to the search: the AI model for the search did not answer or is missing. Please check StarkLLM on the computer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El ordenador tiene este documento, pero no ha podido añadirlo a la búsqueda: el modelo de IA para la búsqueda no ha respondido o falta. Compruebe StarkLLM en el ordenador."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏رایانه این سند را دارد، ولی نتوانست آن را به جستجو اضافه کند: مدل هوش مصنوعی جستجو پاسخ نداد یا نصب نیست. لطفاً StarkLLM را روی رایانه بررسی کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L'ordinateur a ce document, mais n'a pas pu l'ajouter à la recherche : le modèle d'IA pour la recherche n'a pas répondu ou est absent. Veuillez vérifier StarkLLM sur l'ordinateur."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "कंप्यूटर के पास यह दस्तावेज़ है, लेकिन वह इसे खोज में नहीं जोड़ पाया: खोज के AI मॉडल ने जवाब नहीं दिया या वह मौजूद नहीं है। कृपया कंप्यूटर पर StarkLLM देखें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Komputer sudah memiliki dokumen ini, tetapi tidak dapat menambahkannya ke pencarian: model AI untuk pencarian tidak menjawab atau tidak ada. Silakan periksa StarkLLM di komputer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il computer ha questo documento, ma non è riuscito ad aggiungerlo alla ricerca: il modello di IA per la ricerca non ha risposto o manca. Controlli StarkLLM sul computer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "パソコンはこの文書を受け取りましたが、検索に追加できませんでした。検索用の AI モデルが応答しなかったか、見つかりません。パソコンの StarkLLM を確認してください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O computador tem este documento, mas não conseguiu adicioná-lo à busca: o modelo de IA da busca não respondeu ou está faltando. Verifique o StarkLLM no computador."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Этот документ есть на компьютере, но добавить его в поиск не удалось: модель ИИ для поиска не ответила или отсутствует. Проверьте StarkLLM на компьютере."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilgisayar bu belgeyi aldı ama aramaya ekleyemedi: arama için kullanılan yapay zekâ modeli yanıt vermedi veya eksik. Lütfen bilgisayarda StarkLLM’i kontrol edin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "电脑已有此文档，但无法将其加入搜索：用于搜索的 AI 模型没有响应或缺失。请检查电脑上的 StarkLLM。"
+          }
+        }
+      }
+    },
+    "upload_reason_empty": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏هذا الملف فارغ."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datei ist leer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file is empty."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este archivo está vacío."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏این فایل خالی است."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce fichier est vide."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "यह फ़ाइल खाली है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "File ini kosong."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Questo file è vuoto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このファイルは空です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este arquivo está vazio."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Этот файл пуст."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu dosya boş."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "此文件是空的。"
+          }
+        }
+      }
+    },
+    "upload_reason_no_text": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏لم يعثر الكمبيوتر على نص في هذا الملف."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Computer hat in dieser Datei keinen Text gefunden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The computer found no text in this file."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El ordenador no ha encontrado texto en este archivo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏رایانه در این فایل متنی پیدا نکرد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L'ordinateur n'a trouvé aucun texte dans ce fichier."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "कंप्यूटर को इस फ़ाइल में कोई टेक्स्ट नहीं मिला।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Komputer tidak menemukan teks dalam file ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il computer non ha trovato testo in questo file."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "パソコンはこのファイルに文字を見つけられませんでした。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O computador não encontrou texto neste arquivo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Компьютер не нашел текста в этом файле."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilgisayar bu dosyada metin bulamadı."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "电脑在此文件中没有找到文字。"
+          }
+        }
+      }
+    },
+    "upload_reason_password": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏هذا الملف محمي بكلمة مرور، لذلك لا يستطيع الكمبيوتر قراءته."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datei ist mit einem Passwort geschützt, deshalb kann der Computer sie nicht lesen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file is protected with a password, so the computer cannot read it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este archivo está protegido con una contraseña, por eso el ordenador no puede leerlo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏این فایل با گذرواژه محافظت شده است، برای همین رایانه نمی‌تواند آن را بخواند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce fichier est protégé par un mot de passe, l'ordinateur ne peut donc pas le lire."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "यह फ़ाइल पासवर्ड से सुरक्षित है, इसलिए कंप्यूटर इसे पढ़ नहीं सकता।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "File ini dilindungi kata sandi, jadi komputer tidak dapat membacanya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Questo file è protetto da una password, quindi il computer non può leggerlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このファイルはパスワードで保護されているため、パソコンで読み取れません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este arquivo está protegido por senha, por isso o computador não consegue lê-lo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Этот файл защищен паролем, поэтому компьютер не может его прочитать."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu dosya parolayla korunuyor, bu yüzden bilgisayar okuyamıyor."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "此文件受密码保护，因此电脑无法读取。"
+          }
+        }
+      }
+    },
+    "upload_reason_reindex": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏هذا المستند موجود على الكمبيوتر، لكن تعذّرت إضافته إلى البحث. افتح StarkLLM على الكمبيوتر واضغط على «إعادة الفهرسة» لهذا المستند."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Computer hat dieses Dokument, konnte es aber nicht in die Suche aufnehmen. Öffnen Sie StarkLLM auf dem Computer und klicken Sie bei diesem Dokument auf „Neu indexieren“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The computer has this document, but could not add it to the search. Open StarkLLM on the computer and press “Re-index” on this document."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El ordenador tiene este documento, pero no ha podido añadirlo a la búsqueda. Abra StarkLLM en el ordenador y pulse «Reindexar» en este documento."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏رایانه این سند را دارد، ولی نتوانست آن را به جستجو اضافه کند. StarkLLM را روی رایانه باز کنید و برای این سند «نمایه‌سازی دوباره» را بزنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L'ordinateur a ce document, mais n'a pas pu l'ajouter à la recherche. Ouvrez StarkLLM sur l'ordinateur et cliquez sur « Réindexer » pour ce document."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "कंप्यूटर के पास यह दस्तावेज़ है, लेकिन वह इसे खोज में नहीं जोड़ पाया। कंप्यूटर पर StarkLLM खोलें और इस दस्तावेज़ पर “दोबारा इंडेक्स करें” दबाएँ।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Komputer sudah memiliki dokumen ini, tetapi tidak dapat menambahkannya ke pencarian. Buka StarkLLM di komputer dan tekan “Indeks ulang” pada dokumen ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il computer ha questo documento, ma non è riuscito ad aggiungerlo alla ricerca. Apra StarkLLM sul computer e prema «Reindicizza» su questo documento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "パソコンはこの文書を受け取りましたが、検索に追加できませんでした。パソコンで StarkLLM を開き、この文書の「再インデックス」を押してください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O computador tem este documento, mas não conseguiu adicioná-lo à busca. Abra o StarkLLM no computador e clique em “Reindexar” neste documento."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Этот документ есть на компьютере, но добавить его в поиск не удалось. Откройте StarkLLM на компьютере и нажмите «Индексировать заново» у этого документа."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilgisayar bu belgeyi aldı ama aramaya ekleyemedi. Bilgisayarda StarkLLM’i açın ve bu belgede “Yeniden dizinle” düğmesine basın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "电脑已有此文档，但无法将其加入搜索。请在电脑上打开 StarkLLM，然后在此文档上点击“重新索引”。"
+          }
+        }
+      }
+    },
+    "upload_reason_save_failed": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏تعذّر على الكمبيوتر حفظ هذا الملف. يُرجى المحاولة مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Computer konnte diese Datei nicht speichern. Bitte versuchen Sie es noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The computer could not save this file. Please try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El ordenador no ha podido guardar este archivo. Inténtelo de nuevo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏رایانه نتوانست این فایل را ذخیره کند. لطفاً دوباره تلاش کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L'ordinateur n'a pas pu enregistrer ce fichier. Veuillez réessayer."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "कंप्यूटर इस फ़ाइल को सहेज नहीं पाया। कृपया फिर कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Komputer tidak dapat menyimpan file ini. Silakan coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il computer non è riuscito a salvare questo file. Riprovi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "パソコンはこのファイルを保存できませんでした。もう一度お試しください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O computador não conseguiu salvar este arquivo. Tente de novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Компьютер не смог сохранить этот файл. Попробуйте еще раз."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilgisayar bu dosyayı kaydedemedi. Lütfen yeniden deneyin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "电脑无法保存此文件。请重试。"
+          }
+        }
+      }
+    },
+    "upload_reason_type": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏لا يقبل الكمبيوتر الملفات من هذا النوع."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Computer nimmt Dateien dieser Art nicht an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The computer does not take files of this type."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El ordenador no acepta archivos de este tipo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏رایانه این نوع فایل را نمی‌پذیرد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L'ordinateur n'accepte pas les fichiers de ce type."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "कंप्यूटर इस तरह की फ़ाइलें नहीं लेता।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Komputer tidak menerima file jenis ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il computer non accetta file di questo tipo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "パソコンはこの種類のファイルに対応していません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O computador não aceita arquivos deste tipo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Компьютер не принимает файлы этого типа."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilgisayar bu türdeki dosyaları kabul etmiyor."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "电脑不接受此类型的文件。"
+          }
+        }
+      }
+    },
     "upload_too_large": {
       "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
       "extractionState": "manual",

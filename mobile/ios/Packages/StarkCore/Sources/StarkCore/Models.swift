@@ -359,10 +359,15 @@ public struct UploadResult: Decodable, Equatable, Sendable {
     public var id: Int
     public var filename: String
     public var status: String
-    enum CodingKeys: String, CodingKey { case id, filename, status }
+    /// why the PC could not read it, as a code (2.10; an older PC sends none): docs/android-companion.md
+    public var reason: String?
+    /// re-indexing on the PC helps
+    public var reindexHelps: Bool
+    enum CodingKeys: String, CodingKey { case id, filename, status, reason, reindexHelps = "reindex_helps" }
 
-    public init(id: Int, filename: String = "", status: String) {
+    public init(id: Int, filename: String = "", status: String, reason: String? = nil, reindexHelps: Bool = false) {
         (self.id, self.filename, self.status) = (id, filename, status)
+        (self.reason, self.reindexHelps) = (reason, reindexHelps)
     }
 
     /// nil while the PC is still reading the document, else whether it could
@@ -378,6 +383,9 @@ public struct UploadResult: Decodable, Equatable, Sendable {
         id = try c.value(.id, 0)
         filename = try c.value(.filename, "")
         status = try c.value(.status, "")
+        // something else than expected: the document's status is still good
+        reason = try? c.decode(String.self, forKey: .reason)
+        reindexHelps = (try? c.decode(Bool.self, forKey: .reindexHelps)) ?? false
     }
 }
 
