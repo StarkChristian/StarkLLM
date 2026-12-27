@@ -92,6 +92,7 @@ jobs:
         working-directory: desktop
         run: |
           $c = node -e "const {makeTestCert}=require('./build/make-test-cert');const p=require('./package.json');process.stdout.write(JSON.stringify(makeTestCert(process.env.RUNNER_TEMP+'/fixture-cert',p.build.win.signtoolOptions.publisherName[0])))" | ConvertFrom-Json
+          "::add-mask::$($c.password)"   # the key's password never shows in the log
           Import-Certificate -FilePath $c.cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
           Import-Certificate -FilePath $c.cer -CertStoreLocation Cert:\LocalMachine\TrustedPublisher | Out-Null
           $from = (Get-Content package.json -Raw | ConvertFrom-Json).version -replace '-.*$', ''
@@ -107,8 +108,28 @@ jobs:
           "FROM=$from" >> $env:GITHUB_ENV; "TO=$to" >> $env:GITHUB_ENV
       - name: The app refuses the update
         run: ./scripts/release/update-from-public.ps1 -From $env:FROM -To $env:TO -FromSetup (Get-ChildItem "$env:RUNNER_TEMP\from\*-Setup.exe").FullName -Files "$env:RUNNER_TEMP\fixture" -ExpectRefusal
+      # only screenshots and logs leave the runner: never an installer signed under the publisher name, never the key
+      - name: Nothing signed in the upload
+        if: always()
+        run: |
+          $bad = Get-ChildItem shots -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -notin '.png', '.log', '.txt' }
+          if ($bad) { $bad | Remove-Item -Force; "removed from the upload: $($bad.Name -join ', ')" }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: update-wrong-key
-          path: shots/
+          path: |
+            shots/*.png
+            shots/*.log
+            shots/*.txt
+      - name: The throw-away key and the signed files are deleted
+        if: always()
+        run: |
+          Remove-Item "$env:RUNNER_TEMP\fixture-cert", "$env:RUNNER_TEMP\fixture", "$env:RUNNER_TEMP\from", desktop\dist -Recurse -Force -ErrorAction SilentlyContinue
+          $name = (Get-Content desktop\package.json -Raw | ConvertFrom-Json).build.win.signtoolOptions.publisherName[0]
+          foreach ($store in 'Cert:\CurrentUser\My', 'Cert:\LocalMachine\Root', 'Cert:\LocalMachine\TrustedPublisher') {
+            Get-ChildItem $store | Where-Object { $_.Subject -eq "CN=$name" -or $_.Subject -eq "CN=`"$name`"" } | Remove-Item -DeleteKey -ErrorAction SilentlyContinue
+            Get-ChildItem $store | Where-Object { $_.Subject -eq "CN=$name" -or $_.Subject -eq "CN=`"$name`"" } | Remove-Item -ErrorAction SilentlyContinue
+          }
+          if (Test-Path "$env:RUNNER_TEMP\fixture-cert") { throw 'the throw-away key is still on the runner' }
+          'key and signed files deleted'
