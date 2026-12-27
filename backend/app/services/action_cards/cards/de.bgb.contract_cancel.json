@@ -81,7 +81,22 @@
    "title": "فسخ قرارداد (Kündigung)",
    "do": "در قراردادتان مهلت اعلام فسخ را ببینید. قراردادهای آنلاین باید در وب‌سایت دکمهٔ \"Verträge hier kündigen\" داشته باشند. یا پیش‌نویس پایین را بفرستید. تأییدیه را نگه دارید.",
    "why": "در بسیاری از قراردادهایی که از ۱ مارس ۲۰۲۲ بسته شده‌اند و خودبه‌خود تمدید شده‌اند، مهلت اعلام فسخ حداکثر یک ماه است. شرکت باید فسخ از طریق دکمه را تأیید کند. تاریخ دقیق در قرارداد شماست."
+  },
+  "ru": {
+   "title": "Расторгнуть договор (Kündigung)",
+   "do": "Найдите в договоре срок уведомления о расторжении. Для договоров, заключённых онлайн, на сайте должна быть кнопка «Verträge hier kündigen». Или отправьте черновик ниже. Сохраните подтверждение.",
+   "why": "Во многих договорах, заключённых с 1 марта 2022 года и продлившихся автоматически, срок уведомления может составлять не более одного месяца. Компания должна подтвердить расторжение, сделанное через кнопку. Точная дата указана в вашем договоре."
+  },
+  "hi": {
+   "title": "कोई कॉन्ट्रैक्ट रद्द करें (Kündigung)",
+   "do": "अपने कॉन्ट्रैक्ट में नोटिस की अवधि देखें। ऑनलाइन किए गए कॉन्ट्रैक्ट के लिए वेबसाइट पर \"Verträge hier kündigen\" बटन होना ज़रूरी है। या नीचे दिया गया मसौदा भेजें। पुष्टि संभालकर रखें।",
+   "why": "1 मार्च 2022 से किए गए ऐसे कई कॉन्ट्रैक्ट में, जो अपने-आप आगे बढ़ गए हैं, नोटिस की अवधि ज़्यादा से ज़्यादा एक महीना हो सकती है। बटन से किए गए रद्दीकरण की पुष्टि कंपनी को करनी होती है। सही तारीख़ आपके कॉन्ट्रैक्ट में लिखी है।"
+  },
+  "id": {
+   "title": "Mengakhiri kontrak (Kündigung)",
+   "do": "Lihat jangka waktu pemberitahuan di kontrak Anda. Kontrak yang dibuat secara online harus memiliki tombol \"Verträge hier kündigen\" di situs webnya. Atau kirim draf di bawah. Simpan konfirmasinya.",
+   "why": "Pada banyak kontrak yang dibuat sejak 1 Maret 2022 dan diperpanjang dengan sendirinya, jangka waktu pemberitahuan boleh paling lama satu bulan. Perusahaan wajib mengonfirmasi pengakhiran yang dilakukan melalui tombol tersebut. Tanggal pastinya tercantum dalam kontrak Anda."
   }
  },
- "text_hash": "sha256:3c73f4be08fec37c04604a0930d0ebb1322d0fc21da79f80555841ad1ca374fb"
+ "text_hash": "sha256:abf08d6bfc6e30a7a577dcb18f178fba418d8effb0add7dca6a3de03c67ec800"
 }

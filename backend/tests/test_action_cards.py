@@ -1,7 +1,7 @@
 """Action cards for official letters (law & services phase 1, plan-2026-12-23/law-phase0.md): off by default, a closed
 list of situations, deadlines counted by code (with § 193 BGB weekends and holidays only where the law says so), the
 model only classifies and extracts dates that are in the letter, card files are reviewed data with a hash, every text
-exists in the eleven languages, drafts are marked as made by an AI app, and cases that need a legal opinion are
+exists in every language of catalog.LANGS, drafts are marked as made by an AI app, and cases that need a legal opinion are
 referred instead of judged."""
 import json
 import re
@@ -177,7 +177,7 @@ def test_card_files_pass_and_a_changed_text_is_refused():
         assert any("text_hash" in p for p in catalog.problems(changed))
 
 
-def test_every_text_in_eleven_languages():
+def test_every_text_in_every_language():
     table = catalog.texts()
     assert set(table) == set(catalog.LANGS)
     for lang in catalog.LANGS:
@@ -189,6 +189,26 @@ def test_every_text_in_eleven_languages():
         for lang in ("en", "fa", "ja"):
             assert "(" in card["texts"][lang]["title"] or "\uff08" in card["texts"][lang]["title"] \
                 or card["mode"] == "refer" or card["id"] == "refer.de.tenancy", (card["id"], lang)
+
+
+def test_russian_hindi_and_indonesian_cards():
+    """The app window speaks ru, hi and id: the cards and the words around them do too, not English instead."""
+    assert {"ru", "hi", "id"} <= set(catalog.LANGS)
+    script = {"ru": re.compile("[\u0400-\u04ff]"), "hi": re.compile("[\u0900-\u097f]")}
+    for lang in ("ru", "hi", "id"):
+        assert ac._lang(lang) == lang and ac._lang(lang + "-XX") == lang
+        assert ac.labels(lang)["disclaimer"] != ac.labels("en")["disclaimer"], lang
+        for card in catalog.cards().values():
+            t = card["texts"][lang]
+            assert t["do"] != card["texts"]["en"]["do"], (card["id"], lang)
+            if lang in script:
+                assert script[lang].search(t["title"]), (card["id"], lang)
+            for term in re.findall(r"\(([A-Z][^()]*)\)", card["texts"]["de"]["title"]):
+                assert term in t["title"] or card["mode"] == "refer", (card["id"], lang, term)
+    cards = ac.build(DISMISSAL, facts("2026-12-15"), "ru", TODAY)
+    assert cards and all(script["ru"].search(c["title"]) for c in cards)
+    assert "\u0418\u0418" in ac.labels("ru")["draft_note"] and "AI" in ac.labels("hi")["draft_note"] \
+        and "AI" in ac.labels("id")["draft_note"]
 
 
 def test_unclear_facts_stay_out():
