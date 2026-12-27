@@ -70,6 +70,9 @@ WORDS: Dict[str, Dict[str, str]] = {
               r"|не (?:ждите|дожидайтесь)[^.\n]{0,30}(?:автоплат[её]ж\w*|списани\w+)",
         # Hindi (here and below): \w does not know the vowel signs, so a word in between is [^\s]+ and every pattern ends on a consonant
         "hi": r"(?:ऑटो[- ]?डेबिट|ऑटो[- ]?पे|ई-?मैंडेट|स्वचालित भुगतान|auto[- ]?debit|autopay|e-?mandate) (?:[^\s.\u0964]+ ){0,5}?(?:रद्द|बंद|निलंबित|रोक)",
+        "id": r"(?:auto ?debit|autodebet|auto ?debet|debit otomatis|debet otomatis|pendebetan otomatis|pembayaran otomatis) (?:\w+ ){0,5}?"
+              r"(?:dibatalkan|dihentikan|dinonaktifkan|dicabut|ditangguhkan|diblokir|tidak aktif lagi|sudah tidak aktif)"
+              r"|jangan (?:menunggu|tunggu|membayar|bayar)[^.\n]{0,30}(?:auto ?debit|autodebet|auto ?debet|debit otomatis|debet otomatis)",
         "tr": r"otomatik ödeme talimat\w* (?:\w+ ){0,3}?iptal\w*|otomatik ödeme ile ödeme yapmay\w*",
         "zh": r"代扣[^。！？\n]{0,12}(?:取消|终止|停止)|请勿通过[^。！？\n]{0,6}代扣|自动扣款[^。！？\n]{0,12}(?:取消|终止|停止)",
         "ja": r"口座振替[^。！？\n]{0,12}(?:停止|解除|取り消|取消|中止)",
@@ -84,6 +87,7 @@ WORDS: Dict[str, Dict[str, str]] = {
         "pt": r"nov[oa]s? (?:\w+ ){0,2}?(?:conta|iban|dados banc[áa]rios|chave pix)",
         "ru": r"нов\w+ (?:\w+ ){0,2}?(?:сч[её]т\w*|реквизит\w*|iban)",
         "hi": r"(?:नय[ाे]|नए|नई) (?:[^\s.\u0964]+ ){0,2}?(?:खात|बैंक विवरण|बैंक डिटेल|अकाउंट|iban|upi)",
+        "id": r"(?:rekening|nomor rekening|no\.? rek(?:ening)?|norek|iban) (?:\w+ ){0,2}?(?:yang )?baru|rekening pengganti",
         "tr": r"yeni (?:\w+ ){0,2}?(?:hesab?\w*|iban\w*)",
         "zh": r"新的?[^。！？\n]{0,6}(?:账户|账号|帐户)",
         "ja": r"新しい[^。！？\n]{0,8}口座|新口座",
@@ -169,6 +173,7 @@ WORDS: Dict[str, Dict[str, str]] = {
         "pt": r"n[úu]mero (?:\w+ ){0,2}?(?:do |de )?(?:seu |sua |o )?cart[ãa]o",
         "ru": r"(?:номер\w*|данны\w+|реквизит\w*) (?:\w+ ){0,2}?карт\w+",
         "hi": r"कार्ड (?:[^\s.\u0964]+ ){0,2}?(?:नंबर|नम्बर|विवरण|डिटेल)",
+        "id": r"(?:nomor|no\.?) (?:\w+ ){0,2}?kartu(?! keluarga| tanda| identitas| bpjs| peserta| pelajar| nama)",
         "tr": r"kart numara\w*",
         "zh": r"银行卡号|卡号",
         "ja": r"カード番号",
@@ -182,6 +187,7 @@ WORDS: Dict[str, Dict[str, str]] = {
         "pt": r"cvv2?|cvc2?|c[óo]digo de seguran[çc]a",
         "ru": r"cvv2?|cvc2?|код\w* безопасности|тр[её]хзначн\w+ код\w*",
         "hi": r"cvv2?|cvc2?|सीवीव|(?:सुरक्षा|सिक्योरिटी) कोड",
+        "id": r"cvv2?|cvc2?|kode keamanan",
         "tr": r"cvv2?|cvc2?|güvenlik kod\w*",
         "zh": r"cvv2?|cvc2?|安全码",
         "ja": r"cvv2?|cvc2?|セキュリティコード",
@@ -272,6 +278,9 @@ WORDS: Dict[str, Dict[str, str]] = {
               r"|(?:повторн\w+|нов\w+) доставк\w+",
         "hi": r"(?:पत[ाे]|एड्रेस|जानकारी|विवरण|डिटेल[^\s]*) (?:[^\s.\u0964]+ ){0,3}?(?:अपडेट|कन्फ़?र्म|पुष्ट|सत्यापित|वेरिफ़?ा[^\s]*|दर्ज|सही|पूर[ाी]) ?(?:कर|कीज)"
               r"|(?:दोबारा|फिर से|पुनः|नई) (?:[^\s.\u0964]+ ){0,2}?डिलीवर|डिलीवरी (?:[^\s.\u0964]+ ){0,3}?(?:री-?शेड्यूल|शेड्यूल|बुक)",
+        "id": r"(?:perbarui|memperbarui|perbaharui|update(?= (?:alamat|\w+ (?:anda|diri|alamat|pengiriman|penerima)))|konfirmasi(?:kan)?|lengkapi|melengkapi|verifikasi|periksa|perbaiki|isi|masukkan) (?:kembali |ulang )?"
+              r"(?:alamat|data|informasi)(?: (?:alamat|pengiriman|penerima|diri))?(?: anda)?|(?:jadwalkan|atur|ajukan|minta) (?:ulang |kembali )?(?:jadwal )?(?:pengiriman|pengantaran)"
+              r"|(?:pengiriman|pengantaran) ulang",
         "tr": r"(?:adres|teslimat|bilgi)\w* (?:\w+ ){0,4}?(?:güncelle|doğrula|onayla|tamamla|düzelt|girin|giriniz|guncelle|dogrula|duzelt)\w*|yeniden (?:teslimat\w*|planla\w*)"
               r"|teslimat\w* (?:\w+ ){0,2}?planla\w*",
     },

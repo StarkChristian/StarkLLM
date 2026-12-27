@@ -11,6 +11,7 @@ LAST_LINE = {
     "Portuguese": "Escreva cada nova linha abaixo dos títulos em português.",
     "Russian": "Каждую новую строку под заголовками пишите по-русски.",
     "Hindi": "शीर्षकों के नीचे हर नई पंक्ति हिन्दी में लिखें।",
+    "Indonesian": "Tulis setiap baris baru di bawah judul dalam bahasa Indonesia.",
     "Turkish": "Başlıkların altındaki her yeni satırı Türkçe yaz.",
     "Chinese": "标题下面的每一个新行都用中文写。",
     "Japanese": "見出しの下の新しい行はすべて日本語で書いてください。",

@@ -11,6 +11,7 @@ const WORDS = {
   it: 'io tu lui lei noi voi loro il lo la gli le un uno una dei delle della di da e ma non è sono era hanno che chi cosa quando come perché dove quanto nel nella con per tra questo questa mio mia ciao buongiorno buonasera grazie sì molto',
   tr: 've bir bu şu için ile ama veya de da ki mi mı mu mü ne nasıl neden nerede kaç hangi kim ben sen biz siz onlar benim senin bizim sizin çok daha gibi kadar merhaba teşekkürler evet hayır',
   pt: 'não você vocês uma são também isso seu sua pelo pela muito com ao os em obrigado então fazer até quando',
+  id: 'yang dan tidak dengan untuk ini itu saya anda kami kita adalah akan sudah belum bisa dapat karena juga atau dari pada dalam oleh kepada telah harus terima kasih silakan mohon bagaimana apakah mengapa kapan tanggal surat pembayaran tagihan sebelum paling lambat jika atas tersebut bapak ibu',
   // not languages of the app: only so that such a text is not taken for Spanish, German or Turkish
   nl: 'het een niet van ik jij zijn wordt met voor ook maar deze dat naar bij heeft hebben kunt u uw moet',
   pl: 'nie jest się to na że jak ale czy dla przez proszę oraz tylko już być które może',
@@ -131,7 +132,7 @@ export function textLanguage(text, fallback = 'en') {
   return known / tokens.length >= 0.1 ? fallback : UNKNOWN;
 }
 
-const REGIONS = { en: 'en-US', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it-IT', tr: 'tr-TR', pt: 'pt-PT', ru: 'ru-RU', hi: 'hi-IN', nl: 'nl-NL', pl: 'pl-PL', fa: 'fa-IR', ar: 'ar-SA', zh: 'zh-CN', ja: 'ja-JP' };
+const REGIONS = { en: 'en-US', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it-IT', tr: 'tr-TR', pt: 'pt-PT', ru: 'ru-RU', hi: 'hi-IN', id: 'id-ID', nl: 'nl-NL', pl: 'pl-PL', fa: 'fa-IR', ar: 'ar-SA', zh: 'zh-CN', ja: 'ja-JP' };
 
 /** The language tag for the browser's speech (utterance.lang): the text's language, else the fallback. */
 export function speechLanguage(text, fallback = 'en') {

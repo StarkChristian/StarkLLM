@@ -129,7 +129,7 @@ def test_only_a_demand_for_vouchers_or_a_foreign_account_gets_the_warning_line()
 
 
 def test_the_warning_exists_in_the_ten_languages_and_is_taken_out_of_earlier_answers():
-    assert set(scam_alert.TEXTS) == {"en", "de", "fr", "es", "it", "pt", "ru", "hi", "tr", "ar", "fa", "zh", "ja"}
+    assert set(scam_alert.TEXTS) == {"en", "de", "fr", "es", "it", "pt", "ru", "hi", "id", "tr", "ar", "fa", "zh", "ja"}
     for code in scam_alert.TEXTS:
         for files in ([], ["09-notice.png"], ["a.pdf", "b.png"]):
             text = scam_alert.line(code, files)

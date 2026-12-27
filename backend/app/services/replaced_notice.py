@@ -21,6 +21,7 @@ TEXTS = {
     "pt": ("{file} foi substituído por [{by}].", "Ele cobrava {amount} até {date}; isso não precisa mais ser pago."),
     "ru": ("Вместо {file} теперь действует [{by}].", "В нем требовалось заплатить {amount} до {date}; платить это больше не нужно."),
     "hi": ("{file} की जगह अब [{by}] मान्य है।", "उसमें {date} तक {amount} चुकाने को कहा गया था; अब यह भुगतान नहीं करना है।"),
+    "id": ("{file} telah digantikan oleh [{by}].", "Surat itu menagih {amount} paling lambat {date}; jumlah itu tidak perlu dibayar lagi."),
     "tr": ("{file} belgesinin yerine [{by}] geçti.", "Bu belgede {date} tarihine kadar {amount} isteniyordu; artık ödenmesi gerekmiyor."),
     "ar": ("\u062a\u0645 \u0627\u0633\u062a\u0628\u062f\u0627\u0644 {file} \u0628\u0627\u0644\u0645\u0633\u062a\u0646\u062f [{by}].", "\u0643\u0627\u0646 \u064a\u0637\u0644\u0628 {amount} \u062d\u062a\u0649 {date}\u061b \u0648\u0644\u0645 \u064a\u0639\u062f \u0630\u0644\u0643 \u0645\u0633\u062a\u062d\u0642\u064b\u0627."),
     "fa": ("{file} \u0628\u0627 [{by}] \u062c\u0627\u06cc\u06af\u0632\u06cc\u0646 \u0634\u062f\u0647 \u0627\u0633\u062a.", "\u062f\u0631 \u0622\u0646 {amount} \u062a\u0627 {date} \u062e\u0648\u0627\u0633\u062a\u0647 \u0634\u062f\u0647 \u0628\u0648\u062f\u061b \u0627\u06cc\u0646 \u062f\u06cc\u06af\u0631 \u0644\u0627\u0632\u0645 \u0646\u06cc\u0633\u062a \u067e\u0631\u062f\u0627\u062e\u062a \u0634\u0648\u062f."),

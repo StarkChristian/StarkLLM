@@ -160,6 +160,7 @@ def test_the_note_exists_in_the_ten_languages_and_is_taken_out_of_earlier_answer
     ("pt", ["não pôde ser lido com segurança", "carta em papel", "antes de pagar", "não é um IBAN válido"]),
     ("ru", ["не удалось надежно прочитать", "бумажным письмом", "Перед оплатой", "недействительный IBAN"]),
     ("hi", ["ठीक से पढ़ा नहीं जा सका", "काग़ज़ वाले पत्र", "भुगतान से पहले", "मान्य IBAN नहीं"]),
+    ("id", ["tidak terbaca dengan pasti", "surat kertasnya", "sebelum membayar", "bukan IBAN yang valid"]),
     ("fa", ["\u062e\u0648\u0627\u0646\u062f\u0647 \u0646\u0634\u062f", "\u0646\u0627\u0645\u0647 \u06a9\u0627\u063a\u0630\u06cc", "\u067e\u06cc\u0634 \u0627\u0632 \u067e\u0631\u062f\u0627\u062e\u062a", "IBAN"]),
 ])
 def test_the_note_says_unreliable_and_check_on_paper(code, words):

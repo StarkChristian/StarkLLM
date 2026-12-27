@@ -45,7 +45,7 @@ import org.robolectric.Shadows.shadowOf
 /** Twelve languages, the largest text, dark and light, sideways, sharing, the app ended and started, background, widgets */
 class StatesTest : ScreenTest() {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
-    private val languages = listOf("en", "de", "es", "fr", "it", "tr", "ar", "fa", "zh", "ja", "pt", "ru", "hi")
+    private val languages = listOf("en", "de", "es", "fr", "it", "tr", "ar", "fa", "zh", "ja", "pt", "ru", "hi", "in")
 
     @Before
     fun freshApp() {

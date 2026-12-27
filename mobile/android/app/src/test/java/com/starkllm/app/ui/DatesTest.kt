@@ -71,7 +71,7 @@ class DatesTest {
 
     @Test
     fun `Arabic and the other languages stay Gregorian as before`() {
-        for (tag in listOf("ar", "de", "en", "es", "fr", "it", "tr", "zh-CN", "ja", "pt-BR", "pt-PT", "ru", "hi")) {
+        for (tag in listOf("ar", "de", "en", "es", "fr", "it", "tr", "zh-CN", "ja", "pt-BR", "pt-PT", "ru", "hi", "id")) {
             val locale = Locale.forLanguageTag(tag)
             // Arabic in Arabic digits; the others as before
             val before = Words.digits(LocalDate.of(2026, 11, 29).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)), locale)
@@ -180,7 +180,7 @@ class DatesTest {
 
     @Test
     fun `Gregorian in the other languages is as before`() {
-        for (tag in listOf("ar", "de", "en", "es", "fr", "it", "tr", "zh-CN", "ja", "pt-BR", "pt-PT", "ru", "hi")) {
+        for (tag in listOf("ar", "de", "en", "es", "fr", "it", "tr", "zh-CN", "ja", "pt-BR", "pt-PT", "ru", "hi", "id")) {
             val l = Locale.forLanguageTag(tag)
             assertEquals(tag, Dates.show("2026-11-29", l), Dates.deadline("2026-11-29", l, CalendarChoice.GREGORY))
         }

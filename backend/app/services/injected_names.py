@@ -34,6 +34,7 @@ TEXTS = {
     "pt": "(nome do arquivo oculto: ele se dirige a um sistema de IA)",
     "ru": "(имя файла скрыто: оно обращено к системе ИИ)",
     "hi": "(फ़ाइल का नाम छिपाया गया है: यह AI सिस्टम को संबोधित है)",
+    "id": "(nama file tidak ditampilkan: nama itu ditujukan kepada sistem AI)",
 }
 _LANGUAGE: ContextVar[str] = ContextVar("starkllm_name_language", default="en")
 _SEEN: ContextVar[Optional[Dict[str, str]]] = ContextVar("starkllm_hidden_names", default=None)

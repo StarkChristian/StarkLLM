@@ -4,7 +4,7 @@
 export const TEXT_LIMIT = 1500;     // each free text; the engine refuses more
 export const CALL_ME_LIMIT = 60;
 // the ten languages of the app, by number of speakers (as the other language pickers)
-export const ANSWER_LANGUAGES = ['en', 'zh', 'hi', 'es', 'ar', 'fr', 'pt', 'ru', 'de', 'ja', 'tr', 'fa', 'it'];
+export const ANSWER_LANGUAGES = ['en', 'zh', 'hi', 'es', 'ar', 'fr', 'pt', 'ru', 'id', 'de', 'ja', 'tr', 'fa', 'it'];
 
 /** The name of a language in the language of the app ("fa" in German: "Persisch"). */
 export function languageNameIn(code, uiLanguage) {

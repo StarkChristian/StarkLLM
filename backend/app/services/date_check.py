@@ -21,7 +21,7 @@ Then a line is written after the answer by rule, in the language of the answer: 
 documents the notice period ends on Saturday, 13 February 2027." The model's text is never changed; today, the date of
 the document, the start date and the dates of other letters are never looked at. Like payment_check.py the line is
 plain text of the answer (shown, saved and exported) and taken out of the earlier answers a model reads again (strip,
-through replaced_notice.strip). The texts in fr, es, it, pt, ru, hi, tr, ar, fa, zh and ja are drafts. Arabic script in escapes
+through replaced_notice.strip). The texts in fr, es, it, pt, ru, hi, id, tr, ar, fa, zh and ja are drafts. Arabic script in escapes
 (docs/RULES.md, R2).
 """
 import re
@@ -31,6 +31,7 @@ from typing import List, Optional, Tuple
 from app.services import date_facts, holiday_dates
 from app.services.dates_service import DATE_PATTERNS, _parse, date_order
 from app.services.date_check_texts import LETTER_TEXTS, TEXTS  # the correction lines, per language
+from app.services.locale_id_dates import ID_DAY as _ID_DAY, ID_MONTHS as _ID_MONTHS, ID_MONTH_NUMBERS, ID_WEEKDAY_OF
 from app.services.locale_rules import normalize_digits
 
 NEAR = 92  # days: a wrong count of a period of months lands within this of the right day
@@ -219,6 +220,8 @@ def say(d: date, language: Optional[str]) -> str:
         return f"{RU_WEEKDAYS[d.weekday()]}, {reply_letters.format_date(d.isoformat(), 'ru')}"
     if code == "hi":
         return f"{weekday}, {reply_letters.format_date(d.isoformat(), 'hi')}"
+    if code == "id":  # "Senin, 14 Desember 2026"
+        return f"{weekday_calendar.ID_WEEKDAYS.split()[d.weekday()]}, {d.day} {_ID_MONTHS[d.month - 1]} {d.year}"
     if code in ("zh", "ja"):
         return f"{reply_letters.format_date(d.isoformat(), code)}（{weekday}）"
     if code == "ar":
@@ -241,7 +244,7 @@ _NOTE_IN_ANSWER = re.compile(r"\(=\s*(?:%s),\s+(\d{1,2})\s+(%s)\s+(\d{4})\s*\)" 
     "|".join(_EN_DAYS), "|".join(_EN_MONTHS)))
 _NAME_CODES = {"english": "en", "german": "de", "french": "fr", "spanish": "es", "italian": "it", "turkish": "tr",
                "portuguese": "pt",
-               "russian": "ru", "hindi": "hi",
+               "russian": "ru", "hindi": "hi", "indonesian": "id",
                "arabic": "ar", "persian": "fa", "chinese": "zh", "japanese": "ja"}
 
 
@@ -284,6 +287,7 @@ WEEKDAY_TEXTS = {
     "pt": "**Correção:** {date} é {weekday}.",
     "ru": "**Исправление:** {date} — это {weekday}.",
     "hi": "**सुधार:** {date} को {weekday} है।",
+    "id": "**Koreksi:** {date} adalah hari {weekday}.",
     "tr": "**Düzeltme:** {date} bir {weekday} günüdür.",
     "ar": "**\u062a\u0635\u062d\u064a\u062d:** {date} \u064a\u0648\u0627\u0641\u0642 \u064a\u0648\u0645 {weekday}.",
     "fa": "**\u0627\u0635\u0644\u0627\u062d:** {date} \u0631\u0648\u0632 {weekday} \u0627\u0633\u062a.",
@@ -333,11 +337,11 @@ def _weekday_names():
             _AR_BARE[n[2:]] = i
     bare = "|".join(re.escape(n) for n in sorted(_AR_BARE, key=len, reverse=True))
     letter = _LETTER
-    rx = re.compile(rf"(?<![\w])(?:{latin})(?![\w])|(?<![\u0900-\u0963\u0971-\u097f])(?:{hindi})(?![\u0900-\u0963\u0971-\u097f])|(?<![{letter}])\u064a\u0648\u0645\s+(?:{bare})(?![{letter}])|"
+    rx = re.compile(rf"(?<![\w])(?:{latin})(?![\w])|{_ID_DAY}|(?<![\u0900-\u0963\u0971-\u097f])(?:{hindi})(?![\u0900-\u0963\u0971-\u097f])|(?<![{letter}])\u064a\u0648\u0645\s+(?:{bare})(?![{letter}])|"
                     rf"(?<![{letter}])(?:\u064a\u0648\u0645\s+)?(?:{arabic})"
                     rf"(?![{letter}])|(?<![{letter}])(?:\u0631\u0648\u0632\s+)?{persian}(?![{letter}])|(?:{cjk})",
                     re.IGNORECASE)
-    return rx, names
+    return rx, {**names, **ID_WEEKDAY_OF}  # the Indonesian names: only where _ID_DAY let them through
 
 
 _AR_BARE = {}
@@ -359,7 +363,7 @@ def _weekday_index(word: str) -> Optional[int]:
 
 # between a weekday and the date behind it: "Wednesday, 13 January", "Freitag, den 25.12.", "le vendredi 25",
 # "\u0627\u0644\u0633\u0628\u062a\u060c 13", "\u0634\u0646\u0628\u0647 \u06f2\u06f2 \u0628\u0647\u0645\u0646"; the Arabic "\u060c \u0648\u0630\u0644\u0643 \u064a\u0648\u0645" (that is on the day; Topol, 13 Dec 2026: "\u064a\u0648\u0645 **\u0627\u0644\u0623\u062d\u062f**\u060c \u0648\u0630\u0644\u0643 \u064a\u0648\u0645 **21 \u064a\u0646\u0627\u064a\u0631 2027**")
-_GAP_BEFORE = re.compile(r"[\s,\u060c]*(?:(?:den|dem|der|le|the|el|il|lo|dia)\s+|(?:\u0648\u0630\u0644\u0643\s+)?\u064a\u0648\u0645\s+)?",
+_GAP_BEFORE = re.compile(r"[\s,\u060c]*(?:(?:den|dem|der|le|the|el|il|lo|dia|tanggal|tgl\.?)\s+|(?:\u0648\u0630\u0644\u0643\s+)?\u064a\u0648\u0645\s+)?",
                          re.IGNORECASE)
 # between a date and the weekday behind it: "25.12.2026 (Montag)", "January 21 falls on a Tuesday", "13 Şubat 2027
 # Cumartesi", "2027年2月13日（土）", "2027年2月13日是星期六"; also a relative clause that links the date to its weekday
@@ -384,6 +388,7 @@ _GAP_AFTER = re.compile(r"\s*(?:[)\uff09]\s*(?=(?:is|falls|was|ist|fällt|est|to
                         r"(?:будет|был[ао]?)\s+)|[—–-]\s*(?:это\s+)?(?=[а-яё])|это\s+|"
                         r"(?:(?:这|那)一?天|当天|这|那|此日|该日)?\s*(?:是|为)|即|也就是|"
                         r"(?:को|के\s+दिन|का\s+दिन|यानी)\s+|"
+                        r"(?:(?:yang\s+)?(?:jatuh|bertepatan)\s+(?:pada|di|dengan)|adalah|ialah|merupakan|yaitu|yakni|pada)\s+(?:hari\s+)?|hari\s+|"
                         r"(?:で\s*[、，,]?\s*)?(?:(?:その日|この日|当日|同日|これ|それ)\s*[はが]|は)|で\s*[、，,]|"
                         r"(?:\u0627\u0644\u0630\u064a\s+)?\u064a\u0648\u0627\u0641\u0642\s+|\u0648\u0647\u0648\s+|"
                         r"(?:\u06a9\u0647|\u06cc\u0639\u0646\u06cc)\s+|"
@@ -412,6 +417,7 @@ def _month_words():
             _MONTH_WORDS[n.lower()] = i + 1
     _MONTH_WORDS.update({k: v for k, v in reply_letters.PT_MONTHS.items() if k not in _MONTH_WORDS})  # "marco"
     _MONTH_WORDS.update({**reply_letters.RU_MONTHS, **reply_letters.HI_MONTHS})  # "декабря", "декабрь", "декабре"; "दिसंबर"
+    _MONTH_WORDS.update({k: v for k, v in ID_MONTH_NUMBERS.items() if k not in _MONTH_WORDS})  # "desember", "pebruari"
     names = "|".join(re.escape(n) for n in sorted(_MONTH_WORDS, key=len, reverse=True))
     return re.compile(rf"(?<![\w\d.])(?:(?P<d1>\d{{1,2}})(?:\.|er|st|nd|rd|th|º)?\s+(?:de\s+)?(?P<m1>{names})|"
                       rf"(?P<m2>{names})\s+(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?)(?![\w])(?!,?\s*(?:de\s+)?\d)|"
@@ -473,6 +479,7 @@ _BACK_REFERENCE = re.compile(
     r"(?:будет|был[ао]?)\s+)?|"
     r"\b(?:bu|o)\s+(?:tarih|gün)(?:\s+bir)?\s+|"
     r"(?<![\u0900-\u0963\u0971-\u097f])(?:यह|वह|उस|इस)\s+(?:तारीख़?|तिथि|दिन)\s+(?:को\s+)?|"
+    r"\b(?:(?:tanggal|hari)\s+(?:ini|itu|tersebut)|itu)\s+(?:(?:jatuh|bertepatan)\s+(?:pada|di|dengan)|adalah|ialah|merupakan)\s+(?:hari\s+)?|"
     "\\b(?:\u0647\u0630\u0627|\u0630\u0644\u0643)\\s+(?:\u0627\u0644\u064a\u0648\u0645|\u0627\u0644\u062a\u0627\u0631\u064a\u062e)\\s+"
     "(?:(?:\u0647\u0648|\u064a\u0648\u0627\u0641\u0642|\u064a\u0635\u0627\u062f\u0641)\\s+)?|"
     "\\b(?:\u0627\u06cc\u0646|\u0622\u0646)\\s+(?:\u0631\u0648\u0632|\u062a\u0627\u0631\u06cc\u062e)\\s+"
@@ -507,7 +514,7 @@ WEEKDAY_ASKED = re.compile(
     "\u064a\u0648\u0645\\s+\u0645\u0646\\s+\u0627\u0644\u0623\u0633\u0628\u0648\u0639|"
     "\u0631\u0648\u0632(?:\u06cc)?\\s+(?:\u0627\u0632\\s+)?\u0647\u0641\u062a\u0647|"
     "\u0686\u0646\u062f[\\s\u200c]?\u0634\u0646\u0628\u0647|"
-    r"星期几|星期幾|周几|週幾|礼拜几|禮拜幾|何曜|(?:सप्ताह|हफ़?्ते)\s+का\s+(?:कौन[\s-]?सा\s+)?दिन|कौन[\s-]?सा\s+(?:दिन|वार)", re.IGNORECASE)
+    r"星期几|星期幾|周几|週幾|礼拜几|禮拜幾|何曜|(?:सप्ताह|हफ़?्ते)\s+का\s+(?:कौन[\s-]?सा\s+)?दिन|कौन[\s-]?सा\s+(?:दिन|वार)|\bhari\s+apa(?:kah)?\b|\bhari\s+ke\s*berapa\b", re.IGNORECASE)
 
 
 def _asked_alone(text: str, found) -> Optional[Tuple[int, int, int]]:
@@ -608,6 +615,8 @@ def weekday_name(i: int, language: Optional[str]) -> str:
         return PT_WEEKDAYS[i]
     if code == "ru":
         return RU_WEEKDAYS[i]
+    if code == "id":
+        return weekday_calendar.ID_WEEKDAYS.split()[i]
     names = weekday_calendar.LOCAL_WEEKDAYS.get(_LANGUAGE_NAMES.get(code, ""), "").split()
     return names[i] if len(names) == 7 else _EN_DAYS[i]
 
@@ -647,6 +656,7 @@ MISSING_TEXTS = {
     "pt": "**Correção:** {date} não existe; {month} tem {days} dias.",
     "ru": "**Исправление:** даты «{date}» не существует; дней в месяце {month} — {days}.",
     "hi": "**सुधार:** {date} जैसी कोई तारीख़ नहीं है; {month} में {days} दिन होते हैं।",
+    "id": "**Koreksi:** tanggal {date} tidak ada; bulan {month} hanya {days} hari.",
     "tr": "**Düzeltme:** {date} diye bir tarih yoktur; {month} {days} gün çeker.",
     "ar": "**\u062a\u0635\u062d\u064a\u062d:** \u0644\u0627 \u064a\u0648\u062c\u062f \u062a\u0627\u0631\u064a\u062e "
            "{date}\u061b \u0639\u062f\u062f \u0623\u064a\u0627\u0645 \u0634\u0647\u0631 {month} {days} \u064a\u0648\u0645\u064b\u0627.",
@@ -709,7 +719,7 @@ def _month_name(month: int, code: str) -> str:
         return reply_letters.RU_MONTH_NAMES[month - 1]
     if code in reply_letters.MONTHS:
         return reply_letters.MONTHS[code][month - 1]
-    return {"de": _DE_MONTHS, "tr": _TR_MONTHS}.get(code, _EN_MONTHS)[month - 1]
+    return {"de": _DE_MONTHS, "tr": _TR_MONTHS, "id": _ID_MONTHS}.get(code, _EN_MONTHS)[month - 1]
 
 
 def missing_line(answer: str, today: date, language: Optional[str]) -> str:

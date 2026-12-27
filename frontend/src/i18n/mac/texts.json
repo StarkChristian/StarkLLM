@@ -8,6 +8,7 @@
   "pt": "Este Mac não tem um lugar seguro para a chave (o Acesso às Chaves não está disponível).",
   "ru": "На этом Mac нет безопасного места для ключа (Связка ключей недоступна).",
   "hi": "इस Mac पर कुंजी के लिए कोई सुरक्षित जगह नहीं है (कीचेन उपलब्ध नहीं है)।",
+  "id": "Mac ini tidak memiliki tempat yang aman untuk kunci (Rantai Kunci tidak tersedia).",
   "tr": "Bu Mac'te anahtar için güvenli bir yer yok (Anahtar Zinciri kullanılamıyor).",
   "ar": "لا يوجد على هذا الـ Mac مكان آمن للمفتاح (سلسلة المفاتيح غير متاحة).",
   "fa": "این مک جای امنی برای کلید ندارد (Keychain در دسترس نیست).",
@@ -23,6 +24,7 @@
   "pt": "O StarkLLM pode trancar seus documentos e o texto que guarda sobre eles. Se alguém copiar os arquivos deste Mac (um notebook perdido, um backup em uma pasta na nuvem, outra pessoa usando este computador), verá apenas dados embaralhados. A chave fica neste Mac, trancada com o Acesso às Chaves da sua conta; você não precisa digitar nenhuma senha.",
   "ru": "StarkLLM может заблокировать ваши документы и текст, который он о них хранит. Если кто-то скопирует файлы с этого Mac (потерянный ноутбук, резервная копия в облачной папке, другой человек за этим компьютером), он увидит только зашифрованные данные. Ключ остается на этом Mac под защитой Связки ключей вашей учетной записи; пароль вводить не нужно.",
   "hi": "StarkLLM आपके दस्तावेज़ और उनके बारे में रखा गया टेक्स्ट लॉक कर सकता है। अगर कोई इस Mac से फ़ाइलें कॉपी करता है (खोया हुआ लैपटॉप, क्लाउड फ़ोल्डर में रखा बैकअप, इस कंप्यूटर का इस्तेमाल करने वाला कोई और व्यक्ति), तो उसे सिर्फ़ बेतरतीब डेटा दिखता है। कुंजी इसी Mac पर रहती है, आपके खाते के कीचेन से लॉक होकर; आपको कोई पासवर्ड नहीं लिखना पड़ता।",
+  "id": "StarkLLM dapat mengunci dokumen Anda dan teks yang disimpannya tentang dokumen itu. Jika seseorang menyalin file dari Mac ini (laptop hilang, cadangan di folder cloud, orang lain yang memakai komputer ini), ia hanya melihat data acak. Kuncinya tetap berada di Mac ini, dikunci dengan Rantai Kunci akun Anda; Anda tidak perlu mengetik kata sandi.",
   "tr": "StarkLLM, belgelerinizi ve onlar hakkında tuttuğu metni kilitleyebilir. Biri bu Mac'teki dosyaları kopyalarsa (kaybolan bir dizüstü bilgisayar, bir bulut klasöründeki yedek, bu bilgisayarı kullanan başka biri), yalnızca karışık veri görür. Anahtar bu Mac'te, hesabınızın Anahtar Zinciri ile kilitli olarak kalır; parola yazmazsınız.",
   "ar": "يستطيع StarkLLM قفل مستنداتك والنصوص التي يحتفظ بها عنها. إذا نسخ أحدهم الملفات من هذا الـ Mac (حاسوب محمول مفقود، أو نسخة احتياطية في مجلد سحابي، أو شخص آخر يستخدم هذا الكمبيوتر)، فلن يرى سوى بيانات مشوّشة. يبقى المفتاح على هذا الـ Mac مقفلًا بسلسلة المفاتيح لحسابك؛ ولا تحتاج إلى كتابة كلمة مرور.",
   "fa": "StarkLLM می‌تواند اسناد شما و متن‌هایی را که دربارهٔ آن‌ها نگه می‌دارد قفل کند. اگر کسی فایل‌ها را از این مک کپی کند (لپ‌تاپ گم‌شده، نسخهٔ پشتیبان در یک پوشهٔ ابری، شخص دیگری که از این رایانه استفاده می‌کند)، فقط داده‌های درهم و ناخوانا می‌بیند. کلید روی همین مک می‌ماند و با Keychain حساب کاربری شما قفل می‌شود؛ لازم نیست گذرواژه‌ای تایپ کنید.",
@@ -38,6 +40,7 @@
   "pt": "Destrancar com o Acesso às Chaves",
   "ru": "Разблокировать с помощью Связки ключей",
   "hi": "कीचेन से अनलॉक करें",
+  "id": "Buka kunci dengan Rantai Kunci",
   "tr": "Anahtar Zinciri ile kilidi aç",
   "ar": "إلغاء القفل باستخدام سلسلة المفاتيح",
   "fa": "باز کردن قفل با Keychain",
@@ -53,6 +56,7 @@
   "pt": "Em um Mac novo ou em uma nova conta de usuário, digite sua chave de recuperação:",
   "ru": "На новом Mac или в новой учетной записи пользователя введите вместо этого ключ восстановления:",
   "hi": "नए Mac पर या नए उपयोगकर्ता खाते में इसकी जगह अपनी रिकवरी कुंजी लिखें:",
+  "id": "Di Mac baru atau di akun pengguna baru, masukkan kunci pemulihan Anda sebagai gantinya:",
   "tr": "Yeni bir Mac'te veya yeni bir kullanıcı hesabında bunun yerine kurtarma anahtarınızı girin:",
   "ar": "على جهاز Mac جديد أو حساب مستخدم جديد، أدخل مفتاح الاسترداد بدلًا من ذلك:",
   "fa": "در یک مک جدید یا حساب کاربری جدید، به جای آن کلید بازیابی خود را وارد کنید:",
@@ -68,6 +72,7 @@
   "pt": "Você recebe uma chave de recuperação uma única vez. Anote-a e guarde-a longe deste Mac: ela é a única forma de voltar a ter acesso se você apagar este Mac ou mudar para um novo. Em um arquivo grande, a ativação leva alguns minutos; mantenha o StarkLLM aberto.",
   "ru": "Ключ восстановления вы получаете один раз. Запишите его и храните отдельно от этого Mac: это единственный способ вернуть доступ, если вы сотрете этот Mac или перейдете на новый. Для большого архива включение занимает несколько минут; не закрывайте StarkLLM.",
   "hi": "रिकवरी कुंजी आपको एक ही बार मिलती है। इसे लिख लें और इस Mac से अलग रखें: अगर आप यह Mac मिटा दें या नए Mac पर जाएँ, तो वापस आने का यही एक रास्ता है। बड़े संग्रह के लिए चालू करने में कुछ मिनट लगते हैं; StarkLLM खुला रखें।",
+  "id": "Anda mendapatkan kunci pemulihan satu kali. Catat dan simpan jauh dari Mac ini: kunci itu satu-satunya jalan masuk kembali jika Anda menghapus Mac ini atau pindah ke Mac baru. Untuk arsip besar, pengaktifan memerlukan beberapa menit; biarkan StarkLLM tetap terbuka.",
   "tr": "Bir kez kurtarma anahtarı alırsınız. Bunu yazın ve bu Mac'ten uzakta saklayın: bu Mac'i silerseniz veya yeni bir Mac'e geçerseniz geri dönmenin tek yolu budur. Büyük bir arşivde açma işlemi birkaç dakika sürer; StarkLLM'i açık tutun.",
   "ar": "ستحصل على مفتاح استرداد مرة واحدة. اكتبه واحفظه بعيدًا عن هذا الـ Mac: إنه الطريقة الوحيدة للعودة إذا محوت هذا الـ Mac أو انتقلت إلى جهاز جديد. يستغرق التشغيل بضع دقائق للأرشيف الكبير؛ أبقِ StarkLLM مفتوحًا.",
   "fa": "یک کلید بازیابی فقط یک بار دریافت می‌کنید. آن را یادداشت کنید و جدا از این مک نگه دارید: اگر این مک را پاک کنید یا به مک جدیدی بروید، تنها راه دسترسی دوباره همین است. روشن کردن آن برای یک بایگانی بزرگ چند دقیقه طول می‌کشد؛ StarkLLM را باز نگه دارید.",
@@ -83,6 +88,7 @@
   "pt": "Esta chave é mostrada só agora e não é armazenada em lugar nenhum. Sem ela e sem a sua conta neste Mac, ninguém consegue abrir os documentos protegidos, nem mesmo nós.",
   "ru": "Этот ключ показывается только сейчас и нигде не хранится. Без него и без вашей учетной записи на этом Mac защищенные документы не сможет открыть никто, включая нас.",
   "hi": "यह कुंजी सिर्फ़ अभी दिखाई जा रही है और कहीं सेव नहीं होती। इसके बिना और इस Mac पर आपके खाते के बिना सुरक्षित दस्तावेज़ कोई भी नहीं खोल सकता, हम भी नहीं।",
+  "id": "Kunci ini hanya ditampilkan sekarang dan tidak disimpan di mana pun. Tanpa kunci ini dan tanpa akun Anda di Mac ini, dokumen yang dilindungi tidak dapat dibuka oleh siapa pun, termasuk kami.",
   "tr": "Bu anahtar yalnızca şimdi gösterilir ve hiçbir yerde saklanmaz. O olmadan ve bu Mac'teki hesabınız olmadan, korunan belgeleri bizim de dahil olduğumuz hiç kimse açamaz.",
   "ar": "يُعرض هذا المفتاح الآن فقط ولا يُخزَّن في أي مكان. بدونه وبدون حسابك على هذا الـ Mac، لا يستطيع أحد فتح المستندات المحمية، ولا حتى نحن.",
   "fa": "این کلید فقط همین حالا نمایش داده می‌شود و هیچ جا ذخیره نمی‌شود. بدون آن و بدون حساب شما روی این مک، هیچ‌کس، حتی ما، نمی‌تواند اسناد محافظت‌شده را باز کند.",
@@ -98,6 +104,7 @@
   "pt": "Qualquer coisa no seu Mac enquanto o StarkLLM está aberto e você está conectado",
   "ru": "Все, что есть на вашем Mac, пока StarkLLM открыт и вы вошли в систему",
   "hi": "आपके Mac पर कुछ भी, जब StarkLLM खुला हो और आपने साइन इन किया हो",
+  "id": "Apa pun di Mac Anda selama StarkLLM terbuka dan Anda sedang masuk",
   "tr": "StarkLLM açıkken ve oturumunuz açıkken Mac'inizdeki herhangi bir şey",
   "ar": "أي شيء على جهاز Mac الخاص بك أثناء فتح StarkLLM وتسجيل دخولك",
   "fa": "هر چیزی روی مک شما تا وقتی StarkLLM باز است و شما وارد حساب خود شده‌اید",
@@ -113,6 +120,7 @@
   "pt": "Outros programas executados na sua conta neste Mac",
   "ru": "Другие программы, работающие под вашей учетной записью на этом Mac",
   "hi": "इस Mac पर आपके खाते में चल रहे दूसरे प्रोग्राम",
+  "id": "Program lain yang berjalan di akun Anda di Mac ini",
   "tr": "Bu Mac'te hesabınız altında çalışan diğer programlar",
   "ar": "البرامج الأخرى العاملة ضمن حسابك على هذا الـ Mac",
   "fa": "برنامه‌های دیگری که زیر حساب شما روی این مک اجرا می‌شوند",
@@ -128,6 +136,7 @@
   "pt": "Opcional: pedir uma frase secreta toda vez que o StarkLLM for iniciado. Sem ela, qualquer pessoa que possa usar sua conta aberta neste Mac consegue abrir seus documentos. Com ela, essa pessoa também precisa da frase secreta. Ela nunca é salva; se você esquecê-la, a chave de recuperação é a forma de voltar a ter acesso.",
   "ru": "Необязательно: спрашивать парольную фразу при каждом запуске StarkLLM. Без нее любой, кто может пользоваться вашей открытой учетной записью на этом Mac, может открыть ваши документы. С ней ему понадобится еще и парольная фраза. Она никогда не сохраняется; если вы ее забудете, вернуть доступ можно с помощью ключа восстановления.",
   "hi": "वैकल्पिक: StarkLLM हर बार चालू होते समय पासफ़्रेज़ माँगे। इसके बिना, जो भी इस Mac पर आपका खुला खाता इस्तेमाल कर सकता है, वह आपके दस्तावेज़ खोल सकता है। इसके साथ उसे पासफ़्रेज़ भी चाहिए। यह कभी सेव नहीं होता; अगर आप इसे भूल जाएँ, तो रिकवरी कुंजी ही वापस आने का रास्ता है।",
+  "id": "Opsional: minta frasa sandi setiap kali StarkLLM dimulai. Tanpa frasa sandi, siapa pun yang dapat memakai akun Anda yang sedang terbuka di Mac ini dapat membuka dokumen Anda. Dengan frasa sandi, orang itu juga memerlukan frasa sandinya. Frasa sandi tidak pernah disimpan; jika Anda lupa, kunci pemulihan adalah jalan masuk kembali.",
   "tr": "İsteğe bağlı: StarkLLM her başladığında parola sorulsun. Parola olmadan, bu Mac'te açık olan hesabınızı kullanabilen herkes belgelerinizi açabilir. Parola sorulduğunda, bu kişilerin parolayı da bilmesi gerekir. Parola hiçbir zaman kaydedilmez; unutursanız geri dönmenin yolu kurtarma anahtarıdır.",
   "ar": "اختياري: طلب عبارة مرور في كل مرة يبدأ فيها StarkLLM. بدونها، يستطيع أي شخص يمكنه استخدام حسابك المفتوح على هذا الـ Mac فتح مستنداتك. ومعها، يحتاج أيضًا إلى عبارة المرور. لا تُحفظ أبدًا؛ ومفتاح الاسترداد هو طريق العودة إذا نسيتها.",
   "fa": "اختیاری: هر بار که StarkLLM شروع به کار می‌کند عبارت عبور پرسیده شود. بدون آن، هر کسی که بتواند از حساب باز شما روی این مک استفاده کند می‌تواند اسناد شما را باز کند. با آن، به عبارت عبور هم نیاز دارد. این عبارت هرگز ذخیره نمی‌شود؛ اگر فراموشش کنید، کلید بازیابی راه دسترسی دوباره است.",
@@ -143,6 +152,7 @@
   "pt": "Este Mac não tem um lugar seguro para a frase secreta (o Acesso às Chaves não está disponível).",
   "ru": "На этом Mac нет безопасного места для парольной фразы (Связка ключей недоступна).",
   "hi": "इस Mac पर पासफ़्रेज़ के लिए कोई सुरक्षित जगह नहीं है (कीचेन उपलब्ध नहीं है)।",
+  "id": "Mac ini tidak memiliki tempat yang aman untuk frasa sandi (Rantai Kunci tidak tersedia).",
   "tr": "Bu Mac'te parola için güvenli bir yer yok (Anahtar Zinciri kullanılamıyor).",
   "ar": "لا يوجد على هذا الـ Mac مكان آمن لعبارة المرور (سلسلة المفاتيح غير متاحة).",
   "fa": "این مک جای امنی برای عبارت عبور ندارد (Keychain در دسترس نیست).",
@@ -158,6 +168,7 @@
   "pt": "A frase secreta fica neste Mac, trancada com o Acesso às Chaves da sua conta, para que o StarkLLM possa fazer backups sem perguntar. Anote-a também: depois de apagar este Mac ou em outro Mac, você precisará dela para abrir os backups.",
   "ru": "Парольная фраза хранится на этом Mac под защитой Связки ключей вашей учетной записи, поэтому StarkLLM может делать резервные копии, не спрашивая. Запишите ее тоже: после стирания этого Mac или на другом Mac она понадобится, чтобы открыть резервные копии.",
   "hi": "पासफ़्रेज़ इसी Mac पर, आपके खाते के कीचेन से लॉक करके रखा जाता है, ताकि StarkLLM बिना पूछे बैकअप बना सके। इसे लिखकर भी रख लें: यह Mac मिटाने के बाद या किसी और Mac पर बैकअप खोलने के लिए आपको यही चाहिए।",
+  "id": "Frasa sandi disimpan di Mac ini, dikunci dengan Rantai Kunci akun Anda, sehingga StarkLLM dapat membuat cadangan tanpa bertanya. Catat juga frasa sandi itu: setelah menghapus Mac ini atau di Mac lain, Anda memerlukannya untuk membuka cadangan.",
   "tr": "Parola bu Mac'te, hesabınızın Anahtar Zinciri ile kilitli olarak saklanır; böylece StarkLLM sormadan yedek alabilir. Bunu ayrıca yazıp saklayın: bu Mac'i sildikten sonra veya başka bir Mac'te yedekleri açmak için gerekir.",
   "ar": "تُحفظ عبارة المرور على هذا الـ Mac مقفلة بسلسلة المفاتيح لحسابك، حتى يتمكن StarkLLM من إنشاء النسخ الاحتياطية دون أن يسألك. اكتبها أيضًا: بعد محو هذا الـ Mac أو على جهاز آخر ستحتاج إليها لفتح النسخ الاحتياطية.",
   "fa": "عبارت عبور روی همین مک و قفل‌شده با Keychain حساب شما نگه داشته می‌شود تا StarkLLM بتواند بدون پرسیدن نسخهٔ پشتیبان بسازد. آن را جایی هم یادداشت کنید: پس از پاک کردن این مک یا روی مک دیگری، برای باز کردن نسخه‌های پشتیبان به آن نیاز دارید.",
@@ -173,6 +184,7 @@
   "pt": "FileVault, a criptografia de disco do macOS (também recomendada)",
   "ru": "FileVault, шифрование диска в macOS (тоже рекомендуется)",
   "hi": "FileVault, macOS का डिस्क एन्क्रिप्शन (इसे भी चालू करने की सलाह है)",
+  "id": "FileVault, enkripsi disk macOS (juga disarankan)",
   "tr": "FileVault, macOS'in disk şifrelemesi (ayrıca önerilir)",
   "ar": "FileVault، تشفير القرص في macOS (يوصى به أيضًا)",
   "fa": "FileVault، رمزگذاری دیسک macOS (این هم توصیه می‌شود)",
@@ -188,6 +200,7 @@
   "pt": "A proteção do StarkLLM tranca seus documentos, chats e o índice de pesquisa. O macOS também pode trancar o disco inteiro (FileVault). Isso cobre o que o StarkLLM não consegue: nomes e títulos de arquivos, os próprios programas e vestígios de arquivos que foram excluídos antes. Abra Ajustes do Sistema > Privacidade e Segurança > FileVault e ative-o. Se ele mostrar uma chave de recuperação, guarde-a em um lugar seguro, longe deste Mac.",
   "ru": "Защита в StarkLLM блокирует ваши документы, чаты и поисковый индекс. macOS может также заблокировать весь диск (FileVault). Это закрывает то, чего StarkLLM не может: имена и заголовки файлов, сами программы и следы файлов, удаленных раньше. Откройте Системные настройки > Конфиденциальность и безопасность > FileVault и включите его. Если он покажет ключ восстановления, храните его в надежном месте, отдельно от этого Mac.",
   "hi": "StarkLLM की सुरक्षा आपके दस्तावेज़, चैट और खोज इंडेक्स लॉक करती है। macOS पूरी डिस्क भी लॉक कर सकता है (FileVault)। यह वह सब ढकता है जो StarkLLM नहीं ढक सकता: फ़ाइलों के नाम और शीर्षक, ख़ुद प्रोग्राम, और पहले हटाई गई फ़ाइलों के निशान। सिस्टम सेटिंग्स > गोपनीयता और सुरक्षा > FileVault खोलें और इसे चालू करें। अगर यह आपको रिकवरी कुंजी दिखाए, तो उसे किसी सुरक्षित जगह, इस Mac से अलग रखें।",
+  "id": "Perlindungan di StarkLLM mengunci dokumen, chat, dan indeks pencarian Anda. macOS juga dapat mengunci seluruh disk (FileVault). Itu mencakup hal yang tidak dapat dilakukan StarkLLM: nama dan judul file, program itu sendiri, dan jejak file yang pernah dihapus. Buka Pengaturan Sistem > Privasi & Keamanan > FileVault lalu aktifkan. Jika kunci pemulihan ditampilkan, simpan di tempat yang aman, jauh dari Mac ini.",
   "tr": "StarkLLM'deki koruma belgelerinizi, sohbetlerinizi ve arama dizininizi kilitler. macOS ayrıca tüm diski kilitleyebilir (FileVault). Bu, StarkLLM'in kapsayamadığı şeyleri korur: dosya adları ve başlıklar, programların kendisi ve daha önce silinmiş dosyaların izleri. Sistem Ayarları > Gizlilik ve Güvenlik > FileVault bölümünü açın ve etkinleştirin. Size bir kurtarma anahtarı gösterilirse onu bu Mac'ten uzakta, güvenli bir yerde saklayın.",
   "ar": "تقفل الحماية في StarkLLM مستنداتك ومحادثاتك وفهرس البحث. ويمكن لـ macOS أيضًا قفل القرص بالكامل (FileVault). يغطي ذلك ما لا يستطيعه StarkLLM: أسماء الملفات والعناوين، والبرامج نفسها، وآثار الملفات التي حُذفت سابقًا. افتح إعدادات النظام > الخصوصية والأمان > FileVault وشغّله. إذا عُرض لك مفتاح استرداد، فاحفظه في مكان آمن، بعيدًا عن هذا الـ Mac.",
   "fa": "محافظت در StarkLLM اسناد، گفتگوها و نمایهٔ جستجوی شما را قفل می‌کند. macOS هم می‌تواند کل دیسک را قفل کند (FileVault). این کار چیزهایی را پوشش می‌دهد که از دست StarkLLM برنمی‌آید: نام فایل‌ها و عنوان‌ها، خود برنامه‌ها و ردپای فایل‌هایی که پیش‌تر حذف شده‌اند. در تنظیمات سیستم مک، Privacy & Security > FileVault را باز کنید و آن را روشن کنید. اگر کلید بازیابی نشان داده شد، آن را در جای امنی، جدا از این مک، نگه دارید.",
@@ -203,6 +216,7 @@
   "pt": "A lista mostra o host e o tamanho, nunca o caminho do endereço, um termo de pesquisa ou um nome de arquivo. Ela é mantida somente neste Mac. As conexões de outros programas (o próprio Ollama, seu navegador) não são do StarkLLM: o Monitor de Atividade do macOS mostra o uso de rede de cada programa.",
   "ru": "Список показывает узел и размер и никогда — путь адреса, поисковый запрос или имя файла. Он хранится только на этом Mac. Соединения других программ (самой Ollama, вашего браузера) не относятся к StarkLLM: «Мониторинг системы» в macOS показывает, как каждая программа использует сеть.",
   "hi": "सूची होस्ट और आकार दिखाती है, कभी पते का पाथ, खोज का शब्द या फ़ाइल का नाम नहीं। वह सिर्फ़ इस Mac पर रखी जाती है। दूसरे प्रोग्रामों के कनेक्शन (ख़ुद Ollama, आपका ब्राउज़र) StarkLLM के नहीं हैं: macOS का ऐक्टिविटी मॉनिटर हर प्रोग्राम का नेटवर्क इस्तेमाल दिखाता है।",
+  "id": "Daftar ini menampilkan host dan ukurannya, tidak pernah jalur alamat, kata pencarian, atau nama file. Daftar ini hanya disimpan di Mac ini. Koneksi program lain (Ollama sendiri, browser Anda) bukan milik StarkLLM: Monitor Aktivitas di macOS menampilkan penggunaan jaringan setiap program.",
   "tr": "Liste ana bilgisayar adını ve boyutu gösterir; adres yolunu, arama terimini veya dosya adını asla göstermez. Yalnızca bu Mac'te tutulur. Diğer programların bağlantıları (Ollama'nın kendisi, tarayıcınız) StarkLLM'e ait değildir: macOS'in Etkinlik Monitörü her programın ağ kullanımını gösterir.",
   "ar": "تعرض القائمة المضيف والحجم، ولا تعرض أبدًا مسار العنوان أو مصطلح البحث أو اسم الملف. تُحفظ على هذا الـ Mac فقط. اتصالات البرامج الأخرى (Ollama نفسه، ومتصفحك) لا تخص StarkLLM: يعرض «مراقب النشاط» في macOS استخدام كل برنامج للشبكة.",
   "fa": "این فهرست فقط میزبان و اندازه را نشان می‌دهد، هرگز مسیر آدرس، عبارت جستجو یا نام فایل را نشان نمی‌دهد. فقط روی همین مک نگه داشته می‌شود. اتصال‌های برنامه‌های دیگر (خود Ollama، مرورگر شما) مربوط به StarkLLM نیستند: برنامهٔ Activity Monitor در macOS مصرف شبکهٔ هر برنامه را نشان می‌دهد.",
@@ -218,6 +232,7 @@
   "pt": "O macOS pode perguntar se o StarkLLM pode aceitar conexões de entrada ou encontrar dispositivos na rede local. Permita, para que seu celular possa acessar este Mac.",
   "ru": "macOS может спросить, можно ли StarkLLM принимать входящие подключения или искать устройства в локальной сети. Разрешите, чтобы ваш телефон мог связаться с этим Mac.",
   "hi": "macOS पूछ सकता है कि StarkLLM आने वाले कनेक्शन स्वीकार कर सकता है या लोकल नेटवर्क के डिवाइस ढूँढ सकता है या नहीं। अनुमति दें, ताकि आपका फ़ोन इस Mac तक पहुँच सके।",
+  "id": "macOS mungkin bertanya apakah StarkLLM boleh menerima koneksi masuk atau menemukan perangkat di jaringan lokal. Izinkan, agar ponsel Anda dapat menjangkau Mac ini.",
   "tr": "macOS, StarkLLM'in gelen bağlantıları kabul edip edemeyeceğini veya yerel ağdaki aygıtları bulup bulamayacağını sorabilir. Telefonunuzun bu Mac'e ulaşabilmesi için izin verin.",
   "ar": "قد يسأل macOS عما إذا كان يُسمح لـ StarkLLM بقبول الاتصالات الواردة أو بالعثور على الأجهزة في الشبكة المحلية. اسمح بذلك ليتمكن هاتفك من الوصول إلى هذا الـ Mac.",
   "fa": "ممکن است macOS بپرسد که آیا StarkLLM اجازه دارد اتصال‌های ورودی را بپذیرد یا دستگاه‌های شبکهٔ محلی را پیدا کند. اجازه دهید تا تلفن شما بتواند به این مک وصل شود.",
@@ -233,6 +248,7 @@
   "pt": "Este Mac não tem um lugar seguro para a senha (o Acesso às Chaves não está disponível).",
   "ru": "На этом Mac нет безопасного места для пароля (Связка ключей недоступна).",
   "hi": "इस Mac पर पासवर्ड के लिए कोई सुरक्षित जगह नहीं है (कीचेन उपलब्ध नहीं है)।",
+  "id": "Mac ini tidak memiliki tempat aman untuk kata sandi (Rantai Kunci tidak tersedia).",
   "tr": "Bu Mac'te parola için güvenli bir yer yok (Anahtar Zinciri kullanılamıyor).",
   "ar": "لا يوجد على هذا الـ Mac مكان آمن لكلمة المرور (سلسلة المفاتيح غير متاحة).",
   "fa": "این مک جای امنی برای رمز عبور ندارد (Keychain در دسترس نیست).",
@@ -248,6 +264,7 @@
   "pt": "Ferramentas que apenas leem podem ser permitidas por uma sessão. Ferramentas que alteram, executam, enviam ou excluem perguntam toda vez e mostram todos os argumentos. Os segredos ficam neste Mac, criptografados; a chave deles fica no Acesso às Chaves.",
   "ru": "Инструменты, которые только читают, можно разрешить на один сеанс. Инструменты, которые меняют, запускают, отправляют или удаляют, спрашивают каждый раз и показывают все свои аргументы. Секреты остаются на этом Mac в зашифрованном виде; ключ от них хранится в Связке ключей.",
   "hi": "जो टूल सिर्फ़ पढ़ते हैं, उन्हें एक सेशन के लिए अनुमति दी जा सकती है। जो टूल बदलते, चलाते, भेजते या हटाते हैं, वे हर बार पूछते हैं और अपने सारे आर्ग्युमेंट दिखाते हैं। गुप्त जानकारी इसी Mac पर एन्क्रिप्ट होकर रहती है; उसकी कुंजी कीचेन में है।",
+  "id": "Alat yang hanya membaca dapat diizinkan untuk satu sesi. Alat yang mengubah, menjalankan, mengirim, atau menghapus selalu bertanya dan menampilkan semua argumennya. Rahasia tetap disimpan di Mac ini, terenkripsi; kuncinya ada di Rantai Kunci.",
   "tr": "Yalnızca okuyan araçlara bir oturum boyunca izin verilebilir. Değiştiren, çalıştıran, gönderen veya silen araçlar her seferinde sorar ve tüm bağımsız değişkenlerini gösterir. Gizli bilgiler bu Mac'te şifreli olarak kalır; anahtarları Anahtar Zinciri'ndedir.",
   "ar": "يمكن السماح بالأدوات التي تقرأ فقط لجلسة واحدة. أما الأدوات التي تغيّر أو تشغّل أو ترسل أو تحذف فتسأل في كل مرة وتعرض جميع وسائطها. تبقى الأسرار مشفّرة على هذا الـ Mac، ومفتاحها في سلسلة المفاتيح.",
   "fa": "ابزارهایی که فقط می‌خوانند را می‌توان برای یک نشست مجاز کرد. ابزارهایی که تغییر می‌دهند، اجرا می‌کنند، می‌فرستند یا حذف می‌کنند، هر بار می‌پرسند و همهٔ آرگومان‌هایشان را نشان می‌دهند. اطلاعات محرمانه رمزگذاری‌شده روی همین مک می‌ماند و کلید آن در Keychain است.",
@@ -263,6 +280,7 @@
   "pt": "Senha salva neste Mac, trancada com o Acesso às Chaves",
   "ru": "Пароль сохранен на этом Mac под защитой Связки ключей",
   "hi": "पासवर्ड इसी Mac पर सेव है, कीचेन से लॉक होकर",
+  "id": "Kata sandi disimpan di Mac ini, dikunci dengan Rantai Kunci",
   "tr": "Parola bu Mac'te, Anahtar Zinciri ile kilitli olarak kayıtlı",
   "ar": "كلمة المرور محفوظة على هذا الـ Mac ومقفلة بسلسلة المفاتيح",
   "fa": "رمز عبور روی همین مک و قفل‌شده با Keychain ذخیره شده است",
@@ -282,7 +300,8 @@
   "zh": "用触控 ID 锁定 StarkLLM",
   "ja": "Touch ID で StarkLLM をロック",
   "ru": "Блокировать StarkLLM с помощью Touch ID",
-  "hi": "Touch ID से StarkLLM लॉक करें"
+  "hi": "Touch ID से StarkLLM लॉक करें",
+  "id": "Kunci StarkLLM dengan Touch ID"
  },
  "StarkLLM asks for Windows Hello when it starts and after you were away. Until then your chats stay hidden and your phone cannot use StarkLLM. StarkLLM never stores your PIN.": {
   "en": "StarkLLM asks for Touch ID when it starts and after you were away. Until then your chats stay hidden and your phone cannot use StarkLLM. StarkLLM never stores your password or fingerprint.",
@@ -297,7 +316,8 @@
   "zh": "StarkLLM 会在启动时和您离开之后要求触控 ID 验证。在此之前，您的聊天会一直隐藏，您的手机也无法使用 StarkLLM。StarkLLM 从不保存您的密码或指纹。",
   "ja": "StarkLLM は起動時と離席後に Touch ID を求めます。それまでチャットは表示されず、スマートフォンからも StarkLLM を使えません。StarkLLM がパスワードや指紋を保存することはありません。",
   "ru": "StarkLLM запрашивает Touch ID при запуске и после того, как вы отходили. До этого ваши чаты скрыты, а телефон не может пользоваться StarkLLM. StarkLLM никогда не сохраняет ваш пароль или отпечаток пальца.",
-  "hi": "StarkLLM शुरू होने पर और आपके दूर रहने के बाद Touch ID माँगता है। तब तक आपकी चैट छिपी रहती हैं और आपका फ़ोन StarkLLM का इस्तेमाल नहीं कर सकता। StarkLLM आपका पासवर्ड या फ़िंगरप्रिंट कभी सेव नहीं करता।"
+  "hi": "StarkLLM शुरू होने पर और आपके दूर रहने के बाद Touch ID माँगता है। तब तक आपकी चैट छिपी रहती हैं और आपका फ़ोन StarkLLM का इस्तेमाल नहीं कर सकता। StarkLLM आपका पासवर्ड या फ़िंगरप्रिंट कभी सेव नहीं करता।",
+  "id": "StarkLLM meminta Touch ID saat dimulai dan setelah Anda pergi. Sampai saat itu, chat Anda tetap tersembunyi dan ponsel Anda tidak dapat menggunakan StarkLLM. StarkLLM tidak pernah menyimpan kata sandi atau sidik jari Anda."
  },
  "Windows Hello opens now. Confirm it to continue.": {
   "en": "Touch ID opens now. Confirm it to continue.",
@@ -312,7 +332,8 @@
   "zh": "触控 ID 正在打开。请确认后继续。",
   "ja": "Touch ID が開きます。確認して続けてください。",
   "ru": "Сейчас откроется Touch ID. Подтвердите, чтобы продолжить.",
-  "hi": "Touch ID अभी खुल रहा है। आगे बढ़ने के लिए पुष्टि करें।"
+  "hi": "Touch ID अभी खुल रहा है। आगे बढ़ने के लिए पुष्टि करें।",
+  "id": "Touch ID akan terbuka. Konfirmasi untuk melanjutkan."
  },
  "Windows Hello is not set up on this PC. Set it up in Windows Settings > Accounts > Sign-in options, then turn this on.": {
   "en": "Touch ID is not set up on this Mac. Set it up in System Settings > Touch ID & Password, then turn this on.",
@@ -327,7 +348,8 @@
   "zh": "这台 Mac 上没有设置触控 ID。请在系统设置 > 触控 ID 与密码中设置，然后再打开此项。",
   "ja": "この Mac では Touch ID が設定されていません。システム設定 > Touch ID とパスワードで設定してから、これをオンにしてください。",
   "ru": "Touch ID не настроен на этом Mac. Настройте его в Системных настройках > Touch ID и пароль, затем включите эту функцию.",
-  "hi": "इस Mac पर Touch ID सेट अप नहीं है। इसे सिस्टम सेटिंग्स > Touch ID और पासवर्ड में सेट अप करें, फिर इसे चालू करें।"
+  "hi": "इस Mac पर Touch ID सेट अप नहीं है। इसे सिस्टम सेटिंग्स > Touch ID और पासवर्ड में सेट अप करें, फिर इसे चालू करें।",
+  "id": "Touch ID belum disiapkan di Mac ini. Siapkan di Pengaturan Sistem > Touch ID & Kata Sandi, lalu aktifkan ini."
  },
  "Windows Hello did not confirm. Nothing was changed.": {
   "en": "Touch ID did not confirm. Nothing was changed.",
@@ -342,6 +364,7 @@
   "zh": "触控 ID 未确认。没有更改任何内容。",
   "ja": "Touch ID で確認されませんでした。何も変更されていません。",
   "ru": "Touch ID не подтвердил. Ничего не изменено.",
-  "hi": "Touch ID ने पुष्टि नहीं की। कुछ भी नहीं बदला गया।"
+  "hi": "Touch ID ने पुष्टि नहीं की। कुछ भी नहीं बदला गया।",
+  "id": "Touch ID tidak mengonfirmasi. Tidak ada yang diubah."
  }
 }

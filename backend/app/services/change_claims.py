@@ -42,6 +42,7 @@ TEXTS = {
     "pt": ("Observação:", "Nada foi alterado. Nesta resposta, nenhuma ferramenta capaz de alterar algo foi executada com sucesso."),
     "ru": ("Примечание:", "Ничего не изменено. Для этого ответа ни один инструмент, который может что-то изменить, не сработал успешно."),
     "hi": ("ध्यान दें:", "कुछ भी नहीं बदला गया। इस जवाब के लिए ऐसा कोई टूल सफलतापूर्वक नहीं चला, जो कुछ बदल सके।"),
+    "id": ("Catatan:", "Tidak ada yang diubah. Untuk jawaban ini, tidak ada alat yang dapat mengubah sesuatu yang berhasil dijalankan."),
     "tr": ("Not:", "Hiçbir şey değiştirilmedi. Bu yanıt için değişiklik yapabilen hiçbir araç başarıyla çalışmadı."),
     "zh": ("注意：", "没有任何内容被更改。在这次回答中，没有任何能够进行更改的工具成功运行。"),
     "ja": ("ご注意：", "何も変更されていません。この回答では、変更を行えるツールは正常に実行されていません。"),
@@ -73,6 +74,14 @@ _HI_GIVEN, _HI_BEEN = r"(?:दिया|दी|दिए|दिये|दीं|
 
 def _hi(words: str):
     return _rx(devanagari.word(words))
+# Indonesian: the bare word is the order ("hapus", "tolong ubah", "hapuskan"), "di-" says it was done ("sudah dihapus"),
+# "me-" says who did it ("saya telah menghapus")
+_ID_DI = (r"di(?:hapus(?:kan)?|buang|hilangkan|ubah|ganti(?:kan)?|perbarui|edit|sunting|update|tambah(?:kan|i)?|sisipkan|simpan|pindah(?:kan)?|salin"
+          r"|perbaiki|betulkan|koreksi|kirim(?:kan)?|nyalakan|matikan|aktifkan|nonaktifkan|coret|masukkan|atur|setel)")
+_ID_ME = (r"(?:menghapus(?:kan)?|membuang|menghilangkan|mengubah|mengganti(?:kan)?|memperbarui|mengedit|menyunting|mengupdate|menambah(?:kan|i)?"
+          r"|menyisipkan|menyimpan|memindahkan|menyalin|memperbaiki|membetulkan|mengoreksi|mengirim(?:kan)?|menyalakan|mematikan"
+          r"|mengaktifkan|menonaktifkan|mencoret|memasukkan|mengatur|menyetel)")
+_ID_I = r"\b(?:saya|aku|kami)\s+(?:(?:sudah|telah|udah|baru saja|berhasil|juga)\s+)*"
 # ── 2. the user asks for a change: commands and infinitives, no past forms ("Hast du es gelöscht?" is no order) ──
 ASKS = {
     "en": _rx(r"\b(?:delete|remove|erase|change|update|edit|modify|replace|add(?! up)|insert|append|save|rename|move|copy|correct|fix"
@@ -96,6 +105,9 @@ ASKS = {
     "ru": _rx(r"\b(?:удал|сотр|стер|убер|убр|измен|помен|замен|обнов|отредактир|редактир|исправ|добав|встав|сохран|переимен"
               r"|перемест|перенес|скопир|копир|созда|отправ|напиш|напис|запиш|запис|выключ|включ|постав)"
               r"(?:и(?:те|ть|шь)?|ь(?:те)?|й(?:те)?|ю|у|ть|ать|еть|ять|ти|яй(?:те)?|уй(?:те)?|овать)\b"),
+    "id": _rx(r"\b(?:hapus|buang|hilangkan|ubah|ganti|perbarui|sunting|tambah|sisipkan|simpan|ganti nama|pindah|salin|perbaiki|betulkan|koreksi"
+              r"|buat|tulis|atur|setel|kirim|nyalakan|matikan|aktifkan|nonaktifkan|coret|masukkan|taruh|letakkan)(?:kan|lah|i)?\b"
+              rf"|\b(?:{_ID_ME}|membuat(?:kan)?|menulis(?:kan)?)(?:nya)?\b"),
     "tr": _rx(r"\b(?:sil(?:er|ebilir|in|iniz|mek|meni|menizi|sene)?|kaldır(?:ır|abilir|ın|ınız|mak)?|çıkar(?:ır|abilir|ın|ınız|mak)?"
               r"|değiştir(?:ir|ebilir|in|iniz|mek)?|güncelle(?:r|yebilir|yin|yiniz|mek)?|düzenle(?:r|yebilir|yin|yiniz|mek)?|ekle(?:r|yebilir|yin|yiniz|mek)?"
               r"|kaydet(?:mek|in)?|kaydeder|adlandır(?:ır|ın)?|taşı(?:r|yın|yabilir)?|kopyala(?:r|yın|yabilir)?|düzelt(?:ir|in|ebilir)?"
@@ -115,11 +127,13 @@ ASKS = {
 }
 # a question about something, not an order: "Which change was made?", "Did you delete it?"
 _INFO = _rx(r"^\W*(?:what|which|when|who|whose|why|how|was|welche\w*|wann|wer|warum|wieso|wie|qué|cuál\w*|cuándo|quién|por qué|cómo"
-            r"|quel\w*|quand|qui|pourquoi|comment|che cosa|cosa|quale|quali|quando|chi|perché|come|o que|qua(?:l|is)|quem|por que|что|как(?:ой|ая|ое|ие|ую|ого|их)?|когда|кто|ч(?:ей|ья|ь[её]|ьи)|почему|зачем|сколько|hangi|ne zaman|kim|neden|nasıl|ne)\b"
+            r"|quel\w*|quand|qui|pourquoi|comment|che cosa|cosa|quale|quali|quando|chi|perché|come|o que|qua(?:l|is)|quem|por que|что|как(?:ой|ая|ое|ие|ую|ого|их)?|когда|кто|ч(?:ей|ья|ь[её]|ьи)|почему|зачем|сколько|hangi|ne zaman|kim|neden|nasıl|ne"
+            r"|apa(?!kah)|siapa|kapan|mengapa|kenapa|bagaimana|gimana|berapa)\b"
             r"|什么|哪|谁|何时|为什么|多少|何が|何を|どの|どれ|いつ|誰|なぜ|いくら"
             r"|^\W*(?:कौन|कब|क्यों|कैसे|किसने|कितन[ाीे])(?![\u0900-\u0963\u0971-\u097f])"
             r"|" + _ar(r"\u0686\u0647|\u06a9\u062f\u0627\u0645|\u0686\u0646\u062f|\u0686\u0631\u0627|\u0686\u0637\u0648\u0631|\u0645\u0627\u0630\u0627|\u0645\u062a\u0649|\u0623\u064a|\u0645\u0646 \u0627\u0644\u0630\u064a|\u0644\u0645\u0627\u0630\u0627|\u0643\u0645"))
-_STATUS = _rx(r"\b(?:did|have|has|had)\s+(?:you|it|the|that|this|they|we)\b|" + _ar(r"\u0647\u0644 (?:\u062a\u0645|\u062a\u0645\u062a|\u0642\u0645\u062a|\u062d\u0630\u0641\u062a|\u063a\u064a\u0631\u062a|\u0639\u062f\u0644\u062a|\u0623\u0636\u0641\u062a|\u062d\u0641\u0638\u062a)"))
+_STATUS = _rx(r"\b(?:did|have|has|had)\s+(?:you|it|the|that|this|they|we)\b|^\W*(?:sudah(?:kah)?|udah|telah)\b|"
+              r"\bapa(?:kah)?\s+(?:\w+\s+){0,3}(?:sudah|udah|telah)\b|" + _ar(r"\u0647\u0644 (?:\u062a\u0645|\u062a\u0645\u062a|\u0642\u0645\u062a|\u062d\u0630\u0641\u062a|\u063a\u064a\u0631\u062a|\u0639\u062f\u0644\u062a|\u0623\u0636\u0641\u062a|\u062d\u0641\u0638\u062a)"))
 _QUESTION = re.compile(r"[?？\u061f]\s*\W*$")
 
 # ── 3. the answer says it is done ──
@@ -179,6 +193,8 @@ DONE = {
                rf"|{_HI_NOUN}\s+(?:कर\s+{_HI_GIVEN}|किया\s+गया|की\s+गई|किए\s+गए|हो\s+{_HI_BEEN}|हो\s+चुक[ाीे])"
                rf"|बदलकर\s[^।.!?\n]{{1,40}}?\sकर\s+{_HI_GIVEN}"),
            _hi(rf"(?:बना|लिख)\s+{_HI_GIVEN}|(?:बनाय[ाे]|बनाई|लिख[ाीे])\s+{_HI_BEEN}|तैयार\s+(?:कर\s+{_HI_GIVEN}|हो\s+{_HI_BEEN})")),
+    "id": (_rx(rf"\b{_ID_DI}\b|{_ID_I}{_ID_ME}\b|\b(?:sudah|telah|udah)\s+(?:saya|aku|kami)\s+(?:hapus|buang|hilangkan|ubah|ganti|perbarui|edit|sunting|tambah|sisipkan|simpan|pindah|salin|perbaiki|betulkan|koreksi|kirim|nyalakan|matikan|aktifkan|nonaktifkan|coret|masukkan|atur|setel)(?:kan|i)?\b"),
+           _rx(rf"\bdi(?:buat(?:kan)?|tulis(?:kan)?)\b|{_ID_I}(?:membuat(?:kan)?|menulis(?:kan)?)\b|\b(?:sudah|telah|udah)\s+(?:saya|aku|kami)\s+(?:buat|tulis)(?:kan)?\b")),
     "tr": (_rx(r"\b(?:sildim|silindi|silinmiştir|kaldırdım|kaldırıldı|kaldırılmıştır|çıkardım|çıkarıldı|çıkarılmıştır|değiştirdim|değiştirildi"
                r"|değiştirilmiştir|güncelledim|güncellendi|güncellenmiştir|düzenledim|düzenlendi|ekledim|eklendi|eklenmiştir|kaydettim|kaydedildi"
                r"|kaydedilmiştir|adlandırdım|adlandırıldı|taşıdım|taşındı|kopyaladım|kopyalandı|düzelttim|düzeltildi|gönderdim|gönderildi)\b"),
@@ -196,7 +212,7 @@ DONE = {
            _rx(rf"(?<![{_AR}])(?:(?:\u0627\u06cc\u062c\u0627\u062f|\u0633\u0627\u062e\u062a\u0647|\u0646\u0648\u0634\u062a\u0647)\s+{_FA_DONE}|(?:\u0633\u0627\u062e\u062a\u0645|\u0646\u0648\u0634\u062a\u0645)(?![{_AR}]))")),
 }
 # a whole sentence that only says "done"
-_JUST_DONE = _rx(r"^\W*(?:(?:all )?done|erledigt|fertig|listo|hecho|c'est fait|fatto|feito|pronto|готово|сделано|выполнено|tamamlandı|已完成|完成了|完了しました|हो गया(?: है)?|कर दिया(?: है)?|पूरा हो गया(?: है)?|\u062a\u0645|\u0627\u0646\u062c\u0627\u0645 \u0634\u062f)\W*$")
+_JUST_DONE = _rx(r"^\W*(?:(?:all )?done|erledigt|fertig|listo|hecho|c'est fait|fatto|feito|pronto|готово|сделано|выполнено|tamamlandı|selesai|beres|sudah(?: selesai| beres| saya lakukan| dilakukan)?|berhasil|已完成|完成了|完了しました|हो गया(?: है)?|कर दिया(?: है)?|पूरा हो गया(?: है)?|\u062a\u0645|\u0627\u0646\u062c\u0627\u0645 \u0634\u062f)\W*$")
 # in the same clause: it was not done, or only could be
 _NOT = {
     "en": _rx(r"\b(?:not|never|no|nothing|none|cannot|will|would|should|could|can|may|might|must|to be)\b|n't\b"),
@@ -206,6 +222,8 @@ _NOT = {
     "it": _rx(r"\b(?:non|mai|nulla|niente|può|posso|potr\w+|sar(?:à|anno|ebbe)|dev\w+|avrei)\b"),
     "pt": _rx(r"\b(?:n[ãa]o|nunca|nada|nenhu\w*|sem|pode\w*|posso|poder\w*|ser[áa]|ser[ãa]o|seria\w*|dev\w+|teria)\b"),
     "ru": _rx(r"\b(?:не|ни|нет|никогда|ничего|нельзя|без|мог\w*|может|можете|можно|смог\w*|буд\w+|должн\w*|нужно|надо|бы)\b"),
+    "id": _rx(r"\b(?:tidak|tak|tdk|nggak|gak|enggak|bukan|belum|blm|jangan|tanpa|akan|bakal|dapat|bisa|boleh|harus|perlu|mau|ingin|hendak|mungkin"
+              r"|seharusnya|sebaiknya|agar|supaya|gagal|silakan|tolong|mohon)\b"),
     "tr": _rx(r"\b(?:değil|henüz|hiçbir|olsaydı)\b"),
     "hi": _hi(r"नहीं|न|ना|मत|बिना|सकत[ाीे]|सकें|सकूँगा|चाहिए|होग[ाीे]|होंगे|जाएग[ाीे]|जाएँगे|जाएगें|करूँग[ाी]|दूँग[ाी]|करेंगे|देंगे"),
     "zh": _rx(r"没|未|不|无法|无需|可以|需要|会|是否|请"),
@@ -218,7 +236,8 @@ _IF = {
     "en": _rx(r"\b(?:if|once|whenever|until|as soon as|would you like)\b"), "de": _rx(r"\b(?:wenn|falls|sobald|bis|sofern)\b"),
     "es": _rx(r"\b(?:si|cuando|una vez|hasta que)\b"), "fr": _rx(r"\b(?:si|quand|une fois|lorsque|dès que)\b|\bs'il"),
     "it": _rx(r"\b(?:se|quando|una volta|appena)\b"),
-    "pt": _rx(r"\b(?:se|quando|assim que|depois que|at[ée] que|caso)\b"), "ru": _rx(r"\b(?:если|когда|как только|после того как|пока|хотите)\b"), "tr": _rx(r"\b(?:eğer|ise|isterseniz)\b"), "zh": _rx(r"如果|一旦|若|的话|当"),
+    "pt": _rx(r"\b(?:se|quando|assim que|depois que|at[ée] que|caso)\b"), "ru": _rx(r"\b(?:если|когда|как только|после того как|пока|хотите)\b"), "tr": _rx(r"\b(?:eğer|ise|isterseniz)\b"),
+    "id": _rx(r"\b(?:jika|kalau|bila|apabila|begitu|asalkan|seandainya|setelah (?:anda|kamu))\b"), "zh": _rx(r"如果|一旦|若|的话|当"),
     "hi": _hi(r"अगर|यदि|जब|जैसे ही|एक बार|चाहें तो|चाहते हैं"),
     "ja": _rx(r"もし|場合|たら|れば"), "ar": _rx(_ar(r"\u0625\u0630\u0627|\u0625\u0646|\u0644\u0648|\u0639\u0646\u062f\u0645\u0627|\u0628\u0645\u062c\u0631\u062f")), "fa": _rx(_ar(r"\u0627\u06af\u0631|\u0648\u0642\u062a\u06cc|\u0647\u0631\u06af\u0627\u0647|\u067e\u0633 \u0627\u0632 \u0627\u06cc\u0646\u06a9\u0647|\u0628\u0639\u062f \u0627\u0632 \u0627\u06cc\u0646\u06a9\u0647")),
 }
@@ -226,7 +245,7 @@ _IF = {
 # ── 4. files and folders ──
 _FILE_NAME = re.compile(r"[\w()\-]+(?:\.[\w()\-]+)*\.[A-Za-z][A-Za-z0-9]{1,4}\b")
 _FILE_WORD = _rx(r"\b(?:files?|folders?|director(?:y|ies)|datei\w*|ordner\w*|archivos?|ficheros?|carpetas?|fichiers?|dossiers?|cartell[ae]"
-                 r"|arquivos?|pastas?|файл\w*|папк\w*|каталог\w*|dosya\w*|klasör\w*)\b|文件|文档|资料夹|ファイル|フォルダ|फ़ाइल|फाइल|फ़ोल्डर|फोल्डर|\u0645\u0644\u0641|\u0645\u062c\u0644\u062f|\u0641\u0627\u06cc\u0644|\u067e\u0648\u0634\u0647")
+                 r"|arquivos?|pastas?|файл\w*|папк\w*|каталог\w*|dosya\w*|klasör\w*|berkas|direktori)\b|文件|文档|资料夹|ファイル|フォルダ|फ़ाइल|फाइल|फ़ोल्डर|फोल्डर|\u0645\u0644\u0641|\u0645\u062c\u0644\u062f|\u0641\u0627\u06cc\u0644|\u067e\u0648\u0634\u0647")
 
 _FENCE = re.compile(r"```.*?(?:```|\Z)|`[^`\n]*`", re.S)
 _QUOTED = re.compile(r"“[^”\n]{0,300}”|„[^“”\n]{0,300}[“”]|«[^»\n]{0,300}»|\"[^\"\n]{0,300}\"|「[^」\n]{0,300}」|『[^』\n]{0,300}』|^[ \t]*>[^\n]*$", re.M)

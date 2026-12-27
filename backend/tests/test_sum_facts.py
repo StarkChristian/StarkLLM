@@ -165,10 +165,11 @@ def test_the_line_under_an_answer_that_does_not_show_it():
     for code in sum_facts.TEXTS:
         text = sum_facts.line(monthly, "", code)
         assert "StarkLLM" in text and "£895 + £215 = £1,110" in text and sum_facts.PER_MONTH[code] in text
-    assert set(sum_facts.TEXTS) == set(sum_facts.PER_MONTH) == set(sum_facts.PER_YEAR) and len(sum_facts.TEXTS) == 13
+    assert set(sum_facts.TEXTS) == set(sum_facts.PER_MONTH) == set(sum_facts.PER_YEAR) and len(sum_facts.TEXTS) == 14
     assert sum_facts.line(monthly, "", "pt").startswith("\n\n**Calculado pelo StarkLLM:**") and "por mês" in sum_facts.line(monthly, "", "pt")
     assert sum_facts.line(monthly, "", "ru").startswith("\n\n**Рассчитано StarkLLM:**") and "в месяц" in sum_facts.line(monthly, "", "ru")
     assert sum_facts.line(monthly, "", "hi").startswith("\n\n**StarkLLM ने जोड़ा:**") and "हर महीने" in sum_facts.line(monthly, "", "hi")
+    assert sum_facts.line(monthly, "", "id").startswith("\n\n**Dihitung oleh StarkLLM:**") and "per bulan" in sum_facts.line(monthly, "", "id")
 
 
 @pytest.mark.parametrize("stream", [False, True])

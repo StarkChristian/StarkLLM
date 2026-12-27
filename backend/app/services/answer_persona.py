@@ -32,10 +32,11 @@ CALL_ME_LIMIT = 60
 # code: the name the prompts use
 LANGUAGES = {"en": "English", "de": "German", "zh": "Chinese", "ar": "Arabic", "fa": "Persian", "es": "Spanish",
              "fr": "French", "it": "Italian", "pt": "Portuguese", "ru": "Russian", "tr": "Turkish", "ja": "Japanese",
-             "hi": "Hindi"}
+             "hi": "Hindi", "id": "Indonesian"}
 _CODE_OF = {name: code for code, name in LANGUAGES.items()}
 # the column of _NAMES with the names in that language
-_COLUMN = {"en": 0, "de": 1, "fr": 2, "es": 3, "it": 4, "tr": 5, "fa": 6, "ar": 7, "zh": 8, "ja": 9, "pt": 10, "ru": 11, "hi": 12}
+_COLUMN = {"en": 0, "de": 1, "fr": 2, "es": 3, "it": 4, "tr": 5, "fa": 6, "ar": 7, "zh": 8, "ja": 9, "pt": 10, "ru": 11, "hi": 12,
+           "id": 13}
 
 
 def _names(column: int) -> dict:
@@ -65,6 +66,7 @@ _ALWAYS = {
     "pt": r"\b(?:sempre|de agora em diante|a partir de agora|daqui para frente|daqui pra frente|toda vez|todas as vezes)\b",
     "ru": r"\b(?:всегда|отныне|впредь|с этого момента|с этой минуты|с сегодняшнего дня|каждый раз|по умолчанию)\b",
     "hi": r"(?<![\u0900-\u0963\u0971-\u097f])(?:हमेशा|अब से|आगे से|आज से|आइंदा|हर बार|हर समय|हर वक़्त|हर वक्त)(?![\u0900-\u0963\u0971-\u097f])",
+    "id": r"\b(?:selalu|senantiasa|mulai (?:sekarang|saat ini|hari ini)|seterusnya|ke ?depannya|(?:se)?tiap kali|secara default)\b",
     "tr": r"\b(?:her zaman|hep|bundan sonra|artık|daima|her seferinde)\b",
     "fa": "\u0647\u0645\u06cc\u0634\u0647|\u0627\u0632 \u0627\u06cc\u0646 \u0628\u0647 \u0628\u0639\u062f|\u0627\u0632 \u0627\u0644\u0627\u0646 \u0628\u0647 \u0628\u0639\u062f|\u0627\u0632 \u062d\u0627\u0644\u0627 \u0628\u0647 \u0628\u0639\u062f|\u062f\u0627\u0626\u0645\u0627|\u062f\u0627\u0626\u0645\u0627\u064b|\u0647\u0631 \u0628\u0627\u0631",
     "ar": "\u062f\u0627\u0626\u0645\u0627|\u062f\u0627\u0626\u0645\u0627\u064b|\u062f\u0648\u0645\u0627|\u062f\u0648\u0645\u0627\u064b|\u0645\u0646 \u0627\u0644\u0622\u0646 \u0641\u0635\u0627\u0639\u062f\u0627|\u0645\u0646 \u0627\u0644\u0622\u0646 \u0641\u0635\u0627\u0639\u062f\u0627\u064b|\u0641\u064a \u0643\u0644 \u0645\u0631\u0629|\u0643\u0644 \u0645\u0631\u0629",
@@ -82,6 +84,7 @@ _VERB = {
     "ru": r"отвечай(?:те)?|ответь(?:те)?|отвечать|пиши(?:те)?|напиши(?:те)?|писать|говори(?:те)?|говорить|"
           r"разговаривай(?:те)?|разговаривать|общайся|общайтесь|общаться",
     "hi": r"जवाब|उत्तर|लिख|बोल|बात|बता",
+    "id": r"jawab(?:lah|an|annya)?|menjawab|balas(?:lah|an)?|membalas|tulis(?:lah)?|menulis|bicara(?:lah)?|berbicara|ngomong|ngobrol|gunakan|pakai|pake",
     "tr": r"cevap\w*|yanıt\w*|yaz\w*|konuş\w*",
     "fa": "\u062c\u0648\u0627\u0628|\u067e\u0627\u0633\u062e|\u0628\u0646\u0648\u06cc\u0633|\u0635\u062d\u0628\u062a|\u062d\u0631\u0641",
     "ar": "\u0623\u062c\u0628\u0646\u064a|\u0627\u062c\u0628\u0646\u064a|\u0623\u062c\u0628|\u0627\u062c\u0628|\u0623\u062c\u064a\u0628\u064a|\u0631\u062f\u0651|\u0631\u062f|\u062a\u0643\u0644\u0651\u0645|\u062a\u0643\u0644\u0645|\u062a\u062d\u062f\u062b|\u0627\u0643\u062a\u0628|\u0623\u0643\u062a\u0628|\u062e\u0627\u0637\u0628\u0646\u064a",
@@ -97,6 +100,8 @@ _FILL = {
     "pt": r"me|comigo|sempre|só|somente|apenas|por favor|a partir de agora|de agora em diante|agora",
     "ru": r"мне|со мной|с нами|всегда|только|лишь|пожалуйста|с этого момента|отныне|впредь|теперь|сейчас",
     "hi": r"मुझे|मुझसे|हमें|हमसे|मेरे साथ|कृपया|प्लीज़|हमेशा|सिर्फ़|सिर्फ|केवल|ही|अब से|अब|आगे से",
+    "id": r"saya|aku|kami|(?:ke|kepada|dengan|sama|untuk) (?:saya|aku|kami)|pertanyaan saya|tolong|mohon|harap|selalu|hanya|cuma|saja|aja|ya|dong|"
+          r"mulai (?:sekarang|saat ini|hari ini)|seterusnya|ke ?depannya|sekarang",
     "tr": r"bana|bize|lütfen|hep|her zaman|sadece|yalnızca|artık|bundan sonra|daima",
     "fa": "\u0628\u0647 \u0645\u0646|\u0628\u0627 \u0645\u0646|\u0628\u0631\u0627\u06cc \u0645\u0646|\u0644\u0637\u0641\u0627|\u0644\u0637\u0641\u0627\u064b|\u0641\u0642\u0637|\u0647\u0645\u06cc\u0634\u0647|\u0627\u0632 \u0627\u06cc\u0646 \u0628\u0647 \u0628\u0639\u062f|\u0627\u0632 \u0627\u0644\u0627\u0646 \u0628\u0647 \u0628\u0639\u062f|\u0627\u0632 \u062d\u0627\u0644\u0627 \u0628\u0647 \u0628\u0639\u062f",
     "ar": "\u062f\u0627\u0626\u0645\u0627|\u062f\u0627\u0626\u0645\u0627\u064b|\u062f\u0648\u0645\u0627|\u062f\u0648\u0645\u0627\u064b|\u0639\u0644\u064a|\u0639\u0644\u064a\u0651|\u0644\u064a|\u0641\u0642\u0637|\u0645\u0646 \u0641\u0636\u0644\u0643|\u0631\u062c\u0627\u0621|\u0631\u062c\u0627\u0621\u064b|\u0645\u0646 \u0627\u0644\u0622\u0646 \u0641\u0635\u0627\u0639\u062f\u0627|\u0645\u0646 \u0627\u0644\u0622\u0646 \u0641\u0635\u0627\u0639\u062f\u0627\u064b",
@@ -120,6 +125,9 @@ def _language_rules(code: str) -> list:
         return [re.compile(rf"{edge}(?P<name>{name})\s+(?:भाषा\s+)?में{last}(?:[\s,]+(?:{fill}){last})*[\s,]+(?:{_VERB[code]})"),
                 re.compile(rf"{edge}(?:जवाब|उत्तर)(?:[\s,]+(?:{fill}){last})*[\s,]+(?P<name>{name})\s+(?:भाषा\s+)?में{last}"
                            rf"(?:\s+ही)?\s+(?:दो|दें|दीजि|देना|दिया\s+कर)")]
+    if code == "id":  # "selalu jawab dalam bahasa Inggris", "pakai bahasa Indonesia saja"; a bare name needs a word before it
+        return [re.compile(rf"\b(?:{_VERB[code]})\b(?:[\s,]+(?:{fill})\b)*[\s,]+(?:(?:dalam|dlm|pakai|pake|dengan|dgn|memakai|menggunakan)\s+"
+                           rf"(?:(?:bahasa|bhs)\s+)?|(?:bahasa|bhs)\s+|(?=bahasa|bhs))(?P<name>{name})\b", re.I)]
     if code == "tr":
         return [re.compile(rf"\b(?P<name>{name})(?:\s+olarak)?(?:\s+(?:{fill}))*\s+(?:{_VERB[code]})", re.I)]
     if code == "fa":
@@ -142,7 +150,9 @@ _NOT_FOR_ME = re.compile(
     r"padrone|proprietario|lettera|quando|se|capo|"
     r"senhorio|locador|propriet[aá]rio|mensagem para|chefe|"
     r"арендодател\w*|хозяин\w*|хозяйк\w*|письм[оае]|начальник\w*|клиент\w*|если|когда|"
-    r"ev sahib\w*|mektup\w*|e-?posta\w*|eğer|patron\w*|müşteri\w*)\b|"
+    r"ev sahib\w*|mektup\w*|e-?posta\w*|eğer|patron\w*|müşteri\w*|"
+    r"pemilik (?:rumah|kontrakan|kos)|induk semang|(?:ibu|bapak) kos|(?:surat|email|surel|pesan) (?:untuk|kepada|ke)|(?:dalam|di) surat|"
+    r"instansi|atasan|pelanggan|klien|kalau|jika|apabila|ketika|kepada (?:dia|beliau|mereka))\b|"
     "\u0635\u0627\u062d\u0628\u062e\u0627\u0646\u0647|\u0635\u0627\u062d\u0628\u200c\u062e\u0627\u0646\u0647|\u0635\u0627\u062d\u0628 \u062e\u0627\u0646\u0647|\u0646\u0627\u0645\u0647|\u0627\u06cc\u0645\u06cc\u0644|\u0627\u062f\u0627\u0631\u0647|\u0648\u0642\u062a\u06cc|\u0627\u06af\u0631|\u0628\u0647 \u0627\u0648|\u0628\u0647\u0634|"
     "\u0627\u0644\u0645\u0627\u0644\u0643|\u0635\u0627\u062d\u0628|\u0631\u0633\u0627\u0644\u0629|\u062e\u0637\u0627\u0628|\u0628\u0631\u064a\u062f|\u0639\u0646\u062f\u0645\u0627|\u0625\u0630\u0627|\u0627\u0630\u0627|"
     r"(?<![\u0900-\u0963\u0971-\u097f])(?:मकान\s?मालिक|पत्र|चिट्ठी|ईमेल|मेल|दफ़्तर|दफ्तर|बॉस|ग्राहक|अगर|यदि|जब)(?![\u0900-\u0963\u0971-\u097f])|"
@@ -196,13 +206,17 @@ _CALL_ME = [re.compile(r, re.I if i >= 9 else 0) for i, r in enumerate([
     "(?P<name>[^\\s、。！？をは]{1,12})と呼んで",
     rf"(?<![\u0900-\u0963\u0971-\u097f])(?:मुझे|मुझको)\s+(?:(?:हमेशा|सिर्फ़|सिर्फ|बस|कृपया|प्लीज़|अब\s+से)\s+)*(?P<name>{_WORD}(?:\s+{_WORD}){{0,2}}?)\s+"
     r"(?:(?:कहकर|कह\s+कर|कह\s+के|नाम\s+से)\s+)?(?:कहो|कहें|कहिए|कहिये|कहा\s+कर|बुलाओ|बुलाएँ|बुलाएं|बुलाइए|बुलाइये|बुला\s+सकते|कह\s+सकते|पुकार)",
+    # Indonesian (read without regard to case, like the rules from the tenth on: the name itself keeps its capital letter)
+    rf"(?<!jangan )(?<!usah )(?<!perlu )\b(?:panggil(?:lah)?(?:\s+saja)?|memanggil|sapa(?:lah)?|menyapa)\s+(?:saya|aku|gue|gw)\s+"
+    rf"(?:(?:dengan(?:\s+(?:nama|sebutan|panggilan))?|selalu|saja|aja|cukup|hanya)\s+)*(?-i:{_LATIN_NAME})",
 ])]
 # words that follow "call me" without being a name: "call me Monday", "nenne mich Morgen", "叫我起床"
 _NO_NAME = re.compile(
     r"^(?:back|later|tomorrow|today|tonight|now|again|anytime|soon|maybe|when|if|at|on|in|after|before|please|"
     r"monday|tuesday|wednesday|thursday|friday|saturday|sunday|morgen|heute|später|bitte|nicht|nie|wenn|"
     r"montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|demain|ce|plus|mañana|luego|más|domani|dopo|più|yarın|"
-    r"amanhã|amanha|depois|hoje|mais|завтра|сегодня|потом|позже|когда|если|пожалуйста)\b|"
+    r"amanhã|amanha|depois|hoje|mais|завтра|сегодня|потом|позже|когда|если|пожалуйста|"
+    r"senin|selasa|rabu|kamis|jumat|jum'at|sabtu|minggu|ahad|besok|nanti|kalau|jika|setelah|sebelum|pukul|kembali|lagi)\b|"
     "^(?:\u0641\u0631\u062f\u0627|\u0635\u0628\u062d|\u0628\u0639\u062f\u0627|\u0628\u0639\u062f\u0627\u064b|\u0633\u0627\u0639\u062a|\u063a\u062f\u0627|\u0644\u0627\u062d\u0642\u0627|\u0644\u0627\u062d\u0642\u0627\u064b|\u0628\u0639\u062f|\u0639\u0646\u062f\u0645\u0627)(?:\\s|$)|"
     "^(?:कल|आज|परसों|बाद|अभी|फिर|सुबह|शाम|रात|जब|अगर|वापस|ऐसा|ऐसे|वैसा|यह|ये|वह|वो|क्या|कुछ|सब|सच|झूठ)(?:\\s|$)|(?:^|\\s)(?:मत|नहीं|ना|न)(?:\\s|$)|"
     "起床|一声|去|来|回|吃饭|起来|什么|^何$|電話", re.I)

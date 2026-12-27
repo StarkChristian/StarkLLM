@@ -30,6 +30,7 @@ _WORDS = {
     "pt": r"automa[çc][ãa]o|automa[çc][õo]es|automatiz\w*|fluxos? de trabalho",
     "ru": r"автоматизаци\w+|автоматизир\w+|рабоч\w+ процесс\w*|воркфлоу",
     "hi": r"(?<![\u0900-\u0963\u0971-\u097f])(?:ऑटोमेशन|ऑटोमेट|वर्कफ़्लो|वर्कफ्लो|स्वचालन|स्वचालित)(?![\u0900-\u0963\u0971-\u097f])",
+    "id": r"otomatisasi|otomasi|(?:meng|di)?otomatiskan|(?:meng|di)otomatisasi(?:kan)?|alur kerja",
     "tr": r"otomasyon\w*|otomatikle[şs]tir\w*|i[şs] ak[ıi][şs]\w*",
     "zh": r"自动化|工作流",
     "ja": r"自動化|ワークフロー",

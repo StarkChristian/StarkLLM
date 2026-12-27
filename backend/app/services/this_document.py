@@ -50,6 +50,8 @@ _PT_DOC = r"(?:carta|documento|fatura|conta|boleto|aviso|notifica[cç][aã]o|cob
 _RU_DOC = r"(?:\u043f\u0438\u0441\u044c\u043c\w+|\u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442\w*|\u0441\u0447[\u0435\u0451]\u0442\w*|\u0443\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0438\w+|\u0438\u0437\u0432\u0435\u0449\u0435\u043d\u0438\w+|\u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\w+|\u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\w+|\u0444\u0430\u0439\u043b\w*|\u0441\u043a\u0430\u043d\w*|\u0444\u043e\u0442\u043e\w*|\u0434\u043e\u0433\u043e\u0432\u043e\u0440\w*|\u0431\u0443\u043c\u0430\u0433\w+|\u0441\u0442\u0440\u0430\u043d\u0438\u0446\w+)"
 _HI_DOC = r"(?:पत्र|चिट्ठी|दस्तावेज़?|बिल|इनवॉइस|चालान|नोटिस|संदेश|मैसेज|ई-?मेल|मेल|फ़?ाइल|स्कैन|फ़?ोटो|तस्वीर|पेज|अनुबंध|काग़?ज़?|रसीद|स्टेटमेंट|फ़?ॉर्म)"
 _HI_BEFORE, _HI_AFTER = "(?<![\u0900-\u0963\u0971-\u097f])", "(?![\u0900-\u0963\u0971-\u097f])"
+# Indonesian: the pointing word stands behind the noun ("surat ini", "tagihan baru itu")
+_ID_DOC = r"(?:surat|dokumen|tagihan|faktur|pemberitahuan|e-?mail|surel|pesan|file|berkas|scan|pindaian|foto|gambar|halaman|kontrak|kuitansi|formulir|kertas)"
 _TR_DOC = r"(?:mektu[pb]|belge|fatura|evrak|yaz[ıi]|e-?posta|dosya|s[öo]zle[şs]me|bildirim|tebligat|ka[ğg][ıi]t)\w*"
 _ZH_DOC = "(?:\u4fe1\u4ef6|\u4fe1|\u6587\u4ef6|\u8d26\u5355|\u5e33\u55ae|\u53d1\u7968|\u767c\u7968|\u901a\u77e5\u4e66|\u901a\u77e5|\u90ae\u4ef6|\u90f5\u4ef6|\u5408\u540c|\u5355\u5b50|\u55ae\u5b50)"
 _JA_DOC = "(?:\u624b\u7d19|\u66f8\u985e|\u8acb\u6c42\u66f8|\u901a\u77e5\u66f8|\u901a\u77e5|\u30e1\u30fc\u30eb|\u6587\u66f8|\u30d5\u30a1\u30a4\u30eb|\u5951\u7d04\u66f8|\u304a\u77e5\u3089\u305b|\u90f5\u4fbf)"
@@ -71,6 +73,7 @@ _THIS = re.compile(
     rf"\b(?:\u044d\u0442(?:\u043e|\u043e\u0442|\u0430|\u0443|\u043e\u043c|\u043e\u0439|\u0438\u043c|\u043e\u0433\u043e|\u043e\u043c\u0443)|\u0442(?:\u043e|\u043e\u0442|\u0430|\u0443|\u043e\u043c|\u043e\u0439)|\u0434\u0430\u043d\u043d(?:\u043e\u0435|\u044b\u0439|\u0430\u044f|\u0443\u044e|\u043e\u043c|\u043e\u0439|\u043e\u0433\u043e))\s+{_RU_DOC}\b|"
     rf"\b(?:bu|[şs]u)\s+{_TR_DOC}|"
     rf"{_HI_BEFORE}(?:यह|ये|इस|इसी|उस|वह|नय[ाे]|नई|नए)\s+{_HI_DOC}{_HI_AFTER}|"
+    rf"(?<!\bthe )(?<!\bthis )(?<!\bthat )(?<!-)\b{_ID_DOC}(?:\s+(?:yang\s+)?(?:baru|terbaru))?\s+(?:ini|itu|tersebut)\b|\b{_ID_DOC}\s+(?:yang\s+)?(?:baru|terbaru)\b|"
     f"[\u8fd9\u9019\u90a3](?:\u5c01|\u4efd|\u5f20|\u5f35|\u4e2a|\u500b)?{_ZH_DOC}|"
     f"(?:\u3053\u306e|\u305d\u306e){_JA_DOC}|"
     f"{_NOT_AR_BEFORE}(?:\u0647\u0630\u0647|\u0647\u0630\u0627|\u062a\u0644\u0643|\u0630\u0644\u0643)\\s+{_AR_DOC}{_NOT_AR_AFTER}|"
@@ -86,7 +89,8 @@ _POINTS = re.compile(
     r"questo|questa|ci[òo]|"
     r"isso|isto|nisso|disso|nela|nele|"
     r"\u044d\u0442\u043e|\u044d\u0442\u043e\u0433\u043e|\u044d\u0442\u043e\u043c\u0443|\u044d\u0442\u0438\u043c|\u044d\u0442\u043e\u043c|\u043d[\u0435\u0451]\u043c|\u043d\u0435\u0433\u043e|\u043d\u0435\u0439|"
-    r"bu|bunu|buna|bunun|bunda|onu|ona|[şs]unu)\b|"
+    r"bu|bunu|buna|bunun|bunda|onu|ona|[şs]unu|"
+    r"ini|itu|isinya|dalamnya)\b|"
     rf"{_HI_BEFORE}(?:यह|ये|इसे|इसको|इसका|इसकी|इसके|इसमें|इससे|इस पर|वह|उसमें){_HI_AFTER}|"
     "\u5b83|\u8fd9\u662f|\u9019\u662f|\u3053\u308c|\u305d\u308c|"
     f"{_NOT_AR_BEFORE}(?:\u0647\u0630\u0627|\u0647\u0630\u0647|\u0630\u0644\u0643|\u062a\u0644\u0643|\u0639\u0644\u064a\u0647\u0627|\u0639\u0644\u064a\u0647|"
@@ -129,6 +133,12 @@ _OTHER = re.compile(
     rf"{_HI_BEFORE}(?:टैक्स|आयकर|किराय[ाे]|किराए|बीमा|बीमे|बिजली|गैस|पानी|फ़?ोन|इंटरनेट|बैंक|डॉक्टर|स्कूल|नौकरी|वेतन|सैलरी|पेंशन)|"
     rf"{_HI_BEFORE}(?:इस|अगले|पिछले)\s+(?:महीने|माह|हफ़?्ते|सप्ताह|साल|वर्ष){_HI_AFTER}|"
     # Turkish
+    # Indonesian: all, other, earlier, both, my letters ("surat saya"), a doubled plural; a kind of letter; a time span.
+    # Not "air" (water) or "para" alone: words of other languages
+    r"\b(?:semua|seluruh|setiap|tiap|kedua|beberapa|lainnya|sebelumnya|yang\s+(?:lain|mana|lama|dulu))\b|"
+    rf"\b{_ID_DOC}(?:-{_ID_DOC}|\s+(?:saya|aku|kami|kita|lain))\b|\b(?:surat|dokumen|tagihan|berkas)ku\b|"
+    r"\b(?:pajak|sewa|kontrakan|asuransi|listrik|pln|pdam|tagihan\s+air|telepon|ponsel|dokter|sekolah|gaji|pensiun|bpjs|tilang|"
+    r"cicilan|angsuran)\b|\b(?:bulan|minggu|tahun)\s+(?:ini|depan|lalu|kemarin)\b|"
     r"\b(?:t[üu]m|b[üu]t[üu]n|hepsi\w*|di[ğg]er\w*|benim)\b|"
     r"\w*(?:mektup|belge|fatura|evrak|dosya|[öo]deme|tarih)\w*l[ae]r\w*|"
     r"\b(?:vergi|kira|sigorta|elektrik|do[ğg]algaz|banka)\w*|\bsu\b|\bbu\s+ay\b|"
@@ -216,6 +226,22 @@ _ALLOWED = set((
     "\u0631\u0627 \u0627\u06cc\u0646\u0648 \u0627\u0648\u0646 \u0622\u0646").split())
 
 
+# Indonesian: its little words are words of other languages too ("total", "tempo", "dan", "di", "data"), so they count
+# only in a question with an Indonesian word in it (_INDONESIAN; not "ini" or "itu" alone: "the file ini")
+_ALLOWED_ID = set((
+    "apa apakah apaan yang surat dokumen file berkas scan foto gambar email surel pesan halaman tagihan ini itu tersebut dari saya "
+    "aku kami gue mau ingin inginkan diinginkan diminta minta meminta maksud maksudnya isi isinya berapa banyak harus perlu wajib "
+    "bayar membayar dibayar dibayarkan dan atau kapan sampai hingga paling lambat tenggat tenggatnya batas waktu jatuh tempo "
+    "temponya tanggal tgl asli palsu penipuan benar benarkah beneran sungguhan tolong mohon tulis tuliskan buat buatkan balas balasan "
+    "membalas jawab jawaban menjawab singkat pendek ringkas jelaskan jelasin terangkan arti artinya siapa pengirim pengirimnya "
+    "mengirim mengirimnya dikirim kirim lakukan dilakukan melakukan di dalam dalamnya tentang untuk utk dengan dgn ke kepada pada bisa "
+    "dapat ada tidak tdk nggak gak enggak bukan ya kah sih dong nih deh gimana bagaimana kenapa mengapa mana baru terbaru saja aja "
+    "tadi barusan ditambahkan jumlah jumlahnya total totalnya bilang katanya dikatakan menyebutkan tertulis sebenarnya jadi lalu "
+    "terus sesuatu saya-nya nya yg sudah udah belum akan sekarang dulu oleh sebuah satu hal soal mengenai anda kamu").split())
+_INDONESIAN = re.compile(r"\b(?:apa|apakah|apaan|yang|yg|saya|aku|surat|berapa|maksudnya|artinya|asli|palsu|dibayar|temponya|kapan|bayar|harus|tolong|mohon|gimana|bagaimana|"
+                         r"nggak|gak|tidak|untuk|dengan|penipuan|siapa|kenapa|mengapa|isinya|balasan)\b", re.IGNORECASE)
+
+
 def _fold(text: str) -> str:
     text = unicodedata.normalize("NFKC", text or "").lower()
     text = text.translate({0x0643: "\u06a9", 0x064a: "\u06cc", 0x0649: "\u06cc", 0x0629: "\u0647", 0x0623: "\u0627",
@@ -259,7 +285,7 @@ def points_at_one(message: str) -> bool:
     words = re.findall(r"(?:[^\W_][\u0900-\u0903\u093a-\u094f\u0962\u0963]*)+", _fold(rest))
     if len(words) > MAX_WORDS:
         return False
-    allowed = _allowed()
+    allowed = _allowed() | _ALLOWED_ID if _INDONESIAN.search(rest) or (this and _INDONESIAN.search(text)) else _allowed()
     if not all(_known(w, allowed) for w in words):
         return False
     return bool(this or _POINTS.search(rest) or _QUESTION_MARK.search(text))

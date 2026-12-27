@@ -39,6 +39,9 @@ TEXTS = {
     "hi": ("आपके पिछले सवाल की इमेज {name} सिर्फ़ इमेज मॉडल को और सिर्फ़ उसी सवाल के लिए दिखाई गई थी। वह आपके दस्तावेज़ों "
            "में नहीं है, इसलिए StarkLLM इस सवाल के लिए उसे नहीं पढ़ सका। इमेज बटन से इमेज फिर से जोड़ें और उसके बारे में "
            "पूछें, या उसे अपने दस्तावेज़ों में जोड़ें।"),
+    "id": ("Gambar {name} dari pertanyaan Anda sebelumnya hanya ditunjukkan kepada model gambar, untuk pertanyaan itu "
+           "saja. Gambar itu tidak ada di antara dokumen Anda, jadi StarkLLM tidak dapat membacanya untuk pertanyaan "
+           "ini. Tambahkan gambar itu lagi dengan tombol gambar lalu tanyakan, atau tambahkan ke dokumen Anda."),
     "tr": ("Önceki sorunuzdaki {name} görseli yalnızca o soru için görsel modeline gösterildi. Belgeleriniz arasında "
            "değil, bu yüzden StarkLLM bu soru için onu okuyamadı. Görseli görsel düğmesiyle yeniden ekleyip sorun ya da "
            "belgelerinize ekleyin."),

@@ -26,6 +26,8 @@ TEXTS = {
            'Поиск в интернете отключен в режиме «Конфиденциально»; ответ дан только по вашим документам.'),
     'hi': ('“ऑफ़लाइन” मोड में वेब खोज बंद है; जवाब सिर्फ़ आपके दस्तावेज़ों के आधार पर दिया गया है।',
            '“गोपनीय” मोड में वेब खोज बंद है; जवाब सिर्फ़ आपके दस्तावेज़ों के आधार पर दिया गया है।'),
+    'id': ('Pencarian web nonaktif dalam mode Offline; jawaban hanya berdasarkan dokumen Anda.',
+           'Pencarian web nonaktif dalam mode Rahasia; jawaban hanya berdasarkan dokumen Anda.'),
     'tr': ('Web araması Çevrimdışı modunda kapalı; yanıt yalnızca belgelerinizden verildi.',
            'Web araması Gizli modda kapalı; yanıt yalnızca belgelerinizden verildi.'),
     'zh': ('“离线”模式下网页搜索已关闭；仅根据你的文档回答。',

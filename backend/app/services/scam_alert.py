@@ -14,7 +14,7 @@ tells the model (PROMPT_NOTE) never to present the deadline as one to meet. An o
 none of it; "wire transfer" alone is a normal way to pay and does not count for the question.
 
 The line is plain text of the answer: it is shown, saved and exported like the rest, and taken out of the earlier
-answers a model reads again (strip, through replaced_notice.strip). The texts in fr, es, it, pt, ru, hi, tr, ar, fa, zh and ja are
+answers a model reads again (strip, through replaced_notice.strip). The texts in fr, es, it, pt, ru, hi, id, tr, ar, fa, zh and ja are
 drafts. Arabic script in escapes (docs/RULES.md, R2).
 """
 import re
@@ -59,6 +59,10 @@ TEXTS = {
            "криптовалютой и не просят переводить деньги на счет частного лица. Не платите и не отправляйте никаких "
            "кодов; проверьте это по официальному каналу — по телефону или на сайте, которые вы уже знаете, а не по "
            "тем, что указаны в требовании."),
+    "id": ("Peringatan:", "{files} tampak seperti penipuan.", "Permintaan ini tampak seperti penipuan.",
+           "Instansi dan perusahaan resmi tidak pernah meminta pembayaran dengan kartu hadiah, voucher atau kripto, atau ke "
+           "rekening pribadi seseorang. Jangan membayar dan jangan mengirim kode apa pun; periksa melalui saluran resmi, dengan "
+           "nomor telepon atau situs web yang sudah Anda kenal, bukan yang tertulis dalam permintaan itu."),
     "tr": ("Uyarı:", "{files} dolandırıcılığa benziyor.", "Bu talep dolandırıcılığa benziyor.",
            "Gerçek kurumlar ve şirketler hiçbir zaman hediye kartı, kupon veya kripto para ile ya da bir kişinin özel "
            "hesabına ödeme istemez. Ödeme yapmayın ve hiçbir kod göndermeyin; resmi kanaldan, zaten bildiğiniz bir "
@@ -140,11 +144,19 @@ _AUTHORITY_SCRIPT = (
     "सरकारी|मंत्रालय|दूतावास|नगर निगम|नगरपालिका|रिज़र्व बैंक|सीबीआई|ईडी|साइबर सेल|क्राइम ब्रांच|नारकोटिक्स)|\b(?:RBI|CBI|TRAI|GST)\b|"
     "税務署|国税|警察|裁判所|市役所|区役所|役所|税関|大使館"
 )
-AUTHORITY = re.compile(bounded(_AUTHORITY_WORDS) + "|" + _AUTHORITY_SCRIPT, re.IGNORECASE)
+# Indonesian: the offices a question names, the threats and a private person's account
+_ID_AUTHORITY = (r"kantor pajak|pajak|djp|ditjen pajak|polisi|kepolisian|polri|polda|polres|polsek|pengadilan|kejaksaan|bea ?cukai|pemerintah\w*|kementerian|"
+                 r"kedutaan|imigrasi|pemda|pemkot|pemkab|kelurahan|kecamatan|kpk|ojk|bank indonesia|samsat|bpjs")
+_ID_THREAT = (r"ditangkap|penangkapan|ditahan|penahanan|dipenjara|penjara|dipidana|segera|secepatnya|sekarang juga|hari ini juga|kesempatan terakhir|"
+              r"peringatan terakhir|(?:kalau|jika|bila) tidak|(?:dalam|waktu) \d+ ?(?:x ?\d+ )?jam|\d+ ?x ?24 jam|diblokir|dibekukan")
+_ID_PRIVATE = r"rekening (?:bank )?(?:atas nama |a\.?n\.? |milik )?(?:orang )?(?:pribadi|perorangan|perseorangan|seseorang)"
+_ID_DEMAND = (r"meminta|minta|diminta|menyuruh|disuruh|menuntut|dituntut|mengharuskan|diharuskan|mewajibkan|diwajibkan|katanya|bilang|mengatakan|memaksa|"
+              r"dipaksa|menagih|ditagih|mendesak|didesak")
+AUTHORITY = re.compile(bounded(_AUTHORITY_WORDS) + "|" + bounded(_ID_AUTHORITY) + "|" + _AUTHORITY_SCRIPT, re.IGNORECASE)
 _THREAT_WORDS = r"arrest\w*|warrant|jail|prison|immediately|urgent\w*|last chance|final notice|or else|\d+ hours?"
 _HI_THREAT = (r"(?<![\u0900-\u0963\u0971-\u097f])(?:गिरफ़?्तार|वारंट|जेल|तुरंत|फ़?ौरन|अभी के अभी|आख़?िरी (?:मौक़?ा|चेतावनी)|अंतिम (?:चेतावनी|नोटिस)|"
               r"नहीं तो|वरना|डिजिटल अरेस्ट|\d+ घंट)")
-THREAT = re.compile(bounded(_THREAT_WORDS) + "|" + _HI_THREAT, re.IGNORECASE)
+THREAT = re.compile(bounded(_THREAT_WORDS) + "|" + bounded(_ID_THREAT) + "|" + _HI_THREAT, re.IGNORECASE)
 # a private person's account: "wire transfer" alone is how many genuine bills are paid
 _PRIVATE_ACCOUNT = (
     r"(?:private|personal) (?:bank )?account|account of a private person|privatkonto\w*|privates konto|"
@@ -154,7 +166,7 @@ _PRIVATE_ACCOUNT = (
     r"(?:kişisel|özel|şahsi) hesab\w*"
 )
 _HI_PRIVATE = "(?<![\u0900-\u0963\u0971-\u097f])(?:निजी|व्यक्तिगत|पर्सनल) (?:बैंक )?(?:खात[ेा]|अकाउंट)|(?:किसी |एक )?(?:निजी )?व्यक्ति के (?:बैंक )?खात[ेा]"
-PRIVATE_ACCOUNT = re.compile(bounded(_PRIVATE_ACCOUNT) + "|" + _HI_PRIVATE + "|" + "\u062d\u0633\u0627\u0628 \u0634\u062e\u0635\u06cc|\u062d\u0633\u0627\u0628 \u0634\u062e\u0635\u064a|个人账户|私人账户|個人口座|個人の口座",
+PRIVATE_ACCOUNT = re.compile(bounded(_PRIVATE_ACCOUNT) + "|" + bounded(_ID_PRIVATE) + "|" + _HI_PRIVATE + "|" + "\u062d\u0633\u0627\u0628 \u0634\u062e\u0635\u06cc|\u062d\u0633\u0627\u0628 \u0634\u062e\u0635\u064a|个人账户|私人账户|個人口座|個人の口座",
                              re.IGNORECASE)
 _ORDINARY_TRANSFER = re.compile(r"^wire transfer$", re.IGNORECASE)
 # someone demands it: "wants", "asks", "verlangt", "exige", ... "How do I declare my bitcoin to the tax office?" and
@@ -168,7 +180,7 @@ _DEMAND_WORDS = (
     r"требу\w+|потребовал\w*|прос[ия]т|попросил\w*|хочет|хотят|велел\w*|сказал\w*|говорит|говорят|настаива\w+|"
     r"istiyor\w*|istedi\w*|talep\w*"
 )
-DEMAND = re.compile(bounded(_DEMAND_WORDS) + "|" + (
+DEMAND = re.compile(bounded(_DEMAND_WORDS) + "|" + bounded(_ID_DEMAND) + "|" + (
     "\u062e\u0648\u0627\u0633\u062a\u0647|\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u062f|\u0645\u06cc\u062e\u0648\u0627\u0647\u062f|\u062f\u0631\u062e\u0648\u0627\u0633\u062a|\u0645\u0637\u0627\u0644\u0628\u0647|\u06af\u0641\u062a\u0647|"  # Persian
     "\u062a\u0637\u0644\u0628|\u064a\u0637\u0644\u0628|\u0637\u0644\u0628|\u0637\u0627\u0644\u0628|\u062a\u0637\u0627\u0644\u0628|\u064a\u0637\u0627\u0644\u0628|\u064a\u0631\u064a\u062f|\u062a\u0631\u064a\u062f|"  # Arabic
     "要求|让我|叫我|求め|言われ|払うよう|"
@@ -184,11 +196,18 @@ _WITH_BEFORE = re.compile(
 _WITH_AFTER = re.compile(r"^\W*(?:ile|olarak|で)|^[\u0900-\u0963\u0971-\u097f]*\s+(?:से|में|द्वारा|के (?:ज़?रिए|माध्यम से|रूप में)|ख़?रीद)(?![\u0900-\u0963\u0971-\u097f])", re.IGNORECASE)
 # the ways of paying in Hindi letters, beside those of locale_rules (SCAM["voucher"])
 _HI_VOUCHER = re.compile(r"(?<![\u0900-\u0963\u0971-\u097f])(?:गिफ़?्ट ?कार्ड|गिफ़?्ट वाउचर|वाउचर|बिटकॉइन|क्रिप्टो(?:करेंसी)?|यूएसडीटी)")
+# Indonesian: the way of paying with the word in front of it ("dengan kartu hadiah", "pakai pulsa", "minta voucher"). "pulsa" alone is
+# a Spanish word, so it counts only in such a phrase; a sentence that denies it ("tidak pernah meminta kartu hadiah") is none
+_ID_PAID_WITH = re.compile(
+    r"\b(?:dengan|pakai|memakai|menggunakan|lewat|melalui|via|berupa|dalam bentuk|beli|membeli|belikan|membelikan|kirim|kirimkan|mengirim|mengirimkan|"
+    r"isi|isikan|mengisi|minta|meminta) (?:\w+ ){0,2}?(?:kartu hadiah|gift ?card|voucher|voucer|vocer|pulsa|(?:mata uang |aset )?kripto|bitcoin|usdt|"
+    r"western union|moneygram|saldo (?:gopay|ovo|dana|shopeepay))\b", re.IGNORECASE)
+_ID_NOT = re.compile(r"\b(?:tidak|tdk|nggak|enggak|gak|bukan|jangan|tanpa|tak (?:pernah|akan|mungkin))\b", re.IGNORECASE)
 _ARABIC_BI = "\u0628"
 
 
 def _paid_with(sentence: str, m) -> bool:
-    if PRIVATE_ACCOUNT.fullmatch(m.group(0)):
+    if PRIVATE_ACCOUNT.fullmatch(m.group(0)) or _ID_PAID_WITH.fullmatch(m.group(0)):
         return True  # "to his personal account"
     if m.start() and sentence[m.start() - 1] == _ARABIC_BI:
         return True
@@ -201,6 +220,7 @@ def _ways_of_paying(sentence: str):
         if not _ORDINARY_TRANSFER.match(m.group(0)):
             yield m
     yield from _HI_VOUCHER.finditer(sentence)
+    yield from _ID_PAID_WITH.finditer(sentence)
     yield from PRIVATE_ACCOUNT.finditer(sentence)
 
 
@@ -219,7 +239,7 @@ def asked_in_question(message: str) -> bool:
         return False
     for sentence in dc._sentences(text):
         for m in _ways_of_paying(sentence):
-            if _paid_with(sentence, m) and not dc._denied(sentence, m.start(), m.end()):
+            if _paid_with(sentence, m) and not dc._denied(sentence, m.start(), m.end()) and not _ID_NOT.search(sentence[max(0, m.start() - 60):m.start()]):
                 return True
     return False
 

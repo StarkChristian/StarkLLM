@@ -203,7 +203,7 @@
   },
   {
    "part": "Runtimes and tools",
-   "name": "tessdata_fast (osd, eng, deu, fra, spa, ita, por, rus, hin, tur, ara, fas, chi_sim, jpn)",
+   "name": "tessdata_fast (osd, eng, deu, fra, spa, ita, por, rus, hin, ind, tur, ara, fas, chi_sim, jpn)",
    "licence": "Apache-2.0",
    "link": "https://github.com/tesseract-ocr/tessdata_fast",
    "where": "engine (OCR)"

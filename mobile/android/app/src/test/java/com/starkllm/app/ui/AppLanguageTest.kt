@@ -26,6 +26,9 @@ class AppLanguageTest {
         assertEquals("ru", AppLanguage.match(Locale.forLanguageTag("ru-KZ")))
         // Hindi since 2.11.0
         assertEquals("hi", AppLanguage.match(Locale.forLanguageTag("hi-IN")))
+        // Indonesian since 2.12.0 (Android's own code is still "in")
+        assertEquals("id", AppLanguage.match(Locale.forLanguageTag("id-ID")))
+        assertEquals("id", AppLanguage.match(Locale("in", "ID")))
         assertEquals("", AppLanguage.match(Locale.forLanguageTag("ko-KR")))
     }
 
@@ -40,6 +43,7 @@ class AppLanguageTest {
         assertEquals("pt", AppLanguage.canonical("pt-BR"))
         assertEquals("ru", AppLanguage.canonical("ru-RU"))
         assertEquals("hi", AppLanguage.canonical("hi-IN"))
+        assertEquals("id", AppLanguage.canonical("id-ID"))
         assertEquals("", AppLanguage.canonical("ko-KR"))
         assertEquals("", AppLanguage.canonical("nonsense"))
     }
@@ -57,7 +61,7 @@ class AppLanguageTest {
         val config = Regex("<locale android:name=\"([\\w-]+)\"").findAll(File("src/main/res/xml/locales_config.xml").readText()).map { it.groupValues[1] }.toList()
         assertEquals(AppLanguage.TAGS, config)
         val filters = Regex("localeFilters \\+= listOf\\(([^)]*)\\)").find(File("build.gradle.kts").readText())!!.groupValues[1]
-        assertEquals(pc.toSet(), Regex("\"(\\w+)\"").findAll(filters).map { it.groupValues[1] }.toSet())
-        for (l in pc.filter { it != "en" }) for (size in listOf("", "-sw600dp")) assertTrue("values-$l$size", File("src/main/res/values-$l$size/strings.xml").isFile)
+        assertEquals(pc.toSet(), Regex("\"(\\w+)\"").findAll(filters).map { it.groupValues[1] }.map { if (it == "in") "id" else it }.toSet())
+        for (l in pc.filter { it != "en" }) for (size in listOf("", "-sw600dp")) assertTrue("values-$l$size", File("src/main/res/values-${if (l == "id") "in" else l}$size/strings.xml").isFile)
     }
 }

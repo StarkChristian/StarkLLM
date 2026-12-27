@@ -20,7 +20,7 @@ MOJEEK = "<html><head><title>Captcha</title></head><body>JavaScript is required<
 EMPTY = "<html><head><title>captcha at Search</title></head><body><p>Nothing matches.</p></body></html>"
 CHECKS = {"duckduckgo": (202, DUCK), "startpage": (200, START), "mojeek": (200, MOJEEK)}
 QUESTION = "What is the capital of France?"
-LANGUAGES = {"en", "de", "es", "fr", "it", "pt", "ru", "hi", "tr", "zh", "ja", "ar", "fa"}
+LANGUAGES = {"en", "de", "es", "fr", "it", "pt", "ru", "hi", "id", "tr", "zh", "ja", "ar", "fa"}
 
 
 @pytest.fixture(autouse=True)

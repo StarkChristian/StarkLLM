@@ -24,7 +24,7 @@ FILES = {"06-zahnarzt.pdf": OLD, "07-storno.pdf": NEW, "04-alt.pdf": NO_FACTS, "
 # ---- the text ------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("code", sorted(rn.TEXTS))
 def test_ten_languages(code):
-    assert len(rn.TEXTS) == 13 and rn.TEXTS["hi"][0].startswith("{file} की जगह अब [{by}]")
+    assert len(rn.TEXTS) == 14 and rn.TEXTS["id"][0] == "{file} telah digantikan oleh [{by}]." and rn.TEXTS["hi"][0].startswith("{file} की जगह अब [{by}]")
     full = rn.line("06-zahnarzt.pdf", "07-storno.pdf", "\n".join(OLD), code)
     short = rn.line("04-alt.pdf", "05-neu.pdf", "\n".join(NO_FACTS), code)
     assert "06-zahnarzt.pdf" in full and "[" in full and "07-storno.pdf" in full and "238,70 EUR" in full and "2026" in full
