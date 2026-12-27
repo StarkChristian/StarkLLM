@@ -3276,5 +3276,15 @@
   "Turn them back on": "Aktifkan lagi",
   "This hint is hidden until the date comes closer.": "Pengingat ini disembunyikan sampai tanggalnya lebih dekat.",
   "There are no more hints for this deadline.": "Tidak akan ada pengingat lagi untuk tenggat ini.",
-  "Hints are on again.": "Pengingat aktif lagi."
+  "Hints are on again.": "Pengingat aktif lagi.",
+  "Choose the model by the language of my message": "Pilih model sesuai bahasa pesan saya",
+  "language, model, other model, Persian, Arabic, Japanese": "bahasa, model, model lain, Persia, Arab, Jepang",
+  "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "Hanya di antara model AI yang sudah ada di komputer ini. Tidak ada yang diunduh, dan model yang Anda pilih sendiri tetap dipakai.",
+  "Show a tip when a better model for my language is not installed": "Tampilkan saran jika model yang lebih cocok untuk bahasa saya belum terpasang",
+  "tip, better model, install, Persian, Turkish": "saran, model lebih cocok, pasang, instal, Persia, Turki",
+  "A phone wants to connect": "Sebuah ponsel ingin terhubung",
+  "It may ask questions and read. You can allow more below.": "Ponsel ini dapat bertanya dan membaca. Anda dapat mengizinkan lebih banyak di bawah.",
+  "This phone shows no code. Allow it only if you are pairing it right now.": "Ponsel ini tidak menampilkan kode. Izinkan hanya jika Anda sedang memasangkannya saat ini.",
+  "“{name}” wants to connect to this computer.": "“{name}” ingin terhubung ke komputer ini.",
+  "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "“{name}” ingin terhubung ke komputer ini. Izinkan hanya jika ponsel Anda menampilkan kode yang sama:"
 }

@@ -22,10 +22,14 @@ def get_brief(
 ):
     """What the morning brief shows: overdue deadlines, deadlines due within a week, the hints (if the user has them
     on) and the new letters (since the last brief, when since is given). workspace_id: only that workspace's letters,
-    as in the Deadlines tab. Sections are fixed words (overdue, due_soon, hint, new_documents); the app translates them."""
+    as in the Deadlines tab. Sections are fixed words (overdue, due_soon, hint, new_documents, open_tasks); the app
+    translates them."""
     from app.api.dashboard import _deadlines, document_inbox
+    from app.api.meetings import task_list
     from app.services.deadlines_service import in_workspace
     today, deadlines = _deadlines(db, current_user.id, workspace_id)
     states = hints_service.states_of(db.query(models.HintState).filter(models.HintState.user_id == current_user.id).all())
     documents = in_workspace(document_inbox(db, current_user.id), workspace_id)["documents"]
-    return brief_service.brief(deadlines, brief_service.hints_for(current_user, deadlines, states), documents, today, since)
+    tasks = [t for t in task_list(db, current_user.id) if workspace_id is None or t["workspace_id"] == workspace_id]
+    return brief_service.brief(deadlines, brief_service.hints_for(current_user, deadlines, states), documents, today, since,
+                               tasks=tasks)

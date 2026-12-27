@@ -3276,5 +3276,15 @@
   "Turn them back on": "फिर से चालू करें",
   "This hint is hidden until the date comes closer.": "तारीख़ पास आने तक यह सूचना छिपी है।",
   "There are no more hints for this deadline.": "इस अंतिम तारीख़ के लिए और सूचनाएँ नहीं आएँगी।",
-  "Hints are on again.": "सूचनाएँ फिर से चालू हैं।"
+  "Hints are on again.": "सूचनाएँ फिर से चालू हैं।",
+  "Choose the model by the language of my message": "मेरे संदेश की भाषा के अनुसार मॉडल चुनें",
+  "language, model, other model, Persian, Arabic, Japanese": "भाषा, मॉडल, दूसरा मॉडल, फ़ारसी, अरबी, जापानी",
+  "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "केवल उन AI मॉडलों के बीच जो इस कंप्यूटर पर पहले से हैं। कुछ भी डाउनलोड नहीं होता, और जो मॉडल आपने खुद चुना है वह बना रहता है।",
+  "Show a tip when a better model for my language is not installed": "मेरी भाषा के लिए बेहतर मॉडल इंस्टॉल न होने पर सुझाव दिखाएँ",
+  "tip, better model, install, Persian, Turkish": "सुझाव, बेहतर मॉडल, इंस्टॉल, फ़ारसी, तुर्की",
+  "A phone wants to connect": "एक फ़ोन कनेक्ट होना चाहता है",
+  "It may ask questions and read. You can allow more below.": "यह सवाल पूछ सकता है और पढ़ सकता है। नीचे आप और अनुमति दे सकते हैं।",
+  "This phone shows no code. Allow it only if you are pairing it right now.": "यह फ़ोन कोई कोड नहीं दिखाता। अनुमति तभी दें जब आप इसे अभी पेयर कर रहे हों।",
+  "“{name}” wants to connect to this computer.": "“{name}” इस कंप्यूटर से कनेक्ट होना चाहता है।",
+  "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "“{name}” इस कंप्यूटर से कनेक्ट होना चाहता है। अनुमति तभी दें जब आपका फ़ोन यही कोड दिखाए:"
 }

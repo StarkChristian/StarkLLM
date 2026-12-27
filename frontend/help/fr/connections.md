@@ -59,4 +59,4 @@ Dans la conversation, vous pouvez maintenant demander à l'assistant de lister, 
 - **Connexion :** à l'ouverture de cette page, StarkLLM vérifie que n8n répond ; **Se reconnecter** vérifie à nouveau. Si n8n ne tournait pas, la connexion revient d'elle-même en quelques minutes. Si n8n refuse le jeton enregistré (cela arrive quand n8n redémarre), StarkLLM le supprime : créez un nouveau jeton dans n8n et collez-le ici.
 - **Où :** seulement une adresse sur cet ordinateur ou dans votre réseau domestique, ou un hôte que vous ajoutez sous **Autres hôtes** (https uniquement). Le jeton est conservé dans le Gestionnaire d'identification de Windows.
 
-> **Remarque :** n8n est un programme distinct de ses propres éditeurs. StarkLLM ne l'inclut pas et ne l'installe pas ; vous utilisez votre propre n8n.
+> **Remarque :** n8n est un programme distinct de ses propres éditeurs. StarkLLM ne l'inclut pas et ne l'installe pas ; vous utilisez votre propre n8n. Utilisez une version récente de n8n (2.50.19 ou plus récente, 3.7.5 ou plus récente, ou 3.8.1 ou plus récente) et tenez-la à jour : ses éditeurs publient régulièrement des correctifs.
