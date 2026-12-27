@@ -45,7 +45,7 @@ from typing import Callable, Iterator, Optional
 from app.core import crypto, index_repair, index_space
 from app.core.config import settings
 from app.core.protection import ProtectionState, protection as default_protection
-from app.services import backup_counts, backup_report, backup_without_index, vault
+from app.services import backup_counts, backup_report, backup_without_index, db_copy, vault
 from app.services.backup_counts import collection_counts as _collection_counts, secure_counts as _secure_counts
 
 logger = logging.getLogger(__name__)
@@ -175,13 +175,7 @@ def table_digests(db_path: str) -> dict:
 
 # --- Create ----------------------------------------------------------------------------------------------------------
 
-def _sqlite_snapshot(src: str, dst: str):
-    s, d = sqlite3.connect(src), sqlite3.connect(dst)
-    try:
-        s.backup(d)
-    finally:
-        d.close()
-        s.close()
+_sqlite_snapshot = db_copy.snapshot    # a consistent copy; the app's database without temporary chats (services/db_copy.py)
 
 
 def _walk(root: str):
