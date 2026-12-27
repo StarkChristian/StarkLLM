@@ -30,13 +30,14 @@ def _foot(profile: Dict) -> List[str]:
 def withdrawal(profile: Dict, recipient: Optional[str], refs: List[str], today: date,
                dates: Optional[Dict] = None) -> str:
     dates = dates or {}
-    # "Erhalten am" is the day the goods arrived; the day the user typed in is the day this letter arrived, so it stays open
-    letter = _de(dates.get("letter_date"))
+    # "Bestellt am" is the day the contract was made, "Erhalten am" the day the goods arrived: each filled only when the
+    # user typed in exactly that day
+    letter, goods, ordered = _de(dates.get("letter_date")), _de(dates.get("goods")), _de(dates.get("contract"))
     body = ["hiermit widerrufe ich den von mir abgeschlossenen Vertrag über [Ware oder Dienstleistung]."]
     if letter:
         body += ["", f"Ihr Schreiben vom: {letter}"]
     body += ["",
-             "Bestellt am: [Datum]  /  Erhalten am: [Datum]",
+             f"Bestellt am: {ordered or '[Datum]'}  /  Erhalten am: {goods or '[Datum]'}",
              "",
              "Bitte bestätigen Sie mir den Eingang dieses Widerrufs und erstatten Sie mir die gezahlten Beträge."]
     return "\n".join(_head(profile, recipient, today, "Widerruf", refs) + body + _foot(profile))
@@ -50,11 +51,16 @@ def contract_cancel(profile: Dict, recipient: Optional[str], refs: List[str], to
 
 
 def broadcast_exemption(profile: Dict, recipient: Optional[str], refs: List[str], today: date, **_) -> str:
-    body = ["hiermit beantrage ich die Befreiung von der Rundfunkbeitragspflicht.",
+    # a cover letter for the signed form of rundfunkbeitrag.de, never an application without it: no official page says
+    # that an informal application is accepted
+    body = ["anbei sende ich Ihnen meinen ausgefüllten und unterschriebenen Antrag auf Befreiung von der "
+            "Rundfunkbeitragspflicht (Formular von rundfunkbeitrag.de).",
             "",
             "Ich erhalte [Name der Leistung, z. B. Grundsicherungsgeld] seit dem [Datum]. Den Bescheid lege ich als Kopie bei.",
             "",
-            "Meine Beitragsnummer: [Beitragsnummer, falls vorhanden]"]
+            "Meine Beitragsnummer: [Beitragsnummer, falls vorhanden]",
+            "",
+            "Anlagen: Antragsformular (unterschrieben), Kopie des Bescheids"]
     # the letter that led here is the benefit decision: its sender is not the recipient of this application
     return "\n".join(_head(profile, "ARD ZDF Deutschlandradio Beitragsservice\n[Anschrift: siehe rundfunkbeitrag.de]",
                            today, "Antrag auf Befreiung von der Rundfunkbeitragspflicht", []) + body + _foot(profile))

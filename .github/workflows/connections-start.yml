@@ -15,6 +15,11 @@ on:
       - desktop/tools/connections-start.js
       - .github/workflows/connections-start.yml
 
+# a newer push to the same pull request stops the run of the older one; runs by hand all finish
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 

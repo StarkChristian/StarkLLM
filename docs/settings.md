@@ -10,6 +10,7 @@ every `STARKLLM_*` name the code reads is on this page.
 |---|---|---|
 | `SECRET_KEY` | example key of `docker-compose.yml` | Signs the sessions; the desktop app and its engine know each other by it. The desktop app gives its engine a random key of the installation. A published example key is never used outside development: the engine makes a key of its own on its first start and keeps it in `data/engine-secret.key` (see "The example key" below). |
 | `STARKLLM_ENV` | (none) | `development`: a published example key is used as it is (a developer's test run). Nothing else changes. |
+| `STARKLLM_DEV` | (none) | `1`: pages of the usual development servers on this PC (ports 5173, 5174, 3000, 8080 and 80) may use the engine, e.g. the app window from `npm run dev`. Without it only the engine's own page and the ports in `STARKLLM_PUBLISHED_PORTS` may (core/origins.py). |
 | `STARKLLM_DATA_KEY` | (none) | The key of protection at rest (base64), for an engine without the desktop app (docs/encryption-design.md). Never written to disk. |
 | `STARKLLM_NATIVE_ENGINE` | (none) | `1`: the engine runs without Docker, started by the desktop app (serve_native.py sets it). Accounts and the code runner follow the rules of the installed app. |
 | `STARKLLM_PUBLISHED_PORTS` | (none) | `API,UI`: the ports of this PC that Docker publishes; part of the proof the desktop app asks for (core/app_auth.py). Set by docker-compose.yml. |
@@ -56,6 +57,8 @@ cannot be written, the engine does not start and says so.
 | Variable | Default | What it does |
 |---|---|---|
 | `STARKLLM_OFFLINE` | (none) | `1`: the "fully offline" switch is on; nothing leaves this PC (docs/privacy-network.md). |
+| `STARKLLM_TEMPORARY_CHAT` | `on` | `off`: no new temporary chats (a chat that is removed when it is closed); the switch on the start page is hidden. |
+| `STARKLLM_PDF_FORMS` | `on` | `off`: the boxes of a PDF form, "What do I put here?" and "Fill in" are not offered in the document viewer (docs/design/pdf-forms.md). |
 | `STARKLLM_CODE_RUNNER` | `off` | `on`: the chat's "Run" button for Python works in the Docker engine. The code runs in the engine's container: not a sandbox. |
 | `STARKLLM_CONTEXT_MAX` | `32768` | Largest context window a model gets, in tokens. |
 | `STARKLLM_CHAT_TRACE` | (none) | `1`: a local trace of every chat answer for every account (sizes, names and times, never text; data/traces). Also per account in Settings > Chat. |
@@ -132,7 +135,8 @@ of the repository.
 ## Passed between the app's own processes (not settings)
 
 `STARKLLM_APP`, `STARKLLM_SETUP_PID`, `STARKLLM_UPDATE_TITLE`, `STARKLLM_UPDATE_TEXT`, `STARKLLM_RTL` (the window shown
-while an update installs), `STARKLLM_SIGNED_FILE` (the signature check of the Ollama installer), `STARKLLM_HELLO_MSG` (the text of the Windows Hello question) and `STARKLLM_PORT`
+while an update installs), `STARKLLM_SIGNED_FILE` (the signature check of the Ollama installer), `STARKLLM_PIN_FILE` (the file whose signing
+key the update check compares), `STARKLLM_HELLO_MSG` (the text of the Windows Hello question) and `STARKLLM_PORT`
 (which program listens on the engine's port) are set by the desktop app for a script it runs. `STARKLLM_AUTH` is a
 placeholder in the setup text for other apps (Settings > Other apps). `STARKLLM_BUSY`, `STARKLLM_ENGINE_MISSING` and
 `STARKLLM_USER` are error codes inside the desktop app.

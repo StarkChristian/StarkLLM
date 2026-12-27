@@ -12,7 +12,7 @@ user paired it in Settings > Phone on the PC.
 | Home | A greeting, a large "Photograph a letter" button (the camera app takes the photo into the chosen workspace), the next deadlines, new documents and example questions; a question asked here starts a chat in the chosen workspace. New documents show sender · kind · amount as the PC read them (`dashboard/home`: `sender`, `letter_kind`, `asked_amount`, else the amount of the letter's deadline); the file name only when the PC found neither sender nor kind. The PC's flags are shown as they are: a letter with signs of a scam (`suspicious`) gets a red "Possible scam" tag and no amount; a letter with a hidden note to AI (`ai_note`, ignored by the PC) gets a calm, neutral "Check before paying" tag and keeps its amount. TalkBack reads what each tag means. |
 | Waiting questions | A question asked while the PC cannot be reached (`UNREACHABLE`, `UNREACHABLE_AWAY`, fully offline) waits on the phone, encrypted with its own Android Keystore key (`QuestionQueue`, `KeystoreBox`, at most 20). Home lists them ("Waiting for the PC", Cancel); a chat shows its own. While the app is open it asks the paired PC every 30 seconds (only the hello), then sends them one after the other to the same PC and workspace; answered ones can be opened from home. A question the PC refuses is marked and not tried again. Nothing is sent while the app is closed, and nothing goes anywhere but the paired PC. |
 | Drawer | Home, workspaces, deadlines, This PC, settings, and the latest chats of all workspaces. |
-| Ask about documents | Workspaces, chats, answers that stream in, formatted (headings, lists, bold, code), with the documents used as chips, the page "Sources of this answer" behind them (per document its places and the passages word for word, from the `evidence` the PC saves with the answer; an older PC without it: the names only), the warning for quotations that are not in the documents, the request to check figures that were read from a picture (the `photo_check` of the PC: under the first answer of a chat about that picture, and on the sources page of each), and Copy. Choice of the AI model (the PC's local chat models; Ollama's cloud models are not offered) and of the knowledge base. An answer goes on when the chat or the app is left (a short foreground service while it comes in). |
+| Ask about documents | Workspaces, chats, answers that stream in, formatted (headings, lists, bold, code), with the documents used as chips, the page "Sources of this answer" behind them (per document its places and the passages word for word, from the `evidence` the PC saves with the answer; an older PC without it: the names only), the warning for quotations that are not in the documents, the request to check figures that were read from a picture (the `photo_check` of the PC: under the first answer of a chat about that picture, and on the sources page of each), Copy, and Report: an answer the PC saved can be reported (offensive or harmful, wrong or misleading, something else, an optional note); the report is kept on the PC with the answer (`PUT`/`DELETE /api/v1/chat/message/{id}/report`) and nothing is sent anywhere else. Report is offered only when the PC says it keeps reports (`answer_reports` in the `features` of hello). The report sheet and Settings > About give StarkLLM's contact address (info@starkllm.com, reply within 14 days). Sending a report to StarkLLM as well is prepared as an unticked choice that shows the exact text first (reason, note, answer, app version, and the question only with a second unticked "Include my question"); it stays off until a server receives reports (`AnswerReports.SEND_TO_STARKLLM`). Choice of the AI model (the PC's local chat models; Ollama's cloud models are not offered) and of the knowledge base. An answer goes on when the chat or the app is left (a short foreground service while it comes in). |
 | Add | Camera (photo of a letter), photos, files (PDF, EPUB, Word, PowerPoint, text, images) into a workspace; the PC reads them, also the text in photos. "Share" from other apps does the same (only `content://` files of other apps); shared text goes into the question field. Photos are deleted on the phone after sending. |
 | Dictation | Hold the microphone button; the recording is turned into text by the speech model on the PC (not an online service) and lands in the question field. |
 | Deadlines | Overdue, today, this week, later, done; "Done" marks it on the PC. Colours by urgency from the PC's state (overdue red, today and this week amber, later neutral); the phone never counts days itself. "Add to calendar" opens the phone's calendar app with an all-day event filled in (Android's insert intent; no calendar permission, the app reads no calendar); the user saves it there, and a synced calendar then has it in its account. Reminders (off by default) check the PC every few hours while the phone is at home; no cloud push. A home-screen widget shows the next three. |
@@ -145,15 +145,21 @@ Away from home: since 2.6.0, per phone and only when switched on, through the St
 - Play path for a personal developer account: internal test, then a closed test with at least 12 testers for 14 days,
   then production.
 
-## Installing without Google Play (APK)
+## Getting the app
 
-The app has no Google Play services, so it runs on phones and tablets without them. A debug APK from CI (artifact
-`starkllm-android-debug`) is installed from a PC with USB debugging on:
-`adb install -r app-debug.apk` (the debug build is `com.starkllm.app.debug` and installs next to a store version). The
-debug build's version name carries its commit (`0.4.0-debug+<sha>`; `adb shell dumpsys package com.starkllm.app.debug`
-or Settings > About).
+The app is installed from Google Play; while it is being tested, through the Google Play test. If you have no Google
+Play, or want to join the test, write to info@starkllm.com. The app itself needs no Google Play services, so it also
+runs on phones and tablets without them.
 
-**Huawei (HarmonyOS), tested on a MatePad Pro with HarmonyOS 4.2 (Android 12, API 31):** an app that does not come from
+## Debug builds (development only)
+
+The debug APK from CI (artifact `starkllm-android-debug`) is for developing and testing on the project's own devices,
+not for everyday use: do not install it to use StarkLLM. On a test device it is installed from a PC with USB debugging
+on: `adb install -r app-debug.apk` (the debug build is `com.starkllm.app.debug` and installs next to a store version).
+Its version name carries its commit (`0.4.0-debug+<sha>`; `adb shell dumpsys package com.starkllm.app.debug` or
+Settings > About).
+
+**Huawei (HarmonyOS), test device MatePad Pro with HarmonyOS 4.2 (Android 12, API 31):** an app that does not come from
 AppGallery is installed from a PC only after the device's own install protection: it shows a "risk detected" warning
 and asks for the Huawei ID of the device. This is Huawei's check of every app from outside AppGallery, not a finding
 about StarkLLM. Continue anyway and confirm with the Huawei ID on the device. HarmonyOS also makes a refused camera
@@ -190,6 +196,22 @@ Each release:
    languages, roll out. Store texts and images are in `mobile/android/play/`.
 4. For a personal developer account: a closed test with at least 12 testers for 14 days before production; then
    promote the tested release to production.
+
+## APK for a GitHub release (prepared; publishing needs the owner's OK)
+
+For phones and tablets without Google Play, a released version is also offered as an APK on GitHub Releases. It is the
+"signed, universal APK" that Google Play makes from the released bundle, so it has the same app identity as the app from
+Google Play: Android updates one with the other, and no key of our own is used for it.
+
+1. Release the bundle on Google Play (see above). In Play Console: Test and release > App bundle explorer > the version >
+   Downloads > Signed, universal APK. Note the app signing key's certificate fingerprint from Test and release >
+   App integrity > App signing ("SHA-256 certificate fingerprint").
+2. On the owner's PC (needs the Android SDK build-tools, a JDK and `ANDROID_HOME`):
+   `powershell -ExecutionPolicy Bypass -File mobile\android\play\prepare-github-apk.ps1 -Apk .\universal.apk -CertSha256 <fingerprint> -ExpectedVersion 0.4.0`
+   It checks that the APK is `com.starkllm.app`, no debug build, the expected version, and signed only with the app
+   signing key's certificate. It writes `starkllm-android-<version>.apk`, `SHA256SUMS.txt` and `release-notes.md` to
+   `github-release\`. It publishes nothing.
+3. The owner looks at the APK, its SHA-256 and the notes; the GitHub release is published only with the owner's OK.
 
 Data safety form: no data collected, none shared (the app talks only to the user's own PC and, when the user allows it,
 directly or through the end-to-end encrypted relay; addresses for the direct way are exchanged inside that encryption and
