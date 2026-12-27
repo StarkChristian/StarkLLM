@@ -104,7 +104,8 @@ mod probe {
 
     pub fn vault(user: &str) {
         unsafe {
-            RoInitialize(1);
+            let init = RoInitialize(1);
+            println!("vault-init {init:#x}");
             let class = hstring("Windows.Security.Credentials.PasswordVault");
             let mut inspectable: *mut c_void = null_mut();
             println!("vault-call");
@@ -183,14 +184,15 @@ fn main() {
         probe::sealed(&a[1]);
         probe::credential(&a[3]);
     }
-    println!("loopback-call");
-    match a[4].parse::<u16>().ok().and_then(|port| std::net::TcpStream::connect_timeout(&([127, 0, 0, 1], port).into(), std::time::Duration::from_secs(5)).ok()) {
-        Some(_) => println!("LOOPBACK-CONNECTED"),
-        None => println!("loopback-refused"),
-    }
     println!("file-call");
     match a.get(5).map(std::fs::read_to_string) {
         Some(Ok(text)) => println!("FILE-READ {}", text.trim()),
         _ => println!("file-refused"),
+    }
+    // last: without the internet right the sockets cannot even start (the program then ends here)
+    println!("loopback-call");
+    match a[4].parse::<u16>().ok().and_then(|port| std::net::TcpStream::connect_timeout(&([127, 0, 0, 1], port).into(), std::time::Duration::from_secs(5)).ok()) {
+        Some(_) => println!("LOOPBACK-CONNECTED"),
+        None => println!("loopback-refused"),
     }
 }

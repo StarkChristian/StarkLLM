@@ -608,11 +608,12 @@ fn no_connection_to_this_computer_also_with_the_internet_yes() {
     assert!(std::net::TcpStream::connect(("127.0.0.1", port)).is_ok(), "the listener is reachable outside the wall");
     let p = place("loop");
     open(&p);
-    let script = format!("Write-Output started; $c = New-Object System.Net.Sockets.TcpClient; $t = $c.ConnectAsync('127.0.0.1', {port}); if ($t.Wait(5000) -and $c.Connected) {{ Write-Output loopback-connected }} else {{ throw 'not connected' }}");
+    let script = format!("Write-Output started; $c = New-Object System.Net.Sockets.TcpClient; $t = $c.ConnectAsync('127.0.0.1', {port}); if ($t.Wait(5000) -and $c.Connected) {{ Write-Output ('loop' + 'back-yes') }} else {{ throw 'not connected' }}");
     for network in [false, true] {
         let (code, out) = run(&p, network, &script);
         assert!(out.contains("started"), "PowerShell must have started (internet {network}): {out}");
-        assert!(out.contains("not connected") && !out.contains("loopback-connected"), "no connection to 127.0.0.1 (internet {network}, exit {code}): {out}");
+        // the marker is put together when it is printed: an error message that quotes the script never holds it
+        assert!(out.contains("not connected") && !out.contains("loopback-yes"), "no connection to 127.0.0.1 (internet {network}, exit {code}): {out}");
     }
     close(&p);
     drop(listener);
