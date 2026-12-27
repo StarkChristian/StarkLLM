@@ -6,8 +6,8 @@
 //  * Pairing: Settings > Phone shows a QR code with the PC's addresses, the port, that fingerprint and a one-time code
 //    (5 minutes, single use). The phone trades the code for a device token; only a hash of the token is kept here.
 //  * Every request needs a device token and must be on the allow-list (ALLOWED) at the phone's level (LEVELS: ask,
-//    work, manage; set per phone in Settings > Phone): chat, workspaces, documents, upload, inbox, deadlines, the list
-//    of models, dictation. No engine settings, backup, protection, model downloads, tools or system calls. A phone
+//    work, manage; set per phone in Settings > Phone): chat, workspaces, documents, upload, inbox, deadlines, brief,
+//    hints, models, dictation. No engine settings, backup, protection, model downloads, tools or system calls. A phone
 //    question stays on the PC: a chat request cannot pick an online provider, web search or one of Ollama's cloud
 //    models, and the list of models the phone sees has no cloud models. Phones at "manage" may also run a
 //    few actions of the desktop app (PHONE_ACTIONS: back up now, go fully offline).
@@ -56,9 +56,8 @@ const ALLOWED = [
   ['GET', /^\/api\/v1\/auth\/me$/, 'ask'],
   ['POST', /^\/api\/v1\/auth\/login$/, 'ask'],
   ['GET', /^\/api\/v1\/workspaces\/?$/, 'ask'],
-  ['GET', /^\/api\/v1\/chat\/sessions\/\d+$/, 'ask'],
+  ['GET', /^\/api\/v1\/chat\/sessions?\/\d+$/, 'ask'], // a workspace's chats, one chat
   ['POST', /^\/api\/v1\/chat\/sessions\/\d+$/, 'ask'],
-  ['GET', /^\/api\/v1\/chat\/session\/\d+$/, 'ask'],
   ['GET', /^\/api\/v1\/chat\/messages\/\d+$/, 'ask'],
   ['GET', /^\/api\/v1\/chat\/models$/, 'ask'],
   ['POST', /^\/api\/v1\/chat\/?$/, 'ask'],
@@ -67,6 +66,7 @@ const ALLOWED = [
   ['GET', /^\/api\/v1\/documents\/\d+$/, 'ask'],
   ['GET', /^\/api\/v1\/documents\/\d+\/documents\/\d+\/status$/, 'ask'],
   ['GET', /^\/api\/v1\/dashboard\/(home|inbox|inbox\/count|deadlines|system-status)$/, 'ask'],
+  ['GET', /^\/api\/v1\/(brief(\/ahead)?|hints)$/, 'ask'], // the brief, its next 30 days, the hints: read only
   ['POST', /^\/api\/v1\/chat\/save-partial$/, 'work'],
   ['DELETE', /^\/api\/v1\/chat\/session\/\d+$/, 'work'],
   ['POST', /^\/api\/v1\/documents\/\d+\/upload$/, 'work'],
