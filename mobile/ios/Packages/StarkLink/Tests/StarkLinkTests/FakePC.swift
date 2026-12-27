@@ -249,6 +249,10 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
             h.headers.add(name: "X-Chat-ID", value: "42")
             h.headers.add(name: "Transfer-Encoding", value: "chunked")
             context.write(wrapOutboundOut(.head(h)), promise: nil)
+            // it begins to answer, then its network is gone: nothing more comes and nothing is closed
+            if head.headers.contains(name: "X-Test-Half") {
+                return context.writeAndFlush(wrapOutboundOut(.body(.byteBuffer(context.channel.allocator.buffer(string: "Half")))), promise: nil)
+            }
             for piece: [UInt8] in [Array("Gr".utf8) + [0xC3], [0xBC] + Array("ße aus ".utf8), Array("Köln".utf8)] {
                 context.writeAndFlush(wrapOutboundOut(.body(.byteBuffer(context.channel.allocator.buffer(bytes: piece)))), promise: nil)
             }
