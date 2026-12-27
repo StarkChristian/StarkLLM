@@ -21,6 +21,8 @@ Rules:
   push     A `push:` trigger names its branches one by one (main, or one named branch); no pattern such as 'ci/**'.
            Work branches are checked by their pull request; a pattern would run the same workflows a second time
            for every push to a matching branch.
+  download The package workflows (PACKAGES) fetch files with .github/scripts/download.ps1, which tries again when the
+           server or the network fails; a plain `Invoke-WebRequest ... -OutFile` fails the whole build on one 503.
   main     The Mac app workflow (ON_MAIN) also runs for main itself, on a schedule or on pushes to main: a merge that
            combines branches never had a pull request of its own.
 
@@ -38,6 +40,7 @@ HEAVY = {"desktop-windows.yml", "native-desktop-e2e.yml", "native-engine.yml", "
          "mac-suites.yml"}
 CANCEL_PR = "${{github.event_name=='pull_request'}}"
 DRAFT_IF = "github.event_name != 'pull_request' || !github.event.pull_request.draft"
+PACKAGES = {"native-engine-package.yml"}
 ON_MAIN = {"desktop-mac.yml"}
 
 
@@ -173,6 +176,12 @@ def problems(files):
         if pats:
             out.append(f"{name}: runs on pushes to every branch matching {', '.join(pats)} "
                        "(name the branches; work branches are checked by their pull request)")
+    for name in sorted(PACKAGES & files.keys()):
+        plain = [n for n, line in enumerate(files[name].splitlines(), 1)
+                 if re.search(r"\bInvoke-WebRequest\b.*-OutFile\b", line) and not line.lstrip().startswith("#")]
+        if plain:
+            out.append(f"{name}: downloads without tries again (line {', '.join(map(str, plain))}); "
+                       "use & .github/scripts/download.ps1 -Url ... -OutFile ...")
     for name in sorted(ON_MAIN & files.keys()):
         if "schedule" not in triggers(files[name]) and "main" not in push_branches(files[name]):
             out.append(f"{name}: never runs for main itself (add a schedule, or push: branches: [main])")
@@ -245,6 +254,12 @@ jobs: {}
     found = problems({"a.yml": ci_push, "b.yml": block_push, "c.yml": named})
     assert [f.split(":")[0] for f in found] == ["a.yml", "b.yml"], found
 
+    plain_get = "on:\n  workflow_dispatch:\njobs:\n  p:\n    steps:\n      - run: |\n          Invoke-WebRequest $env:U -OutFile $f\n"
+    helper = plain_get.replace("Invoke-WebRequest $env:U -OutFile $f", "& .github/scripts/download.ps1 -Url $env:U -OutFile $f")
+    probe = plain_get.replace("-OutFile $f", "-UseBasicParsing")
+    found = problems({"native-engine-package.yml": plain_get, "other.yml": plain_get})
+    assert len(found) == 1 and "line 7" in found[0] and "download.ps1" in found[0], found
+    assert problems({"native-engine-package.yml": helper}) == problems({"native-engine-package.yml": probe}) == []
     pr_only = "on:\n  pull_request:\n  workflow_dispatch:\n"
     nightly = "on:\n  pull_request:\n  schedule:\n    - cron: '30 2 * * *'\n"
     pushed = "on:\n  push:\n    branches: [main]\n"
