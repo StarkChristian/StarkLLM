@@ -29,7 +29,7 @@ Il arrive que Windows bloque pendant un certain temps un nouveau programme d'ins
 
 ### Licence
 
-StarkLLM est gratuit et open source, sous licence Apache 2.0. Il est conçu pour fonctionner d'abord en local : vos données restent sur votre PC. Comme le code est ouvert, vous pouvez vérifier ce que l'application envoie sur le réseau. Elle ne se connecte à Internet que pour ce que vous activez ou demandez vous-même. **Paramètres** > **Confidentialité et autorisations** liste chaque connexion.
+StarkLLM est gratuit et open source, sous licence Apache 2.0. Il est conçu pour fonctionner d'abord en local : vos données restent sur votre ordinateur. Comme le code est ouvert, vous pouvez vérifier ce que l'application envoie sur le réseau. Elle ne se connecte à Internet que pour ce que vous activez ou demandez vous-même. **Paramètres** > **Confidentialité et autorisations** liste chaque connexion.
 
 Le logiciel est fourni « tel quel », sans garantie d'aucune sorte.
 
