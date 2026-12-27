@@ -10,6 +10,7 @@ every `STARKLLM_*` name the code reads is on this page.
 |---|---|---|
 | `SECRET_KEY` | example key of `docker-compose.yml` | Signs the sessions; the desktop app and its engine know each other by it. The desktop app gives its engine a random key of the installation. A published example key is never used outside development: the engine makes a key of its own on its first start and keeps it in `data/engine-secret.key` (see "The example key" below). |
 | `STARKLLM_ENV` | (none) | `development`: a published example key is used as it is (a developer's test run). Nothing else changes. |
+| `STARKLLM_DEV` | (none) | `1`: pages of the usual development servers on this PC (ports 5173, 5174, 3000, 8080 and 80) may use the engine, e.g. the app window from `npm run dev`. Without it only the engine's own page and the ports in `STARKLLM_PUBLISHED_PORTS` may (core/origins.py). |
 | `STARKLLM_DATA_KEY` | (none) | The key of protection at rest (base64), for an engine without the desktop app (docs/encryption-design.md). Never written to disk. |
 | `STARKLLM_NATIVE_ENGINE` | (none) | `1`: the engine runs without Docker, started by the desktop app (serve_native.py sets it). Accounts and the code runner follow the rules of the installed app. |
 | `STARKLLM_PUBLISHED_PORTS` | (none) | `API,UI`: the ports of this PC that Docker publishes; part of the proof the desktop app asks for (core/app_auth.py). Set by docker-compose.yml. |

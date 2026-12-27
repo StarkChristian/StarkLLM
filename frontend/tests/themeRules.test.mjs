@@ -94,7 +94,7 @@ test('red and amber warnings stay apart for red-green colour blindness', () => {
 });
 
 test('src/themes-extra.css is what scripts/themes-extra.mjs makes, and main.jsx loads it after a11y.css', () => {
-  assert.equal(readFileSync(new URL('../src/themes-extra.css', import.meta.url), 'utf8'), extraCss());
+  assert.equal(readFileSync(new URL('../src/themes-extra.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n'), extraCss());
   const main = readFileSync(new URL('../src/main.jsx', import.meta.url), 'utf8');
   assert.ok(main.indexOf("import './a11y.css'") < main.indexOf("import './themes-extra.css'"));
   assert.equal(EXTRA_THEMES.length, 11);
