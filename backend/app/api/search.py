@@ -1,7 +1,6 @@
 import logging
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
-from sqlalchemy import or_
 from app.db.session import get_db
 from app.db import models
 from app.api.auth import get_current_user
