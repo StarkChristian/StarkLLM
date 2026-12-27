@@ -108,7 +108,7 @@ def _extract_workspace_context(db: Session, workspace_id: int, user_id: int, max
 
     try:
         from app.services.rag_service import rag_service
-        collection = rag_service.get_or_create_collection(workspace_id, user_id)
+        collection = rag_service.get_or_create_collection(workspace_id, user_id, db)
     except Exception as e:
         logger.warning(f"Studio: workspace collection not available: {e}")
         collection = None
