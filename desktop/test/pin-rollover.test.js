@@ -395,3 +395,64 @@ test('through the phone link: notice in hello, the ready mark, the switch at the
   assert.ok(!fs.existsSync(path.join(dir, 'phone-link-cert.pem')));
   assert.strictEqual((await hello(a)).status, 200);
 });
+
+// the phones judge each answer by the certificate of its connection (docs/android-companion.md): this holds only because
+// a switch while the link runs closes every open connection, so nothing more is answered over the old certificate
+test('a switch while the link runs closes every open connection: a kept-alive client gets nothing more on the old certificate', async (t) => {
+  const engine = http.createServer((req, res) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}'); });
+  await new Promise((r) => engine.listen(0, '127.0.0.1', r));
+  t.after(() => engine.close());
+  const dir = tmp(t);
+  const clock = { now: Date.UTC(2027, 0, 1) };
+  let link = null;
+  const open = async () => {
+    if (link) link.stop();
+    link = createPhoneLink({ dir, guard: createGuard({ dir: null }), getApi: () => ({ url: `http://127.0.0.1:${engine.address().port}`, token: 'LOCAL' }), pcName: 'Test-PC',
+      interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1', now: () => clock.now, seal, unseal });
+    await link.setEnabled(true);
+    return link.status().port;
+  };
+  t.after(() => link && link.stop());
+  let port = await open();
+  const q = new URL(link.startPairing().uri).searchParams;
+  const pin = q.get('f');
+  const paired = await phoneRequest(port, { pin, nextPin: null }, { method: 'POST', path: '/phone/v1/pair', body: { code: q.get('c'), name: 'Phone A' } });
+  assert.strictEqual(paired.status, 200);
+  const announceAt = schedule(fs.readFileSync(path.join(dir, 'phone-link-cert.pem'), 'utf8')).announceAt;
+  while (clock.now < announceAt) {                    // the phone is in use all along
+    clock.now = Math.min(clock.now + 150 * DAY, announceAt);
+    assert.strictEqual((await phoneRequest(port, { pin, nextPin: null }, { token: paired.json.token })).status, 200);
+  }
+  port = await open();                                // the next certificate is made
+
+  const agent = new https.Agent({ keepAlive: true, maxSockets: 1 });
+  t.after(() => agent.destroy());
+  const kept = (headers = {}) => new Promise((resolve, reject) => {
+    const req = https.request({ host: '127.0.0.1', port, path: '/phone/v1/hello', agent, rejectUnauthorized: false,
+      headers: { 'x-starkllm-device': paired.json.token, ...headers } }, (res) => {
+      const socket = res.socket;                      // handed back to the agent once the answer is read
+      const cert = fingerprintOf(socket.getPeerCertificate(true).raw);
+      let text = '';
+      res.on('data', (c) => { text += c; });
+      res.on('end', () => resolve({ status: res.statusCode, json: JSON.parse(text || 'null'), socket, cert }));
+    });
+    req.on('error', reject);
+    req.end();
+  });
+  const r1 = await kept();
+  assert.strictEqual(r1.cert, pin);
+  assert.match(r1.json.next_pin, PIN);
+  const closed = new Promise((resolve) => r1.socket.once('close', resolve));
+  const r2 = await kept({ [READY_HEADER]: r1.json.next_pin });   // the only phone in use is ready: the switch follows
+  assert.strictEqual(r2.status, 200);
+  assert.strictEqual(r2.socket, r1.socket, 'the client keeps its connection open');
+  for (let i = 0; i < 200 && link.status().fingerprint !== r1.json.next_pin; i++) await wait(50);
+  assert.strictEqual(link.status().fingerprint, r1.json.next_pin, 'switched while running');
+  await Promise.race([closed, wait(2000).then(() => assert.fail('the connection over the old certificate is still open'))]);
+  assert.ok(r1.socket.destroyed);
+  port = link.status().port;
+  const r3 = await kept();                            // a new connection, and only with the new certificate
+  assert.notStrictEqual(r3.socket, r1.socket);
+  assert.strictEqual(r3.cert, r1.json.next_pin);
+  assert.strictEqual(r3.status, 200);
+});
