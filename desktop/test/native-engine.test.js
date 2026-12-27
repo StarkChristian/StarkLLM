@@ -375,7 +375,7 @@ test('Mac: an engine that an earlier run left behind is ended when it is the Pyt
   const uid = 501;
   const run = async (ps, lsof = 'p4711\n') => {
     const ended = [];
-    const exec = (file, args) => { assert.ok(file.startsWith('/usr/') || file.startsWith('/bin/')); if (file.endsWith('lsof')) { if (lsof === null) throw new Error('none'); return lsof; } return ps; };
+    const exec = (file, _args) => { assert.ok(file.startsWith('/usr/') || file.startsWith('/bin/')); if (file.endsWith('lsof')) { if (lsof === null) throw new Error('none'); return lsof; } return ps; };
     const r = await stopLeftEngine(5173, dirs, { platform: 'darwin', exec, uid, stop: (pid) => ended.push(pid) });
     return [r, ended];
   };
