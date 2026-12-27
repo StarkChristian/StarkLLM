@@ -41,4 +41,5 @@
     <string name="privacy_switch_note">端末からはプライバシーを高めることしかできません。元に戻すにはパソコンで変更してください。</string>
     <string name="language_system">端末の言語</string>
     <string name="deadlines_kept">この端末に保存された内容です。最新でない可能性があります。</string>
+    <string name="pc_unreachable_no_internet">接続できません · この端末はインターネットに接続されていません</string>
 </resources>
