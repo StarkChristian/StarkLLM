@@ -1138,4 +1138,30 @@ class RealPcTest {
         vm.stop()
         until("stopped too") { vm.state.value.answeringFor == null }
     }
+
+    /** Line T, 26 Dec 2026: removed on one PC while the other is off; "no longer paired" was covered by the other's error */
+    @Test
+    fun s59_theNoticeThatThePhoneWasRemovedIsNotCoveredByTheNextPc() {
+        val a = pc("PC-A")
+        val b = pc("PC-B")
+        paired(b, "PC-B")
+        val link = paired(a)
+        b.close()       // the other PC is off
+        val vm = startApp()
+        home(vm)
+        a.tell("remove/${link.deviceId}")
+        vm.refreshAll()
+        until("the pairing with A is gone, B is in use") { vm.state.value.link?.pcName == "PC-B" }
+        // B's own "cannot be reached" comes meanwhile
+        repeat(100) { idle(); Thread.sleep(20) }
+        assertFalse(LinkStore(app).all().any { it.pcName == "PC-A" })
+        assertEquals("the user learns why", Problem.UNPAIRED, vm.state.value.notice?.problem)
+        vm.refreshAll()
+        repeat(50) { idle(); Thread.sleep(20) }
+        assertEquals("a new try for B does not cover it either", Problem.UNPAIRED, vm.state.value.notice?.problem)
+        // dismissed: B's own notice may show now
+        vm.dismissNotice()
+        vm.refreshAll()
+        until("then B's own notice") { vm.state.value.notice?.problem.let { it != null && it != Problem.UNPAIRED } }
+    }
 }
