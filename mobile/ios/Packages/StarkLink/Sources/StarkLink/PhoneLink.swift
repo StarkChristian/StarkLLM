@@ -436,6 +436,20 @@ public actor PhoneLink {
         _ = try await checked(LinkRequest(.DELETE, "/api/v1/chat/session/\(chatID)"))
     }
 
+    /// Marks an answer as reported on the PC, or takes the report back (nil). A report replaces an earlier one, so sending
+    /// it twice does no harm.
+    public func reportAnswer(messageID: Int, report: AnswerReport?) async throws -> Reported {
+        let path = "/api/v1/chat/message/\(messageID)/report"
+        let response = try await send(try report.map { try .json(.PUT, path, $0) } ?? LinkRequest(.DELETE, path))
+        let body: Data
+        do { body = try await response.collect() } catch LinkError.noAnswer { throw APIError(.noAnswer, sent: true) }
+        if response.isSuccess { return .done }
+        // an older PC does not let a phone do this; any other 404 is about the answer
+        if response.status == 405 { return .pcCannot }
+        if response.status == 404 { return String(decoding: body, as: UTF8.self).contains("not-available-on-phone") ? .pcCannot : .gone }
+        throw APIError(Problem.of(status: response.status, body: body), "\(response.status) \(String(decoding: body.prefix(200), as: UTF8.self))")
+    }
+
     /// a document or photo into a workspace; the PC reads it like any other upload
     public func upload(workspaceID: Int, file: URL, fileName: String, mimeType: String,
                        onProgress: @escaping @Sendable (Double) -> Void) async throws -> UploadResult {
@@ -611,3 +625,6 @@ final class KeptConnections: @unchecked Sendable {
 extension Way {
     var isHome: Bool { if case .home = self { true } else { false } }
 }
+
+/// What came of a report: kept (or taken back), the PC is too old for it, or it has no such answer any more
+public enum Reported: Equatable, Sendable { case done, pcCannot, gone }
