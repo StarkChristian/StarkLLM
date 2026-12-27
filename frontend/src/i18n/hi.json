@@ -3261,5 +3261,6 @@
   "It may ask questions and read. You can allow more below.": "यह सवाल पूछ सकता है और पढ़ सकता है। नीचे आप और अनुमति दे सकते हैं।",
   "This phone shows no code. Allow it only if you are pairing it right now.": "यह फ़ोन कोई कोड नहीं दिखाता। अनुमति तभी दें जब आप इसे अभी पेयर कर रहे हों।",
   "“{name}” wants to connect to this computer.": "“{name}” इस कंप्यूटर से कनेक्ट होना चाहता है।",
-  "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "“{name}” इस कंप्यूटर से कनेक्ट होना चाहता है। अनुमति तभी दें जब आपका फ़ोन यही कोड दिखाए:"
+  "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "“{name}” इस कंप्यूटर से कनेक्ट होना चाहता है। अनुमति तभी दें जब आपका फ़ोन यही कोड दिखाए:",
+  "Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.": "Windows इस नेटवर्क को सार्वजनिक मानता है (जैसे किसी कैफ़े में), इसलिए यहाँ फ़ोन इस कंप्यूटर तक नहीं पहुँच सकते। घर पर, Windows की नेटवर्क सेटिंग्स में इसे “निजी नेटवर्क” पर सेट करें।"
 }
