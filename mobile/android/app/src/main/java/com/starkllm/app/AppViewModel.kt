@@ -129,11 +129,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         android.util.Log.w("StarkLLM", "request failed", e)   // only the phone's own log (logcat); no network
         val problem = (e as? ApiException)?.problem ?: Problem.UNREACHABLE
         // only the paired PC's own "not-paired" removes the pairing; another device at its address (WRONG_PC) does not
-        if (problem.removesPairing) forgetCurrent()
+        if (problem.removesPairing) _state.update { it.copy(notice = Notice(problem)) }.also { forgetCurrent() }   // first: it is kept
         val unreachable = problem == Problem.UNREACHABLE || problem == Problem.UNREACHABLE_AWAY || problem == Problem.WRONG_PC ||
             problem == Problem.PC_OFFLINE
         val silent = problem == Problem.NO_ANSWER
-        _state.update { it.copy(notice = Notice(problem, again = again?.takeIf { silent }), hello = if (unreachable) null else it.hello, silent = silent) }
+        _state.update { it.copy(notice = it.noticeAfter(Notice(problem, again = again?.takeIf { silent })), hello = if (unreachable) null else it.hello, silent = silent) }
     }
 
     /** null when the PC refuses or fails it: the screen goes on without it. A PC that is silent is not asked for the next. */
@@ -150,10 +150,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun dayChanged() = _state.update { it.onToday(phoneToday()) }       // a new day: deadlines counted again from their dates
 
     /** a hello that failed: not connected, or (silent) there and busy */
-    private fun noHello(e: Exception) {
-        val silent = (e as? ApiException)?.problem == Problem.NO_ANSWER
-        _state.update { it.copy(hello = if (silent) it.hello else null, silent = silent, checking = false) }
-    }
+    private fun noHello(e: Exception) = _state.update { it.afterNoHello((e as? ApiException)?.problem) }
 
     /** A hello that says whether the PC can be reached (#645): CHECKING while it is on its way, never an older "Connected" */
     private suspend fun checkedHello(a: StarkApi): Hello {
@@ -164,7 +161,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (e is CancellationException) _state.update { it.copy(checking = false) } else noHello(e)
             throw e
         }
-        _state.update { it.copy(hello = hello, silent = false, checking = false) }
+        _state.update { it.copy(hello = hello, silent = false, checking = false, engineDown = false) }
         return hello
     }
 
@@ -196,7 +193,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (a !== api || !_state.value.mayRecheck) return        // something newer asks the PC, or another PC is used
         val hello = answer.getOrElse { e -> return noHello(e as? Exception ?: throw e) }
         val back = hello.signedIn && (_state.value.hello == null || !_state.value.workspacesRead)
-        _state.update { it.copy(hello = hello, silent = false) }
+        _state.update { it.copy(hello = hello, silent = false, engineDown = false) }
         if (back) refreshAll()
     }
 
@@ -205,7 +202,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val a = api ?: return
         launchForPc {
             loads++
-            _state.update { it.copy(busy = true, notice = null) }
+            _state.update { it.copy(busy = true, notice = it.noticeAfter(null)) }
             try {
                 block(a)
                 _state.update { it.copy(silent = false) }
@@ -259,7 +256,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         endOfThisPc()
         connect(link)
         _state.update {
-            UiState(link = link, links = store.all(), screen = Screen.Home, appLock = it.appLock, reminders = it.reminders, theme = it.theme,
+            UiState(link = link, links = store.all(), screen = Screen.Home, notice = it.noticeAfter(null), appLock = it.appLock, reminders = it.reminders, theme = it.theme,
                 calendar = it.calendar, model = null, workspaceId = 0, useKnowledgeBase = it.useKnowledgeBase, useWebSearch = it.useWebSearch, queue = questions.forPc(link.id)).withKept(prefs, link.id)
         }
         prefs.model = null
@@ -272,7 +269,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun switchPc(id: String) {   // the PC in use already: only Today (a switch to itself forgot its chosen workspace and its kept deadlines)
         val link = store.all().firstOrNull { it.id == id }?.takeIf { id != _state.value.link?.id } ?: return go(Screen.Home)
-        store.select(id)
+        store.select(id).also { dismissNotice() }   // picked by the user: a notice of the PC before is done
         switchTo(link)
     }
 
@@ -304,7 +301,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshAll(): Unit = request(again = ::refreshAll) { a ->
         val hello = checkedHello(a)
         if (!hello.signedIn) {
-            _state.update { it.copy(notice = Notice(Problem.NOT_SIGNED_IN)) }
+            _state.update { it.copy(notice = it.noticeAfter(Notice(Problem.NOT_SIGNED_IN))) }
             return@request
         }
         val list = a.workspaces()
@@ -592,7 +589,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val a = api ?: break
                 // nobody is signed in on the PC yet: asked again quietly, without its notice every half minute
                 val hello = runCatching { a.hello() }.getOrNull()?.takeIf { it.signedIn } ?: continue
-                _state.update { it.copy(hello = hello, notice = null, silent = false) }
+                _state.update { it.copy(hello = hello, notice = it.noticeAfter(null), silent = false, engineDown = false) }
                 refreshAll()
             }
         }
@@ -710,7 +707,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ---- sending documents and photos
 
     private val uploads = PhoneUploads(_state, api = { api }, scope = viewModelScope, watch = { launchForPc(it) }, onRead = { loadDashboard(it) }) { a, e ->
-        if (a === api) failed(e) else _state.update { it.copy(notice = Notice((e as? ApiException)?.problem ?: Problem.UNREACHABLE)) }
+        if (a === api) failed(e) else _state.update { it.copy(notice = it.noticeAfter(Notice((e as? ApiException)?.problem ?: Problem.UNREACHABLE))) }
     }
     fun upload(ws: Workspace, fileName: String, body: RequestBody, onDone: () -> Unit = {}) = uploads.send(ws, fileName, body, onDone)
     fun cancelUpload() = uploads.cancel()
