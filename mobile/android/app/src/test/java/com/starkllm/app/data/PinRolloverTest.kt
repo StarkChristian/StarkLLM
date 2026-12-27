@@ -9,6 +9,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import okhttp3.Protocol
 import okhttp3.tls.HandshakeCertificates
 import okhttp3.tls.HeldCertificate
 import org.junit.After
@@ -115,6 +116,8 @@ class PinRolloverTest {
     @Before
     fun start() {
         server.useHttps(tls)
+        // HTTP/1.1 as the PC's phone link (Node https): "Connection: close" then really closes the connection
+        server.protocols = listOf(Protocol.HTTP_1_1)
         server.start(InetAddress.getByName("127.0.0.1"), 0)
     }
 
