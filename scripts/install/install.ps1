@@ -11,7 +11,8 @@
 # What it does: asks the GitHub API (no token) for the latest stable release of StarkChristian/StarkLLM (or -Version),
 # downloads StarkLLM-v<version>-Setup.exe over HTTPS, checks its SHA-256 against the published checksum (SHA256SUMS of
 # the release, or the digest GitHub computed for the file) and the SHA-512 in latest.yml, checks the Authenticode
-# signature (valid, signed by "Open Source Developer Christian Stark", certificate from Certum), and only then runs the
+# signature (valid, signed by "Open Source Developer Christian Stark", certificate from Certum, and with one of the
+# known signing keys below), and only then runs the
 # installer silently for the current user (/S /currentuser: no administrator rights needed). It never turns off a
 # security feature: no execution policy change, no SmartScreen or Defender change, no certificate import.
 #
@@ -38,6 +39,11 @@ function Install-StarkLLM {
     if ($env:STARKLLM_QUIET -eq '1') { $Quiet = $true }
 
     $repo = 'StarkChristian/StarkLLM'
+    # SHA-256 of the signing certificate's public key (GetPublicKey()), one line per known key. The same list is in
+    # desktop/signer-pins.js; a renewed certificate's key is added here before it signs a release.
+    $KnownKeyPins = @(
+        '4f17c2a1a0b8833551bad3416eb0ed90de581a76e47bc58b300525534f341caa'   # Certum Code Signing 2021 CA, 2026-11-16 to 2027-11-16
+    )
     $downloadPrefix = "https://github.com/$repo/releases/download/"
     $ua = 'StarkLLM-install-script'
     $german = $false
@@ -57,6 +63,10 @@ function Install-StarkLLM {
         if ($m.Count -ne 1) { return '' }
         $v = $m[0].Groups[2].Value
         if ($v.StartsWith('"')) { $v.Substring(1, $v.Length - 2).Replace('""', '"') } else { $v.Trim() }
+    }
+    function KeyPin($cert) {
+        if (-not $cert) { return '' }
+        -join ([Security.Cryptography.SHA256]::Create().ComputeHash($cert.GetPublicKey()) | ForEach-Object { $_.ToString('x2') })
     }
     function GetText([string]$u) {
         $c = Invoke-RestMethod -Uri $u -UserAgent $ua -UseBasicParsing
@@ -185,6 +195,7 @@ function Install-StarkLLM {
     if ($sig.Status -ne 'Valid') { $badSig = "$($sig.Status): $($sig.StatusMessage)" }
     elseif ((CommonName $subject) -cne 'Open Source Developer Christian Stark') { $badSig = (T 'unexpected signer ' 'unerwarteter Unterzeichner ') + $subject }
     elseif ((CommonName $issuer) -cnotmatch '^Certum Code Signing \d{4} CA$') { $badSig = (T 'unexpected certificate issuer ' 'unerwarteter Zertifikataussteller ') + $issuer }
+    elseif ($KnownKeyPins -notcontains (KeyPin $sig.SignerCertificate)) { $badSig = (T 'unknown signing key ' 'unbekannter Signaturschl\u00fcssel ') + (KeyPin $sig.SignerCertificate) }
     if ($badSig) {
         Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
         Fail ((T "The signature of $name is not the expected one, so it was deleted and NOT run: " "Die Signatur von $name ist nicht die erwartete; die Datei wurde gel\u00f6scht und NICHT ausgef\u00fchrt: ") + $badSig)

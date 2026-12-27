@@ -812,3 +812,16 @@ test('the engine-problem page has "Check for updates" on every system', () => {
   const d = { docker: 'running', ollama: false, ollamaInstalled: true, missingModels: [], backend: false, engine: { ok: false, stage: 'engine', logFile: 'engine.log' } };
   assert.match(buildErrorPage(d), /href="starkllm-update:">Check for updates</);
 });
+
+test('Windows: the installed app adds the key pin check to the publisher name check of electron-updater', async () => {
+  const f = fakeUpdater();
+  const original = async () => null;
+  f.verifyUpdateCodeSignature = original;
+  harness({ packaged: true, autoUpdater: f, platform: 'win32' });
+  assert.notStrictEqual(f.verifyUpdateCodeSignature, original);
+  assert.strictEqual(typeof f.verifyUpdateCodeSignature, 'function');
+  const mac = fakeUpdater();
+  mac.verifyUpdateCodeSignature = original;
+  harness({ packaged: true, autoUpdater: mac, platform: 'darwin' });
+  assert.strictEqual(mac.verifyUpdateCodeSignature, original);
+});
