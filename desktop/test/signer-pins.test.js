@@ -92,3 +92,11 @@ test('keyPinOf: no signer is null, unreadable output or a failing PowerShell rej
   await assert.rejects(keyPinOf('u.exe', { execFile: (c, a, o, cb) => cb(null, 'not json') }), /could not be read/);
   await assert.rejects(keyPinOf('u.exe', { execFile: (c, a, o, cb) => cb(new Error('spawn failed')) }), /spawn failed/);
 });
+
+test('key pins of a run: a test run adds the key of its own test certificate, a release run never does', () => {
+  const { pinsForRun } = require('../build/check-publisher');
+  const read = (f) => { assert.strictEqual(f, 'test-sign.cer'); return Buffer.from(TEST_CERT_B64, 'base64'); };
+  assert.deepStrictEqual(pinsForRun('test', 'test-sign.cer', read), [...KEY_PINS, TEST_CERT_PIN]);
+  assert.strictEqual(pinsForRun('certum', 'test-sign.cer', read), KEY_PINS);
+  assert.strictEqual(pinsForRun('test', null, read), KEY_PINS);
+});

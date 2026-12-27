@@ -15,7 +15,8 @@
 // The signing key must also be one of the key pins in desktop/signer-pins.js (and scripts/install/install.ps1): installed
 // versions refuse an update signed with a key they do not know. See docs/signing-on-owner-pc.md, "Key pins".
 const sig = require('./signature');
-const { KEY_PINS } = require('../signer-pins');
+const fs = require('fs');
+const { KEY_PINS, keyPinOfCertificate } = require('../signer-pins');
 
 function checkPublisher(installer, pkg = require('../package.json'), inspect = sig.inspect, pins = KEY_PINS) {
   const names = sig.configuredPublisherNames(pkg);
@@ -46,7 +47,14 @@ function subjectFromStore(thumbprint) {
   return r.stdout.trim();
 }
 
-module.exports = { checkPublisher };
+// The keys a run may sign with: the known pins, and in a test run also the key of the test certificate it made itself
+// (DER file), so the dry run checks the whole path without a real key. A release run never adds a key.
+function pinsForRun(mode, testCertFile, readFile = fs.readFileSync) {
+  if (mode !== 'test' || !testCertFile) return KEY_PINS;
+  return KEY_PINS.concat(keyPinOfCertificate(readFile(testCertFile)));
+}
+
+module.exports = { checkPublisher, pinsForRun };
 
 if (require.main === module) {
   const args = process.argv.slice(2);
