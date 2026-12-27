@@ -147,4 +147,5 @@
     <string name="upload_too_large">Este ficheiro tem mais de 100 MB, por isso o computador não o aceita.</string>
     <string name="answer_stopping">A parar…</string>
     <string name="share_ask">Perguntar sobre isso num novo chat</string>
+    <string name="pc_engine_down">Computador acessível · O StarkLLM está a iniciar ou parado</string>
 </resources>

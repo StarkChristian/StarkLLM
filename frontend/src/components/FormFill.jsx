@@ -75,7 +75,8 @@ export default function FormFill({ form, workspaceId, documentId, token, onOpen 
   }, [workspaceId, documentId, token]);
 
   useEffect(() => {
-    setValues((prev) => nextValues(prev, shownRows.current, rows));
+    const before = shownRows.current;   // read now: the updater may run after the next line
+    setValues((prev) => nextValues(prev, before, rows));
     shownRows.current = rows;
   }, [rows]);
 
