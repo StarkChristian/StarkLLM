@@ -3256,5 +3256,9 @@
   "Too long for this box.": "Слишком длинно для этого поля.",
   "This form cannot take these letters.": "Эта форма не принимает эти буквы.",
   "This box could not be filled in.": "Это поле не удалось заполнить.",
-  "Restarting the engine…": "Движок перезапускается…"
+  "Restarting the engine…": "Движок перезапускается…",
+  "Show the words while I speak": "Показывать слова, пока я говорю",
+  "Your words appear while you speak. When you stop, the whole recording is written down once more with the speech model you chose, and that text goes into the message box.": "Ваши слова появляются, пока вы говорите. Когда вы закончите, вся запись ещё раз переводится в текст выбранной вами моделью распознавания речи, и этот текст попадает в поле сообщения.",
+  "Heard so far": "Услышано на данный момент",
+  "Writing slower than you speak…": "Текст записывается медленнее, чем вы говорите…"
 }

@@ -3256,5 +3256,9 @@
   "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "यह चैट सहेजी नहीं जाती और इसकी कोई बात याद नहीं रखी जाती। इसे बंद करने पर यह गायब हो जाती है।",
   "Turn on for a chat that is not saved and disappears when you close it.": "ऐसी चैट के लिए चालू करें जो सहेजी नहीं जाती और बंद करने पर गायब हो जाती है।",
   "The temporary chat could not be turned on or off. Please try again.": "अस्थायी चैट को चालू या बंद नहीं किया जा सका। कृपया फिर कोशिश करें।",
-  "Temporary chat: not saved, not remembered. It disappears when you close it.": "अस्थायी चैट: सहेजी नहीं जाती, याद नहीं रखी जाती। बंद करने पर यह गायब हो जाती है।"
+  "Temporary chat: not saved, not remembered. It disappears when you close it.": "अस्थायी चैट: सहेजी नहीं जाती, याद नहीं रखी जाती। बंद करने पर यह गायब हो जाती है।",
+  "Show the words while I speak": "बोलते समय शब्द दिखाएँ",
+  "Your words appear while you speak. When you stop, the whole recording is written down once more with the speech model you chose, and that text goes into the message box.": "आपके बोलते समय आपके शब्द दिखाई देते हैं। जब आप रुकते हैं, तो पूरी रिकॉर्डिंग आपके चुने हुए स्पीच मॉडल से एक बार फिर लिखी जाती है, और वही टेक्स्ट संदेश बॉक्स में जाता है।",
+  "Heard so far": "अब तक सुना गया",
+  "Writing slower than you speak…": "आपके बोलने की तुलना में धीमे लिखा जा रहा है…"
 }
