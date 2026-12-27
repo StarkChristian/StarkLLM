@@ -44,6 +44,9 @@ data class Hello(
 /** the PC searches the web for a question of this phone ("use_web_search" is not dropped by its phone link) */
 const val FEATURE_WEB_SEARCH = "web_search"
 
+/** the PC keeps reports of answers (PUT/DELETE /api/v1/chat/message/{id}/report): without it the phone offers no Report */
+const val FEATURE_ANSWER_REPORTS = "answer_reports"
+
 /** the way the last answer came, for the top bar ("Connected · away · direct") */
 val Hello.route: Route
     get() = when {
@@ -267,7 +270,18 @@ data class SessionMessage(
     val sources: JsonElement? = null,
     /** "generating", "stopped", "error", "incomplete"; a whole answer has none (or "complete"); older PCs send none */
     val status: String? = null,
-)
+    /** the user reported this answer (AnswerReports.kt): {"reason": ..., "note": ...}; older PCs send none */
+    val report: JsonElement? = null,
+) {
+    val reported: Boolean get() = report is kotlinx.serialization.json.JsonObject
+    /** the reason and note given, to start the report sheet with them */
+    val reportGiven: AnswerReport? get() = (report as? kotlinx.serialization.json.JsonObject)
+        ?.let { runCatching { json.decodeFromJsonElement(AnswerReport.serializer(), it) }.getOrNull() }
+}
+
+/** A report of an answer, kept on the PC with the answer (PUT /api/v1/chat/message/{id}/report) */
+@Serializable
+data class AnswerReport(val reason: String, val note: String? = null)
 
 @Serializable
 data class Session(
@@ -308,4 +322,10 @@ data class ChatLine(
     val waiting: Boolean = false,
     /** the PC's state of this answer: "generating", "stopped", "error", "incomplete"; null or "complete": whole */
     val status: String? = null,
+    /** the PC's number of this message: known once the chat was read from the PC (an answer can then be reported) */
+    val id: Int? = null,
+    /** the user reported this answer; the mark is kept on the PC */
+    val reported: Boolean = false,
+    /** the reason and note of that report, as the PC keeps them */
+    val report: AnswerReport? = null,
 )
