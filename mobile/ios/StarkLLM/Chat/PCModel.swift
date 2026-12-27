@@ -20,6 +20,8 @@ final class PCModel {
         didSet {
             if hello != nil { pcOffline = false; engineDown = false }
             if (hello == nil) != (oldValue == nil) { reachChanged() }
+            // it is back (or not busy any more): an answer that was cut off on the screen is read again
+            if hello?.signedIn == true, oldValue == nil || silent, let shownChat { Task { await shownChat.recover() } }
         }
     }
     /// the PC said it is fully offline (its privacy switch is not on "Connected"): until it answers again
