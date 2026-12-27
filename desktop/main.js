@@ -443,10 +443,11 @@ function setSplashStatus(text, fraction) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setProgressBar(f == null ? -1 : f);
 }
 
-// An engine that ends by itself is started again (engine-watch-core.js); the app page stays and hears it (engine-back.js)
+// An engine that ends or hangs is started again (engine-watch-core.js); the app page stays and hears it (engine-back.js)
 const engineBack = require('./engine-back').createEngineBack({ window: () => mainWindow, isApp: (url) => sameOrigin(url, APP_URL), keys: () => keyManager(),
   unlock: () => unlockEngine(), relock: () => { engineUnlocked = false; }, obtain: () => local.obtain(), askPassphrase, log: logLine });
 const engineWatch = require('./engine-watch-core').createEngineWatch({ native: nativeEngine, log: logLine, down: engineBack.down, back: engineBack.back,
+  askAlive: (ms) => localFetch(`${apiUrl()}/alive`, { timeoutMs: ms }), power: () => require('electron').powerMonitor, // a hung engine
   restart: () => startEngine(APP_URL, () => {}),
   gaveUp: () => showEngineProblem({ ok: false, native: true, stage: 'engine', warnings: [], detail: t('The StarkLLM engine stopped and could not be started again. Its log is in {log}.', { log: path.join(app.getPath('userData'), 'engine-native.log') }) }) });
 
