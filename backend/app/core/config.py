@@ -19,15 +19,6 @@ class Settings(BaseSettings):
     # API settings
     API_V1_STR: str = "/api/v1"
     
-    # CORS
-    BACKEND_CORS_ORIGINS: list[str] = [
-        "http://localhost:5173",
-        "http://localhost:5174",
-        "http://localhost:3000",
-        "http://localhost:8080",
-        "http://localhost",
-    ]
-
     # Knowledge Base — mounted Docker volume path
     KB_DATA_DIR: str = "/kb_data"
     KB_AUTO_SYNC_INTERVAL_SECONDS: int = int(os.getenv("KB_AUTO_SYNC_INTERVAL_SECONDS", "30"))

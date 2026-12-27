@@ -166,7 +166,8 @@ def main() -> None:
         "",
         "Versions of packages that another package brings in are the ones at the time of writing; a release's exact list",
         "is its SBOM (`sbom-*.cdx.json`). Licence texts: the `*.dist-info` folders of the engine, the `LICENSE*` files of",
-        "the other parts, and `third-party-licenses.txt` for the web UI.",
+        "the other parts, and `third-party-licenses.txt` for the web UI. Source code of the GPL and LGPL parts, with a written",
+        "offer: `NOTICE` and `docs/source-offer.md`.",
     ]
     groups = {}
     for c in EXTRA["components"]:

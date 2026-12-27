@@ -26,8 +26,8 @@ permissions:
   pull-requests: read   # which files a pull request changes (the hour-long scenario)
 
 concurrency:
-  group: desktop-mac-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # the official release of Ollama (github.com/ollama/ollama/releases), pinned
