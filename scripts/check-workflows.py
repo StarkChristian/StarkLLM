@@ -19,6 +19,8 @@ Rules:
   push     A `push:` trigger names its branches one by one (main, or one named branch); no pattern such as 'ci/**'.
            Work branches are checked by their pull request; a pattern would run the same workflows a second time
            for every push to a matching branch.
+  main     The Mac app workflow (ON_MAIN) also runs for main itself, on a schedule or on pushes to main: a merge that
+           combines branches never had a pull request of its own.
 
 Only the few keys the rules need are read, with plain text matching (no YAML library on every machine).
 """
@@ -33,6 +35,7 @@ NEVER_CANCEL = {"desktop-release.yml"}
 HEAVY = {"desktop-windows.yml", "native-desktop-e2e.yml", "native-engine.yml", "windows-trust.yml", "desktop-mac.yml",
          "mac-suites.yml"}
 DRAFT_IF = "github.event_name != 'pull_request' || !github.event.pull_request.draft"
+ON_MAIN = {"desktop-mac.yml"}
 
 
 def top_block(text, key):
@@ -120,6 +123,11 @@ def skips_drafts(text):
 
 def push_patterns(text):
     """The branch names with a pattern character under `on: push: branches:` (flow or block list)."""
+    return [n for n in push_branches(text) if any(c in n for c in "*?[!")]
+
+
+def push_branches(text):
+    """The branch names under `on: push: branches:` (flow or block list)."""
     block = "\n".join(top_block(text, "on") or []) + "\n"
     m = re.search(r"^  push:\n((?:    .*\n|      .*\n)*)", block, re.M)
     if not m:
@@ -133,7 +141,7 @@ def push_patterns(text):
         lst = re.search(r"^    branches:\s*\n((?:      - .*\n)*)", body, re.M)
         if lst:
             names = [re.sub(r"\s*#.*$", "", l.split("- ", 1)[1]).strip().strip("'\"") for l in lst.group(1).splitlines()]
-    return [n for n in names if any(c in n for c in "*?[!")]
+    return names
 
 
 def cancels_on_pull_requests(text):
@@ -163,6 +171,9 @@ def problems(files):
         if pats:
             out.append(f"{name}: runs on pushes to every branch matching {', '.join(pats)} "
                        "(name the branches; work branches are checked by their pull request)")
+    for name in sorted(ON_MAIN & files.keys()):
+        if "schedule" not in triggers(files[name]) and "main" not in push_branches(files[name]):
+            out.append(f"{name}: never runs for main itself (add a schedule, or push: branches: [main])")
     for name in sorted(HEAVY & files.keys()):
         missing = skips_drafts(files[name])
         if missing:
@@ -230,6 +241,14 @@ jobs: {}
     assert push_patterns(named) == [] and push_patterns(no_pr) == []
     found = problems({"a.yml": ci_push, "b.yml": block_push, "c.yml": named})
     assert [f.split(":")[0] for f in found] == ["a.yml", "b.yml"], found
+
+    pr_only = "on:\n  pull_request:\n  workflow_dispatch:\n"
+    nightly = "on:\n  pull_request:\n  schedule:\n    - cron: '30 2 * * *'\n"
+    pushed = "on:\n  push:\n    branches: [main]\n"
+    def on_main(files):
+        return [f for f in problems(files) if "never runs for main" in f]
+    assert [f.split(":")[0] for f in on_main({"desktop-mac.yml": pr_only, "other.yml": pr_only})] == ["desktop-mac.yml"]
+    assert on_main({"desktop-mac.yml": nightly}) == on_main({"desktop-mac.yml": pushed}) == []
     print("self-test passed")
 
 
