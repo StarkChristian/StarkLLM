@@ -17,6 +17,7 @@ import logging
 import math
 import re
 import time
+from typing import Optional
 
 from app.core.config import settings
 
@@ -589,12 +590,33 @@ def passages(messages: list) -> set:
             if p.strip().startswith(("[Document: ", "[Personal KB Document: "))}
 
 
-def trim_documents(head: list, over: int) -> tuple:
-    """The leading system messages with the document passages shortened by at least `over` tokens: the last passages of
-    the last block first (the search's lowest ranked; the knowledge base after the workspace), the first passage of
-    every block stays. MSI, 2.8.1-beta.5 fa Q07: 24 Persian passages with their neighbours (20,467 characters) left the
-    question no room in a 16384 window; Ollama cut the prompt from the front itself, the question went with it, and the
-    answer was the error "no user query found in messages". Returns (head, tokens freed, passages left out)."""
+_LABEL = re.compile(r"\[(?:Document|Personal KB Document): ([^\]\n]*)\]")
+
+
+def _drop_index(parts: list, order: Optional[dict]) -> int:
+    """Which passage of a block goes first: without an order the last one; with one ({label: (place in the search,
+    file)}) the one the search ranked lowest (a passage it did not find before any it found; of equals the later
+    one). The passage the search ranked best in the block always stays."""
+    if not order:
+        return len(parts) - 1
+
+    def place(i):
+        found = _LABEL.match(parts[i].lstrip())
+        hit = order.get(found.group(1)) if found else None
+        return (hit[0] if hit else len(order) + 1, i) if found else (-1, i)   # text without a label stays
+    keep = min(range(len(parts)), key=place)
+    return max((i for i in range(len(parts)) if i != keep), key=place)
+
+
+def trim_documents(head: list, over: int, order: Optional[dict] = None, left_out: Optional[list] = None) -> tuple:
+    """The leading system messages with the document passages shortened by at least `over` tokens: the search's lowest
+    ranked passages first (order: {label: (place, file)}, from the chat; without it the last passages of the last block,
+    the order the search gave them), the knowledge base after the workspace; one passage of every block stays. MSI,
+    2.8.1-beta.5 fa Q07: 24 Persian passages with their neighbours (20,467 characters) left the question no room in a
+    16384 window; Ollama cut the prompt from the front itself, the question went with it, and the answer was the error
+    "no user query found in messages". A workspace read whole is in document order (retrieval_plan.py), so there "the
+    last" was the last file by name: the order decides (search_rank.py). left_out gets the labels of the passages left
+    out. Returns (head, tokens freed, passages left out)."""
     head, freed, dropped = list(head), 0, 0
     for hi in range(len(head) - 1, -1, -1):
         text = head[hi].get("content")
@@ -603,11 +625,31 @@ def trim_documents(head: list, over: int) -> tuple:
         for m in reversed(_data_blocks(text)):
             parts = _PASSAGE_START.split(m.group(1))
             while len(parts) > 1 and freed < over:
-                freed += estimate_tokens(parts.pop()) + 1
+                gone = parts.pop(_drop_index(parts, order))
+                freed += estimate_tokens(gone) + 1
                 dropped += 1
+                label = _LABEL.match(gone.lstrip())
+                if left_out is not None and label:
+                    left_out.append(label.group(1))
             text = text[:m.start(1)] + "\n\n".join(parts) + text[m.end(1):]
         head[hi] = dict(head[hi], content=text)
     return head, freed, dropped
+
+
+def _left_out_files(labels: list, order: dict) -> list:
+    from app.services.left_out_notice import files_of  # it imports nothing of this module
+    return files_of(labels, order)
+
+
+def _with_left_out_note(head: list, labels: list, order: dict) -> list:
+    """The model is told which documents it does not see in full (left_out_notice.MODEL_NOTE), after the last system
+    message's documents."""
+    from app.services.left_out_notice import model_note
+    note = model_note(_left_out_files(labels, order))
+    for hi in range(len(head) - 1, -1, -1):
+        if note and isinstance(head[hi].get("content"), str) and _data_blocks(head[hi]["content"]):
+            return head[:hi] + [dict(head[hi], content=head[hi]["content"] + note)] + head[hi + 1:]
+    return head
 
 
 def cap_turn_results(history: list, tokens: int) -> list:
@@ -635,7 +677,7 @@ def _turn_tokens(history: list) -> int:
 
 
 def fit_chat_messages(messages: list, window: int, num_predict=None, numbers: dict = None, fresh: int = None,
-                      recent: int = None, keep=(), keep_share: float = None) -> list:
+                      recent: int = None, keep=(), keep_share: float = None, order: dict = None) -> list:
     """messages = [system prompt(s), history..., optional trailing system reminder]: the history made to fit the window.
 
     The leading system messages (the system prompt, the summary of a long chat, notes such as the side questions asked
@@ -655,9 +697,11 @@ def fit_chat_messages(messages: list, window: int, num_predict=None, numbers: di
     # user's letter must not go for them (tests/test_question_first.py).
     uncovered = history if fresh is None else history[max(0, len(history) - max(0, int(fresh))):]
     need = max(_turn_tokens(history) + TURN_ROOM, min(estimate_messages(uncovered), int(int(window) * HISTORY_SHARE)))
-    if budget < need:  # the documents leave the chat too little room: their last passages are left out
-        head, freed, dropped = trim_documents(head, need - budget)
+    left_out = []
+    if budget < need:  # the documents leave the chat too little room: the lowest ranked passages are left out
+        head, freed, dropped = trim_documents(head, need - budget, order, left_out)
         if dropped:
+            head = _with_left_out_note(head, left_out, order or {})
             fixed = estimate_messages(head) + estimate_messages(tail)
             budget = int(window) - fixed - answer_tokens(num_predict) - safety_margin(window)
             logger.warning(f"Chat context: the documents left the chat too little room in window {window}: "
@@ -668,6 +712,7 @@ def fit_chat_messages(messages: list, window: int, num_predict=None, numbers: di
     if numbers is not None:
         n = len(history) if fresh is None else max(0, min(int(fresh), len(history)))
         numbers.update(report, window=int(window), fixed_tokens=fixed, history_tokens=estimate_messages(history),
+                       documents_left_out=_left_out_files(left_out, order or {}),
                        fresh_tokens=estimate_messages(history[len(history) - n:]))
     if report["shortened"] or report["dropped"]:
         logger.info(

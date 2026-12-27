@@ -51,18 +51,28 @@ SMALL_WORKSPACE_CHUNKS = 20
 SMALL_WORKSPACE_CHARS = 14000
 
 
-def window(model: str, provider: Optional[str], base_url: Optional[str]) -> int:
-    """The model's window as the chat uses it (context_budget.window_for, cached); the old 16384 when unknown."""
+def window(model: str, provider: Optional[str], base_url: Optional[str], prefs: Optional[dict] = None) -> int:
+    """The model's window as the chat uses it: the context size the user chose in Settings (prefs, chat_settings.window,
+    as chat_compaction.fit applies it), else the engine's (context_budget.window_for, cached); the old 16384 when
+    unknown. Topol, 2.9.0: the plan was made for the engine's 24576 while the chat ran in a chosen 8192, and the trim
+    left documents out (left_out_notice.py)."""
     try:
-        return int(context_budget.window_for(model, provider or "ollama", base_url))
+        top = int(context_budget.window_for(model, provider or "ollama", base_url))
     except Exception as e:
         logger.warning(f"retrieval plan: window unknown ({type(e).__name__})")
         return context_budget.DEFAULT_CONTEXT
+    try:
+        from app.services import chat_settings
+        if prefs and chat_settings.context_size(prefs, model):
+            return int(chat_settings.window(prefs, model, top))
+    except Exception as e:
+        logger.warning(f"retrieval plan: chosen window not read ({type(e).__name__})")
+    return top
 
 
-def summary_budget(model: str, provider: Optional[str], base_url: Optional[str], num_predict=None) -> int:
+def summary_budget(model: str, provider: Optional[str], base_url: Optional[str], num_predict=None, prefs=None) -> int:
     """Tokens the layered summaries of a whole-document question may take in this model's window (#560)."""
-    win = window(model, provider, base_url)
+    win = window(model, provider, base_url, prefs)
     budget = context_budget.section_budgets(win, num_predict)["summaries"]
     # a small PC without a graphics card reads a few dozen tokens per second (small_cpu.py)
     return min(budget, small_cpu.passage_tokens(win)) if small_cpu.active(provider, base_url) else budget
@@ -178,13 +188,13 @@ def within(results: List[Dict], max_chars: int) -> List[Dict]:
 
 
 def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str], overview: bool = False,
-             num_predict=None, few: int = 0, **search) -> Tuple[List[Dict], List[Dict]]:
+             num_predict=None, few: int = 0, prefs: Optional[dict] = None, **search) -> Tuple[List[Dict], List[Dict]]:
     """(workspace passages, knowledge base passages) for one answer. search: the keyword arguments of
     rag.query_merged (workspace_id, user_id, query_text, use_kb, ...) without n_results and max_ws_chars.
     few: a question the chat itself may answer gets only this many best passages, never the whole workspace
-    (document_need.py)."""
+    (document_need.py). prefs: the user's chat settings (Settings > Chat), for the context size chosen there."""
     started = time.perf_counter()
-    win = window(model, provider, base_url)
+    win = window(model, provider, base_url, prefs)
     local = (provider or "ollama") == "ollama" and not base_url
     k = min(few, passages_in(win, num_predict, local)) if few else passages_in(win, num_predict, local)
     # a small PC without a graphics card: fewer passages and a budget in tokens for all of them (small_cpu.py)
