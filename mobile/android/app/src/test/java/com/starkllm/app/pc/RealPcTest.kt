@@ -146,6 +146,27 @@ class RealPcTest {
     }
 
     @Test
+    fun s02b_theComputerAsksFirstAndItsAnswerIsSaid() {
+        val pc = pc()
+        val vm = startApp()
+        fun scan(answer: String): Problem? {
+            pc.tell("pair/$answer")
+            change(vm) { it.copy(scanned = info.copy(code = pc.tell("code")), notice = null) }
+            vm.confirmPairing()
+            until("answer") { vm.state.value.notice != null || vm.state.value.link != null }
+            return vm.state.value.notice?.problem
+        }
+        assertEquals(Problem.PAIR_REFUSED, scan("refuse"))
+        assertEquals(Problem.PAIR_TIMEOUT, scan("timeout"))
+        assertNull("a refused phone is not paired", vm.state.value.link)
+        assertEquals(Problem.PAIR_BUSY, scan("busy"))
+        assertNotNull("another phone is being paired: the code stays for another try", vm.state.value.scanned)
+        // the computer showed six digits for each try: the phone sent its nonce (the digits themselves: PairAllowTest)
+        assertEquals(3, Regex("\"match\":\"[0-9]{6}\"").findAll(pc.tell("asked")).count())
+        assertNull(vm.state.value.pairMatch)
+    }
+
+    @Test
     fun s03_theSamePcAgainKeepsItsWaitingQuestions() {
         val pc = pc()
         paired(pc)

@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
@@ -54,7 +55,9 @@ enum class Problem(val removesPairing: Boolean = false) {
     /** the PC is there and does not take this device for about 10 minutes: too many wrong tries came from it (429) */
     TOO_MANY_TRIES,
     /** StarkLLM on the PC is locked (Windows Hello / Touch ID): it answers again once it is unlocked there */
-    PC_LOCKED;
+    PC_LOCKED,
+    /** pairing: refused on the computer; nobody clicked "Allow" there in time; another phone is being paired right now */
+    PAIR_REFUSED, PAIR_TIMEOUT, PAIR_BUSY;
 
     /** a question for a PC like this is kept on the phone when it is asked */
     val keepsForLater: Boolean get() = this == UNREACHABLE || this == UNREACHABLE_AWAY || this == PC_OFFLINE
@@ -448,6 +451,9 @@ class StarkApi(
                 code == "try-later" -> Problem.TOO_MANY_TRIES
                 code == "pair-at-home" -> Problem.PAIR_AT_HOME
                 code == "pc-locked" -> Problem.PC_LOCKED
+                code == "pairing-refused" -> Problem.PAIR_REFUSED
+                code == "pairing-timeout" -> Problem.PAIR_TIMEOUT
+                code == "pairing-busy" -> Problem.PAIR_BUSY
                 res.code == 401 -> Problem.NOT_SIGNED_IN
                 else -> Problem.SERVER
             },
@@ -476,8 +482,26 @@ class StarkApi(
         check(execute("POST", path, body.toRequestBody(JSON_TYPE))).use { afterSent { json.decodeFromString(serializer, it.body.string()) } }
     }
 
-    suspend fun pair(code: String, deviceName: String, earlier: Link? = null): PairResponse =
-        post("/phone/v1/pair", json.encodeToString(PairRequest.serializer(), PairRequest(code, deviceName, earlier?.deviceId, earlier?.token)), PairResponse.serializer())
+    /**
+     * Pairs this phone. The computer holds the request open (up to 2 minutes) until the person there clicks "Allow"; a
+     * cancelled coroutine (Cancel on the phone) ends the call, and the computer then stores nothing.
+     */
+    suspend fun pair(code: String, deviceName: String, earlier: Link? = null, nonce: String? = null): PairResponse = withContext(Dispatchers.IO) {
+        val body = json.encodeToString(PairRequest.serializer(), PairRequest(code, deviceName, earlier?.deviceId, earlier?.token, nonce))
+        val calls = java.util.concurrent.CopyOnWriteArrayList<Call>()
+        val done = java.util.concurrent.atomic.AtomicBoolean(false)
+        val watch = launch(start = CoroutineStart.UNDISPATCHED) { try { awaitCancellation() } finally { if (!done.get()) calls.forEach { it.cancel() } } }
+        try {
+            check(execute("POST", "/phone/v1/pair", body.toRequestBody(JSON_TYPE), register = { c -> calls += c; if (!isActive) c.cancel() }))
+                .use { afterSent { json.decodeFromString(PairResponse.serializer(), it.body.string()) } }
+        } catch (e: IOException) {
+            ensureActive()      // ended by Cancel: no "not reachable" for that
+            throw e
+        } finally {
+            done.set(true)
+            watch.cancel()
+        }
+    }
 
     suspend fun hello(): Hello = get("/phone/v1/hello", Hello.serializer())
 
