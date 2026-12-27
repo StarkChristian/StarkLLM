@@ -876,7 +876,7 @@ function registerPhoneLinkHandlers() {
     if (!user) return { error: 'no-account' };
     if (!(await yes('pair'))) return notDone();
     const session = await phoneSessionFor(String(token));
-    const p = phone().startPairing({ user, session });
+    const p = await phone().preparePairing({ user, session });
     return p.error ? p : { ...p, qr: qrMatrix(p.uri) };
   }));
   ipcMain.handle('phone:cancel-pair', allowed(() => phone().cancelPairing()));
