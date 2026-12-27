@@ -3276,5 +3276,15 @@
   "This hint is hidden until the date comes closer.": "Questo avviso è nascosto finché la data non si avvicina.",
   "There are no more hints for this deadline.": "Non ci saranno altri avvisi per questa scadenza.",
   "Hints are on again.": "Gli avvisi sono di nuovo attivi.",
-  "Restarting the engine…": "Riavvio del motore…"
+  "Restarting the engine…": "Riavvio del motore…",
+  "Choose the model by the language of my message": "Scegliere il modello in base alla lingua del mio messaggio",
+  "language, model, other model, Persian, Arabic, Japanese": "lingua, modello, altro modello, persiano, arabo, giapponese",
+  "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "Solo tra i modelli di IA già presenti su questo PC. Non viene scaricato nulla e il modello scelto da Lei resta.",
+  "Show a tip when a better model for my language is not installed": "Mostrare un suggerimento se non è installato un modello migliore per la mia lingua",
+  "tip, better model, install, Persian, Turkish": "suggerimento, modello migliore, installare, persiano, turco",
+  "A phone wants to connect": "Un telefono vuole collegarsi",
+  "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "«{name}» vuole collegarsi a questo computer. Lo consenta solo se il Suo telefono mostra lo stesso codice:",
+  "“{name}” wants to connect to this computer.": "«{name}» vuole collegarsi a questo computer.",
+  "This phone shows no code. Allow it only if you are pairing it right now.": "Questo telefono non mostra alcun codice. Lo consenta solo se lo sta associando proprio ora.",
+  "It may ask questions and read. You can allow more below.": "Può fare domande e leggere. Qui sotto può consentire di più."
 }

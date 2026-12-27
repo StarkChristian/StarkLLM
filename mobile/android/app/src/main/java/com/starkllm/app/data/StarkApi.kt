@@ -49,8 +49,10 @@ enum class Problem(val removesPairing: Boolean = false) {
     FILE_UNREADABLE, NO_SPACE,
     /** more than the PC takes (100 MB) */
     TOO_LARGE,
-    /** the PC is there and refused for now: its engine is still starting, or it had too many wrong tries */
+    /** the PC is there and refused for now: its engine is still starting or stopped */
     NOT_READY,
+    /** the PC is there and does not take this device for about 10 minutes: too many wrong tries came from it (429) */
+    TOO_MANY_TRIES,
     /** StarkLLM on the PC is locked (Windows Hello / Touch ID): it answers again once it is unlocked there */
     PC_LOCKED;
 
@@ -61,7 +63,7 @@ enum class Problem(val removesPairing: Boolean = false) {
      * a question that waits already goes on waiting: the PC does not have it, and this passes (its engine is starting,
      * nobody is signed in there, the phone is in another Wi-Fi where something else has the PC's address)
      */
-    val staysWaiting: Boolean get() = keepsForLater || this == NOT_READY || this == NOT_SIGNED_IN || this == WRONG_PC || this == AWAY_OFF || this == PC_LOCKED
+    val staysWaiting: Boolean get() = keepsForLater || this == NOT_READY || this == TOO_MANY_TRIES || this == NOT_SIGNED_IN || this == WRONG_PC || this == AWAY_OFF || this == PC_LOCKED
 }
 
 /** How often the PC was silent while it answered one read: it is asked twice */
@@ -69,6 +71,9 @@ internal class Silence {
     private var times = 0
     fun again(): Boolean = ++times < 2
 }
+
+/** what became of a report of an answer (StarkApi.reportAnswer) */
+enum class Reported { DONE, PC_CANNOT, GONE }
 
 class ApiException(val problem: Problem, val detail: String = "") : IOException("$problem $detail")
 
@@ -439,7 +444,8 @@ class StarkApi(
                 code == "too-many-devices" -> Problem.TOO_MANY_DEVICES
                 code == "not-allowed" -> Problem.NOT_ALLOWED
                 code == "away-off" -> Problem.AWAY_OFF
-                code == "engine-not-ready" || code == "try-later" -> Problem.NOT_READY
+                code == "engine-not-ready" -> Problem.NOT_READY
+                code == "try-later" -> Problem.TOO_MANY_TRIES
                 code == "pair-at-home" -> Problem.PAIR_AT_HOME
                 code == "pc-locked" -> Problem.PC_LOCKED
                 res.code == 401 -> Problem.NOT_SIGNED_IN
@@ -529,6 +535,21 @@ class StarkApi(
     }
 
     suspend fun home(): Home = get("/api/v1/dashboard/home", Home.serializer())
+
+    /** Marks an answer as reported on the PC, or takes the mark back (report null) */
+    suspend fun reportAnswer(messageId: Int, report: AnswerReport?): Reported = withContext(Dispatchers.IO) {
+        val path = "/api/v1/chat/message/$messageId/report"
+        val res = if (report == null) execute("DELETE", path)
+        else execute("PUT", path, json.encodeToString(AnswerReport.serializer(), report).toRequestBody(JSON_TYPE))
+        if (res.code == 404 || res.code == 405) {
+            // the phone link of an older StarkLLM does not know the call; the engine's 404: the answer was deleted there
+            val body = runCatching { res.peekBody(512).string() }.getOrDefault("")
+            res.close()
+            return@withContext if (res.code == 405 || body.contains("not-available-on-phone")) Reported.PC_CANNOT else Reported.GONE
+        }
+        check(res).close()
+        Reported.DONE
+    }
 
     suspend fun inboxCount(): Int = get("/api/v1/dashboard/inbox/count", InboxCount.serializer()).newCount
 

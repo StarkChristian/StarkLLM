@@ -36,6 +36,7 @@
     <string name="error_code_closed">此二维码已过期或已被使用。请在电脑上显示新的二维码。</string>
     <string name="error_wrong_code">电脑未接受此二维码。请在电脑上显示新的二维码。</string>
     <string name="error_too_many">这台电脑已配对十部手机。请先在电脑上移除一部（设置 &gt; 手机）。</string>
+    <string name="error_too_many_tries">此设备的错误尝试次数过多。大约 10 分钟后，电脑会重新接受此设备。</string>
     <string name="error_unpaired">这部手机已不再与电脑配对。请重新配对。</string>
     <string name="error_pc_offline">电脑上的 StarkLLM 处于完全离线状态，因此目前不接受手机连接。</string>
     <string name="error_pc_locked">电脑上的 StarkLLM 已锁定。请在电脑上解锁后再试。</string>
@@ -329,6 +330,8 @@
     <string name="pc_unreachable">无法连接</string>
     <string name="pc_engine_down">电脑可连接 · StarkLLM 正在启动或已停止</string>
     <string name="pc_engine_down_short">StarkLLM 未就绪</string>
+    <string name="pc_too_many_tries">电脑在线 · 错误尝试次数过多</string>
+    <string name="pc_too_many_tries_short">错误尝试次数过多</string>
     <string name="deadlines_kept">保存在此手机上，可能不是最新的。</string>
     <string name="workspaces_unread">电脑响应后，您的工作区会显示在这里。然后您就可以开始对话。</string>
     <string name="documents_unread">电脑响应后，新文档会显示在这里。</string>
@@ -343,4 +346,21 @@
     <string name="share_waits">已保留。电脑响应后，将打开带有这段文字的新对话。</string>
     <string name="share_as_document">作为文档发送到电脑</string>
     <string name="update_available">有新版本可用——请从 Google Play 或网站获取</string>
+    <string name="report_answer">举报</string>
+    <string name="report_reported">已举报</string>
+    <string name="report_title">举报这条回答</string>
+    <string name="report_offensive">冒犯或有害</string>
+    <string name="report_wrong">错误或误导</string>
+    <string name="report_other">其他</string>
+    <string name="report_note">备注（可选）</string>
+    <string name="report_where">这条回答会在您的电脑上标记，不会发送到其他任何地方。</string>
+    <string name="report_undo">撤回举报</string>
+    <string name="report_marked">谢谢。这条回答已在您的电脑上标记。</string>
+    <string name="report_taken_back">举报已撤回。</string>
+    <string name="report_pc_too_old">您的电脑还不能标记回答。请在电脑上更新 StarkLLM。</string>
+    <string name="report_gone">这条回答已不在您的电脑上。</string>
+    <string name="contact_text">有疑问，或某条回答有问题？请写信至 %1$s。我们会在 %2$d 天内回复。</string>
+    <string name="report_send_also">同时将此举报发送给 StarkLLM</string>
+    <string name="report_send_question">附上我的问题</string>
+    <string name="report_send_preview">将发送的正是以下文本：</string>
 </resources>

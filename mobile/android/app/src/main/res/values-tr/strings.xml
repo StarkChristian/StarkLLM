@@ -36,6 +36,7 @@
     <string name="error_code_closed">Bu kodun süresi doldu ya da zaten kullanıldı. Bilgisayarda yeni bir QR kodu gösterin.</string>
     <string name="error_wrong_code">Bilgisayar kodu kabul etmedi. Bilgisayarda yeni bir QR kodu gösterin.</string>
     <string name="error_too_many">Bu bilgisayarla zaten on telefon eşlendi. Önce bilgisayarda birini kaldırın (Ayarlar &gt; Telefon).</string>
+    <string name="error_too_many_tries">Bu cihazdan çok fazla hatalı deneme yapıldı. Bilgisayar yaklaşık 10 dakika sonra onu yeniden kabul eder.</string>
     <string name="error_unpaired">Bu telefon artık bilgisayarla eşli değil. Yeniden eşleyin.</string>
     <string name="error_pc_offline">Bilgisayardaki StarkLLM tamamen çevrimdışı olduğu için şu anda telefonu kabul etmiyor.</string>
     <string name="error_pc_locked">Bilgisayardaki StarkLLM kilitli. Kilidini bilgisayarda açın, sonra yeniden deneyin.</string>
@@ -332,6 +333,8 @@
     <string name="pc_unreachable">Ulaşılamıyor</string>
     <string name="pc_engine_down">Bilgisayara ulaşılabiliyor · StarkLLM başlatılıyor veya durdu</string>
     <string name="pc_engine_down_short">StarkLLM hazır değil</string>
+    <string name="pc_too_many_tries">Bilgisayara ulaşılabiliyor · çok fazla hatalı deneme</string>
+    <string name="pc_too_many_tries_short">Çok fazla hatalı deneme</string>
     <string name="deadlines_kept">Bu telefonda kayıtlı. Güncel olmayabilir.</string>
     <string name="workspaces_unread">Çalışma alanlarınız, bilgisayar yanıt verince burada görünür. O zaman sohbet başlatabilirsiniz.</string>
     <string name="documents_unread">Yeni belgeler, bilgisayar yanıt verince burada görünür.</string>
@@ -346,4 +349,21 @@
     <string name="share_waits">Saklandı. Bilgisayar yanıt verince bu metinle yeni bir sohbet açılır.</string>
     <string name="share_as_document">Bilgisayara belge olarak gönder</string>
     <string name="update_available">Yeni bir sürüm var — Google Play\'den veya web sitesinden alın</string>
+    <string name="report_answer">Bildir</string>
+    <string name="report_reported">Bildirildi</string>
+    <string name="report_title">Bu yanıtı bildir</string>
+    <string name="report_offensive">Saldırgan veya zararlı</string>
+    <string name="report_wrong">Yanlış veya yanıltıcı</string>
+    <string name="report_other">Başka bir şey</string>
+    <string name="report_note">Not (isteğe bağlı)</string>
+    <string name="report_where">Yanıt bilgisayarınızda işaretlenir. Başka hiçbir yere bir şey gönderilmez.</string>
+    <string name="report_undo">Bildirimi geri al</string>
+    <string name="report_marked">Teşekkürler. Yanıt bilgisayarınızda işaretlendi.</string>
+    <string name="report_taken_back">Bildirim geri alındı.</string>
+    <string name="report_pc_too_old">Bilgisayarınız henüz yanıtları işaretleyemiyor. Oradaki StarkLLM\'i güncelleyin.</string>
+    <string name="report_gone">Bu yanıt artık bilgisayarınızda yok.</string>
+    <string name="contact_text">Sorularınız mı var ya da bir yanıtla ilgili bir sorun mu? %1$s adresine yazın. %2$d gün içinde yanıt veririz.</string>
+    <string name="report_send_also">Bu bildirimi StarkLLM\'e de gönder</string>
+    <string name="report_send_question">Sorumu da ekle</string>
+    <string name="report_send_preview">Tam olarak bu metin gönderilir:</string>
 </resources>

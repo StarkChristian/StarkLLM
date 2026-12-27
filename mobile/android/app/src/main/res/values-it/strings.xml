@@ -36,6 +36,7 @@
     <string name="error_code_closed">Questo codice è scaduto o è già stato usato. Mostri un nuovo codice QR sul computer.</string>
     <string name="error_wrong_code">Il computer non ha accettato il codice. Mostri un nuovo codice QR sul computer.</string>
     <string name="error_too_many">Questo computer ha già dieci telefoni associati. Ne rimuova prima uno sul computer (Impostazioni &gt; Telefono).</string>
+    <string name="error_too_many_tries">Ci sono stati troppi tentativi errati da questo dispositivo. Il computer lo accetterà di nuovo tra circa 10 minuti.</string>
     <string name="error_unpaired">Questo telefono non è più associato al computer. Lo associ di nuovo.</string>
     <string name="error_pc_offline">StarkLLM sul computer è completamente offline, quindi ora non accetta il telefono.</string>
     <string name="error_pc_locked">StarkLLM sul computer è bloccato. Lo sblocchi sul computer, poi riprovi.</string>
@@ -332,6 +333,8 @@
     <string name="pc_unreachable">Non raggiungibile</string>
     <string name="pc_engine_down">Computer raggiungibile · StarkLLM si sta avviando o è fermo</string>
     <string name="pc_engine_down_short">StarkLLM non pronto</string>
+    <string name="pc_too_many_tries">Computer raggiungibile · troppi tentativi errati</string>
+    <string name="pc_too_many_tries_short">Troppi tentativi errati</string>
     <string name="deadlines_kept">Salvato su questo telefono. Potrebbe non essere aggiornato.</string>
     <string name="workspaces_unread">Le Sue aree di lavoro compariranno qui quando il computer risponderà. Allora potrà iniziare una chat.</string>
     <string name="documents_unread">I nuovi documenti compariranno qui quando il computer risponderà.</string>
@@ -346,4 +349,21 @@
     <string name="share_waits">Conservato. Una nuova chat con questo testo si aprirà quando il computer risponderà.</string>
     <string name="share_as_document">Invia al computer come documento</string>
     <string name="update_available">È disponibile una nuova versione — la scarichi da Google Play o dal sito web</string>
+    <string name="report_answer">Segnala</string>
+    <string name="report_reported">Segnalata</string>
+    <string name="report_title">Segnala questa risposta</string>
+    <string name="report_offensive">Offensiva o dannosa</string>
+    <string name="report_wrong">Sbagliata o fuorviante</string>
+    <string name="report_other">Altro</string>
+    <string name="report_note">Nota (facoltativa)</string>
+    <string name="report_where">La risposta viene contrassegnata sul Suo computer. Non viene inviato nulla altrove.</string>
+    <string name="report_undo">Ritira la segnalazione</string>
+    <string name="report_marked">Grazie. La risposta è contrassegnata sul Suo computer.</string>
+    <string name="report_taken_back">La segnalazione è stata ritirata.</string>
+    <string name="report_pc_too_old">Il Suo computer non può ancora contrassegnare le risposte. Aggiorni StarkLLM sul computer.</string>
+    <string name="report_gone">Questa risposta non è più sul Suo computer.</string>
+    <string name="contact_text">Domande o un problema con una risposta? Scriva a %1$s. Rispondiamo entro %2$d giorni.</string>
+    <string name="report_send_also">Invia questa segnalazione anche a StarkLLM</string>
+    <string name="report_send_question">Includi la mia domanda</string>
+    <string name="report_send_preview">Viene inviato esattamente questo testo:</string>
 </resources>

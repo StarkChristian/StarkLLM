@@ -161,7 +161,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (e is CancellationException) _state.update { it.copy(checking = false) } else noHello(e)
             throw e
         }
-        _state.update { it.copy(hello = hello, silent = false, checking = false, engineDown = false) }
+        _state.update { it.copy(hello = hello, silent = false, checking = false, engineDown = false, tooManyTries = false) }
         return hello
     }
 
@@ -193,7 +193,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (a !== api || !_state.value.mayRecheck) return        // something newer asks the PC, or another PC is used
         val hello = answer.getOrElse { e -> return noHello(e as? Exception ?: throw e) }
         val back = hello.signedIn && (_state.value.hello == null || !_state.value.workspacesRead)
-        _state.update { it.copy(hello = hello, silent = false, engineDown = false) }
+        _state.update { it.copy(hello = hello, silent = false, engineDown = false, tooManyTries = false) }
         if (back) refreshAll()
     }
 
@@ -375,7 +375,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun loadChat(a: StarkApi, chatId: Int) {
         val session = a.session(chatId)
         val lines = session.messages.filter { it.role == "user" || it.role == "assistant" }
-            .map { ChatLine(it.role, if (it.content.trim() == STOPPED_MARK) "" else it.content, AnswerSources.from(it.sources), status = it.status) }
+            .map { ChatLine(it.role, if (it.content.trim() == STOPPED_MARK) "" else it.content, AnswerSources.from(it.sources), status = it.status, id = it.id, reported = it.reported, report = it.reportGiven) }
         _state.update { s ->
             val screen = s.screen
             if (screen is Screen.Chat && screen.chatId == chatId) s.copy(lines = lines, screen = screen.copy(title = session.title)) else s
@@ -589,7 +589,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val a = api ?: break
                 // nobody is signed in on the PC yet: asked again quietly, without its notice every half minute
                 val hello = runCatching { a.hello() }.getOrNull()?.takeIf { it.signedIn } ?: continue
-                _state.update { it.copy(hello = hello, notice = it.noticeAfter(null), silent = false, engineDown = false) }
+                _state.update { it.copy(hello = hello, notice = it.noticeAfter(null), silent = false, engineDown = false, tooManyTries = false) }
                 refreshAll()
             }
         }
@@ -712,10 +712,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun upload(ws: Workspace, fileName: String, body: RequestBody, onDone: () -> Unit = {}) = uploads.send(ws, fileName, body, onDone)
     fun cancelUpload() = uploads.cancel()
 
-    // ---- dictation (PhoneDictation.kt)
+    // ---- dictation (PhoneDictation.kt); reports of answers (AnswerReports.kt)
 
     internal val dictation = PhoneDictation(_state, api = { api }, phoneLanguages = { PhoneLanguages.of(getApplication()) }, launch = { launchForPc(it) }, failed = { failed(it) })
-
+    internal val reports = AnswerReports(_state, api = { api }, launch = { launchForPc(it) }, failed = { failed(it) }, reread = { a, chat -> loadChat(a, chat) })
     fun transcribe(audio: ByteArray, fileName: String, mime: String) = dictation.transcribe(audio, fileName, mime)
 
     // ---- shared from another app
