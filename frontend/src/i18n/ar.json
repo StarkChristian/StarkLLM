@@ -3281,5 +3281,10 @@
   "language, model, other model, Persian, Arabic, Japanese": "اللغة, النموذج, نموذج آخر, الفارسية, العربية, اليابانية",
   "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "فقط بين نماذج الذكاء الاصطناعي الموجودة على هذا الكمبيوتر. لا يُنزَّل أي شيء، ويبقى النموذج الذي اخترته بنفسك.",
   "Show a tip when a better model for my language is not installed": "إظهار نصيحة عندما لا يكون نموذج أفضل للغتي مثبتًا",
-  "tip, better model, install, Persian, Turkish": "نصيحة, نموذج أفضل, تثبيت, الفارسية, التركية"
+  "tip, better model, install, Persian, Turkish": "نصيحة, نموذج أفضل, تثبيت, الفارسية, التركية",
+  "A phone wants to connect": "هاتف يريد الاتصال",
+  "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "يريد «{name}» الاتصال بهذا الكمبيوتر. اسمح بذلك فقط إذا كان هاتفك يعرض الرمز نفسه:",
+  "“{name}” wants to connect to this computer.": "يريد «{name}» الاتصال بهذا الكمبيوتر.",
+  "This phone shows no code. Allow it only if you are pairing it right now.": "هذا الهاتف لا يعرض أي رمز. اسمح بذلك فقط إذا كنت تقرنه الآن.",
+  "It may ask questions and read. You can allow more below.": "يمكنه طرح الأسئلة والقراءة. يمكنك السماح بالمزيد أدناه."
 }
