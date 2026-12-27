@@ -33,12 +33,12 @@ from app.services.memory_service import memory_service, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard, this_computer
 from app.services import date_tool, letter_lines, solar_hijri, source_weekdays, user_dates, weekday_calendar, weekday_fix, world_time
-from app.services import answer_persona, chat_recall, injected_names, untrusted, cloud_keys, source_quality, retrieval_plan, judged_letter
+from app.services import answer_persona, chat_recall, chat_rewind, injected_names, untrusted, cloud_keys, source_quality, retrieval_plan, judged_letter
 from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
 from app.services import about_question, chat_reference, current_info, document_need, ollama_restart, image_notice, label_search, language_guard, named_files, one_letter, this_document, whole_text
-from app.services import asked_weekday, date_check, date_list, empty_answer, endless_answer, odd_answer, household, side_question, chat_compaction, chat_pins, prompt_cache, prompt_skills, chat_trace, chat_settings
+from app.services import asked_weekday, date_check, date_list, empty_answer, endless_answer, odd_answer, household, side_question, chat_compaction, chat_pins, prompt_cache, prompt_skills, chat_trace, chat_settings, answer_repair, answer_templates, temporary_chat
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
 from app.services.without_documents import asked_without_documents
 from app.api.auth import get_current_user
@@ -182,9 +182,6 @@ class ChatRequest(web_page.WithPage):
     base_url: Optional[str] = None
 
 
-# Model management routes moved to models_router.py
-
-
 class TruncateRequest(BaseModel):
     chat_id: int
     # the first message that goes (the page knows its id), or how many stay: the page shows lines that are no messages
@@ -210,7 +207,6 @@ class SavePartialRequest(BaseModel):
 
 class StopRequest(BaseModel):
     request_id: str = Field(..., min_length=1, max_length=80)
-
 
 
 @router.post("/web-task")
@@ -580,6 +576,7 @@ async def _gather_chat(ct):
     if req.stream:
         ct.run = answer_runs.register(answer_runs.AnswerRun(
             ct.chat_obj.id, current_user.id, ct.question_id, ct.question_at, request_id=req.request_id, compare=bool(req.compare)))
+    temporary_chat.begin(ct)  # a chat kept only while it is open: no memory, no trace (services/temporary_chat.py)
 
 
 async def _gather_turn(ct):
@@ -983,6 +980,8 @@ async def _retrieve(ct):
     req, request, response, db, current_user = ct.req, ct.request, ct.response, ct.db, ct.current_user
 
     async def fetch_memory():
+        if ct.temporary:
+            return "", []  # a temporary chat starts fresh: no memory and no earlier chats
         try:
             # the memories used, and with "Look into earlier chats" on dated quotes of them: source chips (2.8: memory the user can see)
             return await asyncio.to_thread(chat_recall.for_answer, req.message, ct.ws.id if ct.ws else 0, household.memory_scope(ct.ws, current_user.id),
@@ -995,7 +994,6 @@ async def _retrieve(ct):
     (rag_data, web_data, (ct.memory_context, ct.memory_sources)) = await asyncio.gather(
         _retrieve_documents(ct), _retrieve_web(ct), fetch_memory()
     )
-        
     # Unpack RAG
     ct.ws_results, ct.kb_results, ct.ws_context, ct.kb_context = rag_data
 
@@ -1481,7 +1479,7 @@ WEB SEARCH
         # §53 (ja-02): kanji are shared with Chinese, and a Japanese question was answered in Chinese once
         language_rule += "Japanese is not Chinese: write Japanese, with hiragana and katakana, never Chinese.\n"
     # the app addresses the user politely; the answer does the same (a German tool answer said "bestätige")
-    _polite = {"German": "Sie", "French": "vous", "Spanish": "usted", "Italian": "Lei", "Portuguese": "você", "Turkish": "siz"}.get((ct._wished[0] if len(ct._wished) == 1 else "") if ct._wished else (ct._lang or _ui_lang or ""))
+    _polite = {"German": "Sie", "French": "vous", "Spanish": "usted", "Italian": "Lei", "Portuguese": "você", "Russian": "вы", "Turkish": "siz", "Hindi": "आप", "Indonesian": "Anda"}.get((ct._wished[0] if len(ct._wished) == 1 else "") if ct._wished else (ct._lang or _ui_lang or ""))
     if _polite:
         language_rule += f"Address the user politely ({_polite}), as the app does.\n"
     ct.safety_section = _safety_section([w for w in ct.warnings if w.get("kind") != "no_good_source"])
@@ -1549,7 +1547,7 @@ async def _fit_messages(ct):
     # Trigger background memory extraction every 5 messages
     total_messages = db.query(models.Message).filter(models.Message.chat_id == ct.chat_obj.id).count()
     # (2.8) only *suggestions* from the user's own messages: the user accepts or dismisses them in the memory panel
-    if not req.compare and total_messages % 5 == 0 and total_messages > 0:
+    if not req.compare and not ct.temporary and total_messages % 5 == 0 and total_messages > 0:
         background_tasks.add_task(memory_service.suggest_from_conversation,
                                   [(msg.role, msg.content) for msg in history[-20:]], household.memory_scope(ct.ws, current_user.id),
                                   ct.chat_obj.id, ct.model_name if (req.provider or "ollama") == "ollama" else None,
@@ -1636,7 +1634,7 @@ async def _fit_messages(ct):
 
     # the tool results of the whole history, before old ones are shortened below: the echo guard checks against them
     ct._known_results = answer_guard.known_tool_results(ct.messages)
-    ct.messages = chat_compaction.fit(ct.messages, ct.model_name, req, ct.options, None if req.compare else background_tasks, ct.chat_obj)
+    ct.messages = answer_templates.added(ct, chat_compaction.fit(ct.messages, ct.model_name, req, ct.options, None if req.compare else background_tasks, ct.chat_obj))  # idea J, only where it fits
 
     # §54: what the answer is checked against. The passages (a raw copy of them is no answer), the language and the
     # first source of the note shown instead, and the tools of this turn with the results already in the chat.
@@ -1825,7 +1823,7 @@ async def _call_streamed(ct):
                     if ct._steps and not clean.shown.strip() and not run.stopped:
                         put(empty_answer.note(ct._answer_code, ct._steps))
                 if not run.stopped:
-                    note = ct._after_notes("".join(said)) + endless_answer.note(speed.get("endless"), ct._answer_code)
+                    note = answer_repair.streamed(ct, ask, "".join(said)) + endless_answer.note(speed.get("endless"), ct._answer_code)
                     if note:
                         run.emit(note)
         except Exception as e:
@@ -1897,7 +1895,7 @@ async def _call_json(ct):
             llm_response = await asyncio.to_thread(_ask, used)
             llm_response = tool_args.dropped(llm_response, ct._bad_args)  # wrong arguments twice: never run (#569)
         ct.content, ct.prompt_tokens = _clean(llm_response), llm_response.get("prompt_eval_count")  # engine's count (#561)
-        ct.endless = llm_response.get("endless")
+        ct.endless, ct.content = llm_response.get("endless"), await answer_repair.whole(ct, used, ct.content, _clean)  # one targeted second try (idea D)
         other = ct._language.found_other(ct.content)
         if other or not ct.content.strip():
             logger.warning(f"answer guard: {f'answer in {other}' if other else 'no answer left'}; asked once more without tools")
@@ -2103,7 +2101,7 @@ async def trigger_summarization(
             .order_by(models.Message.created_at.asc())
             .all()
         )
-        if not history:
+        if not history or temporary_chat.is_temporary(chat_obj):   # nothing of a temporary chat becomes memory
             return {"status": "No history to summarize"}
 
         # suggestions only (from the user's own messages): nothing becomes memory before the user accepts it
@@ -2127,7 +2125,7 @@ def list_chats(
 ):
     """Return all chat sessions for a workspace, newest first. Optionally search by title or message content."""
     ws = get_workspace_or_404(db, workspace_id, current_user.id)
-    own = household.chat_owned(ws, current_user.id)   # chats are private, also in a shared workspace
+    own = and_(household.chat_owned(ws, current_user.id), temporary_chat.listed())   # private chats; a temporary one in no list
 
     query = db.query(models.Chat).filter(models.Chat.workspace_id == workspace_id, own)
 
@@ -2263,6 +2261,8 @@ def delete_chat(
     """Put a chat into the trash; with forever=true delete it and all its messages for good (not from a phone);
     forget_memories: with what the user saved to the memory from it."""
     chat_obj = get_chat_or_404(db, chat_id, current_user.id)
+    if temporary_chat.is_temporary(chat_obj):   # never into the trash: gone for good
+        return {"status": "deleted", "in_trash": False, "removed": temporary_chat.wipe(db, [chat_obj])}
     for_good = forever and not netguard.is_phone_request()
     if for_good:
         try:
@@ -2359,13 +2359,7 @@ def truncate_chat(
         keep = req.keep_count
     else:
         raise HTTPException(status_code=422, detail="from_message_id or keep_count is needed")
-    if keep < len(messages):
-        msgs_to_delete = messages[keep:]
-        answer_runs.discard(chat_obj.id, {m.id for m in msgs_to_delete})
-        chat_recall.forget_messages([m.id for m in msgs_to_delete])     # never quoted again in another chat
-        for msg in msgs_to_delete:
-            db.delete(msg)
-        db.commit()
+    chat_rewind.delete_after(db, chat_obj, messages[keep:])   # with their pins (services/chat_rewind.py)
 
     return {"status": "success", "kept": keep, "deleted": max(0, len(messages) - keep)}
 

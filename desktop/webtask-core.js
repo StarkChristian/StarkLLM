@@ -1402,4 +1402,4 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
 // browsers for a CAPTCHA, the normal page does not.
 const searchAddress = (query) => 'https://duckduckgo.com/?q=' + encodeURIComponent(query) + '&ia=web';
 
-module.exports = { cookieKind, cookieSetting, COOKIE_CHOICES, looksOf, ownChoice, SECRET_FIELD, runTask, TOOLS, toolsFor, isRisky, clickNeedsYes, isSecretField, isPersonalField, parseCall, PLAIN_TEXT_NOTE, buildMessages, webUrl, systemPrompt, siteKind, MAX_STEPS, MAX_STEPS_TERMINAL, isNotFoundPage, findingsOf: taskContext.findingsOf };
+module.exports = { cookieKind, cookieSetting, COOKIE_CHOICES, looksOf, ownChoice, SECRET_FIELD, runTask: require('./webtask-userstep').withUserSteps(runTask), TOOLS, toolsFor, isRisky, clickNeedsYes, isSecretField, isPersonalField, parseCall, PLAIN_TEXT_NOTE, buildMessages, webUrl, systemPrompt, siteKind, MAX_STEPS, MAX_STEPS_TERMINAL, isNotFoundPage, findingsOf: taskContext.findingsOf };

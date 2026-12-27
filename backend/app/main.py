@@ -177,24 +177,7 @@ async def cors_middleware(request: Request, call_next):
 # requests of its own pages (Origin) or of programs on the PC (curl, MCP clients), which send no Origin. Registered last,
 # so it runs first.
 # ---------------------------------------------------------------------------
-LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "backend"}  # "backend": the web UI's proxy inside Docker
-
-
-def _host_name(value: str) -> str:
-    value = (value or "").strip().lower()
-    if "://" in value:
-        value = value.split("://", 1)[1]
-    value = value.split("/", 1)[0]
-    if value.startswith("["):
-        return value[1:value.find("]")] if "]" in value else value
-    return value.rsplit(":", 1)[0] if value.count(":") == 1 else value
-
-
-def _allowed_hosts() -> set:
-    extra = {h.strip().lower() for h in os.getenv("STARKLLM_ALLOWED_HOSTS", "").split(",") if h.strip()}
-    if os.getenv("PYTEST_CURRENT_TEST"):
-        extra.add("testserver")  # FastAPI's test client
-    return LOCAL_HOSTS | extra
+from app.core.local_hosts import LOCAL_HOSTS, host_name as _host_name, allowed_hosts as _allowed_hosts  # noqa: E402,F401
 
 
 @app.middleware("http")
@@ -284,9 +267,12 @@ def health_check():
 def version():
     """The web UI only reaches /api/ through its proxy; the About page reads the version here.
     code_runner: whether the chat's "Run" button for Python is available (off in the engine without Docker).
-    own_key: false while the engine runs with a SECRET_KEY that is published as an example (the UI says so)."""
+    own_key: false while the engine runs with a SECRET_KEY that is published as an example (the UI says so).
+    chat_rewind: whether chats offer "Rewind to here" and "New chat from here" (STARKLLM_CHAT_REWIND)."""
     from app.api.system import code_runner_enabled
-    return {"version": settings.VERSION, "code_runner": code_runner_enabled(), "own_key": app_auth.available()}
+    from app.services import chat_rewind
+    return {"version": settings.VERSION, "code_runner": code_runner_enabled(), "own_key": app_auth.available(),
+            "chat_rewind": chat_rewind.enabled()}
 
 # Every outgoing connection of the engine is recorded, and refused while the app is fully offline (roadmap phase 3)
 netguard.install()
@@ -395,6 +381,13 @@ def on_startup():
         from app.services import mail_import
         mail_import.start()
 
+    try:  # a temporary chat lives only while it is open: one left by a hard close goes now (services/temporary_chat.py)
+        from app.db.session import SessionLocal
+        from app.services import temporary_chat
+        with SessionLocal() as _db:
+            temporary_chat.wipe_leftovers(_db)
+    except Exception as e:
+        logger.warning(f"Could not remove temporary chats of an earlier run: {type(e).__name__}")
     from app.services import trash
     trash.start()   # sorts out what an interrupted deletion or an older version left; it empties nothing
 
