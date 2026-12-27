@@ -191,7 +191,7 @@ def test_the_model_hub_marks_the_model_of_the_language_as_recommended(monkeypatc
     monkeypatch.setattr(model_fit, "detect_hardware", lambda *a, **k: SMALL)
     monkeypatch.setattr(models_router.ollama_version, "installed", lambda: "")
     marked = lambda language: [i["name"] for i in models_router.get_model_catalog(language=language)["catalog"] if i["recommended"] == "text"]
-    assert marked("pt") == ["gemma3:4b"] and marked("ru") == ["gemma3:4b"] and marked("de") == ["qwen3:4b-instruct"] and marked("en") == ["qwen3:4b-instruct"] and marked(None) == ["qwen3:4b-instruct"]
+    assert marked("pt") == ["gemma3:4b"] and marked("ru") == ["gemma3:4b"] and marked("hi") == ["gemma3:4b"] and marked("de") == ["qwen3:4b-instruct"] and marked("en") == ["qwen3:4b-instruct"] and marked(None) == ["qwen3:4b-instruct"]
 
 
 def test_whoever_has_a_model_keeps_it_in_a_language_with_a_measured_model():
