@@ -6657,13 +6657,13 @@
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "**अतिरिक्त भुगतान** 52.40 यूरो है।\n\n- भुगतान की तारीख़: *15 दिसंबर*\n- नई मासिक राशि: 81.00 यूरो\n\n> कृपया राशि 14 दिनों के भीतर ट्रांसफ़र करें।"
+            "value": "**अतिरिक्त भुगतान** 52.40 यूरो है।\n\n- भुगतान की तारीख़: *%1$@*\n- नई मासिक राशि: 81.00 यूरो\n\n> कृपया राशि 14 दिनों के भीतर ट्रांसफ़र करें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Pembayaran tambahan** adalah 52,40 euro.\n\n- jatuh tempo pada *15 Desember*\n- jumlah bulanan baru: 81,00 euro\n\n> Mohon transfer jumlah tersebut dalam waktu 14 hari."
+            "value": "**Pembayaran tambahan** adalah 52,40 euro.\n\n- jatuh tempo pada *%1$@*\n- jumlah bulanan baru: 81,00 euro\n\n> Mohon transfer jumlah tersebut dalam waktu 14 hari."
           }
         },
         "it": {
