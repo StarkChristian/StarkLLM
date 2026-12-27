@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Di tablet atau ponsel lipat yang dibuka (lebar terkecil 600 dp), aplikasi menyebut "perangkat" sebagai ganti "ponsel". Hanya teks yang menyebut ponsel ada di sini; "Pengaturan > Ponsel" adalah nama menu di PC dan tetap. -->
+<resources>
+    <string name="pair_subtitle">Tanyakan tentang dokumen di komputer Anda dari perangkat Anda.</string>
+    <string name="pair_step3">Pindai kodenya dengan perangkat ini. Perangkat dan komputer harus berada di Wi-Fi yang sama.</string>
+    <string name="privacy_note">Dokumen dan model AI Anda tetap di komputer Anda. Perangkat terhubung lewat jaringan rumah Anda, atau di luar rumah, secara langsung atau lewat relay StarkLLM, jika Anda mengizinkannya di komputer; keduanya terenkripsi dari perangkat sampai ke komputer. Perangkat ini juga menyimpan ruang kerja, tenggat, dan pertanyaan yang sedang menunggu, secara terenkripsi.</string>
+    <string name="error_unreachable">Komputer tidak dapat dijangkau. Apakah komputer menyala, StarkLLM berjalan, dan perangkat serta komputer berada di Wi-Fi yang sama?</string>
+    <string name="error_too_many">Sepuluh perangkat sudah disandingkan dengan komputer ini. Hapus satu di komputer terlebih dahulu (Pengaturan &gt; Ponsel).</string>
+    <string name="error_unpaired">Perangkat ini tidak lagi disandingkan dengan komputer. Sandingkan lagi.</string>
+    <string name="error_pc_offline">StarkLLM di komputer sedang offline sepenuhnya, jadi tidak menerima perangkat saat ini.</string>
+    <string name="several_accounts">StarkLLM di komputer tidak punya akun yang sedang masuk untuk perangkat ini. Buka StarkLLM di komputer dan masuk. Jika komputer punya beberapa akun, sandingkan perangkat ini lagi saat akun Anda sedang masuk di komputer.</string>
+    <string name="unpair">Putuskan penyandingan perangkat ini</string>
+    <string name="unpair_confirm">Untuk memakai StarkLLM lagi, Anda memerlukan kode QR baru dari komputer. Hapus juga perangkat ini di komputer pada Pengaturan &gt; Ponsel.</string>
+    <string name="error_not_allowed">Komputer tidak mengizinkan ini untuk perangkat ini. Anda dapat mengubahnya di komputer pada Pengaturan &gt; Ponsel.</string>
+    <string name="share_not_paired">Sandingkan perangkat ini dengan komputer Anda terlebih dahulu.</string>
+    <string name="this_phone_may">Perangkat ini boleh</string>
+    <string name="action_offline_confirm">StarkLLM di komputer lalu menolak koneksi baru dan mengakhiri koneksi ke perangkat ini. Untuk memakai perangkat lagi, aktifkan kembali koneksinya di komputer (Pengaturan &gt; Privasi dan izin).</string>
+    <string name="actions_not_allowed">Untuk memulai pencadangan atau mengalihkan StarkLLM ke offline dari perangkat ini, izinkan \"mengelola\" untuknya di komputer pada Pengaturan &gt; Ponsel.</string>
+    <string name="app_lock_unavailable">Atur kunci layar di perangkat terlebih dahulu</string>
+    <string name="reminders_hint">Saat perangkat ada di rumah, perangkat memeriksa komputer setiap beberapa jam. Tanpa layanan cloud.</string>
+    <string name="queue_not_kept">Komputer tidak dapat dijangkau, dan perangkat ini tidak dapat menyimpan pertanyaan Anda untuk nanti, misalnya karena ruang kosongnya tidak ada. Pertanyaan masih ada di kolom.</string>
+    <string name="intro1_body">StarkLLM berjalan di komputer Anda. Aplikasi ini adalah jendelanya di perangkat Anda: Anda bertanya, komputer Anda membaca dan menjawab. Tanpa cloud.</string>
+    <string name="intro3_body">Di komputer Anda: StarkLLM, Pengaturan &gt; Ponsel, \"Tampilkan kode QR\". Pindai dengan perangkat ini, dan keduanya saling mengenal.</string>
+    <string name="help_connect">• Di komputer: StarkLLM &gt; Pengaturan &gt; Ponsel &gt; Aktifkan &gt; Tampilkan kode QR.\n• Di aplikasi: Pindai kode QR, lalu Sandingkan.\n• Perangkat dan komputer harus berada di Wi-Fi yang sama. Windows mungkin bertanya sekali: izinkan hanya jaringan pribadi.\n• Komputer lainnya: menu &gt; Komputer ini &gt; Sandingkan komputer lain.</string>
+    <string name="help_deadlines">• Komputer membaca tanggal jatuh tempo dan jumlah dari surat Anda dengan aturan tetap (tanpa tebakan AI).\n• \"Selesai\" menandai tenggat sebagai sudah dibayar atau ditangani, di komputer juga.\n• Pengaturan &gt; Pengingat tenggat: saat perangkat ada di rumah, perangkat memeriksa komputer setiap beberapa jam.\n• Widget \"Tenggat StarkLLM\": tekan lama layar utama &gt; Widget.</string>
+    <string name="help_pcs_title">Komputer dan apa yang boleh dilakukan perangkat</string>
+    <string name="help_pcs">• Di komputer, Pengaturan &gt; Ponsel menentukan untuk tiap perangkat: hanya bertanya, bertanya dan mengirim dokumen, atau juga mengelola komputer.\n• \"komputer ini\" menampilkan model, cadangan, dan perlindungan, dan pada \"mengelola\" menawarkan Cadangkan sekarang dan Alihkan ke offline sepenuhnya, masing-masing setelah sidik jari Anda.\n• Beberapa komputer: beralih di menu.</string>
+    <string name="help_privacy">• Dokumen dan model AI tidak pernah keluar dari komputer Anda. Perangkat ini juga menyimpan ruang kerja, tenggat, dan pertanyaan yang sedang menunggu, secara terenkripsi.\n• Koneksinya terenkripsi, dan perangkat hanya memercayai komputer yang kode QR-nya dipindai.\n• Kunci perangkat dikunci di Android Keystore; aplikasi ini tidak punya cadangan cloud, iklan, atau pelacakan.\n• Pengaturan &gt; Kunci aplikasi meminta sidik jari Anda saat aplikasi dibuka.\n• Daftar bahasa yang diatur di perangkat Anda ikut terkirim bersama rekaman ke komputer Anda, supaya bahasa Anda dikenali. Komputer Anda tidak menyimpan daftar itu.</string>
+    <string name="help_dictate">• Tahan tombol mikrofon selagi Anda bicara, lalu lepaskan.\n• Rekaman dikirim ke komputer Anda; model suaranya menuliskan teks ke kolom pertanyaan. Tanpa layanan online.\n• Pertama kali, komputer mengunduh model suaranya sekali.\n• Daftar bahasa yang diatur di perangkat Anda ikut terkirim bersama rekaman ke komputer Anda, supaya bahasa Anda dikenali. Komputer Anda tidak menyimpan daftar itu.</string>
+    <string name="help_trouble">• \"komputer tidak dapat dijangkau\": apakah komputer menyala, StarkLLM berjalan, perangkat berada di Wi-Fi yang sama, dan Windows mengizinkan jaringan pribadi?\n• \"Bukan komputer yang disandingkan\": StarkLLM dipasang ulang atau sertifikatnya baru; sandingkan lagi dengan kode QR baru.\n• \"komputer tidak mengizinkan ini\": ubah tingkatnya di komputer pada Pengaturan &gt; Ponsel.\n• \"Offline sepenuhnya\": aktifkan kembali koneksinya di komputer pada Pengaturan &gt; Privasi dan izin.</string>
+    <string name="camera_unavailable">Kamera tidak dapat dipakai saat ini (perangkat ini tidak punya kamera, atau aplikasi lain sedang memakainya). Tutup aplikasi kamera lain dan coba lagi.</string>
+    <string name="error_away_off">Perangkat ini hanya boleh menjangkau komputer di jaringan rumah Anda. Untuk memakainya di luar rumah, izinkan di komputer pada Pengaturan &gt; Ponsel.</string>
+    <string name="error_pair_at_home">Sandingkan perangkat di jaringan rumah Anda, di Wi-Fi yang sama dengan komputer.</string>
+    <string name="error_unreachable_away">Komputer tidak dapat dijangkau. Apakah komputer menyala dan StarkLLM berjalan? Di rumah: apakah perangkat dan komputer berada di Wi-Fi yang sama? Di luar rumah: apakah perangkat ini diizinkan di luar rumah di komputer (Pengaturan &gt; Ponsel)?</string>
+    <string name="calendar_unavailable">Tidak ada aplikasi kalender di perangkat ini yang dapat menerima tanggalnya.</string>
+    <string name="queue_saved">Komputer tidak dapat dijangkau. Pertanyaan Anda tetap ada di perangkat ini dan dikirim begitu komputer dapat dijangkau.</string>
+    <string name="queue_hint">Pertanyaan disimpan terenkripsi hanya di perangkat ini, dan hanya dikirim ke komputer Anda.</string>
+    <string name="mode_connected_hint">Komputer menjawab perangkat ini di rumah dan, jika Anda mengizinkannya, di luar rumah.</string>
+    <string name="mode_offline_hint">StarkLLM di komputer menolak setiap koneksi, termasuk koneksi perangkat ini.</string>
+    <string name="privacy_switch_note">Perangkat hanya dapat membuatnya lebih privat. Untuk kembali, ubah di komputer.</string>
+    <string name="language_system">Bahasa perangkat</string>
+    <string name="deadlines_kept">Tersimpan di perangkat ini. Mungkin sudah usang.</string>
+</resources>
