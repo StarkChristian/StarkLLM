@@ -3275,5 +3275,9 @@
   "Your voice is written down on this computer and is not kept. The conversation is saved like a typed chat.": "आपकी आवाज़ इसी कंप्यूटर पर लिखी जाती है और रखी नहीं जाती। बातचीत लिखी गई चैट की तरह सहेजी जाती है।",
   "Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.": "StarkLLM से बात करें: एक बटन दबाए रखें और बोलें, फिर जवाब सुनें। आपकी आवाज़ इसी कंप्यूटर पर रहती है।",
   "No answer came. Please try again.": "कोई जवाब नहीं आया। कृपया फिर कोशिश करें।",
-  "An answer is still being written. Ask again when it is finished.": "एक जवाब अभी लिखा जा रहा है। उसके पूरा होने पर फिर पूछें।"
+  "An answer is still being written. Ask again when it is finished.": "एक जवाब अभी लिखा जा रहा है। उसके पूरा होने पर फिर पूछें।",
+  "Interrupt by speaking": "बोलकर बीच में रोकें",
+  "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "बोलकर बीच में रोकने के लिए हेडफ़ोन लगाएँ: उनके बिना आवाज़ खुद ही बीच में रोक सकती है।",
+  "Speaking… Speak or press to interrupt.": "बोल रहा है… बीच में रोकने के लिए बोलें या दबाएँ।",
+  "Microphone on": "माइक्रोफ़ोन चालू है"
 }
