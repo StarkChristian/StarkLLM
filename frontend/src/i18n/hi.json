@@ -3282,5 +3282,20 @@
   "Microphone on": "माइक्रोफ़ोन चालू है",
   "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "आप एक कंप्यूटर प्रोग्राम (AI) से बात कर रहे हैं, किसी इंसान से नहीं। आपकी आवाज़ इसी कंप्यूटर पर रहती है।",
   "Computer voice": "कंप्यूटर की आवाज़",
-  "StarkLLM's AI voice is speaking": "StarkLLM की AI आवाज़ बोल रही है"
+  "StarkLLM's AI voice is speaking": "StarkLLM की AI आवाज़ बोल रही है",
+  "Show the words while I speak": "बोलते समय शब्द दिखाएँ",
+  "Your words appear while you speak. When you stop, the whole recording is written down once more with the speech model you chose, and that text goes into the message box.": "आपके बोलते समय आपके शब्द दिखाई देते हैं। जब आप रुकते हैं, तो पूरी रिकॉर्डिंग आपके चुने हुए स्पीच मॉडल से एक बार फिर लिखी जाती है, और वही टेक्स्ट संदेश बॉक्स में जाता है।",
+  "Writing slower than you speak…": "आपके बोलने की तुलना में धीमे लिखा जा रहा है…",
+  "Heard so far": "अब तक सुना गया",
+  "Hello, this is StarkLLM. I am an AI voice, not a person. I run on your computer.": "नमस्ते, मैं StarkLLM हूँ। मैं एक AI आवाज़ हूँ, कोई इंसान नहीं। मैं आपके कंप्यूटर पर चलता हूँ।",
+  "This is still StarkLLM, a computer program.": "यह अब भी StarkLLM है, एक कंप्यूटर प्रोग्राम।",
+  "Send when I stop speaking": "मेरे बोलना बंद करने पर भेजें",
+  "Listening… It is sent when you stop speaking.": "सुन रहा है… आपके बोलना बंद करने पर यह भेज दिया जाएगा।",
+  "Hello, this is StarkLLM. I am an AI voice, not a person. My answers come from an online AI service.": "नमस्ते, मैं StarkLLM हूँ। मैं एक AI आवाज़ हूँ, कोई इंसान नहीं। मेरे जवाब एक ऑनलाइन AI सेवा से आते हैं।",
+  "The answer could not be read aloud.": "जवाब ज़ोर से नहीं पढ़ा जा सका।",
+  "Your words go to {list} and the answers come from there.": "आपके शब्द {list} तक जाते हैं और जवाब वहीं से आते हैं।",
+  "a web search service": "एक वेब खोज सेवा",
+  "the websites of the web task": "वेब काम की वेबसाइटें",
+  "the tools you connected": "आपके जोड़े हुए टूल",
+  "an AI service that may be online": "एक AI सेवा, जो ऑनलाइन हो सकती है"
 }

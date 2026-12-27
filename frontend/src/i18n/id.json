@@ -3282,5 +3282,20 @@
   "Microphone on": "Mikrofon menyala",
   "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "Anda sedang berbicara dengan program komputer (AI), bukan manusia. Suara Anda tetap di komputer ini.",
   "Computer voice": "Suara komputer",
-  "StarkLLM's AI voice is speaking": "Suara AI StarkLLM sedang berbicara"
+  "StarkLLM's AI voice is speaking": "Suara AI StarkLLM sedang berbicara",
+  "Show the words while I speak": "Tampilkan kata-kata saat saya berbicara",
+  "Your words appear while you speak. When you stop, the whole recording is written down once more with the speech model you chose, and that text goes into the message box.": "Kata-kata Anda muncul saat Anda berbicara. Saat Anda berhenti, seluruh rekaman dituliskan sekali lagi dengan model pengenalan suara yang Anda pilih, dan teks itulah yang masuk ke kotak pesan.",
+  "Writing slower than you speak…": "Penulisan lebih lambat daripada ucapan Anda…",
+  "Heard so far": "Yang terdengar sejauh ini",
+  "Hello, this is StarkLLM. I am an AI voice, not a person. I run on your computer.": "Halo, ini StarkLLM. Saya suara AI, bukan manusia. Saya berjalan di komputer Anda.",
+  "This is still StarkLLM, a computer program.": "Ini tetap StarkLLM, sebuah program komputer.",
+  "Send when I stop speaking": "Kirim saat saya berhenti bicara",
+  "Listening… It is sent when you stop speaking.": "Mendengarkan… Akan dikirim saat Anda berhenti bicara.",
+  "Hello, this is StarkLLM. I am an AI voice, not a person. My answers come from an online AI service.": "Halo, ini StarkLLM. Saya suara AI, bukan manusia. Jawaban saya berasal dari layanan AI online.",
+  "The answer could not be read aloud.": "Jawaban tidak dapat dibacakan.",
+  "Your words go to {list} and the answers come from there.": "Kata-kata Anda dikirim ke {list} dan jawabannya berasal dari sana.",
+  "a web search service": "layanan pencarian web",
+  "the websites of the web task": "situs web dari tugas web",
+  "the tools you connected": "alat yang Anda hubungkan",
+  "an AI service that may be online": "layanan AI yang mungkin online"
 }
