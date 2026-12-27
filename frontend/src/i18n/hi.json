@@ -3262,7 +3262,7 @@
   "The last day to object to the letter from {name} is {date} ({when}).": "{name} के पत्र पर आपत्ति करने का आख़िरी दिन {date} ({when}) है।",
   "A payment to {name} is due on {date} ({when}).": "{name} को भुगतान {date} ({when}) तक करना है।",
   "You have an appointment with {name} on {date} ({when}).": "{date} ({when}) को {name} के साथ आपकी मुलाक़ात है।",
-  "A deadline from {name} has passed: {date} ({when}).": "{name} की एक अंतिम तारीख़ निकल चुकी है: {date} ({when})।",
+  "A deadline from {name} has passed: {date} ({when}).": "{name} से जुड़ी एक अंतिम तारीख़ निकल चुकी है: {date} ({when})।",
   "A cancellation letter can be prepared from this letter.": "इस पत्र से अनुबंध रद्द करने का पत्र तैयार किया जा सकता है।",
   "An objection letter can be prepared from this letter.": "इस पत्र से आपत्ति पत्र तैयार किया जा सकता है।",
   "Prepare cancellation letter": "अनुबंध रद्द करने का पत्र तैयार करें",
