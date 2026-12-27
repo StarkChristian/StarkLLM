@@ -46,6 +46,8 @@ struct ModelsTests {
         enc.outputFormatting = .sortedKeys
         let pair = String(decoding: try enc.encode(PairRequest(code: "C", name: "iPhone")), as: UTF8.self)
         #expect(pair == #"{"code":"C","name":"iPhone"}"#)
+        let asked = String(decoding: try enc.encode(PairRequest(code: "C", name: "iPhone", nonce: "N")), as: UTF8.self)
+        #expect(asked == #"{"code":"C","name":"iPhone","nonce":"N"}"#)
         let chat = String(decoding: try enc.encode(ChatRequest(workspaceID: 3, message: "Hallo")), as: UTF8.self)
         #expect(chat == #"{"message":"Hallo","stream":true,"use_knowledge_base":false,"workspace_id":3}"#)
         let named = String(decoding: try enc.encode(ChatRequest(workspaceID: 3, message: "Hallo", requestID: "A-1")), as: UTF8.self)
