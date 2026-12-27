@@ -48,7 +48,17 @@
   "basis_before_expiry": "Apply before your residence permit runs out.",
   "basis_period_end": "Apply before the current approval period ends.",
   "basis_three_weeks": "3 weeks after the dismissal letter arrived (counted from the letter date).",
-  "basis_three_weeks_received": "3 weeks after the dismissal letter arrived (counted from the arrival day you entered)."
+  "basis_three_weeks_received": "3 weeks after the dismissal letter arrived (counted from the arrival day you entered).",
+  "tax_objection_due": "Last day for an objection (if you want to make one)",
+  "tax_objection_due_today": "Today is the last day for an objection.",
+  "social_objection_due": "Last day for an objection (if you want to make one)",
+  "social_objection_due_today": "Today is the last day for an objection.",
+  "rent_due": "Time to decide until",
+  "rent_due_today": "Today is the last day to decide.",
+  "basis_one_month": "One month, counted from the date of the letter. By law it starts a little later (a letter by post counts as made known on the fourth day after it was posted), so this day is the earlier one.",
+  "basis_one_month_received": "One month, counted from the arrival day you entered.",
+  "basis_two_months": "Until the end of the second calendar month after the letter arrived (counted from the date of the letter).",
+  "basis_two_months_received": "Until the end of the second calendar month after the arrival day you entered."
  },
  "de": {
   "heading": "Was Sie tun können",
@@ -99,7 +109,17 @@
   "basis_before_expiry": "Stellen Sie den Antrag, bevor Ihr Aufenthaltstitel abläuft.",
   "basis_period_end": "Stellen Sie den Antrag, bevor der Bewilligungszeitraum endet.",
   "basis_three_weeks": "3 Wochen nach Eingang der Kündigung (ab Briefdatum gezählt).",
-  "basis_three_weeks_received": "3 Wochen nach Eingang der Kündigung (ab dem eingegebenen Tag des Eingangs gezählt)."
+  "basis_three_weeks_received": "3 Wochen nach Eingang der Kündigung (ab dem eingegebenen Tag des Eingangs gezählt).",
+  "tax_objection_due": "Letzter Tag für einen Einspruch (falls Sie Einspruch einlegen wollen)",
+  "tax_objection_due_today": "Heute ist der letzte Tag für einen Einspruch.",
+  "social_objection_due": "Letzter Tag für einen Widerspruch (falls Sie widersprechen wollen)",
+  "social_objection_due_today": "Heute ist der letzte Tag für einen Widerspruch.",
+  "rent_due": "Bedenkzeit bis",
+  "rent_due_today": "Heute ist der letzte Tag der Bedenkzeit.",
+  "basis_one_month": "Ein Monat, gezählt ab dem Datum des Briefs. Nach dem Gesetz beginnt die Frist etwas später (ein Brief mit der Post gilt am vierten Tag nach der Aufgabe zur Post als bekannt gegeben), dieser Tag ist also der frühere.",
+  "basis_one_month_received": "Ein Monat, gezählt ab dem eingegebenen Eingangstag.",
+  "basis_two_months": "Bis zum Ende des zweiten Kalendermonats nach Eingang des Schreibens (gezählt ab dem Datum des Schreibens).",
+  "basis_two_months_received": "Bis zum Ende des zweiten Kalendermonats nach dem eingegebenen Eingangstag."
  },
  "es": {
   "heading": "Qué puede hacer",
@@ -150,7 +170,17 @@
   "basis_before_expiry": "Solicite antes de que caduque su permiso de residencia.",
   "basis_period_end": "Solicite antes de que termine el periodo aprobado.",
   "basis_three_weeks": "3 semanas desde que llegó la carta de despido (contado desde la fecha de la carta).",
-  "basis_three_weeks_received": "3 semanas desde que llegó la carta de despido (contado desde el día de llegada que usted indicó)."
+  "basis_three_weeks_received": "3 semanas desde que llegó la carta de despido (contado desde el día de llegada que usted indicó).",
+  "tax_objection_due": "Último día para una reclamación (si quiere presentarla)",
+  "tax_objection_due_today": "Hoy es el último día para una reclamación.",
+  "social_objection_due": "Último día para un recurso (si quiere presentarlo)",
+  "social_objection_due_today": "Hoy es el último día para un recurso.",
+  "rent_due": "Tiempo para decidir hasta",
+  "rent_due_today": "Hoy es el último día para decidir.",
+  "basis_one_month": "Un mes, contado desde la fecha de la carta. Por ley empieza un poco más tarde (una carta por correo se considera notificada el cuarto día después de enviarse), así que este día es el anterior.",
+  "basis_one_month_received": "Un mes, contado desde el día de llegada que indicó.",
+  "basis_two_months": "Hasta el final del segundo mes natural después de recibir la carta (contado desde la fecha de la carta).",
+  "basis_two_months_received": "Hasta el final del segundo mes natural después del día de llegada que indicó."
  },
  "fr": {
   "heading": "Ce que vous pouvez faire",
@@ -201,7 +231,17 @@
   "basis_before_expiry": "Faites la demande avant la fin de votre titre de séjour.",
   "basis_period_end": "Faites la demande avant la fin de la période accordée.",
   "basis_three_weeks": "3 semaines après l'arrivée de la lettre de licenciement (compté depuis la date de la lettre).",
-  "basis_three_weeks_received": "3 semaines après l'arrivée de la lettre de licenciement (compté depuis le jour d'arrivée que vous avez indiqué)."
+  "basis_three_weeks_received": "3 semaines après l'arrivée de la lettre de licenciement (compté depuis le jour d'arrivée que vous avez indiqué).",
+  "tax_objection_due": "Dernier jour pour une réclamation (si vous voulez la faire)",
+  "tax_objection_due_today": "Aujourd'hui est le dernier jour pour une réclamation.",
+  "social_objection_due": "Dernier jour pour un recours (si vous voulez le faire)",
+  "social_objection_due_today": "Aujourd'hui est le dernier jour pour un recours.",
+  "rent_due": "Délai de réflexion jusqu'au",
+  "rent_due_today": "Aujourd'hui est le dernier jour pour décider.",
+  "basis_one_month": "Un mois, compté à partir de la date de la lettre. Selon la loi, il commence un peu plus tard (une lettre envoyée par la poste est réputée notifiée le quatrième jour après son envoi) : cette date est donc la plus tôt.",
+  "basis_one_month_received": "Un mois, compté à partir du jour d'arrivée que vous avez saisi.",
+  "basis_two_months": "Jusqu'à la fin du deuxième mois civil après la réception de la lettre (compté à partir de la date de la lettre).",
+  "basis_two_months_received": "Jusqu'à la fin du deuxième mois civil après le jour d'arrivée que vous avez saisi."
  },
  "it": {
   "heading": "Cosa può fare",
@@ -252,7 +292,17 @@
   "basis_before_expiry": "Faccia domanda prima che scada il permesso di soggiorno.",
   "basis_period_end": "Faccia domanda prima che finisca il periodo approvato.",
   "basis_three_weeks": "3 settimane dall'arrivo della lettera di licenziamento (contate dalla data della lettera).",
-  "basis_three_weeks_received": "3 settimane dall'arrivo della lettera di licenziamento (contati dal giorno di arrivo che ha indicato)."
+  "basis_three_weeks_received": "3 settimane dall'arrivo della lettera di licenziamento (contati dal giorno di arrivo che ha indicato).",
+  "tax_objection_due": "Ultimo giorno per un ricorso (se vuole presentarlo)",
+  "tax_objection_due_today": "Oggi è l'ultimo giorno per un ricorso.",
+  "social_objection_due": "Ultimo giorno per un'opposizione (se vuole presentarla)",
+  "social_objection_due_today": "Oggi è l'ultimo giorno per un'opposizione.",
+  "rent_due": "Tempo per decidere fino al",
+  "rent_due_today": "Oggi è l'ultimo giorno per decidere.",
+  "basis_one_month": "Un mese, contato dalla data della lettera. Per legge inizia un po' più tardi (una lettera spedita per posta si considera notificata il quarto giorno dopo la spedizione), quindi questa data viene prima.",
+  "basis_one_month_received": "Un mese, contato dal giorno di arrivo che ha inserito.",
+  "basis_two_months": "Fino alla fine del secondo mese di calendario dopo l'arrivo della lettera (contato dalla data della lettera).",
+  "basis_two_months_received": "Fino alla fine del secondo mese di calendario dopo il giorno di arrivo che ha inserito."
  },
  "pt": {
   "heading": "O que você pode fazer",
@@ -303,7 +353,17 @@
   "basis_before_expiry": "Faça o pedido antes que sua autorização de residência expire.",
   "basis_period_end": "Faça o pedido antes do fim do período aprovado.",
   "basis_three_weeks": "3 semanas depois de chegar a carta de demissão (contado a partir da data da carta).",
-  "basis_three_weeks_received": "3 semanas depois de chegar a carta de demissão (contado a partir do dia de chegada que você indicou)."
+  "basis_three_weeks_received": "3 semanas depois de chegar a carta de demissão (contado a partir do dia de chegada que você indicou).",
+  "tax_objection_due": "Último dia para uma impugnação (se você quiser apresentar)",
+  "tax_objection_due_today": "Hoje é o último dia para uma impugnação.",
+  "social_objection_due": "Último dia para uma contestação (se você quiser apresentar)",
+  "social_objection_due_today": "Hoje é o último dia para uma contestação.",
+  "rent_due": "Prazo para decidir até",
+  "rent_due_today": "Hoje é o último dia para decidir.",
+  "basis_one_month": "Um mês, contado a partir da data da carta. Pela lei, começa um pouco depois (uma carta pelo correio é considerada recebida no quarto dia depois da postagem), então esta data vem antes.",
+  "basis_one_month_received": "Um mês, contado a partir do dia de chegada que você informou.",
+  "basis_two_months": "Até o fim do segundo mês do calendário depois de receber a carta (contado a partir da data da carta).",
+  "basis_two_months_received": "Até o fim do segundo mês do calendário depois do dia de chegada que você informou."
  },
  "tr": {
   "heading": "Neler yapabilirsiniz",
@@ -354,7 +414,17 @@
   "basis_before_expiry": "Oturma izniniz bitmeden önce başvurun.",
   "basis_period_end": "Onay dönemi bitmeden önce başvurun.",
   "basis_three_weeks": "İşten çıkarma mektubu geldikten sonra 3 hafta (mektup tarihinden sayıldı).",
-  "basis_three_weeks_received": "İşten çıkarma mektubu geldikten sonra 3 hafta (girdiğiniz geliş gününden sayıldı)."
+  "basis_three_weeks_received": "İşten çıkarma mektubu geldikten sonra 3 hafta (girdiğiniz geliş gününden sayıldı).",
+  "tax_objection_due": "İtiraz (Einspruch) için son gün (itiraz etmek isterseniz)",
+  "tax_objection_due_today": "Bugün itiraz için son gün.",
+  "social_objection_due": "İtiraz (Widerspruch) için son gün (itiraz etmek isterseniz)",
+  "social_objection_due_today": "Bugün itiraz için son gün.",
+  "rent_due": "Karar vermek için son tarih",
+  "rent_due_today": "Bugün karar vermek için son gün.",
+  "basis_one_month": "Mektubun tarihinden itibaren sayılan bir ay. Kanuna göre süre biraz daha geç başlar (postayla gönderilen mektup, postaya verildikten sonraki dördüncü gün tebliğ edilmiş sayılır); bu nedenle bu tarih daha erkendir.",
+  "basis_one_month_received": "Girdiğiniz varış gününden itibaren sayılan bir ay.",
+  "basis_two_months": "Mektubun ulaşmasından sonraki ikinci takvim ayının sonuna kadar (mektubun tarihinden itibaren sayılır).",
+  "basis_two_months_received": "Girdiğiniz varış gününden sonraki ikinci takvim ayının sonuna kadar."
  },
  "zh": {
   "heading": "您可以做什么",
@@ -405,7 +475,17 @@
   "basis_before_expiry": "请在居留许可到期之前申请。",
   "basis_period_end": "请在本次批准期结束之前申请。",
   "basis_three_weeks": "解雇信到达后 3 周（从信件日期起算）。",
-  "basis_three_weeks_received": "解雇信到达后 3 周（从您输入的到达日期起算）。"
+  "basis_three_weeks_received": "解雇信到达后 3 周（从您输入的到达日期起算）。",
+  "tax_objection_due": "提出异议的最后一天（如果您想提出）",
+  "tax_objection_due_today": "今天是提出异议的最后一天。",
+  "social_objection_due": "提出异议的最后一天（如果您想提出）",
+  "social_objection_due_today": "今天是提出异议的最后一天。",
+  "rent_due": "考虑期限至",
+  "rent_due_today": "今天是考虑期限的最后一天。",
+  "basis_one_month": "从信件日期起算一个月。按照法律，期限开始得稍晚一些（邮寄的信件在交邮后第四天视为告知），所以这一天是较早的日期。",
+  "basis_one_month_received": "从您输入的收到日期起算一个月。",
+  "basis_two_months": "到收到信后第二个日历月的月底（从信件日期起算）。",
+  "basis_two_months_received": "到您输入的收到日期后第二个日历月的月底。"
  },
  "ja": {
   "heading": "できること",
@@ -456,7 +536,17 @@
   "basis_before_expiry": "在留許可が切れる前に申請してください。",
   "basis_period_end": "現在の支給期間が終わる前に申請してください。",
   "basis_three_weeks": "解雇の手紙が届いてから3週間（手紙の日付から数えます）。",
-  "basis_three_weeks_received": "解雇の手紙が届いてから3週間（入力した到着日から数えます）。"
+  "basis_three_weeks_received": "解雇の手紙が届いてから3週間（入力した到着日から数えます）。",
+  "tax_objection_due": "異議を申し立てる場合の最終日",
+  "tax_objection_due_today": "今日が異議を申し立てるための最終日です。",
+  "social_objection_due": "異議を申し立てる場合の最終日",
+  "social_objection_due_today": "今日が異議を申し立てるための最終日です。",
+  "rent_due": "考える期限",
+  "rent_due_today": "今日が考える期限の最終日です。",
+  "basis_one_month": "手紙の日付から数えて1か月です。法律上は少し後から始まります（郵便の場合は投函から4日目に通知されたものとみなされます）。そのため、この日はより早い日です。",
+  "basis_one_month_received": "入力された受け取り日から数えて1か月です。",
+  "basis_two_months": "手紙を受け取った月の翌々月の末日まで（手紙の日付から数えています）。",
+  "basis_two_months_received": "入力された受け取り日の月の翌々月の末日まで。"
  },
  "ar": {
   "heading": "ما يمكنك فعله",
@@ -507,7 +597,17 @@
   "basis_before_expiry": "قدّم الطلب قبل انتهاء تصريح إقامتك.",
   "basis_period_end": "قدّم الطلب قبل انتهاء فترة الموافقة الحالية.",
   "basis_three_weeks": "3 أسابيع بعد وصول رسالة الفصل (محسوبة من تاريخ الرسالة).",
-  "basis_three_weeks_received": "3 أسابيع بعد وصول رسالة الفصل (محسوبة من يوم الوصول الذي أدخلته)."
+  "basis_three_weeks_received": "3 أسابيع بعد وصول رسالة الفصل (محسوبة من يوم الوصول الذي أدخلته).",
+  "tax_objection_due": "آخر يوم لتقديم اعتراض (إذا أردت ذلك)",
+  "tax_objection_due_today": "اليوم هو آخر يوم لتقديم اعتراض.",
+  "social_objection_due": "آخر يوم لتقديم اعتراض (إذا أردت ذلك)",
+  "social_objection_due_today": "اليوم هو آخر يوم لتقديم اعتراض.",
+  "rent_due": "مهلة التفكير حتى",
+  "rent_due_today": "اليوم هو آخر يوم في مهلة التفكير.",
+  "basis_one_month": "شهر واحد محسوب من تاريخ الرسالة. بحسب القانون تبدأ المدة بعد ذلك بقليل (الرسالة المرسلة بالبريد تُعدّ مُبلَّغة في اليوم الرابع بعد تسليمها للبريد)، لذا فهذا اليوم هو الأبكر.",
+  "basis_one_month_received": "شهر واحد محسوب من يوم الوصول الذي أدخلته.",
+  "basis_two_months": "حتى نهاية الشهر التقويمي الثاني بعد وصول الرسالة (محسوب من تاريخ الرسالة).",
+  "basis_two_months_received": "حتى نهاية الشهر التقويمي الثاني بعد يوم الوصول الذي أدخلته."
  },
  "fa": {
   "heading": "کارهایی که می‌توانید بکنید",
@@ -558,6 +658,16 @@
   "basis_before_expiry": "پیش از پایان اجازهٔ اقامت درخواست بدهید.",
   "basis_period_end": "پیش از پایان دورهٔ تأیید فعلی درخواست بدهید.",
   "basis_three_weeks": "۳ هفته پس از رسیدن نامهٔ اخراج (از تاریخ نامه حساب شده).",
-  "basis_three_weeks_received": "۳ هفته پس از رسیدن نامهٔ اخراج (از روز رسیدنی که وارد کردید حساب شده)."
+  "basis_three_weeks_received": "۳ هفته پس از رسیدن نامهٔ اخراج (از روز رسیدنی که وارد کردید حساب شده).",
+  "tax_objection_due": "آخرین روز برای اعتراض (اگر بخواهید اعتراض کنید)",
+  "tax_objection_due_today": "امروز آخرین روز برای اعتراض است.",
+  "social_objection_due": "آخرین روز برای اعتراض (اگر بخواهید اعتراض کنید)",
+  "social_objection_due_today": "امروز آخرین روز برای اعتراض است.",
+  "rent_due": "مهلت فکر کردن تا",
+  "rent_due_today": "امروز آخرین روز مهلت فکر کردن است.",
+  "basis_one_month": "یک ماه، از تاریخ نامه حساب شده. طبق قانون مهلت کمی دیرتر شروع می‌شود (نامه‌ای که با پست فرستاده شده، روز چهارم پس از سپردن به پست ابلاغ‌شده به حساب می‌آید)، پس این روز زودتر است.",
+  "basis_one_month_received": "یک ماه، از روز رسیدن نامه که وارد کرده‌اید حساب شده.",
+  "basis_two_months": "تا پایان دومین ماه تقویمی پس از رسیدن نامه (از تاریخ نامه حساب شده).",
+  "basis_two_months_received": "تا پایان دومین ماه تقویمی پس از روز رسیدن نامه که وارد کرده‌اید."
  }
 }
