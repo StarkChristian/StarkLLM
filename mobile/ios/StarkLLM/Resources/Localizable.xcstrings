@@ -23271,6 +23271,18 @@
             "value": "Cet appareil planifie aussi des rappels jusqu'à 30 jours à l'avance. Ces rappels planifiés arrivent à 9 h 00, même sans connexion, et n'affichent jamais de noms, de montants ni de texte."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह डिवाइस 30 दिन आगे तक के रिमाइंडर भी पहले से तय करता है। ये तय किए गए रिमाइंडर कनेक्शन न होने पर भी सुबह 9:00 बजे आते हैं, और कभी नाम, रकम या टेक्स्ट नहीं दिखाते।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat ini juga menjadwalkan pengingat hingga 30 hari ke depan. Pengingat terjadwal ini muncul pukul 9.00, bahkan tanpa koneksi, dan tidak pernah menampilkan nama, jumlah uang, atau teks."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
