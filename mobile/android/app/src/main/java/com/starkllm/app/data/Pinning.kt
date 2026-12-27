@@ -11,6 +11,7 @@ import java.security.cert.X509Certificate
 import java.util.Base64
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
 import javax.net.ssl.X509TrustManager
 
@@ -56,7 +57,12 @@ object Pinning {
             .sslSocketFactory(HandshakeLimit(tls.socketFactory, handshakeMs.toInt()), trust)
             // runs once the connection stands and the pinned certificate was seen: the paired PC is at the other end
             .addNetworkInterceptor { chain ->
-                chain.request().tag(Reached::class.java)?.pc = true
+                chain.request().tag(Reached::class.java)?.let { reached ->
+                    reached.pc = true
+                    // the certificate as the PC sent it (Response.handshake lists none: no CA is behind a pinned one)
+                    val cert = (chain.connection()?.socket() as? SSLSocket)?.session?.peerCertificates?.firstOrNull() as? X509Certificate
+                    reached.certificate = cert?.let { fingerprintOf(it) }
+                }
                 chain.proceed(chain.request())
             }
             // the certificate names no address (the PC's address can change): the pin is the identity check
@@ -77,7 +83,11 @@ object Pinning {
 const val READ_SILENCE_MS = 30_000L
 
 /** Tag of a request: whether it got as far as the paired PC (its certificate was seen) */
-internal class Reached { @Volatile var pc = false }
+internal class Reached {
+    @Volatile var pc = false
+    /** the fingerprint of the certificate the connection passed: pin or nextPin (PinRollover) */
+    @Volatile var certificate: String? = null
+}
 
 /** Limits the silence during the TLS handshake; OkHttp sets its own read timeout on the socket for each request after it */
 private class HandshakeLimit(private val to: SSLSocketFactory, private val ms: Int) : SSLSocketFactory() {

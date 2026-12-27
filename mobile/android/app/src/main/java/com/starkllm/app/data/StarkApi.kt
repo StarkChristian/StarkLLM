@@ -197,10 +197,10 @@ class StarkApi(
      * with this phone's token, it makes nextPin the pin (PinRollover).
      */
     private fun noteHello(res: Response, hello: Hello) {
-        val cert = res.handshake?.peerCertificates?.firstOrNull() as? java.security.cert.X509Certificate ?: return
+        val seen = res.request.tag(Reached::class.java)?.certificate ?: return
         val changed = synchronized(this) {
             val before = pins
-            val after = PinRollover.afterAnswer(before, Pinning.fingerprintOf(cert), res.code, token != null, hello)
+            val after = PinRollover.afterAnswer(before, seen, res.code, token != null, hello)
             if (after == before) return
             pins = after
             before.pin != after.pin
@@ -277,7 +277,7 @@ class StarkApi(
             val plan = DirectPlan(way, key, udpSignal = ::udpSignal, signal = ::signal)
             val c = Direct.client(client, plan)
             val hello = runCatching {
-                reading(c).newCall(build(WAY_DIRECT, "GET", HELLO, null)).execute().use { res ->
+                reading(c).newCall(build(WAY_DIRECT, "GET", HELLO, null, Reached())).execute().use { res ->
                     if (res.isSuccessful) json.decodeFromString(Hello.serializer(), res.body.string()).also { noteHello(res, it) } else null
                 }
             }.getOrNull()
