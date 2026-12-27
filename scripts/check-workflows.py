@@ -5,8 +5,10 @@
     python3 scripts/check-workflows.py --self-test  the rules on small made-up workflows
 
 Rules:
-  cancel   A workflow that starts on pull requests stops its older run when the same pull request gets a newer push:
-           a top-level `concurrency:` with `cancel-in-progress:` that is true or depends on the pull request event.
+  cancel   A workflow that starts on pull requests stops its older run when the same pull request gets a newer push,
+           and never stops a run on main: a top-level `concurrency:` with
+           `cancel-in-progress: ${{ github.event_name == 'pull_request' }}` (a plain `true` would also cancel the run
+           of an earlier merge to main, a scheduled run or a run started by hand).
            Workflows that other workflows call (`workflow_call:`) are left out: a concurrency group there would be
            shared with the caller's runs, release runs included. So is the release workflow itself (NEVER_CANCEL):
            a release run is never stopped; it starts on pull requests only to check its own files.
@@ -34,6 +36,7 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 NEVER_CANCEL = {"desktop-release.yml"}
 HEAVY = {"desktop-windows.yml", "native-desktop-e2e.yml", "native-engine.yml", "windows-trust.yml", "desktop-mac.yml",
          "mac-suites.yml"}
+CANCEL_PR = "${{github.event_name=='pull_request'}}"
 DRAFT_IF = "github.event_name != 'pull_request' || !github.event.pull_request.draft"
 ON_MAIN = {"desktop-mac.yml"}
 
@@ -151,8 +154,7 @@ def cancels_on_pull_requests(text):
     for line in block:
         m = re.search(r"cancel-in-progress:\s*(.+?)\s*(#.*)?$", line)
         if m:
-            value = m.group(1).strip("'\"")
-            return value == "true" or "pull_request" in value
+            return re.sub(r"\s+", "", m.group(1).strip("'\"")) == CANCEL_PR
     return False
 
 
@@ -164,8 +166,8 @@ def problems(files):
         if name in NEVER_CANCEL or "workflow_call" in on:
             continue
         if "pull_request" in on and not cancels_on_pull_requests(text):
-            out.append(f"{name}: starts on pull requests but does not stop its older run on a newer push "
-                       "(add concurrency with cancel-in-progress for pull requests)")
+            out.append(f"{name}: starts on pull requests, so it must stop older runs of a pull request and only those "
+                       "(use cancel-in-progress: ${{ github.event_name == 'pull_request' }})")
     for name, text in sorted(files.items()):
         pats = push_patterns(text)
         if pats:
@@ -207,10 +209,11 @@ jobs: {}
     called = "on:\n  pull_request:\n  workflow_call:   # called by e2e\njobs: {}\n"
     no_pr = "on:\n  workflow_dispatch:\n  release:\n    types: [published]\n"
     assert triggers(missing) == {"workflow_dispatch", "pull_request"}, triggers(missing)
-    assert problems({"ok.yml": ok, "t.yml": plain_true, "called.yml": called, "rel.yml": no_pr}) == []
+    spaced = ok.replace("${{ github.event_name == 'pull_request' }}", "${{github.event_name=='pull_request'}}")
+    assert problems({"ok.yml": ok, "s.yml": spaced, "called.yml": called, "rel.yml": no_pr}) == []
     assert problems({"desktop-release.yml": never}) == []
-    found = problems({"missing.yml": missing, "never.yml": never})
-    assert [f.split(":")[0] for f in found] == ["missing.yml", "never.yml"], found
+    found = problems({"missing.yml": missing, "never.yml": never, "t.yml": plain_true})
+    assert [f.split(":")[0] for f in found] == ["missing.yml", "never.yml", "t.yml"], found
 
     package = "on:\n  pull_request:\n    paths: ['backend/**', '.github/scripts/dlls.py']\n  workflow_call:\n"
     own_only = "on:\n  pull_request:\n    paths:\n      - '.github/scripts/dlls.py'  # only here\n  workflow_call:\n"
@@ -224,7 +227,7 @@ jobs: {}
     assert problems({"package.yml": no_pr + "  workflow_call:\n", "e2e.yml": e2e}) == []
 
     heavy_ok = ("on:\n  pull_request:\n    types: [opened, synchronize, reopened, ready_for_review]\n    paths: ['desktop/**']\n"
-                "concurrency:\n  group: g-${{ github.ref }}\n  cancel-in-progress: true\njobs:\n"
+                "concurrency:\n  group: g\n  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\njobs:\n"
                 f"  build:\n    if: {DRAFT_IF}   # drafts\n    runs-on: windows-latest\n"
                 "  test:\n    needs: build\n    runs-on: windows-latest\n")
     assert jobs_without_needs(heavy_ok) == {"build": DRAFT_IF}
