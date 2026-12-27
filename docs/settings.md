@@ -79,6 +79,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_WATCH_STABLE_SECONDS` | `4` | How long a new file must keep its size before it is imported. |
 | `STARKLLM_SUPPORT_URL` | `https://www.starkllm.com/api/support` | Where Help > Support sends a message the user wrote. |
 | `STARKLLM_API_DOCS` | (none) | `1`: the engine's API pages (/docs, /redoc) are on (developers). |
+| `STARKLLM_PROMPT_VARIANT_FILE` | (none) | Answer tests only: the path of a small JSON file (`name`, `replace` pairs, `append`) applied to the finished system prompt of a test copy, to compare a variant with the built-in prompt on the same questions (services/prompt_variant.py). The desktop app never sets it; a missing or broken file changes nothing. |
 | `STARKLLM_ENGINE_BUILD` | (none) | Fingerprint of the engine files, set by the desktop app and shown by /health; another one makes the app rebuild the engine. |
 
 ## Desktop app: updates, engine, phone
