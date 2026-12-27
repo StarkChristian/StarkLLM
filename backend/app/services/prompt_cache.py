@@ -79,6 +79,14 @@ def _docs_block(text: str) -> str:
     return text[start:end + len(untrusted.END_DATA) + 6] if start >= 0 and end > start else ""
 
 
+def _summarised(head: list) -> bool:
+    """True when the prompt carries the summary of the chat's earlier turns. Right after a summary the prompt may hold
+    no earlier answer, and the rule must stay all the same: it sits inside the lasting part, and a rule that left and
+    came back would make Ollama read the whole prompt again on the next turn."""
+    from app.services.chat_compaction import PROMPT_HEAD
+    return any(m.get("role") == "system" and str(m.get("content") or "").startswith(PROMPT_HEAD) for m in head[1:])
+
+
 def _arrange(messages: list, chat_key=None) -> list:
     from app.services import context_budget
     if not messages or TURN_PART not in str(messages[0].get("content") or ""):
@@ -86,7 +94,7 @@ def _arrange(messages: list, chat_key=None) -> list:
     lasting, _, turn = str(messages[0]["content"]).partition(TURN_PART)
     out = list(messages)
     head, history, _ = context_budget.split_prompt(out)
-    if any(m.get("role") == "assistant" for m in history):
+    if any(m.get("role") == "assistant" for m in history) or _summarised(head):
         lasting = lasting.rstrip() + "\n\n" + this_computer.named(OWN_WORDS_RULE)
     ask = max((len(head) + i for i, m in enumerate(history) if m.get("role") == "user"), default=None)
     block = _docs_block(turn)
