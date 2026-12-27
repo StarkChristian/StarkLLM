@@ -346,7 +346,7 @@
     <string name="report_title">Laporkan jawaban ini</string>
     <string name="report_offensive">Menyinggung atau berbahaya</string>
     <string name="report_wrong">Salah atau menyesatkan</string>
-    <string name="report_other">Hal lain</string>
+    <string name="report_other">Lainnya</string>
     <string name="report_note">Catatan (opsional)</string>
     <string name="report_where">Jawaban ditandai di komputer Anda. Tidak ada yang dikirim ke tempat lain.</string>
     <string name="report_undo">Tarik kembali laporan</string>
@@ -357,5 +357,5 @@
     <string name="contact_text">Ada pertanyaan, atau masalah dengan jawaban? Tulis ke %1$s. Kami membalas dalam %2$d hari.</string>
     <string name="report_send_also">Kirim juga laporan ini ke StarkLLM</string>
     <string name="report_send_question">Sertakan pertanyaan saya</string>
-    <string name="report_send_preview">Teks inilah yang dikirim:</string>
+    <string name="report_send_preview">Persis teks ini yang dikirim:</string>
 </resources>

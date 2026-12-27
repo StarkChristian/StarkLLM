@@ -356,7 +356,7 @@
     <string name="report_taken_back">रिपोर्ट वापस ले ली गई।</string>
     <string name="report_pc_too_old">आपका कंप्यूटर अभी जवाब चिह्नित नहीं कर सकता। उस पर StarkLLM अपडेट करें।</string>
     <string name="report_gone">यह जवाब अब आपके कंप्यूटर पर नहीं है।</string>
-    <string name="contact_text">सवाल हैं, या किसी जवाब में कोई समस्या है? %1$s पर लिखें। हम %2$d दिनों के भीतर जवाब देते हैं।</string>
+    <string name="contact_text">कोई सवाल है, या किसी जवाब में कोई समस्या है? %1$s पर लिखें। हम %2$d दिनों के अंदर जवाब देते हैं।</string>
     <string name="report_send_also">यह रिपोर्ट StarkLLM को भी भेजें</string>
     <string name="report_send_question">मेरा सवाल भी शामिल करें</string>
     <string name="report_send_preview">ठीक यही टेक्स्ट भेजा जाता है:</string>
