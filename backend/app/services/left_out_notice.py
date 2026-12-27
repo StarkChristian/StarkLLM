@@ -12,7 +12,7 @@ from typing import Iterable, List, Optional
 FSI, PDI = "\u2068", "\u2069"
 NAMES_MAX = 120   # the names in one short line, else their number
 
-# (with the names, with their number)
+# (with the names, with their number), in every language of the app (answer_text.APP_LANGUAGES)
 TEXTS = {
     "en": ("Not all of your documents fitted into this answer, so these were left out: {names}. Ask about them separately, or choose a larger context size in Settings > Answers and AI model.",
            "Not all of your documents fitted into this answer, so {n} were left out. Ask about them separately, or choose a larger context size in Settings > Answers and AI model."),
@@ -24,6 +24,14 @@ TEXTS = {
            "No todos sus documentos cupieron en esta respuesta; se dejaron fuera {n}. Pregunte por ellos por separado o elija un tamaño de contexto mayor en Ajustes > Respuestas y modelo de IA."),
     "it": ("Non tutti i suoi documenti sono entrati in questa risposta; sono stati lasciati fuori: {names}. Chieda di loro separatamente o scelga una dimensione del contesto più grande in Impostazioni > Risposte e modello di IA.",
            "Non tutti i suoi documenti sono entrati in questa risposta; ne sono stati lasciati fuori {n}. Chieda di loro separatamente o scelga una dimensione del contesto più grande in Impostazioni > Risposte e modello di IA."),
+    "pt": ("Nem todos os seus documentos couberam nesta resposta; estes ficaram de fora: {names}. Pergunte sobre eles separadamente ou escolha um tamanho do contexto maior em Configurações > Respostas e modelo de IA.",
+           "Nem todos os seus documentos couberam nesta resposta; {n} ficaram de fora. Pergunte sobre eles separadamente ou escolha um tamanho do contexto maior em Configurações > Respostas e modelo de IA."),
+    "ru": ("Не все ваши документы поместились в этот ответ, поэтому эти были пропущены: {names}. Спросите о них отдельно или выберите больший размер контекста в разделе Настройки > Ответы и модель ИИ.",
+           "Не все ваши документы поместились в этот ответ, поэтому пропущено документов: {n}. Спросите о них отдельно или выберите больший размер контекста в разделе Настройки > Ответы и модель ИИ."),
+    "hi": ("आपके सभी दस्तावेज़ इस जवाब में नहीं आ सके, इसलिए ये छोड़ दिए गए: {names}। इनके बारे में अलग से पूछें, या सेटिंग्स > जवाब और AI मॉडल में बड़ा कॉन्टेक्स्ट साइज़ चुनें।",
+           "आपके सभी दस्तावेज़ इस जवाब में नहीं आ सके, इसलिए {n} दस्तावेज़ छोड़ दिए गए। इनके बारे में अलग से पूछें, या सेटिंग्स > जवाब और AI मॉडल में बड़ा कॉन्टेक्स्ट साइज़ चुनें।"),
+    "id": ("Tidak semua dokumen Anda muat dalam jawaban ini, jadi dokumen berikut tidak disertakan: {names}. Tanyakan tentang dokumen itu secara terpisah, atau pilih ukuran konteks yang lebih besar di Pengaturan > Jawaban dan model AI.",
+           "Tidak semua dokumen Anda muat dalam jawaban ini, jadi {n} dokumen tidak disertakan. Tanyakan tentang dokumen itu secara terpisah, atau pilih ukuran konteks yang lebih besar di Pengaturan > Jawaban dan model AI."),
     "tr": ("Belgelerinizin hepsi bu yanıta sığmadı; şunlar dışarıda kaldı: {names}. Onları ayrıca sorun veya Ayarlar > Yanıtlar ve yapay zekâ modeli bölümünde daha büyük bir bağlam boyutu seçin.",
            "Belgelerinizin hepsi bu yanıta sığmadı; {n} belge dışarıda kaldı. Onları ayrıca sorun veya Ayarlar > Yanıtlar ve yapay zekâ modeli bölümünde daha büyük bir bağlam boyutu seçin."),
     "zh": ("您的文档没有全部放进这次回答，以下文档被略去：{names}。请单独询问它们，或在 设置 > 回答和 AI 模型 中选择更大的上下文长度。",

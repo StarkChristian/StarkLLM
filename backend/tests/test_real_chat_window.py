@@ -5,6 +5,7 @@ leaves out the search's lowest ranked passages first, and the user is told which
 import pytest
 
 from app.services import chat_settings, context_budget as cb, left_out_notice, retrieval_plan
+from app.services.chat_pipeline.answer_text import APP_LANGUAGES
 from app.services.untrusted import BEGIN_DATA, END_DATA
 
 FILES = [f"{c}_letter.txt" for c in "abcdefghijklmnopqrst"]   # a workspace read whole: in document order, by name
@@ -72,7 +73,7 @@ def test_nothing_left_out_no_note_and_no_notice():
     assert left_out_notice.after_notes(Turn(), "de", lambda a: "")("Antwort") == ""
 
 
-@pytest.mark.parametrize("lang", ["en", "de", "fr", "es", "it", "tr", "zh", "ja", "fa", "ar", "xx"])
+@pytest.mark.parametrize("lang", list(APP_LANGUAGES) + ["xx"])
 def test_the_notice_names_the_files_or_counts_them(lang):
     class Chat:
         _left_out = ["c_letter.txt", "b_letter.txt"]
@@ -102,3 +103,11 @@ def test_a_chosen_window_is_the_plans_window(monkeypatch):
     assert retrieval_plan.window("qwen3:8b", "ollama", None, prefs) < 24576
     # the whole workspace is planned for that window: 12,288 tokens for the engine's, far less for the chosen one
     assert retrieval_plan.whole_budget(retrieval_plan.window("qwen3:8b", "ollama", None, prefs)) < retrieval_plan.whole_budget(24576)
+
+
+def test_every_language_of_the_app_has_the_notice():
+    """A language added to the app (its interface files, answer_text.APP_LANGUAGES) needs this notice too."""
+    from pathlib import Path
+    interface = {p.stem for p in (Path(__file__).resolve().parents[2] / "frontend" / "src" / "i18n").glob("*.json")}
+    assert set(left_out_notice.TEXTS) == set(APP_LANGUAGES)
+    assert not interface or interface | {"en"} <= set(left_out_notice.TEXTS)
