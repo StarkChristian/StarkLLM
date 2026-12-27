@@ -407,7 +407,7 @@ def home(monkeypatch):
     class Empty:
         def get(self, **k):
             return {"documents": [], "metadatas": []}
-    monkeypatch.setattr(rag_service, "get_or_create_collection", lambda ws_id, user_id: Col())
+    monkeypatch.setattr(rag_service, "get_or_create_collection", lambda ws_id, user_id, db=None: Col())
     monkeypatch.setattr(rag_service, "get_or_create_kb_collection", lambda user_id: Empty())
     user_id, ws_id = user.id, ws.id
     db.close()

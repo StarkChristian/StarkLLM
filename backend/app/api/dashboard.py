@@ -410,7 +410,7 @@ def documents_with_pages(db, user_id: int, workspace_id: int = None, include_kb:
         if key not in pages_by_collection:
             try:
                 col = (rag_service.get_or_create_kb_collection(user_id) if scope == "kb"
-                       else rag_service.get_or_create_collection(ws_id, user_id))
+                       else rag_service.get_or_create_collection(ws_id, user_id, db))
                 pages_by_collection[key] = _pages_by_document(col)
             except ProtectionLocked:
                 raise

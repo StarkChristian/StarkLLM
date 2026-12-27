@@ -267,7 +267,7 @@ def global_search(
     for ws_id in user_ws_ids:
         try:
             per_workspace.append(rag_service.text_matches(
-                rag_service.get_or_create_collection(ws_id, current_user.id), q, MAX_RESULTS_PER_GROUP))
+                rag_service.get_or_create_collection(ws_id, current_user.id, db), q, MAX_RESULTS_PER_GROUP))
         except Exception as e:
             logger.error(f"Global search WS text error: {e}")
     if kb_results or any(per_workspace) or doc_results:

@@ -305,7 +305,7 @@ def test_a_locked_protection_says_so_and_deletes_nothing(db, kb, tmp_path, monke
 def delete_document(db, ws, doc, action, monkeypatch, forever):
     import asyncio
     from app.api import documents
-    monkeypatch.setattr(rag_service, "get_or_create_collection", lambda w, u: type("C", (), {"delete": staticmethod(action)})())
+    monkeypatch.setattr(rag_service, "get_or_create_collection", lambda w, u, db=None: type("C", (), {"delete": staticmethod(action)})())
     return asyncio.run(documents.delete_document(ws.id, doc.id, forever=forever, db=db, current_user=db.user))
 
 

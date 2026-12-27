@@ -1150,7 +1150,7 @@ async def preview_document(
         raise HTTPException(status_code=404, detail="Document not found")
 
     try:
-        collection = await asyncio.to_thread(rag_service.get_or_create_collection, workspace_id, current_user.id)
+        collection = await asyncio.to_thread(rag_service.get_or_create_collection, workspace_id, current_user.id, db)
         preview_text = await asyncio.to_thread(rag_service.get_document_preview, collection, doc.filepath)
         return {"document_id": document_id, "filename": doc.filename, "preview": preview_text}
     except Exception as e:
@@ -1301,12 +1301,12 @@ TEXT_FILE_TYPES = {"txt", "md", "markdown", "csv", "json", "xml", "log", "html"}
 PICTURE_FILE_TYPES = {"png", "jpg", "jpeg", "webp"}  # shown by the viewer; TIFF is not shown by browsers
 
 
-def _indexed_pages(workspace_id: int, user_id: int, filepath: str) -> dict:
+def _indexed_pages(workspace_id: int, user_id: int, filepath: str, db=None) -> dict:
     """The indexed text of one document, joined per page (1-based); files without pages are page 1. What a vision model
     wrote about a picture is kept apart (picture_text.Pages.model)."""
     from app.services import picture_text
     try:
-        got = rag_service.get_or_create_collection(workspace_id, user_id).get(
+        got = rag_service.get_or_create_collection(workspace_id, user_id, db).get(
             where={"source": filepath}, include=["documents", "metadatas"])
     except Exception as e:
         logger.warning(f"Could not read the indexed text of {filepath}: {e}")
@@ -1334,7 +1334,7 @@ def get_document_facts(
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found")
     from app.services import picture_text
-    pages = _indexed_pages(workspace_id, current_user.id, doc.filepath)
+    pages = _indexed_pages(workspace_id, current_user.id, doc.filepath, db)
     return {"id": doc.id, "filename": doc.filename,
             "facts": document_facts_cached(pages, doc.filename, doc.created_at), **picture_text.describe(pages)}
 
@@ -1364,7 +1364,7 @@ async def get_document_health(
         passages = []
         if filepath:
             try:
-                got = rag_service.get_or_create_collection(workspace_id, current_user.id).get(
+                got = rag_service.get_or_create_collection(workspace_id, current_user.id, db).get(
                     where={"source": filepath}, include=["documents", "metadatas"])
                 passages = list(zip(got.get("documents") or [], got.get("metadatas") or []))
             except ProtectionLocked:
@@ -1410,7 +1410,7 @@ def get_document_content(
     ext = (doc.file_type or "").lower().strip(".")
     # Photos, scans, Word and Excel files: the text StarkLLM indexed (OCR included), page by page
     from app.services import picture_text
-    own_words = _indexed_pages(workspace_id, current_user.id, doc.filepath)
+    own_words = _indexed_pages(workspace_id, current_user.id, doc.filepath, db)
     indexed = {**own_words.model, **own_words}
     pages = []
 
