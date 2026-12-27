@@ -38,7 +38,7 @@ from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
 from app.services import about_question, chat_reference, current_info, document_need, ollama_restart, image_notice, label_search, language_guard, named_files, one_letter, this_document, whole_text
-from app.services import asked_weekday, date_check, date_list, empty_answer, endless_answer, odd_answer, household, side_question, chat_compaction, chat_pins, prompt_cache, prompt_skills, chat_trace, chat_settings, answer_repair, answer_templates
+from app.services import asked_weekday, date_check, date_list, empty_answer, endless_answer, odd_answer, household, side_question, chat_compaction, chat_pins, prompt_cache, prompt_skills, chat_trace, chat_settings, answer_repair, answer_templates, temporary_chat
 from app.services.date_list import dates_block as _dates_block  # noqa: F401  (the dates list of the prompt; tests read it here)
 from app.services.without_documents import asked_without_documents
 from app.api.auth import get_current_user
@@ -180,9 +180,6 @@ class ChatRequest(web_page.WithPage):
     base_url: Optional[str] = None
 
 
-# Model management routes moved to models_router.py
-
-
 class TruncateRequest(BaseModel):
     chat_id: int
     # the first message that goes (the page knows its id), or how many stay: the page shows lines that are no messages
@@ -208,7 +205,6 @@ class SavePartialRequest(BaseModel):
 
 class StopRequest(BaseModel):
     request_id: str = Field(..., min_length=1, max_length=80)
-
 
 
 @router.post("/web-task")
@@ -576,6 +572,7 @@ async def _gather_chat(ct):
     if req.stream:
         ct.run = answer_runs.register(answer_runs.AnswerRun(
             ct.chat_obj.id, current_user.id, ct.question_id, ct.question_at, request_id=req.request_id, compare=bool(req.compare)))
+    temporary_chat.begin(ct)  # a chat kept only while it is open: no memory, no trace (services/temporary_chat.py)
 
 
 async def _gather_turn(ct):
@@ -979,6 +976,8 @@ async def _retrieve(ct):
     req, request, response, db, current_user = ct.req, ct.request, ct.response, ct.db, ct.current_user
 
     async def fetch_memory():
+        if ct.temporary:
+            return "", []  # a temporary chat starts fresh: no memory and no earlier chats
         try:
             # the memories used, and with "Look into earlier chats" on dated quotes of them: source chips (2.8: memory the user can see)
             return await asyncio.to_thread(chat_recall.for_answer, req.message, ct.ws.id if ct.ws else 0, household.memory_scope(ct.ws, current_user.id),
@@ -991,7 +990,6 @@ async def _retrieve(ct):
     (rag_data, web_data, (ct.memory_context, ct.memory_sources)) = await asyncio.gather(
         _retrieve_documents(ct), _retrieve_web(ct), fetch_memory()
     )
-        
     # Unpack RAG
     ct.ws_results, ct.kb_results, ct.ws_context, ct.kb_context = rag_data
 
@@ -1477,7 +1475,7 @@ WEB SEARCH
         # §53 (ja-02): kanji are shared with Chinese, and a Japanese question was answered in Chinese once
         language_rule += "Japanese is not Chinese: write Japanese, with hiragana and katakana, never Chinese.\n"
     # the app addresses the user politely; the answer does the same (a German tool answer said "bestätige")
-    _polite = {"German": "Sie", "French": "vous", "Spanish": "usted", "Italian": "Lei", "Portuguese": "você", "Turkish": "siz"}.get((ct._wished[0] if len(ct._wished) == 1 else "") if ct._wished else (ct._lang or _ui_lang or ""))
+    _polite = {"German": "Sie", "French": "vous", "Spanish": "usted", "Italian": "Lei", "Portuguese": "você", "Russian": "вы", "Turkish": "siz", "Hindi": "आप", "Indonesian": "Anda"}.get((ct._wished[0] if len(ct._wished) == 1 else "") if ct._wished else (ct._lang or _ui_lang or ""))
     if _polite:
         language_rule += f"Address the user politely ({_polite}), as the app does.\n"
     ct.safety_section = _safety_section([w for w in ct.warnings if w.get("kind") != "no_good_source"])
@@ -1545,7 +1543,7 @@ async def _fit_messages(ct):
     # Trigger background memory extraction every 5 messages
     total_messages = db.query(models.Message).filter(models.Message.chat_id == ct.chat_obj.id).count()
     # (2.8) only *suggestions* from the user's own messages: the user accepts or dismisses them in the memory panel
-    if not req.compare and total_messages % 5 == 0 and total_messages > 0:
+    if not req.compare and not ct.temporary and total_messages % 5 == 0 and total_messages > 0:
         background_tasks.add_task(memory_service.suggest_from_conversation,
                                   [(msg.role, msg.content) for msg in history[-20:]], household.memory_scope(ct.ws, current_user.id),
                                   ct.chat_obj.id, ct.model_name if (req.provider or "ollama") == "ollama" else None,
@@ -2099,7 +2097,7 @@ async def trigger_summarization(
             .order_by(models.Message.created_at.asc())
             .all()
         )
-        if not history:
+        if not history or temporary_chat.is_temporary(chat_obj):   # nothing of a temporary chat becomes memory
             return {"status": "No history to summarize"}
 
         # suggestions only (from the user's own messages): nothing becomes memory before the user accepts it
@@ -2123,7 +2121,7 @@ def list_chats(
 ):
     """Return all chat sessions for a workspace, newest first. Optionally search by title or message content."""
     ws = get_workspace_or_404(db, workspace_id, current_user.id)
-    own = household.chat_owned(ws, current_user.id)   # chats are private, also in a shared workspace
+    own = and_(household.chat_owned(ws, current_user.id), temporary_chat.listed())   # private chats; a temporary one in no list
 
     query = db.query(models.Chat).filter(models.Chat.workspace_id == workspace_id, own)
 
@@ -2196,111 +2194,6 @@ def list_chats(
     ]
 
 
-class ChatFolderCreate(BaseModel):
-    name: str
-
-class ChatFolderUpdate(BaseModel):
-    name: str
-
-@router.get("/folders/{workspace_id}")
-def list_folders(
-    workspace_id: int,
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    ws = get_workspace_or_404(db, workspace_id, current_user.id)
-    folders = db.query(models.ChatFolder).filter(
-        models.ChatFolder.workspace_id == workspace_id, household.folder_owned(ws, current_user.id)
-    ).order_by(models.ChatFolder.created_at.desc()).all()
-    return [{"id": f.id, "name": f.name} for f in folders]
-
-
-@router.post("/folders/{workspace_id}")
-def create_folder(
-    workspace_id: int,
-    req: ChatFolderCreate,
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    get_workspace_or_404(db, workspace_id, current_user.id)
-    folder = models.ChatFolder(workspace_id=workspace_id, user_id=current_user.id, name=req.name)
-    db.add(folder)
-    db.commit()
-    db.refresh(folder)
-    return {"id": folder.id, "name": folder.name}
-
-
-@router.put("/folders/{folder_id}")
-def update_folder(
-    folder_id: int,
-    req: ChatFolderUpdate,
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    folder = db.query(models.ChatFolder).join(models.Workspace).filter(
-        models.ChatFolder.id == folder_id,
-        household.folder_visible(current_user.id)
-    ).first()
-    if not folder:
-        raise HTTPException(status_code=404, detail="Folder not found")
-        
-    folder.name = req.name
-    db.commit()
-    db.refresh(folder)
-    return {"id": folder.id, "name": folder.name}
-
-
-@router.delete("/folders/{folder_id}")
-def delete_folder(
-    folder_id: int,
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    folder = db.query(models.ChatFolder).join(models.Workspace).filter(
-        models.ChatFolder.id == folder_id,
-        household.folder_visible(current_user.id)
-    ).first()
-    if not folder:
-        raise HTTPException(status_code=404, detail="Folder not found")
-        
-    # every chat leaves it, also one in the trash: a new folder may get this number
-    db.query(models.Chat).filter(models.Chat.folder_id == folder.id).update({"folder_id": None}, synchronize_session=False)
-    db.delete(folder)
-    db.commit()
-    return {"status": "success"}
-
-
-class MoveChatRequest(BaseModel):
-    folder_id: Optional[int] = None
-
-@router.put("/session/{chat_id}/move")
-def move_chat(
-    chat_id: int,
-    req: MoveChatRequest,
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    chat = db.query(models.Chat).join(models.Workspace).filter(
-        models.Chat.id == chat_id,
-        household.chat_visible(current_user.id)
-    ).first()
-    if not chat:
-        raise HTTPException(status_code=404, detail="Chat not found")
-        
-    if req.folder_id is not None:
-        folder = db.query(models.ChatFolder).join(models.Workspace).filter(
-            models.ChatFolder.id == req.folder_id,
-            models.ChatFolder.workspace_id == chat.workspace_id,
-            household.folder_visible(current_user.id),
-        ).first()
-        if not folder:
-            raise HTTPException(status_code=404, detail="Folder not found or does not belong to this workspace")
-            
-    chat.folder_id = req.folder_id
-    db.commit()
-    return {"status": "success"}
-
-
 @router.get("/session/{chat_id}")
 def get_session(
     chat_id: int,
@@ -2364,6 +2257,8 @@ def delete_chat(
     """Put a chat into the trash; with forever=true delete it and all its messages for good (not from a phone);
     forget_memories: with what the user saved to the memory from it."""
     chat_obj = get_chat_or_404(db, chat_id, current_user.id)
+    if temporary_chat.is_temporary(chat_obj):   # never into the trash: gone for good
+        return {"status": "deleted", "in_trash": False, "removed": temporary_chat.wipe(db, [chat_obj])}
     for_good = forever and not netguard.is_phone_request()
     if for_good:
         try:

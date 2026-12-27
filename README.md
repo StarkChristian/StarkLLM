@@ -31,7 +31,7 @@ permissions lists every connection, and the "Fully offline" switch refuses all o
 - 🧠 **What StarkLLM knows about you:** you can see, change and delete it, and switch memory on or off for each workspace; StarkLLM asks before it keeps something from a chat.
 - 🎨 **Themes**, among them some with drawn patterns, text size from 85 to 200 percent, a choice of fonts (one is easier to read with dyslexia), and **Lucy**, a helper robot you can switch off.
 - 🎙️ **Voices:** dictation in your own languages and reading aloud with a voice for each language.
-- 🌐 **Languages:** the app speaks eleven languages: English, Chinese, Spanish, Arabic, French, Portuguese, German, Japanese, Turkish, Persian and Italian; Arabic and Persian are laid out from right to left (a new language is one translation file, see [docs/adding-a-language.md](docs/adding-a-language.md)). Answers follow the language of your question.
+- 🌐 **Languages:** the app speaks fourteen languages: English, Chinese, Hindi, Spanish, Arabic, French, Portuguese, Russian, Indonesian, German, Japanese, Turkish, Persian and Italian; Arabic and Persian are laid out from right to left (a new language is one translation file, see [docs/adding-a-language.md](docs/adding-a-language.md)). Answers follow the language of your question.
 - ⚡ Runs on NVIDIA graphics cards and on integrated AMD Radeon / Intel Arc graphics (Windows) and on Apple silicon (Mac); no Docker needed.
 
 What changed in each version, and what is not on the Mac yet: [RELEASE_NOTES.md](RELEASE_NOTES.md).
@@ -65,7 +65,7 @@ ollama pull nomic-embed-text
 
 *Hardware tiers & alternatives:*
 - **Standard (16GB RAM / 8GB+ VRAM):** `ollama pull qwen2.5:7b` + `ollama pull nomic-embed-text`
-- **Lightweight (8GB RAM laptops):** `ollama pull qwen3:4b-instruct` + `ollama pull nomic-embed-text`. In Persian, Turkish and Arabic, StarkLLM picks `gemma3:4b` instead, which writes these languages better; for web tasks, project folders and n8n it then offers `qwen3:4b-instruct` (2.5 GB) as a second model
+- **Lightweight (8GB RAM laptops):** `ollama pull qwen3:4b-instruct` + `ollama pull nomic-embed-text`. In Persian, Turkish, Russian, Portuguese, Hindi and Indonesian, StarkLLM picks `gemma3:4b` instead, which writes these languages better; for web tasks, project folders and n8n it then offers `qwen3:4b-instruct` (2.5 GB) as a second model
 - **Power Workstations (32GB+ RAM / 16GB+ VRAM):** `ollama pull qwen2.5:14b`
 - **Multimodal / Vision:** `ollama pull qwen2.5vl:7b` (about 6 GB; reads letters and scans far better than `llava`)
 

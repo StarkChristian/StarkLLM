@@ -1,0 +1,39 @@
+{
+ "status": {
+  "soldout": [
+   "habis terjual",
+   "terjual habis",
+   "stok habis",
+   "stok kosong",
+   "habis"
+  ],
+  "unavailable": [
+   "tidak tersedia",
+   "belum tersedia",
+   "tak tersedia"
+  ],
+  "available": [
+   "tersedia",
+   "ada stok",
+   "ready stok",
+   "ready stock"
+  ],
+  "cancelled": [
+   "dibatalkan",
+   "batal"
+  ],
+  "delayed": [
+   "tertunda",
+   "ditunda",
+   "terlambat",
+   "keterlambatan"
+  ],
+  "ontime": [
+   "tepat waktu"
+  ],
+  "closed": [
+   "ditutup",
+   "tutup"
+  ]
+ }
+}
