@@ -148,4 +148,21 @@
     <string name="answer_stopping">A parar…</string>
     <string name="share_ask">Perguntar sobre isso num novo chat</string>
     <string name="pc_engine_down">Computador acessível · O StarkLLM está a iniciar ou parado</string>
+    <string name="report_answer">Reportar problema</string>
+    <string name="report_reported">Problema reportado</string>
+    <string name="report_title">Reportar um problema nesta resposta</string>
+    <string name="report_offensive">Ofensiva ou prejudicial</string>
+    <string name="report_wrong">Errada ou enganosa</string>
+    <string name="report_other">Outra coisa</string>
+    <string name="report_note">Nota (opcional)</string>
+    <string name="report_where">A resposta é marcada no seu computador. Nada é enviado para mais nenhum lado.</string>
+    <string name="report_undo">Retirar o relato</string>
+    <string name="report_marked">Obrigado. A resposta está marcada no seu computador.</string>
+    <string name="report_taken_back">O relato foi retirado.</string>
+    <string name="report_pc_too_old">O seu computador ainda não consegue marcar respostas. Atualize o StarkLLM nele.</string>
+    <string name="report_gone">Esta resposta já não está no seu computador.</string>
+    <string name="contact_text">Dúvidas ou algum problema com uma resposta? Escreva para %1$s. Respondemos no prazo de %2$d dias.</string>
+    <string name="report_send_also">Enviar também este relato para o StarkLLM</string>
+    <string name="report_send_question">Incluir a minha pergunta</string>
+    <string name="report_send_preview">É enviado exatamente este texto:</string>
 </resources>
