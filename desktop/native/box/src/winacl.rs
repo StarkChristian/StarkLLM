@@ -190,7 +190,7 @@ pub fn walk(root: &str, sid: PSID, access: u32, grant: bool) -> Result<Count, St
             }
         } else {
             // the link itself may have inherited the right when the command made it: taken back, not entered
-            let done = if writable { unsafe { revoke_on(h.0, sid) }.is_ok() } else { unsafe { holds(h.0, sid) } == Ok(false) };
+            let done = if writable { unsafe { revoke_on(h.0, sid) }.is_ok() } else { (unsafe { holds(h.0, sid) }) == Ok(false) };
             if !done {
                 c.failed += 1;
             }
