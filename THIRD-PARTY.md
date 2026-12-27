@@ -231,7 +231,7 @@ offer: `NOTICE` and `docs/source-offer.md`.
 | bzip2 |  | bzip2-1.0.6 | https://sourceware.org/bzip2/ | libbz2-1.dll |
 | OpenSSL |  | Apache-2.0 | https://www.openssl.org/ | libcrypto-3-x64.dll |
 | Expat |  | MIT | https://libexpat.github.io/ | libexpat-1.dll |
-| libiconv | as in the installer | LGPL-2.1-or-later | https://www.gnu.org/software/libiconv/ | libiconv-2.dll; source on request |
+| libiconv | as in the installer | LGPL-2.1-or-later | https://www.gnu.org/software/libiconv/ | libiconv-2.dll, source on request |
 | LZ4 |  | BSD-2-Clause | https://lz4.org/ | liblz4.dll |
 | XZ Utils (liblzma) |  | 0BSD | https://tukaani.org/xz/ | liblzma-5.dll |
 | zlib |  | Zlib | https://www.zlib.net/ | zlib1.dll |
@@ -242,7 +242,7 @@ offer: `NOTICE` and `docs/source-offer.md`.
 | libpng |  | libpng-2.0 | http://www.libpng.org/pub/png/libpng.html | libpng16-16.dll |
 | libwebp |  | BSD-3-Clause | https://developers.google.com/speed/webp | libwebp-7.dll, libwebpmux-3.dll, libsharpyuv-0.dll |
 | libdeflate |  | MIT | https://github.com/ebiggers/libdeflate | libdeflate.dll |
-| JBIG-KIT | 2.1 | GPL-2.0-or-later | https://www.cl.cam.ac.uk/~mgk25/jbigkit/ | libjbig-0.dll; source in the release files |
+| JBIG-KIT | 2.1 | GPL-2.0-or-later | https://www.cl.cam.ac.uk/~mgk25/jbigkit/ | libjbig-0.dll, source in the release files |
 | LERC |  | Apache-2.0 | https://github.com/Esri/lerc | libLerc.dll |
 
 ## Models, voices and fonts

@@ -291,7 +291,7 @@
    "name": "libiconv",
    "licence": "LGPL-2.1-or-later",
    "link": "https://www.gnu.org/software/libiconv/",
-   "where": "libiconv-2.dll; source on request",
+   "where": "libiconv-2.dll, source on request",
    "version": "as in the installer"
   },
   {
@@ -369,7 +369,7 @@
    "name": "JBIG-KIT",
    "licence": "GPL-2.0-or-later",
    "link": "https://www.cl.cam.ac.uk/~mgk25/jbigkit/",
-   "where": "libjbig-0.dll; source in the release files",
+   "where": "libjbig-0.dll, source in the release files",
    "version": "2.1"
   },
   {
