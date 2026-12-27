@@ -49,7 +49,8 @@ test('an answered card does not come back for the same message', () => {
 
 test('the card is wired under the newest answer and saves nothing by itself', () => {
   const chat = read('components/ChatArea.jsx');
-  assert.match(chat, /i === messages\.length - 1 && i > 0 && !isGenerating && msg\.role === 'assistant'[^\n]*\n\s*&& <KeepRuleOffer token=\{token\} question=\{messages\[i - 1\]\.content\} \/>/);
+  assert.match(chat, /i === messages\.length - 1 && i > 0 && !isGenerating && msg\.role === 'assistant'[^\n]*\n\s*&& <AnswerOffers token=\{token\} question=\{messages\[i - 1\]\.content\} answer=\{msg\.content\} \/>/);
+  assert.match(read('components/AnswerOffers.jsx'), /<KeepRuleOffer token=\{token\} question=\{question\} \/>/);
   const card = read('components/KeepRuleOffer.jsx');
   assert.match(card, /fetch\('\/api\/v1\/auth\/rule-offer', \{ method: 'POST'/);
   const put = card.indexOf("'/api/v1/auth/instructions'");

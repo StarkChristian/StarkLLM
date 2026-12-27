@@ -20,7 +20,7 @@ import { canSummariseAt, dividerAfter, isPinned } from '../utils/chatMemory';
 import RememberThis from './RememberThis';
 import { BranchMenu, RewindNote } from './MessageBranch';
 import { canBranchAt } from '../utils/chatRewind';
-import KeepRuleOffer from './KeepRuleOffer';
+import AnswerOffers from './AnswerOffers';
 import { RecallChips, RecallOffer } from './RecallChips';
 import { splitMemorySources } from '../utils/memory';
 import MarkdownIt from 'markdown-it';
@@ -1016,7 +1016,7 @@ export default function ChatArea({
               onFork={steady.fork}
             />
             {i === messages.length - 1 && i > 0 && !isGenerating && msg.role === 'assistant' && !msg.isError && messages[i - 1].role === 'user'
-              && <KeepRuleOffer token={token} question={messages[i - 1].content} />}
+              && <AnswerOffers token={token} question={messages[i - 1].content} answer={msg.content} />}
             {i === dividerAt && <SummaryDivider memory={memory} />}
             </div>
           ))}

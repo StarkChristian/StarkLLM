@@ -184,20 +184,60 @@ PERSIAN = ("\u0633\u0644\u0627\u0645\u060c \u0644\u0637\u0641\u0627\u064b \u0628
            "\u0627\u062c\u0627\u0631\u0647 \u0631\u0627 \u062f\u06cc\u0631\u062a\u0631 \u0645\u06cc\u200c\u067e\u0631\u062f\u0627\u0632\u0645.")
 
 
+RUSSIAN = "\u041d\u0430\u043f\u0438\u0448\u0438\u0442\u0435, \u043f\u043e\u0436\u0430\u043b\u0443\u0439\u0441\u0442\u0430, \u043f\u0438\u0441\u044c\u043c\u043e \u0430\u0440\u0435\u043d\u0434\u043e\u0434\u0430\u0442\u0435\u043b\u044e \u043e \u0442\u043e\u043c, \u0447\u0442\u043e \u044f \u0437\u0430\u043f\u043b\u0430\u0447\u0443 \u043f\u043e\u0437\u0436\u0435."
+
+
 def test_a_better_writer_that_is_not_installed_is_named_once_and_never_downloaded(monkeypatch):
+    """Russian: the tier's model is not poor in it, so the tip comes once per language and account."""
     import json
     monkeypatch.setattr(model_fit, "detect_hardware", lambda: SMALL_PC)
-    ct, saved = _hint_turn(PERSIAN)
+    ct, saved = _hint_turn(RUSSIAN)
     assert model_route.for_turn(ct, [QWEN]) == "qwen3:4b-instruct" and ct.route_hint == "gemma3:4b"
     ct.model_name = "qwen3:4b-instruct"
     line = model_route.notice_line(ct)
-    assert line.startswith("Tipp:") and "gemma3:4b" in line and "qwen3:4b-instruct" in line
-    assert json.loads(saved[-1])["route_hints"] == ["fa"]
-    again, _ = _hint_turn(PERSIAN, settings=saved[-1])
+    assert line.startswith("Tipp:") and "gemma3:4b" in line and "nur einmal" in line and not model_route.repeating_tip(line)
+    assert json.loads(saved[-1])["route_hints"] == ["ru"]
+    again, _ = _hint_turn(RUSSIAN, settings=saved[-1])
     assert model_route.for_turn(again, [QWEN]) == "qwen3:4b-instruct" and again.route_hint is None
     again.model_name = "qwen3:4b-instruct"
     assert model_route.notice_line(again) == ""
 
+
+def test_in_persian_and_turkish_the_tip_comes_in_every_new_chat_until_dont_show_again(monkeypatch):
+    """Topol, 27 Dec 2026: qwen3:4b-instruct recalled 1 of 5 facts of a long Persian chat. One tip per chat (api/chat.py
+    leaves it out of a chat that already holds it), never a download."""
+    monkeypatch.setattr(model_fit, "detect_hardware", lambda: SMALL_PC)
+    assert model_route.repeats("qwen3:4b-instruct", "fa") and model_route.repeats("qwen3:4b-instruct", "tr")
+    assert not model_route.repeats("qwen3:4b-instruct", "ru") and not model_route.repeats("gemma3:4b", "fa")
+    for _ in range(2):                                   # a new chat, then another
+        ct, saved = _hint_turn(PERSIAN)
+        assert model_route.for_turn(ct, [QWEN]) == "qwen3:4b-instruct" and ct.route_hint == "gemma3:4b"
+        assert saved == []                               # not remembered as given
+        ct.model_name = "qwen3:4b-instruct"
+        line = model_route.notice_line(ct)
+        assert "gemma3:4b" in line and "nur einmal" not in line and model_route.repeating_tip(line + "Der Brief.")
+    off, _ = _hint_turn(PERSIAN, settings='{"route_tips": false}')
+    assert model_route.for_turn(off, [QWEN]) == "qwen3:4b-instruct" and off.route_hint is None
+    shown, _ = _hint_turn(PERSIAN, settings='{"route_tips": false}')
+    assert model_route.for_turn(shown, [QWEN, GEMMA]) == "gemma3:4b"      # the setting stops the tip, not the routing
+
+
+def test_the_window_offers_dont_show_again_only_under_that_tip_and_the_choice_stays():
+    import json
+    from app.api import chat_context
+    user = SimpleNamespace(id=1, chat_settings="{}")
+    db = SimpleNamespace(get=lambda model, uid: user, commit=lambda: None)
+    tip = model_route.hint("qwen3:4b-instruct", "gemma3:4b", "fa", once=False) + "The letter."
+    once = model_route.hint("qwen3:4b-instruct", "gemma3:4b", "ru") + "The letter."
+    assert chat_context.route_tip({"text": tip}, user) == {"offer": True}
+    assert chat_context.route_tip({"text": once}, user) == {"offer": False}
+    assert chat_context.route_tip({}, user) == {"offer": False}
+    assert chat_context.route_tip({"text": "A line about a scam letter.\n\n" + tip}, user) == {"offer": True}
+    assert chat_context.put_route_tips({"show": False}, db, user)["route_tips"] is False
+    assert chat_context.route_tip({"text": tip}, user) == {"offer": False}
+    chat_context.put_settings({"auto_summary": False}, db, user)          # the Settings page keeps the choice
+    assert json.loads(user.chat_settings)["route_tips"] is False
+    assert chat_context.put_route_tips({"show": True}, db, user)["route_tips"] is True
 
 @pytest.mark.parametrize("installed, settings", [([QWEN, GEMMA], "{}"), ([QWEN], '{"route_by_language": false}')])
 def test_no_tip_when_the_better_writer_is_installed_or_the_switch_is_off(monkeypatch, installed, settings):
@@ -220,3 +260,8 @@ def test_the_tip_is_in_every_language_and_leaves_the_answer_before_a_model_reads
     assert replaced_notice.strip(line + "The letter.") == "The letter."
     routed = model_route.notice("qwen3:4b-instruct", "gemma3:4b", code)
     assert replaced_notice.strip(routed + "The letter.") == "The letter."
+    again = model_route.hint("qwen3:4b-instruct", "gemma3:4b", code, once=False)
+    assert again.strip() and len(again) < len(line) and line.startswith(again.rstrip())
+    assert replaced_notice.strip(again + "The letter.") == "The letter."
+    assert model_route.repeating_tip(again + "The letter.") and not model_route.repeating_tip(line + "The letter.")
+    assert not model_route.repeating_tip("The letter.")

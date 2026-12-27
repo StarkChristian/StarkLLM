@@ -134,12 +134,19 @@ def for_turn(ct, installed: List[dict]) -> str:
     hw = model_fit.detect_hardware()
     chosen = choose(model, installed, hw, language, ct.chat_obj.id, tools_needed, prefs["route_by_language"])
     ct.routed_from = model if chosen != model else None
-    ct.route_hint = None
-    if chosen == model and language and language not in prefs["route_hints"]:
+    ct.route_hint, ct.route_again = None, repeats(model, language)
+    if chosen == model and language and prefs["route_tips"] and (ct.route_again or language not in prefs["route_hints"]):
         ct.route_hint = missing_better(model, installed, hw, language, prefs["route_by_language"])
-        if ct.route_hint:
+        if ct.route_hint and not ct.route_again:
             _hinted(ct, prefs, language)
     return chosen
+
+
+def repeats(model: str, language: Optional[str]) -> bool:
+    """The tip comes in every new chat (until "Don't show again") where the model answering is poor in the language
+    (qwen3:4b-instruct in Persian and Turkish), else once per language and account. Topol, 27 Dec 2026: in a long
+    Persian chat qwen3:4b-instruct recalled 1 of 5 facts, the other models 5 of 5."""
+    return bool(language) and model_languages.grade(model, language) == "poor"
 
 
 def notice_line(ct) -> str:
@@ -147,7 +154,8 @@ def notice_line(ct) -> str:
     if getattr(ct, "routed_from", None):
         return notice(ct.routed_from, ct.model_name, ct._notice_code)
     if ct.model_name == ct.wanted_model:
-        return hint(ct.model_name, ct.route_hint, ct._notice_code) if getattr(ct, "route_hint", None) else ""
+        return (hint(ct.model_name, ct.route_hint, ct._notice_code, once=not getattr(ct, "route_again", False))
+                if getattr(ct, "route_hint", None) else "")
     return model_choice.notice(ct.wanted_model, ct.model_name, ct._notice_code)
 
 
@@ -230,12 +238,16 @@ def missing_better(model: str, installed: List[dict], hw: dict, code: Optional[s
     return name
 
 
-def hint(model: str, better: str, language: Optional[str]) -> str:
+# the tips without their last sentence ("This tip is shown only once."), for the tip that comes in every new chat
+AGAIN = {code: re.sub(r"\s*[^.\u3002]+[.\u3002]$", "", text) for code, text in HINTS.items()}
+
+
+def hint(model: str, better: str, language: Optional[str], once: bool = True) -> str:
     code = model_languages.code_of(language)
     code = code if code in HINTS else "en"
     if code in ("ar", "fa"):
         model, better = f"{_LRI}{model}{_PDI}", f"{_LRI}{better}{_PDI}"
-    return this_computer.named(HINTS[code]).format(wanted=model, model=better) + "\n\n"
+    return this_computer.named((HINTS if once else AGAIN)[code]).format(wanted=model, model=better) + "\n\n"
 
 
 def _hinted(ct, prefs: dict, code: str) -> None:
@@ -259,4 +271,12 @@ def _pattern(text: str) -> str:
     return re.sub(r"\\\{\w+\\\}", r"[^\\n]+?", this_computer.either(re.escape(text)))
 
 
-_STRIP = re.compile(r"\A(?:" + "|".join(_pattern(t) for t in [*TEXTS.values(), *HINTS.values()]) + r")\s*(?:\n+|\Z)")
+_STRIP = re.compile(r"\A(?:" + "|".join(_pattern(t) for t in [*TEXTS.values(), *HINTS.values(), *AGAIN.values()])
+                    + r")\s*(?:\n+|\Z)")
+_AGAIN = re.compile(r"(?m)^(?:" + "|".join(_pattern(t) for t in AGAIN.values()) + r")[ \t]*$")
+
+
+def repeating_tip(text: str) -> bool:
+    """Whether the notices in front of an answer hold the tip that comes in every new chat (not the one given once); a
+    line about a scam letter may stand before it."""
+    return bool(_AGAIN.search((text or "")[:2000]))

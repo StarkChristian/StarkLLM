@@ -55,8 +55,24 @@ def get_settings(current_user: models.User = Depends(get_current_user)):
 @router.put("/settings")
 def put_settings(body: dict, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     user = db.get(models.User, current_user.id)
-    # the tips already given (model_route) stay when the page sends the settings without them
-    return chat_settings.save(db, user, {"route_hints": chat_settings.read(user)["route_hints"], **(body or {})})
+    # the tips already given and "Don't show again" (model_route) stay when the page sends the settings without them
+    now = chat_settings.read(user)
+    return chat_settings.save(db, user, {"route_hints": now["route_hints"], "route_tips": now["route_tips"], **(body or {})})
+
+
+@router.post("/route-tip")
+def route_tip(body: dict, current_user: models.User = Depends(get_current_user)):
+    """Whether an answer starts with the tip that comes back in every new chat (services/model_route.py), so the window
+    offers "Don't show again" under it."""
+    text = str((body or {}).get("text") or "")[:2000]
+    return {"offer": chat_settings.read(current_user)["route_tips"] and model_route.repeating_tip(text)}
+
+
+@router.put("/route-tips")
+def put_route_tips(body: dict, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    """{"show": false}: "Don't show again" under the tip; {"show": true} shows it again."""
+    user = db.get(models.User, current_user.id)
+    return chat_settings.save(db, user, dict(chat_settings.read(user), route_tips=(body or {}).get("show") is True))
 
 
 @router.get("/trace")
