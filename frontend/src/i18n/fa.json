@@ -3277,6 +3277,11 @@
   "There are no more hints for this deadline.": "دیگر برای این مهلت یادآوری نمی‌شود.",
   "Hints are on again.": "یادآوری دوباره روشن است.",
   "Restarting the engine…": "موتور دوباره راه‌اندازی می‌شود…",
+  "Choose the model by the language of my message": "انتخاب مدل بر اساس زبان پیام من",
+  "language, model, other model, Persian, Arabic, Japanese": "زبان, مدل, مدل دیگر, فارسی, عربی, ژاپنی",
+  "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "فقط میان مدل‌های هوش مصنوعی که از پیش روی همین رایانه هستند. چیزی دانلود نمی‌شود و مدلی که خودتان انتخاب کرده‌اید می‌ماند.",
+  "Show a tip when a better model for my language is not installed": "نمایش پیشنهاد وقتی مدل بهتری برای زبان من نصب نیست",
+  "tip, better model, install, Persian, Turkish": "پیشنهاد, مدل بهتر, نصب, فارسی, ترکی",
   "Not used for half a year: pair this phone again to use it.": "نیم سال استفاده نشده است: برای استفاده، این گوشی را دوباره جفت کنید.",
   "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "این رایانه اتصال خود با گوشی‌ها را تازه کرد و این گوشی به‌موقع به‌روز نشد: برای استفاده، آن را دوباره جفت کنید."
 }

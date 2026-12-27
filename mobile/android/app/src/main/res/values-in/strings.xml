@@ -343,4 +343,21 @@
     <string name="share_waits">Tersimpan. Chat baru dengan teks ini terbuka saat komputer menjawab.</string>
     <string name="share_as_document">Kirim ke komputer sebagai dokumen</string>
     <string name="update_available">Versi baru tersedia — dapatkan dari Google Play atau situs web</string>
+    <string name="report_answer">Laporkan</string>
+    <string name="report_reported">Dilaporkan</string>
+    <string name="report_title">Laporkan jawaban ini</string>
+    <string name="report_offensive">Menyinggung atau berbahaya</string>
+    <string name="report_wrong">Salah atau menyesatkan</string>
+    <string name="report_other">Lainnya</string>
+    <string name="report_note">Catatan (opsional)</string>
+    <string name="report_where">Jawaban ditandai di komputer Anda. Tidak ada yang dikirim ke tempat lain.</string>
+    <string name="report_undo">Tarik kembali laporan</string>
+    <string name="report_marked">Terima kasih. Jawaban sudah ditandai di komputer Anda.</string>
+    <string name="report_taken_back">Laporan sudah ditarik kembali.</string>
+    <string name="report_pc_too_old">Komputer Anda belum bisa menandai jawaban. Perbarui StarkLLM di komputer itu.</string>
+    <string name="report_gone">Jawaban ini sudah tidak ada di komputer Anda.</string>
+    <string name="contact_text">Ada pertanyaan, atau masalah dengan jawaban? Tulis ke %1$s. Kami membalas dalam %2$d hari.</string>
+    <string name="report_send_also">Kirim juga laporan ini ke StarkLLM</string>
+    <string name="report_send_question">Sertakan pertanyaan saya</string>
+    <string name="report_send_preview">Persis teks ini yang dikirim:</string>
 </resources>

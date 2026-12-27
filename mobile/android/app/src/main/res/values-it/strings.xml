@@ -346,4 +346,21 @@
     <string name="share_waits">Conservato. Una nuova chat con questo testo si aprirà quando il computer risponderà.</string>
     <string name="share_as_document">Invia al computer come documento</string>
     <string name="update_available">È disponibile una nuova versione — la scarichi da Google Play o dal sito web</string>
+    <string name="report_answer">Segnala</string>
+    <string name="report_reported">Segnalata</string>
+    <string name="report_title">Segnala questa risposta</string>
+    <string name="report_offensive">Offensiva o dannosa</string>
+    <string name="report_wrong">Sbagliata o fuorviante</string>
+    <string name="report_other">Altro</string>
+    <string name="report_note">Nota (facoltativa)</string>
+    <string name="report_where">La risposta viene contrassegnata sul Suo computer. Non viene inviato nulla altrove.</string>
+    <string name="report_undo">Ritira la segnalazione</string>
+    <string name="report_marked">Grazie. La risposta è contrassegnata sul Suo computer.</string>
+    <string name="report_taken_back">La segnalazione è stata ritirata.</string>
+    <string name="report_pc_too_old">Il Suo computer non può ancora contrassegnare le risposte. Aggiorni StarkLLM sul computer.</string>
+    <string name="report_gone">Questa risposta non è più sul Suo computer.</string>
+    <string name="contact_text">Domande o un problema con una risposta? Scriva a %1$s. Rispondiamo entro %2$d giorni.</string>
+    <string name="report_send_also">Invia questa segnalazione anche a StarkLLM</string>
+    <string name="report_send_question">Includi la mia domanda</string>
+    <string name="report_send_preview">Viene inviato esattamente questo testo:</string>
 </resources>

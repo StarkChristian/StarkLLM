@@ -3277,6 +3277,11 @@
   "This hint is hidden until the date comes closer.": "Напоминание скрыто, пока дата не приблизится.",
   "There are no more hints for this deadline.": "Об этом сроке больше не будет напоминаний.",
   "Hints are on again.": "Напоминания снова включены.",
+  "Choose the model by the language of my message": "Выбирать модель по языку моего сообщения",
+  "language, model, other model, Persian, Arabic, Japanese": "язык, модель, другая модель, персидский, арабский, японский",
+  "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "Только между моделями ИИ, которые уже есть на этом компьютере. Ничего не загружается, а модель, которую вы выбрали сами, остаётся.",
+  "Show a tip when a better model for my language is not installed": "Показывать совет, если более подходящая модель для моего языка не установлена",
+  "tip, better model, install, Persian, Turkish": "совет, более подходящая модель, установить, персидский, турецкий",
   "Not used for half a year: pair this phone again to use it.": "Не использовался полгода: чтобы пользоваться этим телефоном, привяжите его заново.",
   "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "Этот компьютер обновил соединение с телефонами, а этот телефон не успел перейти на него: чтобы пользоваться им, привяжите его заново."
 }
