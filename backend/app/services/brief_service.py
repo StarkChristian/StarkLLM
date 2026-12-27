@@ -98,9 +98,9 @@ def ahead(deadlines: Iterable[Dict], hints_on: bool, states: Dict, today: str, d
     deadlines up to `days` days ahead (and those overdue), each with the days the phone should remind ("remind_on",
     from the user's reminders or the phone's default), and the days a hint starts (hints_service.ahead), empty when
     the user turned hints off. A deadline further ahead is kept too when one of its hints starts in these days (a
-    notice date in 40 days has its first hint in 10). ids: the deadline id the phone gets for a key (deadline_ids.opaque:
-    the key itself holds the amount of a bill). Read only; the computer's list stays the truth, the phone's copy is a
-    cache."""
+    notice date in 40 days has its first hint in 10). ids: the opaque key the phone gets in "key" and "deadline_key" for
+    a deadline's key (deadline_ids.opaque: the key itself holds the amount of a bill); there is no "id" field. Read
+    only; the computer's list stays the truth, the phone's copy is a cache."""
     until = _on(today, days)
     open_ones = [d for d in deadlines if _open(d)]
     hinted = hints_service.ahead(open_ones, states, days) if hints_on else []
