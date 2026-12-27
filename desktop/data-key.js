@@ -84,7 +84,7 @@ function open(kek, env) {
     d.setAAD(AAD);
     d.setAuthTag(Buffer.from(env.tag, 'base64'));
     return Buffer.concat([d.update(Buffer.from(env.ct, 'base64')), d.final()]);
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -171,7 +171,7 @@ class DataKeyManager {
   readJson(name) {
     try {
       return JSON.parse(fs.readFileSync(this.file(name), 'utf8'));
-    } catch (e) {
+    } catch {
       return null;
     }
   }
@@ -179,7 +179,7 @@ class DataKeyManager {
   remove(name) {
     try {
       fs.unlinkSync(this.file(name));
-    } catch (e) {
+    } catch {
       // not there
     }
   }
@@ -247,7 +247,7 @@ class DataKeyManager {
     try {
       k = this.keyStore.unwrap(fs.readFileSync(this.file(name)));
       return k.length === key.length && crypto.timingSafeEqual(k, key);
-    } catch (e) {
+    } catch {
       return false;
     } finally {
       if (k) k.fill(0);
@@ -265,7 +265,7 @@ class DataKeyManager {
       let old;
       try {
         old = this.keyStore.unwrap(fs.readFileSync(this.file(name)));
-      } catch (e) {
+      } catch {
         return; // the key store does not open it now (another Windows account): nobody else here can either
       }
       const target = this.freeName('data-key.previous-passphrase', '.json'); // none is written over
@@ -284,20 +284,20 @@ class DataKeyManager {
       const key = env && open(passphraseKek(passphrase, env.kdf), env);
       if (!key) throw new DataKeyError('wrong-passphrase', 'The passphrase is not right.');
       // left by versions up to 2.7.0: locked as well, as soon as the passphrase is known
-      try { this.lockPrevious(passphrase, key); } catch (e) { /* tried again next time */ }
+      try { this.lockPrevious(passphrase, key); } catch { /* tried again next time */ }
       return key;
     }
     let wrapped;
     try {
       wrapped = fs.readFileSync(this.file('data-key.wrapped'));
-    } catch (e) {
+    } catch {
       throw new DataKeyError('no-key', 'There is no key on this PC.');
     }
     try {
       const key = this.keyStore.unwrap(wrapped);
       if (key.length !== KEY_BYTES) throw new Error('length');
       return key;
-    } catch (e) {
+    } catch {
       throw new DataKeyError('key-store-failed', 'The key cannot be opened with this Windows account. Use your recovery key.');
     }
   }
@@ -329,7 +329,7 @@ class DataKeyManager {
   kept(stem) {
     try {
       return fs.readdirSync(this.dir).filter((f) => f.startsWith(`${stem}.old-`) && !f.endsWith('.tmp')).sort().reverse();
-    } catch (e) {
+    } catch {
       return [];
     }
   }
@@ -395,7 +395,7 @@ class DataKeyManager {
   lockedPrevious() {
     try {
       return fs.readdirSync(path.dirname(this.file('x'))).filter((f) => /^data-key\.previous-passphrase(-\d+)?\.json$/.test(f));
-    } catch (e) {
+    } catch {
       return [];
     }
   }
@@ -403,7 +403,7 @@ class DataKeyManager {
   previousFiles() {
     try {
       return fs.readdirSync(path.dirname(this.file('x'))).filter((f) => /^data-key\.previous(\.wrapped|-\d+\.wrapped)?$/.test(f));
-    } catch (e) {
+    } catch {
       return [];
     }
   }
@@ -429,7 +429,7 @@ async function deliverKey({ apiUrl, secret, key, fetchImpl }) {
   let detail = '';
   try {
     detail = (await res.json()).detail || '';
-  } catch (e) {
+  } catch {
     // no body
   }
   return { ok: false, status: res.status, detail };

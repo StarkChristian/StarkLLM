@@ -269,3 +269,33 @@ def test_a_portuguese_question_about_my_own_letter_is_personal():
     import re
     assert re.search(source_quality._PERSONAL["pt"], "quando vence o meu aluguel?")
     assert re.search(source_quality._DOCUMENT_WORDS, "o que diz o boleto?")
+
+
+def test_a_russian_question_about_my_own_letter_is_personal():
+    from app.services import source_quality
+    import re
+    assert re.search(source_quality._PERSONAL["ru"], "когда нужно платить за мою квартиру?")
+    assert not re.search(source_quality._PERSONAL["ru"], "когда нужно платить налог на имущество?")
+    assert re.search(source_quality._DOCUMENT_WORDS, "что написано в квитанции?")
+
+
+def test_an_indonesian_question_about_my_own_letter_is_personal():
+    from app.services import source_quality
+    for question in ["Kapan sewa saya jatuh tempo?", "Berapa tagihan listrik kami bulan ini?", "Kapan kontrakku berakhir?",
+                     "Kapan tagihan saya harus dibayar?", "Apa isi surat itu?", "Gimana isi kuitansi ini"]:
+        assert source_quality.about_documents(question, False), question
+    # "saya" in front of a verb is "I"; "berlaku" ends in "-ku" and is no "my"
+    for question in ["Bagaimana cara saya membuat roti?", "Kapan pajak properti harus dibayar?", "Kapan aturan ini berlaku?",
+                     "Apakah saya harus membayar?", "Apa ibu kota Prancis?"]:
+        assert not source_quality.about_documents(question, False), question
+    # the Indonesian words change nothing for Turkish ("uyku", "surat asmak", "polis") or English
+    for question in ["Uyku neden önemli?", "Surat asmak ne demek?", "Polis ne zaman gelir?", "What is the capital of France?"]:
+        assert not source_quality.about_documents(question, False), question
+
+
+def test_a_hindi_question_about_my_own_letter_is_personal():
+    from app.services import source_quality
+    import re
+    assert re.search(source_quality._PERSONAL["hi"], "मेरा किराया कब देना है?")
+    assert not re.search(source_quality._PERSONAL["hi"], "संपत्ति कर कब देना होता है?")
+    assert re.search(source_quality._DOCUMENT_WORDS, "रसीद में क्या लिखा है?")

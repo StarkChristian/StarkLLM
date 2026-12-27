@@ -1,0 +1,157 @@
+// The boxes of a PDF form in the document viewer and "What do I put here?" (docs/design/pdf-forms.md, part 1).
+// The engine reads the form (services/pdf_form.py) and explains one box with the model of this PC
+// (services/form_explain.py). Nothing is written into the form.
+import { t } from '../i18n';
+
+// What kind of box it is, in the user's language.
+export function kindText(kind) {
+  switch (kind) {
+    case 'check': return t('Box to tick');
+    case 'radio': return t('One choice of several');
+    case 'choice': return t('List to choose from');
+    case 'signature': return t('Signature');
+    default: return t('Box to write in');
+  }
+}
+
+// The label of a box; marked when the form's help text and the printed text do not match.
+export function fieldLabel(field) {
+  const label = String(field?.label || '');
+  return field?.label_unsure ? `${label} ${t('(label uncertain)')}` : label;
+}
+
+// The boxes worth listing: a push button (print, reset, send) asks nothing of the user.
+export function listedFields(form) {
+  return (form?.fields || []).filter((f) => f && f.kind !== 'button');
+}
+
+// What the viewer says above the list, or null: a form that cannot be read here, or one read in part.
+export function formNote(form, count) {
+  if (form?.unsupported === 'xfa') return t('This form cannot be read here. Please open it in a PDF program.');
+  if (form?.unsupported === 'password') return t('This PDF has a password. Its boxes cannot be read.');
+  if (form?.left_out) return t('Only the first {count} boxes are shown.', { count });
+  return null;
+}
+
+// The body of POST .../form/explain: always the model of this PC.
+export function explainRequest({ fieldId, question, model, language }) {
+  const body = { field_id: String(fieldId), provider: 'ollama' };
+  const asked = String(question || '').trim();
+  if (asked) body.question = asked.slice(0, 1000);
+  if (model) body.model = model;
+  if (language) body.language = language;
+  return body;
+}
+
+export function formUrl(workspaceId, documentId) {
+  return `/api/v1/documents/${workspaceId}/documents/${documentId}/form`;
+}
+
+// ---- Filling in (docs/design/pdf-forms.md, part 2) -------------------------------------------------------------
+
+// One row per box that can be written, in the order of the form; the buttons of a radio group share one row.
+// A proposal (from the user's memory) is put in only when it needs no check; a personal number waits for "Use".
+export function fillRows(fields, proposals) {
+  const byId = new Map((proposals || []).map((p) => [p.id, p]));
+  const rows = [];
+  const groups = new Map();
+  for (const f of listedFields({ fields })) {
+    if (f.kind === 'signature' || f.read_only) continue;
+    if (f.kind === 'radio') {
+      const row = groups.get(f.name);
+      if (row) {
+        if (f.option) row.options.push(f.option);
+        if (f.value) row.original = f.value;
+        continue;
+      }
+      const created = { id: f.id, field: f, options: f.option ? [f.option] : [], original: f.value || '', proposal: null };
+      groups.set(f.name, created);
+      rows.push(created);
+      continue;
+    }
+    const original = f.kind === 'check' ? Boolean(f.value) : f.value || '';
+    rows.push({ id: f.id, field: f, options: f.options || [], original, proposal: byId.get(f.id) || null });
+  }
+  return rows;
+}
+
+// The value a row starts with: what the form holds, else a proposal that needs no check.
+export function startValue(row) {
+  const p = row.proposal;
+  if (row.original !== '' && row.original !== false) return row.original;
+  if (p && p.value && !p.check) return p.value;
+  return row.original;
+}
+
+// The body of POST .../form/fill: only the boxes whose value differs from what the form holds.
+export function fillRequest(rows, values) {
+  const out = {};
+  for (const row of rows) {
+    const value = values[row.id];
+    if (value === undefined) continue;
+    if (row.field.kind === 'check') {
+      if (Boolean(value) !== Boolean(row.original)) out[row.id] = Boolean(value);
+    } else if (String(value) !== String(row.original)) {
+      out[row.id] = String(value);
+    }
+  }
+  return { values: out };
+}
+
+// Why a box was not written, in plain words.
+export function skipText(reason) {
+  switch (reason) {
+    case 'never': return t('StarkLLM never fills in this box.');
+    case 'read_only': return t('Filled in by the office');
+    case 'not_an_option': return t('This is not one of the choices.');
+    case 'too_long': return t('Too long for this box.');
+    case 'letters': return t('This form cannot take these letters.');
+    default: return t('This box could not be filled in.');
+  }
+}
+
+// The pages that have a box to write in, from 1, in order: the preview can show each of them.
+export function formPages(rows) {
+  return [...new Set((rows || []).map((r) => Number(r.field?.page) || 1))].sort((a, b) => a - b);
+}
+
+// The body of POST .../form/preview: the same values as for saving, and the page to draw.
+export function previewRequest(rows, values, page) {
+  return { ...fillRequest(rows, values), page: Number(page) || 1 };
+}
+
+// Which document the viewer shows: the filled copy once the user opened it from the fill list (from its first page),
+// else the document it was opened with.
+export function viewerDocument({ openedId, documentId, initialPage }) {
+  if (openedId) return { id: openedId, page: 1 };
+  return { id: documentId, page: initialPage || 1 };
+}
+
+// "Remember for the next form": the lines the engine offers after saving (backend pdf_form_fill.remember_lines),
+// all ticked at first. Only the ticked ones become memories, each through the memory route, on the user's click.
+export function rememberStart(lines) {
+  return Object.fromEntries((lines || []).map((l) => [l.id, true]));
+}
+
+export function rememberBodies(lines, ticked) {
+  return (lines || []).filter((l) => ticked?.[l.id] && l.text).map((l) => ({ content: l.text }));
+}
+
+// The values after new proposals came (the model's guess for unknown boxes, asked after the first ones): a box the
+// user changed keeps what they typed; every other box starts again from its row.
+export function nextValues(prev, oldRows, newRows) {
+  const before = new Map((oldRows || []).map((r) => [r.id, r]));
+  return Object.fromEntries((newRows || []).map((r) => {
+    const old = before.get(r.id);
+    const touched = old && prev && r.id in prev && prev[r.id] !== startValue(old);
+    return [r.id, touched ? prev[r.id] : startValue(r)];
+  }));
+}
+
+// Whether to ask the model of this computer about the boxes the rules do not know: only with memory on (a value can
+// only come from there) and when there is such a box to write in.
+export function shouldGuess(data, fields) {
+  if (!data?.memory) return false;
+  const text = new Set((fields || []).filter((f) => f.kind === 'text').map((f) => f.id));
+  return (data.proposals || []).some((p) => !p.kind && text.has(p.id));
+}

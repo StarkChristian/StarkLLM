@@ -220,14 +220,14 @@ test('webtask.js: no task, schedule or run with a model that runs elsewhere; a y
 // ── A-05, A-06, A-07 ──
 test('the element at the moment of the press is judged, not the one of the snapshot', async () => {
   const el = { i: 1, role: 'button', label: 'Details' };
-  const reuse = play([call('click', { element: 1 })], { start: 'https://shop.example/', page: { elements: [el] }, over: { at: () => ({ i: 1, role: 'button', label: 'Buy now' }) } });
+  const reuse = play([call('click', { element: 1 })], { start: 'https://shop.example/', page: { elements: [el] }, over: { at: () => ({ i: 1, role: 'button', label: 'Book now' }) } });
   await reuse.run();
   assert.deepEqual(reuse.did, []);
-  assert.deepEqual(reuse.asked.map((q) => q.text), ['Buy now']);
+  assert.deepEqual(reuse.asked.map((q) => q.text), ['Book now']);
   // a button on a card, a visible name that differs from the spoken one
-  const card = play([call('click', { element: 1 })], { start: 'https://shop.example/', page: { elements: [{ i: 1, role: 'button', label: 'A nice lamp' }] }, over: { pressed: { i: 1, role: 'button', label: 'Jetzt kaufen' } } });
+  const card = play([call('click', { element: 1 })], { start: 'https://shop.example/', page: { elements: [{ i: 1, role: 'button', label: 'A nice lamp' }] }, over: { pressed: { i: 1, role: 'button', label: 'Jetzt buchen' } } });
   await card.run();
-  assert.deepEqual([card.did, card.asked.map((q) => q.text)], [[], ['Jetzt kaufen']]);
+  assert.deepEqual([card.did, card.asked.map((q) => q.text)], [[], ['Jetzt buchen']]);
   assert.equal(clickNeedsYes({ role: 'button', label: 'Details', also: ['\u062e\u0631\u06cc\u062f'] }), 'risky');
   // a yes is for what was shown: another button there is asked about again, a harmless one is not pressed
   let n = 0;
