@@ -15,9 +15,9 @@ test('a note is shown as a note, without date or draft', () => {
   assert.ok(!note.includes('deadline') && !note.includes('Draft') && !note.includes('MissingDate'));
 });
 
-test('the note has its line in all eleven languages', () => {
+test('the note has its line in all fourteen languages', () => {
   assert.equal(NOTE.mode, 'note');
-  assert.equal(Object.keys(NOTE.texts).length, 11);
+  assert.equal(Object.keys(NOTE.texts).length, 14);
   for (const [lang, t] of Object.entries(NOTE.texts)) {
     for (const key of ['title', 'do', 'why']) assert.ok(t[key] && t[key].trim(), `${lang}.${key}`);
     assert.ok(t.do.includes('Widerrufsbelehrung') || lang === 'de' || t.do.includes('AGB'), lang);

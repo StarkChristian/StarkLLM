@@ -59,4 +59,4 @@ In the chat you can now ask the assistant to list, explain, create, change and t
 - **Connection:** opening this page checks that n8n answers; **Reconnect** checks again. When n8n was not running, the connection comes back by itself within a few minutes. When n8n refuses the saved token (this happens after n8n restarts), StarkLLM removes it: create a new token in n8n and paste it here.
 - **Where:** only an address on this PC or in your home network, or a host you add under **Other hosts** (https only). The token is kept in Windows Credential Manager.
 
-> **Note:** n8n is a separate program of its own makers. StarkLLM does not include or install it; you run your own n8n.
+> **Note:** n8n is a separate program of its own makers. StarkLLM does not include or install it; you run your own n8n. Use a current version of n8n (2.50.19 or newer, 3.7.5 or newer, or 3.8.1 or newer) and keep it up to date: its makers publish fixes regularly.

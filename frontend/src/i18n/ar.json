@@ -3276,5 +3276,10 @@
   "This hint is hidden until the date comes closer.": "أُخفي هذا التنبيه حتى يقترب التاريخ.",
   "There are no more hints for this deadline.": "لن تظهر تنبيهات أخرى لهذا الموعد.",
   "Hints are on again.": "التنبيهات مفعّلة من جديد.",
-  "Restarting the engine…": "جارٍ إعادة تشغيل المحرك…"
+  "Restarting the engine…": "جارٍ إعادة تشغيل المحرك…",
+  "Choose the model by the language of my message": "اختيار النموذج حسب لغة رسالتي",
+  "language, model, other model, Persian, Arabic, Japanese": "اللغة, النموذج, نموذج آخر, الفارسية, العربية, اليابانية",
+  "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "فقط بين نماذج الذكاء الاصطناعي الموجودة على هذا الكمبيوتر. لا يُنزَّل أي شيء، ويبقى النموذج الذي اخترته بنفسك.",
+  "Show a tip when a better model for my language is not installed": "إظهار نصيحة عندما لا يكون نموذج أفضل للغتي مثبتًا",
+  "tip, better model, install, Persian, Turkish": "نصيحة, نموذج أفضل, تثبيت, الفارسية, التركية"
 }

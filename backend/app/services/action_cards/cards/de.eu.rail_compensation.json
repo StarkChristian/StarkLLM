@@ -74,7 +74,22 @@
    "title": "بازپرداخت پول برای تأخیر قطار (Fahrgastrechte)",
    "do": "غرامت را با فرم حقوق مسافران یا در حساب DB خود درخواست کنید. بلیت و مدرک تأخیر را نگه دارید.",
    "why": "دست‌کم ۲۵٪ بهای بلیت برای ۶۰ تا ۱۱۹ دقیقه تأخیر، و ۵۰٪ از ۱۲۰ دقیقه به بالا. راه‌آهن ظرف یک ماه پرداخت می‌کند و می‌تواند مبالغ کمتر از ۴ یورو را نپذیرد. برای تأخیری که پیش از خرید می‌دانستید نیست. اگر شرکت راه‌آهن نشان دهد که تأخیر به‌خاطر رویدادهای استثنایی مثل طوفان بوده، پولی پرداخت نمی‌شود؛ اعتصاب کارکنان خود راه‌آهن همچنان حساب می‌شود. بلیت‌های دوره‌ای قوانین خودشان را دارند."
+  },
+  "ru": {
+   "title": "Возврат денег за опоздание поезда (Fahrgastrechte)",
+   "do": "Запросите у железной дороги компенсацию через форму о правах пассажиров или в своей учётной записи DB. Сохраните билет и подтверждение опоздания.",
+   "why": "Не менее 25 % стоимости билета при опоздании на 60–119 минут, 50 % — от 120 минут. Железная дорога платит в течение месяца и может отказать в суммах меньше 4 евро. Не за опоздание, о котором вы знали до покупки. Не в случае, если железная дорога покажет, что опоздание вызвано чрезвычайными обстоятельствами, например бурей; забастовки собственного персонала железной дороги всё равно учитываются. Для проездных действуют свои правила."
+  },
+  "hi": {
+   "title": "ट्रेन देर से आने पर पैसे वापस (Fahrgastrechte)",
+   "do": "यात्री अधिकार फ़ॉर्म से या अपने DB अकाउंट में रेलवे से मुआवज़ा माँगें। अपना टिकट और देरी का सबूत संभालकर रखें।",
+   "why": "60 से 119 मिनट की देरी पर टिकट की क़ीमत का कम से कम 25 %, 120 मिनट से 50 %। रेलवे एक महीने के अंदर भुगतान करती है और 4 यूरो से कम रक़म देने से मना कर सकती है। अगर आपको टिकट ख़रीदने से पहले ही देरी का पता था, तो यह लागू नहीं होता। यह तब भी लागू नहीं होता जब रेलवे दिखा दे कि देरी तूफ़ान जैसी असाधारण घटनाओं से हुई; रेलवे के अपने कर्मचारियों की हड़ताल फिर भी गिनी जाती है। सीज़न टिकट के अपने नियम हैं।"
+  },
+  "id": {
+   "title": "Uang kembali karena kereta terlambat (Fahrgastrechte)",
+   "do": "Minta ganti rugi kepada perusahaan kereta dengan formulir hak penumpang atau di akun DB Anda. Simpan tiket dan bukti keterlambatan.",
+   "why": "Paling sedikit 25 % dari harga tiket untuk keterlambatan 60 sampai 119 menit, 50 % mulai 120 menit. Perusahaan kereta membayar dalam satu bulan dan boleh menolak jumlah di bawah 4 euro. Tidak berlaku untuk keterlambatan yang sudah Anda ketahui sebelum membeli. Tidak berlaku jika perusahaan kereta menunjukkan bahwa keterlambatan disebabkan oleh kejadian luar biasa seperti badai; mogok kerja staf perusahaan kereta itu sendiri tetap dihitung. Tiket berlangganan memiliki aturan tersendiri."
   }
  },
- "text_hash": "sha256:cc89a897f1218875b206fba132c3be850321656f1423591b9ffa16913831fe80"
+ "text_hash": "sha256:cab144816d227ff9b510b61f82a779fac220a937694f3014a5b2781dcb40774f"
 }

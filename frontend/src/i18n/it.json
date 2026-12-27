@@ -3276,5 +3276,10 @@
   "This hint is hidden until the date comes closer.": "Questo avviso è nascosto finché la data non si avvicina.",
   "There are no more hints for this deadline.": "Non ci saranno altri avvisi per questa scadenza.",
   "Hints are on again.": "Gli avvisi sono di nuovo attivi.",
-  "Restarting the engine…": "Riavvio del motore…"
+  "Restarting the engine…": "Riavvio del motore…",
+  "Choose the model by the language of my message": "Scegliere il modello in base alla lingua del mio messaggio",
+  "language, model, other model, Persian, Arabic, Japanese": "lingua, modello, altro modello, persiano, arabo, giapponese",
+  "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "Solo tra i modelli di IA già presenti su questo PC. Non viene scaricato nulla e il modello scelto da Lei resta.",
+  "Show a tip when a better model for my language is not installed": "Mostrare un suggerimento se non è installato un modello migliore per la mia lingua",
+  "tip, better model, install, Persian, Turkish": "suggerimento, modello migliore, installare, persiano, turco"
 }

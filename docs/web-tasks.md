@@ -488,7 +488,7 @@ the user must do, the reliable order of steps) and one more tool, `paste_workflo
 
 ## Reading app pages, and a "done" that needs evidence (8 December 2026)
 
-Two problems from the n8n tests on the test PC, checked again with a live n8n 3.5.4:
+Two problems from the n8n tests on the test PC, checked again with a live n8n 3.5.4 (the version of that day; use a current n8n, see `docs/connections.md`):
 
 - **Empty page reading.** The list and the canvas of n8n were read as "no text, no elements", so "explain the
   workflow" got nothing, with 14b and 27b models. The cause was the timing: at the end of the load n8n's page is an empty
