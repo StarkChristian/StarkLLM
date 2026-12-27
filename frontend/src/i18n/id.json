@@ -3250,5 +3250,11 @@
   "This is not one of the choices.": "Ini bukan salah satu pilihan.",
   "Too long for this box.": "Terlalu panjang untuk kolom ini.",
   "This form cannot take these letters.": "Formulir ini tidak dapat menerima huruf ini.",
-  "This box could not be filled in.": "Kolom ini tidak dapat diisi."
+  "This box could not be filled in.": "Kolom ini tidak dapat diisi.",
+  "Restarting the engine…": "Mesin StarkLLM sedang dimulai ulang…",
+  "Temporary chat": "Chat sementara",
+  "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "Chat ini tidak disimpan dan tidak ada isinya yang diingat. Chat ini hilang saat Anda menutupnya.",
+  "Turn on for a chat that is not saved and disappears when you close it.": "Aktifkan untuk chat yang tidak disimpan dan hilang saat Anda menutupnya.",
+  "The temporary chat could not be turned on or off. Please try again.": "Chat sementara tidak dapat diaktifkan atau dinonaktifkan. Silakan coba lagi.",
+  "Temporary chat: not saved, not remembered. It disappears when you close it.": "Chat sementara: tidak disimpan, tidak diingat. Chat ini hilang saat Anda menutupnya."
 }

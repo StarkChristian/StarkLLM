@@ -3250,5 +3250,11 @@
   "This is not one of the choices.": "यह दिए गए विकल्पों में से नहीं है।",
   "Too long for this box.": "इस फ़ील्ड के लिए बहुत लंबा है।",
   "This form cannot take these letters.": "यह फ़ॉर्म ये अक्षर नहीं ले सकता।",
-  "This box could not be filled in.": "यह फ़ील्ड भरा नहीं जा सका।"
+  "This box could not be filled in.": "यह फ़ील्ड भरा नहीं जा सका।",
+  "Restarting the engine…": "StarkLLM इंजन फिर से शुरू हो रहा है…",
+  "Temporary chat": "अस्थायी चैट",
+  "This chat is not saved and nothing of it is remembered. It disappears when you close it.": "यह चैट सहेजी नहीं जाती और इसकी कोई बात याद नहीं रखी जाती। इसे बंद करने पर यह गायब हो जाती है।",
+  "Turn on for a chat that is not saved and disappears when you close it.": "ऐसी चैट के लिए चालू करें जो सहेजी नहीं जाती और बंद करने पर गायब हो जाती है।",
+  "The temporary chat could not be turned on or off. Please try again.": "अस्थायी चैट को चालू या बंद नहीं किया जा सका। कृपया फिर कोशिश करें।",
+  "Temporary chat: not saved, not remembered. It disappears when you close it.": "अस्थायी चैट: सहेजी नहीं जाती, याद नहीं रखी जाती। बंद करने पर यह गायब हो जाती है।"
 }
