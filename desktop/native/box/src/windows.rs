@@ -1,8 +1,7 @@
-//! The Windows wall: an AppContainer per task, rights only on the project folder, the temp folder and the tool folders
-//! (set by the helper's own walk, src/winacl.rs, on folders checked by their real paths, src/winpath.rs); a PowerShell
-//! runs in it as a normal app container, every other program as a Less Privileged one; the internet capability only
-//! when the request says so, and a job object that ends every process of the command with it. The Windows calls
-//! are declared in src/winapi.rs.
+//! The Windows wall: a Less Privileged AppContainer per task, rights only on the project folder, the temp folder and
+//! the tool folders (set by the helper's own walk, src/winacl.rs, on folders checked by their real paths,
+//! src/winpath.rs), the internet capability only when the request says so, and a job object that ends every process
+//! of the command with it. The Windows calls are declared in src/winapi.rs.
 #![allow(non_snake_case, clippy::upper_case_acronyms)]
 
 use crate::request::{command_line, Action, Request};
@@ -83,9 +82,9 @@ fn rights(req: &Request, read: &[String], sid: PSID, grant: bool) -> Result<(), 
 
 /// The environment of the command: the helper's own (StarkLLM already removed secrets from it), with the temp folder
 /// for every cache, as a sorted UTF-16 block.
-fn environment(req: &Request, modules: Option<String>) -> Vec<u16> {
+fn environment(req: &Request) -> Vec<u16> {
     let t = &req.temp;
-    let mut mine: Vec<(String, String)> = vec![
+    let mine: Vec<(String, String)> = vec![
         ("TEMP".into(), t.clone()), ("TMP".into(), t.clone()), ("npm_config_cache".into(), format!("{t}\\npm-cache")),
         ("PIP_CACHE_DIR".into(), format!("{t}\\pip-cache")), ("GIT_CONFIG_GLOBAL".into(), format!("{t}\\gitconfig")),
         ("APPDATA".into(), format!("{t}\\appdata")), ("LOCALAPPDATA".into(), format!("{t}\\localappdata")),
@@ -93,8 +92,6 @@ fn environment(req: &Request, modules: Option<String>) -> Vec<u16> {
         ("USERPROFILE".into(), format!("{t}\\home")), ("HOME".into(), format!("{t}\\home")),
         ("HOMEDRIVE".into(), t[..2].to_string()), ("HOMEPATH".into(), format!("{}\\home", &t[2..])),
     ];
-    // Windows PowerShell: its own module folders (crate::request::windows_powershell_modules)
-    mine.extend(modules.map(|m| ("PSModulePath".to_string(), m)));
     // only what programs need to start and find their tools: nothing else of the helper's environment goes through
     let mut all: Vec<(String, String)> = std::env::vars()
         .filter(|(k, _)| crate::request::passes_env(k) && !mine.iter().any(|(m, _)| m.eq_ignore_ascii_case(k)))
@@ -108,6 +105,25 @@ fn environment(req: &Request, modules: Option<String>) -> Vec<u16> {
     }
     block.push(0);
     block
+}
+
+/// The SIDs of a named capability (as an app manifest names it); each is freed with LocalFree.
+unsafe fn capability(name: &str) -> Vec<PSID> {
+    let (mut groups, mut n_groups, mut sids, mut n_sids): (*mut PSID, u32, *mut PSID, u32) = (null_mut(), 0, null_mut(), 0);
+    let module = LoadLibraryW(wide("kernelbase.dll").as_ptr());
+    let f = if module.is_null() { null_mut() } else { GetProcAddress(module, c"DeriveCapabilitySidsFromName".as_ptr() as *const u8) };
+    if f.is_null() {
+        return Vec::new();
+    }
+    let derive = std::mem::transmute::<*mut c_void, DeriveCapabilitySidsFromNameFn>(f);
+    if derive(wide(name).as_ptr(), &mut groups, &mut n_groups, &mut sids, &mut n_sids) == 0 {
+        return Vec::new();
+    }
+    for i in 0..n_groups as usize { LocalFree(*groups.add(i)); }
+    if !groups.is_null() { LocalFree(groups as *mut c_void); }
+    let out = (0..n_sids as usize).map(|i| *sids.add(i)).collect();
+    if !sids.is_null() { LocalFree(sids as *mut c_void); }
+    out
 }
 
 fn run_command(req: &Request) -> Result<u32, String> {
@@ -126,15 +142,16 @@ fn run_command(req: &Request) -> Result<u32, String> {
             }
             caps.push(SID_AND_ATTRIBUTES { Sid: net_sid, Attributes: SE_GROUP_ENABLED });
         }
+        let reg_sids = if req.registry_read { capability("registryRead") } else { Vec::new() };
+        if req.registry_read && reg_sids.is_empty() {
+            if !net_sid.is_null() { LocalFree(net_sid); }
+            FreeSid(sid);
+            return Err("the registry right could not be made".into());
+        }
+        caps.extend(reg_sids.iter().map(|&s| SID_AND_ATTRIBUTES { Sid: s, Attributes: SE_GROUP_ENABLED }));
         let sc = SECURITY_CAPABILITIES { AppContainerSid: sid, Capabilities: if caps.is_empty() { null_mut() } else { caps.as_mut_ptr() }, CapabilityCount: caps.len() as u32, Reserved: 0 };
-        // a PowerShell from its install folder runs in a normal app container (it cannot start in the restricted kind);
-        // every other program in the restricted kind (crate::request::is_shell), and nothing else gets the normal one
-        let folders = winpath::shell_folders();
-        let shell = folders.as_ref().is_some_and(|(w, pf)| crate::request::is_shell(&req.cmd, w, pf))
-            && winpath::real_file(&req.cmd).is_some_and(|real| real.eq_ignore_ascii_case(&req.cmd)); // no link
-        let restricted = !shell;
-        let modules = folders.filter(|_| shell && req.cmd.to_lowercase().ends_with(r"\powershell.exe"))
-            .map(|(w, pf)| crate::request::windows_powershell_modules(&w, &pf));
+        // every command in the restricted kind of app container (only ALL RESTRICTED APPLICATION PACKAGES, never the
+        // wider ALL APPLICATION PACKAGES): a program that cannot start there does not start
         let opt_out: u32 = PROCESS_CREATION_ALL_APPLICATION_PACKAGES_OPT_OUT;
         let handles: [HANDLE; 3] = [GetStdHandle(STD_INPUT), GetStdHandle(STD_OUTPUT), GetStdHandle(STD_ERROR)];
         let n_handles = handles.iter().filter(|h| !h.is_null() && **h as isize != -1).count();
@@ -144,12 +161,13 @@ fn run_command(req: &Request) -> Result<u32, String> {
         let lp = list.as_mut_ptr() as *mut c_void;
         let cleanup = |msg: String| -> Result<u32, String> {
             if !net_sid.is_null() { LocalFree(net_sid); }
+            for &s in &reg_sids { LocalFree(s); }
             FreeSid(sid);
             Err(msg)
         };
         if InitializeProcThreadAttributeList(lp, 3, 0, &mut size) == 0
             || UpdateProcThreadAttribute(lp, 0, PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES, &sc as *const _ as *const c_void, std::mem::size_of::<SECURITY_CAPABILITIES>(), null_mut(), null_mut()) == 0
-            || (restricted && UpdateProcThreadAttribute(lp, 0, PROC_THREAD_ATTRIBUTE_ALL_APPLICATION_PACKAGES_POLICY, &opt_out as *const _ as *const c_void, 4, null_mut(), null_mut()) == 0)
+            || UpdateProcThreadAttribute(lp, 0, PROC_THREAD_ATTRIBUTE_ALL_APPLICATION_PACKAGES_POLICY, &opt_out as *const _ as *const c_void, 4, null_mut(), null_mut()) == 0
             || (n_handles == 3 && UpdateProcThreadAttribute(lp, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, handles.as_ptr() as *const c_void, std::mem::size_of_val(&handles), null_mut(), null_mut()) == 0)
         {
             return cleanup("the start of the command could not be prepared".into());
@@ -164,7 +182,7 @@ fn run_command(req: &Request) -> Result<u32, String> {
         let mut cmdline = wide(&command_line(&req.cmd, &req.args));
         let app = wide(&req.cmd);
         let cwd = wide(&req.folder);
-        let env = environment(req, modules);
+        let env = environment(req);
         let mut pi: PROCESS_INFORMATION = std::mem::zeroed();
         let ok = CreateProcessW(app.as_ptr(), cmdline.as_mut_ptr(), null(), null(), (n_handles == 3) as BOOL,
             EXTENDED_STARTUPINFO_PRESENT | CREATE_SUSPENDED | CREATE_UNICODE_ENVIRONMENT | CREATE_NO_WINDOW,
@@ -203,6 +221,7 @@ fn run_command(req: &Request) -> Result<u32, String> {
         CloseHandle(pi.hProcess);
         CloseHandle(job); // ends what the command left running
         if !net_sid.is_null() { LocalFree(net_sid); }
+        for &s in &reg_sids { LocalFree(s); }
         FreeSid(sid);
         Ok(code)
     }

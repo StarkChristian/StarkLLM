@@ -15,6 +15,8 @@ pub struct Request {
     pub folder: String,
     pub temp: String,
     pub network: bool,
+    /// network "2": the internet and the registryRead capability (a test of what sockets need in the container)
+    pub registry_read: bool,
     pub seconds: u32,
     pub memory_mb: u32,
     pub processes: u32,
@@ -111,9 +113,10 @@ pub fn parse(input: &[u8], windir: &str) -> Result<Request, String> {
             return Err(format!("{name} cannot be walled off"));
         }
     }
-    let network = match next("network")? {
-        "1" => true,
-        "0" => false,
+    let (network, registry_read) = match next("network")? {
+        "2" => (true, true),
+        "1" => (true, false),
+        "0" => (false, false),
         _ => return Err("bad network".into()),
     };
     let seconds = number(next("seconds")?, 1, 3600, "seconds")?;
@@ -144,7 +147,7 @@ pub fn parse(input: &[u8], windir: &str) -> Result<Request, String> {
     if i != f.len() {
         return Err("extra fields".into());
     }
-    Ok(Request { action, task, folder, temp, network, seconds, memory_mb, processes, read, cmd, args })
+    Ok(Request { action, task, folder, temp, network, registry_read, seconds, memory_mb, processes, read, cmd, args })
 }
 
 #[cfg_attr(not(windows), allow(dead_code))]
@@ -180,39 +183,6 @@ pub fn command_line(cmd: &str, args: &[String]) -> String {
     std::iter::once(quote_arg(cmd)).chain(args.iter().map(|a| quote_arg(a))).collect::<Vec<_>>().join(" ")
 }
 
-/// Whether the command is a PowerShell from its install folder: Windows PowerShell in the Windows folder
-/// (System32 or SysWOW64\WindowsPowerShell\v1.0\powershell.exe) or PowerShell 7 in a Program Files folder
-/// (PowerShell\<version>\pwsh.exe). Only it runs in a normal app container, because a PowerShell cannot start in the
-/// restricted kind (it needs event logging and registry settings that only normal app containers may use). Folders
-/// the user can write to never count, whatever the program's name; any other program, such as one StarkLLM starts
-/// directly (python x.py, npm test, git clone), runs in the restricted kind, and so do the programs it starts.
-/// `windows` and `program_files` are the real paths of those folders on this computer.
-#[cfg_attr(not(windows), allow(dead_code))]
-pub fn is_shell(cmd: &str, windows: &str, program_files: &[String]) -> bool {
-    let low = cmd.to_lowercase();
-    // a plain drive path: no other separators, no . or .. or empty names
-    if low.contains('/') || low.starts_with(r"\\") || low.split('\\').skip(1).any(|n| n.is_empty() || n == "." || n == "..") {
-        return false;
-    }
-    let win = windows.trim_end_matches('\\').to_lowercase();
-    if ["system32", "syswow64"].iter().any(|d| low == format!(r"{win}\{d}\windowspowershell\v1.0\powershell.exe")) {
-        return true;
-    }
-    program_files.iter().any(|pf| {
-        let base = format!(r"{}\powershell\", pf.trim_end_matches('\\').to_lowercase());
-        low.strip_prefix(&base).and_then(|rest| rest.strip_suffix(r"\pwsh.exe")).is_some_and(|v| !v.is_empty() && !v.contains('\\'))
-    })
-}
-
-/// Where Windows PowerShell finds its own commands (Get-Content, Write-Output ...): its module folders. Given to it
-/// in the wall, because the value it would build itself comes from settings a container may not read.
-#[cfg_attr(not(windows), allow(dead_code))]
-pub fn windows_powershell_modules(windows: &str, program_files: &[String]) -> String {
-    let mut all = vec![format!(r"{}\System32\WindowsPowerShell\v1.0\Modules", windows.trim_end_matches('\\'))];
-    all.extend(program_files.iter().map(|pf| format!(r"{}\WindowsPowerShell\Modules", pf.trim_end_matches('\\'))));
-    all.join(";")
-}
-
 /// The environment variables a walled command gets from the helper's own (the same list as desktop/sandbox-core.js
 /// `minimalEnv`); everything else, secrets included, stays outside.
 #[cfg_attr(not(windows), allow(dead_code))]
@@ -234,30 +204,6 @@ mod tests {
     use super::*;
     const WIN: &str = "C:\\Windows";
 
-    #[test]
-    fn only_a_powershell_from_its_install_folder_runs_in_a_normal_container() {
-        let pf = vec![r"C:\Program Files".to_string(), r"C:\Program Files (x86)".to_string()];
-        let shell = |c: &str| is_shell(c, r"C:\Windows", &pf);
-        for cmd in [r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", r"c:\windows\SysWOW64\WindowsPowerShell\v1.0\PowerShell.EXE",
-            r"C:\Program Files\PowerShell\7\pwsh.exe", r"C:\Program Files\PowerShell\7-preview\pwsh.exe", r"C:\Program Files (x86)\PowerShell\7\pwsh.exe"] {
-            assert!(shell(cmd), "{cmd}");
-        }
-        for cmd in [r"C:\Users\u\bin\pwsh.exe", r"C:\Users\u\AppData\Local\Microsoft\WindowsApps\pwsh.exe", r"C:\proj\powershell.exe",
-            r"C:\Program Files\PowerShell\pwsh.exe", r"C:\Program Files\PowerShell\7\x\pwsh.exe", r"C:\Program Files\Other\pwsh.exe",
-            r"C:\Windows\System32\WindowsPowerShell\v1.0\..\..\..\..\Users\u\powershell.exe", r"C:\Windows\System32\WindowsPowerShell\v1.0\\powershell.exe",
-            r"C:\Program Files\PowerShell\..\..\Users\u\pwsh.exe", r"C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",
-            r"\\server\c$\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", r"C:\Windows\System32\cmd.exe", r"C:\Program Files\Git\cmd\git.exe", ""] {
-            assert!(!shell(cmd), "{cmd}");
-        }
-        assert!(!is_shell(r"D:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", r"C:\Windows", &pf), "another Windows folder");
-    }
-
-    #[test]
-    fn windows_powershell_gets_its_module_folders() {
-        let pf = vec![r"C:\Program Files".to_string()];
-        assert_eq!(windows_powershell_modules(r"C:\Windows\", &pf), r"C:\Windows\System32\WindowsPowerShell\v1.0\Modules;C:\Program Files\WindowsPowerShell\Modules");
-    }
-
     fn req(fields: &[&str]) -> Vec<u8> {
         format!("{}\0", fields.join("\0")).into_bytes()
     }
@@ -270,7 +216,13 @@ mod tests {
         let r = parse(&req(&good()), WIN).unwrap();
         assert_eq!(r.action, Action::Run);
         assert_eq!(r.folder, "C:\\proj");
-        assert!(!r.network);
+        assert!(!r.network && !r.registry_read);
+        let mut f = good();
+        f[6] = "2";
+        let r2 = parse(&req(&f), WIN).unwrap();
+        assert!(r2.network && r2.registry_read);
+        f[6] = "3";
+        assert!(parse(&req(&f), WIN).is_err());
         assert_eq!(r.read, vec!["C:\\Users\\u\\.nvm".to_string()]);
         assert_eq!(r.cmd, "C:\\Windows\\System32\\cmd.exe");
         assert_eq!(r.args, vec!["/c".to_string(), "npm test".to_string()]);

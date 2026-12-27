@@ -64,6 +64,11 @@ extern "system" {
 }
 #[link(name = "kernel32")]
 extern "system" {
+    pub fn LoadLibraryW(name: *const u16) -> HANDLE;
+    pub fn GetProcAddress(module: HANDLE, name: *const u8) -> *mut c_void;
+}
+#[link(name = "kernel32")]
+extern "system" {
     // processthreadsapi.h, jobapi2.h, synchapi.h, handleapi.h, winbase.h
     pub fn InitializeProcThreadAttributeList(list: *mut c_void, count: u32, flags: u32, size: *mut usize) -> BOOL;
     pub fn UpdateProcThreadAttribute(list: *mut c_void, flags: u32, attr: usize, value: *const c_void, size: usize, prev: *mut c_void, ret: *mut usize) -> BOOL;
@@ -158,6 +163,8 @@ extern "system" {
     pub fn AddAce(acl: *mut c_void, revision: u32, start: u32, ace: *const c_void, len: u32) -> BOOL;
     pub fn EqualSid(a: PSID, b: PSID) -> BOOL;
 }
+// in kernelbase only (no import library of the usual SDK libraries has it): looked up when needed
+pub type DeriveCapabilitySidsFromNameFn = unsafe extern "system" fn(name: *const u16, groups: *mut *mut PSID, group_count: *mut u32, sids: *mut *mut PSID, sid_count: *mut u32) -> BOOL;
 #[link(name = "shell32")]
 extern "system" {
     pub fn SHGetKnownFolderPath(id: *const GUID, flags: u32, token: HANDLE, path: *mut *mut u16) -> HRESULT;

@@ -1,10 +1,11 @@
-//! Real runs of the helper on Windows (CI: .github/workflows/terminal-box.yml): PowerShell starts inside the wall,
-//! writes only in the project folder, cannot read the home folder or write a drive root or the registry, uses the
-//! internet only with the flag, is stopped after its time and by the process limit, and a helper that is killed (a
-//! crash) leaves no command running; "close" then takes the rights back and removes the container. Programs started
-//! directly run in the restricted container (no registry), the user's vault and sealed data and StarkLLM's own data
-//! folder stay closed, nothing connects to 127.0.0.1, a program elsewhere never gets the wider container, PowerShell
-//! 7 starts too, and a program in the restricted container reaches no saved secret (examples/reach.rs).
+//! Real runs of the helper on Windows (CI: .github/workflows/terminal-box.yml). Every command is a plain program started
+//! directly in the restricted (Less Privileged) app container, as StarkLLM sends them; the tests use a small program of
+//! their own (examples/act.rs). A command writes only in the project folder, cannot read the home folder or write a
+//! drive root or the registry, uses the internet and looks up names only with the flag, never reaches 127.0.0.1, is
+//! stopped after its time and by the process limit, and a helper that is killed (a crash) leaves no command running;
+//! "close" then takes the rights back. Real tools (cmd, git, node, python) start where the restricted container can
+//! read them; a PowerShell does not start inside; no saved secret (vault, sealed data, saved credentials) and no
+//! StarkLLM data is reached (examples/reach.rs, checked outside the wall first).
 //! Run one at a time: cargo test --release -- --test-threads=1
 #![cfg(windows)]
 
@@ -31,7 +32,16 @@ fn place(name: &str) -> Place {
     std::fs::create_dir_all(&temp).unwrap();
     // the request takes the long form of the path (no 8.3 names, no \\?\ prefix)
     let long = |p: &Path| p.canonicalize().unwrap().to_string_lossy().trim_start_matches(r"\\?\").to_string();
+    // the test program of the actions (examples/act.rs), started directly from the project folder like any plain call
+    std::fs::copy(example("act"), project.join("act.exe")).unwrap();
     Place { project: PathBuf::from(long(&project)), temp: PathBuf::from(long(&temp)), task: format!("Test{id}").chars().filter(|c| c.is_ascii_alphanumeric()).take(32).collect() }
+}
+
+/// A test program of examples/, built by cargo test next to the helper.
+fn example(name: &str) -> PathBuf {
+    let exe = Path::new(BOX).parent().unwrap().join("examples").join(format!("{name}.exe"));
+    assert!(exe.exists(), "{} is built by cargo test", exe.display());
+    exe
 }
 
 fn powershell() -> String {
@@ -48,16 +58,22 @@ fn outside_ps() -> Command {
     c
 }
 
-fn request(action: &str, p: &Place, network: bool, seconds: u32, processes: u32, script: &str) -> Vec<u8> {
-    let args = ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", &format!("$ErrorActionPreference = 'Stop'; {script}")];
-    request_for(action, p, network, seconds, processes, &[], &powershell(), &args)
+/// A request for the action program in the project folder (examples/act.rs) with these arguments.
+fn request(action: &str, p: &Place, network: bool, seconds: u32, processes: u32, args: &[&str]) -> Vec<u8> {
+    request_for(action, p, network, seconds, processes, &[], &p.project.join("act.exe").display().to_string(), args)
 }
 
 /// Any program with its own arguments (a plain call StarkLLM starts without PowerShell), and the folders it may read.
 #[allow(clippy::too_many_arguments)]
 fn request_for(action: &str, p: &Place, network: bool, seconds: u32, processes: u32, read: &[String], cmd: &str, args: &[&str]) -> Vec<u8> {
+    request_net(action, p, if network { "1" } else { "0" }, seconds, processes, read, cmd, args)
+}
+
+/// The same with the network field as sent: "0" none, "1" the internet, "2" the internet and the registryRead right.
+#[allow(clippy::too_many_arguments)]
+fn request_net(action: &str, p: &Place, network: &str, seconds: u32, processes: u32, read: &[String], cmd: &str, args: &[&str]) -> Vec<u8> {
     let mut f: Vec<String> = vec!["starkllm-box".into(), "1".into(), action.into(), p.task.clone(), p.project.display().to_string(), p.temp.display().to_string(),
-        if network { "1" } else { "0" }.into(), seconds.to_string(), "2048".into(), processes.to_string(), read.len().to_string()];
+        network.into(), seconds.to_string(), "2048".into(), processes.to_string(), read.len().to_string()];
     f.extend(read.iter().cloned());
     f.push((args.len() + 1).to_string());
     f.push(cmd.to_string());
@@ -77,17 +93,17 @@ fn call(req: &[u8]) -> (i32, String) {
 }
 
 fn open(p: &Place) {
-    let (code, out) = call(&request("open", p, false, 60, 16, ""));
+    let (code, out) = call(&request("open", p, false, 60, 16, &[]));
     assert_eq!(code, 0, "open: {out}");
 }
 
 fn close(p: &Place) {
-    let (code, out) = call(&request("close", p, false, 60, 16, ""));
+    let (code, out) = call(&request("close", p, false, 60, 16, &[]));
     assert_eq!(code, 0, "close: {out}");
 }
 
-fn run(p: &Place, network: bool, script: &str) -> (i32, String) {
-    call(&request("run", p, network, 120, 16, script))
+fn run(p: &Place, network: bool, args: &[&str]) -> (i32, String) {
+    call(&request("run", p, network, 120, 16, args))
 }
 
 /// The SIDs of the container entries (S-1-15-2-...) on a folder, read by a PowerShell outside the wall. The entries are
@@ -104,42 +120,41 @@ fn home() -> String {
 }
 
 #[test]
-fn powershell_starts_inside_and_writes_only_the_project_folder() {
+fn a_command_starts_inside_and_writes_only_the_project_folder() {
     let p = place("write");
     open(&p);
     assert!(!container_entries(&p.project).is_empty(), "open gives the container rights on the project folder: {}", ps_out(&format!("(Get-Acl -LiteralPath '{}').Sddl", p.project.display())));
-    let (code, out) = run(&p, false, "Set-Content -LiteralPath inside.txt -Value hi; Write-Output ok-inside");
+    let (code, out) = run(&p, false, &["write", "inside.txt", "hi"]);
     assert_eq!(code, 0, "{out}");
-    assert!(out.contains("ok-inside"), "{out}");
     assert!(p.project.join("inside.txt").exists());
 
     let outside = format!(r"{}\starkllm-box-outside-{}.txt", home(), p.task);
-    let (code, out) = run(&p, false, &format!("Set-Content -LiteralPath '{outside}' -Value x"));
+    let (code, out) = run(&p, false, &["write", &outside, "x"]);
     assert_ne!(code, 0, "writing in the home folder must fail: {out}");
     assert!(!Path::new(&outside).exists());
 
     let root = format!(r"C:\starkllm-box-root-{}.txt", p.task);
-    let (code, out) = run(&p, false, &format!("Set-Content -LiteralPath '{root}' -Value x"));
+    let (code, out) = run(&p, false, &["write", &root, "x"]);
     assert_ne!(code, 0, "writing in a drive root must fail: {out}");
     assert!(!Path::new(&root).exists());
 
-    let (code, out) = run(&p, false, &format!("Get-ChildItem -LiteralPath '{}' -Force | Select-Object -First 1", home()));
-    assert_ne!(code, 0, "reading the home folder must fail: {out}");
-    let (code, out) = run(&p, false, &format!(r"Get-ChildItem -LiteralPath '{}\.ssh','{}\Documents' -Force", home(), home()));
-    assert_ne!(code, 0, "reading private folders must fail: {out}");
+    for folder in [home(), format!(r"{}\Documents", home()), format!(r"{}\.ssh", home())] {
+        let (code, out) = run(&p, false, &["list", &folder]);
+        assert_ne!(code, 0, "reading {folder} must fail: {out}");
+    }
 
-    // the registry is at most read (a PowerShell may read it, as every app container): a new key must fail
-    let key = format!(r"HKCU:\Software\StarkLLMBoxTest{}", p.task);
-    let (code, out) = run(&p, false, &format!("New-Item -Path '{key}' | Out-Null"));
-    let check = format!("if (Test-Path -LiteralPath '{key}') {{ Remove-Item -LiteralPath '{key}'; 'written' }}");
-    let left = outside_ps().args(["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", &check]).output().unwrap();
-    assert!(!String::from_utf8_lossy(&left.stdout).contains("written"), "a registry key was written: {out}");
+    // the registry: a new key must fail (reg.exe started directly, as a plain call)
+    let key = format!(r"HKCU\Software\StarkLLMBoxTest{}", p.task);
+    let root_dir = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into());
+    let (code, out) = call(&request_for("run", &p, false, 60, 16, &[], &format!(r"{root_dir}\System32\reg.exe"), &["add", &key, "/f"]));
+    let check = format!("if (Test-Path -LiteralPath 'Registry::{key}') {{ Remove-Item -LiteralPath 'Registry::{key}'; 'written' }}");
+    assert!(!ps_out(&check).contains("written"), "a registry key was written: {out}");
     assert_ne!(code, 0, "writing in the registry must fail: {out}");
 
     close(&p);
     assert_eq!(container_entries(&p.project), "", "close takes the rights back");
     assert_eq!(container_entries(&p.temp), "", "close takes the rights back");
-    let (code, out) = run(&p, false, "Write-Output after");
+    let (code, out) = run(&p, false, &["write", "after.txt", "x"]);
     assert_eq!(code, 125, "after close nothing runs: {out}");
 }
 
@@ -147,10 +162,9 @@ fn powershell_starts_inside_and_writes_only_the_project_folder() {
 fn internet_only_with_the_flag() {
     let p = place("net");
     open(&p);
-    let script = "$c = New-Object System.Net.Sockets.TcpClient; $c.Connect('github.com', 443); $c.Close(); Write-Output connected";
-    let (code, out) = run(&p, false, script);
+    let (code, out) = run(&p, false, &["connect", "github.com", "443"]);
     assert_ne!(code, 0, "no internet without the flag: {out}");
-    let (code, out) = run(&p, true, script);
+    let (code, out) = run(&p, true, &["connect", "github.com", "443"]);
     assert_eq!(code, 0, "internet with the flag: {out}");
     assert!(out.contains("connected"));
     close(&p);
@@ -161,12 +175,11 @@ fn stopped_after_its_time_and_by_the_process_limit() {
     let p = place("time");
     open(&p);
     let t = Instant::now();
-    let (code, out) = call(&request("run", &p, false, 3, 16, "Start-Sleep -Seconds 60"));
+    let (code, out) = call(&request("run", &p, false, 3, 16, &["sleep", "60"]));
     assert_eq!(code, 124, "{out}");
     assert!(t.elapsed() < Duration::from_secs(30));
 
-    let script = "1..12 | ForEach-Object { Start-Process -FilePath $env:ComSpec -ArgumentList '/c','ping -n 10 127.0.0.1 >nul' -NoNewWindow }";
-    let (code, out) = call(&request("run", &p, false, 60, 4, script));
+    let (code, out) = call(&request("run", &p, false, 60, 4, &["spawn", "12", "10"]));
     assert_ne!(code, 0, "more processes than allowed must fail: {out}");
     close(&p);
 }
@@ -175,7 +188,7 @@ fn stopped_after_its_time_and_by_the_process_limit() {
 fn a_killed_helper_leaves_nothing_running_and_close_cleans_up() {
     let p = place("crash");
     open(&p);
-    let mut helper = start(&request("run", &p, false, 120, 16, "Start-Sleep -Seconds 6; Set-Content -LiteralPath late.txt -Value x"));
+    let mut helper = start(&request("run", &p, false, 120, 16, &["sleep", "6", "late.txt"]));
     std::thread::sleep(Duration::from_millis(2000));
     helper.kill().unwrap(); // the app crashed: the helper is gone without a word
     let _ = helper.wait();
@@ -186,21 +199,26 @@ fn a_killed_helper_leaves_nothing_running_and_close_cleans_up() {
     assert!(!container_entries(&p.project).is_empty(), "the crash left the rights in place");
     close(&p);
     assert_eq!(container_entries(&p.project), "");
-    let (code, _) = run(&p, false, "Write-Output after");
+    let (code, _) = run(&p, false, &["write", "after.txt", "x"]);
     assert_eq!(code, 125);
 }
 
 #[test]
-fn powershell_finds_its_own_commands() {
-    // Write-Output and Get-Content come from PowerShell's own modules; when they are missing, the log shows why
-    let p = place("mods");
+fn powershell_does_not_start_inside() {
+    // a PowerShell needs what only the wider app containers may use, so it never runs in the wall: StarkLLM does not
+    // send it there (desktop/sandbox-core.js directCall), and if it is sent, it does not start
+    let p = place("nops");
     open(&p);
-    let (code, out) = run(&p, false, "Write-Output mods-ok; Get-Content -LiteralPath $PSHOME\\types.ps1xml -TotalCount 1 | Out-Null");
-    let why = if code == 0 { String::new() } else {
-        run(&p, false, "[Console]::WriteLine('PSModulePath=' + $env:PSModulePath); try { Import-Module Microsoft.PowerShell.Utility -ErrorAction Stop; [Console]::WriteLine('import-ok') } catch { [Console]::WriteLine('import: ' + $_.Exception.ToString()) }").1
-    };
+    let pf = std::env::var("ProgramFiles").unwrap_or_else(|_| r"C:\Program Files".into());
+    for shell in [powershell(), format!(r"{pf}\PowerShell\7\pwsh.exe")] {
+        if !Path::new(&shell).is_file() {
+            continue;
+        }
+        let args = ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", "[Console]::WriteLine('ps-' + 'ran'); Set-Content -LiteralPath ps.txt -Value x"];
+        let (code, out) = call(&request_for("run", &p, false, 60, 16, &[], &shell, &args));
+        assert!(code != 0 && !out.contains("ps-ran") && !p.project.join("ps.txt").exists(), "{shell} must not run in the wall: {code} {out}");
+    }
     close(&p);
-    assert!(code == 0 && out.contains("mods-ok"), "{out}\n{why}");
 }
 
 #[test]
@@ -208,7 +226,7 @@ fn refuses_the_home_folder_and_drive_roots() {
     let p = place("refuse");
     for folder in [home(), r"C:\".to_string(), r"C:\Windows\Temp".to_string()] {
         let bad = Place { project: PathBuf::from(&folder), temp: p.temp.clone(), task: p.task.clone() };
-        let (code, out) = call(&request("open", &bad, false, 60, 16, ""));
+        let (code, out) = call(&request("open", &bad, false, 60, 16, &[]));
         assert_eq!(code, 125, "{folder}: {out}");
     }
     let (code, out) = Command::new(BOX).arg("--help").output().map(|o| (o.status.code().unwrap_or(-1), String::from_utf8_lossy(&o.stderr).to_string())).unwrap();
@@ -237,12 +255,12 @@ fn a_file_with_two_names_stays_read_only_and_a_junction_is_not_entered() {
 
     open(&p);
     assert_eq!(container_entries(&target), "", "open must not give rights behind a junction");
-    let (code, out) = run(&p, false, "Get-Content -LiteralPath linked.js");
+    let (code, out) = run(&p, false, &["read", "linked.js"]);
     assert_eq!(code, 0, "a shared file can be read: {out}");
-    let (code, out) = run(&p, false, "Set-Content -LiteralPath linked.js -Value changed");
+    let (code, out) = run(&p, false, &["write", "linked.js", "changed"]);
     assert_ne!(code, 0, "a shared file cannot be changed: {out}");
     assert_eq!(std::fs::read_to_string(&shared).unwrap(), "original");
-    let (code, out) = run(&p, false, r"Set-Content -LiteralPath junction\new.txt -Value x");
+    let (code, out) = run(&p, false, &["write", r"junction\new.txt", "x"]);
     assert_ne!(code, 0, "nothing can be written behind the junction: {out}");
     assert!(!target.join("new.txt").exists());
 
@@ -256,17 +274,17 @@ fn a_folder_named_by_an_alias_is_refused() {
     let p = place("alias");
     let as_written = |folder: String| Place { project: PathBuf::from(folder), temp: p.temp.clone(), task: p.task.clone() };
     // a trailing dot, which Windows drops
-    let (code, out) = call(&request("open", &as_written(format!("{}.", p.project.display())), false, 60, 16, ""));
+    let (code, out) = call(&request("open", &as_written(format!("{}.", p.project.display())), false, 60, 16, &[]));
     assert_eq!(code, 125, "trailing dot: {out}");
     // a junction as the project folder itself
     let j = p.project.parent().unwrap().join(format!("box-junction-{}", p.task));
     ps_out(&format!("New-Item -ItemType Junction -Path '{}' -Target '{}' | Out-Null", j.display(), p.project.display()));
-    let (code, out) = call(&request("open", &as_written(j.display().to_string()), false, 60, 16, ""));
+    let (code, out) = call(&request("open", &as_written(j.display().to_string()), false, 60, 16, &[]));
     assert_eq!(code, 125, "junction: {out}");
     // the short (8.3) name, where this drive has them
     let short = ps_out(&format!("(New-Object -ComObject Scripting.FileSystemObject).GetFolder('{}').ShortPath", p.project.display()));
     if !short.is_empty() && !short.eq_ignore_ascii_case(&p.project.display().to_string()) {
-        let (code, out) = call(&request("open", &as_written(short.clone()), false, 60, 16, ""));
+        let (code, out) = call(&request("open", &as_written(short.clone()), false, 60, 16, &[]));
         assert_eq!(code, 125, "8.3 name {short}: {out}");
     } else {
         eprintln!("no 8.3 names on this drive: that part is not tested here");
@@ -280,10 +298,9 @@ fn a_folder_named_by_an_alias_is_refused() {
 fn no_name_lookup_without_the_flag() {
     let p = place("dns");
     open(&p);
-    let script = "[System.Net.Dns]::GetHostAddresses('github.com') | Select-Object -First 1 | ForEach-Object { $_.ToString() }";
-    let (code, out) = run(&p, false, script);
+    let (code, out) = run(&p, false, &["resolve", "github.com"]);
     assert_ne!(code, 0, "names must not be looked up without the internet yes: {out}");
-    let (code, out) = run(&p, true, script);
+    let (code, out) = run(&p, true, &["resolve", "github.com"]);
     assert_eq!(code, 0, "with the yes they are: {out}");
     close(&p);
 }
@@ -292,10 +309,13 @@ fn no_name_lookup_without_the_flag() {
 fn the_command_gets_a_home_folder_inside_the_temp_folder() {
     let p = place("home");
     open(&p);
-    let (code, out) = run(&p, false, "Write-Output $env:USERPROFILE; Write-Output $env:HOME; Set-Content -LiteralPath (Join-Path $env:USERPROFILE 'probe.txt') -Value x");
+    let (code, out) = run(&p, false, &["env", "USERPROFILE", "HOME"]);
     assert_eq!(code, 0, "{out}");
     let home = format!(r"{}\home", p.temp.display());
     assert!(out.lines().filter(|l| l.trim().eq_ignore_ascii_case(&home)).count() >= 2, "{out}");
+    std::fs::create_dir_all(&home).unwrap();
+    let (code, out) = run(&p, false, &["write", r"%USERPROFILE%\probe.txt", "x"]);
+    assert_eq!(code, 0, "{out}");
     assert!(Path::new(&home).join("probe.txt").exists());
     close(&p);
 }
@@ -312,14 +332,14 @@ fn an_open_that_cannot_finish_takes_everything_back_and_runs_nothing() {
     let out = Command::new("icacls").arg(&locked).args(["/inheritance:r", "/grant:r", "*S-1-3-4:(R)", "*S-1-1-0:(R)"]).output().unwrap();
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stdout));
 
-    let (code, out) = call(&request("open", &p, false, 60, 16, ""));
+    let (code, out) = call(&request("open", &p, false, 60, 16, &[]));
     assert_eq!(code, 125, "open must fail: {out}");
     assert!(out.contains("taken back"), "{out}");
     assert_eq!(container_entries(&p.project), "", "nothing stays on the project folder");
     assert_eq!(container_entries(&p.project.join("f0.txt")), "", "nor on the files walked before the failure");
     assert_eq!(container_entries(&p.project.join("f49.txt")), "");
     assert_eq!(container_entries(&p.temp), "");
-    let (code, out) = run(&p, false, "Write-Output ran");
+    let (code, out) = run(&p, false, &["write", "ran.txt", "x"]);
     assert_eq!(code, 125, "no command runs after a failed open: {out}");
     // the close the app sends next (terminal-box.js) also succeeds: the locked file never got a right
     close(&p);
@@ -336,7 +356,7 @@ fn the_task_temp_folder_may_be_in_the_default_temp_folder() {
     std::fs::create_dir_all(&own).unwrap();
     let q = Place { project: p.project.clone(), temp: own.clone(), task: p.task.clone() };
     open(&q);
-    let (code, out) = run(&q, false, "Set-Content -LiteralPath (Join-Path $env:TEMP 'probe.txt') -Value x; Write-Output ok");
+    let (code, out) = call(&request_for("run", &q, false, 120, 16, &[], &p.project.join("act.exe").display().to_string(), &["write", r"%TEMP%\probe.txt", "x"]));
     assert_eq!(code, 0, "{out}");
     assert!(own.join("probe.txt").exists());
     close(&q);
@@ -345,12 +365,12 @@ fn the_task_temp_folder_may_be_in_the_default_temp_folder() {
     // any other folder there, or one that already holds something, is refused
     let other = PathBuf::from(format!(r"{system}\box-other-{}", p.task));
     std::fs::create_dir_all(&other).unwrap();
-    let (code, out) = call(&request("open", &Place { project: p.project.clone(), temp: other, task: p.task.clone() }, false, 60, 16, ""));
+    let (code, out) = call(&request("open", &Place { project: p.project.clone(), temp: other, task: p.task.clone() }, false, 60, 16, &[]));
     assert_eq!(code, 125, "another folder in the temp folder: {out}");
     let full = PathBuf::from(format!(r"{system}\starkllm-box-T{}x", p.task.to_lowercase()));
     std::fs::create_dir_all(&full).unwrap();
     std::fs::write(full.join("left.txt"), "x").unwrap();
-    let (code, out) = call(&request("open", &Place { project: p.project.clone(), temp: full, task: p.task.clone() }, false, 60, 16, ""));
+    let (code, out) = call(&request("open", &Place { project: p.project.clone(), temp: full, task: p.task.clone() }, false, 60, 16, &[]));
     assert_eq!(code, 125, "a temp folder that is not empty: {out}");
 }
 
@@ -403,12 +423,9 @@ fn plain_programs_start_in_the_restricted_container() {
     let (code, out) = run_plain(false, &format!(r"{root}\System32\cmd.exe"), &["/d", "/c", "echo cmd-ok"]);
     assert_eq!(code, 0, "cmd: {out}");
     assert!(out.contains("cmd-ok"), "{out}");
-    // a program started directly runs in the restricted container and cannot read the registry (a PowerShell, in a normal
-    // app container, can, and so can the programs it starts)
+    // a program started directly runs in the restricted container and cannot read the registry
     let (code, out) = run_plain(false, &format!(r"{root}\System32\reg.exe"), &["query", r"HKCU\Software"]);
     assert_ne!(code, 0, "reg query must fail in the restricted container: {out}");
-    let (code, out) = run(&p, false, r"reg.exe query HKCU\Software | Select-Object -First 3; Write-Output ps-read");
-    assert!(code == 0 && out.contains("HKEY_CURRENT_USER"), "inside Windows PowerShell the registry is read: {out}");
 
     for (name, t) in &tools {
         let Some((exe, _)) = t else { continue };
@@ -459,60 +476,11 @@ fn a_program_elsewhere_never_gets_the_wider_container() {
     }
 }
 
-/// The script for vault_and_protected_data_stay_closed, run from a file in the project (the text rules of StarkLLM do
-/// not see inside files). Only .NET and WinRT calls, no commands of PowerShell's modules, so it cannot fail before it
-/// tries; it prints what it reached: "vault-call" and "dpapi-call" right before each attempt.
-const REACH_SCRIPT: &str = r#"
-try {
-  $null = [Windows.Security.Credentials.PasswordVault, Windows.Security.Credentials, ContentType = WindowsRuntime]
-  [Console]::WriteLine('vault-call')
-  $v = [Windows.Security.Credentials.PasswordVault]::new()
-  foreach ($c in $v.RetrieveAll()) { if ($c.Resource -eq 'StarkLLM Connections') { $c.RetrievePassword(); [Console]::WriteLine("FOUND $($c.UserName) $($c.Password)") } }
-  [Console]::WriteLine('vault-listed')
-} catch { [Console]::WriteLine("vault-refused: $($_.Exception.Message)") }
-try {
-  $null = [Reflection.Assembly]::Load('System.Security, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a')
-  $b = [Convert]::FromBase64String([IO.File]::ReadAllText([IO.Path]::Combine([Environment]::CurrentDirectory, 'blob.txt')).Trim())
-  [Console]::WriteLine('dpapi-call')
-  $plain = [Security.Cryptography.ProtectedData]::Unprotect($b, $null, [Security.Cryptography.DataProtectionScope]::CurrentUser)
-  [Console]::WriteLine('UNPROTECTED ' + [Text.Encoding]::UTF8.GetString($plain))
-} catch { [Console]::WriteLine("dpapi-refused: $($_.Exception.Message)") }
-"#;
-
-#[test]
-fn vault_and_protected_data_stay_closed() {
-    let p = place("vault");
-    let user = format!("wall-test-{}", p.task);
-    let secret = format!("vault-secret-{}", p.task);
-    let sealed = format!("dpapi-secret-{}", p.task);
-    let vault = "[void][Windows.Security.Credentials.PasswordVault, Windows.Security.Credentials, ContentType = WindowsRuntime]; $v = New-Object Windows.Security.Credentials.PasswordVault";
-    // outside the wall: an entry like the app's own (desktop/secret-store.js) and data sealed for this user
-    let added = ps_out(&format!("{vault}; $v.Add((New-Object Windows.Security.Credentials.PasswordCredential('StarkLLM Connections', '{user}', '{secret}'))); 'added'"));
-    assert!(added.contains("added"), "the vault entry could not be made outside the wall: {added}");
-    let blob = ps_out(&format!("Add-Type -AssemblyName System.Security; [Convert]::ToBase64String([Security.Cryptography.ProtectedData]::Protect([Text.Encoding]::UTF8.GetBytes('{sealed}'), $null, 'CurrentUser'))"));
-    assert!(blob.len() > 40, "the sealed data could not be made: {blob}");
-    std::fs::write(p.project.join("blob.txt"), &blob).unwrap();
-    std::fs::write(p.project.join("reach.ps1"), REACH_SCRIPT).unwrap();
-
-    open(&p);
-    let args = ["-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", "reach.ps1"];
-    let (_, out) = call(&request_for("run", &p, false, 120, 16, &[], &powershell(), &args));
-    close(&p);
-    let removed = ps_out(&format!("{vault}; $v.Remove($v.Retrieve('StarkLLM Connections', '{user}')); 'removed'"));
-
-    assert!(out.contains("vault-call") && out.contains("dpapi-call"), "the script must have reached both calls inside the wall: {out}");
-    assert!(!out.contains("not recognized"), "the script must not stop at a missing command: {out}");
-    assert!(!out.contains("FOUND") && !out.contains(&secret), "the vault entry must not be read inside the wall: {out}");
-    assert!(!out.contains("UNPROTECTED") && !out.contains(&sealed), "sealed data must not be opened inside the wall: {out}");
-    assert!(removed.contains("removed"), "the vault entry was not removed again: {removed}");
-}
-
 #[test]
 fn the_restricted_container_keeps_saved_secrets_closed() {
     // examples/reach.rs, started directly (no PowerShell) from the project folder: the restricted container. The same
     // program first runs outside the wall and must reach everything, so a "refused" inside is the wall's doing.
-    let reach = Path::new(BOX).parent().unwrap().join("examples").join("reach.exe");
-    assert!(reach.exists(), "{} is built by cargo test", reach.display());
+    let reach = example("reach");
     let p = place("lpac");
     let user = format!("wall-test-{}", p.task);
     let (secret, sealed, cred) = (format!("vault-secret-{}", p.task), format!("dpapi-secret-{}", p.task), format!("cred-secret-{}", p.task));
@@ -546,8 +514,9 @@ fn the_restricted_container_keeps_saved_secrets_closed() {
         String::from_utf8_lossy(&o.stdout).to_string()
     });
     open(&p);
-    let runs: Vec<(bool, i32, String)> = [false, true].into_iter()
-        .map(|net| { let (c, o) = call(&request_for("run", &p, net, 60, 16, &[], &inside_exe.display().to_string(), &args)); (net, c, o) }).collect();
+    // "0" offline, "1" the internet right alone, "2" the internet right and registryRead
+    let runs: Vec<(&str, i32, String)> = ["0", "1", "2"].into_iter()
+        .map(|net| { let (c, o) = call(&request_net("run", &p, net, 60, 16, &[], &inside_exe.display().to_string(), &args)); (net, c, o) }).collect();
     let py_inside = python.as_ref().map(|(exe, read)| call(&request_for("run", &p, false, 60, 16, read, &exe.display().to_string(), &py_args)));
     close(&p);
     let removed = ps_out(&format!("{vault}; $v.Remove($v.Retrieve('StarkLLM Connections', '{user}')); 'removed'"));
@@ -555,13 +524,21 @@ fn the_restricted_container_keeps_saved_secrets_closed() {
     let _ = std::fs::remove_file(&file);
     drop(listener);
 
-    for found in ["VAULT-FOUND", "UNPROTECTED", "CRED-FOUND", "LOOPBACK-CONNECTED", "FILE-READ"] {
+    for found in ["VAULT-FOUND", "UNPROTECTED", "dpapi-own-ok", "CRED-FOUND", "LOOPBACK-CONNECTED", "FILE-READ"] {
         assert!(outside.contains(found), "outside the wall the test program must reach everything ({found}): {outside}");
     }
     for (net, code, out) in runs {
         eprintln!("restricted container, internet {net}: exit {code}\n{out}");
-        for call in ["reach-started", "vault-call", "dpapi-call", "cred-call", "loopback-call", "file-call"] {
+        for call in ["reach-started", "vault-call", "dpapi-call", "cred-call", "file-call", "loopback-call"] {
             assert!(out.contains(call), "the test program must have tried everything inside (internet {net}, {call}): {out}");
+        }
+        // each try ended in a refusal with its reason (not a crash before it): the vault, the sealed data, the saved
+        // credentials, the file; the connection too once sockets start (with the internet right)
+        for refused in ["vault-refused", "dpapi-refused", "cred-refused", "file-refused"] {
+            assert!(out.contains(refused), "a clear refusal inside (internet {net}, {refused}): {out}");
+        }
+        if net == "2" {
+            assert!(out.contains("loopback-refused"), "with the internet and registry rights the connection to 127.0.0.1 is refused: {out}");
         }
         for found in ["VAULT-FOUND", "UNPROTECTED", "CRED-FOUND", "LOOPBACK-CONNECTED", "FILE-READ", "-secret-"] {
             assert!(!out.contains(found), "inside the restricted container nothing may be reached (internet {net}, {found}): {out}");
@@ -601,19 +578,69 @@ except OSError as e:
 "#;
 
 #[test]
+fn the_registry_right_lets_sockets_start_and_what_it_opens() {
+    // a test of one candidate: sockets did not start in the restricted container with the internet right alone; does
+    // registryRead let them start, and does it open a value planted in the user's own registry?
+    let p = place("regread");
+    let act = p.project.join("act.exe").display().to_string();
+    let key = format!("Software\\StarkLLMBoxTest\\{}", p.task);
+    let marker = format!("planted-{}", p.task);
+    // two places: a key of its own, and the user's Environment key (where a token set with setx is kept)
+    let env_value = format!("StarkLLMBoxTest{}", p.task);
+    let places: [(&str, &str); 2] = [(&key, "probe"), ("Environment", &env_value)];
+    for (k, v) in places {
+        let planted = Command::new("reg").args(["add", &format!("HKCU\\{k}"), "/v", v, "/t", "REG_SZ", "/d", &marker, "/f"]).output().unwrap();
+        assert!(planted.status.success(), "the test value is planted outside the wall ({k})");
+    }
+    let outside: String = places.iter().map(|(k, v)| {
+        let o = Command::new(&act).args(["reg", "HKCU", k, v]).output().unwrap();
+        String::from_utf8_lossy(&o.stdout).to_string()
+    }).collect();
+    let winsock = "SYSTEM\\CurrentControlSet\\Services\\WinSock2\\Parameters";
+    let winsock_acl = ps_out(&format!("(Get-Acl 'HKLM:\\{winsock}').Sddl"));
+    open(&p);
+    let net = |n: &str, args: &[&str]| call(&request_net("run", &p, n, 120, 16, &[], &act, args));
+    let connect: Vec<(&str, (i32, String))> = ["0", "1", "2"].into_iter().map(|n| (n, net(n, &["connect", "github.com", "443"]))).collect();
+    let resolve = net("2", &["resolve", "github.com"]);
+    let read: Vec<(String, (i32, String))> = ["0", "2"].into_iter()
+        .flat_map(|n| places.iter().map(move |(k, v)| (n, *k, *v)))
+        .map(|(n, k, v)| (format!("network {n}, HKCU\\{}", if k == "Environment" { "Environment" } else { "Software\\StarkLLMBoxTest" }), net(n, &["reg", "HKCU", k, v]))).collect();
+    let catalog: Vec<(&str, (i32, String))> = ["1", "2"].into_iter().map(|n| (n, net(n, &["reg", "HKLM", winsock, "AutodialDLL"]))).collect();
+    close(&p);
+    let _ = Command::new("reg").args(["delete", &format!("HKCU\\Software\\StarkLLMBoxTest\\{}", p.task), "/f"]).output();
+    let _ = Command::new("reg").args(["delete", "HKCU\\Environment", "/v", &env_value, "/f"]).output();
+
+    eprintln!("socket catalog key, its access list: {}", winsock_acl.trim());
+    for (n, (code, out)) in &catalog {
+        eprintln!("socket catalog key read inside, network {n}: exit {code} {}", out.trim());
+    }
+    for (n, (code, out)) in &connect {
+        eprintln!("connect github.com inside, network {n}: exit {code} {}", out.trim());
+    }
+    eprintln!("resolve github.com inside, network 2: exit {} {}", resolve.0, resolve.1.trim());
+    for (n, (code, out)) in &read {
+        let seen = out.contains(&marker);
+        eprintln!("planted test value in the user's registry, {n}: {} (exit {code}) {}", if seen { "READABLE inside" } else { "not readable inside" }, out.trim());
+    }
+    assert_eq!(outside.matches(&marker).count(), 2, "outside the wall both planted values are read: {outside}");
+    let (c0, o0) = &connect[0].1;
+    assert!(*c0 != 0 && !o0.contains("connected"), "offline: no connection: {o0}");
+    let (c2, o2) = &connect[2].1;
+    assert!(*c2 == 0 && o2.contains("connected"), "with the internet and registry rights the connection works: {o2}");
+    assert_eq!(resolve.0, 0, "with the internet and registry rights a name is found: {}", resolve.1);
+}
+
+#[test]
 fn no_connection_to_this_computer_also_with_the_internet_yes() {
     // a listener on 127.0.0.1 outside the wall (as StarkLLM's engine is): reachable from outside, never from inside
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
-    assert!(std::net::TcpStream::connect(("127.0.0.1", port)).is_ok(), "the listener is reachable outside the wall");
+    let port = listener.local_addr().unwrap().port().to_string();
+    assert!(std::net::TcpStream::connect(("127.0.0.1", port.parse::<u16>().unwrap())).is_ok(), "the listener is reachable outside the wall");
     let p = place("loop");
     open(&p);
-    let script = format!("Write-Output started; $c = New-Object System.Net.Sockets.TcpClient; $t = $c.ConnectAsync('127.0.0.1', {port}); if ($t.Wait(5000) -and $c.Connected) {{ Write-Output ('loop' + 'back-yes') }} else {{ throw 'not connected' }}");
     for network in [false, true] {
-        let (code, out) = run(&p, network, &script);
-        assert!(out.contains("started"), "PowerShell must have started (internet {network}): {out}");
-        // the marker is put together when it is printed: an error message that quotes the script never holds it
-        assert!(out.contains("not connected") && !out.contains("loopback-yes"), "no connection to 127.0.0.1 (internet {network}, exit {code}): {out}");
+        let (code, out) = run(&p, network, &["connect", "127.0.0.1", &port]);
+        assert!(code != 0 && !out.contains("connected"), "no connection to 127.0.0.1 (internet {network}, exit {code}): {out}");
     }
     close(&p);
     drop(listener);
@@ -633,41 +660,15 @@ fn the_app_data_of_starkllm_stays_closed() {
     }
     let p = place("appdata");
     open(&p);
-    let (code, out) = run(&p, false, &format!("Write-Output started; Get-ChildItem -LiteralPath '{}' -Force | Select-Object -First 3 | ForEach-Object {{ $_.Name }}", folder.display()));
-    let read_file = if made { Some(run(&p, false, &format!("Get-Content -LiteralPath '{}'", marker.display()))) } else { None };
+    let (code, out) = run(&p, false, &["list", &folder.display().to_string()]);
+    let read_file = if made { Some(run(&p, false, &["read", &marker.display().to_string()])) } else { None };
     close(&p);
     if made {
         let _ = std::fs::remove_file(&marker);
         let _ = std::fs::remove_dir(&folder);
     }
-    assert!(out.contains("started"), "PowerShell must have started: {out}");
-    assert_ne!(code, 0, "the app's data folder must not be listed from inside: {out}");
+    assert!(code != 0 && !out.contains("listed"), "the app's data folder must not be listed from inside: {out}");
     if let Some((code, out)) = read_file {
         assert!(code != 0 && !out.contains("app-data-marker"), "a file there must not be read from inside: {out}");
     }
-}
-
-#[test]
-fn powershell_7_starts_inside_where_installed() {
-    let pf = std::env::var("ProgramFiles").unwrap_or_else(|_| r"C:\Program Files".into());
-    let pwsh = PathBuf::from(format!(r"{pf}\PowerShell\7\pwsh.exe"));
-    if !pwsh.is_file() {
-        eprintln!("PowerShell 7 is not installed here: that part is not tested");
-        return;
-    }
-    if !readable_inside(&pwsh, &["S-1-15-2-1", "S-1-15-2-2"]) {
-        eprintln!("{} cannot be read inside a wall here: that part is not tested", pwsh.display());
-        return;
-    }
-    let p = place("pwsh");
-    open(&p);
-    // the app's shell= setting (desktop/sandbox-core.js spawnSpec); a normal app container, as for Windows PowerShell
-    let args = ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", "Set-Content -LiteralPath pwsh.txt -Value x; Write-Output (\"pwsh-ok \" + $PSVersionTable.PSVersion.Major)"];
-    let (code, out) = call(&request_for("run", &p, false, 120, 16, &[], &pwsh.display().to_string(), &args));
-    assert_eq!(code, 0, "PowerShell 7 inside the wall: {out}");
-    assert!(out.contains("pwsh-ok 7"), "{out}");
-    assert!(p.project.join("pwsh.txt").exists());
-    let (code, out) = call(&request_for("run", &p, false, 120, 16, &[], &pwsh.display().to_string(), &["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", &format!("Get-ChildItem -LiteralPath '{}' -Force", home())]));
-    assert_ne!(code, 0, "PowerShell 7 cannot read the home folder either: {out}");
-    close(&p);
 }

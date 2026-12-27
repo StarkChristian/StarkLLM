@@ -36,6 +36,7 @@ mod probe {
     #[link(name = "crypt32")]
     extern "system" {
         fn CryptUnprotectData(input: *const Blob, descr: *mut *mut u16, entropy: *const Blob, reserved: *mut c_void, prompt: *mut c_void, flags: u32, out: *mut Blob) -> i32;
+        fn CryptProtectData(input: *const Blob, descr: *const u16, entropy: *const Blob, reserved: *mut c_void, prompt: *mut c_void, flags: u32, out: *mut Blob) -> i32;
     }
     #[link(name = "advapi32")]
     extern "system" {
@@ -85,6 +86,28 @@ mod probe {
             unsafe { LocalFree(out.data as *mut c_void) };
         } else {
             println!("dpapi-refused {}", unsafe { GetLastError() });
+        }
+    }
+
+    /// Data sealed and opened again inside the same place: shows whether DPAPI works there at all, so that a refusal
+    /// of the data sealed outside is the container's doing and not a fault of the call.
+    pub fn sealed_own() {
+        let text = b"own-data";
+        let input = Blob { len: text.len() as u32, data: text.as_ptr() as *mut u8 };
+        let mut sealed = Blob { len: 0, data: null_mut() };
+        if unsafe { CryptProtectData(&input, std::ptr::null(), std::ptr::null(), null_mut(), null_mut(), 1, &mut sealed) } == 0 {
+            println!("dpapi-own-seal-failed {}", unsafe { GetLastError() });
+            return;
+        }
+        let mut out = Blob { len: 0, data: null_mut() };
+        let ok = unsafe { CryptUnprotectData(&sealed, null_mut(), std::ptr::null(), null_mut(), null_mut(), 1, &mut out) } != 0;
+        let err = unsafe { GetLastError() };
+        unsafe { LocalFree(sealed.data as *mut c_void) };
+        if ok && unsafe { std::slice::from_raw_parts(out.data, out.len as usize) } == text {
+            println!("dpapi-own-ok");
+            unsafe { LocalFree(out.data as *mut c_void) };
+        } else {
+            println!("dpapi-own-open-failed {err}");
         }
     }
 
@@ -182,6 +205,7 @@ fn main() {
     {
         probe::vault(&a[2]);
         probe::sealed(&a[1]);
+        probe::sealed_own();
         probe::credential(&a[3]);
     }
     println!("file-call");
