@@ -49,6 +49,66 @@ _ARABIC = re.compile(r"[\u0629\u0643\u064a\u0649]|(?<!\w)\u0627\u0644(?!\u0627\u
 _PERSIAN_WORDS = re.compile(r"(?<!\w)(?:\u0627\u0633\u062a|\u0647\u0633\u062a|\u0646\u06cc\u0633\u062a|\u062f\u0631|\u0631\u0627|\u0627\u0632|\u0628\u0627|\u0627\u06cc\u0646|\u0628\u0631\u0627\u06cc|\u0686\u0646\u062f|\u0686\u0646\u062f\u0647|\u0686\u0647|\u0633\u0627\u0639\u062a|\u0627\u0645\u0631\u0648\u0632|\u0641\u0631\u062f\u0627|\u062f\u06cc\u0631\u0648\u0632|\u0634\u0645\u0627)(?!\w)")
 _URDU = re.compile(r"[\u0679\u0688\u0691\u06ba\u06d2\u06be]")
 _UKRAINIAN = re.compile(r"[іїєґ]")
+# Cyrillic without those letters: a short Ukrainian or Bulgarian sentence often has none of them ("Дякую, все добре",
+# "Благодаря, всичко е наред") and was taken for Russian. Told apart by the letters only Russian has (ы, э, ё), the
+# Bulgarian vowel "ъ" and the word "е" (is), and by common words the other two languages do not have.
+_RUSSIAN_LETTERS = re.compile(r"[ыэё]")
+_BULGARIAN_MARKS = re.compile(r"(?<=[^\W\d_])ъ(?![еёюя])|(?<!\w)е(?!\w)")
+_CYRILLIC_WORDS = {
+    "Russian": frozenset("что это если когда уже еще есть был была было быть можно нужно спасибо пожалуйста здравствуйте "
+                         "привет нет вы мы он она они мой ваш очень сегодня сейчас меня также тоже только который письмо "
+                         "счет оплатить договор после чтобы потому здесь где кто почему какой хорошо добрый день и или "
+                         "до от как мне нас вам".split()),
+    "Ukrainian": frozenset("дякую це що як але або чи вже також добре немає треба коли хто щоб дуже зараз ви ми мене вона "
+                           "вони цей ця якщо можу маю буде був була було будь ласка можна може рахунок сплатити доброго "
+                           "ранку та до від".split()),
+    "Bulgarian": frozenset("благодаря това този тази тези какво защо кога сте са ще няма има моля здравейте здравей днес "
+                           "утре аз ние вие който която което след преди през трябва искам мога също сега защото ако "
+                           "беше бяха се си че той тя го му може добре ден писмо сметка плащане всичко наред до от".split()),
+}
+
+
+def cyrillic_language(text: str) -> Optional[str]:
+    """"Ukrainian" or "Bulgarian" for Cyrillic text that clearly is one of them; None for Russian and for text that
+    does not tell (a name, one word of all three): then it counts as Russian, as before."""
+    text = (text or "").lower()
+    if _UKRAINIAN.search(text):
+        return "Ukrainian"
+    if _RUSSIAN_LETTERS.search(text):
+        return None
+    words = _TOKEN.findall(text)
+    score = {name: sum(w in known for w in words) for name, known in _CYRILLIC_WORDS.items()}
+    score["Bulgarian"] += 2 * len(_BULGARIAN_MARKS.findall(text))
+    for name, other in (("Ukrainian", "Bulgarian"), ("Bulgarian", "Ukrainian")):
+        if score[name] >= 2 and score[name] > score["Russian"] and score[name] > score[other]:
+            return name
+    return None
+# Devanagari is the script of Hindi, Marathi, Nepali and Sanskrit. Marathi has a letter of its own ("ळ") and other
+# little words ("आहे", "आणि", "नाही"), Nepali too ("छ", "हो", "र", "लाई"). Only a text that clearly is one of the two is
+# named so; a name, one word or anything unclear counts as Hindi, as before. Sanskrit, Konkani, Maithili, Bhojpuri and
+# Hindi written in Latin letters are not told apart at all.
+_DEVANAGARI_WORD = re.compile("[\u0900-\u0963\u0971-\u097f]+")
+_DEVANAGARI_WORDS = {
+    "Hindi": frozenset("है हैं का की के में और नहीं को से यह वह आप था थी थे हूँ हूं पर भी कि या लिए क्या कब कैसे कृपया धन्यवाद "
+                       "नमस्ते तक करें होगा होगी".split()),
+    "Marathi": frozenset("आहे आहेत आणि नाही नाहीत मला तुम्ही तुमचे तुमचा तुमची माझे माझा माझी काय कधी कसे हे ही ते होते होता "
+                         "साठी पण किंवा धन्यवाद कृपया करा झाले पाहिजे चा ची चे ला".split()),
+    "Nepali": frozenset("छ छन् छु हो होइन र लाई तपाईं तपाईंको मेरो हाम्रो के कहिले कसरी यो त्यो थियो भयो गर्नु गर्नुहोस् पनि "
+                        "तर वा धन्यवाद कृपया हुन्छ भएको लागि मा बाट मैले पर्छ कस्तो छैन सक्छु हुनुहुन्छ".split()),
+}
+
+
+def devanagari_language(text: str) -> str:
+    """"Marathi" or "Nepali" for Devanagari text that clearly is one of them, else "Hindi"."""
+    words = _DEVANAGARI_WORD.findall(text or "")
+    score = {name: sum(w in known for w in words) for name, known in _DEVANAGARI_WORDS.items()}
+    score["Marathi"] += 2 * (text or "").count("ळ")
+    for name, other in (("Marathi", "Nepali"), ("Nepali", "Marathi")):
+        if score[name] >= 2 and score[name] > score["Hindi"] and score[name] > score[other]:
+            return name
+    return "Hindi"
+
+
 # kana proper: hiragana and katakana without the middle dot (U+30FB) and the long-vowel mark (U+30FC), which Chinese
 # text uses too ("迈克尔・杰克逊")
 _KANA = re.compile("[ぁ-ゖゝゞァ-ヺヽヾㇰ-ㇿ]")
@@ -99,9 +159,10 @@ def script_language(message: str) -> Optional[str]:
             return "Urdu"
         return "Persian" if persian + len(_PERSIAN_WORDS.findall(text)) > arabic else "Arabic"
     if script == "Cyrillic":
-        return "Ukrainian" if _UKRAINIAN.search(text.lower()) else None  # Russian: by its words below
-    return {"Han": "Chinese", "Hangul": "Korean", "Hebrew": "Hebrew", "Greek": "Greek", "Thai": "Thai",
-            "Devanagari": "Hindi"}.get(script)
+        return cyrillic_language(text)  # None for Russian: language_of and written_language say it
+    if script == "Devanagari":
+        return devanagari_language(text)
+    return {"Han": "Chinese", "Hangul": "Korean", "Hebrew": "Hebrew", "Greek": "Greek", "Thai": "Thai"}.get(script)
 
 
 # what stands in a message without being its language: quoted text, file names, addresses, and words with a digit
@@ -191,6 +252,19 @@ def latin_language(message: str) -> Optional[str]:
         if not ahead or own < LEAD_FACTOR * its:
             return None
     return best
+
+
+def written_language(text: str) -> Optional[str]:
+    """script_language, and "Russian" for text mostly in Cyrillic that is neither Ukrainian nor Bulgarian."""
+    found = script_language(text)
+    if found:
+        return found
+    weights = script_weights(text)
+    other = {k: v for k, v in weights.items() if k != "Latin"}
+    cyrillic = other.get("Cyrillic", 0)
+    if cyrillic and cyrillic == max(other.values()) and cyrillic >= sum(weights.values()) / 3 and not cyrillic_language(text):
+        return "Russian"
+    return None
 
 
 def language_of(message: str):

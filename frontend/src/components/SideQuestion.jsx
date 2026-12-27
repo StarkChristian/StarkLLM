@@ -65,7 +65,7 @@ export default function SideQuestion({ token, workspaceId, chatId, chatVisible, 
       const list = Array.isArray(data) ? data : [];
       setRows(list);
       return list;
-    } catch (_) {
+    } catch {
       return [];
     }
   }, [keptChat, auth]);
@@ -156,7 +156,7 @@ export default function SideQuestion({ token, workspaceId, chatId, chatVisible, 
     try {
       const res = await fetch(`/api/v1/chat/side-question/${id}`, { method: 'DELETE', headers: auth() });
       if (res.ok) setRows((list) => list.filter((r) => r.id !== id));
-    } catch (_) { /* stays in the list */ }
+    } catch { /* stays in the list */ }
   };
 
   // keys inside the panel: Escape closes it, Tab stays in it. Outside the panel nothing changes (it is not modal).

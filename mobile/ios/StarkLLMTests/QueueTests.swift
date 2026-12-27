@@ -279,10 +279,29 @@ struct QueueTests {
             let pc = model(service, queue)
             await pc.sendWaiting()
             #expect(pc.waiting.first?.failed == false && pc.notice == nil, "\(passes)")
+            #expect(pc.engineDown == (passes == .notReady) && !pc.reachable, "\(passes)")
             service.askFails = nil
             await until { pc.waiting.isEmpty && pc.answered.map(\.id) == ["a"] }
             pc.retire()
         }
+    }
+
+    @Test func whileAQuestionWaitsTheLineFollowsTheEngine() async {
+        let service = FakeChat(), queue = queue
+        service.helloFails = .unreachable
+        _ = queue.add(q("a"))
+        let pc = model(service, queue)
+        await pc.refresh()
+        #expect(pc.connectionText == String(localized: "not_connected"))
+        service.helloFails = .notReady       // the PC is back, StarkLLM on it is still starting
+        await until { pc.engineDown }
+        #expect(pc.connectionText == String(localized: "pc_engine_down"))
+        service.signedIn = false
+        service.helloFails = nil             // it runs, and nobody is signed in there
+        await until { !pc.engineDown }
+        #expect(service.asked.isEmpty && pc.waiting.first?.failed == false)
+        service.signedIn = true
+        await until { pc.waiting.isEmpty && pc.reachable }
     }
 
     @Test func whileNobodyIsSignedInThePcIsAskedQuietly() async {

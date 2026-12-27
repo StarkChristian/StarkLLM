@@ -8,7 +8,7 @@ process.stdout.write('fake server starting (not JSON)\n');
 
 rl.on('line', (line) => {
   let msg;
-  try { msg = JSON.parse(line); } catch (e) { return; }
+  try { msg = JSON.parse(line); } catch { return; }
   if (msg.method === 'initialize') {
     send({ jsonrpc: '2.0', id: msg.id, result: { protocolVersion: msg.params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: 'fake', version: '1.0' } } });
     // the server asks the client something: StarkLLM refuses it
