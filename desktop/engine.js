@@ -720,7 +720,7 @@ async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, gu
     } else {
       detail = t('The StarkLLM engine did not start. Its log is in {log}.', { log: logFile });
     }
-    log(`the engine without Docker did not start: ${blocked ? `${IS_MAC ? 'macOS' : 'Windows'} blocked ${blocked}` : run.timedOut ? 'no answer in time' : `exit code ${run.exited}`}`);
+    log(`the engine without Docker did not start: ${blocked ? `${IS_MAC ? 'macOS' : 'Windows'} blocked ${blocked}` : run.timedOut ? 'no answer in time' : typeof run.exited === 'string' ? `ended by ${run.exited}` : `exit code ${run.exited}`}`);
     return { ok: false, native: true, stage: 'engine', detail, log: lines.slice(-12) };
   }
   status('Ready.');

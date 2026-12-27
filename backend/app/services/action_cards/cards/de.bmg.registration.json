@@ -1,7 +1,7 @@
 {
  "id": "de.bmg.registration",
- "version": 1,
- "checked_on": "2026-12-23",
+ "version": 2,
+ "checked_on": "2026-12-26",
  "jurisdiction": "DE",
  "mode": "act",
  "rule": "registration",
@@ -43,9 +43,9 @@
    "why": "La legge dà due settimane dal trasloco. Se si trasferisce all'estero senza una nuova casa in Germania, deve cancellarsi entro due settimane."
   },
   "pt": {
-   "title": "Registar a nova morada (Anmeldung)",
-   "do": "Registe-se no serviço municipal (Bürgeramt) da sua nova localidade. Leve o documento de identificação ou passaporte e esta confirmação do senhorio. Algumas localidades oferecem isto online.",
-   "why": "A lei dá duas semanas depois da mudança. Se for para o estrangeiro sem nova casa na Alemanha, tem de anular o registo em duas semanas."
+   "title": "Registrar o novo endereço (Anmeldung)",
+   "do": "Registre-se no serviço municipal (Bürgeramt) da sua nova cidade. Leve o documento de identidade ou passaporte e esta confirmação do locador. Algumas cidades oferecem isso online.",
+   "why": "A lei dá duas semanas depois da mudança. Se você for para o exterior sem nova casa na Alemanha, precisa cancelar o registro em duas semanas."
   },
   "tr": {
    "title": "Yeni adresinizi kaydettirin (Anmeldung)",
@@ -73,5 +73,5 @@
    "why": "قانون دو هفته پس از اسباب‌کشی مهلت می‌دهد. اگر بدون خانهٔ جدید در آلمان به خارج می‌روید، باید ظرف دو هفته ثبت را لغو کنید."
   }
  },
- "text_hash": "sha256:eaff5ca407c2313fd91edb54635dcb776944f6ed28c7d54deb1eb1ee9a182427"
+ "text_hash": "sha256:493110d912d6a87aa934460b56962128999e1a4cc10b91387f8a4be47af3cd9c"
 }

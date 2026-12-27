@@ -38,7 +38,7 @@ class MailSecrets {
     try {
       const data = JSON.parse(fs.readFileSync(this.file, 'utf8'));
       return data && typeof data.accounts === 'object' && data.accounts ? data.accounts : {};
-    } catch (e) {
+    } catch {
       return {};
     }
   }
@@ -82,7 +82,7 @@ class MailSecrets {
       if (wanted && !wanted.has(key)) continue;
       try {
         out[key] = this.keyStore.unwrap(Buffer.from(wrapped, 'base64')).toString('utf8');
-      } catch (e) {
+      } catch {
         // another Windows account or PC: the user types the password again
       }
     }

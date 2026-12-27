@@ -1,7 +1,7 @@
 {
  "id": "refer.de.dismissal",
- "version": 1,
- "checked_on": "2026-12-23",
+ "version": 2,
+ "checked_on": "2026-12-26",
  "jurisdiction": "DE",
  "mode": "refer",
  "rule": "dismissal",
@@ -53,9 +53,9 @@
    "why": "Il ricorso al tribunale del lavoro va presentato entro 3 settimane dall'arrivo del licenziamento scritto. StarkLLM non giudica se il licenziamento è giusto."
   },
   "pt": {
-   "title": "Se acha que o despedimento é injusto (Kündigungsschutzklage)",
-   "do": "Peça conselho depressa: a um sindicato, a um advogado de direito do trabalho ou ao balcão do tribunal do trabalho (Rechtsantragsstelle).",
-   "why": "A ação no tribunal do trabalho tem de ser apresentada até 3 semanas depois de chegar o despedimento por escrito. O StarkLLM não avalia se o despedimento é correto."
+   "title": "Se você acha que a demissão é injusta (Kündigungsschutzklage)",
+   "do": "Peça orientação logo: a um sindicato, a um advogado trabalhista ou ao atendimento do tribunal do trabalho (Rechtsantragsstelle).",
+   "why": "A ação no tribunal do trabalho precisa ser apresentada até 3 semanas depois de chegar a demissão por escrito. O StarkLLM não avalia se a demissão é correta."
   },
   "tr": {
    "title": "İşten çıkarmanın yanlış olduğunu düşünüyorsanız (Kündigungsschutzklage)",
@@ -83,5 +83,5 @@
    "why": "شکایت در دادگاه کار باید ظرف ۳ هفته پس از رسیدن اخراج کتبی ثبت شود. StarkLLM دربارهٔ درست بودن اخراج قضاوت نمی‌کند."
   }
  },
- "text_hash": "sha256:827e071929bfdd973169cdfc1b3e5fb962fe3cf483652b2cf58b0c0795aee153"
+ "text_hash": "sha256:cee706370a90bc8bef09760ab8e56dfff108814c94cb83bdd9ca0b25263b9d55"
 }
