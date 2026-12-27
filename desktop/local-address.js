@@ -6,14 +6,14 @@ const LOOPBACK = '127.0.0.1';
 function parse(url) {
   try {
     return new URL(String(url));
-  } catch (e) {
+  } catch {
     return null;
   }
 }
 
 const bare = (u) => u.hostname.replace(/^\[|\]$/g, '').toLowerCase();
 const isLocalName = (host) => host === 'localhost' || host === 'localhost.' || host.endsWith('.localhost');
-const isLoopbackV6 = (host) => host === '::1' || /^::ffff:7f/.test(host);
+const isLoopbackV6 = (host) => host === '::1' || host.startsWith('::ffff:7f');
 
 // A request address: names of this PC become 127.0.0.1. ipv6: also [::1] (the engine never listens there).
 function onThisPc(url, { ipv6 = true } = {}) {

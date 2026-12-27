@@ -145,15 +145,21 @@ Away from home: since 2.6.0, per phone and only when switched on, through the St
 - Play path for a personal developer account: internal test, then a closed test with at least 12 testers for 14 days,
   then production.
 
-## Installing without Google Play (APK)
+## Getting the app
 
-The app has no Google Play services, so it runs on phones and tablets without them. A debug APK from CI (artifact
-`starkllm-android-debug`) is installed from a PC with USB debugging on:
-`adb install -r app-debug.apk` (the debug build is `com.starkllm.app.debug` and installs next to a store version). The
-debug build's version name carries its commit (`0.4.0-debug+<sha>`; `adb shell dumpsys package com.starkllm.app.debug`
-or Settings > About).
+The app is installed from Google Play; while it is being tested, through the Google Play test. If you have no Google
+Play, or want to join the test, write to info@starkllm.com. The app itself needs no Google Play services, so it also
+runs on phones and tablets without them.
 
-**Huawei (HarmonyOS), tested on a MatePad Pro with HarmonyOS 4.2 (Android 12, API 31):** an app that does not come from
+## Debug builds (development only)
+
+The debug APK from CI (artifact `starkllm-android-debug`) is for developing and testing on the project's own devices,
+not for everyday use: do not install it to use StarkLLM. On a test device it is installed from a PC with USB debugging
+on: `adb install -r app-debug.apk` (the debug build is `com.starkllm.app.debug` and installs next to a store version).
+Its version name carries its commit (`0.4.0-debug+<sha>`; `adb shell dumpsys package com.starkllm.app.debug` or
+Settings > About).
+
+**Huawei (HarmonyOS), test device MatePad Pro with HarmonyOS 4.2 (Android 12, API 31):** an app that does not come from
 AppGallery is installed from a PC only after the device's own install protection: it shows a "risk detected" warning
 and asks for the Huawei ID of the device. This is Huawei's check of every app from outside AppGallery, not a finding
 about StarkLLM. Continue anyway and confirm with the Huawei ID on the device. HarmonyOS also makes a refused camera
@@ -190,6 +196,22 @@ Each release:
    languages, roll out. Store texts and images are in `mobile/android/play/`.
 4. For a personal developer account: a closed test with at least 12 testers for 14 days before production; then
    promote the tested release to production.
+
+## APK for a GitHub release (prepared; publishing needs the owner's OK)
+
+For phones and tablets without Google Play, a released version is also offered as an APK on GitHub Releases. It is the
+"signed, universal APK" that Google Play makes from the released bundle, so it has the same app identity as the app from
+Google Play: Android updates one with the other, and no key of our own is used for it.
+
+1. Release the bundle on Google Play (see above). In Play Console: Test and release > App bundle explorer > the version >
+   Downloads > Signed, universal APK. Note the app signing key's certificate fingerprint from Test and release >
+   App integrity > App signing ("SHA-256 certificate fingerprint").
+2. On the owner's PC (needs the Android SDK build-tools, a JDK and `ANDROID_HOME`):
+   `powershell -ExecutionPolicy Bypass -File mobile\android\play\prepare-github-apk.ps1 -Apk .\universal.apk -CertSha256 <fingerprint> -ExpectedVersion 0.4.0`
+   It checks that the APK is `com.starkllm.app`, no debug build, the expected version, and signed only with the app
+   signing key's certificate. It writes `starkllm-android-<version>.apk`, `SHA256SUMS.txt` and `release-notes.md` to
+   `github-release\`. It publishes nothing.
+3. The owner looks at the APK, its SHA-256 and the notes; the GitHub release is published only with the owner's OK.
 
 Data safety form: no data collected, none shared (the app talks only to the user's own PC and, when the user allows it,
 directly or through the end-to-end encrypted relay; addresses for the direct way are exchanged inside that encryption and
