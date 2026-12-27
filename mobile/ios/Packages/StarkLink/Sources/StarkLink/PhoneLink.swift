@@ -71,6 +71,11 @@ public actor PhoneLink {
 
     func setReadTimeout(_ time: TimeAmount) { readTimeout = time }
 
+    /// the longest silence of the PC in the middle of an answer of the model (ResponseHandler); tests make it short
+    var answerTimeout: TimeAmount = .minutes(7)
+
+    func setAnswerTimeout(_ time: TimeAmount) { answerTimeout = time }
+
     /// the way the last answer came
     public var route: Route {
         switch current {
@@ -302,7 +307,7 @@ public actor PhoneLink {
             onIdle = { channel in kept.put(channel) }
         }
         let handler = ResponseHandler(head: headPromise, continuation: continuation, reads: request.method == .GET,
-                                      readTimeout: readTimeout, outcome: outcome, onIdle: onIdle)
+                                      readTimeout: readTimeout, answerTimeout: answerTimeout, outcome: outcome, onIdle: onIdle)
         do {
             try await channel.eventLoop.submit {
                 let sync = channel.pipeline.syncOperations
@@ -532,9 +537,13 @@ public actor PhoneLink {
         onChat(chatID)
         var text = UTF8Stream()
         try await withTaskCancellationHandler {
-            for try await piece in response.body {
-                text.append(piece)
-                onText(text.text)
+            do {
+                for try await piece in response.body {
+                    text.append(piece)
+                    onText(text.text)
+                }
+            } catch LinkError.noAnswer {
+                throw APIError(.noAnswer, sent: true)
             }
         } onCancel: {
             response.cancel()
