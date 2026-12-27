@@ -27,7 +27,8 @@ def _order(best_first):
     return {f"{f} (Chunk 1)": (i, f) for i, f in enumerate(list(best_first) + rest)}
 
 
-def test_window_8192_a_whole_workspace_keeps_the_best_matches_and_names_what_was_left_out():
+def test_window_8192_a_whole_workspace_keeps_the_best_matches_and_names_what_was_left_out(caplog):
+    caplog.set_level("DEBUG", logger="app.services.context_budget")
     order = _order(["t_letter.txt", "m_letter.txt"])   # the best match sorts last by name
     numbers = {}
     out = cb.fit_chat_messages(_prompt(), 8192, numbers=numbers, order=order)
@@ -38,6 +39,7 @@ def test_window_8192_a_whole_workspace_keeps_the_best_matches_and_names_what_was
     assert all(f"[Document: {f} (Chunk 1)]" not in system for f in left)
     assert "could not be given to you in full" in system and ", ".join(left) in system   # the model is told
     assert out[-1]["content"] == "Bis wann muss ich die Gasrechnung zahlen?"
+    assert any(r.levelname == "DEBUG" and left[0] in r.getMessage() for r in caplog.records)  # for testers' logs
 
 
 def test_the_trim_goes_by_the_search_order():

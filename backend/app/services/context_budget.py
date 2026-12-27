@@ -706,6 +706,7 @@ def fit_chat_messages(messages: list, window: int, num_predict=None, numbers: di
             budget = int(window) - fixed - answer_tokens(num_predict) - safety_margin(window)
             logger.warning(f"Chat context: the documents left the chat too little room in window {window}: "
                            f"{dropped} passage(s) left out (~{freed} tokens), history budget now {budget}")
+            logger.debug(f"Chat context: documents left out: {', '.join(_left_out_files(left_out, order or {}))}")
     settled = 0 if fresh is None else max(0, len(history) - max(0, int(fresh)))
     fitted, report = fit_history(history, max(0, budget), recent, keep,
                                  int(window * keep_share) if keep_share else None, settled)
