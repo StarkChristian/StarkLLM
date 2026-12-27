@@ -228,9 +228,12 @@ async def http_exception_handler(request: Request, exc: HTTPException):
     if _origins.allowed_cors(origin):
         extra_headers["Access-Control-Allow-Origin"] = origin
         extra_headers["Access-Control-Allow-Credentials"] = "true"
+    content = {"detail": exc.detail}
+    if getattr(exc, "reason", None):  # a code for programs (services/failure_reason.py)
+        content["reason"] = exc.reason
     return JSONResponse(
         status_code=exc.status_code,
-        content={"detail": exc.detail},
+        content=content,
         headers=extra_headers,
     )
 
