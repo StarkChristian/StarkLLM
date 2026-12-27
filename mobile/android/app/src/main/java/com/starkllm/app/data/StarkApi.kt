@@ -49,8 +49,10 @@ enum class Problem(val removesPairing: Boolean = false) {
     FILE_UNREADABLE, NO_SPACE,
     /** more than the PC takes (100 MB) */
     TOO_LARGE,
-    /** the PC is there and refused for now: its engine is still starting, or it had too many wrong tries */
+    /** the PC is there and refused for now: its engine is still starting or stopped */
     NOT_READY,
+    /** the PC is there and does not take this device for about 10 minutes: too many wrong tries came from it (429) */
+    TOO_MANY_TRIES,
     /** StarkLLM on the PC is locked (Windows Hello / Touch ID): it answers again once it is unlocked there */
     PC_LOCKED;
 
@@ -61,7 +63,7 @@ enum class Problem(val removesPairing: Boolean = false) {
      * a question that waits already goes on waiting: the PC does not have it, and this passes (its engine is starting,
      * nobody is signed in there, the phone is in another Wi-Fi where something else has the PC's address)
      */
-    val staysWaiting: Boolean get() = keepsForLater || this == NOT_READY || this == NOT_SIGNED_IN || this == WRONG_PC || this == AWAY_OFF || this == PC_LOCKED
+    val staysWaiting: Boolean get() = keepsForLater || this == NOT_READY || this == TOO_MANY_TRIES || this == NOT_SIGNED_IN || this == WRONG_PC || this == AWAY_OFF || this == PC_LOCKED
 }
 
 /** How often the PC was silent while it answered one read: it is asked twice */
@@ -70,12 +72,37 @@ internal class Silence {
     fun again(): Boolean = ++times < 2
 }
 
-class ApiException(val problem: Problem, val detail: String = "") : IOException("$problem $detail")
+/** what became of a report of an answer (StarkApi.reportAnswer) */
+enum class Reported { DONE, PC_CANNOT, GONE }
+
+class ApiException(val problem: Problem, val detail: String = "", val why: AwayWhy? = null) : IOException("$problem $detail")
+
+/**
+ * Why the way away from home did not reach the PC, where the relay's answer tells it (item 18 of the stability list):
+ * the top bar says it next to "Not reachable". null: not known (nothing answered in time).
+ */
+enum class AwayWhy { PC_NOT_ONLINE, NO_INTERNET, RELAY_DOWN }
+
+/** what the relay's own failure says (RelaySocket.connect): 404 or 4504 the PC, a name not found the phone's internet */
+internal fun awayWhy(e: Throwable?): AwayWhy? {
+    val chain = generateSequence(e) { it.cause }.take(8).toList()
+    val closed = chain.filterIsInstance<RelayClosedException>().firstOrNull()
+    return when {
+        chain.isEmpty() -> null
+        closed != null && (closed.status == 404 || closed.status == RELAY_PC_DID_NOT_OPEN) -> AwayWhy.PC_NOT_ONLINE
+        closed != null && closed.status >= 500 -> AwayWhy.RELAY_DOWN
+        chain.any { it is java.net.UnknownHostException } -> AwayWhy.NO_INTERNET
+        chain.any { it is java.net.ConnectException || it is java.net.NoRouteToHostException } -> AwayWhy.RELAY_DOWN
+        else -> null
+    }
+}
 
 private val JSON_TYPE = "application/json".toMediaType()
 const val DEVICE_HEADER = "X-StarkLLM-Device"
 private const val DIRECT_RETRY_MS = 2 * 60_000L     // a direct way that failed is tried again after this (or a network change)
 private const val KEY_RENEW_MS = 3 * 60_000L         // a new key is asked for when the one in use expires within this
+/** the relay gives the PC 10 s to take a phone (relay/server.js, pcWaitMs): the phone waits that and a little more */
+internal const val RELAY_CONNECT_S = 12L
 
 /** requests that do the same when they arrive twice: they may go to the next address even after they were sent */
 private val RESENDABLE = setOf("GET", "HEAD", "PUT", "DELETE")
@@ -137,23 +164,27 @@ class StarkApi(
     private val silenceMs: Long = READ_SILENCE_MS,
     /** the shared relay id this phone had before the PC gave it one of its own (RelayIds.kt) */
     relayIdBefore: String? = null,
-    /** the relay ids changed (hello named the phone's own id, or the move ended): to be kept with the pairing */
-    onRelayIds: (String, String?) -> Unit = { _, _ -> },
+    /** the relay changed (hello named the phone's own id or a relay for a pairing without one, or the move ended): to be kept */
+    private val onRelayIds: (url: String, current: String, before: String?) -> Unit = { _, _, _ -> },
+    /** the home addresses did not answer and the way away from home is tried now (the top bar says so) */
+    private val onTryingAway: () -> Unit = {},
 ) {
     private val client = Pinning.client(fingerprint, base, silenceMs)
     // away from home: the same pinned TLS, over a WebSocket to the StarkLLM relay (RelaySocket.kt)
-    private val relayIds: RelayIds? = relayId?.takeIf { Relay.validUrl(relayUrl) && Relay.ID.matches(it) }
-        ?.let { RelayIds(it, relayIdBefore?.takeIf(Relay.ID::matches), onChange = onRelayIds) }
-    private val relayClient: OkHttpClient? =
-        if (relayIds != null) {
-            client.newBuilder()
-                .dns(Relay.dns)
-                .proxy(java.net.Proxy.NO_PROXY)
-                .socketFactory(RelaySocketFactory(relayUrl!!, relayIds, base.newBuilder().pingInterval(20, java.util.concurrent.TimeUnit.SECONDS).build()))
-                .connectTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
-                .addNetworkInterceptor { chain -> chain.proceed(chain.request()).also { answered(chain.connection()?.socket(), it) } }
-                .build()
-        } else null
+    // the relay of the pairing; a pairing without one may be given one in hello (relay_url, RelayIds.kt relayToTake)
+    private val pairedRelayUrl = relayUrl
+    private val relayBase = base
+    @Volatile private var relayIds: RelayIds? = relayId?.takeIf { Relay.validUrl(relayUrl) && Relay.ID.matches(it) }
+        ?.let { id -> RelayIds(id, relayIdBefore?.takeIf(Relay.ID::matches), onChange = { now, before -> onRelayIds(relayUrl!!, now, before) }) }
+    @Volatile private var relayClient: OkHttpClient? = relayIds?.let { relayClientFor(relayUrl!!, it) }
+
+    private fun relayClientFor(url: String, ids: RelayIds): OkHttpClient = client.newBuilder()
+        .dns(Relay.dns)
+        .proxy(java.net.Proxy.NO_PROXY)
+        .socketFactory(RelaySocketFactory(url, ids, relayBase.newBuilder().pingInterval(20, java.util.concurrent.TimeUnit.SECONDS).build()))
+        .connectTimeout(RELAY_CONNECT_S, java.util.concurrent.TimeUnit.SECONDS)
+        .addNetworkInterceptor { chain -> chain.proceed(chain.request()).also { answered(chain.connection()?.socket(), it) } }
+        .build()
 
     /** the PC's answer on a relay connection may end the move to this phone's own relay id (RelayIds.kt) */
     private fun answered(tls: java.net.Socket?, response: Response) {
@@ -203,9 +234,9 @@ class StarkApi(
     @Volatile private var current: String? = null
 
     constructor(link: Link, base: OkHttpClient = OkHttpClient(), onAddressWorked: (String) -> Unit = {}, onRouteChanged: (Route) -> Unit = {},
-        calendar: () -> CalendarChoice = { CalendarChoice.AUTO }, onRelayIds: (String, String?) -> Unit = { _, _ -> }) :
+        calendar: () -> CalendarChoice = { CalendarChoice.AUTO }, onRelayIds: (String, String, String?) -> Unit = { _, _, _ -> }, onTryingAway: () -> Unit = {}) :
         this(link.addresses, link.port, link.fingerprint, link.token, base, onAddressWorked, link.relayUrl, link.relayId, onRouteChanged, calendar,
-            relayIdBefore = link.relayIdBefore, onRelayIds = onRelayIds)
+            relayIdBefore = link.relayIdBefore, onRelayIds = onRelayIds, onTryingAway = onTryingAway)
 
     private fun url(address: String, path: String) = "https://${when (address) {
         WAY_RELAY -> Relay.HOST
@@ -368,6 +399,7 @@ class StarkApi(
         if (homeAgain || !away) lastHomeTry = System.currentTimeMillis()
         val order = routeOrder(addresses, directClient != null, relayClient != null, current, homeAgain)
         var last: Exception? = null
+        var relayFailed: Exception? = null      // why the relay did not reach the PC, for the top bar (AwayWhy)
         var otherDevice: SSLException? = null
         for (address in order) {
             val c = (clientFor(address) ?: continue).let { if (method == "GET") reading(it) else it }      // null: the direct way ended in between
@@ -375,6 +407,7 @@ class StarkApi(
             // without looking at it: when the PC closed it meanwhile (StarkLLM was ended there), the question would be
             // written into it, count as sent, and never have arrived.
             if (method !in RESENDABLE || (address == WAY_RELAY && shedOldRelay)) c.connectionPool.evictAll()
+            if (address == WAY_RELAY || address == WAY_DIRECT) onTryingAway()
             val sending = body?.let(::SendingBody)      // a new one for each try: whether this try began to send
             val reached = Reached()
             val call = c.newCall(build(address, method, path, sending, reached))
@@ -410,6 +443,7 @@ class StarkApi(
                 if (call.isCanceled()) throw e
                 localFile(e)?.let { throw ApiException(if (it.noSpace) Problem.NO_SPACE else Problem.FILE_UNREADABLE, it.cause?.message.orEmpty()) }
                 last = e
+                if (address == WAY_RELAY) relayFailed = e
                 // the PC took the read and is silent: asked once more on the same way (a connection that died quietly
                 // shows then: the new one is not made, and the next way follows)
                 val silent = method == "GET" && reached.pc && e is SocketTimeoutException
@@ -418,8 +452,13 @@ class StarkApi(
                 stopIfSent(method, sending, e)
                 // the direct way failed (another network, a router that dropped it): the relay at once, no second try
                 if (address == WAY_DIRECT && !silent) continue
-                // a read once more on the same address (a connection closed by the PC in between); never a question
-                if (method == "GET") {
+                // a read once more on the same address (a connection closed by the PC in between); never a question.
+                // Not when nothing answers there at all (refused, or no answer within the connect time): that is the
+                // same the second time, and only made the phone say "not reachable" later.
+                // The relay's own "no" (the PC is not there, or did not take the phone in its 10 s) is the same too.
+                val nobodyThere = e is java.net.ConnectException || (e is SocketTimeoutException && !reached.pc) ||
+                    generateSequence<Throwable>(e) { it.cause }.take(8).any { it is RelayClosedException }
+                if (method == "GET" && !nobodyThere) {
                     c.connectionPool.evictAll()        // there may be more connections the PC closed
                     val reachedAgain = Reached()
                     val again = c.newCall(build(address, method, path, body, reachedAgain))
@@ -438,7 +477,7 @@ class StarkApi(
             }
         }
         if (otherDevice != null) throw ApiException(Problem.WRONG_PC, otherDevice.message.orEmpty())
-        throw ApiException(if (relayClient != null) Problem.UNREACHABLE_AWAY else Problem.UNREACHABLE, last?.message.orEmpty())
+        throw ApiException(if (relayClient != null) Problem.UNREACHABLE_AWAY else Problem.UNREACHABLE, last?.message.orEmpty(), awayWhy(relayFailed))
     }
 
     private fun localFile(e: Throwable) = generateSequence(e) { it.cause }.take(8).filterIsInstance<LocalFileException>().firstOrNull()
@@ -464,7 +503,8 @@ class StarkApi(
                 code == "too-many-devices" -> Problem.TOO_MANY_DEVICES
                 code == "not-allowed" -> Problem.NOT_ALLOWED
                 code == "away-off" -> Problem.AWAY_OFF
-                code == "engine-not-ready" || code == "try-later" -> Problem.NOT_READY
+                code == "engine-not-ready" -> Problem.NOT_READY
+                code == "try-later" -> Problem.TOO_MANY_TRIES
                 code == "pair-at-home" -> Problem.PAIR_AT_HOME
                 code == "pc-locked" -> Problem.PC_LOCKED
                 res.code == 401 -> Problem.NOT_SIGNED_IN
@@ -502,7 +542,15 @@ class StarkApi(
 
     /** the PC named this phone's own relay id (relay_id): new relay connections open with it (RelayIds.kt) */
     private fun heard(hello: Hello): Hello {
-        if (relayIds?.moveTo(hello.relayId) == true) {
+        val found = if (relayIds == null) relayToTake(pairedRelayUrl, hello) else null
+        if (found != null) synchronized(this) {
+            if (relayIds != null) return@synchronized
+            val (url, id) = found
+            val ids = RelayIds(id, null, onChange = { now, before -> onRelayIds(url, now, before) })
+            relayClient = relayClientFor(url, ids)
+            relayIds = ids
+            onRelayIds(url, id, null)
+        } else if (relayIds?.moveTo(hello.relayId) == true) {
             shedOldRelay = true
             relayClient?.connectionPool?.evictAll()
         }
@@ -563,6 +611,21 @@ class StarkApi(
     }
 
     suspend fun home(): Home = get("/api/v1/dashboard/home", Home.serializer())
+
+    /** Marks an answer as reported on the PC, or takes the mark back (report null) */
+    suspend fun reportAnswer(messageId: Int, report: AnswerReport?): Reported = withContext(Dispatchers.IO) {
+        val path = "/api/v1/chat/message/$messageId/report"
+        val res = if (report == null) execute("DELETE", path)
+        else execute("PUT", path, json.encodeToString(AnswerReport.serializer(), report).toRequestBody(JSON_TYPE))
+        if (res.code == 404 || res.code == 405) {
+            // the phone link of an older StarkLLM does not know the call; the engine's 404: the answer was deleted there
+            val body = runCatching { res.peekBody(512).string() }.getOrDefault("")
+            res.close()
+            return@withContext if (res.code == 405 || body.contains("not-available-on-phone")) Reported.PC_CANNOT else Reported.GONE
+        }
+        check(res).close()
+        Reported.DONE
+    }
 
     suspend fun inboxCount(): Int = get("/api/v1/dashboard/inbox/count", InboxCount.serializer()).newCount
 
@@ -645,9 +708,10 @@ class StarkApi(
         val scope = this
         val calls = Calls()
         // the coroutine is cancelled, but a thread blocked in a read does not notice that (and a completion handler of
-        // the job runs only after the read ended). This watcher is cancelled with it at once and closes the connection,
-        // which ends the read with an IOException.
-        val watcher = launch(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) {
+        // the job runs only after the read ended). This watcher is cancelled with it and closes the connection, which ends
+        // the read with an IOException. Unconfined: it closes it within cancel() itself, so nothing more goes out after
+        // Cancel or Stop returned (closing the socket does not write to the network).
+        val watcher = launch(Dispatchers.Unconfined, start = CoroutineStart.UNDISPATCHED) {
             try {
                 awaitCancellation()
             } finally {

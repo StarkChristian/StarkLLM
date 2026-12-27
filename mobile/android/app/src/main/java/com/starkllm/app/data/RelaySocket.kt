@@ -55,6 +55,9 @@ class RelaySocketFactory(private val relayUrl: String, private val ids: RelayIds
 /** the relay's answer when the PC is not there: off, not allowed away from home, or not running */
 class RelayClosedException(val status: Int, message: String) : IOException(message)
 
+/** the relay's close code when the PC did not open the phone's stream in its time (relay/server.js, pcWaitMs) */
+internal const val RELAY_PC_DID_NOT_OPEN = 4504
+
 private val EOF = ByteArray(0)
 
 class RelaySocket(private val relayUrl: String, private val ids: RelayIds, private val client: OkHttpClient) : Socket() {
@@ -98,6 +101,7 @@ class RelaySocket(private val relayUrl: String, private val ids: RelayIds, priva
 
     private fun open(id: String, timeout: Int) {
         val mine = ++attempt
+        if (closed) throw IOException("The relay connection is closed")      // closed between two tries: no second one
         incoming.clear()
         failure = null
         ready = CountDownLatch(1)
@@ -113,7 +117,8 @@ class RelaySocket(private val relayUrl: String, private val ids: RelayIds, priva
 
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
                 webSocket.close(1000, null)
-                if (mine == attempt) end(null)
+                // before "ready": the relay closed it because the PC did not take this phone (asleep, or just gone)
+                if (mine == attempt) end(if (!connected && code == RELAY_PC_DID_NOT_OPEN) RelayClosedException(code, "relay $code") else null)
             }
 
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
@@ -202,7 +207,8 @@ class RelaySocket(private val relayUrl: String, private val ids: RelayIds, priva
     override fun close() {
         if (closed) return
         closed = true
-        ws?.close(1000, null)
-        incoming.offer(EOF)
+        // before the relay connected the PC: the handshake is dropped, and a connect() that waits for it ends at once
+        if (connected) ws?.close(1000, null) else ws?.cancel()
+        end(IOException("The relay connection is closed"))
     }
 }

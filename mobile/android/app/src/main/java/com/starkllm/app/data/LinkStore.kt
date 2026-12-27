@@ -79,11 +79,14 @@ class LinkStore(context: Context) {
         write(list.map { if (it.fingerprint == id) it.copy(addresses = listOf(address) + (it.addresses - address)) else it })
     }
 
-    /** the relay ids of a pairing changed (RelayIds.kt): its own id, and the shared one before it while still needed */
-    fun relayIds(id: String, current: String, before: String?) {
+    /**
+     * the relay of a pairing changed (RelayIds.kt): its address (named in hello for a pairing that had none), its own
+     * id, and the shared one before it while still needed
+     */
+    fun relayIds(id: String, url: String, current: String, before: String?) {
         val list = stored()
         if (list.none { it.fingerprint == id }) return
-        write(list.map { if (it.fingerprint == id) it.copy(relayId = current, relayIdBefore = before) else it })
+        write(list.map { if (it.fingerprint == id) it.copy(relayUrl = url, relayId = current, relayIdBefore = before) else it })
     }
 
     fun remove(id: String) {

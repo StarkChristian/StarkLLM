@@ -104,8 +104,10 @@ def folder_visible(user_id: int):
 
 
 def visible_chat_ids(user_id: int):
+    """The chats the account finds in the search: its own, not a temporary one (services/temporary_chat.py)."""
+    from app.services.temporary_chat import listed
     return (select(models.Chat.id).join(models.Workspace, models.Chat.workspace_id == models.Workspace.id)
-            .where(chat_visible(user_id)))
+            .where(chat_visible(user_id), listed()))
 
 
 def shared_document_ids(user_id: int):
@@ -275,7 +277,7 @@ def invite(db, workspace_id: int, owner_id: int, username: str) -> models.Worksp
     ws = _owned_shared(db, workspace_id, owner_id)
     user = _account_named(db, (username or "").strip())
     if user is None:
-        raise HouseholdError("no_account", "There is no account with this name on this PC.", 404)
+        raise HouseholdError("no_account", "There is no account with this name on this computer.", 404)
     if user.id == owner_id:
         raise HouseholdError("self", "You are already in this workspace.")
     m = db.query(models.WorkspaceMember).filter_by(workspace_id=ws.id, user_id=user.id).first()
@@ -329,7 +331,7 @@ def decline(db, workspace_id: int, user_id: int):
 
 def _forget_member_data(db, ws: models.Workspace, user_id: int):
     """What a member kept privately in the shared workspace goes when they leave: their chats and messages, chat
-    folders, memories and reminders. The shared letters and decisions stay with the workspace."""
+    folders, memories, reminders and hint choices. The shared letters and decisions stay with the workspace."""
     chat_ids = [c.id for c in db.query(models.Chat.id).filter(models.Chat.workspace_id == ws.id, models.Chat.user_id == user_id)
                 .execution_options(**models.WITH_TRASH)]
     # letters of the workspace in the member's trash go to the owner's: they belong to the household
@@ -342,9 +344,9 @@ def _forget_member_data(db, ws: models.Workspace, user_id: int):
     db.query(models.ChatFolder).filter(models.ChatFolder.workspace_id == ws.id,
                                        models.ChatFolder.user_id == user_id).delete(synchronize_session=False)
     doc_ids = select(models.Document.id).where(models.Document.workspace_id == ws.id)
-    db.query(models.DeadlineReminder).filter(models.DeadlineReminder.user_id == user_id,
-                                             models.DeadlineReminder.scope == "ws",
-                                             models.DeadlineReminder.document_id.in_(doc_ids)).delete(synchronize_session=False)
+    for own in (models.DeadlineReminder, models.HintState):     # reminders and hint choices are the member's own
+        db.query(own).filter(own.user_id == user_id, own.scope == "ws", own.document_id.in_(doc_ids)) \
+            .delete(synchronize_session=False)
     try:
         from app.services.memory_service import memory_service
         memory_service.clear_memories(memory_scope(ws, user_id))

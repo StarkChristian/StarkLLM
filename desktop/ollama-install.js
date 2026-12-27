@@ -117,7 +117,7 @@ async function installOllama({ onStatus = () => {}, log = () => {}, deps = {} } 
     }, 5, (hop) => {
       try {
         guard.begin('ollama_install', hop, 'Download of the Ollama installer (redirect)').finish({});
-      } catch (e) {
+      } catch {
         // the switch was turned on during the download: the signal ends it; this callback must not throw
       }
     }, announced.signal));
@@ -131,14 +131,14 @@ async function installOllama({ onStatus = () => {}, log = () => {}, deps = {} } 
   const sig = await d.signature(target);
   log(`Ollama installer signature: ${sig.status}, ${sig.subject}`);
   if (!trusted(sig)) {
-    try { fs.rmSync(target, { force: true }); } catch (e) { /* temp file */ }
+    try { fs.rmSync(target, { force: true }); } catch { /* temp file */ }
     throw new Error(t('The downloaded file is not validly signed by Ollama ({status}), so it was not run. Install Ollama from ollama.com instead.', { status: sig.status || 'no signature' }));
   }
   onStatus(t('Installing Ollama (about a minute)...'), null);
   try {
     await d.runInstaller(target);
   } finally {
-    try { fs.rmSync(target, { force: true }); } catch (e) { /* temp file */ }
+    try { fs.rmSync(target, { force: true }); } catch { /* temp file */ }
   }
   log('Ollama installed');
 }

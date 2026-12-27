@@ -114,7 +114,7 @@ class RelayMoveEndToEndTest {
     /** a pairing in the middle of the move, away from home: only the relay */
     private fun api() = StarkApi(emptyList(), pc.port, Pinning.fingerprintOf(pcCertificate.certificate), "TOKEN", base,
         relayUrl = "wss://relay.example.org:${relay.port}", relayId = own, relayIdBefore = shared,
-        onRelayIds = { now, before -> kept += now to before })
+        onRelayIds = { _, now, before -> kept += now to before })
 
     @Test
     fun aHelloOnTheOwnIdEndsTheMove() = runBlocking {

@@ -44,3 +44,15 @@ class RelayIds(
         onChange(current, null)
     }
 }
+
+/**
+ * hello for a pairing without a relay (the computer's pairing code named none): relay_url together with a valid
+ * relay_id gives both, the address only when it passes [Relay.validUrl]. A pairing that has a relay keeps its address
+ * whatever relay_url says (desktop/test/fixtures/relay-id-move.json). The address and the id to take, or null.
+ */
+internal fun relayToTake(pairedRelayUrl: String?, hello: Hello): Pair<String, String>? {
+    if (pairedRelayUrl != null) return null
+    val url = hello.relayUrl ?: return null
+    val id = hello.relayId ?: return null
+    return (url to id).takeIf { Relay.validUrl(url) && Relay.ID.matches(id) }
+}

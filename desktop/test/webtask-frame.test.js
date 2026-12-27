@@ -429,11 +429,23 @@ test('stop during the glide: no click, no pointer', () => run(async () => {
 
 test('the button became another, risky one during the glide: not clicked; a field became a password: not typed', () => run(async () => {
   const wc = shown().webContents;
-  found = { hit: { label: 'Buy now' } };
+  found = { hit: { label: 'Delete account' } };
   steps.push({ name: 'click', arguments: { element: 1 } });
   // the user is asked about what is there now; nothing is pressed meanwhile
   await until(() => has('ask'), 'ask');
-  assert.equal(events.find((e) => e.type === 'ask').text, 'Buy now');
+  assert.equal(events.find((e) => e.type === 'ask').text, 'Delete account');
+  assert.ok(!did('click'));
+  assert.deepEqual(wc.input, []);
+}));
+
+test('the button became one that pays during the glide: not asked, not clicked, the task stops at the user\'s step', () => run(async () => {
+  const wc = shown().webContents;
+  found = { hit: { label: 'Buy now' } };
+  steps.push({ name: 'click', arguments: { element: 1 } });
+  await until(() => has('answer'), 'answer');
+  assert.ok(!has('ask'));
+  assert.ok(!has('stopped'));
+  assert.deepEqual(events.find((e) => e.type === 'answer').facts, { userStep: { text: 'Buy now' } });
   assert.ok(!did('click'));
   assert.deepEqual(wc.input, []);
 }));

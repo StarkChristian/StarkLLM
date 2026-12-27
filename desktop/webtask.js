@@ -22,6 +22,7 @@ const os = require('os');
 const { engineBase } = require('./native-engine');
 const path = require('path');
 const { spawn, execFile } = require('child_process');
+// runTask stops at paying, buying and moving money: the user's own step, never a click (webtask-userstep.js)
 const { runTask, findingsOf } = require('./webtask-core');
 const { readSettings, writeCookies } = require('./webtask-settings');
 const { taskLanguage } = require('./task-language');
@@ -707,8 +708,8 @@ function setupPage(view, id) {
     wc.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`).catch(() => {});
   });
   // the history of this window: the pages the user and the tasks opened in it (not the hidden scheduled runs)
-  wc.on('did-navigate', (_event, url) => { if (getProfile().visit(url, '', taskWorksIn(id))) touched(); });
-  wc.on('did-navigate-in-page', (_event, url, isMainFrame) => { if (isMainFrame && getProfile().visit(url, wc.getTitle(), taskWorksIn(id))) touched(); });
+  wc.on('did-navigate', (_event, url) => { if (getProfile().visit(url, '', taskWorksIn(id), Boolean(current && current.temporary && current.tabId === id))) touched(); });
+  wc.on('did-navigate-in-page', (_event, url, isMainFrame) => { if (isMainFrame && getProfile().visit(url, wc.getTitle(), taskWorksIn(id), Boolean(current && current.temporary && current.tabId === id))) touched(); });
   icons.watch(wc, () => !localOfTab(id) && !taskWorksIn(id));
   wc.on('page-title-updated', (_event, title) => { getProfile().titleOf(wc.getURL(), title); touched(); });
   // links that would open a new window: a new tab, or the same page while a task works there
@@ -1276,7 +1277,7 @@ function electronBrowser(getWindow = null, signal = null) {
       if (bad || info.focused === false) return { stopped: bad || 'changed' };
       if (stop()) { if (!hidden) hidePointer(); return { stopped: 'taken' }; }
       mayAct();
-      const step = acts.effect ? hold.begin({ wcId: wc.id, host: hostOf(wc.getURL()), level: acts.effectLevel || 'all', pays: acts.pays, decide: acts.effect }) : null;
+      const step = acts.effect ? hold.begin({ wcId: wc.id, host: hostOf(wc.getURL()), level: acts.effectLevel || 'all', pays: acts.pays, wide: acts.wide, decide: acts.effect }) : null;
       try {
         if (pointer && !hidden) sendPointer({ type: 'typing', on: true });
         if (acts.fill) { const f = await inPage(wc, `window.__starkllm.fillValue(${Number(i)}, ${JSON.stringify(String(text))})`); if (!f || !f.ok) throw new Error('the field did not take the value'); } else if (info.spin) await spinTo(wc, i, info.spin, text); else { if (info.chip) sendInput(wc, { type: 'keyDown', keyCode: 'Backspace' }, { type: 'keyUp', keyCode: 'Backspace' }); if (!hidden && VISIBLE_STEPS && win && win.isVisible() && !win.isMinimized()) await frame.typeInParts(text, { insert: (s) => wc.insertText(s), stop, wait: sleep }); else await wc.insertText(String(text)); }
@@ -1617,7 +1618,7 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
       maxSteps: 20, maxMinutes: 8, lookOnly: true, model: fit.profile, contextWindow: () => contextSizer().maxContext(s.model), cookies: readSettings(settingsFile(), fs).cookies,
       planner: fit.profile && fit.profile.planner ? ollamaChat(fit.profile.planner, current) : null,
     });
-    result = { status: r.status, answer: r.answer || r.error || '', url };
+    result = { status: r.status, answer: r.answer || r.error || '', url, userStep: Boolean(r.facts && r.facts.userStep) };
   } catch (e) {
     result = { status: 'error', answer: String(e && e.message), url };
   } finally {
@@ -1768,7 +1769,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     // a model of this PC, without a project folder. Decided here, once, for the whole task.
     const local = browserOn && !terminal && !where.cloud ? localAllow.taskOrigin(task, localList()) : '';
     const line = createLine({ changed: () => { if (current && current.line === line) sendBar(); } });
-    current = { id, signal, sender, local, line };
+    current = { id, signal, sender, local, line, temporary: opts.temporary === true }; // temporary: a task of a temporary chat, its pages stay out of the history
     userHid = false; // a new task: the window comes forward again
     const send = (e) => {
       if (!sender.isDestroyed()) sender.send('webtask:event', { id, ...e });
@@ -2003,6 +2004,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     return { url, title: wc.getTitle(), text: String(text || '') };
   }));
 
+  ipcMain.handle('webtask:temporary-closed', allowed(async () => (current && current.temporary && !current.scheduled ? (await stopTask(), { ok: true }) : { ok: false }))); // its chat was closed: the task ends
   ipcMain.handle('webtask:stop', allowed(stopTask = async () => {
     if (current && !current.scheduled && current.stopAsked && Date.now() - current.stopAsked >= STOP_GRACE_MS) {
       // stopped before and still not ended (a step that does not come back): the chat is not held by it any longer;

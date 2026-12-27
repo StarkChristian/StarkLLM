@@ -43,14 +43,16 @@ class RelayIdMoveFixtureTest {
     @Test
     fun everyHelloCase() {
         val cases = fixture["hello"]!!.jsonArray
-        assertTrue(cases.size >= 10)
+        assertTrue(cases.size >= 21)
         for (c in cases.map { it.jsonObject }) {
             val name = c["name"]!!.jsonPrimitive.content
             val l = link(c["link"]!!.jsonObject)
             // the hello as the phone reads it from the PC
             val hello = json.decodeFromString(Hello.serializer(), c["hello"].toString())
-            l.ids?.moveTo(hello.relayId)
-            assertEquals(name, then(c["then"]!!.jsonObject), l.now)
+            // a pairing without a relay may be given one (relay_url); one with a relay moves its id (StarkApi.heard)
+            val taken = if (l.ids == null) relayToTake(l.relayUrl, hello) else null
+            if (taken == null) l.ids?.moveTo(hello.relayId)
+            assertEquals(name, then(c["then"]!!.jsonObject), taken?.let { listOf(it.first, it.second, null) } ?: l.now)
         }
     }
 

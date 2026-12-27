@@ -47,6 +47,7 @@ const connections = require('./connections');
 const openWith = require('./open-with');
 const { macMenuTemplate } = require('./mac-menu');
 const { createConfirm } = require('./native-confirm');
+const { createPairAttention } = require('./pair-attention');
 const { showText } = require('./long-text');
 
 let mainWindow = null;
@@ -220,7 +221,7 @@ function initApp() {
   ipcMain.handle('watch:chosen-only', (event) => fromApp(event) && runsWithoutDocker());
   ipcMain.handle('watch:add', async (event, session, f) => {
     const folder = String((f && f.folder_path) || '');
-    if (!chosenFolders.has(folder)) return { ok: false, status: 403, detail: 'This can only be done in the StarkLLM window on this PC.' };
+    if (!chosenFolders.has(folder)) return { ok: false, status: 403, detail: 'This can only be done in the StarkLLM window on this computer.' };
     const r = await askEngine(event, 'A folder to watch, chosen in the folder dialog', '/api/v1/watch-folders/', {
       folder_path: folder, workspace_id: Number(f.workspace_id) || 0, import_existing: Boolean(f.import_existing), move_imported: Boolean(f.move_imported)
     }, { authorization: `Bearer ${String(session || '')}` });
@@ -423,12 +424,7 @@ function createMainWindow() {
     showUntrusted();
   });
 
-  mainWindow.on('close', (_event) => {
-    if (!isQuitting) {
-      // Allow standard close on Windows
-      mainWindow = null;
-    }
-  });
+  mainWindow.on('close', () => { if (!isQuitting) mainWindow = null; }); // the standard close on Windows
 }
 
 // fraction: 0..1 for a download with a known size (the bar then shows it), otherwise the bar is an animation.
@@ -447,17 +443,25 @@ function setSplashStatus(text, fraction) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setProgressBar(f == null ? -1 : f);
 }
 
+// An engine that ends or hangs is started again (engine-watch-core.js); the app page stays and hears it (engine-back.js)
+const engineBack = require('./engine-back').createEngineBack({ window: () => mainWindow, isApp: (url) => sameOrigin(url, APP_URL), keys: () => keyManager(),
+  unlock: () => unlockEngine(), relock: () => { engineUnlocked = false; }, obtain: () => local.obtain(), askPassphrase, log: logLine });
+const engineWatch = require('./engine-watch-core').createEngineWatch({ native: nativeEngine, log: logLine, down: engineBack.down, back: engineBack.back,
+  askAlive: (ms) => localFetch(`${apiUrl()}/alive`, { timeoutMs: ms }), power: () => require('electron').powerMonitor, // a hung engine
+  restart: () => startEngine(APP_URL, () => {}),
+  gaveUp: () => showEngineProblem({ ok: false, native: true, stage: 'engine', warnings: [], detail: t('The StarkLLM engine stopped and could not be started again. Its log is in {log}.', { log: path.join(app.getPath('userData'), 'engine-native.log') }) }) });
+
 // Starts Docker, Ollama and the engine (see engine.js), then shows the app or a page that says what is missing.
 async function startAndLoad() {
-  if (starting) return;
-  starting = true;
+  if (starting || engineWatch.busy()) return; // a restart of the watch under way finishes first
+  starting = true; engineWatch.stop();
   let result;
   try {
     result = await startEngine(APP_URL, setSplashStatus);
   } catch (e) {
     result = { ok: false, stage: 'engine', detail: t('Unexpected error: {error}', { error: e.message }) };
   }
-  starting = false;
+  starting = false; if (result.ok) engineWatch.started({ fresh: true });
   if (!mainWindow || mainWindow.isDestroyed()) return;
   if (result.ok && result.ollama && !result.warnings.length) {
     await showApp();
@@ -775,13 +779,14 @@ function registerBackupHandlers() {
 // Settings > Phone (phonelink.js): the Android app on the home network. Off until the user turns it on; it starts once
 // the engine runs and stops while the app is fully offline.
 let phoneLink = null;
+const pairAttention = createPairAttention({ getWindow: () => mainWindow, open: () => openMainWindow(), app });   // a phone asking to pair
 function phone() {
   if (!phoneLink) {
     phoneLink = createPhoneLink({
       dir: path.join(app.getPath('userData'), 'phone'),
       guard,
       getApi: () => ({ url: apiUrl(), token: local.current() }),
-      engineReady: () => trust.current(apiUrl()),
+      engineReady: async () => engineWatch.up() && trust.current(apiUrl()), // not while the watch starts it again
       locked: () => require('./hello-lock').isLocked(), // the app lock: phones wait until StarkLLM is unlocked on the PC
       // tests of phones away from home in the home network: only connections through the relay (127.0.0.1) are taken
       ...(process.env.STARKLLM_PHONE_RELAY_ONLY === '1' ? { remoteAllowed: (address) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(String(address)) } : {}),
@@ -802,9 +807,7 @@ function phone() {
       unseal: (data) => keychain.openText(Buffer.from(data, 'base64')),
       log: logLine,
       version: app.getVersion(),
-      onChange: () => {
-        if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('phone:changed');
-      },
+      onChange: () => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('phone:changed'); if (phoneLink) pairAttention(phoneLink.status()); },
       // what the phone's "This PC" page shows; no paths, keys or file names
       pcStatus: () => {
         const b = backupScheduler().status();
@@ -873,10 +876,11 @@ function registerPhoneLinkHandlers() {
     if (!user) return { error: 'no-account' };
     if (!(await yes('pair'))) return notDone();
     const session = await phoneSessionFor(String(token));
-    const p = phone().startPairing({ user, session });
+    const p = await phone().preparePairing({ user, session });
     return p.error ? p : { ...p, qr: qrMatrix(p.uri) };
   }));
   ipcMain.handle('phone:cancel-pair', allowed(() => phone().cancelPairing()));
+  ipcMain.handle('phone:answer-pair', allowed((id, allow) => phone().answerPairing(String(id || ''), allow === true)));
   ipcMain.handle('phone:remove', allowed((id) => phone().removeDevice(String(id || ''))));
   ipcMain.handle('phone:set-level', allowed(async (id, level) => {
     const d = (phone().status().devices || []).find((x) => x.id === String(id || ''));
@@ -900,11 +904,7 @@ function startBackupSchedule() {
 async function showApp() {
   if (!(await ours(APP_URL))) { await showUntrusted(); return; }   // before any key, password or session
   if (!engineUnlocked) {
-    if (keyManager().status().passphrase) {
-      await lockEngine({ apiUrl: apiUrl(), secret: engineSecret() });
-      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadFile(UNLOCK_PAGE, { query: { lang: i18n.language(), ...(process.platform === 'darwin' ? { computer: 'Mac' } : {}) } });
-      return;                                     // the passphrase page calls showApp() again once the key is handed over
-    }
+    if (keyManager().status().passphrase) { await askPassphrase(); return; } // its page calls showApp() again once the key is handed over
     // a Mac may be asking for its Keychain: the start waits a short while, then the app opens and takes the key later
     if (!keyManager().status().hasKey || (await keyStart.keyAtStart())) await unlockEngine();
   }
@@ -918,6 +918,8 @@ async function showApp() {
   // the backup passphrase and the phones' sessions are sealed by the key store: after its answer (keychain-start.js)
   keyStart.open(() => { startBackupSchedule(); phone().start().catch((e) => logLine(`phone link: ${e.message}`)); });
 }
+
+async function askPassphrase() { await lockEngine({ apiUrl: apiUrl(), secret: engineSecret() }); if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadFile(UNLOCK_PAGE, { query: { lang: i18n.language(), ...(process.platform === 'darwin' ? { computer: 'Mac' } : {}) } }); }
 
 // The key store of the computer while the app starts (keychain-start.js): a Mac that asks for its Keychain holds nothing up
 const keyStart = createKeychainStart({ keychain, t, log: logLine, dataDir: () => app.getPath('userData'), status: (text) => setSplashStatus(text), unlock: () => unlockEngine(),
