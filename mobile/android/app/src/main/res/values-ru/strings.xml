@@ -335,7 +335,7 @@
     <string name="language_system">Язык телефона</string>
     <string name="pc_checking">Подключение…</string>
     <string name="pc_checking_away">Подключение вне дома…</string>
-    <string name="pc_unreachable_pc_not_online">Недоступен · компьютер не в сети (спит, выключен или StarkLLM закрыт)</string>
+    <string name="pc_unreachable_pc_not_online">Недоступен · компьютер не в сети (в спящем режиме, выключен или StarkLLM закрыт)</string>
     <string name="pc_unreachable_no_internet">Недоступен · на этом телефоне нет интернета</string>
     <string name="pc_unreachable_relay_down">Недоступен · ретранслятор StarkLLM не отвечает</string>
     <string name="pc_not_online_short">Компьютер не в сети</string>
