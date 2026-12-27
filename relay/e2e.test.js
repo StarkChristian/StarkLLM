@@ -162,7 +162,7 @@ test('relay ids per phone: a removed phone is refused at the relay, an id takes 
         let text = ''; res.on('data', (c) => { text += c; }); res.on('end', () => resolve(JSON.parse(text)));
       });
       req.on('error', reject);
-      req.end(JSON.stringify({ code: q.get('c'), name }));
+      req.end(JSON.stringify({ code: q.get('c'), name })); allowWhenAsked(link).catch(reject);
     });
     return { id: q.get('i'), pin: q.get('f'), device: paired.device_id, headers: { [DEVICE_HEADER]: paired.token } };
   };
