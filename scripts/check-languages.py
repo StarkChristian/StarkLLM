@@ -20,6 +20,7 @@ TRANSLATIONS = re.compile(
     # what a Mac shows instead of texts about Windows: every language in one file
     r"|frontend/src/i18n/mac/texts\.json|frontend/help/mac\.json|desktop/locales-mac\.json"
     r"|desktop/unlock\.html"
+    r"|docs/design/ai-notices-wording\.json"  # the AI notices in every UI language (docs/design/ai-notices.md)
     r"|desktop/webtask-risky/(ar|fa)\.json"  # words on a button that mean "the user decides" (webtask-core.js)
     r"|desktop/schedule-words/(ar|fa)\.json"  # currency names and status words of scheduled answers (schedule-values.js)
     r"|desktop/test/fixtures/schedule-values\.json"  # Persian and Arabic answers the tests of schedule-values.js read

@@ -72,6 +72,9 @@ def test_a_label_line_with_the_answer_after_it_keeps_the_answer():
 @pytest.mark.parametrize("code, words", [
     ("ja", ["回答", SOURCE]), ("en", ["could not write", SOURCE]), ("de", ["Antwort", SOURCE]),
     ("tr", ["yanıt", SOURCE]), ("zh", ["回答", SOURCE]), ("ar", [SOURCE]), ("fa", [SOURCE]), ("pt", ["resposta", SOURCE]),
+    ("ru", ["ответ", SOURCE]),
+    ("hi", ["जवाब", SOURCE]),
+    ("id", ["jawaban", SOURCE]),
 ])
 def test_the_note_is_in_the_question_language_and_names_the_source(code, words):
     note = no_answer_message(code, SOURCE)
@@ -294,3 +297,25 @@ def test_portuguese_notes():
     assert no_answer_message("pt").startswith("Desta vez não consegui")
     assert tool_not_run_message("pt") != tool_not_run_message("en") and "ferramenta" in tool_not_run_message("pt")
     assert FAKE_CLAIM.search("Com base no resultado da ferramenta, a pasta tem três arquivos.")
+
+
+def test_russian_notes():
+    from app.services.answer_guard import FAKE_CLAIM
+    assert no_answer_message("ru").startswith("На этот раз не получилось")
+    assert tool_not_run_message("ru") != tool_not_run_message("en") and "Инструмент" in tool_not_run_message("ru")
+    assert FAKE_CLAIM.search("Судя по результату инструмента, в папке три файла.")
+
+
+def test_indonesian_notes():
+    from app.services.answer_guard import FAKE_CLAIM
+    assert no_answer_message("id").startswith("Kali ini saya tidak dapat menulis jawaban")
+    assert tool_not_run_message("id") != tool_not_run_message("en") and "Alat belum" in tool_not_run_message("id")
+    assert FAKE_CLAIM.search("Berdasarkan hasil alat, ada tiga file di folder itu.") and FAKE_CLAIM.search("Hasil pemanggilan tool:")
+    assert not FAKE_CLAIM.search("Hasil alat ukur itu tertulis di surat.") and not FAKE_CLAIM.search("Hasil rapat ada di file ini.")
+
+
+def test_hindi_notes():
+    from app.services.answer_guard import FAKE_CLAIM
+    assert no_answer_message("hi").startswith("इस बार ठीक जवाब नहीं लिखा जा सका")
+    assert tool_not_run_message("hi") != tool_not_run_message("en") and "टूल" in tool_not_run_message("hi")
+    assert FAKE_CLAIM.search("टूल के नतीजे के अनुसार फ़ोल्डर में तीन फ़ाइलें हैं।")

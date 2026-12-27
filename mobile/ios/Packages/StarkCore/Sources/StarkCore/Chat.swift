@@ -103,7 +103,31 @@ public struct AnswerSources: Decodable, Equatable, Sendable {
     }
 }
 
+/// "Report this answer": the user's mark on an answer, kept on the PC with the answer (backend: answer_reports.py)
+public struct AnswerReport: Codable, Equatable, Sendable {
+    public static let reasons = ["offensive", "wrong", "other"]
+    /// the PC counts code points and refuses more
+    public static let maxNote = 500
+
+    public var reason: String
+    public var note: String?
+
+    /// a note that is too long is cut; an empty one is none
+    public init(reason: String, note: String? = nil) {
+        let text = Self.cut((note ?? "").trimmingCharacters(in: .whitespacesAndNewlines))
+        (self.reason, self.note) = (reason, text.isEmpty ? nil : text)
+    }
+
+    /// The start of a text with at most `limit` code points, exactly as the PC and the Android app count and cut. An emoji
+    /// of several code points (a family) can lose its last ones at the limit there too.
+    public static func cut(_ text: String, limit: Int = maxNote) -> String {
+        String(String.UnicodeScalarView(text.unicodeScalars.prefix(limit)))
+    }
+}
+
 public struct SessionMessage: Decodable, Equatable, Sendable {
+    /// the PC's number of the message; an older PC sends none
+    public var id: Int?
     public var role: String
     public var content: String
     public var sources: AnswerSources
@@ -112,17 +136,23 @@ public struct SessionMessage: Decodable, Equatable, Sendable {
     public var status: String
     /// the PC says how its answers ended; older ones send no status at all
     public var saysHowItEnded: Bool
+    /// the user reported this answer
+    public var report: AnswerReport?
 
-    enum CodingKeys: String, CodingKey { case role, content, sources, status }
+    enum CodingKeys: String, CodingKey { case id, role, content, sources, status, report }
 
-    public init(role: String, content: String, sources: AnswerSources = .none, status: String = "complete",
-                saysHowItEnded: Bool = true) {
+    public init(id: Int? = nil, role: String, content: String, sources: AnswerSources = .none, status: String = "complete",
+                saysHowItEnded: Bool = true, report: AnswerReport? = nil) {
+        (self.id, self.report) = (id, report)
         (self.role, self.content, self.sources, self.status) = (role, content, sources, status)
         self.saysHowItEnded = saysHowItEnded
     }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
+        // both are extras: anything odd in them is "none", never a chat that cannot be read
+        id = (try? c.decodeIfPresent(Int.self, forKey: .id)) ?? nil
+        report = (try? c.decodeIfPresent(AnswerReport.self, forKey: .report)) ?? nil
         role = try c.decode(String.self, forKey: .role)
         content = try c.value(.content, "")
         sources = (try? c.decodeIfPresent(AnswerSources.self, forKey: .sources)) ?? .none
@@ -178,7 +208,8 @@ public struct ChatSession: Decodable, Equatable, Sendable {
                 // stopped before its first word: the PC keeps an English mark, the app says it in its own language
                 let mark = $0.role == "assistant" && $0.content.trimmingCharacters(in: .whitespacesAndNewlines) == Self.stoppedMark
                 return ChatLine(role: $0.role, text: mark ? "" : $0.content, sources: $0.sources, streaming: $0.status == "generating",
-                                failed: $0.status == "error", stopped: mark || $0.status == "stopped", incomplete: !mark && $0.status == "incomplete")
+                                failed: $0.status == "error", stopped: mark || $0.status == "stopped", incomplete: !mark && $0.status == "incomplete",
+                                id: $0.id, report: $0.report)
             }
     }
 
@@ -199,14 +230,19 @@ public struct ChatLine: Equatable, Sendable {
     public var stopped: Bool
     /// the PC was closed, or the connection ended, while it was written
     public var incomplete: Bool
+    /// the PC's number of the message; none while it is being written, and from an older PC
+    public var id: Int?
+    public var report: AnswerReport?
 
     public init(role: String, text: String, sources: AnswerSources = .none, streaming: Bool = false, failed: Bool = false,
-                stopped: Bool = false, incomplete: Bool = false) {
+                stopped: Bool = false, incomplete: Bool = false, id: Int? = nil, report: AnswerReport? = nil) {
+        (self.id, self.report) = (id, report)
         (self.role, self.text, self.sources, self.streaming, self.failed) = (role, text, sources, streaming, failed)
         (self.stopped, self.incomplete) = (stopped, incomplete)
     }
 
     public var isQuestion: Bool { role == "user" }
+    public var reported: Bool { report != nil }
 }
 
 /// The engine names a source "file (locator)" in English: "letter.pdf (Page 2 (OCR))", "IMG_1.jpg (Image (OCR))",

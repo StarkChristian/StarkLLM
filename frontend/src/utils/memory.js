@@ -47,7 +47,7 @@ export function splitMemorySources(list) {
 export function memorySwitches(data) {
   const d = data && typeof data === 'object' ? data : {};
   return {
-    memory: typeof d.memory === 'boolean' ? d.memory : true,
+    memory: typeof d.memory === 'boolean' ? d.memory : false,  // off unless the user turned it on (owner's decision)
     recall: typeof d.recall === 'boolean' ? d.recall : false,
     indexed: Number.isInteger(d.indexed) && d.indexed > 0 ? d.indexed : 0,
   };
