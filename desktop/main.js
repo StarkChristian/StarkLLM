@@ -47,6 +47,7 @@ const connections = require('./connections');
 const openWith = require('./open-with');
 const { macMenuTemplate } = require('./mac-menu');
 const { createConfirm } = require('./native-confirm');
+const { createPairAttention } = require('./pair-attention');
 const { showText } = require('./long-text');
 
 let mainWindow = null;
@@ -777,6 +778,7 @@ function registerBackupHandlers() {
 // Settings > Phone (phonelink.js): the Android app on the home network. Off until the user turns it on; it starts once
 // the engine runs and stops while the app is fully offline.
 let phoneLink = null;
+const pairAttention = createPairAttention({ getWindow: () => mainWindow, open: () => openMainWindow(), app });   // a phone asking to pair
 function phone() {
   if (!phoneLink) {
     phoneLink = createPhoneLink({
@@ -804,9 +806,7 @@ function phone() {
       unseal: (data) => keychain.openText(Buffer.from(data, 'base64')),
       log: logLine,
       version: app.getVersion(),
-      onChange: () => {
-        if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('phone:changed');
-      },
+      onChange: () => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('phone:changed'); if (phoneLink) pairAttention(phoneLink.status()); },
       // what the phone's "This PC" page shows; no paths, keys or file names
       pcStatus: () => {
         const b = backupScheduler().status();
@@ -879,6 +879,7 @@ function registerPhoneLinkHandlers() {
     return p.error ? p : { ...p, qr: qrMatrix(p.uri) };
   }));
   ipcMain.handle('phone:cancel-pair', allowed(() => phone().cancelPairing()));
+  ipcMain.handle('phone:answer-pair', allowed((id, allow) => phone().answerPairing(String(id || ''), allow === true)));
   ipcMain.handle('phone:remove', allowed((id) => phone().removeDevice(String(id || ''))));
   ipcMain.handle('phone:set-level', allowed(async (id, level) => {
     const d = (phone().status().devices || []).find((x) => x.id === String(id || ''));

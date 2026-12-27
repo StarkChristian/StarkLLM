@@ -13,7 +13,7 @@ from app.services import hints_service
 
 SOON_DAYS = 7          # "due soon": today and the next seven days, as in the deadline list
 MAX_ITEMS = 5          # items per section; count gives the whole number
-KINDS = ("overdue", "due_soon", "hint", "new_documents")   # the order of the sections
+KINDS = ("overdue", "due_soon", "hint", "new_documents", "open_tasks")   # the order of the sections
 
 # the fixed English words the card translates (the same as the deadline list's labels in the app)
 LABELS = {"deadline": "Deadline", "payment": "Payment", "appointment": "Appointment", "objection": "Objection deadline"}
@@ -51,6 +51,15 @@ def _document_item(doc: Dict) -> Dict:
             "action": None}
 
 
+def _task_item(task: Dict) -> Dict:
+    # the task as the user confirmed it from a meeting (its words are the title, as in the inbox's task list)
+    return {"id": f"task:{task['id']}", "title": task["text"], "date": task["due_date"], "days": task["days"],
+            "kind_of_date": "task", "amount": None, "note_key": "Task from a meeting",
+            "source": {"scope": "ws", "document_id": task["document_id"], "workspace_id": task.get("workspace_id"),
+                       "filename": task.get("filename"), "page": None, "line": None, "seconds": task.get("seconds")},
+            "action": None}
+
+
 def _open(d: Dict) -> bool:
     return not d.get("done") and not d.get("past") and not d.get("incoming")
 
@@ -60,10 +69,12 @@ def _section(kind: str, items: List[Dict]) -> Dict:
 
 
 def brief(deadlines: Iterable[Dict], hints: Optional[Dict], documents: Iterable[Dict], today: str,
-          since: Optional[str] = None, now: Optional[datetime] = None) -> Dict:
+          since: Optional[str] = None, now: Optional[datetime] = None, tasks: Iterable[Dict] = ()) -> Dict:
     """{"generated_at", "today", "sections": [{"kind", "count", "items"}]}, in the order of KINDS; a section with no
     items is left out. hints: hints_service.hints() or None when the user turned hints off. since: only letters added at
-    or after this ISO time count as new (the last brief); without it, every letter still marked new."""
+    or after this ISO time count as new (the last brief); without it, every letter still marked new. tasks: the meeting
+    tasks (api/meetings.task_list); those not done whose day has passed or comes within SOON_DAYS are open tasks, soonest
+    first; a task without a day is not in the brief (it would be there every morning)."""
     deadlines = [d for d in deadlines if _open(d)]
     overdue = [_deadline_item(d) for d in deadlines if d["days"] < 0]
     soon = [_deadline_item(d) for d in deadlines if 0 <= d["days"] <= SOON_DAYS]
@@ -72,8 +83,11 @@ def brief(deadlines: Iterable[Dict], hints: Optional[Dict], documents: Iterable[
     new = [_document_item(doc) for doc in documents
            if doc.get("status") == "new" and (not since or (doc.get("added") or "") >= since)]
     new.sort(key=lambda i: i["date"], reverse=True)
+    open_tasks = sorted((t for t in tasks if not t.get("done") and t.get("due_date") and t.get("days") is not None
+                         and t["days"] <= SOON_DAYS), key=lambda t: (t["due_date"], t.get("seconds") or 0))
     sections = [_section("overdue", overdue), _section("due_soon", soon),
-                {"kind": "hint", "count": hint_count, "items": hinted}, _section("new_documents", new)]
+                {"kind": "hint", "count": hint_count, "items": hinted}, _section("new_documents", new),
+                _section("open_tasks", [_task_item(t) for t in open_tasks])]
     return {"generated_at": (now or datetime.now(timezone.utc)).isoformat(timespec="seconds"), "today": today,
             "sections": [s for s in sections if s["count"]]}
 

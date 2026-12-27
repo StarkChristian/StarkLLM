@@ -3281,5 +3281,10 @@
   "language, model, other model, Persian, Arabic, Japanese": "dil, model, başka model, Farsça, Arapça, Japonca",
   "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "Yalnızca bu bilgisayarda zaten olan yapay zekâ modelleri arasında. Hiçbir şey indirilmez ve kendi seçtiğiniz model korunur.",
   "Show a tip when a better model for my language is not installed": "Dilim için daha iyi bir model kurulu değilse ipucu göster",
-  "tip, better model, install, Persian, Turkish": "ipucu, daha iyi model, yükle, kur, Farsça, Türkçe"
+  "tip, better model, install, Persian, Turkish": "ipucu, daha iyi model, yükle, kur, Farsça, Türkçe",
+  "A phone wants to connect": "Bir telefon bağlanmak istiyor",
+  "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "“{name}” bu bilgisayara bağlanmak istiyor. Yalnızca telefonunuz aynı kodu gösteriyorsa izin verin:",
+  "“{name}” wants to connect to this computer.": "“{name}” bu bilgisayara bağlanmak istiyor.",
+  "This phone shows no code. Allow it only if you are pairing it right now.": "Bu telefon kod göstermiyor. Yalnızca onu şu anda eşliyorsanız izin verin.",
+  "It may ask questions and read. You can allow more below.": "Soru sorabilir ve okuyabilir. Daha fazlasına aşağıdan izin verebilirsiniz."
 }

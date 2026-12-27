@@ -1,10 +1,25 @@
 package com.starkllm.app.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.starkllm.app.Screen
 import com.starkllm.app.data.AnswerSources
 import com.starkllm.app.data.ChatLine
 import com.starkllm.app.data.Workspace
+import com.starkllm.app.ui.AttachChoices
 import com.starkllm.app.ui.ChatScreen
 import com.starkllm.app.ui.DEFAULT_THEME
 import com.starkllm.app.ui.DeadlinesScreen
@@ -71,6 +86,18 @@ class PlayShotsTest : ScreenTest() {
             screenshot("$name-phone-3-home")
             close()
 
+            // the add sheet over the chat: take a photo of a letter, pictures, files
+            show(device = phone(site.qualifiers), fontScale = 1.15f, theme = DEFAULT_THEME) { a, vm ->
+                CompositionLocalProvider(LocalNavigate provides { _: Screen -> }) {
+                    OverASheet(under = { ChatScreen(withChat, vm, chat, a) }) {
+                        AttachChoices(withChat, Workspace(1, site.folder), camera = {}, photos = {}, files = {}, model = {})
+                    }
+                }
+            }
+            check("$name add")
+            screenshot("$name-phone-4-add")
+            close()
+
             // the list of paired computers shows each one's home address: a store picture shows none, not even a made-up one
             val unaddressed = base.links.map { it.copy(addresses = emptyList()) }
             val noAddress = base.copy(links = unaddressed, link = unaddressed.first())
@@ -80,6 +107,9 @@ class PlayShotsTest : ScreenTest() {
                 }
             }
             if (nodesWithText("192.168.").isNotEmpty()) problems += "${site.language}: an address is shown on the computer screen"
+            if (nodesWithText(RepoFacts.version).isEmpty()) problems += "${site.language}: the computer screen does not show StarkLLM ${RepoFacts.version}"
+            if (nodesWithText(RepoFacts.defaultModel).isEmpty()) problems += "${site.language}: the computer screen does not show the model ${RepoFacts.defaultModel}"
+            if (nodesWithText("PC").isNotEmpty()) problems += "${site.language}: the computer screen says PC"
             check("$name computer")
             screenshot("$name-phone-5-computer")
             close()
@@ -94,5 +124,26 @@ class PlayShotsTest : ScreenTest() {
             close()
         }
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
+    }
+
+    /**
+     * The add sheet as the phone shows it. Robolectric does not draw a ModalBottomSheet's own window, so its content
+     * ([AttachChoices], the same composable the sheet holds) is drawn here on a sheet of the same look: the screen under
+     * it dimmed, rounded top corners, the drag handle.
+     */
+    @Composable
+    private fun OverASheet(under: @Composable () -> Unit, content: @Composable () -> Unit) {
+        Box(Modifier.fillMaxSize()) {
+            under()
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f)))
+            Surface(shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), color = MaterialTheme.colorScheme.surfaceContainer,
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+                Column {
+                    Box(Modifier.align(Alignment.CenterHorizontally).padding(vertical = 22.dp).size(32.dp, 4.dp)
+                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f), RoundedCornerShape(2.dp)))
+                    content()
+                }
+            }
+        }
     }
 }
