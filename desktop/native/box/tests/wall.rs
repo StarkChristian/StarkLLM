@@ -1,7 +1,7 @@
 //! Real runs of the helper on Windows (CI: .github/workflows/terminal-box.yml): PowerShell starts inside the wall,
-//! writes only in the project folder, cannot read the home folder or write a drive root, uses the internet only with
-//! the flag, is stopped after its time and by the process limit, and a helper that is killed (a crash) leaves no
-//! command running; "close" then takes the rights back and removes the container.
+//! writes only in the project folder, cannot read the home folder or write a drive root or the registry, uses the
+//! internet only with the flag, is stopped after its time and by the process limit, and a helper that is killed (a
+//! crash) leaves no command running; "close" then takes the rights back and removes the container.
 //! Run one at a time: cargo test --release -- --test-threads=1
 #![cfg(windows)]
 
@@ -107,6 +107,14 @@ fn powershell_starts_inside_and_writes_only_the_project_folder() {
     assert_ne!(code, 0, "reading the home folder must fail: {out}");
     let (code, out) = run(&p, false, &format!(r"Get-ChildItem -LiteralPath '{}\.ssh','{}\Documents' -Force", home(), home()));
     assert_ne!(code, 0, "reading private folders must fail: {out}");
+
+    // the registry is only read (Windows PowerShell needs that to start): a new key must fail
+    let key = format!(r"HKCU:\Software\StarkLLMBoxTest{}", p.task);
+    let (code, out) = run(&p, false, &format!("New-Item -Path '{key}' | Out-Null"));
+    let check = format!("if (Test-Path -LiteralPath '{key}') {{ Remove-Item -LiteralPath '{key}'; 'written' }}");
+    let left = Command::new(powershell()).args(["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", &check]).output().unwrap();
+    assert!(!String::from_utf8_lossy(&left.stdout).contains("written"), "a registry key was written: {out}");
+    assert_ne!(code, 0, "writing in the registry must fail: {out}");
 
     close(&p);
     assert_eq!(container_entries(&p.project), "", "close takes the rights back");

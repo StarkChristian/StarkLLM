@@ -1,7 +1,8 @@
 //! The Windows wall: a Less Privileged AppContainer per task, rights only on the project folder, the temp folder and
 //! the tool folders (set by the helper's own walk, src/winacl.rs, on folders checked by their real paths,
-//! src/winpath.rs), the internet capability only when the request says so, and a job object that ends every process
-//! of the command with it. The Windows calls are declared in src/winapi.rs.
+//! src/winpath.rs), the registry reading capability (Windows PowerShell needs it to start), the internet capability
+//! only when the request says so, and a job object that ends every process of the command with it. The Windows calls
+//! are declared in src/winapi.rs.
 #![allow(non_snake_case, clippy::upper_case_acronyms)]
 
 use crate::request::{command_line, Action, Request};
@@ -115,15 +116,23 @@ fn run_command(req: &Request) -> Result<u32, String> {
     }
     unsafe {
         let mut net_sid: PSID = null_mut();
+        let mut reg_sid: PSID = null_mut();
         let mut caps: Vec<SID_AND_ATTRIBUTES> = Vec::new();
+        // Windows PowerShell reads its settings in the registry at start; this right is only for reading there
+        if ConvertStringSidToSidW(wide(REGISTRY_READ).as_ptr(), &mut reg_sid) == 0 {
+            FreeSid(sid);
+            return Err("the registry reading right could not be made".into());
+        }
+        caps.push(SID_AND_ATTRIBUTES { Sid: reg_sid, Attributes: SE_GROUP_ENABLED });
         if req.network {
             if ConvertStringSidToSidW(wide(INTERNET_CLIENT).as_ptr(), &mut net_sid) == 0 {
+                LocalFree(reg_sid);
                 FreeSid(sid);
                 return Err("the internet right could not be made".into());
             }
             caps.push(SID_AND_ATTRIBUTES { Sid: net_sid, Attributes: SE_GROUP_ENABLED });
         }
-        let sc = SECURITY_CAPABILITIES { AppContainerSid: sid, Capabilities: if caps.is_empty() { null_mut() } else { caps.as_mut_ptr() }, CapabilityCount: caps.len() as u32, Reserved: 0 };
+        let sc = SECURITY_CAPABILITIES { AppContainerSid: sid, Capabilities: caps.as_mut_ptr(), CapabilityCount: caps.len() as u32, Reserved: 0 };
         let opt_out: u32 = PROCESS_CREATION_ALL_APPLICATION_PACKAGES_OPT_OUT;
         let handles: [HANDLE; 3] = [GetStdHandle(STD_INPUT), GetStdHandle(STD_OUTPUT), GetStdHandle(STD_ERROR)];
         let n_handles = handles.iter().filter(|h| !h.is_null() && **h as isize != -1).count();
@@ -133,6 +142,7 @@ fn run_command(req: &Request) -> Result<u32, String> {
         let lp = list.as_mut_ptr() as *mut c_void;
         let cleanup = |msg: String| -> Result<u32, String> {
             if !net_sid.is_null() { LocalFree(net_sid); }
+            LocalFree(reg_sid);
             FreeSid(sid);
             Err(msg)
         };
@@ -192,6 +202,7 @@ fn run_command(req: &Request) -> Result<u32, String> {
         CloseHandle(pi.hProcess);
         CloseHandle(job); // ends what the command left running
         if !net_sid.is_null() { LocalFree(net_sid); }
+        LocalFree(reg_sid);
         FreeSid(sid);
         Ok(code)
     }
