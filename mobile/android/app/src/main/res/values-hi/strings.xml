@@ -369,4 +369,7 @@
     <string name="report_send_also">यह रिपोर्ट StarkLLM को भी भेजें</string>
     <string name="report_send_question">मेरा सवाल भी शामिल करें</string>
     <string name="report_send_preview">ठीक यही टेक्स्ट भेजा जाता है:</string>
+    <string name="error_too_many_tries">इस डिवाइस से बहुत ज़्यादा ग़लत कोशिशें हुईं। कंप्यूटर लगभग 10 मिनट बाद इसे फिर से स्वीकार करेगा।</string>
+    <string name="pc_too_many_tries">कंप्यूटर से संपर्क है · बहुत ज़्यादा ग़लत कोशिशें</string>
+    <string name="pc_too_many_tries_short">बहुत ज़्यादा ग़लत कोशिशें</string>
 </resources>

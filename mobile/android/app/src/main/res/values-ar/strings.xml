@@ -36,6 +36,7 @@
     <string name="error_code_closed">انتهت صلاحية هذا الرمز أو سبق استخدامه. اعرض رمز QR جديدًا على الكمبيوتر.</string>
     <string name="error_wrong_code">لم يقبل الكمبيوتر الرمز. اعرض رمز QR جديدًا على الكمبيوتر.</string>
     <string name="error_too_many">تم إقران عشرة هواتف بهذا الكمبيوتر بالفعل. أزل واحدًا على الكمبيوتر أولًا (الإعدادات ← الهاتف).</string>
+    <string name="error_too_many_tries">صدرت محاولات خاطئة كثيرة جدًا من هذا الجهاز. سيقبله الكمبيوتر مجددًا بعد نحو 10 دقائق.</string>
     <string name="error_unpaired">لم يعد هذا الهاتف مقترنًا بالكمبيوتر. أعد إقرانه.</string>
     <string name="error_pc_offline">StarkLLM على الكمبيوتر في وضع دون اتصال بالكامل، لذلك لا يقبل الهاتف حاليًا.</string>
     <string name="error_pc_locked">StarkLLM على الكمبيوتر مقفل. افتح قفله على الكمبيوتر، ثم حاول مرة أخرى.</string>
@@ -347,6 +348,8 @@
     <string name="pc_unreachable">يتعذر الوصول</string>
     <string name="pc_engine_down">الكمبيوتر متاح · StarkLLM يبدأ أو متوقف</string>
     <string name="pc_engine_down_short">StarkLLM غير جاهز</string>
+    <string name="pc_too_many_tries">الكمبيوتر يستجيب · محاولات خاطئة كثيرة جدًا</string>
+    <string name="pc_too_many_tries_short">محاولات خاطئة كثيرة جدًا</string>
     <string name="deadlines_kept">محفوظ على هذا الهاتف. قد لا يكون محدَّثًا.</string>
     <string name="workspaces_unread">ستظهر مساحات العمل هنا عندما يستجيب الكمبيوتر. عندها يمكنك بدء محادثة.</string>
     <string name="documents_unread">ستظهر المستندات الجديدة هنا عندما يستجيب الكمبيوتر.</string>

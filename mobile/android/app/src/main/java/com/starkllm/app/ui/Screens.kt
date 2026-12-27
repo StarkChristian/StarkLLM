@@ -289,6 +289,7 @@ internal fun problemText(problem: Problem?): String = stringResource(
         Problem.PAIR_AT_HOME -> R.string.error_pair_at_home
         Problem.SENT -> R.string.error_sent
         Problem.NO_ANSWER, Problem.NOT_READY -> R.string.error_no_answer
+        Problem.TOO_MANY_TRIES -> R.string.error_too_many_tries
         Problem.FILE_UNREADABLE -> R.string.share_refused
         Problem.NO_SPACE -> R.string.upload_no_space
         Problem.TOO_LARGE -> R.string.upload_too_large
@@ -508,6 +509,7 @@ internal fun reachText(reach: Reach, hello: Hello?, short: Boolean = false, away
     Reach.CONNECTED -> connectedText(hello)
     Reach.BUSY -> R.string.connection_busy
     Reach.ENGINE_DOWN -> if (short) R.string.pc_engine_down_short else R.string.pc_engine_down   // short: the top bar
+    Reach.TOO_MANY_TRIES -> if (short) R.string.pc_too_many_tries_short else R.string.pc_too_many_tries
     // away from home, and the relay said why (item 18); short: the top bar, the reason alone
     Reach.UNREACHABLE -> when (why) {
         AwayWhy.PC_NOT_ONLINE -> if (short) R.string.pc_not_online_short else R.string.pc_unreachable_pc_not_online

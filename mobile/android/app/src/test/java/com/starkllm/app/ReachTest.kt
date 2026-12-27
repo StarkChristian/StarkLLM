@@ -116,4 +116,21 @@ class ReachTest {
         assertNull("the next hello that fails without a reason takes it away", away.afterNoHello(Problem.UNREACHABLE).awayWhy)
         assertEquals(Reach.BUSY, UiState(link = link, hello = hello).afterNoHello(Problem.NO_ANSWER).reach)
     }
+
+    /** 429 try-later: the computer answers and does not take this phone for about 10 minutes (too many wrong tries) */
+    @Test
+    fun aComputerThatBlocksThisPhoneForAWhileSaysSo() {
+        val blocked = UiState(link = link, hello = hello, checking = true).afterNoHello(Problem.TOO_MANY_TRIES)
+        assertEquals(Reach.TOO_MANY_TRIES, blocked.reach)
+        assertFalse("never Connected", blocked.online)
+        assertNull(blocked.hello)
+        assertEquals(R.string.pc_too_many_tries, reachText(blocked.reach, blocked.hello))
+        assertEquals(R.string.pc_too_many_tries_short, reachText(blocked.reach, blocked.hello, short = true))
+        // not the engine's state, and it ends like it
+        assertFalse(blocked.engineDown)
+        assertEquals(Reach.ENGINE_DOWN, blocked.afterNoHello(Problem.NOT_READY).reach)
+        assertEquals(Reach.CHECKING, blocked.copy(checking = true).reach)
+        assertEquals(Reach.CONNECTED, blocked.copy(hello = hello, engineDown = false, tooManyTries = false).reach)
+        assertEquals(Reach.UNREACHABLE, blocked.afterNoHello(Problem.UNREACHABLE).reach)
+    }
 }
