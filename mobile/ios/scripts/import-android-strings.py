@@ -58,7 +58,7 @@ KEYS = [
     "reminders", "reminder_public_title", "reminder_public_text",
     "asks_in", "calendar", "calendar_auto", "calendar_gregory", "calendar_hint", "calendar_islamic",
     "calendar_persian", "chats_earlier", "chats_pinned", "chats_today", "chats_yesterday", "connection_busy",
-    "dictation_unavailable", "error_no_answer", "home_title", "language", "menu", "new_chat_hint", "recent_chats",
+    "pc_engine_down", "dictation_unavailable", "error_no_answer", "home_title", "language", "menu", "new_chat_hint", "recent_chats",
     "search_chats", "try_again", "upload_no_space",
     "nav_privacy", "privacy_intro", "mode_offline", "mode_now",
     "nav_guide", "help_hello", "intro1_title", "intro2_title", "intro2_body", "intro3_title", "intro_next", "intro_start",
@@ -115,8 +115,8 @@ def read(folder: str) -> dict:
 
 
 def keep_others(entry: dict, localizations: dict) -> dict:
-    """The imported languages, and the catalog's languages that Android does not have (Portuguese and Russian, translated on iOS
-    only for now), so a run does not delete them."""
+    """The imported languages, and the catalog's languages that Android does not have (Portuguese, Russian, Hindi and
+    Indonesian, translated on iOS only for now), so a run does not delete them."""
     others = {lang: value for lang, value in entry.get("localizations", {}).items() if lang not in LANGUAGES}
     return {**localizations, **others}
 
