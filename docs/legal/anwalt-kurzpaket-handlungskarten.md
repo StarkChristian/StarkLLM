@@ -6,7 +6,7 @@ Namen in den Tests sind erfunden.
 ## 1. Worum es geht
 
 StarkLLM ist eine App, die auf dem eigenen PC läuft und Briefe liest. Die **Handlungskarten** erscheinen bei einem
-amtlichen Brief, wenn er zu einer von zwölf festen Situationen passt (Liste in Abschnitt 4). Eine Karte zeigt:
+amtlichen Brief, wenn er zu einer von wenigen festen Situationen passt (Liste in Abschnitt 4 und 4a). Eine Karte zeigt:
 
 - was man in dieser Situation üblicherweise tut,
 - bis wann (vom Programm nach festen Regeln gerechnet, nie vom KI-Modell),
@@ -184,6 +184,49 @@ der Code rechnet. Grundsatz: Ist ein Datum unsicher, nimmt das Programm den **fr
 - **Rechtsgrundlagen:** [§ 312g Abs. 2 BGB](https://www.gesetze-im-internet.de/bgb/__312g.html)
 - **Beratung:** [Verbraucherzentrale](https://www.verbraucherzentrale.de/beratung)
 
+## 4a. Drei neue Karten (26.12.2026; Agentenprüfung: Fristen richtig, Geltungsbereich danach eingeengt)
+
+Für die Briefe, die Menschen am häufigsten bekommen. Alle drei sind „nur Anleitung“ ohne Briefentwurf; der Tag hat
+einen eigenen, neutralen Namen statt „Erledigen bis“. Wie die anderen Karten: allgemeine Information, keine
+Rechtsberatung; standardmäßig aus.
+
+### K14. Wenn Sie einen Steuerbescheid für falsch halten (Einspruch)
+
+`de.ao.objection` · nur Anleitung · geprüft am 2026-12-26
+
+- **Wann:** Finanzamt oder Familienkasse, Bescheid mit Einspruch (nicht: Einspruchsentscheidung)
+- **Was tun (Text der Karte):** Ein Einspruch ist innerhalb eines Monats möglich: schriftlich an das Finanzamt oder die Familienkasse aus dem Bescheid, elektronisch (beim Finanzamt zum Beispiel über Mein ELSTER) oder dort persönlich zur Niederschrift. Nennen Sie den Bescheid (Steuerart, Jahr, Datum). Eine Begründung ist nicht zwingend, soll aber angegeben werden. Lesen Sie die Rechtsbehelfsbelehrung am Ende des Bescheids.
+- **Warum (Text der Karte):** Die Frist beginnt mit der Bekanntgabe: bei einem Brief mit der Post am vierten Tag nach der Aufgabe zur Post. Der Betrag bleibt während des Einspruchs fällig, außer das Amt setzt die Zahlung auf Antrag aus (Aussetzung der Vollziehung). StarkLLM beurteilt nicht, ob der Bescheid richtig ist.
+- **Name des Tages:** „Letzter Tag für einen Einspruch (falls Sie Einspruch einlegen wollen)“; am letzten Tag „Heute ist der letzte Tag für einen Einspruch.“
+- **Frist im Programm:** Ein Monat, gezählt ab dem Datum des Briefs. Nach dem Gesetz beginnt die Frist etwas später (ein Brief mit der Post gilt am vierten Tag nach der Aufgabe zur Post als bekannt gegeben), dieser Tag ist also der frühere. Wochenende/Feiertag: verschobener Tag zusätzlich, die Karte rät zum früheren.
+- **Rechtsgrundlagen:** [§ 355 Abs. 1 AO](https://www.gesetze-im-internet.de/ao_1977/__355.html); [§ 122 Abs. 2 AO](https://www.gesetze-im-internet.de/ao_1977/__122.html); [§ 357 AO](https://www.gesetze-im-internet.de/ao_1977/__357.html); [§ 361 AO](https://www.gesetze-im-internet.de/ao_1977/__361.html); [§ 108 Abs. 3 AO](https://www.gesetze-im-internet.de/ao_1977/__108.html)
+- **Offizielle Seite:** [ELSTER](https://www.elster.de)
+- **Beratung:** Lohnsteuerhilfeverein; Steuerberaterin oder Steuerberater
+
+### K15. Wenn Sie einen Bescheid vom Jobcenter, von der Kranken- oder Pflegekasse oder der Rentenversicherung für falsch halten (Widerspruch)
+
+`de.sgg.objection` · nur Anleitung · geprüft am 2026-12-26
+
+- **Wann:** Jobcenter, Agentur für Arbeit, Kranken- oder Pflegekasse, Rentenversicherung, Sozialamt, Elterngeldstelle: Bescheid mit Widerspruch (nicht: Widerspruchsbescheid; nicht bei Wohngeld, BAföG, Unterhaltsvorschuss)
+- **Was tun (Text der Karte):** Ein Widerspruch ist innerhalb eines Monats möglich: schriftlich an die Stelle, die den Bescheid erlassen hat, elektronisch, wo sie das anbietet, oder dort persönlich zur Niederschrift. Nennen Sie den Bescheid (Datum, Aktenzeichen). Das Gesetz verlangt keine Begründung. Lesen Sie die Rechtsbehelfsbelehrung am Ende des Bescheids. Das gilt für Bescheide vom Jobcenter, von der Agentur für Arbeit, einer Kranken- oder Pflegekasse, der Rentenversicherung, dem Sozialamt oder der Elterngeldstelle. Bei anderen Stellen (zum Beispiel für BAföG oder Wohngeld) können andere Regeln gelten: Maßgeblich ist die Rechtsbehelfsbelehrung im Bescheid.
+- **Warum (Text der Karte):** Die Frist beginnt mit der Bekanntgabe: bei einem Brief mit der Post am vierten Tag nach der Aufgabe zur Post. Oft wird der Bescheid bis zur Entscheidung über den Widerspruch nicht umgesetzt (aufschiebende Wirkung), aber nicht immer: zum Beispiel nicht, wenn das Jobcenter eine Leistung aufhebt, zurücknimmt oder mindert. StarkLLM beurteilt nicht, ob der Bescheid richtig ist.
+- **Name des Tages:** „Letzter Tag für einen Widerspruch (falls Sie widersprechen wollen)“; am letzten Tag „Heute ist der letzte Tag für einen Widerspruch.“
+- **Frist im Programm:** Ein Monat, gezählt ab dem Datum des Briefs. Nach dem Gesetz beginnt die Frist etwas später (ein Brief mit der Post gilt am vierten Tag nach der Aufgabe zur Post als bekannt gegeben), dieser Tag ist also der frühere. Wochenende/Feiertag: verschobener Tag zusätzlich, die Karte rät zum früheren.
+- **Rechtsgrundlagen:** [§ 84 Abs. 1 SGG](https://www.gesetze-im-internet.de/sgg/__84.html); [§ 37 Abs. 2 SGB X](https://www.gesetze-im-internet.de/sgb_10/__37.html); [§ 64 Abs. 3 SGG](https://www.gesetze-im-internet.de/sgg/__64.html); [§ 86a SGG](https://www.gesetze-im-internet.de/sgg/__86a.html); [§ 39 SGB II](https://www.gesetze-im-internet.de/sgb_2/__39.html)
+- **Beratung:** Sozialverband VdK; Sozialverband Deutschland (SoVD); Fachanwalt für Sozialrecht
+
+### K16. Ihr Vermieter bittet um Zustimmung zu einer Mieterhöhung
+
+`de.bgb.rent_increase` · nur Anleitung · geprüft am 2026-12-26
+
+- **Wann:** Mieterhöhung mit Bitte um Zustimmung (nicht: Modernisierung/§ 559, Staffel- oder Indexmiete, geförderter Wohnraum)
+- **Was tun (Text der Karte):** Sie müssen nicht sofort zustimmen: Sie haben Zeit bis zum Ende des zweiten Kalendermonats nach Eingang des Schreibens. Prüfen Sie die Begründung im Schreiben (zum Beispiel den Mietspiegel). Ob die Erhöhung zulässig ist, kann ein Mieterverein prüfen. Diese Karte gilt für die Bitte um Zustimmung zur ortsüblichen Vergleichsmiete (§ 558 BGB). Eine Erhöhung nach Modernisierung braucht keine Zustimmung; für Staffel- und Indexmiete und für geförderten Wohnraum gelten eigene Regeln.
+- **Warum (Text der Karte):** Stimmen Sie zu, schulden Sie die höhere Miete ab Beginn des dritten Kalendermonats nach Eingang des Schreibens. Stimmen Sie nicht rechtzeitig zu, kann der Vermieter auf Zustimmung klagen. Die Miete muss bei Beginn der Erhöhung seit 15 Monaten unverändert sein und darf in 3 Jahren um höchstens 20 % steigen (in manchen Gebieten 15 %). Nach einem solchen Schreiben können Sie außerdem bis zum Ende des zweiten Monats nach Eingang zum Ende des übernächsten Monats kündigen; die Erhöhung tritt dann nicht ein. StarkLLM beurteilt nicht, ob die Erhöhung zulässig ist.
+- **Name des Tages:** „Bedenkzeit bis“; am letzten Tag „Heute ist der letzte Tag der Bedenkzeit.“
+- **Frist im Programm:** Bis zum Ende des zweiten Kalendermonats nach Eingang des Schreibens (gezählt ab dem Datum des Schreibens). Wochenende/Feiertag: verschobener Tag zusätzlich, die Karte rät zum früheren.
+- **Rechtsgrundlagen:** [§ 558 BGB](https://www.gesetze-im-internet.de/bgb/__558.html); [§ 558a BGB](https://www.gesetze-im-internet.de/bgb/__558a.html); [§ 558b BGB](https://www.gesetze-im-internet.de/bgb/__558b.html); [§ 561 BGB](https://www.gesetze-im-internet.de/bgb/__561.html)
+- **Beratung:** Deutscher Mieterbund / Mieterverein; Verbraucherzentrale; Fachanwalt für Miet- und Wohnungseigentumsrecht
+
 ## 5. Die drei Briefentwürfe (Wortlaut, ohne eingesetzte Daten)
 
 **Widerruf**
@@ -317,7 +360,7 @@ Arbeitslosmeldung und Weiterbewilligung ergeben den richtigen oder einen früher
 ## 7. Was die App nicht tut
 
 - Sie prüft nicht, ob eine Kündigung, ein Bescheid oder ein Vertrag wirksam ist, und beurteilt keinen Einzelfall.
-- Sie zeigt Karten nur für die zwölf festen Situationen. Bei Kündigung durch Arbeitgeber oder Vermieter verweist sie
+- Sie zeigt Karten nur für diese festen Situationen. Bei Kündigung durch Arbeitgeber oder Vermieter verweist sie
   nur auf Beratung.
 - Das KI-Modell rechnet keine Frist. Es darf nur sagen, welche Situation passt („Bitte prüfen“). Ein Datum, das das
   Modell liest, wird nie als Eingangstag, Ankunftstag der Ware oder Tag des Vertragsschlusses genommen.
@@ -349,6 +392,8 @@ Arbeitslosmeldung und Weiterbewilligung ergeben den richtigen oder einen früher
 
 9. **Rückwärtsfrist (J1, J3):** Endet die Arbeit am 30.06., ist der letzte Tag für die Arbeitsuchendmeldung der
    30.03. (so rechnet die Karte) oder der 29.03.? Und verschiebt sich ein solcher Tag, wenn er auf ein Wochenende fällt?
+
+10. **Neue Karten K14–K16:** siehe Teil C der Fragenliste.
 
 Dieselben Fragen mit kurzer Begründung, deutsch und englisch: `docs/legal/lawyer-questions-action-cards.md`.
 
