@@ -4,7 +4,7 @@
 //! crash) leaves no command running; "close" then takes the rights back and removes the container. Programs started
 //! directly run in the restricted container (no registry), the user's vault and sealed data and StarkLLM's own data
 //! folder stay closed, nothing connects to 127.0.0.1, a program elsewhere never gets the wider container, PowerShell
-//! 7 starts too.
+//! 7 starts too, and a program in the restricted container reaches no saved secret (examples/reach.rs).
 //! Run one at a time: cargo test --release -- --test-threads=1
 #![cfg(windows)]
 
@@ -367,8 +367,8 @@ fn readable_inside(file: &Path, sids: &[&str]) -> bool {
 }
 
 /// A program found on PATH and its folder as a read folder of the task, as StarkLLM gives tool folders (none for a
-/// program under Program Files or Windows, which the wall never opens). None, with a line, when it is not here or no
-/// container could start it.
+/// program under Program Files or Windows, which the wall never opens: such a program starts only when every restricted
+/// container may read it). None, with a line, when it is not here or cannot start in the restricted container.
 fn tool(name: &str) -> Option<(PathBuf, Vec<String>)> {
     let Some(exe) = on_path(name) else {
         eprintln!("{name} is not on PATH here: that part is not tested");
@@ -376,9 +376,10 @@ fn tool(name: &str) -> Option<(PathBuf, Vec<String>)> {
     };
     let dir = exe.parent().unwrap().display().to_string();
     let low = dir.to_lowercase();
-    let system = low.contains(r"\program files") || low.contains(r"\windows\");
-    if system && !readable_inside(&exe, &["S-1-15-2-1", "S-1-15-2-2"]) {
-        eprintln!("{} cannot be read by any container here: that part is not tested", exe.display());
+    let windows = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into()).to_lowercase();
+    let system = [windows, r"c:\program files".to_string(), r"c:\program files (x86)".to_string()].iter().any(|root| low.starts_with(&format!(r"{root}\")));
+    if system && !readable_inside(&exe, &["S-1-15-2-2"]) {
+        eprintln!("{} cannot be read in the restricted container here (it does not start there): that part is not tested", exe.display());
         return None;
     }
     Some((exe, if system { vec![] } else { vec![dir] }))
@@ -417,7 +418,7 @@ fn plain_programs_start_in_the_restricted_container() {
             "node.exe" => run_plain(false, &exe, &["-e", "console.log('node-ok')"]),
             _ => run_plain(false, &exe, &["-c", "print('python-ok')"]),
         };
-        assert_eq!(code, 0, "{name} starts inside the wall: {out}");
+        assert_eq!(code, 0, "{name} starts in the restricted container: {out}");
         if *name == "python.exe" && !t.as_ref().unwrap().1.is_empty() {
             // python from a tool folder of the task: the restricted container, no registry
             let probe = "import winreg\ntry:\n    winreg.OpenKey(winreg.HKEY_CURRENT_USER, 'Software'); print('registry-opened')\nexcept OSError as e:\n    print('registry-refused', e)";
@@ -507,6 +508,99 @@ fn vault_and_protected_data_stay_closed() {
 }
 
 #[test]
+fn the_restricted_container_keeps_saved_secrets_closed() {
+    // examples/reach.rs, started directly (no PowerShell) from the project folder: the restricted container. The same
+    // program first runs outside the wall and must reach everything, so a "refused" inside is the wall's doing.
+    let reach = Path::new(BOX).parent().unwrap().join("examples").join("reach.exe");
+    assert!(reach.exists(), "{} is built by cargo test", reach.display());
+    let p = place("lpac");
+    let user = format!("wall-test-{}", p.task);
+    let (secret, sealed, cred) = (format!("vault-secret-{}", p.task), format!("dpapi-secret-{}", p.task), format!("cred-secret-{}", p.task));
+    let target = format!("StarkLLMBoxTest-{}", p.task);
+    let vault = "[void][Windows.Security.Credentials.PasswordVault, Windows.Security.Credentials, ContentType = WindowsRuntime]; $v = New-Object Windows.Security.Credentials.PasswordVault";
+    let added = ps_out(&format!("{vault}; $v.Add((New-Object Windows.Security.Credentials.PasswordCredential('StarkLLM Connections', '{user}', '{secret}'))); 'added'"));
+    assert!(added.contains("added"), "the vault entry could not be made outside the wall: {added}");
+    let blob = ps_out(&format!("Add-Type -AssemblyName System.Security; [Convert]::ToBase64String([Security.Cryptography.ProtectedData]::Protect([Text.Encoding]::UTF8.GetBytes('{sealed}'), $null, 'CurrentUser'))"));
+    std::fs::write(p.project.join("blob.txt"), &blob).unwrap();
+    let made = Command::new("cmdkey").args([format!("/generic:{target}"), "/user:u".into(), format!("/pass:{cred}")]).output().unwrap();
+    assert!(made.status.success(), "the credential could not be made outside the wall");
+    let file = PathBuf::from(format!(r"{}\starkllm-box-{}.txt", std::env::var("APPDATA").unwrap(), p.task));
+    std::fs::write(&file, format!("file-secret-{}", p.task)).unwrap();
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port().to_string();
+    let blob_file = p.project.join("blob.txt").display().to_string();
+    let file_arg = file.display().to_string();
+    let args = [blob_file.as_str(), user.as_str(), target.as_str(), port.as_str(), file_arg.as_str()];
+
+    let outside = Command::new(&reach).args(args).output().unwrap();
+    let outside = String::from_utf8_lossy(&outside.stdout).to_string();
+    let inside_exe = p.project.join("reach.exe");
+    std::fs::copy(&reach, &inside_exe).unwrap();
+    // the same tries as a script file run by python from its own folder (a tool folder of the task), where python is
+    // installed outside the Windows and Program Files folders
+    let python = tool("python.exe").filter(|(_, read)| !read.is_empty());
+    std::fs::write(p.project.join("reach.py"), REACH_PY).unwrap();
+    let py_args = ["reach.py", blob_file.as_str(), file_arg.as_str()];
+    let py_outside = python.as_ref().map(|(exe, _)| {
+        let o = Command::new(exe).args(py_args).current_dir(&p.project).output().unwrap();
+        String::from_utf8_lossy(&o.stdout).to_string()
+    });
+    open(&p);
+    let runs: Vec<(bool, i32, String)> = [false, true].into_iter()
+        .map(|net| { let (c, o) = call(&request_for("run", &p, net, 60, 16, &[], &inside_exe.display().to_string(), &args)); (net, c, o) }).collect();
+    let py_inside = python.as_ref().map(|(exe, read)| call(&request_for("run", &p, false, 60, 16, read, &exe.display().to_string(), &py_args)));
+    close(&p);
+    let removed = ps_out(&format!("{vault}; $v.Remove($v.Retrieve('StarkLLM Connections', '{user}')); 'removed'"));
+    let _ = Command::new("cmdkey").arg(format!("/delete:{target}")).output();
+    let _ = std::fs::remove_file(&file);
+    drop(listener);
+
+    for found in ["VAULT-FOUND", "UNPROTECTED", "CRED-FOUND", "LOOPBACK-CONNECTED", "FILE-READ"] {
+        assert!(outside.contains(found), "outside the wall the test program must reach everything ({found}): {outside}");
+    }
+    for (net, code, out) in runs {
+        eprintln!("restricted container, internet {net}: exit {code}\n{out}");
+        for call in ["reach-started", "vault-call", "dpapi-call", "cred-call", "loopback-call", "file-call"] {
+            assert!(out.contains(call), "the test program must have tried everything inside (internet {net}, {call}): {out}");
+        }
+        for found in ["VAULT-FOUND", "UNPROTECTED", "CRED-FOUND", "LOOPBACK-CONNECTED", "FILE-READ", "-secret-"] {
+            assert!(!out.contains(found), "inside the restricted container nothing may be reached (internet {net}, {found}): {out}");
+        }
+    }
+    match (py_outside, py_inside) {
+        (Some(outside), Some((code, out))) => {
+            eprintln!("python in the restricted container: exit {code}\n{out}");
+            assert!(outside.contains("UNPROTECTED") && outside.contains("FILE-READ"), "outside the wall the python script must reach both: {outside}");
+            assert!(out.contains("py-dpapi-call") && out.contains("py-file-call"), "the python script must have tried both inside: {out}");
+            assert!(!out.contains("UNPROTECTED") && !out.contains("FILE-READ") && !out.contains("-secret-"), "python inside reaches nothing: {out}");
+        }
+        _ => eprintln!("no python outside the Windows and Program Files folders here: the script part is not tested"),
+    }
+    assert!(removed.contains("removed"), "the vault entry was not removed again: {removed}");
+}
+
+/// The python script for the_restricted_container_keeps_saved_secrets_closed: opens sealed data (DPAPI) and reads a
+/// file outside the wall; prints "py-<x>-call" before each try. Only the standard library (ctypes).
+const REACH_PY: &str = r#"import base64, ctypes, sys
+from ctypes import wintypes
+class Blob(ctypes.Structure):
+    _fields_ = [("n", wintypes.DWORD), ("p", ctypes.POINTER(ctypes.c_char))]
+data = base64.b64decode(open(sys.argv[1]).read().strip())
+buf = ctypes.create_string_buffer(data, len(data))
+inp, out = Blob(len(data), ctypes.cast(buf, ctypes.POINTER(ctypes.c_char))), Blob()
+print("py-dpapi-call", flush=True)
+if ctypes.windll.crypt32.CryptUnprotectData(ctypes.byref(inp), None, None, None, None, 1, ctypes.byref(out)):
+    print("UNPROTECTED", ctypes.string_at(out.p, out.n).decode(), flush=True)
+else:
+    print("py-dpapi-refused", ctypes.GetLastError(), flush=True)
+print("py-file-call", flush=True)
+try:
+    print("FILE-READ", open(sys.argv[2]).read(), flush=True)
+except OSError as e:
+    print("py-file-refused", e, flush=True)
+"#;
+
+#[test]
 fn no_connection_to_this_computer_also_with_the_internet_yes() {
     // a listener on 127.0.0.1 outside the wall (as StarkLLM's engine is): reachable from outside, never from inside
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
@@ -518,7 +612,7 @@ fn no_connection_to_this_computer_also_with_the_internet_yes() {
     for network in [false, true] {
         let (code, out) = run(&p, network, &script);
         assert!(out.contains("started"), "PowerShell must have started (internet {network}): {out}");
-        assert!(code != 0 && !out.contains("loopback-connected"), "no connection to 127.0.0.1 (internet {network}): {out}");
+        assert!(out.contains("not connected") && !out.contains("loopback-connected"), "no connection to 127.0.0.1 (internet {network}, exit {code}): {out}");
     }
     close(&p);
     drop(listener);

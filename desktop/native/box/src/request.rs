@@ -204,18 +204,6 @@ pub fn is_shell(cmd: &str, windows: &str, program_files: &[String]) -> bool {
     })
 }
 
-/// Whether a program that the restricted containers cannot read may run in a normal app container instead: only
-/// when it is installed in the Windows folder or a Program Files folder, written as its real path (`real`, links
-/// followed: no link, short name or other spelling leads there). Anything else stays in the restricted kind and does
-/// not start; a PowerShell started by StarkLLM, and what it starts, is not decided here (is_shell).
-#[cfg_attr(not(windows), allow(dead_code))]
-pub fn may_widen(cmd: &str, real: &str, windows: &str, program_files: &[String]) -> bool {
-    let plain = !cmd.contains('/') && !cmd.starts_with(r"\\") && !cmd.split('\\').skip(1).any(|n| n.is_empty() || n == "." || n == "..");
-    let installed = std::iter::once(windows).chain(program_files.iter().map(|p| p.as_str()))
-        .any(|root| crate::places::inside(real, root) && !crate::places::inside(root, real));
-    plain && cmd.eq_ignore_ascii_case(real) && installed
-}
-
 /// Where Windows PowerShell finds its own commands (Get-Content, Write-Output ...): its module folders. Given to it
 /// in the wall, because the value it would build itself comes from settings a container may not read.
 #[cfg_attr(not(windows), allow(dead_code))]
@@ -262,24 +250,6 @@ mod tests {
             assert!(!shell(cmd), "{cmd}");
         }
         assert!(!is_shell(r"D:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", r"C:\Windows", &pf), "another Windows folder");
-    }
-
-    #[test]
-    fn only_programs_installed_in_windows_or_program_files_may_widen() {
-        let pf = vec![r"C:\Program Files".to_string(), r"C:\Program Files (x86)".to_string()];
-        let widen = |cmd: &str, real: &str| may_widen(cmd, real, r"C:\Windows", &pf);
-        assert!(widen(r"C:\Program Files\nodejs\node.exe", r"C:\Program Files\nodejs\node.exe"));
-        assert!(widen(r"c:\program files\Git\cmd\git.exe", r"C:\Program Files\Git\cmd\git.exe"));
-        assert!(widen(r"C:\Windows\System32\tool.exe", r"C:\Windows\System32\tool.exe"));
-        // a link in Program Files that leads elsewhere (nvm), or a link elsewhere that leads there: no
-        assert!(!widen(r"C:\Program Files\nodejs\node.exe", r"C:\Users\u\AppData\Roaming\nvm\v22\node.exe"));
-        assert!(!widen(r"C:\Users\u\bin\node.exe", r"C:\Program Files\nodejs\node.exe"));
-        assert!(!widen(r"C:\PROGRA~1\nodejs\node.exe", r"C:\Program Files\nodejs\node.exe"));
-        for p in [r"C:\Users\u\tools\x.exe", r"C:\proj\node.exe", r"C:\Program Files", r"C:\Program Filesx\a.exe", r"D:\Program Files\a.exe"] {
-            assert!(!widen(p, p), "{p}");
-        }
-        assert!(!widen(r"C:\Program Files\a\..\b.exe", r"C:\Program Files\a\..\b.exe"));
-        assert!(!widen(r"C:/Program Files/a.exe", r"C:/Program Files/a.exe"));
     }
 
     #[test]

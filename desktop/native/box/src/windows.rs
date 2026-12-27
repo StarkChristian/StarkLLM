@@ -110,19 +110,6 @@ fn environment(req: &Request, modules: Option<String>) -> Vec<u16> {
     block
 }
 
-/// Whether a program that is not a PowerShell runs in a normal app container: only one that the restricted kind cannot
-/// start (not in a folder of the task, not open to every restricted container as Windows' own programs) and that is
-/// installed in the Windows or a Program Files folder (crate::request::may_widen), as it would run when PowerShell
-/// starts it. Any other program stays in the restricted kind (and then does not start).
-fn widened(req: &Request, windows: &str, program_files: &[String]) -> bool {
-    let granted = [req.folder.as_str(), req.temp.as_str()].into_iter().chain(req.read.iter().map(|r| r.as_str()))
-        .any(|r| crate::places::inside(&req.cmd, r));
-    if granted || winacl::open_to_restricted(&req.cmd) {
-        return false;
-    }
-    winpath::real_file(&req.cmd).is_some_and(|real| crate::request::may_widen(&req.cmd, &real, windows, program_files))
-}
-
 fn run_command(req: &Request) -> Result<u32, String> {
     let sid = container_sid(&req.task, false)?;
     if !profile_exists(sid) {
@@ -141,12 +128,11 @@ fn run_command(req: &Request) -> Result<u32, String> {
         }
         let sc = SECURITY_CAPABILITIES { AppContainerSid: sid, Capabilities: if caps.is_empty() { null_mut() } else { caps.as_mut_ptr() }, CapabilityCount: caps.len() as u32, Reserved: 0 };
         // a PowerShell from its install folder runs in a normal app container (it cannot start in the restricted kind);
-        // every other program in the restricted kind (crate::request::is_shell), except one installed there that the
-        // restricted kind cannot start (widened)
+        // every other program in the restricted kind (crate::request::is_shell), and nothing else gets the normal one
         let folders = winpath::shell_folders();
         let shell = folders.as_ref().is_some_and(|(w, pf)| crate::request::is_shell(&req.cmd, w, pf))
             && winpath::real_file(&req.cmd).is_some_and(|real| real.eq_ignore_ascii_case(&req.cmd)); // no link
-        let restricted = !shell && !folders.as_ref().is_some_and(|(w, pf)| widened(req, w, pf));
+        let restricted = !shell;
         let modules = folders.filter(|_| shell && req.cmd.to_lowercase().ends_with(r"\powershell.exe"))
             .map(|(w, pf)| crate::request::windows_powershell_modules(&w, &pf));
         let opt_out: u32 = PROCESS_CREATION_ALL_APPLICATION_PACKAGES_OPT_OUT;
