@@ -126,8 +126,8 @@ class SilentPcTest {
     @Test
     fun whatAWaitingQuestionOutlives() {
         val stays = Problem.entries.filter { it.staysWaiting }.toSet()
-        assertEquals(setOf(Problem.UNREACHABLE, Problem.UNREACHABLE_AWAY, Problem.PC_OFFLINE, Problem.NOT_READY, Problem.NOT_SIGNED_IN,
-            Problem.WRONG_PC, Problem.AWAY_OFF, Problem.PC_LOCKED), stays)
+        assertEquals(setOf(Problem.UNREACHABLE, Problem.UNREACHABLE_AWAY, Problem.PC_OFFLINE, Problem.NOT_READY, Problem.TOO_MANY_TRIES,
+            Problem.NOT_SIGNED_IN, Problem.WRONG_PC, Problem.AWAY_OFF, Problem.PC_LOCKED), stays)
         // asked just now, only a PC that is not there keeps it; the others are said at once
         assertEquals(setOf(Problem.UNREACHABLE, Problem.UNREACHABLE_AWAY, Problem.PC_OFFLINE), Problem.entries.filter { it.keepsForLater }.toSet())
         assertTrue(Problem.entries.none { it.staysWaiting && it.removesPairing })
