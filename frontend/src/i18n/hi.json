@@ -3250,5 +3250,6 @@
   "This is not one of the choices.": "यह दिए गए विकल्पों में से नहीं है।",
   "Too long for this box.": "इस फ़ील्ड के लिए बहुत लंबा है।",
   "This form cannot take these letters.": "यह फ़ॉर्म ये अक्षर नहीं ले सकता।",
-  "This box could not be filled in.": "यह फ़ील्ड भरा नहीं जा सका।"
+  "This box could not be filled in.": "यह फ़ील्ड भरा नहीं जा सका।",
+  "Restarting the engine…": "StarkLLM इंजन फिर से शुरू हो रहा है…"
 }

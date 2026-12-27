@@ -3250,5 +3250,6 @@
   "This is not one of the choices.": "Такого варианта нет.",
   "Too long for this box.": "Слишком длинно для этого поля.",
   "This form cannot take these letters.": "Эта форма не принимает эти буквы.",
-  "This box could not be filled in.": "Это поле не удалось заполнить."
+  "This box could not be filled in.": "Это поле не удалось заполнить.",
+  "Restarting the engine…": "Движок перезапускается…"
 }
