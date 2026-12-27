@@ -335,6 +335,8 @@
     <string name="language_system">Язык телефона</string>
     <string name="pc_checking">Подключение…</string>
     <string name="pc_unreachable">Недоступен</string>
+    <string name="pc_engine_down">Компьютер доступен · StarkLLM запускается или остановлен</string>
+    <string name="pc_engine_down_short">StarkLLM не готов</string>
     <string name="deadlines_kept">Сохранено на этом телефоне. Данные могут быть устаревшими.</string>
     <string name="workspaces_unread">Ваши рабочие области появятся здесь, когда компьютер ответит. Тогда можно начать чат.</string>
     <string name="documents_unread">Новые документы появятся здесь, когда компьютер ответит.</string>
