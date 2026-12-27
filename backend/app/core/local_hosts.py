@@ -2,7 +2,8 @@
 main.py and by the live voice route (WebSocket requests do not pass the "http" middlewares)."""
 import os
 
-LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "backend"}  # "backend": the web UI's proxy inside Docker
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
+DOCKER_HOSTS = {"backend"}  # the web UI's proxy inside Docker; the engine the desktop app starts has none
 
 
 def host_name(value: str) -> str:
@@ -20,7 +21,8 @@ def allowed_hosts() -> set:
     extra = {h.strip().lower() for h in os.getenv("STARKLLM_ALLOWED_HOSTS", "").split(",") if h.strip()}
     if os.getenv("PYTEST_CURRENT_TEST"):
         extra.add("testserver")  # FastAPI's test client
-    return LOCAL_HOSTS | extra
+    native = os.getenv("STARKLLM_NATIVE_ENGINE", "").strip() == "1"
+    return LOCAL_HOSTS | (set() if native else DOCKER_HOSTS) | extra
 
 
 def local_request(host: str, origin: str = "") -> bool:
