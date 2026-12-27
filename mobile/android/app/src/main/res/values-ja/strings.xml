@@ -73,7 +73,7 @@
     <string name="nav_settings">設定</string>
     <string name="recent">最近</string>
     <string name="not_connected">未接続</string>
-    <string name="error_not_allowed">パソコンはこのスマートフォンにこの操作を許可していません。パソコンの「設定 &gt; スマートフォン」で変更できます。 そこで「質問とドキュメント送信」を選んでください。</string>
+    <string name="error_not_allowed">パソコンはこのスマートフォンにこの操作を許可していません。パソコンの「設定 &gt; スマートフォン」で変更できます。そこで「質問とドキュメント送信」を選んでください。</string>
     <string name="share_title">StarkLLM に送る</string>
     <string name="share_not_paired">先にこのスマートフォンをパソコンとペアリングしてください。</string>
     <string name="lock_title">StarkLLM はロックされています</string>

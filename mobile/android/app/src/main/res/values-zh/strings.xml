@@ -73,7 +73,7 @@
     <string name="nav_settings">设置</string>
     <string name="recent">最近</string>
     <string name="not_connected">未连接</string>
-    <string name="error_not_allowed">电脑不允许这部手机执行此操作。您可以在电脑上的“设置 &gt; 手机”中更改。 请在那里选择“提问和发送文档”。</string>
+    <string name="error_not_allowed">电脑不允许这部手机执行此操作。您可以在电脑上的“设置 &gt; 手机”中更改。请在那里选择“提问和发送文档”。</string>
     <string name="share_title">发送到 StarkLLM</string>
     <string name="share_not_paired">请先将这部手机与您的电脑配对。</string>
     <string name="lock_title">StarkLLM 已锁定</string>
