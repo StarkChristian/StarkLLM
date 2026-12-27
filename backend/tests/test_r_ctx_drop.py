@@ -1,0 +1,86 @@
+"""R-CTX-DROP, the part without a model (Line R's regression item for the chosen chat window, Topol 2.9.0): a
+single-turn question on a workspace that fits whole in the engine's window (24576) but not in a chosen 8192. Before,
+the plan read it whole and the chat step then left passages out; now the plan uses the chosen window and nothing is
+left out. The prompt is built as chat.py builds it (passage labels, the search's order)."""
+import pytest
+
+from app.services import context_budget as cb, retrieval_plan, search_rank, small_cpu
+from app.services.chat_pipeline.citations import _build_citation_label, _citation_filename
+from app.services.untrusted import BEGIN_DATA, END_DATA
+
+LETTERS = ["a_lease", "b_gas_bill", "c_tax_notice", "d_insurance", "e_bank", "f_doctor", "g_school", "h_phone"]
+RULES = "Answer from the documents. " * 400   # the system prompt without the documents, about 3,000 tokens
+QUESTION = "When is the gas bill due, and how much is it?"
+
+
+def _pieces():
+    return [(f"{name}_c{c}", f"{name}.txt",
+             f"{name} part {c}: " + " ".join(f"line {i} of {name} with an amount of EUR {c}{i}.50 due" for i in range(16)))
+            for name in LETTERS for c in range(3)]
+
+
+class _Collection:
+    def __init__(self, pieces):
+        self.pieces = pieces
+
+    def count(self):
+        return len(self.pieces)
+
+    def get(self, include=None):
+        return {"ids": [p[0] for p in self.pieces], "documents": [p[2] for p in self.pieces],
+                "metadatas": [{"file_name": p[1], "source": p[1], "chunk": int(p[0][-1]) + 1} for p in self.pieces]}
+
+
+class _Rag:
+    """The search finds the gas bill first, then the other letters in the order of the workspace."""
+    def __init__(self, pieces):
+        self.collection = _Collection(pieces)
+
+    def get_or_create_collection(self, workspace_id, user_id):
+        return self.collection
+
+    def query_merged(self, n_results, max_ws_chars, **search):
+        ranked = sorted(self.collection.pieces, key=lambda p: (not p[1].startswith("b_gas"), p[0]))[:n_results]
+        return [{"id": p[0], "content": p[2], "metadata": {"file_name": p[1], "chunk": int(p[0][-1]) + 1},
+                 "_vector_sim": 0.9 - 0.01 * i} for i, p in enumerate(ranked)], []
+
+
+def _turn(prefs):
+    ws, _kb = retrieval_plan.retrieve(_Rag(_pieces()), model="qwen3:8b", provider="ollama", base_url=None,
+                                      workspace_id=1, user_id=1, query_text=QUESTION, use_kb=False,
+                                      use_context_compression=False, prefs=prefs)
+    body = "\n\n".join(f"[Document: {_build_citation_label(r)[0]}]\n{r['content']}" for r in ws)
+    order = {_build_citation_label(r)[0]: (i, _citation_filename(r.get("metadata") or {}))
+             for i, r in enumerate(search_rank.best_first(ws))}
+    messages = [{"role": "system", "content": f"{RULES}\n<<<{BEGIN_DATA}>>>\n{body}\n<<<{END_DATA}>>>"},
+                {"role": "user", "content": QUESTION}]
+    numbers = {}
+    out = cb.fit_chat_messages(messages, cb.SMALLEST_CHAT, numbers=numbers, order=order)
+    return ws, out, numbers
+
+
+@pytest.fixture(autouse=True)
+def _engine(monkeypatch):
+    monkeypatch.setattr(cb, "window_for", lambda *a, **k: 24576)
+    monkeypatch.setattr(small_cpu, "active", lambda *a, **k: False)
+
+
+def test_the_old_plan_sends_the_workspace_whole_and_the_chat_window_cuts_it():
+    """What Topol logged ("too little room in window 8192: N passage(s) left out"): the plan without the chosen size."""
+    ws, _out, numbers = _turn(None)
+    assert len(ws) == len(_pieces()) and all(r.get("_whole_workspace") for r in ws)
+    assert numbers["documents_left_out"]
+
+
+def test_with_a_chosen_window_nothing_is_left_out_of_a_single_turn():
+    ws, out, numbers = _turn({"context_sizes": {"qwen3:8b": 4096}})
+    assert not any(r.get("_whole_workspace") for r in ws) and 0 < len(ws) < len(_pieces())
+    assert numbers["documents_left_out"] == [] and numbers["dropped"] == 0
+    assert "b_gas_bill.txt" in out[0]["content"]          # the letter asked about is among the passages
+    assert "could not be given to you in full" not in out[0]["content"]
+
+
+def test_the_plan_logs_the_chosen_window(caplog):
+    caplog.set_level("INFO", logger="app.services.retrieval_plan")
+    _turn({"context_sizes": {"qwen3:8b": 4096}})
+    assert any(f"window={cb.SMALLEST_CHAT} " in r.getMessage() for r in caplog.records)
