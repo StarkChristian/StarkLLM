@@ -24,6 +24,8 @@ const https = require('https');
 const net = require('net');
 const { createSelfSigned, fingerprintOf } = require('./selfcert');
 const { classify } = require('./netguard');
+const { createPairConfirm, matchCode, validNonce } = require('./pair-confirm');
+const { homeAddresses } = require('./home-network');
 const phoneChat = require('./phone-chat');
 const { newRelayId, wantedIds, createRelayPool, giveOwnIds, relayCheck, relayIdToTell } = require('./phone-relay-ids');
 const { isCloudModel } = phoneChat;
@@ -42,11 +44,11 @@ const PROBE_LOG_MS = 10 * 60 * 1000;   // a device without a pairing is listed o
 const DEVICE_HEADER = 'x-starkllm-device';
 
 // What a phone may do, set per phone in Settings > Phone (owner's plan 2026-11-18, "permission like the Claude app"):
-//   ask    - read workspaces, chats, documents, inbox and deadlines; ask questions; dictate (the PC's speech model)
-//   work   - also send documents and photos, delete chats, mark deadlines done (the default of a new pairing)
+//   ask    - read workspaces, chats, documents, inbox and deadlines; ask questions; dictate (the default of a new pairing)
+//   work   - also send documents and photos, delete chats, mark deadlines done
 //   manage - also run actions on this PC: back up now, go fully offline (PHONE_ACTIONS)
 const LEVELS = ['ask', 'work', 'manage'];
-const DEFAULT_LEVEL = 'work';
+const DEFAULT_LEVEL = 'ask';          // a new pairing; a phone paired before levels existed keeps "work"
 const atLeast = (level, needed) => LEVELS.indexOf(level) >= LEVELS.indexOf(needed);
 
 // What a paired phone may ask the engine, and the level it needs. Everything else gets 404.
@@ -109,31 +111,12 @@ function bodyLimit(pathname) {
   return SMALL_BODY;
 }
 
-const levelOf = (device) => (LEVELS.includes(device && device.level) ? device.level : DEFAULT_LEVEL);
+const levelOf = (device) => (LEVELS.includes(device && device.level) ? device.level : 'work');
 
 const plainAddress = (a) => String(a || '').replace(/^::ffff:/i, '');
 const hash = (s) => crypto.createHash('sha256').update(String(s)).digest();
 const sameSecret = (a, b) => crypto.timingSafeEqual(hash(a), hash(b));
 const cleanName = (s) => String(s || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 60);
-
-// Adapters of virtual machines, containers and VPNs: a phone on the home network cannot reach them
-const VIRTUAL = /^(docker|br-|veth|virbr|vmnet|vboxnet|lxc|lxd|cni|flannel|podman|tailscale|zt|wg|tun|tap|utun)|vEthernet|VirtualBox|VMware|Hyper-V|WSL|Loopback|Bluetooth|Teredo|isatap/i;
-const MAX_ADDRESSES = 4;
-
-// The PC's addresses on the home network (at most 4, without virtual adapters), the usual home ranges first
-function homeAddresses(interfaces = os.networkInterfaces()) {
-  const out = [];
-  for (const [name, list] of Object.entries(interfaces || {})) {
-    if (VIRTUAL.test(name)) continue;
-    for (const a of list || []) {
-      const v4 = a.family === 'IPv4' || a.family === 4;
-      if (!v4 || a.internal || a.address.startsWith('169.254.') || classify(a.address) !== 'lan') continue;
-      if (!out.includes(a.address)) out.push(a.address);
-    }
-  }
-  const rank = (ip) => (ip.startsWith('192.168.') ? 0 : ip.startsWith('10.') ? 1 : 2);
-  return out.sort((x, y) => rank(x) - rank(y)).slice(0, MAX_ADDRESSES);
-}
 
 function pairingUri({ pcName, addresses, port, fingerprint, code, relay = null }) {
   const q = new URLSearchParams({ v: '1', n: pcName, a: addresses.join(','), p: String(port), f: fingerprint, c: code });
@@ -181,12 +164,12 @@ function send(res, status, body) {
  * createDirect: phone-direct.js (the direct way for phones away from home, the relay stays the fallback); portMapper:
  * port-map.js (a port on the home router, only when the user turns it on); directListenHost: where that port listens.
  * pcStatus(): what the desktop app knows about this PC for the phone (backup, protection); no secrets. locked(): the app lock is on.
- * actions: { name: async () => result } for PHONE_ACTIONS, run for phones at the level "manage".
+ * actions: { name: async () => result } for PHONE_ACTIONS, run for phones at the level "manage". createConfirm: pair-confirm.js (tests).
  */
 function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, locked = () => false, refreshToken = async () => {}, sessionFor = () => null, sessionExpired = () => {}, seal = null, unseal = null, relayUrl = '', createRelay = null, log = () => {}, version = '', pcName = require('./computer-name').computerName(),
   interfaces = () => os.networkInterfaces(), now = () => Date.now(), firstPort = FIRST_PORT, listenHost = '0.0.0.0',
   remoteAllowed = (address) => ['lan', 'this_pc'].includes(classify(plainAddress(address))), onChange = () => {},
-  pcStatus = () => ({}), actions = {}, createDirect = null, portMapper = null, directListenHost = '0.0.0.0' }) {
+  pcStatus = () => ({}), actions = {}, createDirect = null, portMapper = null, directListenHost = '0.0.0.0', createConfirm = createPairConfirm }) {
   const statePath = path.join(dir, 'phone-link.json');
   const keyPath = path.join(dir, 'phone-link-key.pem');
   const certPath = path.join(dir, 'phone-link-cert.pem');
@@ -204,6 +187,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
   let fingerprint = null;
   let lastError = null;
   let pairing = null;            // { code, expires, failures }
+  const confirm = createConfirm({ onChange: () => onChange() });   // the click in Settings > Phone (pair-confirm.js)
   const sockets = new Map();     // open TLS connection -> device id (once it showed a token)
   const rawSockets = new Set();  // every open connection, also during the handshake (closed by stop())
   const failures = new Map();    // address -> { count, until }
@@ -419,10 +403,17 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
       failed(address);
       return send(res, 401, { error: 'wrong-code' });
     }
-    const user = pairing.user || '';
-    const session = pairing.session || '';
-    const relayId = pairing.relay;
-    pairing = null;
+    // the person at the PC allows it first (pair-confirm.js); the phone's request stays open meanwhile
+    const held = pairing;
+    const nonce = validNonce(body.nonce) ? body.nonce : '';
+    const outcome = await confirm.ask({ name: cleanName(body.name) || 'Phone', match: nonce ? matchCode(held.code, fingerprint, nonce) : '', res });
+    if (outcome === 'busy') return send(res, 409, { error: 'pairing-busy' });
+    if (outcome === 'gone' || res.destroyed) return undefined;           // the phone left: nothing is stored, the code stays
+    if (pairing === held) pairing = null;
+    if (outcome !== 'allow') return send(res, outcome === 'timeout' ? 410 : 403, { error: `pairing-${outcome === 'timeout' ? 'timeout' : 'refused'}` });
+    const user = held.user || '';
+    const session = held.session || '';
+    const relayId = held.relay;
     const replacing = typeof body.replaces === 'string' && typeof body.replaces_token === 'string' && deviceFor(body.replaces_token);
     if (state.devices.length >= MAX_DEVICES && !(replacing && replacing.id === body.replaces)) {
       onChange();
@@ -809,6 +800,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
 
   function stop() {
     pairing = null;
+    confirm.cancel();
     relays.stop();
     if (direct) { direct.stop(); direct = null; }
     syncPortMap();
@@ -836,7 +828,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
       pcName,
       offline: guard.isOffline(),
       error: lastError,
-      pairing: pairing ? { expiresAt: pairing.expires } : null,
+      pairing: pairing ? { expiresAt: pairing.expires } : null, pairRequest: confirm.current(),
       devices: state.devices.map((d) => ({ id: d.id, name: d.name, created: d.created, lastSeen: d.lastSeen, level: levelOf(d), user: d.user || '', away: Boolean(d.away) })),
       away: state.away, relay: { available: Boolean(relayUrl && createRelay), state: relays.state() },
       direct: { available: Boolean(createDirect), enabled: state.direct !== false, active: Boolean(direct), ipv6: Boolean(direct && direct.hasIpv6()),
@@ -869,8 +861,10 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
     },
     cancelPairing() {
       pairing = null;
+      confirm.cancel();
       return status();
     },
+    answerPairing(id, allow) { return confirm.answer(String(id || ''), Boolean(allow)) ? status() : { error: 'pairing-closed' }; },
     // Settings > Phone: phones away from home at all (through the relay), and per phone
     setAway(on) {
       state.away = Boolean(on);

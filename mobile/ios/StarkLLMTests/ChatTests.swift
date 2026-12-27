@@ -163,6 +163,24 @@ struct ChatTests {
         #expect(chat.lines.last?.text == "52 euros" && chat.lines.last?.failed == false && pc.notice == nil)
     }
 
+    /// the network comes back while the chat stays open: nobody has to leave the app or the chat first
+    @Test func aCutOffAnswerOnTheScreenIsReadWhenThePcIsBack() async {
+        let service = FakeChat()
+        service.mode = .cutOff
+        service.sessionFails = true
+        let pc = model(service)
+        let chat = pc.newChat(in: letters)
+        pc.shownChat = chat
+        chat.input = "How much?"
+        chat.send()
+        await until { !chat.isAnswering && !chat.settling && chat.lines.last?.failed == true }
+        #expect(pc.hello == nil)
+        service.sessionFails = false
+        await pc.checkConnection()
+        await until { chat.lines.last?.text == "52 euros" && chat.lines.last?.failed == false }
+        #expect(service.asked.count == 1, "the question is not sent again")
+    }
+
     @Test func onlyNotPairedRemovesThePairing() async {
         for (problem, gone) in [(Problem.unpaired, true), (.wrongPC, false), (.unreachable, false), (.server, false)] {
             let service = FakeChat()

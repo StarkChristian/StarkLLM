@@ -36,6 +36,7 @@
     <string name="error_code_closed">Bu kodun süresi doldu ya da zaten kullanıldı. Bilgisayarda yeni bir QR kodu gösterin.</string>
     <string name="error_wrong_code">Bilgisayar kodu kabul etmedi. Bilgisayarda yeni bir QR kodu gösterin.</string>
     <string name="error_too_many">Bu bilgisayarla zaten on telefon eşlendi. Önce bilgisayarda birini kaldırın (Ayarlar &gt; Telefon).</string>
+    <string name="error_too_many_tries">Bu cihazdan çok fazla hatalı deneme yapıldı. Bilgisayar yaklaşık 10 dakika sonra onu yeniden kabul eder.</string>
     <string name="error_unpaired">Bu telefon artık bilgisayarla eşli değil. Yeniden eşleyin.</string>
     <string name="error_pc_offline">Bilgisayardaki StarkLLM tamamen çevrimdışı olduğu için şu anda telefonu kabul etmiyor.</string>
     <string name="error_pc_locked">Bilgisayardaki StarkLLM kilitli. Kilidini bilgisayarda açın, sonra yeniden deneyin.</string>
@@ -332,6 +333,8 @@
     <string name="pc_unreachable">Ulaşılamıyor</string>
     <string name="pc_engine_down">Bilgisayara ulaşılabiliyor · StarkLLM başlatılıyor veya durdu</string>
     <string name="pc_engine_down_short">StarkLLM hazır değil</string>
+    <string name="pc_too_many_tries">Bilgisayara ulaşılabiliyor · çok fazla hatalı deneme</string>
+    <string name="pc_too_many_tries_short">Çok fazla hatalı deneme</string>
     <string name="deadlines_kept">Bu telefonda kayıtlı. Güncel olmayabilir.</string>
     <string name="workspaces_unread">Çalışma alanlarınız, bilgisayar yanıt verince burada görünür. O zaman sohbet başlatabilirsiniz.</string>
     <string name="documents_unread">Yeni belgeler, bilgisayar yanıt verince burada görünür.</string>

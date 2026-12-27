@@ -91,7 +91,22 @@
    "title": "انصراف از قرارداد آنلاین یا تلفنی (Widerruf)",
    "do": "اگر می‌خواهید انصراف دهید، این را به‌روشنی اعلام کنید، مثلاً با پیش‌نویس پایین. دلیل لازم نیست. فرستادن به‌موقع کافی است. مدرکی از ارسال نگه دارید.",
    "why": "برای کالای خریداری‌شده، ۱۴ روز از زمان رسیدن کالا شروع می‌شود. برای برق، گاز، آب، گرمایش مرکزی و دانلودها، از روز بستن قرارداد شروع می‌شود. برای خدمات ممکن است این حق زودتر تمام شود: توضیحات انصراف (Widerrufsbelehrung) را که گرفته‌اید بخوانید. برای خدمات، ۱۴ روز از روز بستن قرارداد شروع می‌شود؛ اگر آن روز پیش از تاریخ این نامه بود، از همان روز حساب کنید. از هر قراردادی نمی‌توان انصراف داد، مثلاً کالای سفارشی به اندازهٔ شما، کالای بهداشتی پلمب‌شده‌ای که باز شده، یا بلیت برای تاریخی معین. توضیحات انصراف (Widerrufsbelehrung) می‌گوید که آیا می‌توانید انصراف دهید."
+  },
+  "ru": {
+   "title": "Отказаться от договора, заключённого онлайн или по телефону (Widerruf)",
+   "do": "Если вы хотите отказаться, отправьте ясное сообщение об отказе, например черновик ниже. Причина не нужна. Достаточно отправить его вовремя. Сохраните доказательство отправки.",
+   "why": "Для купленных товаров 14 дней начинаются с их получения. Для электричества, газа, воды, централизованного отопления и загрузок — со дня заключения договора. Для услуг право может закончиться раньше: прочитайте полученное разъяснение о праве на отказ (Widerrufsbelehrung). Для услуг 14 дней начинаются со дня заключения договора; если это было раньше даты этого письма, считайте с того дня. Не от каждого договора можно отказаться, например от товаров, изготовленных по индивидуальной мерке, вскрытых запечатанных гигиенических товаров или билетов на определённую дату. В вашем разъяснении (Widerrufsbelehrung) сказано, можете ли вы отказаться."
+  },
+  "hi": {
+   "title": "ऑनलाइन या फ़ोन पर किए गए कॉन्ट्रैक्ट से पीछे हटें (Widerruf)",
+   "do": "अगर आप पीछे हटना चाहते हैं: साफ़ संदेश भेजें कि आप कॉन्ट्रैक्ट वापस ले रहे हैं, जैसे नीचे दिया गया मसौदा। कोई कारण बताने की ज़रूरत नहीं है। समय पर भेज देना काफ़ी है। भेजने का सबूत संभालकर रखें।",
+   "why": "ख़रीदी गई चीज़ों के लिए 14 दिन तब शुरू होते हैं जब वे आपके पास पहुँचती हैं। बिजली, गैस, पानी, डिस्ट्रिक्ट हीटिंग और डाउनलोड के लिए वे कॉन्ट्रैक्ट होने के दिन से शुरू होते हैं। सेवाओं के लिए यह अधिकार पहले भी ख़त्म हो सकता है: आपको मिली वापसी की जानकारी (Widerrufsbelehrung) देखें। सेवाओं के लिए 14 दिन कॉन्ट्रैक्ट होने के दिन से शुरू होते हैं; अगर वह दिन इस पत्र की तारीख़ से पहले था, तो उसी दिन से गिनें। हर कॉन्ट्रैक्ट वापस नहीं लिया जा सकता, जैसे नाप से बनवाई गई चीज़ें, खोली गई सील-बंद स्वच्छता की चीज़ें या किसी तय तारीख़ के टिकट। आप वापस ले सकते हैं या नहीं, यह आपकी Widerrufsbelehrung में लिखा होता है।"
+  },
+  "id": {
+   "title": "Membatalkan kontrak online atau lewat telepon (Widerruf)",
+   "do": "Jika Anda ingin membatalkan: kirim pernyataan yang jelas bahwa Anda membatalkan kontrak, misalnya draf di bawah. Tidak perlu alasan. Cukup jika dikirim tepat waktu. Simpan bukti bahwa Anda telah mengirimnya.",
+   "why": "Untuk barang yang Anda beli, 14 hari itu dimulai saat barang tiba. Untuk listrik, gas, air, pemanas distrik, dan unduhan, dimulai pada hari kontrak dibuat. Untuk jasa, hak ini dapat berakhir lebih awal: periksa keterangan tentang pembatalan (Widerrufsbelehrung) yang Anda terima. Untuk jasa, 14 hari itu dimulai pada hari kontrak dibuat; jika hari itu sebelum tanggal surat ini, hitunglah dari hari itu. Tidak semua kontrak dapat dibatalkan, misalnya barang yang dibuat sesuai ukuran, barang kebersihan bersegel yang sudah dibuka, atau tiket untuk tanggal tertentu. Widerrufsbelehrung Anda menyebutkan apakah Anda dapat membatalkan."
   }
  },
- "text_hash": "sha256:2ef16e400d1f2687c0f8232811f87cc1bc4e2ab8daffeb8e51bbb7a7141ac928"
+ "text_hash": "sha256:b0facc72943054e94bd3b74d383f14d08d91f714bdfd06cc3993d8d3e009a25c"
 }
