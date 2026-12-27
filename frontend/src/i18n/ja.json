@@ -3255,6 +3255,6 @@
   "Choose the model by the language of my message": "メッセージの言語でモデルを選ぶ",
   "language, model, other model, Persian, Arabic, Japanese": "言語, モデル, 別のモデル, ペルシャ語, アラビア語, 日本語",
   "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "この PC にすでにある AI モデルの中だけで選びます。何もダウンロードされず、自分で選んだモデルはそのまま使われます。",
-  "Show a tip when a better model for my language is not installed": "私の言語により適したモデルがインストールされていないときにヒントを表示する",
-  "tip, better model, install, Persian, Turkish": "ヒント, より良いモデル, インストール, ペルシャ語, トルコ語"
+  "Show a tip when a better model for my language is not installed": "ご利用の言語により適したモデルが未インストールのときにヒントを表示する",
+  "tip, better model, install, Persian, Turkish": "ヒント, より適したモデル, インストール, ペルシア語, トルコ語"
 }

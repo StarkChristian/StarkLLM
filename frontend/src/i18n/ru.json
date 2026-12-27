@@ -3209,6 +3209,6 @@
   "Choose the model by the language of my message": "Выбирать модель по языку моего сообщения",
   "language, model, other model, Persian, Arabic, Japanese": "язык, модель, другая модель, персидский, арабский, японский",
   "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "Только между моделями ИИ, которые уже есть на этом компьютере. Ничего не загружается, а модель, которую вы выбрали сами, остаётся.",
-  "Show a tip when a better model for my language is not installed": "Показывать совет, если лучшая модель для моего языка не установлена",
-  "tip, better model, install, Persian, Turkish": "совет, лучшая модель, установить, персидский, турецкий"
+  "Show a tip when a better model for my language is not installed": "Показывать совет, если более подходящая модель для моего языка не установлена",
+  "tip, better model, install, Persian, Turkish": "совет, более подходящая модель, установить, персидский, турецкий"
 }

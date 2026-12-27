@@ -3255,6 +3255,6 @@
   "Choose the model by the language of my message": "Scegliere il modello in base alla lingua del mio messaggio",
   "language, model, other model, Persian, Arabic, Japanese": "lingua, modello, altro modello, persiano, arabo, giapponese",
   "Only between AI models already on this PC. Nothing is downloaded, and a model you chose yourself is kept.": "Solo tra i modelli di IA già presenti su questo PC. Non viene scaricato nulla e il modello scelto da Lei resta.",
-  "Show a tip when a better model for my language is not installed": "Mostra un suggerimento quando un modello migliore per la mia lingua non è installato",
+  "Show a tip when a better model for my language is not installed": "Mostrare un suggerimento se non è installato un modello migliore per la mia lingua",
   "tip, better model, install, Persian, Turkish": "suggerimento, modello migliore, installare, persiano, turco"
 }
