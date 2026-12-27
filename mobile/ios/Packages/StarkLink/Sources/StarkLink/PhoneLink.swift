@@ -17,8 +17,7 @@ public actor PhoneLink {
     private let token: String?
     /// more headers of every request, asked each time (the user's calendar)
     private let moreHeaders: @Sendable () -> [(String, String)]
-    private var relayURL: URL?
-    private var relayPlainForTesting = false
+    private var relay: RelayRoute?
     private let group: EventLoopGroup
     private let tls: NIOSSLContext
     private var current: Way?
@@ -39,13 +38,16 @@ public actor PhoneLink {
     static let directRetry: TimeInterval = 120
     /// called when an address of the home network answered: it goes first next time
     private let onAddressWorked: @Sendable (String) -> Void
+    /// stores the PC's ids at the relay when they change; false: they could not be stored, and nothing changes here either
+    private let keepRelayIDs: @Sendable (RelayIDs) -> Bool
     /// called when the way to the PC changes (home, direct, relay), for the top bar
     private let onRouteChanged: @Sendable (Route) -> Void
 
     public init(addresses: [String], port: Int, fingerprint: String, token: String?, relayURL: String? = nil,
-                relayID: String? = nil, group: EventLoopGroup = MultiThreadedEventLoopGroup.singleton,
+                relayID: String? = nil, earlierRelayID: String? = nil, group: EventLoopGroup = MultiThreadedEventLoopGroup.singleton,
                 moreHeaders: @escaping @Sendable () -> [(String, String)] = { [] },
                 onAddressWorked: @escaping @Sendable (String) -> Void = { _ in },
+                keepRelayIDs: @escaping @Sendable (RelayIDs) -> Bool = { _ in true },
                 onRouteChanged: @escaping @Sendable (Route) -> Void = { _ in }, tryDirect: Bool = false,
                 startAway: Bool = false) throws {
         self.lastAway = startAway
@@ -54,14 +56,13 @@ public actor PhoneLink {
         self.fingerprint = fingerprint
         self.token = token
         self.moreHeaders = moreHeaders
-        if let relayURL, let relayID, Relay.isValidURL(relayURL), Relay.isValidID(relayID) {
-            self.relayURL = Relay.phoneURL(relayURL: relayURL, id: relayID)
-        } else {
-            self.relayURL = nil
+        if let relayURL, Relay.isValidURL(relayURL), let ids = RelayIDs(current: relayID, earlier: earlierRelayID) {
+            self.relay = RelayRoute(base: relayURL, ids: ids)
         }
         self.group = group
         self.tls = try PinnedTLS.context()
         self.onAddressWorked = onAddressWorked
+        self.keepRelayIDs = keepRelayIDs
         self.onRouteChanged = onRouteChanged
         self.tryDirect = tryDirect
     }
@@ -124,7 +125,7 @@ public actor PhoneLink {
         // back home: after a minute away from home the home addresses are tried first again
         let homeAgain = away && Date().timeIntervalSince(lastHomeTry) > 60
         if homeAgain || !away { lastHomeTry = Date() }
-        let order = routeOrder(home: addresses, direct: direct != nil, relay: relayURL != nil, current: current,
+        let order = routeOrder(home: addresses, direct: direct != nil, relay: relay != nil, current: current,
                                homeAgain: homeAgain)
         var last: Error?
         var otherDevice = false
@@ -140,6 +141,7 @@ public actor PhoneLink {
                     if response.status == 403, way == .direct || way == .relay {
                         let body = try await response.collect(limit: 4096)
                         if Problem.refusesWay(status: 403, body: body) {
+                            relayMove(transport, tookThisDevice: false, body: body)
                             if way == .direct { dropDirect() }
                             last = APIError(.awayOff, String(decoding: body.prefix(200), as: UTF8.self))
                             break
@@ -149,6 +151,7 @@ public actor PhoneLink {
                                                    channel: response.channel)
                     }
                     arrived(way)
+                    if response.status == 200 { relayMove(transport, tookThisDevice: true) }
                     if way == .relay { maybeGoDirect() }
                     return response
                 } catch {
@@ -168,6 +171,8 @@ public actor PhoneLink {
                     }
                     last = error
                     if way == .direct { dropDirect() }
+                    // the relay knows no PC with these ids: asked again at once it says the same
+                    if case LinkError.relayUnknownPC = error { break }
                     // the request went out, then the connection broke: the PC may be working on it already. Only a
                     // read is asked again; a question is never sent twice (plan, section 2.4)
                     if outcome.wasSent, request.method != .GET { throw unreachable(error, sent: true) }
@@ -184,7 +189,7 @@ public actor PhoneLink {
     // after an answer through the relay: ask the PC for a direct way, in the background (the answer is not delayed);
     // again after two minutes or a network change
     private func maybeGoDirect() {
-        guard tryDirect, relayURL != nil, direct == nil, !directBusy,
+        guard tryDirect, relay != nil, direct == nil, !directBusy,
               Date().timeIntervalSince(directTriedAt) > Self.directRetry else { return }
         directBusy = true
         directTriedAt = Date()
@@ -253,15 +258,24 @@ public actor PhoneLink {
     }
 
     private func unreachable(_ error: Error?, sent: Bool = false) -> APIError {
-        APIError(relayURL != nil ? .unreachableAway : .unreachable, error.map { "\($0)" } ?? "", sent: sent)
+        APIError(relay != nil ? .unreachableAway : .unreachable, error.map { "\($0)" } ?? "", sent: sent)
     }
 
     private func transport(for way: Way) -> Transport? {
         switch way {
         case .home(let address): HomeTransport(host: address, port: port)
         case .direct: direct
-        case .relay: relayURL.map { RelayTransport(url: $0, plainForTesting: relayPlainForTesting) }
+        case .relay: relay.map(RelayTry.init)
         }
+    }
+
+    /// The move to the PC's new id at the relay is over once the PC answered there, or once it says on the earlier id that
+    /// this device has its own ("wrong-device").
+    private func relayMove(_ transport: Transport, tookThisDevice: Bool, body: Data = Data()) {
+        guard let ids = relay?.ids, let earlier = ids.earlier, let used = (transport as? RelayTry)?.used else { return }
+        let over = tookThisDevice ? used == ids.current
+            : used == earlier && String(decoding: body, as: UTF8.self).contains("wrong-device")
+        if over, keepRelayIDs(ids.moved) { relay?.ids = ids.moved }
     }
 
     private func arrived(_ way: Way) {
@@ -418,7 +432,14 @@ public actor PhoneLink {
         try await post("/phone/v1/pair", PairRequest(code: code, name: deviceName, replaces: replaces, replacesToken: replacesToken))
     }
 
-    public func hello() async throws -> Hello { try await get("/phone/v1/hello") }
+    /// The PC says hello; from 2.10 with its id at the relay, which is stored and then used (it came over the pinned TLS,
+    /// so from the PC itself). A pairing without a relay address stays without the relay.
+    /// TODO: take `relay_url` too for such a pairing, once relay-id-move.json has its rule and cases.
+    public func hello() async throws -> Hello {
+        let hello: Hello = try await get("/phone/v1/hello")
+        if let ids = relay?.ids.learning(hello.relayID), keepRelayIDs(ids) { relay?.ids = ids }
+        return hello
+    }
 
     public func workspaces() async throws -> [Workspace] { try await get("/api/v1/workspaces/") }
 
@@ -570,11 +591,13 @@ extension PhoneLink {
     /// tests only: idle connections of the direct UDP way
     var keptCount: Int { kept.count }
 
+    /// tests only: the PC's ids at the relay as they are now
+    var relayIDs: RelayIDs? { relay?.ids }
+
     /// tests only: the relay of relay/server.js on this machine (ws://, no TLS to the relay; the pinned TLS inside is
     /// the same), which the pairing code's checks refuse
-    func setRelayForTesting(url: String, id: String) {
-        relayURL = Relay.phoneURL(relayURL: url, id: id)
-        relayPlainForTesting = true
+    func setRelayForTesting(url: String, id: String, earlier: String? = nil) {
+        relay = RelayIDs(current: id, earlier: earlier).map { RelayRoute(base: url, ids: $0, plainForTesting: true) }
     }
 }
 

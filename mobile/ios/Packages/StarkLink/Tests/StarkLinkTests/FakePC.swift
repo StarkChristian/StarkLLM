@@ -18,6 +18,20 @@ final class FakePC: @unchecked Sendable {
     private var _closed: [String] = []
     private var held: Channel?
 
+    /// more fields of the hello, e.g. `,"relay_id":"..."`
+    private var _helloExtra = ""
+    var helloExtra: String {
+        get { lock.withLock { _helloExtra } }
+        set { lock.withLock { _helloExtra = newValue } }
+    }
+
+    /// the hello is refused: the PC takes this device on another id at the relay
+    private var _wrongDevice = false
+    var wrongDevice: Bool {
+        get { lock.withLock { _wrongDevice } }
+        set { lock.withLock { _wrongDevice = newValue } }
+    }
+
     var port: Int { channel.localAddress!.port! }
     var pin: String { Pin.fingerprint(ofCertificateDER: certificate.der) }
     var requests: [HTTPRequestHead] { lock.withLock { _requests } }
@@ -157,8 +171,10 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
 
     private func respond(_ context: ChannelHandlerContext, _ head: HTTPRequestHead) {
         switch head.uri {
+        case "/phone/v1/hello" where pc()?.wrongDevice == true:
+            send(context, .forbidden, #"{"error":"wrong-device"}"#)
         case "/phone/v1/hello":
-            send(context, .ok, #"{"pc_name":"Demo-PC","version":"2.7.0","device_id":"d1","signed_in":true,"level":"work","via":"home"}"#)
+            send(context, .ok, #"{"pc_name":"Demo-PC","version":"2.7.0","device_id":"d1","signed_in":true,"level":"work","via":"home"\#(pc()?.helloExtra ?? "")}"#)
         case "/api/v1/chat/sessions/78", "/api/v1/chat/sessions/79":
             // an answer in eight pieces, 150 ms between them; 79 stops after the third
             let body = Array(#"[{"id":42,"title":"Strom","created_at":"2026"}]"#.utf8), size = (body.count + 7) / 8

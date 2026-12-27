@@ -177,6 +177,39 @@ struct RelayTransport: Transport {
     }
 }
 
+/// The relay and the ids the PC is known by there (`RelayIDs`).
+struct RelayRoute {
+    let base: String
+    var ids: RelayIDs
+    /// tests only: see `RelayTransport`
+    var plainForTesting = false
+}
+
+/// One way through the relay: the id the PC named last, and only when the relay knows no PC with it (404) the earlier
+/// one, once. `used` is the id the connection was made with.
+final class RelayTry: Transport, @unchecked Sendable {
+    private let route: RelayRoute
+    private let lock = NSLock()
+    private var _used: String?
+    var used: String? { lock.withLock { _used } }
+
+    init(_ route: RelayRoute) { self.route = route }
+
+    func connect(group: EventLoopGroup, timeout: TimeAmount) async throws -> Channel {
+        for id in [route.ids.current, route.ids.earlier].compactMap({ $0 }) {
+            guard let url = Relay.phoneURL(relayURL: route.base, id: id) else { continue }
+            do {
+                let channel = try await RelayTransport(url: url, plainForTesting: route.plainForTesting).connect(group: group, timeout: timeout)
+                lock.withLock { _used = id }
+                return channel
+            } catch LinkError.relayUnknownPC {
+                try Task.checkCancellation()
+            }
+        }
+        throw LinkError.relayUnknownPC
+    }
+}
+
 /// Sends the HTTP request that asks the relay for the WebSocket; an answer without the upgrade (the PC is unknown or
 /// offline: the relay answers with a status) fails the connection.
 final class UpgradeRequest: ChannelInboundHandler, RemovableChannelHandler, @unchecked Sendable {
@@ -204,7 +237,7 @@ final class UpgradeRequest: ChannelInboundHandler, RemovableChannelHandler, @unc
 
     func channelRead(context: ChannelHandlerContext, data: NIOAny) {
         if case .head(let head) = unwrapInboundIn(data) {
-            failed.fail(LinkError.relayRefused("relay \(head.status.code)"))
+            failed.fail(head.status == .notFound ? LinkError.relayUnknownPC : .relayRefused("relay \(head.status.code)"))
             context.close(promise: nil)
         }
     }

@@ -102,6 +102,8 @@ public enum LinkError: Error, Sendable {
     case closed
     /// the relay did not connect the PC: off, not allowed away from home, or not running
     case relayRefused(String)
+    /// the relay knows no PC with this id that is online (404)
+    case relayUnknownPC
     /// the PC said no to a direct connection (or the key expired)
     case directRefused(String)
     /// the file to send cannot be read (any more), e.g. the device was locked: the PC is not to blame, nothing is tried again
