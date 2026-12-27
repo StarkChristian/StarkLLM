@@ -70,3 +70,26 @@ def test_32_deadline_lists_and_health_at_once(tmp_path):
     assert [r for r in results if r[1] != 200] == []
     slow = [(path, round(took, 2)) for path, _, took in results if took > SLOWEST]
     assert slow == [], f"slower than {SLOWEST} s: {slow}"
+
+
+def test_lookups_deep_inside_a_request_do_not_wait_for_the_pool(monkeypatch):
+    """With every pooled connection held (each by a request), the workspace's owner and the keys of a shared
+    workspace are still found at once: those lookups have a connection of their own."""
+    from app.core.protection import protection
+    acc = _account()
+    ws_id = _private_workspace(acc)
+    monkeypatch.setattr(type(protection), "key", property(lambda self: b"k" * 32))
+    held = []
+    try:
+        while len(held) < engine.pool.size() + engine.pool._max_overflow:
+            held.append(engine.connect())
+        for name, lookup in [("storage_owner", lambda: household.storage_owner(ws_id, acc.id)),
+                             ("files_key_for_write", lambda: household.files_key_for_write(ws_id)),
+                             ("files_key_by_id", lambda: household.files_key_by_id("no-such-key"))]:
+            began = time.monotonic()
+            lookup()
+            assert time.monotonic() - began < SLOWEST, f"{name} waited for the pool"
+    finally:
+        for connection in held:
+            connection.close()
+    assert household.storage_owner(ws_id, acc.id) == acc.id
