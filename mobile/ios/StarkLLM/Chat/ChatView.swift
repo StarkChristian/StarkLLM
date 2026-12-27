@@ -14,6 +14,9 @@ struct ChatView: View {
     @State private var follows = true
     /// given only to draw the chat with a dictation that was written down
     @State var dictation = DictationModel()
+    /// the answer that is being reported; here and not in its row, which goes when the PC cannot be reached any more
+    @State private var reporting: Reporting?
+    private struct Reporting: Identifiable { let id: Int, line: ChatLine }
 
     var body: some View {
         ScrollViewReader { scroll in
@@ -27,7 +30,8 @@ struct ChatView: View {
                     ForEach(Array(model.lines.enumerated()), id: \.offset) { i, line in
                         Group {
                             if line.isQuestion { QuestionView(line: line) } else {
-                                AnswerView(line: line, stopping: model.stopping && i == model.lines.count - 1, photoCheck: photoRows.contains(i))
+                                AnswerView(line: line, stopping: model.stopping && i == model.lines.count - 1, photoCheck: photoRows.contains(i),
+                                           report: model.offersReport(line) ? { pc.notice = nil; reporting = line.id.map { Reporting(id: $0, line: line) } } : nil)
                             }
                         }
                         .id(i)
@@ -114,6 +118,7 @@ struct ChatView: View {
             AskOptions(pc: pc, withSwitches: !switchesAtField)
         }
         .menuButton()
+        .sheet(item: $reporting) { ReportSheet(chat: model, pc: pc, line: $0.line) }
         .task { await model.appear() }
         .onAppear { pc.shownChat = model }
         .onDisappear {
@@ -201,6 +206,9 @@ struct AnswerView: View {
     var stopping = false
     /// the first answer of the chat with figures from a picture
     var photoCheck = false
+    /// opens "Report this answer"; nil: the PC keeps no reports, or the answer is not saved yet
+    var report: (() -> Void)?
+    @Environment(\.dynamicTypeSize) private var size
     @State private var copied = false
     @State private var shownSource: ShownSource?
     private struct ShownSource: Identifiable { let id: Int }
@@ -215,6 +223,9 @@ struct AnswerView: View {
                 .accessibilityElement(children: .combine)
             } else {
                 MarkdownView(text: line.text)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityValue(line.reported ? Text("report_reported") : Text(verbatim: ""))
+                    .accessibilityIdentifier("answer")
             }
             if line.streaming && !line.text.isEmpty {
                 HStack(spacing: 8) {
@@ -246,17 +257,22 @@ struct AnswerView: View {
             if photoCheck { PhotoCheckNote() }
             if !line.sources.unverifiedQuotes.isEmpty { UnverifiedQuotes(quotes: line.sources.unverifiedQuotes) }
             if !line.streaming && !line.text.isEmpty {
-                Button {
-                    UIPasteboard.general.string = line.text
-                    copied = true
-                } label: {
-                    Label(copied ? "copied" : "copy", systemImage: copied ? "checkmark" : "doc.on.doc").appFont(.footnote)
-                        .frame(minHeight: 44)
-                }
-                .tint(Brand.quiet)
-                .task(id: copied) {
-                    guard copied, (try? await Task.sleep(for: .seconds(2))) != nil else { return }
-                    copied = false
+                // the largest text has no room for both in one line
+                let row = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 20))
+                row {
+                    Button {
+                        UIPasteboard.general.string = line.text
+                        copied = true
+                    } label: {
+                        Label(copied ? "copied" : "copy", systemImage: copied ? "checkmark" : "doc.on.doc").appFont(.footnote)
+                            .frame(minHeight: 44)
+                    }
+                    .tint(Brand.quiet)
+                    .task(id: copied) {
+                        guard copied, (try? await Task.sleep(for: .seconds(2))) != nil else { return }
+                        copied = false
+                    }
+                    if let report { ReportButton(reported: line.reported, open: report) }
                 }
             }
         }

@@ -22,17 +22,17 @@ function parseEntry(text) {
   const m = s.match(TYPED);
   if (!m) {
     let u = null;
-    try { u = new URL(s); } catch (e) { return { error: 'invalid' }; }
+    try { u = new URL(s); } catch { return { error: 'invalid' }; }
     if (!/^https?:$/.test(u.protocol)) return { error: 'invalid' };
     if (!HOSTS.test(hostText(s))) return { error: 'not-this-pc' };
     return { error: 'path' };
   }
   let u;
-  try { u = new URL(s); } catch (e) { return { error: 'invalid' }; }
+  try { u = new URL(s); } catch { return { error: 'invalid' }; }
   // what the browser makes of it must be what was typed: no other spelling of a number, no other host
   if (u.hostname !== m[2].toLowerCase() || u.username || u.password || u.search || u.hash || u.pathname !== '/') return { error: 'invalid' };
   if (m[3] !== undefined && (Number(m[3]) < 1 || Number(m[3]) > 65535)) return { error: 'invalid' };
-  if (/^127\./.test(u.hostname) && u.hostname.split('.').some((p) => Number(p) > 255 || String(Number(p)) !== p)) return { error: 'invalid' };
+  if (u.hostname.startsWith('127.') && u.hostname.split('.').some((p) => Number(p) > 255 || String(Number(p)) !== p)) return { error: 'invalid' };
   return { origin: u.origin };
 }
 
@@ -58,7 +58,7 @@ function originOfRequest(url) {
     const scheme = { 'http:': 'http:', 'https:': 'https:', 'ws:': 'http:', 'wss:': 'https:' }[u.protocol];
     if (!scheme) return '';
     return new URL(`${scheme}//${u.host}`).origin;
-  } catch (e) {
+  } catch {
     return '';
   }
 }
@@ -128,7 +128,7 @@ function readAll(file) {
   try {
     const all = JSON.parse(fs.readFileSync(file, 'utf8'));
     return all && typeof all === 'object' && !Array.isArray(all) ? all : {};
-  } catch (e) {
+  } catch {
     return {};
   }
 }

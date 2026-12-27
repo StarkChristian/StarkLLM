@@ -6,6 +6,8 @@ import Foundation
 public enum Problem: String, Error, Sendable {
     case unreachable, wrongPC, codeClosed, wrongCode, tooManyDevices, unpaired, pcOffline, notSignedIn, notAllowed
     case awayOff, pairAtHome, unreachableAway, server
+    /// StarkLLM on the PC is locked (Windows Hello / Touch ID): it answers again once it is unlocked there
+    case pcLocked
     /// the PC took the request and then said nothing for too long: it is there, and busy
     case noAnswer
     /// the PC is there and refused for now: its engine is still starting, or it had too many wrong tries
@@ -25,6 +27,7 @@ public enum Problem: String, Error, Sendable {
         case "not-allowed": return .notAllowed
         case "away-off": return .awayOff
         case "pair-at-home": return .pairAtHome
+        case "pc-locked": return .pcLocked
         case "engine-not-ready", "try-later": return .notReady
         default: return status == 401 ? .notSignedIn : .server
         }
@@ -62,7 +65,7 @@ public struct APIError: Error, Sendable, CustomStringConvertible {
     /// a waiting question goes on waiting: the PC does not have it, and this passes (its engine is starting, nobody is
     /// signed in there, this device is in another Wi-Fi where something else has the PC's address)
     public var staysWaiting: Bool {
-        keepsForLater || (!sent && [.notReady, .notSignedIn, .wrongPC, .awayOff].contains(problem))
+        keepsForLater || (!sent && [.notReady, .notSignedIn, .wrongPC, .awayOff, .pcLocked].contains(problem))
     }
 
     public var description: String { "\(problem.rawValue) \(detail)" }

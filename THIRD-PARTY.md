@@ -133,7 +133,7 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 | uvloop | 0.24.0 | MIT License | https://github.com/MagicStack/uvloop |  |
 | watchfiles | 1.3.0 | MIT | https://github.com/samuelcolvin/watchfiles |  |
 | websocket-client | 1.9.2 | Apache-2.0 | https://github.com/websocket-client/websocket-client/ |  |
-| websockets | 17.4 | BSD-3-Clause | https://github.com/python-websockets/websockets |  |
+| websockets | 17.4 | BSD-3-Clause | https://github.com/python-websockets/websockets | yes |
 | yarl | 1.25.1 | Apache-2.0 | https://github.com/aio-libs/yarl |  |
 | youtube-transcript-api | 1.2.6 | MIT | https://github.com/jdepoix/youtube-transcript-api | yes |
 
@@ -214,7 +214,7 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 | Tesseract OCR |  | Apache-2.0 | https://github.com/tesseract-ocr/tesseract | engine |
 | Leptonica |  | BSD-2-Clause | http://www.leptonica.org/ | engine (OCR) |
 | libpng (macOS) | 1.6 | libpng-2.0 | http://www.libpng.org/pub/png/libpng.html | engine (OCR, macOS) |
-| tessdata_fast (osd, eng, deu, fra, spa, ita, tur, ara, fas, chi_sim, jpn) |  | Apache-2.0 | https://github.com/tesseract-ocr/tessdata_fast | engine (OCR) |
+| tessdata_fast (osd, eng, deu, fra, spa, ita, por, rus, hin, ind, tur, ara, fas, chi_sim, jpn) |  | Apache-2.0 | https://github.com/tesseract-ocr/tessdata_fast | engine (OCR) |
 
 ## Tesseract OCR for Windows (libraries of the UB Mannheim build)
 

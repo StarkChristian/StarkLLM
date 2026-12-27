@@ -17,6 +17,8 @@ StarkLLM bu bilgisayardaki diğer programlarla birlikte çalışabilir. Bunun i�
 
 Yapay zekâ sohbette bir araç kullanmak istediğinde önce size sorar. Yalnızca okuyan araçlara bir oturum boyunca izin verilebilir. Değiştiren, çalıştıran, gönderen veya silen araçlar her seferinde sorar ve gönderecekleri her şeyi gösterir. Şifreler ve anahtarlar Windows Kimlik Bilgileri Yöneticisi'nde saklanır.
 
+Bir sohbetteki bir yanıt belgelerinizi, bir web sayfasını veya bir web aramasını kullandıysa, StarkLLM o sohbette daha dikkatli sorar: bir şeyi değiştiren, çalıştıran, gönderen veya silen araç ayrıca **Bağımsız değişkenleri kontrol ettim ve bunun çalışmasını istiyorum.** kutusunu işaretlemenizi ister; yalnızca okuyan araç ise oturum için izin vermiş olsanız bile yeniden sorar. 2.9.1 sürümünden beri bu, yeni aldığınız bir yanıt için de geçerlidir; yalnızca sonradan yeniden açtığınız sohbetler için değil.
+
 Paketlenmiş bir bağlantıyı (.mcpb dosyası) **.mcpb dosyası seç…** ile veya sayfaya bırakarak da yükleyebilirsiniz. StarkLLM önce paketin içeriğini gösterir; yalnızca kaynağına güveniyorsanız yükleyin.
 
 **Çağrı günlüğünü göster** her araç çağrısını listeler. **Tüm bağlantıları durdur** çalışan tüm bağlantıları bir kerede sonlandırır ve bu oturum için izin verdiğiniz araçları unutur.

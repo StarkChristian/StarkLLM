@@ -50,7 +50,9 @@ enum class Problem(val removesPairing: Boolean = false) {
     /** more than the PC takes (100 MB) */
     TOO_LARGE,
     /** the PC is there and refused for now: its engine is still starting, or it had too many wrong tries */
-    NOT_READY;
+    NOT_READY,
+    /** StarkLLM on the PC is locked (Windows Hello / Touch ID): it answers again once it is unlocked there */
+    PC_LOCKED;
 
     /** a question for a PC like this is kept on the phone when it is asked */
     val keepsForLater: Boolean get() = this == UNREACHABLE || this == UNREACHABLE_AWAY || this == PC_OFFLINE
@@ -59,7 +61,7 @@ enum class Problem(val removesPairing: Boolean = false) {
      * a question that waits already goes on waiting: the PC does not have it, and this passes (its engine is starting,
      * nobody is signed in there, the phone is in another Wi-Fi where something else has the PC's address)
      */
-    val staysWaiting: Boolean get() = keepsForLater || this == NOT_READY || this == NOT_SIGNED_IN || this == WRONG_PC || this == AWAY_OFF
+    val staysWaiting: Boolean get() = keepsForLater || this == NOT_READY || this == NOT_SIGNED_IN || this == WRONG_PC || this == AWAY_OFF || this == PC_LOCKED
 }
 
 /** How often the PC was silent while it answered one read: it is asked twice */
@@ -439,6 +441,7 @@ class StarkApi(
                 code == "away-off" -> Problem.AWAY_OFF
                 code == "engine-not-ready" || code == "try-later" -> Problem.NOT_READY
                 code == "pair-at-home" -> Problem.PAIR_AT_HOME
+                code == "pc-locked" -> Problem.PC_LOCKED
                 res.code == 401 -> Problem.NOT_SIGNED_IN
                 else -> Problem.SERVER
             },

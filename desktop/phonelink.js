@@ -175,15 +175,15 @@ function send(res, status, body) {
  * refreshToken(): signs in the local user again (after the engine said 401).
  * sessionFor(user): the session of that account in the PC's window, or null (a phone paired while that account was
  * signed in on the PC uses it); sessionExpired(user): the engine refused it (401).
- * seal(text) -> string / unseal(string) -> text: Windows encryption (safeStorage) for each phone's own session in
- * phone-link.json; without it the session stays in memory only.
+ * seal(text) -> string / unseal(string) -> text: the key store of the computer (safeStorage: DPAPI on Windows, the
+ * Keychain on macOS) for each phone's own session in phone-link.json; without it the session stays in memory only.
  * relayUrl: the StarkLLM relay for phones away from home (docs/phone-away.md); createRelay: phone-relay.js (tests).
  * createDirect: phone-direct.js (the direct way for phones away from home, the relay stays the fallback); portMapper:
  * port-map.js (a port on the home router, only when the user turns it on); directListenHost: where that port listens.
- * pcStatus(): what the desktop app knows about this PC for the phone (backup, protection); no secrets.
+ * pcStatus(): what the desktop app knows about this PC for the phone (backup, protection); no secrets. locked(): the app lock is on.
  * actions: { name: async () => result } for PHONE_ACTIONS, run for phones at the level "manage".
  */
-function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, refreshToken = async () => {}, sessionFor = () => null, sessionExpired = () => {}, seal = null, unseal = null, relayUrl = '', createRelay = null, log = () => {}, version = '', pcName = os.hostname(),
+function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, locked = () => false, refreshToken = async () => {}, sessionFor = () => null, sessionExpired = () => {}, seal = null, unseal = null, relayUrl = '', createRelay = null, log = () => {}, version = '', pcName = require('./computer-name').computerName(),
   interfaces = () => os.networkInterfaces(), now = () => Date.now(), firstPort = FIRST_PORT, listenHost = '0.0.0.0',
   remoteAllowed = (address) => ['lan', 'this_pc'].includes(classify(plainAddress(address))), onChange = () => {},
   pcStatus = () => ({}), actions = {}, createDirect = null, portMapper = null, directListenHost = '0.0.0.0' }) {
@@ -348,7 +348,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       const certPem = fs.readFileSync(certPath, 'utf8');
       return { keyPem, certPem, fingerprint: fingerprintOf(certPem) };
     } catch {
-      const made = createSelfSigned({ name: `StarkLLM phone link (${cleanName(pcName) || 'PC'})` });
+      const made = createSelfSigned(); // without the computer's name: with TLS 1.2 a certificate is sent in the clear
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(keyPath, made.keyPem, { mode: 0o600 });
       fs.writeFileSync(certPath, made.certPem);
@@ -472,15 +472,15 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
 
   // the engine session for this phone: its own account's (paired while that account was signed in on the PC), else the
   // local user's (one account on the PC). Never another account's.
-  // each phone's own session (POST /auth/phone-session): sealed in phone-link.json, or in memory without Windows
-  // encryption; it outlives restarts and closed windows until the account signs out here or its password changes
+  // each phone's own session (POST /auth/phone-session): sealed in phone-link.json, or in memory without the
+  // key store of the computer; it outlives restarts and closed windows until the account signs out here or its password changes
   const memorySessions = new Map();
   function keepSession(device, session) {
     if (!session) return;
     if (seal) {
       try {
         device.session = seal(session);
-        log("phone link: the phone keeps its own session, sealed by Windows");
+        log("phone link: the phone keeps its own session, sealed by the key store of this computer");
         return;
       } catch (e) {
         log(`phone link: the session is kept in memory only (${e.message})`);
@@ -619,8 +619,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     const viaRelay = isRelayed(req.socket);
     const viaDirect = directOf(req.socket);
     const away = viaRelay || Boolean(viaDirect);
-    // wrong tokens through the relay are counted per token (one stranger cannot block every phone away from home); a
-    // direct connection belongs to the phone whose key it showed
+    // wrong tokens through the relay are counted per token (one stranger cannot block every phone away from home); a direct connection belongs to the phone whose key it showed
     const address = viaRelay ? `relay:${hash(String(req.headers[DEVICE_HEADER] || '')).toString('hex').slice(0, 16)}`
       : viaDirect ? `direct:${viaDirect.deviceId}` : plainAddress(req.socket.remoteAddress);
     if (guard.isOffline()) return send(res, 503, { error: 'offline' });
@@ -666,9 +665,10 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       sockets.set(req.socket, device.id);
     }
     seen(device);
+    if (locked()) return send(res, 423, { error: 'pc-locked' });   // the app lock (hello-lock.js): unlocked on the PC first
     const level = levelOf(device);
-    if (req.method === 'GET' && url.pathname === '/phone/v1/hello') {
-      const api = apiFor(device);
+    if (req.method === 'GET' && url.pathname === '/phone/v1/hello') {   // an engine that does not run: not "Connected"
+      const api = apiFor(device); if (!api.url || !(await engineReady())) return send(res, 503, { error: 'engine-not-ready', pc_name: pcName, version });
       return send(res, 200, { pc_name: pcName, version, device_id: device.id, signed_in: Boolean(api.token), level, away: Boolean(state.away && device.away),
         via_relay: viaRelay, via: viaDirect ? 'direct' : viaRelay ? 'relay' : 'home', direct: Boolean(direct && relayAllowsDirect && state.away && device.away),
         relay_id: state.away && device.away ? relayIdToTell(device) : undefined });
