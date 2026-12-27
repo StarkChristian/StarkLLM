@@ -129,6 +129,19 @@ test('a phone\'s session goes to an engine that proved itself only', async (t) =
   assert.strictEqual(s.engine.seen.length, before, 'nothing was sent');
 });
 
+test('while the engine does not run, the hello says so instead of "Connected" (engine-watch-core.js)', async (t) => {
+  let running = true;
+  const s = await paired(t, { link: { engineReady: async () => running } });
+  const hello = () => request(s.port, { path: '/phone/v1/hello', headers: { [DEVICE_HEADER]: s.token }, pin: s.pin });
+  assert.strictEqual((await hello()).status, 200);
+  running = false;                                       // ended, or being started again by the watch
+  const r = await hello();
+  assert.strictEqual(r.status, 503);
+  assert.deepStrictEqual(r.json, { error: 'engine-not-ready', pc_name: 'GEEKOM', version: '2.4.0' });   // the phone maps it to NOT_READY
+  running = true;
+  assert.strictEqual((await hello()).status, 200);
+});
+
 // ---- pairing
 
 test('the same phone pairing again replaces its earlier entry (proved by its token) and keeps level and away', async (t) => {
