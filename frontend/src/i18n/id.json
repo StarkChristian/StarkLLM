@@ -3261,7 +3261,7 @@
   "The last day to give notice to {name} is {date} ({when}).": "Hari terakhir untuk mengakhiri kontrak dengan {name} adalah {date} ({when}).",
   "The last day to object to the letter from {name} is {date} ({when}).": "Hari terakhir untuk mengajukan keberatan atas surat dari {name} adalah {date} ({when}).",
   "A payment to {name} is due on {date} ({when}).": "Pembayaran kepada {name} jatuh tempo pada {date} ({when}).",
-  "You have an appointment with {name} on {date} ({when}).": "Anda punya janji temu dengan {name} pada {date} ({when}).",
+  "You have an appointment with {name} on {date} ({when}).": "Anda memiliki janji temu dengan {name} pada {date} ({when}).",
   "A deadline from {name} has passed: {date} ({when}).": "Tenggat dari {name} sudah lewat: {date} ({when}).",
   "A cancellation letter can be prepared from this letter.": "Surat pengakhiran kontrak dapat disiapkan dari surat ini.",
   "An objection letter can be prepared from this letter.": "Surat keberatan dapat disiapkan dari surat ini.",
