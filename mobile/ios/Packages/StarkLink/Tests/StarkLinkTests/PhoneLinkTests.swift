@@ -82,6 +82,28 @@ struct PhoneLinkTests {
         #expect(pc.requests.last?.method == .DELETE && pc.requests.last?.uri == "/api/v1/chat/session/42")
     }
 
+    @Test func anAnswerIsReportedAndTheReportTakenBack() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        let path = "/api/v1/chat/message/7/report"
+        #expect(try await link.reportAnswer(messageID: 7, report: AnswerReport(reason: "wrong", note: " ")) == .done)
+        #expect(pc.requests.last?.method == .PUT && pc.requests.last?.uri == path)
+        #expect(pc.bodies[path] == #"{"reason":"wrong"}"#, "an empty note is not sent")
+        #expect(try await link.reportAnswer(messageID: 7, report: AnswerReport(reason: "other", note: "late")) == .done)
+        let sent = try JSONDecoder().decode([String: String].self, from: Data((pc.bodies[path] ?? "").utf8))
+        #expect(sent == ["reason": "other", "note": "late"])
+        #expect(try await link.reportAnswer(messageID: 7, report: nil) == .done)
+        #expect(pc.requests.last?.method == .DELETE && pc.requests.last?.uri == path && pc.requests.count == 3)
+        // a PC that is too old, and an answer that is not there any more
+        #expect(try await link.reportAnswer(messageID: 8, report: AnswerReport(reason: "wrong")) == .pcCannot)
+        #expect(try await link.reportAnswer(messageID: 9, report: AnswerReport(reason: "wrong")) == .pcCannot)
+        #expect(try await link.reportAnswer(messageID: 10, report: AnswerReport(reason: "wrong")) == .gone)
+        await #expect {
+            _ = try await link.reportAnswer(messageID: 11, report: AnswerReport(reason: "wrong"))
+        } throws: { ($0 as? APIError)?.problem == .notAllowed }
+    }
+
     @Test func aQuestionThatWentOutIsNeverSentTwice() async throws {
         let pc = try await FakePC()
         defer { Task { await pc.stop() } }
