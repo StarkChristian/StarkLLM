@@ -1381,6 +1381,18 @@
             "value": "Vous parlez à une IA, pas à une personne. Les réponses peuvent contenir des erreurs."
           }
         },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप किसी इंसान से नहीं, AI से बात कर रहे हैं। जवाबों में ग़लतियाँ हो सकती हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda sedang berbicara dengan AI, bukan dengan manusia. Jawaban bisa mengandung kesalahan."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
