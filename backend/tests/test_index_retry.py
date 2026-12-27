@@ -254,7 +254,7 @@ def test_the_index_names_go_through_the_note(monkeypatch, tmp_path, note_dir):
     from app.core.chroma_store import open_chroma
     real = open_chroma(str(tmp_path / "store"))
     monkeypatch.setattr(rag_service, "vector_client", lambda: real)
-    monkeypatch.setattr("app.services.household.storage_owner", lambda ws, user: user)
+    monkeypatch.setattr("app.services.household.storage_owner", lambda ws, user, db=None: user)
     real.get_or_create_collection("user_1_workspace_3").add(ids=["old"], documents=["old text"], embeddings=[[1.0, 2.0]])
     index_deletions.note(note_dir, "user_1_workspace_3")
     assert rag_service.get_or_create_collection(3, 1).count() == 0
