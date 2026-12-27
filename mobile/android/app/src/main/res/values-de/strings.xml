@@ -328,6 +328,7 @@
     <string name="language">Sprache</string>
     <string name="language_system">Sprache des Telefons</string>
     <string name="pc_checking">Verbinde …</string>
+    <string name="pc_checking_away">Verbinde unterwegs …</string>
     <string name="pc_unreachable">Nicht erreichbar</string>
     <string name="pc_engine_down">Computer erreichbar · StarkLLM startet oder ist beendet</string>
     <string name="pc_engine_down_short">StarkLLM nicht bereit</string>

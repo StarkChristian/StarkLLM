@@ -329,6 +329,7 @@
     <string name="language">Idioma</string>
     <string name="language_system">Idioma del teléfono</string>
     <string name="pc_checking">Conectando…</string>
+    <string name="pc_checking_away">Conectando fuera de casa…</string>
     <string name="pc_unreachable">No disponible</string>
     <string name="pc_engine_down">Ordenador disponible · StarkLLM se está iniciando o está detenido</string>
     <string name="pc_engine_down_short">StarkLLM no está listo</string>

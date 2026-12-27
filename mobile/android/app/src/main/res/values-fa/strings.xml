@@ -328,6 +328,7 @@
     <string name="language">زبان</string>
     <string name="language_system">زبان گوشی</string>
     <string name="pc_checking">در حال اتصال…</string>
+    <string name="pc_checking_away">در حال اتصال از بیرون از خانه…</string>
     <string name="pc_unreachable">در دسترس نیست</string>
     <string name="pc_engine_down">رایانه در دسترس است · StarkLLM در حال راه‌اندازی است یا متوقف شده</string>
     <string name="pc_engine_down_short">StarkLLM آماده نیست</string>

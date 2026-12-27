@@ -328,6 +328,7 @@
     <string name="language">भाषा</string>
     <string name="language_system">फ़ोन की भाषा</string>
     <string name="pc_checking">कनेक्ट हो रहा है…</string>
+    <string name="pc_checking_away">बाहर से कनेक्ट हो रहा है…</string>
     <string name="pc_unreachable">संपर्क नहीं हो रहा</string>
     <string name="deadlines_kept">इस फ़ोन पर सहेजा गया। पुराना हो सकता है।</string>
     <string name="workspaces_unread">कंप्यूटर के जवाब देने पर आपके वर्कस्पेस यहाँ दिखेंगे। फिर आप चैट शुरू कर सकते हैं।</string>

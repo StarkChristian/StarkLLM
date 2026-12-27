@@ -75,7 +75,9 @@ class ApiException(val problem: Problem, val detail: String = "") : IOException(
 private val JSON_TYPE = "application/json".toMediaType()
 const val DEVICE_HEADER = "X-StarkLLM-Device"
 private const val DIRECT_RETRY_MS = 2 * 60_000L     // a direct way that failed is tried again after this (or a network change)
-private const val KEY_RENEW_MS = 3 * 60_000L         // a new key is asked for when the one in use expires within this
+private const val KEY_RENEW_MS = 3 * 60_000L
+/** the relay gives the PC 10 s to take a phone (relay/server.js, pcWaitMs): the phone waits that and a little more */
+internal const val RELAY_CONNECT_S = 12L         // a new key is asked for when the one in use expires within this
 
 /** requests that do the same when they arrive twice: they may go to the next address even after they were sent */
 private val RESENDABLE = setOf("GET", "HEAD", "PUT", "DELETE")
@@ -135,6 +137,8 @@ class StarkApi(
     private val calendar: () -> CalendarChoice = { CalendarChoice.AUTO },
     /** the longest silence of the PC while it answers a read and during the TLS handshake (tests make it short) */
     private val silenceMs: Long = READ_SILENCE_MS,
+    /** the home addresses did not answer and the way away from home is tried now (the top bar says so) */
+    private val onTryingAway: () -> Unit = {},
 ) {
     private val client = Pinning.client(fingerprint, base, silenceMs)
     // away from home: the same pinned TLS, over a WebSocket to the StarkLLM relay (RelaySocket.kt)
@@ -144,7 +148,7 @@ class StarkApi(
                 .dns(Relay.dns)
                 .proxy(java.net.Proxy.NO_PROXY)
                 .socketFactory(RelaySocketFactory(relayUrl!!, relayId, base.newBuilder().pingInterval(20, java.util.concurrent.TimeUnit.SECONDS).build()))
-                .connectTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
+                .connectTimeout(RELAY_CONNECT_S, java.util.concurrent.TimeUnit.SECONDS)
                 .build()
         } else null
     // away from home, directly (Direct.kt): the same pinned TLS over a direct connection, when the PC offered one that worked
@@ -179,8 +183,8 @@ class StarkApi(
     @Volatile private var current: String? = null
 
     constructor(link: Link, base: OkHttpClient = OkHttpClient(), onAddressWorked: (String) -> Unit = {}, onRouteChanged: (Route) -> Unit = {},
-        calendar: () -> CalendarChoice = { CalendarChoice.AUTO }) :
-        this(link.addresses, link.port, link.fingerprint, link.token, base, onAddressWorked, link.relayUrl, link.relayId, onRouteChanged, calendar)
+        calendar: () -> CalendarChoice = { CalendarChoice.AUTO }, onTryingAway: () -> Unit = {}) :
+        this(link.addresses, link.port, link.fingerprint, link.token, base, onAddressWorked, link.relayUrl, link.relayId, onRouteChanged, calendar, onTryingAway = onTryingAway)
 
     private fun url(address: String, path: String) = "https://${when (address) {
         WAY_RELAY -> Relay.HOST
@@ -350,6 +354,7 @@ class StarkApi(
             // without looking at it: when the PC closed it meanwhile (StarkLLM was ended there), the question would be
             // written into it, count as sent, and never have arrived.
             if (method !in RESENDABLE) c.connectionPool.evictAll()
+            if (address == WAY_RELAY || address == WAY_DIRECT) onTryingAway()
             val sending = body?.let(::SendingBody)      // a new one for each try: whether this try began to send
             val reached = Reached()
             val call = c.newCall(build(address, method, path, sending, reached))
@@ -393,8 +398,11 @@ class StarkApi(
                 stopIfSent(method, sending, e)
                 // the direct way failed (another network, a router that dropped it): the relay at once, no second try
                 if (address == WAY_DIRECT && !silent) continue
-                // a read once more on the same address (a connection closed by the PC in between); never a question
-                if (method == "GET") {
+                // a read once more on the same address (a connection closed by the PC in between); never a question.
+                // Not when nothing answers there at all (refused, or no answer within the connect time): that is the
+                // same the second time, and only made the phone say "not reachable" later.
+                val nobodyThere = e is java.net.ConnectException || (e is SocketTimeoutException && !reached.pc)
+                if (method == "GET" && !nobodyThere) {
                     c.connectionPool.evictAll()        // there may be more connections the PC closed
                     val reachedAgain = Reached()
                     val again = c.newCall(build(address, method, path, body, reachedAgain))

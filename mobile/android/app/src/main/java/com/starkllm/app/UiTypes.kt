@@ -129,6 +129,8 @@ data class UiState(
     val silent: Boolean = false,
     /** a hello is on its way to find out whether the PC can be reached (start, back from the background, Refresh; #645) */
     val checking: Boolean = false,
+    /** during that hello: the home network did not answer, the way away from home is tried */
+    val checkingAway: Boolean = false,
     /** the PC answered its hello with "engine-not-ready": the computer is there, StarkLLM on it is starting or stopped */
     val engineDown: Boolean = false,
     val notice: Notice? = null,

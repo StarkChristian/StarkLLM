@@ -169,7 +169,8 @@ class RelaySocket(private val relayUrl: String, private val id: String, private 
     override fun close() {
         if (closed) return
         closed = true
-        ws?.close(1000, null)
-        incoming.offer(EOF)
+        // before the relay connected the PC: the handshake is dropped, and a connect() that waits for it ends at once
+        if (connected) ws?.close(1000, null) else ws?.cancel()
+        end(IOException("The relay connection is closed"))
     }
 }

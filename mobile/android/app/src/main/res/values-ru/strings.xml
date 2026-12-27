@@ -334,6 +334,7 @@
     <string name="language">Язык</string>
     <string name="language_system">Язык телефона</string>
     <string name="pc_checking">Подключение…</string>
+    <string name="pc_checking_away">Подключение вне дома…</string>
     <string name="pc_unreachable">Недоступен</string>
     <string name="pc_engine_down">Компьютер доступен · StarkLLM запускается или остановлен</string>
     <string name="pc_engine_down_short">StarkLLM не готов</string>

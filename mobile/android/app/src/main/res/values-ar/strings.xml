@@ -337,6 +337,7 @@
     <string name="language">اللغة</string>
     <string name="language_system">لغة الهاتف</string>
     <string name="pc_checking">جارٍ الاتصال…</string>
+    <string name="pc_checking_away">جارٍ الاتصال من خارج المنزل…</string>
     <string name="pc_unreachable">يتعذر الوصول</string>
     <string name="pc_engine_down">الكمبيوتر متاح · StarkLLM يبدأ أو متوقف</string>
     <string name="pc_engine_down_short">StarkLLM غير جاهز</string>

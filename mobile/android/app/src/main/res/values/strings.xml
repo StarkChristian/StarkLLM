@@ -329,6 +329,7 @@
     <string name="language">Language</string>
     <string name="language_system">Phone language</string>
     <string name="pc_checking">Connecting…</string>
+    <string name="pc_checking_away">Connecting away from home…</string>
     <string name="pc_unreachable">Not reachable</string>
     <string name="pc_engine_down">Computer reachable · StarkLLM is starting or stopped</string>
     <string name="pc_engine_down_short">StarkLLM not ready</string>

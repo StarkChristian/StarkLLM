@@ -121,7 +121,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // the top bar says "away · direct" or "away · via relay" from the way the last answer really came, not only
             // from the hello at the start
             _state.update { s -> s.hello?.takeIf { it.route != route }?.let { s.copy(hello = it.copy(viaRelay = route == Route.RELAY, via = route.wire)) } ?: s }
-        }, calendar = { _state.value.calendar })
+        }, calendar = { _state.value.calendar }, onTryingAway = { _state.update { if (it.checking) it.copy(checkingAway = true) else it } })
     }
 
     /** again: what "Try again" does, for a read the PC was too busy for */
@@ -154,7 +154,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** A hello that says whether the PC can be reached (#645): CHECKING while it is on its way, never an older "Connected" */
     private suspend fun checkedHello(a: StarkApi): Hello {
-        _state.update { it.copy(checking = true) }
+        _state.update { it.copy(checking = true, checkingAway = false) }
         val hello = try {
             a.hello(HELLO_WITHIN_MS)
         } catch (e: Exception) {

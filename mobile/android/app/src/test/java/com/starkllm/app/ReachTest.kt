@@ -62,6 +62,8 @@ class ReachTest {
     fun everyStateHasItsText() {
         assertNull(reachText(Reach.NONE, null))
         assertEquals(R.string.pc_checking, reachText(Reach.CHECKING, hello))
+        assertEquals("the home network did not answer", R.string.pc_checking_away, reachText(Reach.CHECKING, hello, away = true))
+        assertEquals("only while checking", R.string.pc_unreachable, reachText(Reach.UNREACHABLE, null, away = true))
         assertEquals(R.string.connected, reachText(Reach.CONNECTED, hello))
         assertEquals(R.string.connected_away, reachText(Reach.CONNECTED, hello.copy(via = "relay")))
         assertEquals(R.string.connected_away_direct, reachText(Reach.CONNECTED, hello.copy(via = "direct")))

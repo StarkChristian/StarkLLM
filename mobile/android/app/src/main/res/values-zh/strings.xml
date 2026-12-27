@@ -326,6 +326,7 @@
     <string name="language">语言</string>
     <string name="language_system">手机语言</string>
     <string name="pc_checking">正在连接…</string>
+    <string name="pc_checking_away">外出中，正在连接…</string>
     <string name="pc_unreachable">无法连接</string>
     <string name="pc_engine_down">电脑可连接 · StarkLLM 正在启动或已停止</string>
     <string name="pc_engine_down_short">StarkLLM 未就绪</string>
