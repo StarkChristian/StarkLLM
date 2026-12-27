@@ -6,7 +6,7 @@ Updated 26 December 2026. This is the one roadmap. It replaces the version of 25
 2.9.0 was published on 25 December 2026 for Windows together with the first public Mac version. Android and iOS follow, each device
 keeps testing and preparing in the meantime. No invitations to real users, campaigns or public posts until the owner says so.
 
-**The order of the versions:** 2.9.2 → 2.10, ears and language → 2.11, the safe agent → eyes → memory → everywhere. The relay in the EU is set up before the phone
+**The order of the versions:** 2.9.2 → stability → 2.10, ears and language → 2.11, the safe agent → eyes → memory → everywhere. The relay in the EU is set up before the phone
 apps are public. A new language goes out with each update, one at a time.
 
 **The owner's decisions of 25 December 2026**
@@ -44,6 +44,7 @@ or a measurement is open · **[planned]** agreed, not started · **[design]** a 
 | Step | Subject | In which version |
 |---|---|---|
 | – | Quick fixes: 2.9.1 is published (a paying step in a web task is always the user's own; answers from documents and web search are marked correctly). 2.9.2: n8n runs always ask, and web tasks say which steps are the user's own | 2.9.1 (published), 2.9.2 |
+| – | Stability: before new features, fixing crashes, engine restarts, and update and install problems on all devices | after 2.9.2, before 2.10 |
 | 1 | Ears and language: live voice, speed, the model chosen by the language of the message, one new language, a label for each model that says whether it fits this computer. With it: "computer" instead of "PC", the privacy promise, the AI marks, hints before deadlines, PDF forms, the legal action cards | 2.10 |
 | 2 | The safe agent: permissions page and activity log, the confirmation card, the stop at paying steps, a preview of jobs (off by default), then the multi-step agent, routines, deep research; two models side by side | 2.11 (design agreed; the stop at paying steps and the questions of n8n are in 2.9.1 and 2.9.2 already) |
 | 3 | Eyes: guided scan and scanner button, a letter photographed with the phone, measuring vision models | after 2.11 |
@@ -95,6 +96,13 @@ Windows 2.9.0 and the first public Mac version (the former steps 1 and 3 of this
 - [main] The version number and the release notes (#1086, merged into the 2.9.x branch). What is left for 2.9.2 is the release itself, by the checklist.
 - Nothing else goes into 2.9.2: texts and questions only, no change to how answers are made. The release notes are in English.
   The release checklist applies as for every version.
+
+## Next: stability
+
+- [planned] **Before new features:** fixing crashes, engine restarts, and update and install problems on all devices (computer, Android, iPhone and iPad).
+  Stability comes first: the features of 2.10 start when these are fixed and measured, not before.
+- Texts, questions and small fixes only; no change to how answers are made. Each fix has the test that would have caught it, and the release
+  checklist applies as for every version.
 
 ## Open items from 2.9.0
 
