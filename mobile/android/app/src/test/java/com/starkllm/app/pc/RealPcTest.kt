@@ -94,6 +94,7 @@ class RealPcTest {
 
     private fun pair(pc: RealPc, name: String = "PC-A"): Link = runBlocking {
         val r = StarkApi(listOf("127.0.0.1"), pc.port, pc.fingerprint, null).pair(pc.tell("code"), "Test phone")
+        pc.tell("level/${r.deviceId}/work")      // a new phone may only ask (#1113); these tests send documents too
         Link(name, listOf("127.0.0.1"), pc.port, pc.fingerprint, r.deviceId, r.token)
     }
 
@@ -124,6 +125,7 @@ class RealPcTest {
         assertEquals("PC-A", vm.state.value.link?.pcName)
         assertEquals(listOf("PC-A Briefe", "PC-A Steuer"), vm.state.value.workspaces?.map { it.name })
         assertEquals(0, pc.questions.size)
+        assertFalse("a new phone may only ask until the computer allows more (#1113)", vm.state.value.canSend)
     }
 
     @Test
