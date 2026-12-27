@@ -76,7 +76,22 @@
    "title": "طبق نامه، حق انصراف وجود ندارد (Widerrufsrecht)",
    "do": "نامه می‌گوید که در اینجا حق انصراف وجود ندارد. می‌توانید این را در توضیحات انصراف (Widerrufsbelehrung) یا شرایط عمومی (AGB) بررسی کنید، یا از مرکز مشاورهٔ مصرف‌کنندگان (Verbraucherzentrale) بپرسید.",
    "why": "برخی قراردادها طبق قانون حق انصراف ندارند (§ 312g Abs. 2 BGB). StarkLLM دربارهٔ اینکه این برای قرارداد شما صدق می‌کند یا نه نظر نمی‌دهد."
+  },
+  "ru": {
+   "title": "В письме сказано, что права на отказ нет (Widerrufsrecht)",
+   "do": "В письме сказано, что права на отказ здесь нет. Вы можете проверить это в разъяснении о праве на отказ (Widerrufsbelehrung) или в общих условиях (AGB) либо спросить в центре защиты прав потребителей (Verbraucherzentrale).",
+   "why": "У некоторых договоров по закону нет права на отказ (§ 312g Abs. 2 BGB). StarkLLM не оценивает, относится ли это к вашему договору."
+  },
+  "hi": {
+   "title": "पत्र के अनुसार वापसी का अधिकार नहीं है (Widerrufsrecht)",
+   "do": "पत्र में लिखा है कि यहाँ वापसी का अधिकार नहीं है। आप इसे Widerrufsbelehrung या शर्तों (AGB) में जाँच सकते हैं, या किसी उपभोक्ता सलाह केंद्र (Verbraucherzentrale) से पूछ सकते हैं।",
+   "why": "कुछ कॉन्ट्रैक्ट में क़ानून के अनुसार वापसी का अधिकार नहीं होता (§ 312g Abs. 2 BGB)। StarkLLM यह नहीं परखता कि यह आपके कॉन्ट्रैक्ट पर लागू होता है या नहीं।"
+  },
+  "id": {
+   "title": "Menurut surat, tidak ada hak pembatalan (Widerrufsrecht)",
+   "do": "Surat ini menyatakan bahwa di sini tidak ada hak pembatalan. Anda dapat memeriksanya di Widerrufsbelehrung atau syarat dan ketentuan (AGB), atau bertanya kepada pusat konsultasi konsumen (Verbraucherzentrale).",
+   "why": "Menurut undang-undang, beberapa kontrak tidak memiliki hak pembatalan (§ 312g Abs. 2 BGB). StarkLLM tidak menilai apakah ini berlaku untuk kontrak Anda."
   }
  },
- "text_hash": "sha256:662727c26a599baef5b6b049d6dc7b5c51a5d591f6eae8d28f66538c16f98875"
+ "text_hash": "sha256:a34a710c5c3096509b87d4d87cfb17b01f672b1dbc1f8b81f9e18ca3c539edfa"
 }

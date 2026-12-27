@@ -82,14 +82,20 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    is ready, at the latest on that date; the app takes the new fingerprint as its pin only after the first `hello`
    answered 200 with its token over the new certificate. A phone that missed the notice is listed in Settings > Phone
    as needing to pair again. The rules and cases both apps follow: `desktop/test/fixtures/pin-rollover.json`.
-5. **Device token.** `POST /phone/v1/pair {code, name}` returns a random 256-bit token. The app keeps it in the
+5. **Allowed on the PC.** `POST /phone/v1/pair {code, name, nonce}` with the right code waits (up to 2 minutes)
+   until the person at the PC clicks "Allow" in Settings > Phone. Both screens show the same six-digit code, which
+   each side works out on its own from `c`, `f` and the phone's random `nonce` (`pair-confirm.js`; shared cases in
+   `desktop/test/fixtures/pair-match.json`). "Do not allow" answers 403 `pairing-refused`, no click in time 410
+   `pairing-timeout` (both close the code); a second phone meanwhile gets 409 `pairing-busy`. A phone that cancels
+   leaves nothing stored and the code open. An older app without `nonce` is asked about too, without a code.
+6. **Device token.** After "Allow" the pairing returns a random 256-bit token. The app keeps it in the
    Android Keystore; the PC keeps only its SHA-256 hash (`phone/phone-link.json`). Every later request carries it in
    `X-StarkLLM-Device`. Settings > Phone lists the paired phones (at most 10) with "Remove", which takes effect at once.
    A phone not used for 180 days is no longer let in (`401 pairing-expired`; Settings > Phone says to pair it again;
    `desktop/phone-keep.js`).
-6. **Allow-list and levels.** A paired phone reaches only these engine calls (`ALLOWED` in `phonelink.js`), each at a
+7. **Allow-list and levels.** A paired phone reaches only these engine calls (`ALLOWED` in `phonelink.js`), each at a
    level; everything else gets 404, also with `..` or encoded slashes in the path. Settings > Phone sets the level of
-   each phone ("This phone may:"); a new pairing gets "work"; a call above the phone's level gets 403.
+   each phone ("This phone may:"); a new pairing gets "ask" (one paired before levels existed keeps "work"); a call above the phone's level gets 403.
 
    | Level | Method | Path (`/api/v1/...`) |
    |---|---|---|

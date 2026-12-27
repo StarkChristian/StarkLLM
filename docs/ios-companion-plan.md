@@ -111,7 +111,8 @@ The phone checks it as `PairingInfo.parse` does, and any check that fails means 
   only its hash.
 - **Later requests.** Every request carries `X-StarkLLM-Device: <token>` and `Accept: application/json`.
 - **Hello.** `GET /phone/v1/hello` answers `{"pc_name", "version", "device_id", "signed_in", "level", "via_relay",
-  "via"}`. `via` is `home`, `direct` or `relay` (2.7). Older PCs send only `via_relay`.
+  "via"}`. `via` is `home`, `direct` or `relay` (2.7). Older PCs send only `via_relay`. From 2.10 it may carry `relay_id`,
+  the PC's id at the relay: the phone keeps it for that PC in place of the one from the pairing code (section 2.6).
 - **Levels.** `ask`, `work` and `manage` set what the phone may call. The allow-list is the table in
   [android-companion.md](android-companion.md), section 6. A call above the phone's level gets 403 `not-allowed`.
 - **Never through the relay or the direct way.** Pairing always happens at home; elsewhere the PC answers `pair-at-home`.
@@ -171,7 +172,9 @@ The top bar shows the way from the last answer: "Connected · away · direct" or
 
 The relay carries the same pinned TLS as at home, over a WebSocket:
 
-1. The phone opens a WebSocket to `<r>/v1/phone?id=<i>`.
+1. The phone opens a WebSocket to `<r>/v1/phone?id=<i>`. When the PC named another id in a hello (`relay_id`), that one is
+   asked; only when the relay answers 404, the id before it is asked too, until the PC answered on the new one. No new
+   pairing is needed. The rules and their cases are in `desktop/test/fixtures/relay-id-move.json`.
 2. It waits for the text message `{"type":"ready"}`, at most 20 s. Bytes sent before it would be lost.
 3. From then on, binary messages carry the raw bytes of a TLS connection to the PC's phone link. The phone does **the
    same pinned TLS handshake as at home** inside them, so the relay sees encrypted bytes only.
