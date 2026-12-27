@@ -4,6 +4,7 @@ import styles from './Settings.module.css';
 import { SettingRow, Switch, Experts, nameOf } from './SettingsParts';
 import { t, locale } from '../i18n';
 import { copyPairLink, minutesLeft } from '../utils/pairLink';
+import PhonePairRequest from './PhonePairRequest';
 
 // Settings > Phone: the StarkLLM app for Android on the home network (desktop/phonelink.js, docs/android-companion.md).
 // The desktop app does everything; this page switches it on, shows the pairing QR code and lists the paired phones.
@@ -214,10 +215,14 @@ export default function PhoneSettings() {
         </div>
       )}
 
+      {on && status.pairRequest && (
+        <PhonePairRequest request={status.pairRequest} onAnswer={(id, allow) => run('answer', () => api.answerPairing(id, allow))} />
+      )}
+
       {on && status.listening && (
         <div style={card}>
           <h4 style={{ margin: 0 }}>{t('Pair a phone')}</h4>
-          {justPaired && <div style={note(true)}><CheckCircle size={18} style={{ flexShrink: 0 }} />{t('"{name}" is paired.', { name: justPaired })}</div>}
+          {justPaired && <div style={note(true)}><CheckCircle size={18} style={{ flexShrink: 0 }} />{t('"{name}" is paired.', { name: justPaired })} {t('It may ask questions and read. You can allow more below.')}</div>}
           {!pairing && (
             <>
               <div className={styles.hint}>{t('Install the StarkLLM app on your Android phone, connect the phone to the same Wi-Fi as this PC, then show the QR code and scan it with the app.')}</div>

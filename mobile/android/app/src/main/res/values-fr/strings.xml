@@ -36,6 +36,7 @@
     <string name="error_code_closed">Ce code a expiré ou a déjà été utilisé. Affichez un nouveau code QR sur l\'ordinateur.</string>
     <string name="error_wrong_code">L\'ordinateur n\'a pas accepté le code. Affichez un nouveau code QR sur l\'ordinateur.</string>
     <string name="error_too_many">Dix téléphones sont déjà associés à cet ordinateur. Retirez-en d\'abord un sur l\'ordinateur (Paramètres &gt; Téléphone).</string>
+    <string name="error_too_many_tries">Trop de tentatives échouées ont été faites depuis cet appareil. L\'ordinateur l\'acceptera de nouveau dans environ 10 minutes.</string>
     <string name="error_unpaired">Ce téléphone n\'est plus associé à l\'ordinateur. Associez-le à nouveau.</string>
     <string name="error_pc_offline">StarkLLM sur l\'ordinateur est entièrement hors ligne et n\'accepte pas le téléphone pour le moment.</string>
     <string name="error_pc_locked">StarkLLM sur l\'ordinateur est verrouillé. Déverrouillez-le sur l\'ordinateur, puis réessayez.</string>
@@ -332,6 +333,8 @@
     <string name="pc_unreachable">Injoignable</string>
     <string name="pc_engine_down">Ordinateur joignable · StarkLLM démarre ou est arrêté</string>
     <string name="pc_engine_down_short">StarkLLM pas prêt</string>
+    <string name="pc_too_many_tries">Ordinateur joignable · trop de tentatives échouées</string>
+    <string name="pc_too_many_tries_short">Trop de tentatives échouées</string>
     <string name="deadlines_kept">Enregistré sur ce téléphone. Peut ne plus être à jour.</string>
     <string name="workspaces_unread">Vos espaces de travail s\'afficheront ici quand l\'ordinateur répondra. Vous pourrez alors commencer une conversation.</string>
     <string name="documents_unread">Les nouveaux documents s\'afficheront ici quand l\'ordinateur répondra.</string>

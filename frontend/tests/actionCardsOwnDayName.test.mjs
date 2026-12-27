@@ -20,7 +20,7 @@ test('the rent card asks for the day the letter arrived', () => {
   assert.match(CARDS, /const ASKS_RECEIVED = new Set\(\[[^\]]*'two_months'[^\]]*\]\);/);
 });
 
-test('every own day name exists with its last-day line in all eleven languages', () => {
+test('every own day name exists with its last-day line in all fourteen languages', () => {
   for (const id of ['de.ao.objection', 'de.sgg.objection', 'de.bgb.rent_increase']) {
     const label = card(id).due_label;
     for (const [lang, t] of Object.entries(TEXTS)) {
