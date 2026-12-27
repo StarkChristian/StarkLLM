@@ -680,8 +680,8 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
     seen(device);
     if (locked()) return send(res, 423, { error: 'pc-locked' });   // the app lock (hello-lock.js): unlocked on the PC first
     const level = levelOf(device);
-    if (req.method === 'GET' && url.pathname === '/phone/v1/hello') {
-      const api = apiFor(device);
+    if (req.method === 'GET' && url.pathname === '/phone/v1/hello') {   // an engine that does not run: not "Connected"
+      const api = apiFor(device); if (!api.url || !(await engineReady())) return send(res, 503, { error: 'engine-not-ready', pc_name: pcName, version });
       return send(res, 200, { pc_name: pcName, version, device_id: device.id, signed_in: Boolean(api.token), level, away: Boolean(state.away && device.away),
         via_relay: viaRelay, via: viaDirect ? 'direct' : viaRelay ? 'relay' : 'home', direct: Boolean(direct && relayAllowsDirect && state.away && device.away) });
     }

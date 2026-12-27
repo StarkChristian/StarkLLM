@@ -15,7 +15,7 @@ export function useEscape(onClose, open = true) {
     const onKey = (e) => {
       if (e.key !== 'Escape' || stack[stack.length - 1] !== entry) return;
       e.stopPropagation();
-      handler.current && handler.current();
+      if (handler.current) handler.current();
     };
     window.addEventListener('keydown', onKey);
     return () => {

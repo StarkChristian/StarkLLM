@@ -335,9 +335,10 @@ function createProfile({ dir, account, seal = null, unseal = null, fsx = fs, now
 
     // a page the window showed; the same address twice in a row is one entry (a reload, a title that came later)
     // task: a web task opened it (it does not count for the start page, browser-start.js)
-    visit(url, title, task = false) {
+    // temporary: a task of a temporary chat opened it: it is never written into the history
+    visit(url, title, task = false, temporary = false) {
       const u = cleanUrl(url);
-      if (!u) return null;
+      if (!u || temporary) return null;
       const last = data.history[0];
       if (last && last.url === u) {
         if (title) last.title = cleanTitle(title, u);
