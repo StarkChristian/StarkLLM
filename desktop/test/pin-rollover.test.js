@@ -27,8 +27,8 @@ function phoneHello(link, via, hello) {
 }
 function phoneConnect(link, certificate, answer) {
   const accepted = certificate === link.pin || (link.nextPin !== null && certificate === link.nextPin);
-  if (accepted && certificate === link.nextPin && answer === '200') return { accepted, then: { ...link, pin: link.nextPin, nextPin: null } };
-  return { accepted, then: link };
+  if (accepted && certificate === link.nextPin && answer === '200') return { accepted, after: { ...link, pin: link.nextPin, nextPin: null } };
+  return { accepted, after: link };
 }
 const phoneReadyHeader = (link) => link.nextPin;
 
@@ -54,7 +54,7 @@ for (const c of fixture.connect) {
   test(`connect: ${c.name}`, () => {
     const r = phoneConnect(c.link, c.certificate, c.answer);
     assert.strictEqual(r.accepted, c.accepted);
-    assert.deepStrictEqual(r.then, c.then);
+    assert.deepStrictEqual(r.after, c.then);
     if (!c.accepted) assert.strictEqual(c.answer, null, 'nothing is sent to a refused certificate');
   });
 }
@@ -363,7 +363,7 @@ test('through the phone link: notice in hello, the ready mark, the switch at the
     const r = await phoneRequest(port, p.link, { token: p.token });
     if (r.refused) return r;
     const via = r.cert === p.link.pin ? 'pin' : 'next';
-    p.link = phoneConnect(p.link, r.cert, String(r.status)).then;
+    p.link = phoneConnect(p.link, r.cert, String(r.status)).after;
     if (via === 'pin' && r.status === 200) p.link = phoneHello(p.link, via, r.json);
     return r;
   };
