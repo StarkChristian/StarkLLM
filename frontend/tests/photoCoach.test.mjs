@@ -56,5 +56,6 @@ test('the upload asks before it sends a picture, and the dialog is on every page
   const app = read('../src/App.jsx');
   const upload = app.slice(app.indexOf('const handleFileUpload = async'));
   assert.ok(upload.indexOf('photoCoach.ok(file, handleFileUpload)') < upload.indexOf('/upload`'));
-  assert.match(app, /<PrivacyBar [^\n]*\/>\s*\{photoCoach\.dialog\}/);
+  // under the top bar and the engine line, so both stay first on every page
+  assert.match(app, /<PrivacyBar [^\n]*\/>\n\s*<EngineRestartLine \/>\n\s*\{photoCoach\.dialog\}/);
 });

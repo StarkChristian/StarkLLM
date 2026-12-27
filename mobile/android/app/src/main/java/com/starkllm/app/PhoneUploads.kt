@@ -48,10 +48,11 @@ internal class PhoneUploads(
         lateinit var job: Job
         job = scope.launch(start = CoroutineStart.LAZY) {
             try {
-                // -1: the app that shares it does not know the size; then the PC says it
-                val size = withContext(Dispatchers.IO) { runCatching { body.contentLength() }.getOrDefault(-1L) }
-                if (size > MAX_UPLOAD_BYTES) throw ApiException(Problem.TOO_LARGE, "$size bytes")
+                // the turn is taken first, before anything waits: the documents go in the order they were chosen
                 val sent = one.withLock {
+                    // -1: the app that shares it does not know the size; then the PC says it
+                    val size = withContext(Dispatchers.IO) { runCatching { body.contentLength() }.getOrDefault(-1L) }
+                    if (size > MAX_UPLOAD_BYTES) throw ApiException(Problem.TOO_LARGE, "$size bytes")
                     state.update { it.copy(uploadPart = null) }
                     a.upload(ws.id, fileName, body) { part -> state.update { it.copy(uploadPart = part) } }
                 }

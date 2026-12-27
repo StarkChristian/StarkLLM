@@ -26,6 +26,8 @@ def test_changes_from_another_web_site_are_refused_but_reading_and_local_pages_w
         return r.status_code == 403 and "other web sites" in r.json().get("detail", "")
     evil = {"origin": "https://attacker.example"}
     assert blocked(client.post("/api/v1/auth/desktop-session", headers=evil))
-    assert not blocked(client.post("/api/v1/auth/desktop-session", headers={"origin": "http://127.0.0.1:15173"}))
+    own = {"origin": "http://127.0.0.1:15173", "host": "127.0.0.1:15173"}       # the engine's own page (same origin)
+    assert not blocked(client.post("/api/v1/auth/desktop-session", headers=own))
+    assert blocked(client.post("/api/v1/auth/desktop-session", headers={**own, "origin": "http://127.0.0.1:15174"}))
     assert not blocked(client.post("/api/v1/auth/desktop-session"))  # programs on the PC send no Origin
     assert client.get("/health", headers=evil).status_code == 200  # reading is answered; CORS keeps it from the page
