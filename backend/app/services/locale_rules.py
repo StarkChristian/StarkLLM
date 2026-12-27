@@ -23,17 +23,17 @@ import unicodedata
 from datetime import date
 from typing import Dict, Iterable, List, Optional, Tuple
 
-from app.services import locale_ru
+from app.services import locale_hi, locale_ru
 
 LANGUAGES = ("en", "de", "fr", "es", "it", "tr")  # the languages letters are read in (plus those of locale_data, below)
-LANGUAGES += ("ru",)  # Russian: its words are in locale_ru.py
+LANGUAGES += ("ru", "hi")  # Russian and Hindi: their words are in locale_ru.py and locale_hi.py
 
 # ---------------------------------------------------------------------------------------------------------------
 # Scripts without word boundaries a regular expression can see: Arabic and Persian letters join prefixes and
 # suffixes to a word ("\u0648\u0627\u0644\u0645\u0628\u0644\u063a", "\u0628\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a"), Chinese and Japanese write no spaces at all ("本期应缴电费"). A rule word
 # that starts or ends with such a character stands anywhere; every other word still needs \b.
 NOSPACE = ("\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefc\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff"
-           "\uf900-\ufaff\uff66-\uff9f")
+           "\uf900-\ufaff\uff66-\uff9f\u0900-\u097f")  # Devanagari writes spaces; \b does not know its vowel signs (locale_hi.py)
 WB = rf"(?:\b|(?=[{NOSPACE}])|(?<=[{NOSPACE}]))"  # a word boundary, or a character of those scripts on either side
 
 
@@ -46,7 +46,7 @@ def bounded(alternation: str) -> str:
 # separator and decimal sign (\u066c, \u066b), the Arabic percent sign and the full-width colon: one character for one, so
 # every place in the text stays where it was.
 _DIGITS = str.maketrans({**{chr(0x06F0 + i): str(i) for i in range(10)}, **{chr(0x0660 + i): str(i) for i in range(10)},
-                         **{chr(0xFF10 + i): str(i) for i in range(10)},
+                         **{chr(0xFF10 + i): str(i) for i in range(10)}, **{chr(0x0966 + i): str(i) for i in range(10)},
                          "\u066c": ",", "\u066b": ".", "\u066a": "%", "：": ":", "／": "/"})
 
 
@@ -233,13 +233,13 @@ MONTH_NAMES: Dict[str, Dict[str, int]] = {
 def strip_accents(text: str) -> str:
     """Lower case without accents ("Décembre" -> "decembre", "Aralık" -> "aralik")."""
     text = text.replace("ı", "i").replace("İ", "i").lower()
-    return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
+    return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c) or "\u0900" <= c <= "\u097f")
 
 
 for _code, _d in DATA.items():
     if _d.get("months"):
         MONTH_NAMES[_code] = dict(_d["months"])
-MONTH_NAMES["ru"] = dict(locale_ru.MONTHS)
+MONTH_NAMES["ru"], MONTH_NAMES["hi"] = dict(locale_ru.MONTHS), dict(locale_hi.MONTHS)
 
 
 def _month_table() -> Dict[str, int]:
@@ -289,10 +289,12 @@ SHORT_MONTH_NAMES: Dict[str, Dict[str, int]] = {
     "pt": {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "ago": 8, "set": 9, "out": 10, "nov": 11, "dez": 12},
 }
 SHORT_MONTH_NAMES["ru"] = dict(locale_ru.SHORT_MONTHS)
+SHORT_MONTH_NAMES.update({c: d["short_months"] for c, d in DATA.items() if d.get("short_months")})  # "14 Des 2026", "20 Agt 2027"
 SHORT_MONTHS = {spelling: number for names in SHORT_MONTH_NAMES.values() for name, number in names.items()
                 for spelling in (name, strip_accents(name))}
 # short names that are words of their own: never read in a date without a year
 _SHORT_WORDS = {"set", "ara", "ago", "gen", "eki", "kas", "tem", "nis", "mag", "oca", "may", "mar", "sett", "out", "mai"}
+_SHORT_WORDS |= {w for d in DATA.values() for w in d.get("short_month_words") or ()}  # "des" is a French word
 
 
 def _longest_first(names) -> str:
@@ -439,7 +441,7 @@ CURRENCY_WORDS = {
 # these count in thousandths: "KWD 12.500" is twelve and a half dinars (dates_service.parse_number). The Iraqi dinar has
 # thousandths on paper only (its prices are whole thousands), so it is not here.
 THREE_DECIMALS = ("KWD", "BHD", "OMR", "JOD", "TND", "LYD")
-CURRENCY_WORDS.update(locale_ru.CURRENCY)  # "1 500,00 руб.", "₽"
+CURRENCY_WORDS.update({**locale_ru.CURRENCY, **locale_hi.CURRENCY})  # "1 500,00 руб.", "₽", "1,25,000 रुपये"
 for _code, _d in DATA.items():  # "\u062f\u0631\u0647\u0645" (AED), "\u0631\u06cc\u0627\u0644" (IRR), "元" (CNY), "円" (JPY): as written, never loose()
     for _iso, _words in (_d.get("currency") or {}).items():
         _words = "|".join(w.lstrip("~") for w in _words.split("|"))
@@ -447,11 +449,21 @@ for _code, _d in DATA.items():  # "\u062f\u0631\u0647\u0645" (AED), "\u0631\u06c
 # longer spellings first, so "US$" is not read as "$"
 _CURRENCY_ALT = "|".join(sorted((w for ws in CURRENCY_WORDS.values() for w in ws.split("|")), key=len, reverse=True))
 # no letter beside the word, Latin or Cyrillic: "стр. 12" is a page, not "р." and twelve roubles
-CURRENCY = rf"(?<![A-Za-zА-Яа-яЁё])(?:{_CURRENCY_ALT})(?![A-Za-zА-Яа-яЁё])|[€$£₺¥₹₽]"
+CURRENCY = rf"(?<![A-Za-zА-Яа-яЁё\u0900-\u097f])(?:{_CURRENCY_ALT})(?![A-Za-zА-Яа-яЁё\u0900-\u097f])|[€$£₺¥₹₽]"
 _CODE_BY_WORD = {}
 for _code, _words in CURRENCY_WORDS.items():
     for _w in _words.split("|"):
         _CODE_BY_WORD[re.sub(r"[\\ ?]", "", _w).lower().replace(".", "")] = _code
+# what a fragment with a condition is written as ("Rp" only counts in front of a number), and the scale words behind a
+# number ("Rp 1,5 juta", "250 ribu rupiah"), of the languages of locale_data
+_CODE_BY_WORD.update({w: iso for d in DATA.values() for iso, ws in (d.get("currency_written") or {}).items() for w in ws})
+SCALE_WORDS: Dict[str, int] = {w: n for d in DATA.values() for w, n in (d.get("scales") or {}).items()}
+# "Contact Center PLN 123", "aplikasi PLN 2": Indonesia's electricity company and a number, not Polish zloty
+_PLN_COMPANY = re.compile(r"(?:contact center|call center|hubungi|layanan|kantor|aplikasi|telepon|\bPT)\s*$", re.IGNORECASE)
+
+
+def not_zloty(before: str, sign: Optional[str]) -> bool:
+    return (sign or "").upper() == "PLN" and bool(_PLN_COMPANY.search(before))
 
 
 def currency_code(written: str) -> str:
@@ -854,8 +866,9 @@ RULES: Dict[str, Dict[str, str]] = {
         "tr": r"dolandırıcılık\w*|dolandırıcı\w*|sahte|phishing|oltalama\w*",
     },
 }
-for _name, _fragment in locale_ru.RULES.items():
-    RULES[_name]["ru"] = _fragment
+for _code, _module in (("ru", locale_ru), ("hi", locale_hi)):
+    for _name, _fragment in _module.RULES.items():
+        RULES[_name][_code] = _fragment
 for _code, _d in DATA.items():
     for _name, _fragment in (_d.get("rules") or {}).items():
         RULES.setdefault(_name, {})[_code] = _frag(_code, _fragment)
@@ -980,8 +993,9 @@ TYPES = [
 ]
 
 
-for _kind, _fragment in locale_ru.TYPES.items():
-    dict(TYPES)[_kind]["ru"] = _fragment
+for _code, _module in (("ru", locale_ru), ("hi", locale_hi)):
+    for _kind, _fragment in _module.TYPES.items():
+        dict(TYPES)[_kind][_code] = _fragment
 for _code, _d in DATA.items():
     _kinds = dict(TYPES)
     for _kind, _fragment in (_d.get("types") or {}).items():
@@ -1031,7 +1045,7 @@ REFERENCE_LABELS = [
                   r"vostro riferimento|nostro riferimento|riferimento|referans(?: numarası| no)?|"
                   r"numéro de commande|número de pedido|numero ordine|sipariş (?:numarası|no)"),
 ]
-REFERENCE_LABELS = [(_kind, f"{_fragment}|{locale_ru.REFERENCE_LABELS[_kind]}" if _kind in locale_ru.REFERENCE_LABELS else _fragment)
+REFERENCE_LABELS = [(_kind, "|".join([_fragment] + [m.REFERENCE_LABELS[_kind] for m in (locale_ru, locale_hi) if _kind in m.REFERENCE_LABELS]))
                     for _kind, _fragment in REFERENCE_LABELS]
 DATA_REFERENCE_LABELS = "|".join(_frag(c, f) for c, d in DATA.items() for f in (d.get("reference_labels") or {}).values())
 for _code, _d in DATA.items():
@@ -1429,12 +1443,13 @@ SCAM = {
 # Arabic, whatever Arab country it is from), the IBAN countries it pays to (China and Japan have no IBAN: every IBAN
 # in such a letter is foreign), the letters only that language writes, a negation after what it negates (Japanese:
 # "ギフトカードでの支払いを求めることは絶対にありません"), and what the AI-note check looks for in that language.
-HOME_ACCOUNTS: Dict[str, set] = dict(locale_ru.HOME_ACCOUNTS)
+HOME_ACCOUNTS: Dict[str, set] = {**locale_ru.HOME_ACCOUNTS, **locale_hi.HOME_ACCOUNTS}
 LETTERS: Dict[str, str] = {"RU": "[ыэё]"}  # of the Cyrillic alphabets only the Russian one (and the Belarusian) has all three
-for _key, _fragment in locale_ru.SCAM_BY_COUNTRY.items():
-    SCAM[_key]["RU"] = _fragment
-for _key, _fragment in locale_ru.SCAM.items():
-    SCAM[_key] = f"{SCAM[_key]}|(?:{_fragment})"
+for _country, _module in (("RU", locale_ru), ("IN", locale_hi)):
+    for _key, _fragment in _module.SCAM_BY_COUNTRY.items():
+        SCAM[_key][_country] = _fragment
+    for _key, _fragment in _module.SCAM.items():
+        SCAM[_key] = f"{SCAM[_key]}|(?:{_fragment})"
 NEGATED_AFTER = ""
 AI_NOTE: Dict[str, str] = {}
 for _code, _d in DATA.items():
