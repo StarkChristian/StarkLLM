@@ -8,6 +8,8 @@ after it is read again. On a mid-range PC with a 40-turn chat that was about 5 s
 So, once the history is long enough for that to matter, the part of the system prompt that belongs to this turn goes
 in its own system message right before the question, and the system prompt, the summary and the older history stay the
 same, character for character, from turn to turn. Short chats are sent as before: there is little to read again.
+
+On a small PC (small_cpu.py) this is done unit by unit from the second turn on: services/prompt_units.py.
 """
 import hashlib
 import logging
@@ -48,11 +50,12 @@ def strip(text: str) -> str:
     return text.replace(TURN_PART, "") if isinstance(text, str) else text
 
 
-def arrange(messages: list, chat_key=None) -> list:
+def arrange(messages: list, chat_key=None, small: bool = False) -> list:
     """messages with the turn part of the system prompt moved before the last question when the history is long, and
-    the marker removed in any case. Never raises: on an error, the messages with only the marker removed."""
+    the marker removed in any case. small: the small-PC profile holds for this answer (only the sections of the turn
+    part that change go next to the question). Never raises: on an error, the messages with only the marker removed."""
     try:
-        return _arrange(messages, chat_key)
+        return _arrange(messages, chat_key, small)
     except Exception as e:  # pragma: no cover - a safety net, the prompt must still be sent
         logger.warning(f"prompt order unchanged: {e}")
         return [dict(m, content=strip(m.get("content"))) if TURN_PART in str(m.get("content") or "") else m
@@ -87,7 +90,7 @@ def _summarised(head: list) -> bool:
     return any(m.get("role") == "system" and str(m.get("content") or "").startswith(PROMPT_HEAD) for m in head[1:])
 
 
-def _arrange(messages: list, chat_key=None) -> list:
+def _arrange(messages: list, chat_key=None, small: bool = False) -> list:
     from app.services import context_budget
     if not messages or TURN_PART not in str(messages[0].get("content") or ""):
         return messages
@@ -99,6 +102,9 @@ def _arrange(messages: list, chat_key=None) -> list:
     ask = max((len(head) + i for i, m in enumerate(history) if m.get("role") == "user"), default=None)
     block = _docs_block(turn)
     stable_docs = _same_docs_as_before(chat_key, block) and context_budget.estimate_tokens(block) >= STABLE_DOCS_TOKENS
+    if small and chat_key is not None and ask is not None and turn.strip():
+        from app.services import prompt_units
+        return prompt_units.arrange(out, lasting, turn, ask, chat_key, TURN_HEAD)
     if ask is None or not turn.strip() or context_budget.estimate_messages(history) < MOVE_FROM_TOKENS:
         out[0] = dict(out[0], content=lasting + turn)
         return out
@@ -116,5 +122,8 @@ def without(messages: list, part: str) -> list:
     turn part next to the question in a long chat (#559)."""
     if not part:
         return list(messages)
-    return [dict(m, content=m["content"].replace(part, "\n"))
-            if m.get("role") == "system" and part in str(m.get("content") or "") else m for m in messages]
+    if any(m.get("role") == "system" and part in str(m.get("content") or "") for m in messages):
+        return [dict(m, content=m["content"].replace(part, "\n"))
+                if m.get("role") == "system" and part in str(m.get("content") or "") else m for m in messages]
+    from app.services import prompt_units     # small PC: its units may stand apart (prompt_units.py)
+    return prompt_units.without(messages, part)
