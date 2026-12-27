@@ -360,4 +360,7 @@
     <string name="report_send_also">Kirim juga laporan ini ke StarkLLM</string>
     <string name="report_send_question">Sertakan pertanyaan saya</string>
     <string name="report_send_preview">Persis teks ini yang dikirim:</string>
+    <string name="error_too_many_tries">Terlalu banyak percobaan yang salah dari perangkat ini. Komputer akan menerimanya lagi setelah sekitar 10 menit.</string>
+    <string name="pc_too_many_tries">Komputer dapat dijangkau · terlalu banyak percobaan yang salah</string>
+    <string name="pc_too_many_tries_short">Terlalu banyak percobaan yang salah</string>
 </resources>

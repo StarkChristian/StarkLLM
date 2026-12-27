@@ -32,6 +32,9 @@ function phoneConnect(link, certificate, answer) {
 }
 const phoneReadyHeader = (link) => link.nextPin;
 
+// the person at the PC allows every pairing at once (the confirm itself: pair-confirm.test.js)
+const allowAll = () => ({ ask: async () => 'allow', answer: () => false, cancel() {}, current: () => null });
+
 test('the shared cases: 12 rules, 9 hello, 7 connect and 2 ready cases, every fingerprint well formed', () => {
   assert.strictEqual(fixture.rules.length, 12);
   assert.deepStrictEqual([fixture.hello.length, fixture.connect.length, fixture.ready.length], [9, 7, 2]);
@@ -344,7 +347,7 @@ test('through the phone link: notice in hello, the ready mark, the switch at the
   const open = async () => {
     if (link) link.stop();
     link = createPhoneLink({ dir, guard: createGuard({ dir: null }), getApi: () => ({ url: `http://127.0.0.1:${engine.address().port}`, token: 'LOCAL' }), pcName: 'Test-PC',
-      interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1', now: () => clock.now, seal, unseal });
+      interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1', now: () => clock.now, seal, unseal, createConfirm: allowAll });
     await link.setEnabled(true);
     return link.status().port;
   };
@@ -408,7 +411,7 @@ test('a switch while the link runs closes every open connection: a kept-alive cl
   const open = async () => {
     if (link) link.stop();
     link = createPhoneLink({ dir, guard: createGuard({ dir: null }), getApi: () => ({ url: `http://127.0.0.1:${engine.address().port}`, token: 'LOCAL' }), pcName: 'Test-PC',
-      interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1', now: () => clock.now, seal, unseal });
+      interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1', now: () => clock.now, seal, unseal, createConfirm: allowAll });
     await link.setEnabled(true);
     return link.status().port;
   };

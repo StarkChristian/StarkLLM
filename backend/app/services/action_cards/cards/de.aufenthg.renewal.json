@@ -76,7 +76,22 @@
    "title": "تمدید اجازهٔ اقامت (Verlängerung des Aufenthaltstitels)",
    "do": "پیش از پایان اجازهٔ اقامت، به ادارهٔ اتباع خارجی (Ausländerbehörde) درخواست بدهید. زود وقت بگیرید و مدرکی از درخواست نگه دارید.",
    "why": "اگر به‌موقع درخواست بدهید، اجازهٔ شما تا تصمیم اداره معتبر می‌ماند (Fiktion). اداره برای این یک گواهی می‌دهد (Fiktionsbescheinigung). این برای ویزای شینگن نیست. اگر دیر شده، از یک مرکز مشاوره بپرسید."
+  },
+  "ru": {
+   "title": "Продлить разрешение на пребывание (Verlängerung des Aufenthaltstitels)",
+   "do": "Подайте заявление в ведомство по делам иностранцев (Ausländerbehörde), пока срок разрешения не истёк. Запишитесь на приём заранее и сохраните подтверждение того, что вы подали заявление.",
+   "why": "Если вы подали заявление вовремя, ваше разрешение считается действующим, пока ведомство не примет решение (Fiktion). Ведомство выдаёт вам об этом справку (Fiktionsbescheinigung). Это не относится к шенгенской визе. Если вы опоздали, обратитесь в консультационную службу."
+  },
+  "hi": {
+   "title": "अपना निवास परमिट बढ़वाएँ (Verlängerung des Aufenthaltstitels)",
+   "do": "परमिट ख़त्म होने से पहले अपने विदेशी नागरिक कार्यालय (Ausländerbehörde) में आवेदन करें। जल्दी अपॉइंटमेंट लें और आवेदन करने का सबूत संभालकर रखें।",
+   "why": "अगर आप समय पर आवेदन करते हैं, तो ऑफ़िस के फ़ैसले तक आपका परमिट वैध माना जाता है (Fiktion)। इसके लिए ऑफ़िस आपको एक प्रमाणपत्र देता है (Fiktionsbescheinigung)। यह Schengen वीज़ा पर लागू नहीं होता। अगर आपको देर हो गई है, तो किसी सलाह केंद्र से पूछें।"
+  },
+  "id": {
+   "title": "Perpanjang izin tinggal Anda (Verlängerung des Aufenthaltstitels)",
+   "do": "Ajukan permohonan ke kantor urusan orang asing (Ausländerbehörde) sebelum izin Anda habis masa berlakunya. Buat janji temu sejak awal dan simpan bukti bahwa Anda telah mengajukan permohonan.",
+   "why": "Jika Anda mengajukan tepat waktu, izin Anda dianggap tetap berlaku sampai kantor tersebut memutuskan (Fiktion). Kantor memberi Anda surat keterangan untuk ini (Fiktionsbescheinigung). Ini tidak berlaku untuk visa Schengen. Jika Anda terlambat, tanyakan kepada layanan konsultasi."
   }
  },
- "text_hash": "sha256:b53be3f6017e5f60fff3c569542c7fce9da8437c54ea75a26c7d023ddb93b8cc"
+ "text_hash": "sha256:b2d1d6d6dc6bec42099abaf7c6528a26f87a08090ac7417dfb5c55c8e1d2c78a"
 }

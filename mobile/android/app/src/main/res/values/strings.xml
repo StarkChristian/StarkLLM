@@ -37,6 +37,7 @@
     <string name="error_code_closed">This code has expired or was already used. Show a new QR code on the computer.</string>
     <string name="error_wrong_code">The computer did not accept the code. Show a new QR code on the computer.</string>
     <string name="error_too_many">Ten phones are paired with this computer already. Remove one on the computer first (Settings &gt; Phone).</string>
+    <string name="error_too_many_tries">There were too many wrong tries from this device. The computer accepts it again after about 10 minutes.</string>
     <string name="error_unpaired">This phone is no longer paired with the computer. Pair it again.</string>
     <string name="error_pc_offline">StarkLLM on the computer is fully offline, so it does not accept the phone right now.</string>
     <string name="error_pc_locked">StarkLLM on the computer is locked. Unlock it on the computer, then try again.</string>
@@ -332,6 +333,8 @@
     <string name="pc_unreachable">Not reachable</string>
     <string name="pc_engine_down">Computer reachable · StarkLLM is starting or stopped</string>
     <string name="pc_engine_down_short">StarkLLM not ready</string>
+    <string name="pc_too_many_tries">Computer reachable · too many wrong tries</string>
+    <string name="pc_too_many_tries_short">Too many wrong tries</string>
     <string name="deadlines_kept">Saved on this phone. May be out of date.</string>
     <string name="workspaces_unread">Your workspaces show here when the computer answers. Then you can start a chat.</string>
     <string name="documents_unread">New documents show here when the computer answers.</string>

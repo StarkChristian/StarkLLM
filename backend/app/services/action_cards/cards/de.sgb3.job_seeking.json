@@ -79,7 +79,22 @@
    "title": "ثبت‌نام به عنوان جویای کار (Arbeitsuchendmeldung)",
    "do": "به اداره کار (Agentur für Arbeit) اطلاع دهید که کارتان تمام می‌شود: آنلاین، با تلفن 0800 4 555500 یا حضوری. فقط از یک راه استفاده کنید.",
    "why": "اگر دیر ثبت‌نام کنید، ممکن است یک هفته از پول بیکاری را از دست بدهید (Sperrzeit). این حتی وقتی علیه پایان کار شکایت کنید هم صدق می‌کند."
+  },
+  "ru": {
+   "title": "Встать на учёт как ищущий работу (Arbeitsuchendmeldung)",
+   "do": "Сообщите в агентство по труду (Agentur für Arbeit), что ваша работа заканчивается: онлайн, по телефону 0800 4 555500 или лично. Используйте только один способ.",
+   "why": "Если вы встанете на учёт поздно, вы можете лишиться пособия по безработице за одну неделю (Sperrzeit). Это действует и в том случае, если вы оспариваете окончание работы в суде."
+  },
+  "hi": {
+   "title": "नौकरी ढूँढने वाले के रूप में नाम दर्ज कराएँ (Arbeitsuchendmeldung)",
+   "do": "रोज़गार एजेंसी (Agentur für Arbeit) को बताएँ कि आपकी नौकरी ख़त्म हो रही है: ऑनलाइन, फ़ोन 0800 4 555500 पर या ख़ुद जाकर। सिर्फ़ एक ही तरीक़ा अपनाएँ।",
+   "why": "अगर आप देर से नाम दर्ज कराते हैं, तो आपका एक हफ़्ते का बेरोज़गारी भत्ता कट सकता है (Sperrzeit)। यह तब भी लागू होता है जब आप नौकरी ख़त्म होने के ख़िलाफ़ अदालत जाते हैं।"
+  },
+  "id": {
+   "title": "Daftar sebagai pencari kerja (Arbeitsuchendmeldung)",
+   "do": "Beri tahu badan ketenagakerjaan (Agentur für Arbeit) bahwa pekerjaan Anda akan berakhir: secara online, lewat telepon 0800 4 555500, atau langsung. Gunakan satu cara saja.",
+   "why": "Jika Anda terlambat mendaftar, Anda dapat kehilangan tunjangan pengangguran selama satu minggu (Sperrzeit). Ini juga berlaku jika Anda menggugat ke pengadilan atas berakhirnya pekerjaan."
   }
  },
- "text_hash": "sha256:d08c425c54c0ec933eeffd4b2dbdb305b79ed535a6909c215dd0775226d8f60d"
+ "text_hash": "sha256:f9903bf77452982315164a442fd09314b52feb0142bc00a82a5a91051dbf0dd7"
 }

@@ -108,7 +108,10 @@ class SilentPcTest {
         // the hello too, while StarkLLM on the PC is starting or stopped (Line K): the phone says so, not "Not reachable"
         server.enqueue(MockResponse.Builder().code(503).body("{\"error\":\"engine-not-ready\",\"pc_name\":\"Topol\"}").build())
         assertEquals(Problem.NOT_READY, problemOf { api().hello() })
-        assertEquals(Problem.NOT_READY, answer(429, "{\"error\":\"try-later\"}"))
+        // too many wrong tries from this phone: its own state, not "not ready"; a waiting question waits
+        val blocked = answer(429, "{\"error\":\"try-later\"}")
+        assertEquals(Problem.TOO_MANY_TRIES, blocked)
+        assertTrue(blocked!!.staysWaiting && !blocked.keepsForLater && !blocked.removesPairing)
         val nobody = answer(401, "{\"detail\":\"Not authenticated\"}")
         assertEquals(Problem.NOT_SIGNED_IN, nobody)
         assertTrue(starting!!.staysWaiting && nobody!!.staysWaiting)
@@ -123,8 +126,8 @@ class SilentPcTest {
     @Test
     fun whatAWaitingQuestionOutlives() {
         val stays = Problem.entries.filter { it.staysWaiting }.toSet()
-        assertEquals(setOf(Problem.UNREACHABLE, Problem.UNREACHABLE_AWAY, Problem.PC_OFFLINE, Problem.NOT_READY, Problem.NOT_SIGNED_IN,
-            Problem.WRONG_PC, Problem.AWAY_OFF, Problem.PC_LOCKED), stays)
+        assertEquals(setOf(Problem.UNREACHABLE, Problem.UNREACHABLE_AWAY, Problem.PC_OFFLINE, Problem.NOT_READY, Problem.TOO_MANY_TRIES,
+            Problem.NOT_SIGNED_IN, Problem.WRONG_PC, Problem.AWAY_OFF, Problem.PC_LOCKED), stays)
         // asked just now, only a PC that is not there keeps it; the others are said at once
         assertEquals(setOf(Problem.UNREACHABLE, Problem.UNREACHABLE_AWAY, Problem.PC_OFFLINE), Problem.entries.filter { it.keepsForLater }.toSet())
         assertTrue(Problem.entries.none { it.staysWaiting && it.removesPairing })

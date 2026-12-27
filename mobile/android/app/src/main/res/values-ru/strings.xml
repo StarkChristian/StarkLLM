@@ -368,4 +368,7 @@
     <string name="report_send_also">Также отправить эту жалобу в StarkLLM</string>
     <string name="report_send_question">Приложить мой вопрос</string>
     <string name="report_send_preview">Будет отправлен именно этот текст:</string>
+    <string name="error_too_many_tries">С этого устройства было слишком много неверных попыток. Компьютер снова примет его примерно через 10 минут.</string>
+    <string name="pc_too_many_tries">Компьютер доступен · слишком много неверных попыток</string>
+    <string name="pc_too_many_tries_short">Слишком много неверных попыток</string>
 </resources>

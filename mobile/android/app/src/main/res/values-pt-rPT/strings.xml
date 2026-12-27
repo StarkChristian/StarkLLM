@@ -20,6 +20,7 @@
     <string name="error_unreachable">Não é possível aceder ao computador. Ele está ligado, o StarkLLM está aberto, e o telemóvel e o computador estão no mesmo Wi-Fi?</string>
     <string name="error_wrong_pc">Outro aparelho respondeu no endereço do computador, não o computador emparelhado (o certificado dele é diferente). Nada foi enviado e o emparelhamento continua. Se o StarkLLM foi reinstalado no computador ou este telemóvel não foi usado durante muito tempo, emparelhe de novo com um novo código QR.</string>
     <string name="error_too_many">Já há dez telemóveis emparelhados com este computador. Remova um no computador primeiro (Configurações &gt; Celular).</string>
+    <string name="error_too_many_tries">Houve demasiadas tentativas erradas a partir deste dispositivo. O computador volta a aceitá-lo daqui a cerca de 10 minutos.</string>
     <string name="error_unpaired">Este telemóvel já não está emparelhado com o computador. Emparelhe de novo.</string>
     <string name="error_pc_offline">O StarkLLM do computador está totalmente offline, por isso não aceita o telemóvel agora.</string>
     <string name="error_sent">A ligação falhou depois de isto ser enviado ao computador. Não será enviado de novo; quando o computador voltar a estar acessível, verifique se chegou.</string>
@@ -165,4 +166,6 @@
     <string name="report_send_also">Enviar também este relato para o StarkLLM</string>
     <string name="report_send_question">Incluir a minha pergunta</string>
     <string name="report_send_preview">É enviado exatamente este texto:</string>
+    <string name="pc_too_many_tries">Computador acessível · demasiadas tentativas erradas</string>
+    <string name="pc_too_many_tries_short">Demasiadas tentativas erradas</string>
 </resources>
