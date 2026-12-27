@@ -108,7 +108,7 @@ struct RelayTests {
         // too many tries from here: the PC is there and refuses for now
         let last = try await harness.pc("code")
         for _ in 0..<20 { _ = await problem(String(repeating: "y", count: 22)) }
-        #expect(await problem(last) == .notReady)
+        #expect(await problem(last) == .tooManyTries)
     }
 
     @Test func aSecondPhoneAndTheSameOneAgain() async throws {
