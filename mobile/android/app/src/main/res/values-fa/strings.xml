@@ -377,4 +377,14 @@
     <string name="error_pair_refused">به این گوشی روی رایانه اجازه داده نشد. برای تلاش دوباره، آنجا یک کد QR جدید نمایش دهید.</string>
     <string name="error_pair_timeout">کسی به‌موقع روی «اجازه دادن» در رایانه کلیک نکرد. آنجا یک کد QR جدید نمایش دهید و دوباره تلاش کنید.</string>
     <string name="error_pair_busy">رایانه همین حالا درباره گوشی دیگری می‌پرسد. آنجا به آن درخواست پاسخ دهید و بعد دوباره تلاش کنید.</string>
+    <string name="photo_check_title">عکس را بررسی کنید</string>
+    <string name="photo_use_anyway">همین را استفاده کنید</string>
+    <string name="photo_take_again">دوباره عکس بگیرید</string>
+    <string name="photo_dark">عکس خیلی تاریک است. لطفاً آن را در نور بیشتر دوباره بگیرید.</string>
+    <string name="photo_bright">عکس خیلی روشن است و نوشته‌ها کم‌رنگ‌اند. لطفاً آن را بدون فلاش و نور شدید دوباره بگیرید.</string>
+    <string name="photo_blurry">عکس تار است. لطفاً دوربین را ثابت نگه دارید و دوباره عکس بگیرید.</string>
+    <string name="photo_small">عکس خیلی کوچک است و شاید بعضی کلمه‌ها خوانده نشوند. لطفاً از نزدیک‌تر عکس بگیرید.</string>
+    <string name="photo_tilted">صفحه در عکس خیلی کج است. لطفاً دوربین را صاف بالای صفحه نگه دارید.</string>
+    <string name="photo_cut">بخشی از صفحه در عکس بریده شده است. لطفاً دوباره عکس بگیرید تا تمام صفحه در تصویر باشد.</string>
+    <string name="photo_shadow">بخشی از صفحه در سایه است. لطفاً در نور یکنواخت و بدون سایه روی صفحه دوباره عکس بگیرید.</string>
 </resources>

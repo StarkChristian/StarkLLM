@@ -205,7 +205,7 @@ function chooseModels({ installed = [], hw = {}, saved = null, existingIndex = f
     vision = (recommended && recommended.vision) || DEFAULTS.vision;
     notes.push(`no image model installed: ${vision} is downloaded with the first image`);
   }
-  if (hardlyReads(vision)) notes.push(`image model ${vision} hardly reads writing; ${(recommended && recommended.vision) || 'another one'} is recommended for this PC`);
+  if (hardlyReads(vision)) notes.push(`image model ${vision} hardly reads writing; ${(recommended && recommended.vision) || 'another one'} is recommended for this computer`);
 
   return { text, embedding, vision, pull, notes, recommendedText };
 }

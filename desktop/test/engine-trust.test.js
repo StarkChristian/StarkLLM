@@ -142,8 +142,8 @@ test('trust lasts while the engine the app started runs, else a short time', asy
 });
 
 test('requests for the engine go to 127.0.0.1 only and follow no redirect', async () => {
-  await assert.rejects(() => localFetch('http://localhost:1/'), /not an address of this PC/);
-  await assert.rejects(() => localFetch('http://192.168.1.5/'), /not an address of this PC/);
+  await assert.rejects(() => localFetch('http://localhost:1/'), /not an address of this computer/);
+  await assert.rejects(() => localFetch('http://192.168.1.5/'), /not an address of this computer/);
   const s = http.createServer((q, r) => { r.writeHead(302, { location: 'http://127.0.0.1:9/x' }); r.end(); });
   await new Promise((r) => s.listen(0, '127.0.0.1', r));
   assert.equal((await localFetch(`http://127.0.0.1:${s.address().port}/`)).status, 302);

@@ -377,4 +377,14 @@
     <string name="error_pair_refused">कंप्यूटर पर इस फ़ोन को अनुमति नहीं दी गई। फिर से कोशिश करने के लिए वहाँ नया QR कोड दिखाएँ।</string>
     <string name="error_pair_timeout">कंप्यूटर पर समय पर \"अनुमति दें\" पर क्लिक नहीं किया गया। वहाँ नया QR कोड दिखाएँ और फिर से कोशिश करें।</string>
     <string name="error_pair_busy">कंप्यूटर अभी किसी दूसरे फ़ोन के बारे में पूछ रहा है। वहाँ उस अनुरोध का जवाब दें, फिर दोबारा कोशिश करें।</string>
+    <string name="photo_check_title">फ़ोटो जाँचें</string>
+    <string name="photo_use_anyway">फिर भी भेजें</string>
+    <string name="photo_take_again">फिर से लें</string>
+    <string name="photo_dark">फ़ोटो बहुत अँधेरी है। कृपया ज़्यादा रोशनी में फिर से लें।</string>
+    <string name="photo_bright">फ़ोटो बहुत चमकीली है और लिखावट फीकी है। कृपया फ़्लैश या तेज़ रोशनी के बिना फिर से लें।</string>
+    <string name="photo_blurry">फ़ोटो धुँधली है। कृपया कैमरे को स्थिर पकड़ें और फिर से लें।</string>
+    <string name="photo_small">फ़ोटो बहुत छोटी है, इसलिए कुछ शब्द शायद पढ़े न जा सकें। कृपया पास से लें।</string>
+    <string name="photo_tilted">फ़ोटो में पन्ना बहुत टेढ़ा है। कृपया कैमरे को पन्ने के ठीक ऊपर सीधा पकड़ें।</string>
+    <string name="photo_cut">फ़ोटो में पन्ने का कुछ हिस्सा कट गया है। कृपया पूरा पन्ना तस्वीर में रखकर फिर से लें।</string>
+    <string name="photo_shadow">पन्ने का कुछ हिस्सा छाया में है। कृपया एक-सी रोशनी में, पन्ने पर बिना छाया के, फ़ोटो फिर से लें।</string>
 </resources>

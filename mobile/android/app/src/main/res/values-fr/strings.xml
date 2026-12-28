@@ -378,4 +378,14 @@
     <string name="error_pair_refused">Ce téléphone n\'a pas été autorisé sur l\'ordinateur. Pour réessayer, affichez-y un nouveau code QR.</string>
     <string name="error_pair_timeout">Personne n\'a cliqué sur « Autoriser » sur l\'ordinateur à temps. Affichez-y un nouveau code QR et réessayez.</string>
     <string name="error_pair_busy">L\'ordinateur pose déjà la question pour un autre téléphone. Répondez-y sur l\'ordinateur, puis réessayez.</string>
+    <string name="photo_check_title">Vérifiez la photo</string>
+    <string name="photo_use_anyway">Utiliser quand même</string>
+    <string name="photo_take_again">Reprendre</string>
+    <string name="photo_dark">La photo est trop sombre. Reprenez-la avec plus de lumière.</string>
+    <string name="photo_bright">La photo est trop claire et le texte est pâle. Reprenez-la sans flash ni lumière forte.</string>
+    <string name="photo_blurry">La photo est floue. Tenez l\'appareil immobile et reprenez-la.</string>
+    <string name="photo_small">La photo est très petite, certains mots risquent d\'être illisibles. Rapprochez-vous.</string>
+    <string name="photo_tilted">La page est très de travers sur la photo. Tenez l\'appareil bien droit au-dessus de la page.</string>
+    <string name="photo_cut">Une partie de la page est coupée sur la photo. Reprenez-la avec toute la page dans l\'image.</string>
+    <string name="photo_shadow">Une partie de la page est dans l\'ombre. Reprenez la photo sous une lumière égale, sans ombre sur la page.</string>
 </resources>

@@ -375,4 +375,14 @@
     <string name="error_pair_refused">Ponsel ini tidak diizinkan di komputer. Untuk mencoba lagi, tampilkan kode QR baru di sana.</string>
     <string name="error_pair_timeout">Tidak ada yang mengeklik \"Izinkan\" di komputer tepat waktu. Tampilkan kode QR baru di sana lalu coba lagi.</string>
     <string name="error_pair_busy">Komputer sedang menanyakan ponsel lain. Jawab permintaan itu di sana, lalu coba lagi.</string>
+    <string name="photo_check_title">Periksa foto</string>
+    <string name="photo_use_anyway">Tetap kirim</string>
+    <string name="photo_take_again">Ambil lagi</string>
+    <string name="photo_dark">Foto terlalu gelap. Silakan ambil lagi dengan cahaya yang lebih terang.</string>
+    <string name="photo_bright">Foto terlalu terang dan tulisannya pucat. Silakan ambil lagi tanpa lampu kilat atau cahaya yang kuat.</string>
+    <string name="photo_blurry">Foto buram. Silakan pegang kamera dengan tenang dan ambil lagi.</string>
+    <string name="photo_small">Foto sangat kecil, jadi beberapa kata mungkin tidak terbaca. Silakan ambil dari lebih dekat.</string>
+    <string name="photo_tilted">Halaman di foto sangat miring. Silakan pegang kamera lurus di atas halaman.</string>
+    <string name="photo_cut">Sebagian halaman terpotong di foto. Silakan ambil lagi dengan seluruh halaman masuk ke dalam gambar.</string>
+    <string name="photo_shadow">Sebagian halaman terkena bayangan. Silakan ambil foto lagi dengan cahaya yang merata, tanpa bayangan di halaman.</string>
 </resources>

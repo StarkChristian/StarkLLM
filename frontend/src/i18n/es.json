@@ -3291,6 +3291,16 @@
   "“{name}” wants to connect to this computer.": "«{name}» quiere conectarse a este ordenador.",
   "This phone shows no code. Allow it only if you are pairing it right now.": "Este teléfono no muestra ningún código. Permítalo solo si lo está vinculando ahora mismo.",
   "It may ask questions and read. You can allow more below.": "Puede hacer preguntas y leer. Puede permitirle más abajo.",
+  "Check the photo": "Revise la foto",
+  "Use anyway": "Usar de todos modos",
+  "Choose another": "Elegir otra",
+  "The photo is too dark. Please take it again in more light.": "La foto está demasiado oscura. Hágala de nuevo con más luz.",
+  "The photo is too bright and the text is pale. Please take it again without flash or strong light.": "La foto está demasiado clara y el texto se ve pálido. Hágala de nuevo sin flash ni luz fuerte.",
+  "The photo is blurry. Please hold the phone still and take it again.": "La foto está borrosa. Mantenga el móvil quieto y hágala de nuevo.",
+  "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "La foto es muy pequeña y puede que algunas palabras no se lean. Use una foto más grande o acérquese más.",
+  "The page is very crooked in the photo. Please hold the phone straight above the page.": "La página sale muy torcida en la foto. Sostenga el móvil recto encima de la página.",
+  "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "Una parte de la página queda cortada en la foto. Hágala de nuevo con la página entera en la imagen.",
+  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "Una parte de la página está en sombra. Haga la foto de nuevo con una luz uniforme, sin sombras sobre la página.",
   "Not used for half a year: pair this phone again to use it.": "No se ha usado en medio año: vuelva a vincular este teléfono para usarlo.",
   "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "Este ordenador renovó su conexión con los teléfonos y este teléfono no se actualizó a tiempo: vuelva a vincularlo para usarlo."
 }

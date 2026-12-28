@@ -375,4 +375,14 @@
     <string name="error_pair_refused">电脑上没有允许这部手机。如要重试，请在电脑上显示新的二维码。</string>
     <string name="error_pair_timeout">没有人及时在电脑上点击“允许”。请在电脑上显示新的二维码，然后重试。</string>
     <string name="error_pair_busy">电脑正在询问另一部手机。请先在电脑上回应那个请求，然后重试。</string>
+    <string name="photo_check_title">请检查照片</string>
+    <string name="photo_use_anyway">仍然使用</string>
+    <string name="photo_take_again">重新拍摄</string>
+    <string name="photo_dark">照片太暗了。请在更亮的地方重新拍摄。</string>
+    <string name="photo_bright">照片太亮，文字很淡。请不要用闪光灯或强光，重新拍摄。</string>
+    <string name="photo_blurry">照片模糊。请拿稳相机，重新拍摄。</string>
+    <string name="photo_small">照片太小，有些字可能看不清。请靠近一些拍摄。</string>
+    <string name="photo_tilted">照片里的页面太歪了。请把相机平稳地放在页面正上方拍摄。</string>
+    <string name="photo_cut">照片中页面有一部分被截掉了。请重新拍摄，让整页都在画面里。</string>
+    <string name="photo_shadow">页面有一部分在阴影里。请在光线均匀的地方重新拍摄，不要让阴影落在页面上。</string>
 </resources>
