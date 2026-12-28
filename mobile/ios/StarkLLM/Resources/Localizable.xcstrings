@@ -11347,91 +11347,91 @@
         }
       }
     },
-    "error_wrong_pc": {
+    "error_wrong_pc_ios": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏أجاب جهاز آخر على عنوان الكمبيوتر، وليس الكمبيوتر المقترن (شهادته مختلفة). لم يُرسَل أي شيء، وتم الاحتفاظ بالإقران. إذا أُعيد تثبيت StarkLLM على الكمبيوتر، فأعد الإقران برمز QR جديد."
+            "value": "‏أجاب جهاز آخر على عنوان الكمبيوتر، وليس الكمبيوتر المقترن (شهادته مختلفة). لم يُرسَل أي شيء، وتم الاحتفاظ بالإقران. إذا أُعيد تثبيت StarkLLM على الكمبيوتر أو لم يُستخدم هذا الجهاز منذ مدة طويلة، فأعد الإقران برمز QR جديد."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "An der Adresse des Computers hat ein anderes Gerät geantwortet, nicht der gekoppelte Computer (sein Zertifikat ist anders). Es wurde nichts gesendet, die Kopplung bleibt bestehen. Wurde StarkLLM auf dem Computer neu installiert, koppeln Sie neu mit einem neuen QR-Code."
+            "value": "An der Adresse des Computers hat ein anderes Gerät geantwortet, nicht der gekoppelte Computer (sein Zertifikat ist anders). Es wurde nichts gesendet, die Kopplung bleibt bestehen. Wurde StarkLLM auf dem Computer neu installiert oder dieses Gerät lange nicht verwendet, koppeln Sie neu mit einem neuen QR-Code."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Another device answered at the computer's address, not the paired computer (its certificate differs). Nothing was sent, and the pairing is kept. If StarkLLM was reinstalled on the computer, pair again with a new QR code."
+            "value": "Another device answered at the computer's address, not the paired computer (its certificate differs). Nothing was sent, and the pairing is kept. If StarkLLM was reinstalled on the computer or this device was not used for a long time, pair again with a new QR code."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En la dirección del ordenador respondió otro dispositivo, no el ordenador vinculado (su certificado es distinto). No se envió nada y la vinculación se mantiene. Si se reinstaló StarkLLM en el ordenador, vuelva a vincular con un código QR nuevo."
+            "value": "En la dirección del ordenador respondió otro dispositivo, no el ordenador vinculado (su certificado es distinto). No se envió nada y la vinculación se mantiene. Si se reinstaló StarkLLM en el ordenador o este dispositivo no se ha usado durante mucho tiempo, vuelva a vincular con un código QR nuevo."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏دستگاه دیگری در نشانی رایانه پاسخ داد، نه رایانه جفت‌شده (گواهی آن فرق دارد). چیزی ارسال نشد و جفت‌سازی حفظ شده است. اگر StarkLLM روی رایانه دوباره نصب شده است، با یک کد QR جدید دوباره جفت کنید."
+            "value": "‏دستگاه دیگری در نشانی رایانه پاسخ داد، نه رایانه جفت‌شده (گواهی آن فرق دارد). چیزی ارسال نشد و جفت‌سازی حفظ شده است. اگر StarkLLM روی رایانه دوباره نصب شده یا این دستگاه مدت زیادی استفاده نشده است، با یک کد QR جدید دوباره جفت کنید."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un autre appareil a répondu à l'adresse de l'ordinateur, pas l'ordinateur associé (son certificat est différent). Rien n'a été envoyé et l'association est conservée. Si StarkLLM a été réinstallé sur l'ordinateur, associez à nouveau avec un nouveau code QR."
+            "value": "Un autre appareil a répondu à l'adresse de l'ordinateur, pas l'ordinateur associé (son certificat est différent). Rien n'a été envoyé et l'association est conservée. Si StarkLLM a été réinstallé sur l'ordinateur ou si cet appareil n'a pas été utilisé depuis longtemps, associez à nouveau avec un nouveau code QR."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कंप्यूटर के पते पर जुड़े हुए कंप्यूटर की जगह किसी दूसरे डिवाइस ने जवाब दिया (उसका सर्टिफ़िकेट अलग है)। कुछ भी भेजा नहीं गया, और जुड़ाव बना हुआ है। अगर कंप्यूटर पर StarkLLM दोबारा इंस्टॉल किया गया है, तो नए QR कोड से फिर जोड़ें।"
+            "value": "कंप्यूटर के पते पर जुड़े हुए कंप्यूटर की जगह किसी दूसरे डिवाइस ने जवाब दिया (उसका सर्टिफ़िकेट अलग है)। कुछ भी भेजा नहीं गया, और जुड़ाव बना हुआ है। अगर कंप्यूटर पर StarkLLM दोबारा इंस्टॉल किया गया है या यह डिवाइस लंबे समय से इस्तेमाल नहीं हुआ है, तो नए QR कोड से फिर जोड़ें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Perangkat lain menjawab di alamat komputer, bukan komputer yang disandingkan (sertifikatnya berbeda). Tidak ada yang dikirim, dan penyandingan tetap tersimpan. Jika StarkLLM dipasang ulang di komputer, sandingkan lagi dengan kode QR baru."
+            "value": "Perangkat lain menjawab di alamat komputer, bukan komputer yang disandingkan (sertifikatnya berbeda). Tidak ada yang dikirim, dan penyandingan tetap tersimpan. Jika StarkLLM dipasang ulang di komputer atau perangkat ini sudah lama tidak dipakai, sandingkan lagi dengan kode QR baru."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "All'indirizzo del computer ha risposto un altro dispositivo, non il computer associato (il suo certificato è diverso). Non è stato inviato nulla e l'associazione resta. Se StarkLLM è stato reinstallato sul computer, associ di nuovo con un nuovo codice QR."
+            "value": "All'indirizzo del computer ha risposto un altro dispositivo, non il computer associato (il suo certificato è diverso). Non è stato inviato nulla e l'associazione resta. Se StarkLLM è stato reinstallato sul computer o questo dispositivo non è stato usato per molto tempo, associ di nuovo con un nuovo codice QR."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "パソコンのアドレスで応答したのは、ペアリング済みのパソコンではなく別の機器でした (証明書が異なります)。何も送信されず、ペアリングはそのまま残っています。パソコンで StarkLLM を再インストールした場合は、新しい QR コードでもう一度ペアリングしてください。"
+            "value": "パソコンのアドレスで応答したのは、ペアリング済みのパソコンではなく別の機器でした (証明書が異なります)。何も送信されず、ペアリングはそのまま残っています。パソコンで StarkLLM を再インストールした場合や、このデバイスを長い間使っていなかった場合は、新しい QR コードでもう一度ペアリングしてください。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Outro aparelho respondeu no endereço do computador, não o computador pareado (o certificado dele é diferente). Nada foi enviado, e o pareamento foi mantido. Se o StarkLLM foi reinstalado no computador, pareie de novo com um novo código QR."
+            "value": "Outro aparelho respondeu no endereço do computador, não o computador pareado (o certificado dele é diferente). Nada foi enviado, e o pareamento foi mantido. Se o StarkLLM foi reinstalado no computador ou este aparelho não foi usado por muito tempo, pareie de novo com um novo código QR."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "По адресу компьютера ответило другое устройство, а не привязанный компьютер (у него другой сертификат). Ничего не отправлено, привязка сохранена. Если StarkLLM на компьютере переустановили, привяжите устройство снова с новым QR-кодом."
+            "value": "По адресу компьютера ответило другое устройство, а не привязанный компьютер (у него другой сертификат). Ничего не отправлено, привязка сохранена. Если StarkLLM на компьютере переустановили или это устройство долго не использовалось, привяжите его снова с новым QR-кодом."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bilgisayarın adresinde eşlenen bilgisayar değil, başka bir cihaz yanıt verdi (sertifikası farklı). Hiçbir şey gönderilmedi ve eşleme korunuyor. StarkLLM bilgisayara yeniden yüklendiyse yeni bir QR koduyla tekrar eşleyin."
+            "value": "Bilgisayarın adresinde eşlenen bilgisayar değil, başka bir cihaz yanıt verdi (sertifikası farklı). Hiçbir şey gönderilmedi ve eşleme korunuyor. StarkLLM bilgisayara yeniden yüklendiyse ya da bu cihaz uzun süredir kullanılmadıysa yeni bir QR koduyla tekrar eşleyin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在电脑的地址上响应的是另一台设备，而不是已配对的电脑（其证书不同）。没有发送任何内容，配对已保留。如果电脑上重新安装了 StarkLLM，请使用新的二维码重新配对。"
+            "value": "在电脑的地址上响应的是另一台设备，而不是已配对的电脑（其证书不同）。没有发送任何内容，配对已保留。如果电脑上重新安装了 StarkLLM，或这台设备长时间未使用，请使用新的二维码重新配对。"
           }
         }
       }
