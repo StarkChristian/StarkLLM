@@ -73,7 +73,7 @@
     <string name="nav_settings">الإعدادات</string>
     <string name="recent">الأخيرة</string>
     <string name="not_connected">غير متصل</string>
-    <string name="error_not_allowed">لا يسمح الكمبيوتر بهذا لهذا الهاتف. يمكنك تغيير ذلك على الكمبيوتر من الإعدادات ← الهاتف.</string>
+    <string name="error_not_allowed">لا يسمح الكمبيوتر بهذا لهذا الهاتف. يمكنك تغيير ذلك على الكمبيوتر من الإعدادات ← الهاتف. اختر هناك «السؤال وإرسال المستندات».</string>
     <string name="share_title">إرسال إلى StarkLLM</string>
     <string name="share_not_paired">أقرن هذا الهاتف بجهاز الكمبيوتر أولًا.</string>
     <string name="lock_title">StarkLLM مقفل</string>
@@ -381,4 +381,9 @@
     <string name="report_send_also">إرسال هذا البلاغ إلى StarkLLM أيضًا</string>
     <string name="report_send_question">تضمين سؤالي</string>
     <string name="report_send_preview">يُرسل هذا النص بالضبط:</string>
+    <string name="pair_allow_title">السماح لهذا الهاتف على الكمبيوتر</string>
+    <string name="pair_allow_body">يعرض StarkLLM على الكمبيوتر اسم هذا الهاتف ورمزًا. انقر هناك على «السماح» فقط إذا كان الرمز نفسه:</string>
+    <string name="error_pair_refused">لم يُسمح لهذا الهاتف على الكمبيوتر. لإعادة المحاولة، اعرض هناك رمز QR جديدًا.</string>
+    <string name="error_pair_timeout">لم ينقر أحد على «السماح» على الكمبيوتر في الوقت المحدد. اعرض هناك رمز QR جديدًا وحاول مرة أخرى.</string>
+    <string name="error_pair_busy">يسأل الكمبيوتر الآن عن هاتف آخر. أجب عن ذلك الطلب هناك، ثم حاول مرة أخرى.</string>
 </resources>
