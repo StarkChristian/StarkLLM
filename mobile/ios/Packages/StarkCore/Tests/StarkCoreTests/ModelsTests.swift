@@ -37,6 +37,10 @@ struct ModelsTests {
         for other in ["{}", #"{"relay_id":null}"#, #"{"relay_id":""}"#, #"{"relay_id":"a b"}"#, #"{"relay_id":5}"#] {
             #expect(try decode(Hello.self, other).relayID == nil, "\(other)")
         }
+        #expect(try decode(Hello.self, #"{"relay_url":"wss://relay.starkllm.com"}"#).relayURL == "wss://relay.starkllm.com")
+        for other in ["{}", #"{"relay_url":null}"#, #"{"relay_url":["wss://relay.starkllm.com"]}"#, #"{"relay_url":"ws://relay.starkllm.com"}"#] {
+            #expect(try decode(Hello.self, other).relayURL == nil, "\(other)")
+        }
         // an older PC sends no level: "work"
         #expect(try decode(Hello.self, "{}").level == "work")
     }
