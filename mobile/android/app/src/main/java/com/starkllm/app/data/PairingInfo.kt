@@ -17,6 +17,9 @@ data class PairingInfo(
     val relayUrl: String? = null,
     val relayId: String? = null,
 ) {
+    /** a nonce for one try at pairing and the six digits the computer shows for it (PairMatch) */
+    fun newTry(): Pair<String, String> = PairMatch.nonce().let { it to PairMatch.code(code, fingerprint, it) }
+
     companion object {
         private val FINGERPRINT = Regex("^[A-Za-z0-9_-]{43}$")   // SHA-256 in base64url
         private val CODE = Regex("^[A-Za-z0-9_-]{16,64}$")

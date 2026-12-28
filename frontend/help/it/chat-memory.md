@@ -31,4 +31,4 @@ Apra **Impostazioni** > **Risposte e modello di IA**. Lì decide con **Riassumi 
 
 - **Quando una chat lunga viene riassunta**: quanto deve essere piena la memoria (75 % di norma).
 - **Ultime domande conservate parola per parola**: questo numero di domande, con le risposte, non viene mai riassunto (3 di norma).
-- **Quanto legge l'IA in una volta**: la dimensione del contesto del modello attuale. StarkLLM non supera mai ciò che questo PC consente. Più grande significa che l'IA legge di più in una volta, ma serve più memoria e risponde più lentamente.
+- **Quanto legge l'IA in una volta**: la dimensione del contesto del modello attuale. StarkLLM non supera mai ciò che questo computer consente. Più grande significa che l'IA legge di più in una volta, ma serve più memoria e risponde più lentamente.

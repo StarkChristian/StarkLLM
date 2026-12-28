@@ -553,6 +553,22 @@ test('a phone set to "ask" can read and ask, but not change anything', async (t)
   assert.strictEqual(ok.status, 200);
 });
 
+test('the next 30 days reach a paired phone over the link only, and nothing once it is removed or the link is off', async (t) => {
+  const s = await paired(t);
+  s.link.setLevel(s.deviceId, 'ask');
+  const ahead = (token) => request(s.port, { path: '/api/v1/brief/ahead?days=30', headers: token ? { [DEVICE_HEADER]: token } : {} });
+  assert.strictEqual((await ahead(s.token)).status, 200);
+  assert.strictEqual(s.engine.seen.at(-1).url, '/api/v1/brief/ahead?days=30');
+  assert.strictEqual(s.engine.seen.at(-1).headers.authorization, 'Bearer LOCAL-SESSION');
+  const seen = s.engine.seen.length;
+  assert.strictEqual((await ahead(null)).status, 401); // no pairing, no list
+  s.link.removeDevice(s.deviceId);
+  assert.strictEqual((await ahead(s.token)).status, 401);
+  await s.link.setEnabled(false);
+  await assert.rejects(ahead(s.token)); // the link off: the port is closed
+  assert.strictEqual(s.engine.seen.length, seen);
+});
+
 test('a phone set to "manage" runs the actions of the desktop app; the level survives a restart', async (t) => {
   const done = [];
   const s = await paired(t, { link: {
@@ -677,6 +693,28 @@ test('levels of the allow-list', () => {
   assert.strictEqual(neededLevel('POST', '/api/v1/chat/save-partial'), 'work');
   assert.strictEqual(neededLevel('POST', '/api/v1/chat/models/pull'), null);
   assert.strictEqual(neededLevel('GET', '/api/v1/system/backup'), null);
+});
+
+test('the phone may read the morning brief and the hints, and change nothing of them', () => {
+  assert.strictEqual(neededLevel('GET', '/api/v1/brief'), 'ask');
+  assert.strictEqual(neededLevel('GET', '/api/v1/hints'), 'ask');
+  assert.strictEqual(neededLevel('GET', '/api/v1/brief/ahead'), 'ask'); // the next 30 days, kept while the computer is off
+  for (const p of ['/api/v1/brief/', '/api/v1/brief/1', '/api/v1/hints/', '/api/v1/briefs', '/api/v1/hintsx',
+    '/api/v1/brief/ahead/', '/api/v1/brief/aheadx', '/api/v1/hints/ahead', '/api/v1/hints/off']) {
+    assert.strictEqual(neededLevel('GET', p), null, p);
+  }
+  // a hint's choices, the switch and the memory stay on the PC
+  assert.strictEqual(neededLevel('PUT', '/api/v1/hints/state'), null);
+  assert.strictEqual(neededLevel('PUT', '/api/v1/hints/settings'), null);
+  assert.strictEqual(neededLevel('POST', '/api/v1/hints/turn-back-on'), null);
+  assert.strictEqual(neededLevel('POST', '/api/v1/brief'), null);
+  assert.strictEqual(neededLevel('PUT', '/api/v1/brief/ahead'), null);
+  // the two chat reads still pass after they were joined, and nothing next to them
+  assert.strictEqual(neededLevel('GET', '/api/v1/chat/sessions/3'), 'ask');
+  assert.strictEqual(neededLevel('GET', '/api/v1/chat/session/3'), 'ask');
+  for (const p of ['/api/v1/chat/sessionss/3', '/api/v1/chat/session/', '/api/v1/chat/sessions/3/x']) {
+    assert.strictEqual(neededLevel('GET', p), null, p);
+  }
 });
 
 test('a phone paired before levels existed may "work"', async (t) => {
