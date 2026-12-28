@@ -286,8 +286,8 @@ def _chat_model(req, default_model: Optional[str]) -> str:
     to a model that runs elsewhere: refused when it was asked for, and the PC's own model instead of such a default."""
     name = req.model or default_model or settings.DEFAULT_TEXT_MODEL
     if netguard.is_phone_request() and (req.provider or "ollama") != "ollama":
-        raise HTTPException(status_code=403, detail="This model runs online, not on your PC. Questions from the phone are "
-                            "answered only by models on the PC. Choose another model.")
+        raise HTTPException(status_code=403, detail="This model runs online, not on your computer. Questions from the phone are "
+                            "answered only by models on the computer. Choose another model.")
     try:
         elsewhere = netguard.is_phone_request() and (req.provider or "ollama") == "ollama" and netguard.model_host(name)
     except netguard.ModelHostUnknown:
@@ -295,8 +295,8 @@ def _chat_model(req, default_model: Optional[str]) -> str:
                             "this computer, then try again.")
     if elsewhere:
         if req.model:
-            raise HTTPException(status_code=403, detail="This model runs online, not on your PC. Questions from the phone are "
-                                "answered only by models on the PC. Choose another model.")
+            raise HTTPException(status_code=403, detail="This model runs online, not on your computer. Questions from the phone are "
+                                "answered only by models on the computer. Choose another model.")
         return settings.DEFAULT_TEXT_MODEL
     return name
 

@@ -54,7 +54,8 @@ import java.util.UUID
 
 private const val RETRY_MS = 30_000L
 /** the longest wait for the hello over all ways together: home addresses (4 s each, twice), direct, then the relay */
-private const val HELLO_WITHIN_MS = 20_000L
+/** "Not reachable" after this at the latest, also away from home (item 18: it took about 70 s on a tablet) */
+internal const val HELLO_WITHIN_MS = 15_000L
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val store = LinkStore(app)
@@ -63,6 +64,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val questions = QuestionQueue.of(app).also { it.failInterrupted() }
     private var flushing: Job? = null
     private var retry: Job? = null
+    private var pairJob: Job? = null
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state
     private var api: StarkApi? = null
@@ -117,11 +119,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun connect(link: Link) {
-        api = StarkApi(link, onAddressWorked = { store.preferAddress(link.id, it) }, onRouteChanged = { route ->
+        api = StarkApi(link, onAddressWorked = { store.preferAddress(link.id, it) }, onRelayIds = { url, now, before -> store.relayIds(link.id, url, now, before) }, onRouteChanged = { route ->
             // the top bar says "away · direct" or "away · via relay" from the way the last answer really came, not only
             // from the hello at the start
             _state.update { s -> s.hello?.takeIf { it.route != route }?.let { s.copy(hello = it.copy(viaRelay = route == Route.RELAY, via = route.wire)) } ?: s }
-        }, calendar = { _state.value.calendar })
+        }, calendar = { _state.value.calendar }, onTryingAway = { _state.update { if (it.checking) it.copy(checkingAway = true) else it } })
     }
 
     /** again: what "Try again" does, for a read the PC was too busy for */
@@ -133,7 +135,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val unreachable = problem == Problem.UNREACHABLE || problem == Problem.UNREACHABLE_AWAY || problem == Problem.WRONG_PC ||
             problem == Problem.PC_OFFLINE
         val silent = problem == Problem.NO_ANSWER
-        _state.update { it.copy(notice = it.noticeAfter(Notice(problem, again = again?.takeIf { silent })), hello = if (unreachable) null else it.hello, silent = silent) }
+        _state.update { it.copy(notice = it.noticeAfter(Notice(problem, again = again?.takeIf { silent })), hello = if (unreachable) null else it.hello, silent = silent, awayWhy = (e as? ApiException)?.why) }
     }
 
     /** null when the PC refuses or fails it: the screen goes on without it. A PC that is silent is not asked for the next. */
@@ -150,18 +152,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun dayChanged() = _state.update { it.onToday(phoneToday()) }       // a new day: deadlines counted again from their dates
 
     /** a hello that failed: not connected, or (silent) there and busy */
-    private fun noHello(e: Exception) = _state.update { it.afterNoHello((e as? ApiException)?.problem) }
+    private fun noHello(e: Exception) = _state.update { it.afterNoHello((e as? ApiException)?.problem, (e as? ApiException)?.why) }
 
     /** A hello that says whether the PC can be reached (#645): CHECKING while it is on its way, never an older "Connected" */
     private suspend fun checkedHello(a: StarkApi): Hello {
-        _state.update { it.copy(checking = true) }
+        _state.update { it.copy(checking = true, checkingAway = false) }
         val hello = try {
             a.hello(HELLO_WITHIN_MS)
         } catch (e: Exception) {
             if (e is CancellationException) _state.update { it.copy(checking = false) } else noHello(e)
             throw e
         }
-        _state.update { it.copy(hello = hello, silent = false, checking = false, engineDown = false) }
+        _state.update { it.copy(hello = hello, silent = false, checking = false, engineDown = false, tooManyTries = false) }
         return hello
     }
 
@@ -193,7 +195,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (a !== api || !_state.value.mayRecheck) return        // something newer asks the PC, or another PC is used
         val hello = answer.getOrElse { e -> return noHello(e as? Exception ?: throw e) }
         val back = hello.signedIn && (_state.value.hello == null || !_state.value.workspacesRead)
-        _state.update { it.copy(hello = hello, silent = false, engineDown = false) }
+        _state.update { it.copy(hello = hello, silent = false, engineDown = false, tooManyTries = false) }
         if (back) refreshAll()
     }
 
@@ -226,28 +228,29 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(scanned = info, notice = if (info == null) Notice(null, notACode = true) else null) }
     }
 
-    fun cancelPairing() = _state.update {
-        it.copy(scanned = null, notice = null, screen = if (it.link != null && it.screen == Screen.Pair) Screen.Home else it.screen)
+    fun cancelPairing() {   // also Cancel while the computer asks "Allow?": the request ends, nothing is stored, the code stays open there
+        pairJob?.cancel(); _state.update { it.copy(scanned = null, notice = null, screen = if (it.link != null && it.screen == Screen.Pair) Screen.Home else it.screen) }
     }
 
     fun confirmPairing() {
         val info = _state.value.scanned ?: return
-        viewModelScope.launch {
-            _state.update { it.copy(busy = true, notice = null) }
+        val (nonce, match) = info.newTry()
+        pairJob = viewModelScope.launch {
+            _state.update { it.copy(busy = true, notice = null, pairMatch = match) }
             try {
                 val earlier = store.all().firstOrNull { it.fingerprint == info.fingerprint }
-                val r = StarkApi(info.addresses, info.port, info.fingerprint, token = null).pair(info.code, deviceName(getApplication()), earlier)
+                val r = StarkApi(info.addresses, info.port, info.fingerprint, token = null).pair(info.code, deviceName(getApplication()), earlier, nonce)
                 val link = Link(r.pcName.ifBlank { info.pcName }, info.addresses, info.port, info.fingerprint, r.deviceId, r.token, info.relayUrl, info.relayId)
                 store.save(link)
                 switchTo(link)
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: ApiException) {
-                _state.update { it.copy(notice = Notice(e.problem), scanned = null) }
+            } catch (e: ApiException) {   // another phone is being paired: the code is still open, "Pair" again a moment later
+                _state.update { it.copy(notice = Notice(e.problem), scanned = it.scanned.takeIf { e.problem == Problem.PAIR_BUSY }) }
             } catch (e: Exception) {
                 _state.update { it.copy(notice = Notice(Problem.UNREACHABLE), scanned = null) }
             } finally {
-                _state.update { it.copy(busy = false) }
+                _state.update { it.copy(busy = false, pairMatch = null) }
             }
         }
     }
@@ -589,7 +592,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val a = api ?: break
                 // nobody is signed in on the PC yet: asked again quietly, without its notice every half minute
                 val hello = runCatching { a.hello() }.getOrNull()?.takeIf { it.signedIn } ?: continue
-                _state.update { it.copy(hello = hello, notice = it.noticeAfter(null), silent = false, engineDown = false) }
+                _state.update { it.copy(hello = hello, notice = it.noticeAfter(null), silent = false, engineDown = false, tooManyTries = false) }
                 refreshAll()
             }
         }
@@ -706,7 +709,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- sending documents and photos
 
-    private val uploads = PhoneUploads(_state, api = { api }, scope = viewModelScope, watch = { launchForPc(it) }, onRead = { loadDashboard(it) }) { a, e ->
+    internal val uploads = PhoneUploads(_state, api = { api }, scope = viewModelScope, watch = { launchForPc(it) }, onRead = { loadDashboard(it) }) { a, e ->
         if (a === api) failed(e) else _state.update { it.copy(notice = it.noticeAfter(Notice((e as? ApiException)?.problem ?: Problem.UNREACHABLE))) }
     }
     fun upload(ws: Workspace, fileName: String, body: RequestBody, onDone: () -> Unit = {}) = uploads.send(ws, fileName, body, onDone)

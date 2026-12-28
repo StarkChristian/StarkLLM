@@ -15,6 +15,16 @@ const { Duplex } = require('stream');
 const WebSocket = require('ws');
 const { createRelay } = require('./server');
 const { createPhoneLink, DEVICE_HEADER } = require('../desktop/phonelink');
+
+// pairing waits for "Allow" on the computer (desktop/pair-confirm.js): here the test allows it
+async function allowWhenAsked(link) {
+  for (let i = 0; i < 500; i++) {
+    const r = link.status().pairRequest;
+    if (r) return link.answerPairing(r.id, true);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  throw new Error('no pairing request');
+}
 const { createRelayClient } = require('../desktop/phone-relay');
 const { createDirect, preamble, ACK } = require('../desktop/phone-direct');
 const { createGuard } = require('../desktop/netguard');
@@ -138,20 +148,21 @@ test('simulation: direct on localhost first, the relay when the direct way is bl
   };
   const link = createPhoneLink({
     dir: path.join(dir, 'pc'), guard: createGuard({ dir: null }), getApi: () => ({ url: `http://127.0.0.1:${engine.address().port}`, token: 'LOCAL' }),
-    interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1',
+    interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1', createHome: null,
     relayUrl: `ws://127.0.0.1:${relayPort}`, createRelay: (o) => createRelayClient({ ...o, WebSocketImpl: WatchedWebSocket }),
     createDirect, portMapper, directListenHost: '127.0.0.1'
   });
   t.after(() => { link.stop(); relayServer.close(); engine.close(); fs.rmSync(dir, { recursive: true, force: true }); });
 
   await link.setEnabled(true);
-  const q = new URL(link.startPairing().uri).searchParams;
+  link.setAway(true);   // the QR code names a relay id only with this on (registered before it is shown)
+  const q = new URL((await link.preparePairing()).uri).searchParams;
   const paired = await new Promise((resolve, reject) => {
     const req = https.request({ host: '127.0.0.1', port: link.status().port, method: 'POST', path: '/phone/v1/pair', rejectUnauthorized: false }, (res) => {
       let text = ''; res.on('data', (c) => { text += c; }); res.on('end', () => resolve(JSON.parse(text)));
     });
     req.on('error', reject);
-    req.end(JSON.stringify({ code: q.get('c'), name: 'Phone A' }));
+    req.end(JSON.stringify({ code: q.get('c'), name: 'Phone A' })); allowWhenAsked(link).catch(reject);
   });
   link.setAway(true);
   link.setDeviceAway(paired.device_id, true);
@@ -248,20 +259,21 @@ test('simulation over UDP: candidates swapped inside the TLS through the relay, 
   const stun = [{ host: '127.0.0.1', port: await stunServer.listen(0, '127.0.0.1') }];
   const link = createPhoneLink({
     dir: path.join(dir, 'pc'), guard: createGuard({ dir: null }), getApi: () => ({ url: `http://127.0.0.1:${engine.address().port}`, token: 'LOCAL' }),
-    interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1',
+    interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1', createHome: null,
     relayUrl: `ws://127.0.0.1:${relayPort}`, createRelay: (o) => createRelayClient({ ...o, WebSocketImpl: WatchedWebSocket }),
     createDirect: (o) => createDirect({ ...o, stun, udpPeerAllowed: loopback, interfaces: () => ({}) })
   });
   t.after(() => { link.stop(); relayServer.close(); engine.close(); stunServer.close(); fs.rmSync(dir, { recursive: true, force: true }); });
 
   await link.setEnabled(true);
-  const q = new URL(link.startPairing().uri).searchParams;
+  link.setAway(true);   // the QR code names a relay id only with this on (registered before it is shown)
+  const q = new URL((await link.preparePairing()).uri).searchParams;
   const paired = await new Promise((resolve, reject) => {
     const req = https.request({ host: '127.0.0.1', port: link.status().port, method: 'POST', path: '/phone/v1/pair', rejectUnauthorized: false }, (res) => {
       let text = ''; res.on('data', (c) => { text += c; }); res.on('end', () => resolve(JSON.parse(text)));
     });
     req.on('error', reject);
-    req.end(JSON.stringify({ code: q.get('c'), name: 'Phone U' }));
+    req.end(JSON.stringify({ code: q.get('c'), name: 'Phone U' })); allowWhenAsked(link).catch(reject);
   });
   link.setAway(true);
   link.setDeviceAway(paired.device_id, true);

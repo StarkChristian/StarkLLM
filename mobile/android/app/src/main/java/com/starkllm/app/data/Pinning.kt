@@ -66,6 +66,13 @@ object Pinning {
     }
 }
 
+/** the relay socket under a TLS socket: which relay id the PC's answers came over (RelayIds.answered) */
+internal object RelayUnder {
+    private val under = java.util.Collections.synchronizedMap(java.util.WeakHashMap<Socket, RelaySocket>())
+    fun keep(tls: Socket, relay: RelaySocket) { under[tls] = relay }
+    fun of(tls: Socket?): RelaySocket? = tls?.let { under[it] }
+}
+
 /** the longest silence of the PC between two pieces of the answer to a read, and during the TLS handshake */
 const val READ_SILENCE_MS = 30_000L
 
@@ -79,7 +86,8 @@ private class HandshakeLimit(private val to: SSLSocketFactory, private val ms: I
     override fun getDefaultCipherSuites(): Array<String> = to.defaultCipherSuites
     override fun getSupportedCipherSuites(): Array<String> = to.supportedCipherSuites
     override fun createSocket(): Socket = limited(to.createSocket())
-    override fun createSocket(s: Socket?, host: String?, port: Int, autoClose: Boolean): Socket = limited(to.createSocket(s, host, port, autoClose))
+    override fun createSocket(s: Socket?, host: String?, port: Int, autoClose: Boolean): Socket =
+        limited(to.createSocket(s, host, port, autoClose)).also { tls -> if (s is RelaySocket) RelayUnder.keep(tls, s) }
     override fun createSocket(host: String?, port: Int): Socket = limited(to.createSocket(host, port))
     override fun createSocket(host: String?, port: Int, localHost: InetAddress?, localPort: Int): Socket =
         limited(to.createSocket(host, port, localHost, localPort))

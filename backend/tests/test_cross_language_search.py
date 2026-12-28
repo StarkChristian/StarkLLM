@@ -165,7 +165,7 @@ def fake_search(monkeypatch, fresh_bridge):
     from app.services import rag_service as rs_mod
     monkeypatch.setattr(RAGService, "_hybrid_query", hybrid)
     monkeypatch.setattr(RAGService, "_profiles", {})
-    monkeypatch.setattr(rag_service, "get_or_create_collection", lambda w, u: FakeCollection())
+    monkeypatch.setattr(rag_service, "get_or_create_collection", lambda w, u, db=None: FakeCollection())
     monkeypatch.setattr(rs_mod.llm_service, "generate_chat", generate_chat)
     monkeypatch.setattr(rs_mod.ml_reranker, "ready", lambda: False)
     monkeypatch.setattr(rs_mod.ml_reranker, "score", lambda q, p: None)

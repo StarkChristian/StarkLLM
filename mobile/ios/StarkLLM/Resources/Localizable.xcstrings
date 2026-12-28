@@ -10099,85 +10099,85 @@
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏لا يسمح الكمبيوتر بهذا لهذا الجهاز. يمكنك تغيير ذلك على الكمبيوتر من الإعدادات > الهاتف."
+            "value": "‏لا يسمح الكمبيوتر بهذا لهذا الجهاز. يمكنك تغيير ذلك على الكمبيوتر من الإعدادات > الهاتف. اختر هناك «السؤال وإرسال المستندات»."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Computer erlaubt das für dieses Gerät nicht. Sie können es auf dem Computer unter Einstellungen > Telefon ändern."
+            "value": "Der Computer erlaubt das für dieses Gerät nicht. Sie können es auf dem Computer unter Einstellungen > Telefon ändern. Wählen Sie dort „Fragen und Dokumente senden“."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The computer does not allow this for this device. You can change it on the computer under Settings > Phone."
+            "value": "The computer does not allow this for this device. You can change it on the computer under Settings > Phone. Choose \"Ask and send documents\" there."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "El ordenador no lo permite para este dispositivo. Puede cambiarlo en el ordenador, en Ajustes > Teléfono."
+            "value": "El ordenador no lo permite para este dispositivo. Puede cambiarlo en el ordenador, en Ajustes > Teléfono. Elija allí «Preguntar y enviar documentos»."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏رایانه این کار را برای این دستگاه مجاز نمی‌داند. می‌توانید آن را روی رایانه در تنظیمات > گوشی تغییر دهید."
+            "value": "‏رایانه این کار را برای این دستگاه مجاز نمی‌داند. می‌توانید آن را روی رایانه در تنظیمات > گوشی تغییر دهید. آنجا «پرسیدن و فرستادن سند» را انتخاب کنید."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "L'ordinateur ne l'autorise pas pour cet appareil. Vous pouvez le modifier sur l'ordinateur dans Paramètres > Téléphone."
+            "value": "L'ordinateur ne l'autorise pas pour cet appareil. Vous pouvez le modifier sur l'ordinateur dans Paramètres > Téléphone. Choisissez-y « Poser des questions et envoyer des documents »."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कंप्यूटर इस डिवाइस को यह करने की अनुमति नहीं देता। आप इसे कंप्यूटर पर सेटिंग्स > फ़ोन में बदल सकते हैं।"
+            "value": "कंप्यूटर इस डिवाइस को यह करने की अनुमति नहीं देता। आप इसे कंप्यूटर पर सेटिंग्स > फ़ोन में बदल सकते हैं। वहाँ \"पूछना और दस्तावेज़ भेजना\" चुनें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Komputer tidak mengizinkan ini untuk perangkat ini. Anda dapat mengubahnya di komputer pada Pengaturan > Ponsel."
+            "value": "Komputer tidak mengizinkan ini untuk perangkat ini. Anda dapat mengubahnya di komputer pada Pengaturan > Ponsel. Pilih \"Bertanya dan mengirim dokumen\" di sana."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Il computer non lo consente per questo dispositivo. Può cambiarlo sul computer in Impostazioni > Telefono."
+            "value": "Il computer non lo consente per questo dispositivo. Può cambiarlo sul computer in Impostazioni > Telefono. Lì scelga «Fare domande e inviare documenti»."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "パソコンはこのデバイスにこの操作を許可していません。パソコンの「設定 > スマートフォン」で変更できます。"
+            "value": "パソコンはこのデバイスにこの操作を許可していません。パソコンの「設定 > スマートフォン」で変更できます。そこで「質問とドキュメント送信」を選んでください。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O computador não permite isso para este dispositivo. Você pode mudar isso no computador em Configurações > Celular."
+            "value": "O computador não permite isso para este dispositivo. Você pode mudar isso no computador em Configurações > Celular. Escolha lá \"Perguntar e enviar documentos\"."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Компьютер не разрешает это действие этому устройству. Изменить это можно на компьютере: Настройки > Телефон."
+            "value": "Компьютер не разрешает это действие этому устройству. Изменить это можно на компьютере: Настройки > Телефон. Выберите там «Спрашивать и отправлять документы»."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bilgisayar bu cihaz için buna izin vermiyor. Bunu bilgisayarda Ayarlar > Telefon bölümünden değiştirebilirsiniz."
+            "value": "Bilgisayar bu cihaz için buna izin vermiyor. Bunu bilgisayarda Ayarlar > Telefon bölümünden değiştirebilirsiniz. Orada \"Soru sormak ve belge göndermek\" seçeneğini seçin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "电脑不允许这台设备执行此操作。您可以在电脑上的“设置 > 手机”中更改。"
+            "value": "电脑不允许这台设备执行此操作。您可以在电脑上的“设置 > 手机”中更改。请在那里选择“提问和发送文档”。"
           }
         }
       }
@@ -10268,6 +10268,273 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "请在家庭网络中、与电脑连接同一个 Wi-Fi 时配对设备。"
+          }
+        }
+      }
+    },
+    "error_pair_busy_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏يسأل الكمبيوتر الآن عن جهاز آخر. أجب عن ذلك الطلب هناك، ثم حاول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Computer fragt gerade schon wegen eines anderen Geräts. Beantworten Sie diese Anfrage dort und versuchen Sie es dann noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The computer is already asking about another device. Answer that request there, then try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ordenador ya está preguntando por otro dispositivo. Responda allí a esa solicitud y vuelva a intentarlo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏رایانه همین حالا درباره دستگاه دیگری می‌پرسد. آنجا به آن درخواست پاسخ دهید و بعد دوباره تلاش کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'ordinateur pose déjà la question pour un autre appareil. Répondez-y sur l'ordinateur, puis réessayez."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर अभी किसी दूसरे डिवाइस के बारे में पूछ रहा है। वहाँ उस अनुरोध का जवाब दें, फिर दोबारा कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer sedang menanyakan perangkat lain. Jawab permintaan itu di sana, lalu coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il computer sta già chiedendo per un altro dispositivo. Risponda lì a quella richiesta, poi riprovi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パソコンは別のデバイスについてすでに確認中です。パソコンでその確認に答えてから、もう一度お試しください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O computador já está perguntando sobre outro dispositivo. Responda a esse pedido lá e tente de novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер уже спрашивает о другом устройстве. Ответьте там на этот запрос, затем попробуйте снова."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayar şu anda başka bir cihaz için soruyor. Oradaki isteği yanıtlayın, sonra yeniden deneyin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑正在询问另一台设备。请先在电脑上回应那个请求，然后重试。"
+          }
+        }
+      }
+    },
+    "error_pair_refused_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏لم يُسمح لهذا الجهاز على الكمبيوتر. لإعادة المحاولة، اعرض هناك رمز QR جديدًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät wurde am Computer nicht erlaubt. Zeigen Sie dort einen neuen QR-Code an, um es noch einmal zu versuchen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device was not allowed on the computer. To try again, show a new QR code there."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo no se permitió en el ordenador. Para volver a intentarlo, muestre allí un código QR nuevo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏به این دستگاه روی رایانه اجازه داده نشد. برای تلاش دوباره، آنجا یک کد QR جدید نمایش دهید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet appareil n'a pas été autorisé sur l'ordinateur. Pour réessayer, affichez-y un nouveau code QR."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर इस डिवाइस को अनुमति नहीं दी गई। फिर से कोशिश करने के लिए वहाँ नया QR कोड दिखाएँ।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat ini tidak diizinkan di komputer. Untuk mencoba lagi, tampilkan kode QR baru di sana."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo dispositivo non è stato consentito sul computer. Per riprovare, mostri lì un nuovo codice QR."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスはパソコンで許可されませんでした。もう一度試すには、パソコンで新しい QR コードを表示してください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo não foi permitido no computador. Para tentar de novo, mostre um novo código QR lá."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это устройство не было разрешено на компьютере. Чтобы попробовать снова, покажите там новый QR-код."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cihaza bilgisayarda izin verilmedi. Yeniden denemek için orada yeni bir QR kodu gösterin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑上没有允许这台设备。如要重试，请在电脑上显示新的二维码。"
+          }
+        }
+      }
+    },
+    "error_pair_timeout": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏لم ينقر أحد على «السماح» على الكمبيوتر في الوقت المحدد. اعرض هناك رمز QR جديدًا وحاول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am Computer wurde nicht rechtzeitig auf „Erlauben“ geklickt. Zeigen Sie dort einen neuen QR-Code an und versuchen Sie es noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nobody clicked \"Allow\" on the computer in time. Show a new QR code there and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nadie hizo clic en «Permitir» en el ordenador a tiempo. Muestre allí un código QR nuevo y vuelva a intentarlo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏کسی به‌موقع روی «اجازه دادن» در رایانه کلیک نکرد. آنجا یک کد QR جدید نمایش دهید و دوباره تلاش کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personne n'a cliqué sur « Autoriser » sur l'ordinateur à temps. Affichez-y un nouveau code QR et réessayez."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर समय पर \"अनुमति दें\" पर क्लिक नहीं किया गया। वहाँ नया QR कोड दिखाएँ और फिर से कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada yang mengeklik \"Izinkan\" di komputer tepat waktu. Tampilkan kode QR baru di sana lalu coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuno ha fatto clic su «Consenti» sul computer in tempo. Mostri lì un nuovo codice QR e riprovi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "時間内にパソコンで「許可」がクリックされませんでした。パソコンで新しい QR コードを表示して、もう一度お試しください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguém clicou em \"Permitir\" no computador a tempo. Mostre um novo código QR lá e tente de novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На компьютере вовремя не нажали «Разрешить». Покажите там новый QR-код и попробуйте снова."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarda zamanında \"İzin ver\" düğmesine tıklanmadı. Orada yeni bir QR kodu gösterip yeniden deneyin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有人及时在电脑上点击“允许”。请在电脑上显示新的二维码，然后重试。"
           }
         }
       }
@@ -10631,6 +10898,96 @@
         }
       }
     },
+    "error_too_many_tries": {
+      "comment": "New on iOS (no Android text yet).",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏صدرت محاولات خاطئة كثيرة جدًا من هذا الجهاز. سيقبل الكمبيوتر هذا الجهاز مجددًا بعد نحو 10 دقائق."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von diesem Gerät kamen zu viele Fehlversuche. Der Computer nimmt es nach etwa 10 Minuten wieder an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There were too many wrong tries from this device. The computer accepts it again after about 10 minutes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hubo demasiados intentos fallidos desde este dispositivo. El ordenador volverá a aceptarlo dentro de unos 10 minutos."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏از این دستگاه تلاش‌های اشتباه زیادی انجام شد. رایانه پس از حدود ۱۰ دقیقه دوباره این دستگاه را می‌پذیرد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il y a eu trop de tentatives incorrectes depuis cet appareil. L'ordinateur l'acceptera de nouveau dans environ 10 minutes."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस डिवाइस से बहुत ज़्यादा ग़लत कोशिशें हुईं। कंप्यूटर लगभग 10 मिनट बाद इसे फिर से स्वीकार करेगा।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terlalu banyak percobaan yang salah dari perangkat ini. Komputer akan menerimanya lagi setelah sekitar 10 menit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ci sono stati troppi tentativi errati da questo dispositivo. Il computer lo accetterà di nuovo tra circa 10 minuti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスからの失敗した試行が多すぎます。約10分後に、パソコンは再びこのデバイスを受け付けます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Houve tentativas erradas demais a partir deste dispositivo. O computador volta a aceitá-lo em cerca de 10 minutos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С этого устройства было слишком много неверных попыток. Компьютер снова примет его примерно через 10 минут."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cihazdan çok fazla hatalı deneme yapıldı. Bilgisayar yaklaşık 10 dakika sonra bu cihazı yeniden kabul eder."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备的错误尝试次数过多。大约 10 分钟后，电脑会重新接受此设备。"
+          }
+        }
+      }
+    },
     "error_unpaired_ios": {
       "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",
@@ -10990,91 +11347,91 @@
         }
       }
     },
-    "error_wrong_pc": {
+    "error_wrong_pc_ios": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏أجاب جهاز آخر على عنوان الكمبيوتر، وليس الكمبيوتر المقترن (شهادته مختلفة). لم يُرسَل أي شيء، وتم الاحتفاظ بالإقران. إذا أُعيد تثبيت StarkLLM على الكمبيوتر، فأعد الإقران برمز QR جديد."
+            "value": "‏أجاب جهاز آخر على عنوان الكمبيوتر، وليس الكمبيوتر المقترن (شهادته مختلفة). لم يُرسَل أي شيء، وتم الاحتفاظ بالإقران. إذا أُعيد تثبيت StarkLLM على الكمبيوتر أو لم يُستخدم هذا الجهاز منذ مدة طويلة، فأعد الإقران برمز QR جديد."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "An der Adresse des Computers hat ein anderes Gerät geantwortet, nicht der gekoppelte Computer (sein Zertifikat ist anders). Es wurde nichts gesendet, die Kopplung bleibt bestehen. Wurde StarkLLM auf dem Computer neu installiert, koppeln Sie neu mit einem neuen QR-Code."
+            "value": "An der Adresse des Computers hat ein anderes Gerät geantwortet, nicht der gekoppelte Computer (sein Zertifikat ist anders). Es wurde nichts gesendet, die Kopplung bleibt bestehen. Wurde StarkLLM auf dem Computer neu installiert oder dieses Gerät lange nicht verwendet, koppeln Sie neu mit einem neuen QR-Code."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Another device answered at the computer's address, not the paired computer (its certificate differs). Nothing was sent, and the pairing is kept. If StarkLLM was reinstalled on the computer, pair again with a new QR code."
+            "value": "Another device answered at the computer's address, not the paired computer (its certificate differs). Nothing was sent, and the pairing is kept. If StarkLLM was reinstalled on the computer or this device was not used for a long time, pair again with a new QR code."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En la dirección del ordenador respondió otro dispositivo, no el ordenador vinculado (su certificado es distinto). No se envió nada y la vinculación se mantiene. Si se reinstaló StarkLLM en el ordenador, vuelva a vincular con un código QR nuevo."
+            "value": "En la dirección del ordenador respondió otro dispositivo, no el ordenador vinculado (su certificado es distinto). No se envió nada y la vinculación se mantiene. Si se reinstaló StarkLLM en el ordenador o este dispositivo no se ha usado durante mucho tiempo, vuelva a vincular con un código QR nuevo."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏دستگاه دیگری در نشانی رایانه پاسخ داد، نه رایانه جفت‌شده (گواهی آن فرق دارد). چیزی ارسال نشد و جفت‌سازی حفظ شده است. اگر StarkLLM روی رایانه دوباره نصب شده است، با یک کد QR جدید دوباره جفت کنید."
+            "value": "‏دستگاه دیگری در نشانی رایانه پاسخ داد، نه رایانه جفت‌شده (گواهی آن فرق دارد). چیزی ارسال نشد و جفت‌سازی حفظ شده است. اگر StarkLLM روی رایانه دوباره نصب شده یا این دستگاه مدت زیادی استفاده نشده است، با یک کد QR جدید دوباره جفت کنید."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un autre appareil a répondu à l'adresse de l'ordinateur, pas l'ordinateur associé (son certificat est différent). Rien n'a été envoyé et l'association est conservée. Si StarkLLM a été réinstallé sur l'ordinateur, associez à nouveau avec un nouveau code QR."
+            "value": "Un autre appareil a répondu à l'adresse de l'ordinateur, pas l'ordinateur associé (son certificat est différent). Rien n'a été envoyé et l'association est conservée. Si StarkLLM a été réinstallé sur l'ordinateur ou si cet appareil n'a pas été utilisé depuis longtemps, associez à nouveau avec un nouveau code QR."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कंप्यूटर के पते पर जुड़े हुए कंप्यूटर की जगह किसी दूसरे डिवाइस ने जवाब दिया (उसका सर्टिफ़िकेट अलग है)। कुछ भी भेजा नहीं गया, और जुड़ाव बना हुआ है। अगर कंप्यूटर पर StarkLLM दोबारा इंस्टॉल किया गया है, तो नए QR कोड से फिर जोड़ें।"
+            "value": "कंप्यूटर के पते पर जुड़े हुए कंप्यूटर की जगह किसी दूसरे डिवाइस ने जवाब दिया (उसका सर्टिफ़िकेट अलग है)। कुछ भी भेजा नहीं गया, और जुड़ाव बना हुआ है। अगर कंप्यूटर पर StarkLLM दोबारा इंस्टॉल किया गया है या यह डिवाइस लंबे समय से इस्तेमाल नहीं हुआ है, तो नए QR कोड से फिर जोड़ें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Perangkat lain menjawab di alamat komputer, bukan komputer yang disandingkan (sertifikatnya berbeda). Tidak ada yang dikirim, dan penyandingan tetap tersimpan. Jika StarkLLM dipasang ulang di komputer, sandingkan lagi dengan kode QR baru."
+            "value": "Perangkat lain menjawab di alamat komputer, bukan komputer yang disandingkan (sertifikatnya berbeda). Tidak ada yang dikirim, dan penyandingan tetap tersimpan. Jika StarkLLM dipasang ulang di komputer atau perangkat ini sudah lama tidak dipakai, sandingkan lagi dengan kode QR baru."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "All'indirizzo del computer ha risposto un altro dispositivo, non il computer associato (il suo certificato è diverso). Non è stato inviato nulla e l'associazione resta. Se StarkLLM è stato reinstallato sul computer, associ di nuovo con un nuovo codice QR."
+            "value": "All'indirizzo del computer ha risposto un altro dispositivo, non il computer associato (il suo certificato è diverso). Non è stato inviato nulla e l'associazione resta. Se StarkLLM è stato reinstallato sul computer o questo dispositivo non è stato usato per molto tempo, associ di nuovo con un nuovo codice QR."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "パソコンのアドレスで応答したのは、ペアリング済みのパソコンではなく別の機器でした (証明書が異なります)。何も送信されず、ペアリングはそのまま残っています。パソコンで StarkLLM を再インストールした場合は、新しい QR コードでもう一度ペアリングしてください。"
+            "value": "パソコンのアドレスで応答したのは、ペアリング済みのパソコンではなく別の機器でした (証明書が異なります)。何も送信されず、ペアリングはそのまま残っています。パソコンで StarkLLM を再インストールした場合や、このデバイスを長い間使っていなかった場合は、新しい QR コードでもう一度ペアリングしてください。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Outro aparelho respondeu no endereço do computador, não o computador pareado (o certificado dele é diferente). Nada foi enviado, e o pareamento foi mantido. Se o StarkLLM foi reinstalado no computador, pareie de novo com um novo código QR."
+            "value": "Outro aparelho respondeu no endereço do computador, não o computador pareado (o certificado dele é diferente). Nada foi enviado, e o pareamento foi mantido. Se o StarkLLM foi reinstalado no computador ou este aparelho não foi usado por muito tempo, pareie de novo com um novo código QR."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "По адресу компьютера ответило другое устройство, а не привязанный компьютер (у него другой сертификат). Ничего не отправлено, привязка сохранена. Если StarkLLM на компьютере переустановили, привяжите устройство снова с новым QR-кодом."
+            "value": "По адресу компьютера ответило другое устройство, а не привязанный компьютер (у него другой сертификат). Ничего не отправлено, привязка сохранена. Если StarkLLM на компьютере переустановили или это устройство долго не использовалось, привяжите его снова с новым QR-кодом."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bilgisayarın adresinde eşlenen bilgisayar değil, başka bir cihaz yanıt verdi (sertifikası farklı). Hiçbir şey gönderilmedi ve eşleme korunuyor. StarkLLM bilgisayara yeniden yüklendiyse yeni bir QR koduyla tekrar eşleyin."
+            "value": "Bilgisayarın adresinde eşlenen bilgisayar değil, başka bir cihaz yanıt verdi (sertifikası farklı). Hiçbir şey gönderilmedi ve eşleme korunuyor. StarkLLM bilgisayara yeniden yüklendiyse ya da bu cihaz uzun süredir kullanılmadıysa yeni bir QR koduyla tekrar eşleyin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在电脑的地址上响应的是另一台设备，而不是已配对的电脑（其证书不同）。没有发送任何内容，配对已保留。如果电脑上重新安装了 StarkLLM，请使用新的二维码重新配对。"
+            "value": "在电脑的地址上响应的是另一台设备，而不是已配对的电脑（其证书不同）。没有发送任何内容，配对已保留。如果电脑上重新安装了 StarkLLM，或这台设备长时间未使用，请使用新的二维码重新配对。"
           }
         }
       }
@@ -19215,6 +19572,184 @@
         }
       }
     },
+    "pair_allow_body_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏يعرض StarkLLM على الكمبيوتر اسم هذا الجهاز ورمزًا. انقر هناك على «السماح» فقط إذا كان الرمز نفسه:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM auf dem Computer zeigt den Namen dieses Geräts und einen Code. Klicken Sie dort nur auf „Erlauben“, wenn es derselbe Code ist:"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM on the computer shows this device's name and a code. Click \"Allow\" there only if it is the same code:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM en el ordenador muestra el nombre de este dispositivo y un código. Haga clic allí en «Permitir» solo si es el mismo código:"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏StarkLLM روی رایانه نام این دستگاه و یک کد را نشان می‌دهد. فقط اگر کد یکی بود، آنجا روی «اجازه دادن» کلیک کنید:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM sur l'ordinateur affiche le nom de cet appareil et un code. Cliquez sur « Autoriser » uniquement si c'est le même code :"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर StarkLLM इस डिवाइस का नाम और एक कोड दिखाता है। वहाँ \"अनुमति दें\" पर तभी क्लिक करें जब कोड वही हो:"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM di komputer menampilkan nama perangkat ini dan sebuah kode. Klik \"Izinkan\" di sana hanya jika kodenya sama:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM sul computer mostra il nome di questo dispositivo e un codice. Faccia clic su «Consenti» solo se il codice è lo stesso:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パソコンの StarkLLM に、このデバイスの名前とコードが表示されます。同じコードの場合だけ、パソコンで「許可」をクリックしてください："
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O StarkLLM no computador mostra o nome deste dispositivo e um código. Clique em \"Permitir\" lá só se for o mesmo código:"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM на компьютере показывает имя этого устройства и код. Нажмите там «Разрешить», только если код тот же:"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayardaki StarkLLM bu cihazın adını ve bir kod gösterir. Orada yalnızca kod aynıysa \"İzin ver\" düğmesine tıklayın:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑上的 StarkLLM 会显示这台设备的名称和一个代码。只有代码相同时，才在电脑上点击“允许”："
+          }
+        }
+      }
+    },
+    "pair_allow_title_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏السماح لهذا الجهاز على الكمبيوتر"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät am Computer erlauben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow this device on the computer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir este dispositivo en el ordenador"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏اجازه دادن به این دستگاه روی رایانه"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser cet appareil sur l'ordinateur"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर इस डिवाइस को अनुमति दें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izinkan perangkat ini di komputer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consentire questo dispositivo sul computer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パソコンでこのデバイスを許可"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir este dispositivo no computador"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешить это устройство на компьютере"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cihaza bilgisayarda izin verin"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在电脑上允许这台设备"
+          }
+        }
+      }
+    },
     "pair_button": {
       "extractionState": "manual",
       "localizations": {
@@ -20193,6 +20728,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "电脑不连接互联网，也不接受此设备。在电脑上切回“已联网”之前，您的问题会在这里等待（设置 > 隐私和权限）。"
+          }
+        }
+      }
+    },
+    "pc_too_many_tries": {
+      "comment": "New on iOS (no Android text yet).",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏الكمبيوتر متاح · محاولات خاطئة كثيرة جدًا"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computer erreichbar · zu viele Fehlversuche"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computer reachable · too many wrong tries"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenador disponible · demasiados intentos fallidos"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏رایانه در دسترس است · تلاش‌های اشتباه زیاد"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordinateur joignable · trop de tentatives incorrectes"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर से संपर्क है · बहुत ज़्यादा ग़लत कोशिशें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer dapat dijangkau · terlalu banyak percobaan yang salah"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computer raggiungibile · troppi tentativi errati"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パソコンに接続できます · 失敗した試行が多すぎます"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computador acessível · tentativas erradas demais"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер доступен · слишком много неверных попыток"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayara ulaşılabiliyor · çok fazla hatalı deneme"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑可连接 · 错误尝试次数过多"
           }
         }
       }
@@ -23228,6 +23853,95 @@
           "stringUnit": {
             "state": "translated",
             "value": "截止日期提醒"
+          }
+        }
+      }
+    },
+    "reminders_ahead_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏يخطط هذا الجهاز أيضًا لتذكيرات حتى 30 يومًا مقدمًا. تصل هذه التذكيرات المخططة في الساعة 9:00 حتى دون اتصال، ولا تعرض أبدًا أسماء أو مبالغ أو نصوصًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät plant auch Erinnerungen für bis zu 30 Tage im Voraus. Diese geplanten Erinnerungen kommen um 9:00 Uhr, auch ohne Verbindung, und zeigen nie Namen, Beträge oder Text."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device also plans reminders for up to 30 days ahead. These planned reminders come at 9:00, even without a connection, and never show names, amounts or text."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo también programa recordatorios con hasta 30 días de antelación. Estos recordatorios programados llegan a las 9:00, incluso sin conexión, y nunca muestran nombres, importes ni texto."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏این دستگاه یادآورهای تا ۳۰ روز آینده را هم از پیش برنامه‌ریزی می‌کند. این یادآورهای برنامه‌ریزی‌شده ساعت ۹:۰۰، حتی بدون اتصال، می‌آیند و هرگز نام، مبلغ یا متنی نشان نمی‌دهند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet appareil planifie aussi des rappels jusqu'à 30 jours à l'avance. Ces rappels planifiés arrivent à 9 h 00, même sans connexion, et n'affichent jamais de noms, de montants ni de texte."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह डिवाइस 30 दिन आगे तक के रिमाइंडर भी पहले से तय करता है। ये तय किए गए रिमाइंडर कनेक्शन न होने पर भी सुबह 9:00 बजे आते हैं, और कभी नाम, रकम या टेक्स्ट नहीं दिखाते।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat ini juga menjadwalkan pengingat hingga 30 hari ke depan. Pengingat terjadwal ini muncul pukul 9.00, bahkan tanpa koneksi, dan tidak pernah menampilkan nama, jumlah uang, atau teks."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo dispositivo programma anche promemoria fino a 30 giorni in anticipo. Questi promemoria programmati arrivano alle 9:00, anche senza connessione, e non mostrano mai nomi, importi o testo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスは、最大 30 日先までのリマインダーも前もって設定します。これらのリマインダーは接続がなくても 9:00 に届き、名前、金額、本文は表示しません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo também programa lembretes com até 30 dias de antecedência. Esses lembretes programados chegam às 9:00, mesmo sem conexão, e nunca mostram nomes, valores ou texto."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это устройство также планирует напоминания на срок до 30 дней вперед. Эти запланированные напоминания приходят в 9:00, даже без подключения, и никогда не показывают имена, суммы или текст."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cihaz ayrıca 30 gün sonrasına kadar hatırlatıcılar planlar. Bu planlanmış hatırlatıcılar bağlantı olmasa da saat 9.00'da gelir ve hiçbir zaman ad, tutar veya metin göstermez."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台设备还会提前安排最多 30 天内的提醒。这些预先安排的提醒会在 9:00 出现，即使没有连接也会出现，并且绝不显示姓名、金额或文字。"
           }
         }
       }
@@ -29836,6 +30550,96 @@
         }
       }
     },
+    "upload_cut": {
+      "comment": "New on iOS (no Android text yet).",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏انقطع الاتصال أثناء إرسال الملف."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Verbindung wurde unterbrochen, während die Datei gesendet wurde."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The connection was interrupted while the file was being sent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La conexión se interrumpió mientras se enviaba el archivo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏هنگام ارسال فایل، اتصال قطع شد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La connexion a été interrompue pendant l'envoi du fichier."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ाइल भेजते समय कनेक्शन टूट गया।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koneksi terputus saat file sedang dikirim."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La connessione si è interrotta durante l'invio del file."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルの送信中に接続が中断されました。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A conexão foi interrompida enquanto o arquivo era enviado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Соединение прервалось во время отправки файла."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosya gönderilirken bağlantı kesildi."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送文件时连接中断。"
+          }
+        }
+      }
+    },
     "upload_lost": {
       "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
       "extractionState": "manual",
@@ -30102,6 +30906,816 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "电脑已读取。您现在可以就此提问。"
+          }
+        }
+      }
+    },
+    "upload_reason_damaged": {
+      "comment": "New on iOS (no Android text yet).",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏تعذّر على الكمبيوتر فتح هذا الملف. قد يكون تالفًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Computer konnte diese Datei nicht öffnen. Vielleicht ist sie beschädigt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The computer could not open this file. It may be damaged."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ordenador no ha podido abrir este archivo. Puede que esté dañado."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏رایانه نتوانست این فایل را باز کند. شاید خراب باشد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'ordinateur n'a pas pu ouvrir ce fichier. Il est peut-être endommagé."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर इस फ़ाइल को खोल नहीं पाया। हो सकता है यह ख़राब हो।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer tidak dapat membuka file ini. Mungkin file rusak."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il computer non è riuscito ad aprire questo file. Potrebbe essere danneggiato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パソコンはこのファイルを開けませんでした。破損している可能性があります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O computador não conseguiu abrir este arquivo. Ele pode estar danificado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер не смог открыть этот файл. Возможно, он повреждён."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayar bu dosyayı açamadı. Dosya bozuk olabilir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑无法打开此文件。文件可能已损坏。"
+          }
+        }
+      }
+    },
+    "upload_reason_disk_full": {
+      "comment": "New on iOS (no Android text yet).",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏لا توجد مساحة خالية كافية على الكمبيوتر."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Computer ist nicht genug Speicherplatz frei."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is not enough free space on the computer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay suficiente espacio libre en el ordenador."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏روی رایانه فضای خالی کافی وجود ندارد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n'y a pas assez d'espace libre sur l'ordinateur."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर पर्याप्त खाली जगह नहीं है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruang kosong di komputer tidak cukup."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sul computer non c'è abbastanza spazio libero."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パソコンの空き容量が足りません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há espaço livre suficiente no computador."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На компьютере недостаточно свободного места."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarda yeterli boş alan yok."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑上的可用空间不足。"
+          }
+        }
+      }
+    },
+    "upload_reason_embedding": {
+      "comment": "New on iOS (no Android text yet).",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏هذا المستند موجود على الكمبيوتر، لكن تعذّرت إضافته إلى البحث: نموذج الذكاء الاصطناعي الخاص بالبحث لم يستجب أو غير موجود. يُرجى التحقق من StarkLLM على الكمبيوتر."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Computer hat dieses Dokument, konnte es aber nicht in die Suche aufnehmen: Das KI-Modell für die Suche hat nicht geantwortet oder fehlt. Bitte prüfen Sie StarkLLM auf dem Computer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The computer has this document, but could not add it to the search: the AI model for the search did not answer or is missing. Please check StarkLLM on the computer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ordenador tiene este documento, pero no ha podido añadirlo a la búsqueda: el modelo de IA para la búsqueda no ha respondido o falta. Compruebe StarkLLM en el ordenador."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏رایانه این سند را دارد، ولی نتوانست آن را به جستجو اضافه کند: مدل هوش مصنوعی جستجو پاسخ نداد یا نصب نیست. لطفاً StarkLLM را روی رایانه بررسی کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'ordinateur a ce document, mais n'a pas pu l'ajouter à la recherche : le modèle d'IA pour la recherche n'a pas répondu ou est absent. Veuillez vérifier StarkLLM sur l'ordinateur."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर के पास यह दस्तावेज़ है, लेकिन वह इसे खोज में नहीं जोड़ पाया: खोज के AI मॉडल ने जवाब नहीं दिया या वह मौजूद नहीं है। कृपया कंप्यूटर पर StarkLLM देखें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer sudah memiliki dokumen ini, tetapi tidak dapat menambahkannya ke pencarian: model AI untuk pencarian tidak menjawab atau tidak ada. Silakan periksa StarkLLM di komputer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il computer ha questo documento, ma non è riuscito ad aggiungerlo alla ricerca: il modello di IA per la ricerca non ha risposto o manca. Controlli StarkLLM sul computer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パソコンはこの文書を受け取りましたが、検索に追加できませんでした。検索用の AI モデルが応答しなかったか、見つかりません。パソコンの StarkLLM を確認してください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O computador tem este documento, mas não conseguiu adicioná-lo à busca: o modelo de IA da busca não respondeu ou está faltando. Verifique o StarkLLM no computador."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот документ есть на компьютере, но добавить его в поиск не удалось: модель ИИ для поиска не ответила или отсутствует. Проверьте StarkLLM на компьютере."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayar bu belgeyi aldı ama aramaya ekleyemedi: arama için kullanılan yapay zekâ modeli yanıt vermedi veya eksik. Lütfen bilgisayarda StarkLLM’i kontrol edin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑已有此文档，但无法将其加入搜索：用于搜索的 AI 模型没有响应或缺失。请检查电脑上的 StarkLLM。"
+          }
+        }
+      }
+    },
+    "upload_reason_empty": {
+      "comment": "New on iOS (no Android text yet).",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏هذا الملف فارغ."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datei ist leer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file is empty."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo está vacío."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏این فایل خالی است."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier est vide."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह फ़ाइल खाली है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File ini kosong."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo file è vuoto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このファイルは空です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este arquivo está vazio."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот файл пуст."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dosya boş."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此文件为空。"
+          }
+        }
+      }
+    },
+    "upload_reason_no_text": {
+      "comment": "New on iOS (no Android text yet).",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏لم يعثر الكمبيوتر على نص في هذا الملف."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Computer hat in dieser Datei keinen Text gefunden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The computer found no text in this file."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ordenador no ha encontrado texto en este archivo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏رایانه در این فایل متنی پیدا نکرد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'ordinateur n'a trouvé aucun texte dans ce fichier."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर को इस फ़ाइल में कोई टेक्स्ट नहीं मिला।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer tidak menemukan teks dalam file ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il computer non ha trovato testo in questo file."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パソコンはこのファイルに文字を見つけられませんでした。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O computador não encontrou texto neste arquivo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер не нашёл текста в этом файле."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayar bu dosyada metin bulamadı."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑在此文件中没有找到文字。"
+          }
+        }
+      }
+    },
+    "upload_reason_password": {
+      "comment": "New on iOS (no Android text yet).",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏هذا الملف محمي بكلمة مرور، لذلك لا يستطيع الكمبيوتر قراءته."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datei ist mit einem Passwort geschützt, deshalb kann der Computer sie nicht lesen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file is protected with a password, so the computer cannot read it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo está protegido con una contraseña, por eso el ordenador no puede leerlo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏این فایل با گذرواژه محافظت شده است، برای همین رایانه نمی‌تواند آن را بخواند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier est protégé par un mot de passe, l'ordinateur ne peut donc pas le lire."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह फ़ाइल पासवर्ड से सुरक्षित है, इसलिए कंप्यूटर इसे पढ़ नहीं सकता।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File ini dilindungi kata sandi, jadi komputer tidak dapat membacanya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo file è protetto da una password, quindi il computer non può leggerlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このファイルはパスワードで保護されているため、パソコンで読み取れません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este arquivo está protegido por senha, por isso o computador não consegue lê-lo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот файл защищён паролем, поэтому компьютер не может его прочитать."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dosya parolayla korunuyor, bu yüzden bilgisayar okuyamıyor."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此文件受密码保护，因此电脑无法读取。"
+          }
+        }
+      }
+    },
+    "upload_reason_reindex": {
+      "comment": "New on iOS (no Android text yet).",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏هذا المستند موجود على الكمبيوتر، لكن تعذّرت إضافته إلى البحث. افتح StarkLLM على الكمبيوتر واضغط على «إعادة الفهرسة» لهذا المستند."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Computer hat dieses Dokument, konnte es aber nicht in die Suche aufnehmen. Öffnen Sie StarkLLM auf dem Computer und klicken Sie bei diesem Dokument auf „Neu indexieren“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The computer has this document, but could not add it to the search. Open StarkLLM on the computer and press “Re-index” on this document."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ordenador tiene este documento, pero no ha podido añadirlo a la búsqueda. Abra StarkLLM en el ordenador y pulse «Reindexar» en este documento."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏رایانه این سند را دارد، ولی نتوانست آن را به جستجو اضافه کند. StarkLLM را روی رایانه باز کنید و برای این سند «نمایه‌سازی دوباره» را بزنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'ordinateur a ce document, mais n'a pas pu l'ajouter à la recherche. Ouvrez StarkLLM sur l'ordinateur et cliquez sur « Réindexer » pour ce document."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर के पास यह दस्तावेज़ है, लेकिन वह इसे खोज में नहीं जोड़ पाया। कंप्यूटर पर StarkLLM खोलें और इस दस्तावेज़ पर “दोबारा इंडेक्स करें” दबाएँ।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer sudah memiliki dokumen ini, tetapi tidak dapat menambahkannya ke pencarian. Buka StarkLLM di komputer dan tekan “Indeks ulang” pada dokumen ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il computer ha questo documento, ma non è riuscito ad aggiungerlo alla ricerca. Apra StarkLLM sul computer e prema «Reindicizza» su questo documento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パソコンはこの文書を受け取りましたが、検索に追加できませんでした。パソコンで StarkLLM を開き、この文書の「再インデックス」を押してください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O computador tem este documento, mas não conseguiu adicioná-lo à busca. Abra o StarkLLM no computador e clique em “Reindexar” neste documento."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот документ есть на компьютере, но добавить его в поиск не удалось. Откройте StarkLLM на компьютере и нажмите «Индексировать заново» у этого документа."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayar bu belgeyi aldı ama aramaya ekleyemedi. Bilgisayarda StarkLLM’i açın ve bu belgede “Yeniden dizinle” düğmesine basın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑已有此文档，但无法将其加入搜索。请在电脑上打开 StarkLLM，然后在此文档上点击“重新索引”。"
+          }
+        }
+      }
+    },
+    "upload_reason_save_failed": {
+      "comment": "New on iOS (no Android text yet).",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏تعذّر على الكمبيوتر حفظ هذا الملف. يُرجى المحاولة مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Computer konnte diese Datei nicht speichern. Bitte versuchen Sie es noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The computer could not save this file. Please try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ordenador no ha podido guardar este archivo. Inténtelo de nuevo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏رایانه نتوانست این فایل را ذخیره کند. لطفاً دوباره تلاش کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'ordinateur n'a pas pu enregistrer ce fichier. Veuillez réessayer."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर इस फ़ाइल को सहेज नहीं पाया। कृपया फिर कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer tidak dapat menyimpan file ini. Silakan coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il computer non è riuscito a salvare questo file. Riprovi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パソコンはこのファイルを保存できませんでした。もう一度お試しください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O computador não conseguiu salvar este arquivo. Tente de novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер не смог сохранить этот файл. Попробуйте ещё раз."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayar bu dosyayı kaydedemedi. Lütfen yeniden deneyin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑无法保存此文件。请重试。"
+          }
+        }
+      }
+    },
+    "upload_reason_type": {
+      "comment": "New on iOS (no Android text yet).",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏لا يقبل الكمبيوتر الملفات من هذا النوع."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Computer nimmt Dateien dieser Art nicht an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The computer does not take files of this type."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ordenador no acepta archivos de este tipo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏رایانه این نوع فایل را نمی‌پذیرد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'ordinateur n'accepte pas les fichiers de ce type."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर इस तरह की फ़ाइलें नहीं लेता।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer tidak menerima file jenis ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il computer non accetta file di questo tipo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パソコンはこの種類のファイルに対応していません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O computador não aceita arquivos deste tipo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер не принимает файлы этого типа."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayar bu türdeki dosyaları kabul etmiyor."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑不接受此类型的文件。"
           }
         }
       }

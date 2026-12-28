@@ -37,6 +37,7 @@
     <string name="error_code_closed">This code has expired or was already used. Show a new QR code on the computer.</string>
     <string name="error_wrong_code">The computer did not accept the code. Show a new QR code on the computer.</string>
     <string name="error_too_many">Ten phones are paired with this computer already. Remove one on the computer first (Settings &gt; Phone).</string>
+    <string name="error_too_many_tries">There were too many wrong tries from this device. The computer accepts it again after about 10 minutes.</string>
     <string name="error_unpaired">This phone is no longer paired with the computer. Pair it again.</string>
     <string name="error_pc_offline">StarkLLM on the computer is fully offline, so it does not accept the phone right now.</string>
     <string name="error_pc_locked">StarkLLM on the computer is locked. Unlock it on the computer, then try again.</string>
@@ -73,7 +74,7 @@
     <string name="nav_settings">Settings</string>
     <string name="recent">Recent</string>
     <string name="not_connected">Not connected</string>
-    <string name="error_not_allowed">The computer does not allow this for this phone. You can change it on the computer under Settings &gt; Phone.</string>
+    <string name="error_not_allowed">The computer does not allow this for this phone. You can change it on the computer under Settings &gt; Phone. Choose \"Ask and send documents\" there.</string>
     <string name="share_title">Send to StarkLLM</string>
     <string name="share_not_paired">Pair this phone with your computer first.</string>
     <string name="lock_title">StarkLLM is locked</string>
@@ -329,9 +330,18 @@
     <string name="language">Language</string>
     <string name="language_system">Phone language</string>
     <string name="pc_checking">Connecting…</string>
+    <string name="pc_checking_away">Connecting away from home…</string>
+    <string name="pc_unreachable_pc_not_online">Not reachable · the computer is not online (asleep, off or StarkLLM closed)</string>
+    <string name="pc_unreachable_no_internet">Not reachable · this phone has no internet</string>
+    <string name="pc_unreachable_relay_down">Not reachable · the StarkLLM relay does not answer</string>
+    <string name="pc_not_online_short">Computer not online</string>
+    <string name="no_internet_short">No internet</string>
+    <string name="relay_down_short">Relay not answering</string>
     <string name="pc_unreachable">Not reachable</string>
     <string name="pc_engine_down">Computer reachable · StarkLLM is starting or stopped</string>
     <string name="pc_engine_down_short">StarkLLM not ready</string>
+    <string name="pc_too_many_tries">Computer reachable · too many wrong tries</string>
+    <string name="pc_too_many_tries_short">Too many wrong tries</string>
     <string name="deadlines_kept">Saved on this phone. May be out of date.</string>
     <string name="workspaces_unread">Your workspaces show here when the computer answers. Then you can start a chat.</string>
     <string name="documents_unread">New documents show here when the computer answers.</string>
@@ -363,4 +373,19 @@
     <string name="report_send_also">Also send this report to StarkLLM</string>
     <string name="report_send_question">Include my question</string>
     <string name="report_send_preview">Exactly this text is sent:</string>
+    <string name="pair_allow_title">Allow this phone on the computer</string>
+    <string name="pair_allow_body">StarkLLM on the computer shows this phone\'s name and a code. Click \"Allow\" there only if it is the same code:</string>
+    <string name="error_pair_refused">This phone was not allowed on the computer. To try again, show a new QR code there.</string>
+    <string name="error_pair_timeout">Nobody clicked \"Allow\" on the computer in time. Show a new QR code there and try again.</string>
+    <string name="error_pair_busy">The computer is already asking about another phone. Answer that request there, then try again.</string>
+    <string name="photo_check_title">Check the photo</string>
+    <string name="photo_use_anyway">Use anyway</string>
+    <string name="photo_take_again">Take again</string>
+    <string name="photo_dark">The photo is too dark. Please take it again in more light.</string>
+    <string name="photo_bright">The photo is too bright and the text is pale. Please take it again without flash or strong light.</string>
+    <string name="photo_blurry">The photo is blurry. Please hold the camera still and take it again.</string>
+    <string name="photo_small">The photo is very small, so some words may not be readable. Please take it closer.</string>
+    <string name="photo_tilted">The page is very crooked in the photo. Please hold the camera straight above the page.</string>
+    <string name="photo_cut">Part of the page is cut off in the photo. Please take it again with the whole page in the picture.</string>
+    <string name="photo_shadow">Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.</string>
 </resources>
