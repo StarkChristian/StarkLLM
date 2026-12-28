@@ -3341,6 +3341,12 @@
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "برای قطع کردن با حرف زدن از هدفون استفاده کنید: بدون آن ممکن است خود صدا پاسخ را قطع کند.",
   "Speaking… Speak or press to interrupt.": "حرف می‌زنم… برای قطع کردن، حرف بزنید یا فشار دهید.",
   "Microphone on": "میکروفون روشن است",
+  "What else can I do?": "دیگر چه کارهایی می‌توانم بکنم؟",
+  "StarkLLM is made for your documents first. It can also do this:": "StarkLLM پیش از هر چیز برای اسناد شما ساخته شده است. این کارها را هم می‌تواند:",
+  "n8n automations": "خودکارسازی با n8n",
+  "On Windows, StarkLLM can do tasks on websites for you in its own browser window. It asks you before important steps.": "در Windows، StarkLLM می‌تواند در پنجرهٔ مرورگر خودش کارهایی را در وب‌سایت‌ها برایتان انجام دهد. پیش از گام‌های مهم از شما می‌پرسد.",
+  "Connect your own n8n, and StarkLLM can explain, build and change your workflows. It stays off until you turn it on.": "اگر n8n خودتان را وصل کنید، StarkLLM می‌تواند گردش‌کارهایتان را توضیح دهد، بسازد و تغییر دهد. تا آن را روشن نکنید، خاموش می‌ماند.",
+  "Pair the StarkLLM app for Android to ask about your documents and send photos of letters from your phone.": "برنامهٔ StarkLLM برای Android را جفت کنید تا از گوشی دربارهٔ اسنادتان بپرسید و عکس نامه‌ها را بفرستید.",
   "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "شما با یک برنامهٔ هوش مصنوعی صحبت می‌کنید، نه با یک انسان. صدای شما روی همین رایانه می‌ماند.",
   "Computer voice": "صدای رایانه",
   "StarkLLM's AI voice is speaking": "صدای هوش مصنوعی StarkLLM در حال صحبت است"

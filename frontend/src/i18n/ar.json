@@ -3341,6 +3341,12 @@
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "استخدم سماعات الرأس للمقاطعة بالكلام: بدونها قد يقاطع الصوت نفسه.",
   "Speaking… Speak or press to interrupt.": "أتكلم… تكلّم أو اضغط للمقاطعة.",
   "Microphone on": "الميكروفون يعمل",
+  "What else can I do?": "ماذا يمكنني أن أفعل أيضًا؟",
+  "StarkLLM is made for your documents first. It can also do this:": "صُمّم StarkLLM أولًا لمستنداتك. ويمكنه أيضًا:",
+  "n8n automations": "أتمتة n8n",
+  "On Windows, StarkLLM can do tasks on websites for you in its own browser window. It asks you before important steps.": "على Windows يستطيع StarkLLM تنفيذ مهام على المواقع نيابةً عنك في نافذة متصفحه الخاصة. ويسألك قبل الخطوات المهمة.",
+  "Connect your own n8n, and StarkLLM can explain, build and change your workflows. It stays off until you turn it on.": "اربط n8n الخاص بك، وسيستطيع StarkLLM شرح سير العمل لديك وإنشاءه وتغييره. ويبقى ذلك متوقفًا حتى تشغّله.",
+  "Pair the StarkLLM app for Android to ask about your documents and send photos of letters from your phone.": "اقرن تطبيق StarkLLM لنظام Android لتسأل عن مستنداتك وترسل صور الخطابات من هاتفك.",
   "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "أنت تتحدث مع برنامج كمبيوتر (ذكاء اصطناعي)، وليس مع إنسان. يبقى صوتك على هذا الكمبيوتر.",
   "Computer voice": "صوت كمبيوتر",
   "StarkLLM's AI voice is speaking": "يتحدث الآن صوت الذكاء الاصطناعي في StarkLLM"
