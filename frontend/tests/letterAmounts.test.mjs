@@ -16,6 +16,15 @@ test('a Chinese and a Turkish amount look alike in one list', () => {
   assert.equal(formatLetterAmount('4.200 TRY', 'en-GB'), `4,200${NB}TRY`);
 });
 
+test('the region of the system changes no amount, only the language counts (as on Android and iOS)', () => {
+  for (const tag of ['de-US', 'de-GB', 'de-CH', 'de-AT', 'de-DE-u-rg-uszzzz', 'de']) {
+    assert.equal(formatLetterAmount('1,800 CNY', tag), `1.800${NB}CNY`, tag);
+    assert.equal(formatLetterAmount('1,234.56 USD', tag), `1.234,56${NB}USD`, tag);
+  }
+  assert.equal(formatLetterAmount('4.200 TRY', 'en-DE'), `4,200${NB}TRY`);
+  assert.equal(formatLetterAmount('1.234,56 EUR', 'en-DE'), `1,234.56${NB}EUR`);
+});
+
 test('cents only when the letter writes them, in the decimal sign of the locale', () => {
   assert.equal(formatLetterAmount('52,40 EUR', 'de'), `52,40${NB}EUR`);
   assert.equal(formatLetterAmount('52,40 EUR', 'en-GB'), `52.40${NB}EUR`);

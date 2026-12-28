@@ -55,7 +55,7 @@ object Amounts {
     }
 
     /**
-     * "1,800 CNY" in [locale]: grouping and decimal sign of the language, cents only when the letter writes them, the
+     * "1,800 CNY" in [locale]: grouping and decimal sign of its language (not its region), cents only when the letter writes them, the
      * currency code kept. The digits stay Latin in every language, Persian and Arabic too: an amount is text from a
      * letter (Words.digits), only its separators follow the app. null when the text is not "number CODE" or the number
      * cannot be read: then it is shown as written.
@@ -74,7 +74,10 @@ object Amounts {
             !three && CENTS.containsMatchIn(number) -> 2 // "100,00 EUR" keeps its cents
             else -> 0
         }
-        val latn = runCatching { Locale.Builder().setLocale(locale).setUnicodeLocaleKeyword("nu", "latn").build() }.getOrDefault(locale)
+        // only the language counts, as on iOS and the PC, never the region of the phone: German with the region USA or
+        // Switzerland is still "1.800" (a "1,800" reads as 1.8 in German)
+        val latn = runCatching { Locale.Builder().setLanguage(locale.language).setScript(locale.script).setUnicodeLocaleKeyword("nu", "latn").build() }
+            .getOrDefault(Locale.forLanguageTag(locale.language))
         val nf = NumberFormat.getNumberInstance(latn).apply {
             minimumFractionDigits = fraction
             maximumFractionDigits = fraction

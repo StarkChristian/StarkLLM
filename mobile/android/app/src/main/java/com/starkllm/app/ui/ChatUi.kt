@@ -352,9 +352,8 @@ private fun DeadlineRow(d: Deadline, calendar: CalendarChoice) {
     val longDate = calendar.of(LocalConfiguration.current.locales[0]) != CalendarChoice.GREGORY
     val who = d.sender ?: d.title ?: d.filename
     // fa/ar: a German sender or euro amount is an isolated piece (order stays right); Words.separator: no "·" next to digits
-    val (rtl, sep) = LocalConfiguration.current.locales[0].let { Words.rtl(it) to Words.separator(it) }
+    val (rtl, sep, amount) = LocalConfiguration.current.locales[0].let { Triple(Words.rtl(it), Words.separator(it), d.amount?.let { a -> Words.amount(a, it) }) }
     val piece = { text: String -> if (rtl) Words.isolate(text) else text }
-    val amount = d.amount?.let { Words.amount(it, LocalConfiguration.current.locales[0]) }
     Row(Modifier.padding(top = 8.dp).testTag("deadline-row"), verticalAlignment = Alignment.Top) {
         Box(Modifier.padding(top = 7.dp).size(8.dp).clip(CircleShape).background(color))
         Column(Modifier.padding(start = 8.dp)) {

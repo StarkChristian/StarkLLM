@@ -32,6 +32,18 @@ class AmountsTest {
     }
 
     @Test
+    fun `the region of the phone changes no amount, only the language counts (as on iOS)`() {
+        for (tag in listOf("de-US", "de-GB", "de-CH", "de-AT", "de-DE-u-rg-uszzzz", "de")) {
+            val german = Locale.forLanguageTag(tag)
+            assertEquals(tag, "1.800${nb}CNY", Words.amount("1,800 CNY", german))
+            assertEquals(tag, "1.234,56${nb}USD", Words.amount("1,234.56 USD", german))
+        }
+        val englishInGermany = Locale.forLanguageTag("en-DE")
+        assertEquals("4,200${nb}TRY", Words.amount("4.200 TRY", englishInGermany))
+        assertEquals("1,234.56${nb}EUR", Words.amount("1.234,56 EUR", englishInGermany))
+    }
+
+    @Test
     fun `three decimal currencies keep their rule and an unclear one stays as written`() {
         assertEquals("12.500${nb}KWD", Words.amount("12.500 KWD", Locale.UK))
         assertEquals("12,500${nb}KWD", Words.amount("12,500 KWD", Locale.UK))

@@ -230,7 +230,10 @@ export function formatLetterAmount(text, locale) {
   const three = THREE_DECIMALS.has(code);
   const digits = !Number.isInteger(value) ? (three ? 3 : 2) : (!three && /[.,]\d{2}$/.test(number) ? 2 : 0);
   try {
-    return `${new Intl.NumberFormat(locale, { numberingSystem: 'latn', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)}\u00A0${code}`;
+    // only the language counts, as on Android and iOS, never the region of the system: German in Switzerland or the USA
+    // is still "1.800" (a "1,800" reads as 1.8 in German)
+    const lang = new Intl.Locale(locale);
+    return `${new Intl.NumberFormat(lang.script ? `${lang.language}-${lang.script}` : lang.language, { numberingSystem: 'latn', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)}\u00A0${code}`;
   } catch {
     return raw;
   }
