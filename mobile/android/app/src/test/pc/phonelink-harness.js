@@ -153,6 +153,7 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
     getApi: () => ({ url: ready ? `http://127.0.0.1:${engine.address().port}` : null, token: signedIn ? 'LOCAL' : null }),
     now: () => Date.now() + later,
     interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }),
+    // no listeners on the made-up home address above: the test PC answers on 127.0.0.1 only (home-listen.js)
     firstPort: 0, listenHost: '127.0.0.1', createConfirm, createHome: null,
     actions: { 'backup-now': async () => ({ ok: true }), 'go-offline': async () => { guard.setOffline(true); await link.start(); } },
   });
