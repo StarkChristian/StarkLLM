@@ -2,7 +2,8 @@ name: In-app update test, macOS (two versions, never published)
 
 # The app replacing itself with a newer version, on a clean Mac (docs/mac-update-test-plan.md). Two versions are built from
 # this commit with the update switched on (scripts/release/mac-update-build.sh); in the repository, and so in every
-# release, it stays off. A stand-in on the machine plays GitHub, so nobody is offered anything.
+# release, it stays off. A stand-in on the machine plays GitHub, so nobody is offered anything. Both versions are built and
+# tested in one job and never leave its machine: only the results (texts, logs, pictures) are uploaded.
 #
 #   self-signed  the rehearsal: both versions carry one self-signed certificate made on the runner. No secrets.
 #   apple        by hand only: both versions are signed with the Developer ID and notarized, as a release.
@@ -41,10 +42,10 @@ jobs:
   package:
     uses: ./.github/workflows/engine-package-mac.yml
 
-  versions:
+  update:
     needs: package
     runs-on: macos-15
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
@@ -77,6 +78,9 @@ jobs:
           STARKLLM_TEST_KEYCHAIN=$(sed -n 's/^keychain=//p' identity.txt)
           export STARKLLM_TEST_IDENTITY STARKLLM_TEST_KEYCHAIN
           for v in "$FROM" "$TO"; do scripts/release/mac-update-build.sh "$v" self-signed "$RUNNER_TEMP/versions/$v"; done
+          # the Mac of the test does not know the certificate, like the Mac of a user
+          security delete-keychain "$STARKLLM_TEST_KEYCHAIN"
+          sudo security delete-certificate -c 'StarkLLM Test Signing (not from Apple)' -t /Library/Keychains/System.keychain
 
       - name: Two versions as a release (Developer ID, notarized)
         if: env.SIGNING == 'apple'
@@ -104,29 +108,8 @@ jobs:
           mkdir versions
           mv "$RUNNER_TEMP/versions/$FROM"/*.dmg "$RUNNER_TEMP/versions/$TO"/*.zip "$RUNNER_TEMP/versions/$TO/latest-mac.yml" versions/
           ls -la versions
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: update-test-versions-NOT-A-RELEASE
-          path: versions/
-          compression-level: 0
-          retention-days: 2
-
-  update:
-    needs: versions
-    runs-on: macos-15
-    timeout-minutes: 75
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 22
-
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: update-test-versions-NOT-A-RELEASE
-          path: versions
+          # no other copy of the app on this Mac
+          rm -rf desktop/dist desktop/build/engine-native "$RUNNER_TEMP/versions"
 
       - name: Ollama and two small models, then Ollama off
         env:

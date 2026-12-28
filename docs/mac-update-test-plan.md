@@ -7,7 +7,7 @@ Plan of 19 Dec 2026. The update itself is a draft that is switched off (`appUpda
 
 `.github/workflows/update-test-mac.yml` builds two versions from one commit (`scripts/release/mac-update-build.sh`), with the
 update switched on in that checkout only, and lets the older one replace itself on a clean Mac (`.github/scripts/mac-update.mjs`).
-Nothing is published; the two versions are kept for two days as a CI artifact.
+Nothing is published; the two versions are built and tested in one CI job and never uploaded.
 
 | Signature | Starts | Shows | Does not show |
 |---|---|---|---|
