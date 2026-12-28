@@ -180,7 +180,7 @@ from app.core.local_hosts import LOCAL_HOSTS, host_name as _host_name, allowed_h
 async def local_only(request: Request, call_next):
     allowed = _allowed_hosts()
     if _host_name(request.headers.get("host", "")) not in allowed:
-        return JSONResponse({"detail": "StarkLLM answers only on this PC (localhost)."}, status_code=403)
+        return JSONResponse({"detail": "StarkLLM answers only on this computer (localhost)."}, status_code=403)
     origin = request.headers.get("origin")
     if origin and request.method not in ("GET", "HEAD", "OPTIONS"):
         if not _origins.may_use(origin, request.headers.get("host", ""), allowed, request.url.scheme):
@@ -228,9 +228,12 @@ async def http_exception_handler(request: Request, exc: HTTPException):
     if _origins.allowed_cors(origin):
         extra_headers["Access-Control-Allow-Origin"] = origin
         extra_headers["Access-Control-Allow-Credentials"] = "true"
+    content = {"detail": exc.detail}
+    if getattr(exc, "reason", None):  # a code for programs (services/failure_reason.py)
+        content["reason"] = exc.reason
     return JSONResponse(
         status_code=exc.status_code,
-        content={"detail": exc.detail},
+        content=content,
         headers=extra_headers,
     )
 

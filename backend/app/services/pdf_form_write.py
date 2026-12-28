@@ -76,6 +76,13 @@ def _click(form, page, annot):
     c.FORM_OnLButtonUp(form, page, 0, x, y)
 
 
+def _option_index(form, annot, text: str) -> int:
+    """The box's own number of the option shown as `text`, or -1. Not the place in the field's list of options: blank
+    options are left out of that list, so the places after one differ."""
+    count = max(0, min(c.FPDFAnnot_GetOptionCount(form, annot), pdf_form.MAX_OPTIONS))
+    return next((i for i in range(count) if pdf_form._option(form, annot, i) == text), -1)
+
+
 def _set(form, page, annot, field: Dict, value) -> bool:
     """One value into one widget, as typing or clicking would; True when the box took it."""
     kind = field["kind"]
@@ -88,7 +95,10 @@ def _set(form, page, annot, field: Dict, value) -> bool:
         elif kind == "choice":
             text = str(value)
             if text:
-                c.FORM_SetIndexSelected(form, page, field["options"].index(text), True)
+                index = _option_index(form, annot, text)
+                if index < 0:
+                    return False
+                c.FORM_SetIndexSelected(form, page, index, True)
         elif kind == "check":
             if bool(c.FPDFAnnot_IsChecked(form, annot)) != bool(value):
                 _click(form, page, annot)

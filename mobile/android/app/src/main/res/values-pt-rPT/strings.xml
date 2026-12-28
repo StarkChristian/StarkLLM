@@ -18,7 +18,7 @@
     <string name="pair_button">Emparelhar</string>
     <string name="pairing_progress">A ligar…</string>
     <string name="error_unreachable">Não é possível aceder ao computador. Ele está ligado, o StarkLLM está aberto, e o telemóvel e o computador estão no mesmo Wi-Fi?</string>
-    <string name="error_wrong_pc">Outro aparelho respondeu no endereço do computador, não o computador emparelhado (o certificado dele é diferente). Nada foi enviado e o emparelhamento continua. Se o StarkLLM foi reinstalado no computador, emparelhe de novo com um novo código QR.</string>
+    <string name="error_wrong_pc">Outro aparelho respondeu no endereço do computador, não o computador emparelhado (o certificado dele é diferente). Nada foi enviado e o emparelhamento continua. Se o StarkLLM foi reinstalado no computador ou este telemóvel não foi usado durante muito tempo, emparelhe de novo com um novo código QR.</string>
     <string name="error_too_many">Já há dez telemóveis emparelhados com este computador. Remova um no computador primeiro (Configurações &gt; Celular).</string>
     <string name="error_too_many_tries">Houve demasiadas tentativas erradas a partir deste dispositivo. O computador volta a aceitá-lo daqui a cerca de 10 minutos.</string>
     <string name="error_unpaired">Este telemóvel já não está emparelhado com o computador. Emparelhe de novo.</string>
@@ -37,7 +37,7 @@
     <string name="unpair_confirm">Para usar o StarkLLM de novo, precisa de um novo código QR do computador. Remova também este telemóvel no computador em Configurações &gt; Celular.</string>
     <string name="add_pc">Emparelhar outro computador</string>
     <string name="not_connected">Não ligado</string>
-    <string name="error_not_allowed">O computador não permite isso para este telemóvel. Pode mudar no computador em Configurações &gt; Celular.</string>
+    <string name="error_not_allowed">O computador não permite isso para este telemóvel. Pode mudar no computador em Configurações &gt; Celular. Escolha aí «Perguntar e enviar documentos».</string>
     <string name="share_not_paired">Primeiro emparelhe este telemóvel com o seu computador.</string>
     <string name="home_subtitle">O que quer saber sobre os seus documentos?</string>
     <string name="loading">A carregar…</string>
@@ -139,6 +139,10 @@
     <string name="privacy_switch_note">O telemóvel só pode deixar tudo mais privado. Para voltar atrás, mude no computador.</string>
     <string name="language_system">Idioma do telemóvel</string>
     <string name="pc_checking">A ligar…</string>
+    <string name="pc_checking_away">A ligar de fora de casa…</string>
+    <string name="pc_unreachable_pc_not_online">Inacessível · o computador não está online (em suspensão, desligado ou StarkLLM fechado)</string>
+    <string name="pc_unreachable_no_internet">Inacessível · este telemóvel não tem internet</string>
+    <string name="pc_unreachable_relay_down">Inacessível · o relay do StarkLLM não responde</string>
     <string name="deadlines_kept">Guardado neste telemóvel. Pode estar desatualizado.</string>
     <string name="workspaces_unread">Os seus espaços de trabalho aparecem aqui quando o computador responder. Aí pode iniciar um chat.</string>
     <string name="chats_unread">Os seus chats aparecem aqui quando o computador responder.</string>
@@ -168,4 +172,9 @@
     <string name="report_send_preview">É enviado exatamente este texto:</string>
     <string name="pc_too_many_tries">Computador acessível · demasiadas tentativas erradas</string>
     <string name="pc_too_many_tries_short">Demasiadas tentativas erradas</string>
+    <string name="pair_allow_title">Permitir este telemóvel no computador</string>
+    <string name="pair_allow_body">O StarkLLM no computador mostra o nome deste telemóvel e um código. Clique em «Permitir» aí só se for o mesmo código:</string>
+    <string name="error_pair_refused">Este telemóvel não foi permitido no computador. Para tentar de novo, mostre aí um novo código QR.</string>
+    <string name="error_pair_timeout">Ninguém clicou em «Permitir» no computador a tempo. Mostre aí um novo código QR e tente de novo.</string>
+    <string name="error_pair_busy">O computador já está a perguntar sobre outro telemóvel. Responda aí a esse pedido e tente de novo.</string>
 </resources>

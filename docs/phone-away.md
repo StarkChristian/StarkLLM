@@ -32,8 +32,12 @@ port on the router for direct connections (UPnP / NAT-PMP)" (off until the user 
    (`desktop/phone-relay-ids.js`). Each pairing has a relay id of its own, a random 128-bit value made by the PC; it is
    in that pairing's QR code (`r=` relay address, `i=` id). A phone that is removed or no longer allowed away from home
    loses its relay connection at once, so the relay refuses it; one phone's id takes no other phone's token
-   (`wrong-device`). A pairing's id is registered at the relay when pairing (with a short connection, while "Phones away
-   from home" is on) or as soon as that switch goes on. Phones paired before 2.10 share the PC's older id, which stays open only while one of them is
+   (`wrong-device`). The QR code names a pairing's id only once the relay keeps it for this PC: it is registered with a
+   short connection before the code is shown, and only while "Phones away from home" is on. Without that switch, or if
+   the relay does not answer in time, the QR code has no relay part; the phone pairs for home, and once the switch is
+   on the PC gives it an id, registers it and names it in `hello` together with the relay's address (`relay_url`).
+   If the relay no longer takes a phone's registered id as this PC's, the PC gives that phone a new id the same way.
+   Phones paired before 2.10 share the PC's older id, which stays open only while one of them is
    allowed away from home ([design](design/phone-anywhere.md), 5.1). They move to an id of their own without pairing
    again: the PC gives each one an id and registers it, `hello` names it (`relay_id`) once the relay has it, and the
    shared id takes that phone until its first request on its own id; then the shared id closes when no phone needs it.

@@ -74,7 +74,7 @@ function buildRows(d) {
   const rows = [];
 
   if (d.docker === 'not-needed') {
-    rows.push({ ok: true, title: t('StarkLLM runs without Docker on this PC') });
+    rows.push({ ok: true, title: t('StarkLLM runs without Docker on this computer') });
   } else if (d.docker === 'running') {
     rows.push({ ok: true, title: t('Docker is running') });
   } else if (d.docker === 'windows-containers') {
@@ -95,7 +95,7 @@ function buildRows(d) {
     rows.push({
       ok: false,
       title: t('Docker Desktop is not running'),
-      detail: t('StarkLLM tried to start Docker Desktop but its engine did not come up. Open Docker Desktop, wait until it says "Engine running" (on a new PC it may ask to finish its setup or to enable WSL2 and restart), then press Retry.')
+      detail: t('StarkLLM tried to start Docker Desktop but its engine did not come up. Open Docker Desktop, wait until it says "Engine running" (on a new computer it may ask to finish its setup or to enable WSL2 and restart), then press Retry.')
     });
   }
 
@@ -103,7 +103,7 @@ function buildRows(d) {
     rows.push({
       ok: false,
       title: t('Ollama is not installed'),
-      detail: t('Install and start Ollama on this PC. StarkLLM expects it at 127.0.0.1:11434.'),
+      detail: t('Install and start Ollama on this computer. StarkLLM expects it at 127.0.0.1:11434.'),
       link: { href: LINKS.ollama, label: t('Download Ollama') }
     });
   } else if (!d.ollama && d.ollamaInstalled === false) {
@@ -112,7 +112,7 @@ function buildRows(d) {
       title: t('Ollama is not installed'),
       detail: t('StarkLLM runs its AI models with Ollama (free). It can download the official installer from ollama.com (about 2 GB), check its signature and install it for you; no administrator rights are needed.')
         // the one figure before anything is downloaded: Ollama and the models chosen for this PC (first-download.js)
-        + (d.engine && d.engine.firstDownload ? ' ' + t('With the AI models for this PC, the first start downloads about {size} in all.', { size: d.engine.firstDownload }) : ''),
+        + (d.engine && d.engine.firstDownload ? ' ' + t('With the AI models for this computer, the first start downloads about {size} in all.', { size: d.engine.firstDownload }) : ''),
       action: { href: 'starkllm-install-ollama:', label: t('Install Ollama for me') },
       link: { href: LINKS.ollama, label: t('or download it yourself') }
     });
@@ -120,7 +120,7 @@ function buildRows(d) {
     rows.push({
       ok: false,
       title: t('Ollama is not running'),
-      detail: t('Install and start Ollama on this PC. StarkLLM expects it at 127.0.0.1:11434.'),
+      detail: t('Install and start Ollama on this computer. StarkLLM expects it at 127.0.0.1:11434.'),
       link: { href: LINKS.ollama, label: t('Download Ollama') }
     });
   } else if (d.missingModels.length) {
@@ -213,7 +213,7 @@ function buildErrorPage(d) {
 <body>
 <div class="card">
   <h1>${esc(heading(d))}</h1>
-  <p class="sub">${esc(onlyNotes(d) ? t('StarkLLM works; please note:') : t('Here is what this PC is missing:'))}</p>
+  <p class="sub">${esc(onlyNotes(d) ? t('StarkLLM works; please note:') : t('Here is what this computer is missing:'))}</p>
   <ul>${rows}</ul>
   <div class="actions">
     <a class="btn" href="starkllm-retry:">${esc(t('Retry'))}</a>

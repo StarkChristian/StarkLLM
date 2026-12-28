@@ -32,7 +32,7 @@
     <string name="pair_button">جفت کردن</string>
     <string name="pairing_progress">در حال اتصال…</string>
     <string name="error_unreachable">دسترسی به رایانه ممکن نیست. آیا روشن است، StarkLLM در حال اجراست و گوشی و رایانه به یک Wi-Fi وصل هستند؟</string>
-    <string name="error_wrong_pc">دستگاه دیگری در نشانی رایانه پاسخ داد، نه رایانه جفت‌شده (گواهی آن فرق دارد). چیزی ارسال نشد و جفت‌سازی حفظ شده است. اگر StarkLLM روی رایانه دوباره نصب شده است، با یک کد QR جدید دوباره جفت کنید.</string>
+    <string name="error_wrong_pc">دستگاه دیگری در نشانی رایانه پاسخ داد، نه رایانه جفت‌شده (گواهی آن فرق دارد). چیزی ارسال نشد و جفت‌سازی حفظ شده است. اگر StarkLLM روی رایانه دوباره نصب شده یا این گوشی مدت زیادی استفاده نشده است، با یک کد QR جدید دوباره جفت کنید.</string>
     <string name="error_code_closed">این کد منقضی شده یا قبلاً استفاده شده است. یک کد QR جدید روی رایانه نمایش دهید.</string>
     <string name="error_wrong_code">رایانه این کد را نپذیرفت. یک کد QR جدید روی رایانه نمایش دهید.</string>
     <string name="error_too_many">ده گوشی از قبل با این رایانه جفت شده‌اند. ابتدا یکی را روی رایانه بردارید (تنظیمات ← گوشی).</string>
@@ -73,7 +73,7 @@
     <string name="nav_settings">تنظیمات</string>
     <string name="recent">اخیر</string>
     <string name="not_connected">متصل نیست</string>
-    <string name="error_not_allowed">رایانه این کار را برای این گوشی مجاز نمی‌داند. می‌توانید آن را روی رایانه در تنظیمات ← گوشی تغییر دهید.</string>
+    <string name="error_not_allowed">رایانه این کار را برای این گوشی مجاز نمی‌داند. می‌توانید آن را روی رایانه در تنظیمات ← گوشی تغییر دهید. آنجا «پرسیدن و فرستادن سند» را انتخاب کنید.</string>
     <string name="share_title">ارسال به StarkLLM</string>
     <string name="share_not_paired">ابتدا این گوشی را با رایانه‌تان جفت کنید.</string>
     <string name="lock_title">StarkLLM قفل است</string>
@@ -329,6 +329,13 @@
     <string name="language">زبان</string>
     <string name="language_system">زبان گوشی</string>
     <string name="pc_checking">در حال اتصال…</string>
+    <string name="pc_checking_away">در حال اتصال از بیرون از خانه…</string>
+    <string name="pc_unreachable_pc_not_online">در دسترس نیست · رایانه آنلاین نیست (در حالت خواب، خاموش یا StarkLLM بسته است)</string>
+    <string name="pc_unreachable_no_internet">در دسترس نیست · این گوشی اینترنت ندارد</string>
+    <string name="pc_unreachable_relay_down">در دسترس نیست · سرور واسط StarkLLM پاسخ نمی‌دهد</string>
+    <string name="pc_not_online_short">رایانه آنلاین نیست</string>
+    <string name="no_internet_short">اینترنت وصل نیست</string>
+    <string name="relay_down_short">سرور واسط پاسخ نمی‌دهد</string>
     <string name="pc_unreachable">در دسترس نیست</string>
     <string name="pc_engine_down">رایانه در دسترس است · StarkLLM در حال راه‌اندازی است یا متوقف شده</string>
     <string name="pc_engine_down_short">StarkLLM آماده نیست</string>
@@ -365,4 +372,19 @@
     <string name="report_send_also">این گزارش برای StarkLLM هم فرستاده شود</string>
     <string name="report_send_question">پرسش من هم فرستاده شود</string>
     <string name="report_send_preview">دقیقاً همین متن فرستاده می‌شود:</string>
+    <string name="pair_allow_title">اجازه دادن به این گوشی روی رایانه</string>
+    <string name="pair_allow_body">StarkLLM روی رایانه نام این گوشی و یک کد را نشان می‌دهد. فقط اگر کد یکی بود، آنجا روی «اجازه دادن» کلیک کنید:</string>
+    <string name="error_pair_refused">به این گوشی روی رایانه اجازه داده نشد. برای تلاش دوباره، آنجا یک کد QR جدید نمایش دهید.</string>
+    <string name="error_pair_timeout">کسی به‌موقع روی «اجازه دادن» در رایانه کلیک نکرد. آنجا یک کد QR جدید نمایش دهید و دوباره تلاش کنید.</string>
+    <string name="error_pair_busy">رایانه همین حالا درباره گوشی دیگری می‌پرسد. آنجا به آن درخواست پاسخ دهید و بعد دوباره تلاش کنید.</string>
+    <string name="photo_check_title">عکس را بررسی کنید</string>
+    <string name="photo_use_anyway">همین را استفاده کنید</string>
+    <string name="photo_take_again">دوباره عکس بگیرید</string>
+    <string name="photo_dark">عکس خیلی تاریک است. لطفاً آن را در نور بیشتر دوباره بگیرید.</string>
+    <string name="photo_bright">عکس خیلی روشن است و نوشته‌ها کم‌رنگ‌اند. لطفاً آن را بدون فلاش و نور شدید دوباره بگیرید.</string>
+    <string name="photo_blurry">عکس تار است. لطفاً دوربین را ثابت نگه دارید و دوباره عکس بگیرید.</string>
+    <string name="photo_small">عکس خیلی کوچک است و شاید بعضی کلمه‌ها خوانده نشوند. لطفاً از نزدیک‌تر عکس بگیرید.</string>
+    <string name="photo_tilted">صفحه در عکس خیلی کج است. لطفاً دوربین را صاف بالای صفحه نگه دارید.</string>
+    <string name="photo_cut">بخشی از صفحه در عکس بریده شده است. لطفاً دوباره عکس بگیرید تا تمام صفحه در تصویر باشد.</string>
+    <string name="photo_shadow">بخشی از صفحه در سایه است. لطفاً در نور یکنواخت و بدون سایه روی صفحه دوباره عکس بگیرید.</string>
 </resources>

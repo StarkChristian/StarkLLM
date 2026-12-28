@@ -1,8 +1,9 @@
 {
-  "about": "A phone paired before relay ids per phone uses the PC's shared relay id. The PC gives it an id of its own and names it in GET /phone/v1/hello (\"relay_id\") once the relay has it (docs/phone-away.md, step 1; desktop/phone-relay-ids.js). These are the rules for a phone app that reads it, with cases. Written by desktop/phone-relay-ids.js (relayIdToTell, relayCheck); read by desktop/test/phone-relay-ids.test.js and meant for the phone tests (Android, iOS).",
+  "about": "A phone paired before relay ids per phone uses the PC's shared relay id. The PC gives it an id of its own and names it in GET /phone/v1/hello (\"relay_id\") once the relay has it (docs/phone-away.md, step 1; desktop/phone-relay-ids.js). A phone paired without a relay id (the QR code names one only once the relay keeps it, and only with \"Phones away from home\" on) and a phone whose id the relay no longer takes as its PC's are told an id the same way, with the relay's address (relay_url). These are the rules for a phone app that reads it, with cases. Written by desktop/phone-relay-ids.js (relayIdToTell, relayTell, relayCheck); read by desktop/test/phone-relay-ids.test.js and meant for the phone tests (Android, iOS).",
   "rules": [
     "The link keeps relayUrl, relayId (the id it connects with) and oldRelayId (the id it used before the move; null when no move is going on). Both ids are stored like relayId today, before they are used.",
-    "hello: ignore relay_id unless the link has a relayUrl and relay_id is a string of 22-64 characters A-Z, a-z, 0-9, '_' and '-' (the relay's rule). It may come by any way (home, direct, relay): every way ends at the PC whose certificate the phone pinned.",
+    "hello: ignore relay_id unless the link has a relayUrl (or takes one from relay_url, next rule) and relay_id is a string of 22-64 characters A-Z, a-z, 0-9, '_' and '-' (the relay's rule). It may come by any way (home, direct, relay): every way ends at the PC whose certificate the phone pinned.",
+    "hello: a link without relayUrl takes relay_url only together with a valid relay_id, and only a wss:// address that passes the app's own check for relay addresses (Android Relay.validUrl: wss://, at most 200 characters, a host name with a dot, no private IPv4): relayUrl becomes relay_url, relayId becomes relay_id, oldRelayId stays null. A link that has a relayUrl keeps it whatever relay_url says.",
     "hello: a missing or null relay_id changes nothing (it never removes an id); so does one equal to relayId or to oldRelayId.",
     "hello: any other valid relay_id becomes relayId. If oldRelayId is null, the previous relayId becomes oldRelayId; if a move is already going on, oldRelayId stays (the PC still takes the phone there).",
     "connect: open /v1/phone?id=<relayId>. Only if the relay refuses that with HTTP 404 (no PC online on that id) and oldRelayId is set, try oldRelayId once for this connection. Any other result is final for this try (the PC answered, or the relay waited for it in vain).",
@@ -255,6 +256,106 @@
         "relayUrl": null,
         "relayId": null,
         "oldRelayId": null
+      }
+    },
+    {
+      "name": "no relay yet (paired without a relay id): relay_id with relay_url gives both",
+      "link": {
+        "relayUrl": null,
+        "relayId": null,
+        "oldRelayId": null
+      },
+      "hello": {
+        "relay_id": "OwnIdOfThisPhone_abc12",
+        "relay_url": "wss://relay.starkllm.com"
+      },
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": null
+      }
+    },
+    {
+      "name": "no relay yet: relay_id without relay_url changes nothing",
+      "link": {
+        "relayUrl": null,
+        "relayId": null,
+        "oldRelayId": null
+      },
+      "hello": {
+        "relay_id": "OwnIdOfThisPhone_abc12"
+      },
+      "then": {
+        "relayUrl": null,
+        "relayId": null,
+        "oldRelayId": null
+      }
+    },
+    {
+      "name": "no relay yet: relay_url without relay_id changes nothing",
+      "link": {
+        "relayUrl": null,
+        "relayId": null,
+        "oldRelayId": null
+      },
+      "hello": {
+        "relay_url": "wss://relay.starkllm.com"
+      },
+      "then": {
+        "relayUrl": null,
+        "relayId": null,
+        "oldRelayId": null
+      }
+    },
+    {
+      "name": "no relay yet: a relay_url that is not wss:// changes nothing",
+      "link": {
+        "relayUrl": null,
+        "relayId": null,
+        "oldRelayId": null
+      },
+      "hello": {
+        "relay_id": "OwnIdOfThisPhone_abc12",
+        "relay_url": "ws://relay.starkllm.com"
+      },
+      "then": {
+        "relayUrl": null,
+        "relayId": null,
+        "oldRelayId": null
+      }
+    },
+    {
+      "name": "no relay yet: a relay_url on a private address changes nothing",
+      "link": {
+        "relayUrl": null,
+        "relayId": null,
+        "oldRelayId": null
+      },
+      "hello": {
+        "relay_id": "OwnIdOfThisPhone_abc12",
+        "relay_url": "wss://192.168.0.10"
+      },
+      "then": {
+        "relayUrl": null,
+        "relayId": null,
+        "oldRelayId": null
+      }
+    },
+    {
+      "name": "has a relay: relay_url never replaces it (renewed id after a refusal)",
+      "link": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "OwnIdOfThisPhone_abc12",
+        "oldRelayId": null
+      },
+      "hello": {
+        "relay_id": "NewIdOfThisPhone_xyz98",
+        "relay_url": "wss://other.example.com"
+      },
+      "then": {
+        "relayUrl": "wss://relay.starkllm.com",
+        "relayId": "NewIdOfThisPhone_xyz98",
+        "oldRelayId": "OwnIdOfThisPhone_abc12"
       }
     }
   ],
