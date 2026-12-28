@@ -8,7 +8,8 @@ import HintButton from './HoverHint';
 import { REPORT_REASONS, MAX_REPORT_NOTE, reportOf, reportRequest } from '../utils/answerReport';
 import box from './ConfirmDialog.module.css';
 import styles from './ReportAnswer.module.css';
-import { t } from '../i18n';
+import { language, t } from '../i18n';
+import { pageDirection } from '../utils/bidi';
 
 export default function ReportAnswer({ msg, token, className }) {
   const id = useId();
@@ -44,10 +45,11 @@ export default function ReportAnswer({ msg, token, className }) {
       </HintButton>
       <span className="sr-only" role="status" aria-live="polite">{said}</span>
       {open && (
-        <div className={box.overlay}>
+        // the app's own direction and language: the answer around it has its own (an English answer in a Persian app)
+        <div className={box.overlay} dir={pageDirection()} lang={language()}>
           <DialogBox className={box.box} onClose={() => setOpen(false)} labelledBy={`${id}-title`}>
             <h3 id={`${id}-title`} className={box.title}>{t('Report this answer')}</h3>
-            <blockquote className={styles.quote} dir="auto">{msg.content}</blockquote>
+            <blockquote className={styles.quote} dir="auto" tabIndex={0}>{msg.content}</blockquote>
             <fieldset className={styles.reasons}>
               <legend className="sr-only">{t('Report this answer')}</legend>
               {REPORT_REASONS.map((value) => (

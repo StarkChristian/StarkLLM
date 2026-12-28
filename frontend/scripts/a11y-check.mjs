@@ -389,6 +389,10 @@ if (process.env.A11Y_SCREENS) {
       const { ctx, page } = await openApp(browser, THEMES[0], `screen ${name} ${lang}`, { language: lang });
       try {
         await go(page, translator(lang)); await page.waitForTimeout(600);
+        // the dialog runs in the app's direction, also over an answer in another language (Persian app, English answer)
+        const dirs = await page.evaluate(() => [document.documentElement.dir || 'ltr',
+          getComputedStyle(document.querySelector('[role="dialog"]')).direction]);
+        expect(dirs[0] === dirs[1], `${name} in ${lang}: the dialog runs ${dirs[1]}, the app ${dirs[0]}`);
         await page.screenshot({ path: path.join(process.env.A11Y_SCREENS, `${name}-${lang}-${THEMES[0]}.png`) });
       } catch (e) {
         errors.push(`screen ${name} ${lang}: could not open (${e.message.split('\n')[0]})`);
