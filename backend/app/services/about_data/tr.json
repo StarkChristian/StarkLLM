@@ -71,6 +71,16 @@
    "(?:sen |siz |<app> )?(?:neler|ne) (?:yapabilirsin|yapabilirsiniz|yapabilir|yapabiliyorsun|yapiyor|yapar)",
    "<app> ne ise yarar"
   ],
+  "opinion": [
+   "(?:senin |sizin )?<app> hakkinda(?:ki)? (?:fikrin|fikriniz|gorusun|gorusunuz|dusuncen|dusunceniz)(?: ne| nedir)?",
+   "<app> hakkinda (?:ne dusunuyorsun|ne dusunuyorsunuz|ne dersin|ne dersiniz)",
+   "<app> (?:icin )?(?:ne dusunuyorsun|ne dusunuyorsunuz|ne dersin|ne dersiniz)",
+   "(?:kendin|kendiniz) hakkinda (?:ne dusunuyorsun|ne dusunuyorsunuz|fikrin ne)",
+   "<app> (?:iyi|guzel|faydali|kullanisli|guvenilir|ise yarar) mi(?: gercekten)?",
+   "<app> ne kadar (?:iyi|faydali|kullanisli|guvenilir)",
+   "<app> (?:kullanmali|kullanmam gerekir|tavsiye eder) mi(?:yim|sin|siniz)?",
+   "<app> (?:tavsiye eder misin|tavsiye eder misiniz|onerir misin|onerir misiniz)"
+  ],
   "languages": [
    "(?:sen |siz |<app> )?(?:hangi|kac|ne) (?:baska |farkli )?(?:dil|dili|dilleri|dilde|dillerde|diller) (?:konusuyorsun|konusuyorsunuz|konusabiliyorsun|konusabiliyorsunuz|konusabilirsin|konusabilirsiniz|konusuyor|biliyorsun|biliyorsunuz|biliyor|anliyorsun|anliyorsunuz|destekliyor|destekliyorsun|destekliyorsunuz|yazabiliyorsun|yazabilirsin|konusursun)",
    "(?:sen |siz |<app> )?(?:sadece |yalnizca )?<lang>(?:(?: ve| veya| ya da)? <lang>)*(?: de| da| mi)? (?:konusuyor|konusabiliyor|konusabilir|biliyor|anliyor|anlayabiliyor|destekliyor|yazabiliyor|yazabilir) ?(?:mu|mi)?(?:sun|sunuz|sin|siniz)?",
@@ -111,6 +121,7 @@
   "who": "Burası StarkLLM: mektuplarınız ve belgeleriniz için özel bir asistan.",
   "not_that": "Hayır, bu {name} değil.",
   "what": "StarkLLM, mektuplarınız ve belgeleriniz için özel bir asistandır: PDF'leri, Word dosyalarını, fotoğrafları ve taramaları okur, bunlarla ilgili soruları yanıtlar, son tarihleri ve tutarları listeler.",
+  "opinion": "Kendimi tarafsız biçimde değerlendiremem, bu yüzden yalnızca gerçekler: StarkLLM mektuplarınızı ve belgelerinizi okur, bunlarla ilgili soruları yanıtlar, son tarihleri ve tutarları listeler. Yanıtları bir dil modeli yazar ve hata içerebilir; bu yüzden önemli bilgileri belgenin kendisinde kontrol edin. Bir mektup ekleyin ve bana onunla ilgili bir soru sorun.",
   "version": "StarkLLM {version} sürümünü kullanıyorsunuz. Güncellemeleri Ayarlar > Güncellemeler ve hakkında bölümünde denetleyebilirsiniz.",
   "free": "Evet, StarkLLM ücretsizdir ve Apache License 2.0 ile açık kaynaklıdır. Kodu GitHub'dadır.",
   "contact": "StarkLLM'ye info@starkllm.com adresinden yazabilirsiniz. Web sitesi https://starkllm.com; posta adresi uygulamada Ayarlar > Güncellemeler ve hakkında bölümündedir.",

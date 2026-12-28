@@ -76,6 +76,15 @@
    "(?:que|quest ce que) (?:peut|peux tu|pouvez vous|sais tu|savez vous|tu peux|tu sais|vous pouvez|fait|sait)(?: faire)?(?: <app>)?(?: peut faire| faire| fait)?(?: pour moi)?",
    "a quoi (?:sert|sers tu)(?: <app>)?"
   ],
+  "opinion": [
+   "(?:quel est |quelle est |cest quoi )?(?:ton|votre|ta) (?:avis|opinion|point de vue) (?:sur|de|a propos de) (?:<app>|toi meme|vous meme)",
+   "(?:avis|opinion) (?:sur|de|a propos de) <app>",
+   "(?:que|quest ce que) (?:penses tu|pensez vous|tu penses|vous pensez|dis tu|dites vous) (?:de|du|sur) (?:<app>|toi meme|vous meme)",
+   "(?:est ce que )?<app> (?:est|vaut)(?: vraiment)? (?:bien|bon|bonne|utile|fiable|le coup)",
+   "<app> est (?:il|elle) (?:bien|bon|bonne|utile|fiable)",
+   "(?:dois je|devrais je|est ce que je dois|faut il) utiliser <app>",
+   "(?:recommandes tu|recommandez vous) <app>"
+  ],
   "languages": [
    "(?:tu parles |vous parlez |tu connais |vous connaissez |tu comprends |dans |en )?(?:quelles?|combien de) (?:autres )?langues? (?:est ce que )?(?:(?:tu |vous |<app> )?(?:parle <app>|parles tu|parlez vous|parles|parlez|parle|parle t il|connais tu|connaissez vous|comprends tu|comprenez vous|connais|comprends|comprenez|maitrises tu|maitrisez vous|sais tu parler|savez vous parler|peux tu parler|pouvez vous parler|prend en charge))?",
    "(?:tu parles|vous parlez|tu connais|vous connaissez|tu comprends) (?:quelles?|combien de) langues?",
@@ -116,6 +125,7 @@
   "who": "Vous êtes sur StarkLLM, un assistant privé pour vos courriers et vos documents.",
   "not_that": "Non, ce n'est pas {name}.",
   "what": "StarkLLM est un assistant privé pour vos courriers et vos documents : il lit les PDF, les fichiers Word, les photos et les scans, répond à vos questions et dresse la liste des échéances et des montants.",
+  "opinion": "Je ne peux pas me juger moi-même de façon impartiale, voici donc les faits : StarkLLM lit vos courriers et vos documents, répond à vos questions à leur sujet et dresse la liste des échéances et des montants. Les réponses sont rédigées par un modèle de langage et peuvent contenir des erreurs ; vérifiez donc ce qui est important dans le document lui-même. Ajoutez un courrier et posez-moi une question à son sujet.",
   "version": "Vous utilisez StarkLLM, version {version}. Vous pouvez rechercher des mises à jour dans Paramètres > Mises à jour et à propos.",
   "free": "Oui, StarkLLM est gratuit et open source, sous licence Apache License 2.0. Le code est sur GitHub.",
   "contact": "Vous pouvez écrire à StarkLLM à l'adresse info@starkllm.com. Le site est https://starkllm.com, et l'adresse postale se trouve dans l'application, sous Paramètres > Mises à jour et à propos.",
