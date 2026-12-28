@@ -47,7 +47,7 @@ class AppLanguageWrapTest {
         assertEquals("de", cancelWithStored("de-AT").first)
         // nothing chosen, or a language the app does not have: the system's German
         assertEquals("de", cancelWithStored("").first)
-        assertEquals("de", cancelWithStored("pt-BR").first)
+        assertEquals("de", cancelWithStored("ko").first)
     }
 
     /**

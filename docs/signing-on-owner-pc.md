@@ -54,6 +54,38 @@ change of address or country in a later certificate does not lock users out (ele
 names, `"publisherName": ["Old name", "New name"]`, and is signed with the old certificate. Only after users have
 received that release, the next one may be signed with the new certificate.
 
+## Key pins (and a certificate renewal)
+
+Besides the name, installed copies (`desktop/signer-pins.js`) and the terminal install script
+(`scripts/install/install.ps1`, `$KnownKeyPins`) accept only installers signed with a **known key**. A key pin is the
+SHA-256 of the certificate's public key as Windows gives it (`GetPublicKey()`); both lists hold the same values, a test
+keeps them equal. `node build/check-publisher.js <signed installer>` fails before the upload when the key is not listed.
+The pin is of the PKCS#1 public key; a SHA-256 of the SubjectPublicKeyInfo (what `openssl x509 -pubkey | sha256sum`
+gives) is a different value and must not be put into the lists.
+
+Today's key: Certum Code Signing 2021 CA, certificate valid 16 Nov 2026 to 16 Nov 2027.
+
+**Renewal (every year, before the certificate ends; for the certificate ending 16 Nov 2027, plan the bridging release
+for early October 2027):** keep the name and the key of the new certificate in one checklist entry.
+
+1. Get the new certificate in SimplySign. Read its key pin on the owner's PC (no signing needed):
+   ```powershell
+   $c = Get-Item Cert:\CurrentUser\My\<new thumbprint>
+   -join ([Security.Cryptography.SHA256]::Create().ComputeHash($c.GetPublicKey()) | ForEach-Object { $_.ToString('x2') })
+   ```
+   If Certum kept the key, the value is already listed and nothing more is needed.
+   The pin code expects an RSA key; a non-RSA certificate needs `keyPinOfCertificate` (desktop/signer-pins.js)
+   extended first.
+2. Otherwise add the new value to **both** lists (one pull request, with a comment naming the certificate and its dates)
+   and ship one release that is still signed with the **old** certificate. Installed copies learn the new key with it.
+   Before the first release signed with the new key, the website's copy of `install.ps1` (`public/install.ps1` in the
+   website repository, as long as the one-line command loads it from there) must be the new file: copy it, deploy and
+   purge the cache. Otherwise `irm ... | iex` refuses the new installer.
+3. Sign later releases with the new certificate. Copies older than the release of step 2 refuse the automatic update
+   and say so; their users install from the download page (the installer from there works as before).
+4. Keep the old value for one more year (rollbacks, older installers), then remove it in a normal pull request. After
+   that, `install.ps1 -Version <x.y.z>` refuses releases signed only with the removed key; say so in the release notes.
+
 ## Per release
 
 Run in PowerShell, SimplySign Desktop logged in. `<tag>` is the release commit.
@@ -85,6 +117,13 @@ $s = Get-Item release-work\out\StarkLLM-v*-Setup.exe
 Get-AuthenticodeSignature $s | Format-List Status, SignerCertificate, TimeStamperCertificate
 & "${env:ProgramFiles(x86)}\Windows Kits\10\bin\<sdk version>\x64\signtool.exe" verify /pa /v $s
 Get-FileHash $s, "$s.blockmap", release-work\out\latest.yml -Algorithm SHA256
+```
+
+With a Mac version in the release (2.9.0 and later), first put the line of the dmg into `SHA256SUMS`, from
+`SHA256SUMS-mac` in the artifact of `desktop-release-mac.yml` (only the dmg line is taken; it stops when there is none):
+
+```powershell
+node desktop\build\join-sums.js release-work\out\SHA256SUMS <folder of the Mac artifact>\SHA256SUMS-mac
 ```
 
 Upload to the **draft** GitHub release (do not publish before the test below):

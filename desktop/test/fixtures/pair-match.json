@@ -1,0 +1,8 @@
+{
+  "about": "The six-digit code that the computer and the phone both show while a new phone is paired (desktop/pair-confirm.js matchCode). c and f as in the pairing link, nonce as the phone sends it. The Android and iOS tests read this file too.",
+  "cases": [
+    { "c": "TESTCODE-0123456789abcdef", "f": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "nonce": "bm9uY2Utb25lLTE2Ynl0ZQ", "code": "372845" },
+    { "c": "TESTCODE-0123456789abcdef", "f": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "nonce": "bm9uY2UtdHdvLTE2Ynl0ZQ", "code": "099236" },
+    { "c": "xxxxxxxxxxxxxxxx", "f": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB", "nonce": "AAAAAAAAAAAAAAAAAAAAAA", "code": "579247" }
+  ]
+}

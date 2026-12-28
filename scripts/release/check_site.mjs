@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The website check after a release (issue #556, docs/release-site-sync.md): the download page and the changelog in
-// all ten languages must show the published release exactly.
+// all languages of the site must show the published release exactly (eleven from 2.9.0, when Portuguese came).
 //
 //   node scripts/release/check_site.mjs --version 2.8.2 --base https://www.starkllm.com [--wait 900]
 //   node scripts/release/check_site.mjs --version 2.8.2 --dist ../starkllm-website/dist     (a build, before deploy)
@@ -12,14 +12,24 @@
 //                  is the asset URL, and that URL answers 200
 //   changelog      an entry for the version, marked as the latest, and (except English) translated, not the English notes
 // --wait N retries a live site for up to N seconds (GitHub Pages and the CDN need a moment after a deploy); every
-// request carries a cache-busting query. Exit 0 when all ten languages pass, 1 otherwise, 2 on wrong arguments.
+// request carries a cache-busting query. Exit 0 when all languages pass, 1 otherwise, 2 on wrong arguments.
 import { readFileSync, existsSync, appendFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const REPO = 'StarkChristian/StarkLLM';
 // the order and the date locales of the website (src/i18n/ui.ts of starkllm-website: languages[lang].locale)
-export const LANGS = { en: 'en-US', zh: 'zh-CN', es: 'es-ES', ar: 'ar-AR', fr: 'fr-FR', de: 'de-DE', ja: 'ja-JP', tr: 'tr-TR', fa: 'fa-IR', it: 'it-IT' };
+export const LANGS = { en: 'en-US', zh: 'zh-CN', es: 'es-ES', ar: 'ar-AR', fr: 'fr-FR', pt: 'pt-PT', de: 'de-DE', ja: 'ja-JP', tr: 'tr-TR', fa: 'fa-IR', it: 'it-IT' };
+// languages the site has only from a version on (the pages of an older release do not exist in them)
+export const SINCE = { pt: '2.9.0' };
+
+const versionKey = (v) => String(v).split('.').map(Number);
+const atLeast = (v, w) => { const a = versionKey(v), b = versionKey(w); for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i]; return true; };
+
+/** [[lang, date locale]] that the site shows for a release of this version. */
+export function langsFor(version) {
+  return Object.entries(LANGS).filter(([lang]) => !SINCE[lang] || atLeast(version, SINCE[lang]));
+}
 
 const pagePath = (lang, page) => (lang === 'en' ? `/${page}` : `/${lang}/${page}`);
 
@@ -133,7 +143,7 @@ async function linkAnswers(url) {
 
 async function runOnce(o, inst, load) {
   const rows = [];
-  for (const [lang, locale] of Object.entries(LANGS)) {
+  for (const [lang, locale] of langsFor(inst.version)) {
     const problems = [];
     for (const [page, check] of [['download', (h) => checkDownload(h, inst, locale)], ['changelog', (h) => checkChangelog(h, inst.version, lang)]]) {
       try {
@@ -181,7 +191,7 @@ export async function main(argv) {
     console.log(`::error::website check failed for ${bad.map((r) => r.lang).join(', ')}`);
     return 1;
   }
-  console.log(`website check: all ten languages show v${inst.version} correctly`);
+  console.log(`website check: all ${rows.length} languages show v${inst.version} correctly`);
   return 0;
 }
 

@@ -9,7 +9,7 @@ from app.services.locale_rules import ARITHMETIC, bounded, compiled, normalize_d
 from app.services import pasted_scam, scam_contacts
 from app.services import picture_text
 from app.services import source_quality, whole_question, judged_letter, cjk_question
-from app.services import named_files
+from app.services import named_files, search_rank
 from app.services import meant_letter, scam_alert, scam_premise
 from app.services.without_documents import asked_without_documents
 from typing import Optional
@@ -457,7 +457,7 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
     texts = {}
     for p in passages:
         texts[p["file"]] = texts.get(p["file"], "") + "\n" + p["text"]
-    ranked = [_citation_filename(r.get("metadata") or {}) for r in list(ws_results or []) + list(kb_results or [])]
+    ranked = [_citation_filename(r.get("metadata") or {}) for r in search_rank.best_first(ws_results) + list(kb_results or [])]
     top = ranked[:1]
     retrieved = set(ranked) | flagged_files  # documents found only to compare bank accounts are not sources of the answer
 

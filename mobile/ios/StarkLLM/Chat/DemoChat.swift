@@ -1,5 +1,6 @@
 import Foundation
 import StarkCore
+import StarkLink
 
 /// A PC that is not there: sample letters, chats and deadlines in the app's language, for trying the app without a PC
 /// ("Try the demo" on the pairing screen; App Review) and for the screenshots (`-StarkDemo YES`). No connection is made
@@ -19,6 +20,7 @@ struct DemoChatService: ChatService {
 
     /// the demo ends: back to the pairing screen, or to the PC paired meanwhile
     static func end() {
+        memory.forget()
         UserDefaults.standard.set(false, forKey: key)
         AppGroup.defaults?.set(false, forKey: key)
     }
@@ -76,7 +78,7 @@ struct DemoChatService: ChatService {
         return answered
     }
     private var answered: Hello { Hello(pcName: Self.pc.pcName, version: "2.8.1", signedIn: true, level: level, via: "home",
-                                          features: UserDefaults.standard.bool(forKey: "StarkDemoWebSearch") ? ["web_search"] : []) }
+                                          features: ["answer_reports"] + (UserDefaults.standard.bool(forKey: "StarkDemoWebSearch") ? ["web_search"] : [])) }
     func workspaces() async throws -> [Workspace] { sampleWorkspaces }
     var sampleWorkspaces: [Workspace] {
         [Workspace(id: 1, name: Self.mixed ? Self.letters : String(localized: "demo_ws_letters")),
@@ -94,14 +96,43 @@ struct DemoChatService: ChatService {
                 SessionMessage(role: "assistant", content: String(answer.prefix(60)), status: "generating"),
             ], generating: true, answerStatus: "generating")
         }
-        return ChatSession(chatID: 42, title: title, messages: [
+        return ChatSession(chatID: 42, title: title, messages: Self.memory.chat([
             SessionMessage(role: "user", content: question),
             SessionMessage(role: "assistant", content: full, sources: Self.photo ? Self.photoSources : AnswerSources(
                 documents: Self.latin ? ["07_rechnung_de.txt", "electricity.pdf"] : ["electricity.pdf", "contract.pdf"],
                 unverifiedQuotes: Self.unverified ? [String(localized: "demo_quote")] + (Self.mixed ? [Self.quote] : []) : [],
                 // the first document with a passage, the other as an older PC sends it: its name only
                 passages: [Self.latin ? "07_rechnung_de.txt" : "electricity.pdf": [Self.passage(of: answer)]])),
-        ])
+        ]))
+    }
+
+    /// what the user did in the demo, until the app or the demo ends: the reports of answers and further questions, so
+    /// that every answer can be reported as on a PC. Nothing is written down.
+    private static let memory = Memory()
+    private final class Memory: @unchecked Sendable {
+        private let lock = NSLock()
+        private var reports: [Int: AnswerReport] = [:]
+        private var asked: [(question: String, answer: String)] = []
+
+        func chat(_ sample: [SessionMessage]) -> [SessionMessage] {
+            lock.withLock {
+                let more = asked.flatMap { [SessionMessage(role: "user", content: $0.question), SessionMessage(role: "assistant", content: $0.answer)] }
+                return (sample + more).enumerated().map { i, message in
+                    var message = message
+                    message.id = i + 1
+                    message.report = reports[i + 1]
+                    return message
+                }
+            }
+        }
+        func report(_ id: Int, _ report: AnswerReport?) { lock.withLock { reports[id] = report } }
+        func ask(_ question: String, answer: String) { lock.withLock { asked.append((question, answer)) } }
+        /// a new chat shows the sample chat again
+        func forget() { lock.withLock { reports = [:]; asked = [] } }
+    }
+    func reportAnswer(messageID: Int, report: AnswerReport?) async throws -> Reported {
+        Self.memory.report(messageID, report)
+        return .done
     }
     /// `-StarkDemoPhoto YES`: the answer was written from a photographed letter, and from the summary of another document
     private static var photo: Bool { UserDefaults.standard.bool(forKey: "StarkDemoPhoto") }
@@ -160,6 +191,8 @@ struct DemoChatService: ChatService {
         if Self.coldStart { throw APIError(.unreachable) }
         return try sampleDeadlines()
     }
+    /// the demo plans nothing: its letters are samples
+    func deadlinesAhead() async throws -> DeadlinesAhead? { nil }
     func sampleDeadlines() throws -> Deadlines {
         try JSONDecoder().decode(Deadlines.self, from: Data(#"""
         {"today":"\#(day(0))","deadlines":[
@@ -203,6 +236,7 @@ struct DemoChatService: ChatService {
             try await Task.sleep(for: .milliseconds(80))
         }
         onText(full)
+        if request.chatID == nil { Self.memory.forget() } else { Self.memory.ask(request.message, answer: full) }
         return 42
     }
 }

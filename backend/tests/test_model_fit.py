@@ -106,9 +106,9 @@ def test_the_tier_sizes_follow_the_plan():
 
 def test_every_tier_model_is_in_the_model_hub_and_fits_its_tier():
     tiers = model_fit.load_tiers()
-    assert {t["id"] for t in tiers} == {"cpu", "gpu_8", "gpu_12", "gpu_24", "unified", "unified_16", "unified_32"}
+    assert {t["id"] for t in tiers} == {"cpu", "gpu_8", "gpu_12", "gpu_24", "unified", "unified_24", "unified_32"}
     lowest = {"cpu": DESKTOP_16, "gpu_8": pc(16, 8), "gpu_12": pc(32, 12), "gpu_24": pc(64, 24),
-              "unified": mac(8), "unified_16": mac(16), "unified_32": mac(32)}
+              "unified": mac(8), "unified_24": mac(20), "unified_32": mac(32)}
     for t in tiers:
         for role in ("text", "vision"):
             assert t[role] in SIZES, f"{t[role]} is missing in RECOMMENDED_MODELS"
@@ -223,11 +223,15 @@ def test_a_mac_has_one_pool_of_memory():
 
 
 def test_macs_have_their_own_tiers_and_they_fit():
-    for ram, tier in ((8, "unified"), (16, "unified_16"), (24, "unified_16"), (32, "unified_32"), (64, "unified_32")):
+    for ram, tier in ((8, "unified"), (16, "unified"), (18, "unified"), (20, "unified_24"), (24, "unified_24"), (32, "unified_32"),
+                      (36, "unified_32"), (64, "unified_32")):
         chosen = model_fit.choose_tier(mac(ram))
         assert chosen["id"] == tier
         for kind in ("text", "vision"):
             assert model_fit.assess(SIZES[chosen[kind]], mac(ram))["fit"] == "good", (ram, chosen[kind])
+    # below 20 GB the same models as a PC with 16 GB and no card of its own
+    for role in ("text", "text_also", "text_by_language", "vision"):
+        assert model_fit.choose_tier(mac(16))[role] == model_fit.choose_tier(pc(16))[role]
     # no other PC gets a Mac tier
     for hw in (pc(8), pc(64), pc(32, 12), pc(64, 24), RADEON_780M):
         assert not model_fit.choose_tier(hw)["id"].startswith("unified")

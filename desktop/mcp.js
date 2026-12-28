@@ -16,6 +16,7 @@ const { featureOn } = require('./platform-features');
 const n8n = require('./n8n');
 const toolArgs = require('./tool-args');
 const fileSearch = require('./file-search-core'); // StarkLLM's own reading tool of a Files connection
+const safePath = require('./safe-path'); // paths on another computer are refused as text
 
 const MAX_SERVERS = 24;
 const connections = new Map(); // server id -> { conn, tools, raw, server, error }
@@ -171,7 +172,7 @@ async function start(entry) {
       const { pinnedFetch } = require('./pinned-https');
       base = pinnedFetch({ pin: entry.tlsPin || '', onPin: (fp) => updateServer(entry.id, (s) => ({ ...s, tlsPin: fp })) });
     }
-    const purpose = entry.allowLan ? `A connection on the home network: ${entry.name}` : 'A tool server (MCP) on this PC';
+    const purpose = entry.allowLan ? `A connection on the home network: ${entry.name}` : 'A tool server (MCP) on this computer';
     conn = new client.HttpConnection({ url: entry.url, allowLan: Boolean(entry.allowLan), headers, fetchFn: getShared().wrapFetch(base, 'mcp', purpose) });
   } else {
     const launch = entry.kind && entry.kind !== 'manual' ? resolveLaunch(entry) : null;
@@ -210,7 +211,7 @@ async function start(entry) {
     let why = String(e.message || e);
     if (client.blockedByWindows(`${why}\n${conn.stderr || ''}`)) {
       log(`MCP server ${entry.name}: blocked by Windows: ${why}`);
-      why = t('Windows blocked a program file of this connection. Smart App Control or another rule on this PC does not allow it. Remove the connection and add it again; if that does not help, please report it on the StarkLLM page on GitHub.');
+      why = t('Windows blocked a program file of this connection. Smart App Control or another rule on this computer does not allow it. Remove the connection and add it again; if that does not help, please report it on the StarkLLM page on GitHub.');
     }
     connections.set(entry.id, { conn: null, tools: [], raw: [], server: null, error: why.slice(0, 400) });
     throw why === String(e.message || e) ? e : new Error(why);
@@ -378,6 +379,13 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     const fill = core.fillToolArgs(toolSchema(l), core.confirmArg(toolSchema(l), args, { tier, rules: s.rules }), roots);
     args = fill.args;
     const base = { server: s.name, serverId: s.id, tool: p.tool, tier, args };
+    // a path on another computer or a device (\\host\share, //host/x, \\?\UNC, file://host/x) is not given to any
+    // connection, unless it lies in a folder the user chose: opening it would sign in to that computer (safe-path.js)
+    const elsewhere = safePath.otherPlaceArgs(args, roots);
+    if (elsewhere.length) {
+      policy.audit({ ...base, outcome: 'invalid', error: `path on another computer: ${elsewhere.join(', ')}` });
+      return { ok: true, result: `Error: ${elsewhere.join(', ')} names a path on another computer or a device. Only files on this computer, inside the folders chosen for this connection, can be used. Nothing was done.`, tier, invalid: true, filled: fill.filled };
+    }
     // the page's yes is enough for reading and writing; a tool that can run programs, send or delete runs only after the
     // yes in a dialog of the main process, which shows exactly these arguments (the page cannot answer it)
     const given = { confirmed: a.confirmed === true, checked: a.checked === true };

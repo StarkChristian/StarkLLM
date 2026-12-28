@@ -1,7 +1,7 @@
 {
   "name": "starkllm-desktop",
   "productName": "StarkLLM",
-  "version": "2.8.5",
+  "version": "2.9.1",
   "description": "StarkLLM Standalone Native Desktop Application",
   "main": "main.js",
   "author": "Christian Stark",
@@ -104,7 +104,7 @@
       "createStartMenuShortcut": true,
       "shortcutName": "StarkLLM",
       "multiLanguageInstaller": true,
-      "installerLanguages": ["en_US", "de_DE", "es_ES", "fr_FR", "pt_BR", "it_IT", "tr_TR", "ar_SA", "zh_CN", "ja_JP"],
+      "installerLanguages": ["en_US", "de_DE", "es_ES", "fr_FR", "pt_BR", "ru_RU", "id_ID", "it_IT", "tr_TR", "ar_SA", "zh_CN", "ja_JP"],
       "installerIcon": "assets/icon.ico",
       "uninstallerIcon": "assets/icon.ico",
       "installerSidebar": "build/installerSidebar.bmp",
@@ -181,5 +181,12 @@
   "dependencies": {
     "electron-updater": "6.8.11",
     "qrcode-generator": "2.0.4"
+  },
+  "overrides": {
+    "electron-updater": {
+      "semver": "^7.8.6"
+    },
+    "cross-spawn": "^7.1.1",
+    "tar": "^8.0.2"
   }
 }

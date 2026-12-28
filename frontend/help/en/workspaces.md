@@ -33,7 +33,7 @@ Folders keep the chats of a workspace in order.
 
 ### Knowledge base folders
 
-Your knowledge base is a set of folders on this PC that all workspaces can use. You choose which of them a workspace searches:
+Your knowledge base is a set of folders on this computer that all workspaces can use. You choose which of them a workspace searches:
 
 1. In the chat, switch on **Knowledge Base** in the message box.
 2. Press the button next to it, which shows which folders are searched (for example **Searching all knowledge base folders**).
@@ -43,14 +43,14 @@ See [Knowledge Base](help:knowledge-base#kb) for adding folders.
 
 ## Shared workspaces {#shared}
 
-A shared workspace holds the letters of a household. Other accounts on this PC see its letters, inbox, deadlines and cases once they accept your invitation. Your chats stay private, and so do your other workspaces, memories, reminders and knowledge base.
+A shared workspace holds the letters of a household. Other accounts on this computer see its letters, inbox, deadlines and cases once they accept your invitation. Your chats stay private, and so do your other workspaces, memories, reminders and knowledge base.
 
 1. In the chat, press the people icon (**Shared workspaces**) next to **Workspace** in the sidebar.
 2. Type a name, for example "Our home", and press **Create shared workspace**.
-3. Under the workspace, type the **Account name** of another account on this PC and press **Invite**.
+3. Under the workspace, type the **Account name** of another account on this computer and press **Invite**.
 
 The invited person sees a number on the people icon. They open **Shared workspaces** and press **Accept** or **Decline**.
 
 The owner can remove members, withdraw invitations, and **Delete workspace**. A member can **Leave**. Deleting a shared workspace removes all its letters and every member's chats in it, and cannot be undone. **Who did what** shows who added, deleted or marked which letter.
 
-> **Note:** You can only invite accounts that exist on this PC. Before someone accepts, they see nothing of the workspace.
+> **Note:** You can only invite accounts that exist on this computer. Before someone accepts, they see nothing of the workspace.

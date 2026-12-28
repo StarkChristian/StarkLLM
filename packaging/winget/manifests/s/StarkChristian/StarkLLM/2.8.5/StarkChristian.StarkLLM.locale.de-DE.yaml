@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.9.0.schema.json
+PackageIdentifier: StarkChristian.StarkLLM
+PackageVersion: 2.8.5
+PackageLocale: de-DE
+Publisher: Christian Stark
+PublisherUrl: https://starkllm.com/de
+PublisherSupportUrl: https://github.com/StarkChristian/StarkLLM/issues
+Author: Christian Stark
+PackageName: StarkLLM
+PackageUrl: https://starkllm.com/de
+License: Apache-2.0
+LicenseUrl: https://github.com/StarkChristian/StarkLLM/blob/main/LICENSE
+Copyright: Copyright (c) 2026 Christian Stark
+ShortDescription: Privater KI-Assistent für Ihre eigenen Dokumente und Briefe, der auf Ihrem PC läuft.
+Description: |-
+  StarkLLM beantwortet Fragen zu Ihren eigenen Dokumenten und Briefen und nennt die Seite, von der jede Antwort stammt.
+  Dokumente, Chats und KI-Modelle bleiben auf Ihrem PC: StarkLLM bringt seine eigene Engine mit und nutzt lokale Modelle
+  mit Ollama, das es für Sie installieren kann. Dazu gehören Zusammenfassungen ganzer Bücher, ein Posteingang mit
+  Fristen und Beträgen, Verschlüsselung auf Wunsch und Updates direkt in der App.
+Tags:
+  - assistent
+  - chat
+  - datenschutz
+  - dokumente
+  - ki
+  - llm
+  - lokal
+  - offline
+  - ollama
+ReleaseNotesUrl: https://github.com/StarkChristian/StarkLLM/releases/tag/v2.8.5
+ManifestType: locale
+ManifestVersion: 1.9.0

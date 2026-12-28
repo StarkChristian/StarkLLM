@@ -1,6 +1,7 @@
 // node --test test/*.test.js
 const test = require('node:test');
 const assert = require('node:assert');
+require('../testdata/no-electron');
 const { pullWithRetry } = require('../engine');
 
 function run(failures, opts = {}) {

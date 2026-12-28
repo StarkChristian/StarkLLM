@@ -18,6 +18,7 @@ The rules (docs/mail-import.md), each one covered by backend/tests/test_mail_imp
 * sender and subject are untrusted text: they are shown in Settings and never given to a model.
 """
 import email
+import email.errors
 import json
 import logging
 import re
@@ -30,14 +31,16 @@ from typing import Dict, List, Optional, Tuple
 from app.core import netguard
 # the parts of a mail, shared with saved mails (mail_parts.py); imported here under their old names
 from app.services.mail_parts import (  # noqa: F401
-    ATTACHMENT_EXTENSIONS, MAX_ATTACHMENT_BYTES, MIME_EXTENSIONS, _header_date, _leaves, _looks_right, attachments,
-    clean_text, safe_filename)
+    ATTACHMENT_EXTENSIONS, MAX_ATTACHMENT_BYTES, MAX_PARTS, MAX_PARTS_DEEP, MIME_EXTENSIONS, MailTooComplex,
+    _header_date, _leaves, _looks_right, attachments, clean_text, safe_filename)
 from app.services import untrusted
 
 logger = logging.getLogger(__name__)
 
 MAX_MAIL_BYTES = 60 * 1024 * 1024       # a bigger mail is listed as skipped instead of being downloaded
 MAX_MAILS_PER_RUN = 200                 # per folder and check; the next check goes on where this one stopped
+MAX_FILES_PER_MAIL = 20                 # attachments of one mail that become documents; the rest is listed as skipped
+MAX_FILES_PER_CHECK = 100               # documents of one check; the next check goes on with the next mail
 DEFAULT_INTERVAL = 15
 MIN_INTERVAL = 5
 MAX_INTERVAL = 24 * 60
@@ -360,6 +363,8 @@ def _check_folder(db, account, box: ReadOnlyMailbox, folder: str, state: Dict, o
     if not older_since:
         uids = [u for u in uids if u > last_uid]
     for uid in uids[:MAX_MAILS_PER_RUN]:
+        if summary.get("imported", 0) >= MAX_FILES_PER_CHECK:
+            break             # enough for one check: the next one goes on with this mail
         _check_mail(db, account, box, folder, uid, cutoff, older_since, summary)
         if not older_since:
             # remembered after every mail, so a check that breaks off does not read the same mails again
@@ -403,10 +408,25 @@ def _check_mail(db, account, box: ReadOnlyMailbox, folder: str, uid: int, cutoff
     if typ != "OK":
         return
     _, raw = _meta_and_literal(data)
-    msg = email.message_from_bytes(raw or b"", policy=policy.default)
-    raw = None                # the mail itself is never kept: only the attachments below
+    try:
+        # a mail built to break the reading (parts nested thousands of levels deep) is listed as skipped and the
+        # check goes on with the next mail; it never stops the import of the mails after it
+        msg = email.message_from_bytes(raw or b"", policy=policy.default)
+        found = list(attachments(msg))
+    except (MailTooComplex, RecursionError, MemoryError, ValueError, TypeError, LookupError, AttributeError,
+            IndexError, email.errors.MessageError):
+        summary["skipped"] += 1
+        _store(db, account, outcome="skipped", detail="unreadable", **meta_row)
+        return
+    finally:
+        raw = msg = None      # the mail itself is never kept: only the attachments below
+    if len(found) > MAX_FILES_PER_MAIL:
+        summary["skipped"] += len(found) - MAX_FILES_PER_MAIL
+        _store(db, account, outcome="skipped", filename=f"+{len(found) - MAX_FILES_PER_MAIL}", detail="too_many",
+               **meta_row)
+        del found[MAX_FILES_PER_MAIL:]
     imported_any = False
-    for name, ext, payload in attachments(msg):
+    for name, ext, payload in found:
         filename = safe_filename(name, ext, mail_date)
         if len(payload) > MAX_ATTACHMENT_BYTES:
             summary["skipped"] += 1
