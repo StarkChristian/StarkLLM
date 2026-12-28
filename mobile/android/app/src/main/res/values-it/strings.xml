@@ -73,7 +73,7 @@
     <string name="nav_settings">Impostazioni</string>
     <string name="recent">Recenti</string>
     <string name="not_connected">Non connesso</string>
-    <string name="error_not_allowed">Il computer non lo consente per questo telefono. Può cambiarlo sul computer in Impostazioni &gt; Telefono.</string>
+    <string name="error_not_allowed">Il computer non lo consente per questo telefono. Può cambiarlo sul computer in Impostazioni &gt; Telefono. Lì scelga «Fare domande e inviare documenti».</string>
     <string name="share_title">Invia a StarkLLM</string>
     <string name="share_not_paired">Associ prima questo telefono al Suo computer.</string>
     <string name="lock_title">StarkLLM è bloccato</string>
@@ -373,4 +373,9 @@
     <string name="report_send_also">Invia questa segnalazione anche a StarkLLM</string>
     <string name="report_send_question">Includi la mia domanda</string>
     <string name="report_send_preview">Viene inviato esattamente questo testo:</string>
+    <string name="pair_allow_title">Consentire questo telefono sul computer</string>
+    <string name="pair_allow_body">StarkLLM sul computer mostra il nome di questo telefono e un codice. Faccia clic su «Consenti» solo se il codice è lo stesso:</string>
+    <string name="error_pair_refused">Questo telefono non è stato consentito sul computer. Per riprovare, mostri lì un nuovo codice QR.</string>
+    <string name="error_pair_timeout">Nessuno ha fatto clic su «Consenti» sul computer in tempo. Mostri lì un nuovo codice QR e riprovi.</string>
+    <string name="error_pair_busy">Il computer sta già chiedendo per un altro telefono. Risponda lì a quella richiesta, poi riprovi.</string>
 </resources>
