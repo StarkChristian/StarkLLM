@@ -167,6 +167,9 @@ test('the key of a search service has its own file, its own endpoints and its ow
   assert.equal(sent.path, '/api/v1/search-key/internal/set');
   assert.deepEqual(sent.value, { user: 1, name: 'anna', address: 'brave', key: KEY });
   assert.ok(purposes.every((p) => /search service/.test(p)));
+  // the purposes stand in the list of connections: they say "computer", never "PC"
+  assert.ok(purposes.includes('The key of the search service for the engine on this computer'));
+  assert.ok(purposes.every((p) => !/\bPC\b/.test(p)));
   const raw = fs.readFileSync(path.join(dir, 'search-keys.json'), 'utf8');
   for (const form of [KEY, Buffer.from(KEY).toString('base64')]) assert.ok(!raw.includes(form));
   await handlers['search-key:remove']({}, 'session-anna');

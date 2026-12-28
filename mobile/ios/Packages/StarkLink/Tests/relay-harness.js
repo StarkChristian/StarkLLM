@@ -4,6 +4,9 @@
 //   POST /away/<device id>   allows that phone away from home and to send documents, and waits until the PC is online at
 //                            the relay
 //   POST /code               a new pairing code (the answer is the code)
+//   POST /pairing/<allow|refuse|wait>   what the person at the PC does with a pairing request (allow at first)
+//   POST /asked              waits for a pairing request and answers the code the PC shows, or nothing after 10 s
+//   POST /no-request         waits until no pairing request is shown
 //   POST /expire             eleven minutes pass on the PC
 //   POST /remove/<device id> that phone is removed on the PC
 //   POST /engine/<on|off>    the engine is ready, or still starting
@@ -54,6 +57,7 @@ class LoggedWebSocket extends WebSocket {
   let ready = true;
   let signedIn = true;
   let later = 0;
+  let person = 'allow';
   const guard = createGuard({ dir: null });
   const engine = http.createServer((req, res) => {
     // like the real engine: an upload is answered after it was read
@@ -88,12 +92,12 @@ class LoggedWebSocket extends WebSocket {
     getApi: () => ({ url: ready ? `http://127.0.0.1:${engine.address().port}` : null, token: signedIn ? 'LOCAL' : null }),
     now: () => Date.now() + later,
     interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }),
-    firstPort: 0, listenHost: '127.0.0.1', log,
+    firstPort: 0, listenHost: '127.0.0.1', log, createHome: null,   // no home listener: the address above is made up
     relayUrl: `ws://127.0.0.1:${relayPort}`, createRelay: (o) => createRelayClient({ ...o, log, WebSocketImpl: LoggedWebSocket }),
-    // a new phone waits for "Allow" on the computer (desktop/pair-confirm.js): here the test allows it at once
+    // a new phone waits for "Allow" on the computer (desktop/pair-confirm.js): here the test answers at once
     onChange: () => setImmediate(() => {
       const asked = link.status().pairRequest;
-      if (asked) { log(`pc: allows ${asked.name}`); link.answerPairing(asked.id, true); }
+      if (asked && person !== 'wait') { log(`pc: ${person} for ${asked.name}`); link.answerPairing(asked.id, person === 'allow'); }
     }),
     ...(withDirect ? { createDirect: (o) => createDirect({ ...o, stun, udpPeerAllowed: loopback, interfaces: () => ({}) }) } : {}),
   });
@@ -105,6 +109,9 @@ class LoggedWebSocket extends WebSocket {
     const done = (text = '') => { res.writeHead(200); res.end(text); };
     const [, verb, what] = req.url.split('/').map(decodeURIComponent);
     if (verb === 'code') return done(new URL(link.startPairing().uri).searchParams.get('c'));
+    if (verb === 'pairing') { person = what; return done(); }
+    if (verb === 'asked') { await until(() => link.status().pairRequest); return done((link.status().pairRequest || {}).match); }
+    if (verb === 'no-request') { const none = await until(() => !link.status().pairRequest); res.writeHead(none ? 200 : 504); return res.end(); }
     if (verb === 'expire') { later += 11 * 60 * 1000; return done(); }
     if (verb === 'remove') { link.removeDevice(what); return done(); }
     if (verb === 'engine') { ready = what === 'on'; return done(); }

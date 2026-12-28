@@ -37,6 +37,10 @@ struct ModelsTests {
         for other in ["{}", #"{"relay_id":null}"#, #"{"relay_id":""}"#, #"{"relay_id":"a b"}"#, #"{"relay_id":5}"#] {
             #expect(try decode(Hello.self, other).relayID == nil, "\(other)")
         }
+        #expect(try decode(Hello.self, #"{"relay_url":"wss://relay.starkllm.com"}"#).relayURL == "wss://relay.starkllm.com")
+        for other in ["{}", #"{"relay_url":null}"#, #"{"relay_url":["wss://relay.starkllm.com"]}"#, #"{"relay_url":"ws://relay.starkllm.com"}"#] {
+            #expect(try decode(Hello.self, other).relayURL == nil, "\(other)")
+        }
         // an older PC sends no level: "work"
         #expect(try decode(Hello.self, "{}").level == "work")
     }
@@ -46,6 +50,8 @@ struct ModelsTests {
         enc.outputFormatting = .sortedKeys
         let pair = String(decoding: try enc.encode(PairRequest(code: "C", name: "iPhone")), as: UTF8.self)
         #expect(pair == #"{"code":"C","name":"iPhone"}"#)
+        let asked = String(decoding: try enc.encode(PairRequest(code: "C", name: "iPhone", nonce: "N")), as: UTF8.self)
+        #expect(asked == #"{"code":"C","name":"iPhone","nonce":"N"}"#)
         let chat = String(decoding: try enc.encode(ChatRequest(workspaceID: 3, message: "Hallo")), as: UTF8.self)
         #expect(chat == #"{"message":"Hallo","stream":true,"use_knowledge_base":false,"workspace_id":3}"#)
         let named = String(decoding: try enc.encode(ChatRequest(workspaceID: 3, message: "Hallo", requestID: "A-1")), as: UTF8.self)
@@ -98,5 +104,17 @@ struct ModelsTests {
         #expect(!Pin.matches(certificateDER: der, pin: "ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa1"))
         #expect(Pin.isFingerprint("ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0"))
         #expect(!Pin.isFingerprint("too-short"))
+    }
+
+    @Test func whyADocumentCouldNotBeRead() throws {
+        func r(_ json: String) throws -> UploadResult { try JSONDecoder().decode(UploadResult.self, from: Data(json.utf8)) }
+        let new = try r(#"{"id":5,"status":"failed","reason":"index_model_mismatch","reindex_helps":true}"#)
+        #expect(new.reason == "index_model_mismatch" && new.reindexHelps && new.readable == false)
+        let old = try r(#"{"id":5,"status":"failed"}"#)
+        #expect(old.reason == nil && !old.reindexHelps && old.readable == false)
+        let odd = try r(#"{"id":5,"status":"indexed","reason":3,"reindex_helps":null}"#)
+        #expect(odd.reason == nil && !odd.reindexHelps && odd.readable == true)
+        #expect(Problem.reason(in: Data(#"{"detail":"x","reason":"empty_file"}"#.utf8)) == "empty_file")
+        #expect(Problem.reason(in: Data(#"{"detail":"x"}"#.utf8)) == nil && Problem.reason(in: Data("<html>".utf8)) == nil)
     }
 }

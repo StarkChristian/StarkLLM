@@ -32,7 +32,7 @@
     <string name="pair_button">إقران</string>
     <string name="pairing_progress">جارٍ الاتصال…</string>
     <string name="error_unreachable">تعذّر الوصول إلى الكمبيوتر. هل هو قيد التشغيل، وهل StarkLLM يعمل، وهل الهاتف والكمبيوتر على شبكة Wi-Fi نفسها؟</string>
-    <string name="error_wrong_pc">أجاب جهاز آخر على عنوان الكمبيوتر، وليس الكمبيوتر المقترن (شهادته مختلفة). لم يُرسَل أي شيء، وتم الاحتفاظ بالإقران. إذا أُعيد تثبيت StarkLLM على الكمبيوتر، فأعد الإقران برمز QR جديد.</string>
+    <string name="error_wrong_pc">أجاب جهاز آخر على عنوان الكمبيوتر، وليس الكمبيوتر المقترن (شهادته مختلفة). لم يُرسَل أي شيء، وتم الاحتفاظ بالإقران. إذا أُعيد تثبيت StarkLLM على الكمبيوتر أو لم يُستخدم هذا الهاتف منذ مدة طويلة، فأعد الإقران برمز QR جديد.</string>
     <string name="error_code_closed">انتهت صلاحية هذا الرمز أو سبق استخدامه. اعرض رمز QR جديدًا على الكمبيوتر.</string>
     <string name="error_wrong_code">لم يقبل الكمبيوتر الرمز. اعرض رمز QR جديدًا على الكمبيوتر.</string>
     <string name="error_too_many">تم إقران عشرة هواتف بهذا الكمبيوتر بالفعل. أزل واحدًا على الكمبيوتر أولًا (الإعدادات ← الهاتف).</string>
@@ -386,4 +386,14 @@
     <string name="error_pair_refused">لم يُسمح لهذا الهاتف على الكمبيوتر. لإعادة المحاولة، اعرض هناك رمز QR جديدًا.</string>
     <string name="error_pair_timeout">لم ينقر أحد على «السماح» على الكمبيوتر في الوقت المحدد. اعرض هناك رمز QR جديدًا وحاول مرة أخرى.</string>
     <string name="error_pair_busy">يسأل الكمبيوتر الآن عن هاتف آخر. أجب عن ذلك الطلب هناك، ثم حاول مرة أخرى.</string>
+    <string name="photo_check_title">تحقق من الصورة</string>
+    <string name="photo_use_anyway">استخدامها على أي حال</string>
+    <string name="photo_take_again">التقاط مرة أخرى</string>
+    <string name="photo_dark">الصورة مظلمة جدًا. يرجى التقاطها مرة أخرى في ضوء أكثر.</string>
+    <string name="photo_bright">الصورة فاتحة جدًا والنص باهت. يرجى التقاطها مرة أخرى بدون فلاش أو ضوء قوي.</string>
+    <string name="photo_blurry">الصورة غير واضحة. يرجى تثبيت الكاميرا والتقاطها مرة أخرى.</string>
+    <string name="photo_small">الصورة صغيرة جدًا، وقد لا تُقرأ بعض الكلمات. يرجى التصوير من مسافة أقرب.</string>
+    <string name="photo_tilted">الصفحة مائلة جدًا في الصورة. يرجى إمساك الكاميرا بشكل مستقيم فوق الصفحة.</string>
+    <string name="photo_cut">جزء من الصفحة مقطوع في الصورة. يرجى التقاطها مرة أخرى بحيث تظهر الصفحة كاملة.</string>
+    <string name="photo_shadow">جزء من الصفحة في الظل. يرجى التقاط الصورة مرة أخرى في ضوء متساوٍ، دون ظل على الصفحة.</string>
 </resources>
