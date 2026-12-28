@@ -68,4 +68,4 @@ Press the globe on a memory to use it in **all my workspaces**, for example your
 
 When a memory has not been used in an answer for half a year, the memory shows **Still true?** with **Yes, still true**, **Change it** and **Delete**. Nothing is ever deleted by itself.
 
-> **Note:** Memory is stored on this PC. When protection is on, the text of your memories is stored encrypted. See [Account and protection](help:account-protection#protection).
+> **Note:** Memory is stored on this computer. When protection is on, the text of your memories is stored encrypted. See [Account and protection](help:account-protection#protection).

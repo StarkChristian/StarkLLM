@@ -283,7 +283,7 @@ def test_ics_is_a_valid_all_day_event_with_alarm():
     assert "SUMMARY:Deadline: Finanzamt Rheinstadt (1.234\\,56 EUR)" in lines
     assert "TRIGGER:-P2DT15H" in lines, "default: 3 days before, at 09:00"
     desc = next(l for l in lines if l.startswith("DESCRIPTION:Bitte"))
-    assert "\;" in desc and "\\," in desc and "Source: Steuer.pdf\\, page 2\\, line 9" in desc
+    assert "\\;" in desc and "\\," in desc and "Source: Steuer.pdf\\, page 2\\, line 9" in desc
 
 
 def test_ics_alarm_for_every_reminder_and_in_german():
@@ -664,3 +664,9 @@ def test_the_calendar_words_in_russian():
     from app.services.deadlines_service import LABELS
     assert set(LABELS["ru"]) == set(LABELS["en"]) and LABELS["ru"]["deadline"] == "Срок"
     assert LABELS["ru"]["source"].format(file="a.pdf", page=2) == "Источник: a.pdf, стр. 2"
+
+
+def test_the_calendar_words_in_hindi():
+    from app.services.deadlines_service import LABELS
+    assert set(LABELS["hi"]) == set(LABELS["en"]) and LABELS["hi"]["deadline"] == "अंतिम तारीख़"
+    assert LABELS["hi"]["source"].format(file="a.pdf", page=2) == "स्रोत: a.pdf, पेज 2"

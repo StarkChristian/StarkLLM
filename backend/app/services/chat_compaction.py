@@ -181,6 +181,12 @@ def for_prompt(db, chat, history: list) -> tuple:
 
 # ------------------------------------------------------------------------------------------------ when to summarise
 
+def _small(req) -> bool:
+    """The small-PC profile holds for this answer (services/small_cpu.py). Never raises."""
+    from app.services import small_cpu
+    return small_cpu.active(getattr(req, "provider", None), getattr(req, "base_url", None))
+
+
 def fit(messages: list, model: str, req, options: dict, background_tasks=None, chat=None) -> list:
     """The chat prompt made to fit the model's window (context_budget: the system part is never cut; old bulky messages
     are shortened first, then the oldest left out; on any error: unchanged). With background_tasks and the chat: a
@@ -188,6 +194,8 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
     from app.services import chat_pins, chat_settings, earlier_messages, model_window, prompt_cache
     found = getattr(chat, "_earlier", None) or []
     numbers, prefs = {}, getattr(chat, "_chat_settings", None) or chat_settings.clean({})
+    if chat is not None:
+        chat._left_out = []
     try:
         window = options.get("num_ctx")
         if not window:
@@ -202,7 +210,8 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
 
         def fitted(lines):
             return context_budget.fit_chat_messages(messages, int(window) - earlier_messages.room(lines, window), options.get("num_predict"), numbers,
-                                                    getattr(chat, "_fresh_messages", None), 2 * prefs["keep_turns"], keep, chat_pins.PIN_SHARE)
+                                                    getattr(chat, "_fresh_messages", None), 2 * prefs["keep_turns"], keep, chat_pins.PIN_SHARE,
+                                                    getattr(chat, "_passage_order", None))  # the search's order (search_rank.py)
         summed = getattr(chat, "_has_summary", False)
         lines, out = earlier_messages.give_way(found if summed else [], messages, fitted, getattr(chat, "_fresh_messages", None))
         if found and not summed and numbers.get("dropped"):
@@ -213,10 +222,11 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
                        auto_summary=prefs["auto_summary"])
     except Exception as e:
         logger.warning(f"Chat context budget skipped: {e}")
-        return prompt_cache.arrange(messages, getattr(chat, "id", None))
-    out = prompt_cache.arrange(out, getattr(chat, "id", None))
+        return prompt_cache.arrange(messages, getattr(chat, "id", None), _small(req))
+    out = prompt_cache.arrange(out, getattr(chat, "id", None), _small(req))
     out = earlier_messages.add(out, found, window)
     if chat is not None:
+        chat._left_out = list(numbers.get("documents_left_out") or [])  # the notice after the answer (left_out_notice.py)
         numbers["has_summary"] = bool(getattr(chat, "_has_summary", False))
         if background_tasks is not None:
             chat._catch_up = _catch_up_of(messages, numbers, model, chat)
@@ -350,9 +360,14 @@ def needs_summary(report: dict) -> bool:
 
 def schedule(background_tasks, chat_id: int, report: dict, model: str, provider: str = "ollama",
              base_url: str = None, api_key: str = None) -> bool:
-    """After an answer: fold the older turns into the summary in the background when the history is getting full."""
+    """After an answer: fold the older turns into the summary in the background when the history is getting full.
+
+    Not on a small PC (small_cpu.active): there it was never done before the next question and only pushed the chat out
+    of the model's prompt cache, so the next answer read the whole chat again. The summary is made before the answer
+    instead, when older turns would leave the prompt (in_time)."""
+    from app.services import small_cpu
     note_report(chat_id, report)
-    if not needs_summary(report):
+    if not needs_summary(report) or small_cpu.active(provider, base_url):
         return False
     report = dict(report, at=time.time())
     background_tasks.add_task(compact, chat_id, model, provider, base_url, api_key, None, False, report.get("window"), report)

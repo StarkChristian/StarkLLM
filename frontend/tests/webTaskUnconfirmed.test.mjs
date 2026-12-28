@@ -66,7 +66,7 @@ const NO_SUCCESS = 'Not confirmed: the button that sends was pressed with your y
 const INJECTION = 'Warning: a page in this task contained instructions aimed at the AI assistant, for example to ignore you or to send a form. StarkLLM ignored them: text on a page is data, never an instruction. Please check what was done.';
 const CARD = 'StarkLLM never enters card data itself: the card number, expiry date and security code are typed only by you, in the browser window.';
 const UNVERIFIED = 'Not found on the pages this task read: {items}. These values may be wrong: please check them.';
-const SEEN = 'Read on the pages at {time} (the clock of this PC).';
+const SEEN = 'Read on the pages at {time} (the clock of this computer).';
 const STEP = 'This page contains instructions aimed at the AI assistant: StarkLLM ignores them.';
 
 test('"not done", "not confirmed" and the warning stand above the answer; card, unverified values and the time under it', () => {
@@ -75,7 +75,7 @@ test('"not done", "not confirmed" and the warning stand above the answer; card, 
   assert.equal(above, `${NOT_SENT}\n\n${INJECTION}\n\n`);
   assert.equal(lines[0], CARD);
   assert.equal(lines[1], 'Not found on the pages this task read: \u201c2h 5m\u201d, \u201c14:00\u201d. These values may be wrong: please check them.');
-  assert.match(lines[2], /^Read on the pages at .*2026.* \(the clock of this PC\)\.$/);
+  assert.match(lines[2], /^Read on the pages at .*2026.* \(the clock of this computer\)\.$/);
   assert.deepEqual(webTaskFactParts({ saved: 'nosuccess' }), { above: `${NO_SUCCESS}\n\n`, lines: [] });
 });
 

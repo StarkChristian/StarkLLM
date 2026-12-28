@@ -56,8 +56,12 @@ ADDED_COLUMNS = (
     ("users", "answer_language", "TEXT"),
     ("users", "call_me", "TEXT"),
     ("users", "memory_settings", "TEXT"),   # "Use memory" and "Look into earlier chats" (services/chat_recall.py)
+    ("users", "hint_settings", "TEXT"),   # "Show hints before deadlines" (services/hints_service.py)
+    ("hint_states", "scope", "TEXT"),     # a hint choice goes with its letter (models.DOCUMENT_LINKED)
+    ("hint_states", "document_id", "INTEGER"),
     # attachments of saved mails (services/mail_files.py)
     ("documents", "parent_id", "INTEGER"),
+    ("chats", "temporary", "INTEGER"),   # 2.10: a chat kept only while it is open (services/temporary_chat.py)
     # "Use memory" is off for new workspaces; the workspaces that exist when this column is added keep it on
     # (services/chat_recall.py, docs/design/proactive.md 5.1)
     ("workspaces", "memory_on_by_default", "INTEGER NOT NULL DEFAULT 1"),
