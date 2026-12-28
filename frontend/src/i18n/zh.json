@@ -3136,6 +3136,10 @@
   "When this is on, StarkLLM looks for the answer in the documents of your Knowledge Base.": "打开后，StarkLLM 会在您知识库的文档中查找答案。",
   "When this is on, StarkLLM searches the web for the answer. Your question goes to the search service.": "打开后，StarkLLM 会在网上查找答案。您的问题会发送给搜索服务。",
   "Speak instead of typing. StarkLLM writes your words into the message box.": "用说话代替打字。StarkLLM 会把您说的话写进消息框。",
+  "Show the words while I speak": "说话时显示文字",
+  "Your words appear while you speak. When you stop, the whole recording is written down once more with the speech model you chose, and that text goes into the message box.": "您说话时文字会随之出现。您停下后，整段录音会用您选择的语音模型再写一遍，这段文字会放进消息框。",
+  "Writing slower than you speak…": "文字跟不上您说话的速度…",
+  "Heard so far": "目前听到的内容",
   "Sends your message. The Enter key does the same.": "发送您的消息。按 Enter 键也一样。",
   "Stops the answer that is being written.": "停止正在写的回答。",
   "Opens the list of what you can add to your message.": "打开可以添加到消息中的内容列表。",
@@ -3286,5 +3290,15 @@
   "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "“{name}”想要连接到这台电脑。只有当您的手机显示相同的代码时才允许：",
   "“{name}” wants to connect to this computer.": "“{name}”想要连接到这台电脑。",
   "This phone shows no code. Allow it only if you are pairing it right now.": "这部手机没有显示代码。只有在您正在配对它时才允许。",
-  "It may ask questions and read. You can allow more below.": "它可以提问和阅读。您可以在下方允许更多。"
+  "It may ask questions and read. You can allow more below.": "它可以提问和阅读。您可以在下方允许更多。",
+  "Check the photo": "请检查照片",
+  "Use anyway": "仍然使用",
+  "Choose another": "选择其他照片",
+  "The photo is too dark. Please take it again in more light.": "照片太暗了。请在更亮的地方重新拍摄。",
+  "The photo is too bright and the text is pale. Please take it again without flash or strong light.": "照片太亮，文字很淡。请不要用闪光灯或强光，重新拍摄。",
+  "The photo is blurry. Please hold the phone still and take it again.": "照片模糊。请拿稳手机，重新拍摄。",
+  "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "照片太小，有些字可能看不清。请使用更大的照片，或靠近一些拍摄。",
+  "The page is very crooked in the photo. Please hold the phone straight above the page.": "照片里的页面太歪了。请把手机平稳地放在页面正上方拍摄。",
+  "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "照片中页面有一部分被截掉了。请重新拍摄，让整页都在画面里。",
+  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "页面有一部分在阴影里。请在光线均匀的地方重新拍摄，不要让阴影落在页面上。"
 }

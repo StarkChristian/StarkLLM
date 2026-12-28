@@ -10,8 +10,8 @@ const question = () => ({
   title: 'StarkLLM',
   message: t('Should StarkLLM be fully offline?'),
   detail: [
-    t('Fully offline: StarkLLM refuses new connections to the internet and to other devices. No update check, no downloads, no web search, no online AI providers, no phone; only the AI engine on this PC is used. Other programs and the operating system are not controlled by this switch.'),
-    t('The first start needs the internet once to download the engine and an AI model. Stay online for now and switch to fully offline afterwards, unless the engine and a model are already on this PC.'),
+    t('Fully offline: StarkLLM refuses new connections to the internet and to other devices. No update check, no downloads, no web search, no online AI providers, no phone; only the AI engine on this computer is used. Other programs and the operating system are not controlled by this switch.'),
+    t('The first start needs the internet once to download the engine and an AI model. Stay online for now and switch to fully offline afterwards, unless the engine and a model are already on this computer.'),
     t('You can change this at any time in Settings > Privacy and permissions. Everything StarkLLM connects to is listed there.')
   ].join('\n\n'),
   online: t('Stay online (recommended for the first start)'),

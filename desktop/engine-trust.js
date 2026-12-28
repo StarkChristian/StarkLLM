@@ -44,7 +44,7 @@ function localFetch(url, { method = 'GET', headers = {}, body, signal, timeoutMs
   return new Promise((resolve, reject) => {
     const u = new URL(url);
     if (u.protocol !== 'http:' || u.hostname !== '127.0.0.1') {
-      reject(new Error(`not an address of this PC: ${u.hostname}`));
+      reject(new Error(`not an address of this computer: ${u.hostname}`));
       return;
     }
     const data = body == null ? null : Buffer.from(body);

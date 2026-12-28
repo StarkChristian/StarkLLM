@@ -3137,6 +3137,10 @@
   "When this is on, StarkLLM looks for the answer in the documents of your Knowledge Base.": "Com esta opção ativada, o StarkLLM procura a resposta nos documentos da sua Base de conhecimento.",
   "When this is on, StarkLLM searches the web for the answer. Your question goes to the search service.": "Com esta opção ativada, o StarkLLM pesquisa a resposta na web. Sua pergunta é enviada ao serviço de pesquisa.",
   "Speak instead of typing. StarkLLM writes your words into the message box.": "Fale em vez de digitar. O StarkLLM escreve suas palavras na caixa de mensagem.",
+  "Show the words while I speak": "Mostrar as palavras enquanto falo",
+  "Your words appear while you speak. When you stop, the whole recording is written down once more with the speech model you chose, and that text goes into the message box.": "Suas palavras aparecem enquanto você fala. Quando você para, a gravação inteira é escrita mais uma vez com o modelo de fala que você escolheu, e esse texto vai para a caixa de mensagem.",
+  "Writing slower than you speak…": "A escrita está mais lenta do que a sua fala…",
+  "Heard so far": "Ouvido até agora",
   "Stops the answer that is being written.": "Interrompe a resposta que está sendo escrita.",
   "Sends your message. The Enter key does the same.": "Envia sua mensagem. A tecla Enter faz o mesmo.",
   "Your next message is a normal question again.": "Sua próxima mensagem volta a ser uma pergunta normal.",
@@ -3286,5 +3290,15 @@
   "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "“{name}” quer se conectar a este computador. Permita somente se o seu celular mostrar o mesmo código:",
   "“{name}” wants to connect to this computer.": "“{name}” quer se conectar a este computador.",
   "This phone shows no code. Allow it only if you are pairing it right now.": "Este celular não mostra nenhum código. Permita somente se você estiver pareando agora.",
-  "It may ask questions and read. You can allow more below.": "Ele pode fazer perguntas e ler. Você pode permitir mais abaixo."
+  "It may ask questions and read. You can allow more below.": "Ele pode fazer perguntas e ler. Você pode permitir mais abaixo.",
+  "Check the photo": "Confira a foto",
+  "Use anyway": "Usar mesmo assim",
+  "Choose another": "Escolher outra",
+  "The photo is too dark. Please take it again in more light.": "A foto está escura demais. Tire de novo com mais luz.",
+  "The photo is too bright and the text is pale. Please take it again without flash or strong light.": "A foto está clara demais e o texto está fraco. Tire de novo sem flash e sem luz forte.",
+  "The photo is blurry. Please hold the phone still and take it again.": "A foto está tremida. Segure o celular firme e tire de novo.",
+  "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "A foto é muito pequena e algumas palavras podem não ser lidas. Use uma foto maior ou tire mais de perto.",
+  "The page is very crooked in the photo. Please hold the phone straight above the page.": "A página está muito torta na foto. Segure o celular reto sobre a página.",
+  "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "Parte da página ficou cortada na foto. Tire de novo com a página inteira na imagem.",
+  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "Parte da página está na sombra. Tire a foto de novo com luz uniforme, sem sombra na página."
 }

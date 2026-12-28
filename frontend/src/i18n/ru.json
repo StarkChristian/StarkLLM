@@ -3286,5 +3286,19 @@
   "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "«{name}» хочет подключиться к этому компьютеру. Разрешайте, только если ваш телефон показывает тот же код:",
   "“{name}” wants to connect to this computer.": "«{name}» хочет подключиться к этому компьютеру.",
   "This phone shows no code. Allow it only if you are pairing it right now.": "Этот телефон не показывает код. Разрешайте, только если вы привязываете его прямо сейчас.",
-  "It may ask questions and read. You can allow more below.": "Он может задавать вопросы и читать. Больше можно разрешить ниже."
+  "It may ask questions and read. You can allow more below.": "Он может задавать вопросы и читать. Больше можно разрешить ниже.",
+  "Show the words while I speak": "Показывать слова, пока я говорю",
+  "Your words appear while you speak. When you stop, the whole recording is written down once more with the speech model you chose, and that text goes into the message box.": "Ваши слова появляются, пока вы говорите. Когда вы закончите, вся запись ещё раз переводится в текст выбранной вами моделью распознавания речи, и этот текст попадает в поле сообщения.",
+  "Heard so far": "Услышано на данный момент",
+  "Writing slower than you speak…": "Текст записывается медленнее, чем вы говорите…",
+  "Check the photo": "Проверьте фото",
+  "Use anyway": "Все равно использовать",
+  "Choose another": "Выбрать другое",
+  "The photo is too dark. Please take it again in more light.": "Фото слишком темное. Сфотографируйте, пожалуйста, еще раз при лучшем освещении.",
+  "The photo is too bright and the text is pale. Please take it again without flash or strong light.": "Фото слишком светлое, и текст бледный. Сфотографируйте, пожалуйста, еще раз без вспышки и яркого света.",
+  "The photo is blurry. Please hold the phone still and take it again.": "Фото размыто. Держите, пожалуйста, телефон неподвижно и сфотографируйте еще раз.",
+  "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "Фото очень маленькое, поэтому некоторые слова могут не прочитаться. Возьмите, пожалуйста, фото побольше или снимите ближе.",
+  "The page is very crooked in the photo. Please hold the phone straight above the page.": "Страница на фото сильно перекошена. Держите, пожалуйста, телефон ровно над страницей.",
+  "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "Часть страницы на фото обрезана. Сфотографируйте, пожалуйста, еще раз так, чтобы вся страница была в кадре.",
+  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "Часть страницы в тени. Сфотографируйте, пожалуйста, еще раз при ровном свете, без тени на странице."
 }

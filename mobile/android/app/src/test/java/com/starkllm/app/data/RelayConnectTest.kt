@@ -33,7 +33,7 @@ class RelayConnectTest {
 
     @Test
     fun closingTheSocketEndsAConnectThatWaitsForTheRelay() {
-        val socket = RelaySocket(silentRelay(), "a".repeat(22), OkHttpClient())
+        val socket = RelaySocket(silentRelay(), RelayIds("a".repeat(22)), OkHttpClient())
         val error = AtomicReference<Throwable?>(null)
         val connecting = thread { try { socket.connect(InetSocketAddress.createUnresolved(Relay.HOST, 443), 20_000) } catch (e: Throwable) { error.set(e) } }
         val until = System.currentTimeMillis() + 5_000
