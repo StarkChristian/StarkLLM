@@ -392,7 +392,7 @@ def test_a_half_space_between_two_arabic_letters_is_allowed_in_a_new_name():
     for n in good:
         assert may_be_new(stored_form(n)), n
     bad = [f"{z}\u0639\u0644\u06cc", f"\u0639\u0644\u06cc{z}", f"\u0639\u0644\u06cc{z}{z}\u0631\u0636\u0627", f"\u0639\u0644\u06cc {z}\u0631\u0636\u0627", f"\u0639\u0644\u06cc{z} \u0631\u0636\u0627", f"a{z}b", f"\u0639\u0644\u06cc{z}a", f"a{z}\u0639", f"\u06f1{z}\u06f2", f"\u0639{z}\u06f2", f"\u0639\u0644\u06cc{z}-\u0631\u0636\u0627", f"\u0639\u0640{z}\u0639", f"\u0639\u064e{z}\u0639",
-           f"\u0639{z}\u060c", z, f"{z}{z}", f"\u0639\u200d\u0639", f"\u0639\u200b\u0639", f"\u0639\u200f\u0639", f"\u0639\u200e\u0639", f"\u0639\u061c\u0639", f"\u0639\u2060\u0639", f"\u0639\ufeff\u0639", f"\u0639\u00ad\u0639", f"\u0639{z}\u200d\u0639", f"\u0639\u202b\u0639", "\u0915\u200c\u0915"]
+           f"\u0639{z}\u060c", z, f"{z}{z}", "\u0639\u200d\u0639", "\u0639\u200b\u0639", "\u0639\u200f\u0639", "\u0639\u200e\u0639", "\u0639\u061c\u0639", "\u0639\u2060\u0639", "\u0639\ufeff\u0639", "\u0639\u00ad\u0639", f"\u0639{z}\u200d\u0639", "\u0639\u202b\u0639", "\u0915\u200c\u0915"]
     for n in bad:
         assert not may_be_new(stored_form(n)), repr(n)
     assert stored_form(f" {ALI} ") == ALI and ALI.encode("utf-8") == "\u0639\u0644\u06cc".encode() + b"\xe2\x80\x8c" + "\u0631\u0636\u0627".encode()
@@ -584,8 +584,6 @@ def test_the_command_takes_a_name_with_a_half_space(tmp_path):
     again = "import io, sys; sys.stdin = io.StringIO('secret123\\n'); from app.create_account import main; assert main(['x', '\u0639\u0644\u06cc\u0631\u0636\u0627']) == 1; sys.stdin = io.StringIO('secret123\\n'); assert main(['x', 'a\u200cb']) == 1"
     _fresh(tmp_path, again, SECRET_KEY="e" * 64, PYTHONIOENCODING="utf-8")
     import json as j
-    import subprocess
-    import sys
     # the file that names the last signed-in account
     data = (tmp_path / "data" / "active_session.json").read_text(encoding="utf-8")
     assert j.loads(data)["username"] == ALI
