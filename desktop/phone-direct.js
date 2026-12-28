@@ -58,7 +58,7 @@ function isGlobalV6(address) {
   if (net.isIP(a) !== 6 || a.includes('.')) return false;
   const first = parseInt(a.split(':')[0] || '0', 16);
   if ((first & 0xe000) !== 0x2000) return false;
-  if (/^2001:0?db8:/.test(a) || /^2002:/.test(a) || /^2001:0{0,4}:/.test(a)) return false;
+  if (/^2001:0?db8:/.test(a) || a.startsWith('2002:') || /^2001:0{0,4}:/.test(a)) return false;
   return true;
 }
 
@@ -96,19 +96,19 @@ function sourceFor(address, interfaces = () => os.networkInterfaces()) {
     let s;
     try {
       s = dgram.createSocket('udp6');
-    } catch (e) {
+    } catch {
       fallback();
       return;
     }
-    const done = (a) => { try { s.close(); } catch (e) { /* closed */ } if (isGlobalV6(a)) resolve(a); else fallback(); };
+    const done = (a) => { try { s.close(); } catch { /* closed */ } if (isGlobalV6(a)) resolve(a); else fallback(); };
     s.on('error', () => done(null));
     try {
       s.connect(9, address, () => {
         let a = null;
-        try { a = s.address().address; } catch (e) { /* none */ }
+        try { a = s.address().address; } catch { /* none */ }
         done(a);
       });
-    } catch (e) {
+    } catch {
       done(null);
     }
   });
@@ -147,7 +147,7 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
     try {
       guard.record({ feature: 'phone_direct', host: kind === 'mapped' ? 'router port (no valid key)' : 'direct connection (no valid key)',
         purpose: 'A connection without a valid key of a paired phone was closed before anything was read', method: 'IN', outcome: 'blocked', error: 'no key' });
-    } catch (e) {
+    } catch {
       // the list is not essential here
     }
   }
@@ -259,14 +259,14 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
       mine.running = Math.max(0, mine.running - 1);
     };
     // recorded once per phone connection, without the phone's address (it changes with every network)
-    guard.record({ feature: 'phone_direct', host: 'paired phone (IPv6, direct)', purpose: 'Phones away from home: this PC connects to a paired phone directly (encrypted end to end, the phone shows its key first)', scheme: 'tcp', method: 'OUT' });
+    guard.record({ feature: 'phone_direct', host: 'paired phone (IPv6, direct)', purpose: 'Phones away from home: this computer connects to a paired phone directly (encrypted end to end, the phone shows its key first)', scheme: 'tcp', method: 'OUT' });
     const attempt = () => {
       if (stopped || finished || now() > deadline || guard.isOffline()) { end(); return; }
       let settled = false;
       let s;
       try {
         s = connectImpl({ host: address, port: p, localAddress: local, localPort, family: 6 });
-      } catch (e) {
+      } catch {
         end();
         return;
       }
@@ -277,7 +277,7 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
         settled = true;
         clearTimer(timer);
         outgoing.delete(s);
-        try { s.destroy(); } catch (x) { /* closed */ }
+        try { s.destroy(); } catch { /* closed */ }
         if (e && (e.code === 'EADDRINUSE' || e.code === 'EADDRNOTAVAIL')) { end(); return; }
         setTimer(attempt, PUNCH_GAP_MS);
       }
@@ -318,8 +318,8 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
         stunLogged = t;
         try {
           guard.record({ feature: 'phone_direct', host: server.host, port: server.port, scheme: 'udp', method: 'OUT',
-            purpose: 'Phones away from home: asks a public STUN server (Cloudflare) how the internet sees this PC (address and port only), for a direct connection over UDP' });
-        } catch (e) { /* the list is not essential here */ }
+            purpose: 'Phones away from home: asks a public STUN server (Cloudflare) how the internet sees this computer (address and port only), for a direct connection over UDP' });
+        } catch { /* the list is not essential here */ }
       },
       onStream: (stream, info) => {
         if (stopped || guard.isOffline()) { stream.destroy(); return; }
@@ -336,7 +336,7 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
     if (stopped || guard.isOffline()) return { error: 'offline' };
     if (typeof session !== 'string' || !/^[0-9a-f]{16}$/.test(session)) return { error: 'bad-session' };
     let idHex;
-    try { idHex = Buffer.from(String(keyId || ''), 'base64url').toString('hex'); } catch (e) { return { error: 'bad-key' }; }
+    try { idHex = Buffer.from(String(keyId || ''), 'base64url').toString('hex'); } catch { return { error: 'bad-key' }; }
     prune();
     const k = keys.get(idHex);
     if (!k || k.deviceId !== deviceId) return { error: 'bad-key' };
@@ -367,7 +367,7 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
       mine.running = Math.max(0, mine.running - 1);
       return { error: refuse === 'offline' ? 'no-address' : refuse };
     }
-    guard.record({ feature: 'phone_direct', host: 'paired phone (UDP, direct)', purpose: 'Phones away from home: this PC and a paired phone send each other a few UDP packets to open a direct way (encrypted end to end, the phone shows its key first)', scheme: 'udp', method: 'OUT' });
+    guard.record({ feature: 'phone_direct', host: 'paired phone (UDP, direct)', purpose: 'Phones away from home: this computer and a paired phone send each other a few UDP packets to open a direct way (encrypted end to end, the phone shows its key first)', scheme: 'udp', method: 'OUT' });
     const info = { deviceId, kind: 'udp', counted: true };
     const started = ep.expect(session, { key: k.key, candidates: theirs, info });
     udpAsked.delete(session);
@@ -417,7 +417,7 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
       stopped = true;
       unlisten();
       if (endpoint) { endpoint.stop(); endpoint = null; }
-      for (const s of [...pending, ...outgoing]) { try { s.destroy(); } catch (e) { /* closed */ } }
+      for (const s of [...pending, ...outgoing]) { try { s.destroy(); } catch { /* closed */ } }
       pending.clear();
       outgoing.clear();
       keys.clear();

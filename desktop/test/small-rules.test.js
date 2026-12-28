@@ -6,6 +6,7 @@ const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { spawnSync } = require('child_process');
+require('../testdata/no-electron');
 
 // in a process of its own, with a fake Electron
 function run(code, env = {}) {

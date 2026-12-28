@@ -147,12 +147,12 @@ def warning_line(warnings: List[Dict]) -> str:
 
 def ask(user_id: int, question: str, model: str = None) -> Dict:
     """A question answered by the local model from the documents, with the chat's safety checks."""
-    from app.services.llm_service import llm_service
-    from app.core.config import settings
+    from app.services.llm_service import llm_service, local_or_default
 
+    model = local_or_default(model)   # the documents go only to a model of this PC
     ready = prepare(user_id, question)
     passages, warnings = ready["passages"], ready["warnings"]
-    result = llm_service.generate_chat(model or settings.DEFAULT_TEXT_MODEL,
+    result = llm_service.generate_chat(model,
                                        [{"role": "system", "content": ready["system"]}, {"role": "user", "content": question}])
     return {"answer": (result.get("message") or {}).get("content", ""),
             "sources": sorted({p["file"] for p in passages}), "warnings": warnings}

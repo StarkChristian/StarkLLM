@@ -2,6 +2,7 @@
 // models and whether they fit this PC, and the online AI provider. Its key is not here: utils/cloudKey.js keeps it.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { installedChoice } from '../utils/modelChoice';
+import { placeOf } from '../utils/modelPlace';
 import { saveKey } from '../utils/cloudKey';
 import { language } from '../i18n';
 
@@ -16,6 +17,7 @@ const storedProvider = () => ({ provider: stored('llm_provider') || 'ollama', ba
 export function useGeneration(token, currentModel, onModel) {
   const [me, setMe] = useState(null);           // the account; null until it is loaded (nothing is saved before that)
   const [models, setModels] = useState([]);
+  const [places, setPlaces] = useState({});     // where each installed model runs (utils/modelPlace.js)
   const [fits, setFits] = useState({});
   const [best, setBest] = useState(null);       // the best installed chat model for this PC
   const [pc, setPc] = useState(null);           // the hardware and the model recommended for it
@@ -30,7 +32,7 @@ export function useGeneration(token, currentModel, onModel) {
       values.current = { default_model: d.default_model || null, temperature: d.temperature ?? USUAL.temperature, top_p: d.top_p ?? USUAL.top_p, max_tokens: d.max_tokens ?? null };
       setMe({ ...d, ...values.current });
     });
-    get('/api/v1/chat/models').then((d) => { if (d?.models) setModels(d.models); });
+    get('/api/v1/chat/models').then((d) => { if (d?.models) setModels(d.models); if (d?.places) setPlaces(d.places); });
     get(`/api/v1/chat/models/detailed?language=${language()}`).then((d) => {
       setBest(d?.best_chat || null);
       if (d?.models) setFits(Object.fromEntries(d.models.filter((m) => m?.name && m.fit).map((m) => [m.name, { ...m.fit, grade: m.language_grade }])));
@@ -74,6 +76,8 @@ export function useGeneration(token, currentModel, onModel) {
 
   return {
     me, put, show, online, useLocal, useOnline, chooseModel, pc, fits, best,
+    // 'cloud': the chosen model runs on Ollama's servers; 'unknown': the engine did not say, so nothing is claimed
+    places, place: online.provider === 'ollama' ? placeOf(shown.model, places) : 'unknown',
     model: shown.model, missing: shown.replaced ? wanted : '', models: models.filter((m) => !isEmbeddingModel(m) || m === shown.model),
   };
 }

@@ -30,7 +30,7 @@ function errorText(code) {
     case 'incomplete': return t('Please enter the server, the user name, the password and the workspace.');
     case 'password_needed': return t('Please enter the password or app password.');
     case 'busy': return t('A check is already running.');
-    case 'no-key-store': return t('This PC has no safe place for the password (the Windows key store is not available).');
+    case 'no-key-store': return t('This computer has no safe place for the password (the Windows key store is not available).');
     default: return t('The check failed.');
   }
 }
@@ -39,7 +39,11 @@ function outcomeText(item) {
   switch (item.outcome) {
     case 'imported': return t('Imported');
     case 'duplicate': return t('Already there');
-    case 'skipped': return item.detail === 'too_large' ? t('Skipped: too large') : t('Skipped: the file does not match its type');
+    case 'skipped': return ({
+      too_large: t('Skipped: too large'),
+      too_many: t('Skipped: too many attachments in one mail'),
+      unreadable: t('Skipped: the mail could not be read'),
+    })[item.detail] || t('Skipped: the file does not match its type');
     default: return errorText(item.detail);
   }
 }

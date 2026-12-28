@@ -5,6 +5,7 @@ import PromptTemplateModal from './PromptTemplateModal';
 import AddMenu from './AddMenu';
 import ModeChips from './ModeChips';
 import DictationNotes from './DictationNotes';
+import LiveTranscript from './LiveTranscript';
 import HintButton from './HoverHint';
 import NoticeQuestion from './NoticeQuestion';
 import { useToast } from './Toast';
@@ -21,7 +22,7 @@ import { draftKey } from '../utils/drafts';
 import { workingText } from '../utils/dictation';
 import useDictation from '../hooks/useDictation';
 
-export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings }) {
+export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, cloudModel = false, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings }) {
   const toast = useToast();
   const terminalOff = terminalToggle(privacyLevel, t); // Confidential: the terminal chip is off, with the reason
   // what is typed and the image of the next question, kept per chat until it is sent (utils/drafts.js); the image
@@ -32,6 +33,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   // the picker of the second model is a mode of the chat (App.jsx): a new chat closes it (§54)
   const setComparePicking = onSetComparePicking;
   const [installedModels, setInstalledModels] = useState([]);
+  const [modelPlaces, setModelPlaces] = useState({});   // where each of them runs (utils/modelPlace.js)
   const openComparePicker = async () => {
     setComparePicking(true);
     try {
@@ -39,6 +41,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
       const j = await res.json();
       // chat models only: no embedding models
       setInstalledModels((j.models || []).filter(m => !/embed|bge-|nomic|clip/i.test(m)));
+      setModelPlaces(j.places || {});
     } catch {
       setInstalledModels([]);
     }
@@ -46,7 +49,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   const fileInputRef = useRef(null);
   const imageInputRef = useRef(null);
   const textareaRef = useRef(null);
-  const { isRecording, isTranscribing, duration: recordingDuration, toggleRecording, cancelRecording, dictationSent, lookForModel, notes: dictationNotes } =
+  const { isRecording, isTranscribing, duration: recordingDuration, toggleRecording, cancelRecording, dictationSent, lookForModel, live: liveWords, notes: dictationNotes } =
     useDictation({ token, workspaceId: activeWorkspace?.id, chat: draftKey(activeWorkspace?.id, chatId), textNow, setText, textareaRef });
   // more than one line in the message box: the pill shape softens to rounded corners
   const [multiline, setMultiline] = useState(false);
@@ -221,7 +224,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   }
   if (onSetCompareModel) {
     modes.compare = { icon: <Columns2 size={18} />, label: t('Compare models'), checked: Boolean(compareModel || comparePicking),
-      description: t('Ask a second model on this PC and see both answers.'),
+      description: t('Ask a second model on this computer and see both answers.'),
       action: () => { if (compareModel || comparePicking) { onSetCompareModel(''); setComparePicking(false); } else openComparePicker(); } };
   }
   if (webTaskAvailable && onChooseTerminalFolder && terminalEnabled()) {
@@ -257,10 +260,26 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
         </div>
       )}
 
+      {/* the chat's model is one of Ollama's cloud models: the same line as for an online AI provider */}
+      {!cloudHost && cloudModel && (
+        <div className={styles.aboveBox}>
+          <button
+            type="button"
+            className={styles.cloudBadge}
+            onClick={onOpenSettings}
+            title={t("Runs on Ollama's servers, not on this computer")}
+            data-testid="cloud-model-badge"
+          >
+            <Cloud size={14} />
+            {t('Cloud: {host} receives your question and document passages', { host: 'ollama.com' })}
+          </button>
+        </div>
+      )}
+
       {pendingImage && (
         <div className={styles.imageChip} role="status">
           <img src={pendingImage.url} alt="" />
-          <span>{t('The image goes with your question to a vision model on this PC.')}</span>
+          <span>{t('The image goes with your question to a vision model on this computer.')}</span>
           <button type="button" onClick={clearImage} title={t('Remove the image')} aria-label={t('Remove the image')}><X size={14} /></button>
         </div>
       )}
@@ -274,11 +293,12 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
         </div>
       )}
       <DictationNotes {...dictationNotes} />
+      <LiveTranscript live={liveWords} />
       <NoticeQuestion chatId={chatId} />
       <div className={`${styles.inputWrapper} ${multiline ? styles.multiline : ''}`}>
         <ModeChips
           useWebTask={useWebTask} onToggleWebTask={onToggleWebTask}
-          compareModel={compareModel} onSetCompareModel={onSetCompareModel} comparePicking={comparePicking} setComparePicking={setComparePicking} installedModels={installedModels}
+          compareModel={compareModel} onSetCompareModel={onSetCompareModel} comparePicking={comparePicking} setComparePicking={setComparePicking} installedModels={installedModels} modelPlaces={modelPlaces}
           useTerminal={useTerminal} terminalFolder={terminalFolder}
           onClearTerminalFolder={() => { onClearTerminalFolder(); if (useTerminal) onToggleTerminal(); }}
         />
@@ -425,7 +445,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
       )}
       {useWebTask && (
         <p className={styles.onlineNote} role="status">
-          {t('StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before buying, booking or sending anything.')}
+          {t('StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before booking or sending anything. Paying, buying, money transfers and signing in are always your own steps: the task stops there.')}
           {webTaskBridge() && webTaskBridge().openBrowser && (
             <button
               type="button"
@@ -461,7 +481,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
       {/* EU AI Act, Article 50(1): always visible under the message box, so every chat makes clear it is an AI */}
       <div className={styles.aiNote} role="note">
         <img src="/lucy-avatar.svg" alt="" width="14" height="14" aria-hidden="true" draggable="false" />
-        <span>{t('AI assistant: answers are generated by AI and can contain mistakes.')}</span>
+        <span>{t('You are talking to an AI, not to a person. Answers can contain mistakes.')}</span>
       </div>
 
       <PromptTemplateModal 

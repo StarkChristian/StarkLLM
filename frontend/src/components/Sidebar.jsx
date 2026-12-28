@@ -25,6 +25,7 @@ import { pageDirection, textDirection, inputDirection } from '../utils/bidi';
 import { fitWords, textMeasure } from '../utils/fitTitle';
 import { isUncensoredName } from '../utils/uncensored';
 import UncensoredMark from './UncensoredMark';
+import CloudMark from './CloudMark';
 
 const NAV_ITEMS = [
   { id: 'dashboard',      label: t('Dashboard'),      icon: LayoutDashboard },
@@ -97,6 +98,7 @@ export default function Sidebar({
   onMoveChat,
   // Model Hub
   currentModel,
+  modelPlace = 'unknown',
   onOpenModelHub,
   onOpenStudio,
   writingChatIds = [], offline = false, webTask = null,
@@ -688,6 +690,8 @@ export default function Sidebar({
         </button>
         {/* a model whose refusals were removed by others: the mark and its explanation (outside the button, so that it can be reached by keyboard) */}
         {currentModel && isUncensoredName(currentModel) && <div style={{ padding: '2px 12px 0' }}><UncensoredMark model={currentModel} /></div>}
+        {/* one of Ollama's cloud models: it does not run on this PC */}
+        {currentModel && modelPlace === 'cloud' && <div style={{ padding: '2px 12px 0' }}><CloudMark place="cloud" /></div>}
         <SidebarTokenMeter token={token} chatId={activeChatId} model={currentModel} writing={(writingChatIds || []).includes(activeChatId)} />
       </div>
 
@@ -715,7 +719,7 @@ export default function Sidebar({
           <div className={styles.avatar} aria-hidden="true">
             {isLocal ? <Monitor size={14} /> : (username ? username[0].toUpperCase() : '?')}
           </div>
-          <span className={styles.username}>{isLocal ? t('This PC') : (username ? <bdi>{username}</bdi> : t('User'))}</span>
+          <span className={styles.username}>{isLocal ? t('This computer') : (username ? <bdi>{username}</bdi> : t('User'))}</span>
           <SidebarStatusDot token={token} />
         </div>
         <div className={styles.footerActions} ref={themePopoverRef} onKeyDown={(e) => { if (e.key === 'Escape' && showThemeMenu) { e.stopPropagation(); setShowThemeMenu(false); } }}>

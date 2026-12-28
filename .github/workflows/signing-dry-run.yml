@@ -79,8 +79,27 @@ jobs:
           STARKLLM_SIGN: test
         run: node build/release-sign.js --app dist/win-unpacked --work "$env:RUNNER_TEMP/release-work" --install-check
 
+      # Only results leave the runner: hashes, the signature check of every .exe and latest.yml. The test-signed
+      # installer and the test certificate stay on the runner (scripts/check-workflows.py, rule "results").
+      - name: Results (hashes, signature checks)
+        if: always()
+        run: |
+          $out = "$env:RUNNER_TEMP/release-work/out"
+          $res = New-Item -ItemType Directory -Force "$env:RUNNER_TEMP/signing-results"
+          if (-not (Test-Path $out)) { 'no output: the signing step did not get that far' | Set-Content "$res/sha256.txt"; exit 0 }
+          Get-ChildItem $out -File | ForEach-Object {
+            '{0}  {1}  {2}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Length, $_.Name
+          } | Set-Content "$res/sha256.txt"
+          Get-ChildItem $out -Recurse -File -Filter *.exe | ForEach-Object {
+            $s = Get-AuthenticodeSignature $_.FullName
+            '{0}: {1} | {2} | {3}' -f $_.Name, $s.Status, $s.SignerCertificate.Subject, $s.TimeStamperCertificate.Subject
+          } | Set-Content "$res/signatures.txt"
+          if (Test-Path "$out/latest.yml") { Copy-Item "$out/latest.yml" "$res/latest.yml" }
+          Get-ChildItem $res | ForEach-Object { "--- $($_.Name)"; Get-Content $_.FullName }
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
         with:
-          name: signing-dry-run-release
-          path: ${{ runner.temp }}/release-work/out/
+          name: signing-dry-run-results
+          path: ${{ runner.temp }}/signing-results/
           retention-days: 3
