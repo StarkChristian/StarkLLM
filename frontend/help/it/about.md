@@ -29,7 +29,7 @@ A volte Windows trattiene per un po' un nuovo programma di installazione dopo la
 
 ### Licenza
 
-StarkLLM è gratuito e open source, con licenza Apache License 2.0. È pensato per funzionare in locale: i Suoi dati restano sul Suo PC. Poiché il codice è aperto, può verificare che cosa l'app invia in rete. Si collega a Internet solo per ciò che attiva o richiede Lei stesso. **Impostazioni** > **Privacy e permessi** elenca ogni connessione.
+StarkLLM è gratuito e open source, con licenza Apache License 2.0. È pensato per funzionare in locale: i Suoi dati restano sul Suo computer. Poiché il codice è aperto, può verificare che cosa l'app invia in rete. Si collega a Internet solo per ciò che attiva o richiede Lei stesso. **Impostazioni** > **Privacy e permessi** elenca ogni connessione.
 
 Il software è fornito "così com'è", senza garanzie di alcun tipo.
 

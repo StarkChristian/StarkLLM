@@ -136,7 +136,7 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
     addServer: (entry) => ask({
       message: t('Add this tool server?'),
       intro: entry.transport === 'http'
-        ? t('StarkLLM will connect to this server on this PC and can use its tools. Add it only if you entered it yourself and know it.')
+        ? t('StarkLLM will connect to this server on this computer and can use its tools. Add it only if you entered it yourself and know it.')
         : t('StarkLLM will start this program with your rights, now and each time StarkLLM starts. Add it only if you entered it yourself and know it.'),
       body: entry.transport === 'http' ? `${oneLine(entry.name)}\n${entry.url}` : `${oneLine(entry.name)}\n\n${t('Command')}:\n${commandLine(entry.command, entry.args)}${variables(entry.env)}`,
       button: t('Add')
@@ -149,7 +149,7 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
     }),
     installAdvanced: ({ name, publisher, pkg, args, env }) => ask({
       message: t('Install {name}?', { name: oneLine(name) }),
-      intro: t('This connection is for advanced users: it can run code or change things on this PC.'),
+      intro: t('This connection is for advanced users: it can run code or change things on this computer.'),
       body: `${publisher ? `${publisher}\n` : ''}${pkg || ''}${(args || []).length ? `\n${t('Command')}: ${commandLine('…', args)}` : ''}${variables(env)}`,
       button: t('Install')
     }),
@@ -176,7 +176,7 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
     }),
     useCloudModel: ({ model, host }) => ask({
       message: t('Use this cloud model for tasks?'),
-      intro: t('The AI model {model} does not run on this PC: it runs at {host}. Everything it works with is sent there: the pages it reads, and with a project folder your files and the output of commands.', { model: oneLine(model), host: oneLine(host) }),
+      intro: t('The AI model {model} does not run on this computer: it runs at {host}. Everything it works with is sent there: the pages it reads, and with a project folder your files and the output of commands.', { model: oneLine(model), host: oneLine(host) }),
       body: `${fieldText(model)}\n-> ${fieldText(host)}`,
       button: t('Allow')
     }),
@@ -189,7 +189,7 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
     // a tool on this PC for StarkLLM's browser (local-allow.js): the address as the browser will use it
     allowLocalTool: ({ origin }) => ask({
       message: t('Allow this local tool for Lucy by StarkLLM?'),
-      intro: t('Lucy by StarkLLM will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.'),
+      intro: t('Lucy by StarkLLM will be able to open this address on this computer, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.'),
       body: fieldText(origin),
       button: t('Allow')
     }),
@@ -201,16 +201,16 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       button: t('Allow')
     }),
     forgetKey: () => ask({
-      message: t('Remove the key of the protection from this PC?'),
+      message: t('Remove the key of the protection from this computer?'),
       intro: t('Say yes only if protection was turned off. While it is on, your data could not be opened without this key.'),
       button: t('Remove')
     }),
     phone: ({ what, name = '' }) => ask({
       message: t('Allow this for phones?'),
       intro: {
-        pair: t('A new phone can be paired with this PC. It can then read your chats and documents.'),
+        pair: t('A new phone can be paired with this computer. It can then read your chats and documents.'),
         manage: t('The phone {name} may start a backup and switch StarkLLM to fully offline.', { name: oneLine(name) }),
-        away: t('Phones that are paired can reach this PC away from home, over the internet.'),
+        away: t('Phones that are paired can reach this computer away from home, over the internet.'),
         router: t('StarkLLM opens a port on your home router for paired phones.')
       }[what],
       body: t('Say yes only if you chose this yourself just now in Settings.'),

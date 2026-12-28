@@ -9,8 +9,18 @@ const http = require('http');
 const tls = require('tls');
 const { Duplex } = require('stream');
 const WebSocket = require('ws');
-const { createRelay } = require('./server');
+const { createRelay, LIMITS } = require('./server');
 const { createPhoneLink, DEVICE_HEADER } = require('../desktop/phonelink');
+
+// pairing waits for "Allow" on the computer (desktop/pair-confirm.js): here the test allows it
+async function allowWhenAsked(link) {
+  for (let i = 0; i < 500; i++) {
+    const r = link.status().pairRequest;
+    if (r) return link.answerPairing(r.id, true);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  throw new Error('no pairing request');
+}
 const { createRelayClient } = require('../desktop/phone-relay');
 const { createGuard } = require('../desktop/netguard');
 const { fingerprintOf } = require('../desktop/selfcert');
@@ -62,13 +72,18 @@ test('a phone allowed away from home reaches its PC through the relay; others do
   const guard = createGuard({ dir: null });
   const link = createPhoneLink({
     dir: path.join(dir, 'pc'), guard, getApi: () => ({ url: `http://127.0.0.1:${engine.address().port}`, token: 'LOCAL' }),
-    interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1',
+    interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1', createHome: null,
     relayUrl: `ws://127.0.0.1:${relayPort}`, createRelay: (o) => createRelayClient({ ...o, WebSocketImpl: WebSocket }),
   });
   t.after(() => { link.stop(); relayServer.close(); engine.close(); fs.rmSync(dir, { recursive: true, force: true }); });
 
   await link.setEnabled(true);
-  const q = new URL(link.startPairing().uri).searchParams;
+  // "Phones away from home" off: the QR code names no relay (the PC does not contact it)
+  assert.strictEqual(new URL(link.startPairing().uri).searchParams.get('i'), null);
+  assert.strictEqual(new URL((await link.preparePairing()).uri).searchParams.get('i'), null);
+  // on: the pairing's id is registered at the relay before the QR code names it
+  link.setAway(true);
+  const q = new URL((await link.preparePairing()).uri).searchParams;
   assert.strictEqual(q.get('r'), `ws://127.0.0.1:${relayPort}`);
   const id = q.get('i');
   assert.match(id, /^[A-Za-z0-9_-]{22}$/);
@@ -79,11 +94,11 @@ test('a phone allowed away from home reaches its PC through the relay; others do
       let text = ''; res.on('data', (c) => { text += c; }); res.on('end', () => resolve(JSON.parse(text)));
     });
     req.on('error', reject);
-    req.end(JSON.stringify({ code: q.get('c'), name: 'Phone A' }));
+    req.end(JSON.stringify({ code: q.get('c'), name: 'Phone A' })); allowWhenAsked(link).catch(reject);
   });
   const headers = { [DEVICE_HEADER]: paired.token };
 
-  // away from home is off: the PC is not at the relay
+  // this phone is not allowed away from home yet: the PC is not at the relay with its id
   await assert.rejects(phoneRequest(relayPort, id, q.get('f'), { path: '/phone/v1/hello', headers }), (e) => e.status === 404);
 
   // on for the PC, but not for this phone: the PC does not even connect to the relay
@@ -133,12 +148,16 @@ test('relay ids per phone: a removed phone is refused at the relay, an id takes 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'relay-'));
   const engine = http.createServer((req, res) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end('{"ok":true}'); });
   await new Promise((r) => engine.listen(0, '127.0.0.1', r));
+  // every pairing registers its id before its QR code is shown: more new ids from this one address than a minute allows
+  const perAddress = LIMITS.registrationsPerAddress;
+  LIMITS.registrationsPerAddress = 20;
+  t.after(() => { LIMITS.registrationsPerAddress = perAddress; });
   const { server: relayServer } = createRelay({ dataDir: path.join(dir, 'relay') });
   await new Promise((r) => relayServer.listen(0, '127.0.0.1', r));
   const relayPort = relayServer.address().port;
   const makeLink = () => createPhoneLink({
     dir: path.join(dir, 'pc'), guard: createGuard({ dir: null }), getApi: () => ({ url: `http://127.0.0.1:${engine.address().port}`, token: 'LOCAL' }),
-    interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1',
+    interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1', createHome: null,
     relayUrl: `ws://127.0.0.1:${relayPort}`, createRelay: (o) => createRelayClient({ ...o, WebSocketImpl: WebSocket }),
   });
   let link = makeLink();
@@ -146,16 +165,17 @@ test('relay ids per phone: a removed phone is refused at the relay, an id takes 
   await link.setEnabled(true);
   const https = require('https');
   const pairPhone = async (name) => {
-    const q = new URL(link.startPairing().uri).searchParams;
+    const q = new URL((await link.preparePairing()).uri).searchParams;
     const paired = await new Promise((resolve, reject) => {
       const req = https.request({ host: '127.0.0.1', port: link.status().port, method: 'POST', path: '/phone/v1/pair', rejectUnauthorized: false }, (res) => {
         let text = ''; res.on('data', (c) => { text += c; }); res.on('end', () => resolve(JSON.parse(text)));
       });
       req.on('error', reject);
-      req.end(JSON.stringify({ code: q.get('c'), name }));
+      req.end(JSON.stringify({ code: q.get('c'), name })); allowWhenAsked(link).catch(reject);
     });
     return { id: q.get('i'), pin: q.get('f'), device: paired.device_id, headers: { [DEVICE_HEADER]: paired.token } };
   };
+  link.setAway(true);
   const a = await pairPhone('Phone A');
   const b = await pairPhone('Phone B');
   assert.notStrictEqual(a.id, b.id, 'each pairing has its own relay id');
