@@ -111,6 +111,35 @@ struct RelayTests {
         #expect(await problem(last) == .tooManyTries)
     }
 
+    @Test func thePersonAtThePcDecides() async throws {
+        let harness = try await RelayHarness.start()
+        defer { harness.stop() }
+        let pc = harness.info
+        let phone = try PhoneLink(addresses: ["127.0.0.1"], port: pc.homePort, fingerprint: pc.fingerprint, token: nil)
+        func problem(_ code: String) async -> Problem? {
+            do { _ = try await phone.pair(code: code, deviceName: "x", nonce: PairMatch.nonce()); return nil }
+            catch { return (error as? APIError)?.problem }
+        }
+
+        // both sides show the same six digits; the phone leaves: nothing is asked any more, and the code stays open
+        _ = try await harness.pc("pairing/wait")
+        let nonce = PairMatch.nonce()
+        let asking = Task { try await phone.pair(code: pc.code, deviceName: "one", nonce: nonce) }
+        let shown = try await harness.pc("asked")
+        #expect(shown == PairMatch.code(pairingCode: pc.code, fingerprint: pc.fingerprint, nonce: nonce))
+        #expect(await problem(pc.code) == .pairingBusy, "one request at a time")
+        asking.cancel()
+        await #expect(throws: (any Error).self) { _ = try await asking.value }
+        _ = try await harness.pc("no-request")
+        _ = try await harness.pc("pairing/allow")
+        #expect(await problem(pc.code) == nil, "the same code after Cancel")
+
+        _ = try await harness.pc("pairing/refuse")
+        let next = try await harness.pc("code")
+        #expect(await problem(next) == .pairingRefused)
+        #expect(await problem(next) == .codeClosed)
+    }
+
     @Test func aSecondPhoneAndTheSameOneAgain() async throws {
         let harness = try RelayHarness.start()
         defer { harness.stop() }

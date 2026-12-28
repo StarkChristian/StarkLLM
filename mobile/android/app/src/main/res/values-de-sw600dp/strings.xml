@@ -41,6 +41,7 @@
     <string name="privacy_switch_note">Das Gerät kann es nur privater machen. Zurück geht es am Computer.</string>
     <string name="language_system">Sprache des Geräts</string>
     <string name="deadlines_kept">Auf diesem Gerät gespeichert. Kann veraltet sein.</string>
+    <string name="error_wrong_pc">An der Adresse des Computers hat ein anderes Gerät geantwortet, nicht der gekoppelte Computer (sein Zertifikat ist anders). Es wurde nichts gesendet, die Kopplung bleibt bestehen. Wurde StarkLLM auf dem Computer neu installiert oder dieses Gerät lange nicht verwendet, koppeln Sie neu mit einem neuen QR-Code.</string>
     <string name="pair_allow_title">Dieses Gerät am Computer erlauben</string>
     <string name="pair_allow_body">StarkLLM auf dem Computer zeigt den Namen dieses Geräts und einen Code. Klicken Sie dort nur auf „Erlauben“, wenn es derselbe Code ist:</string>
     <string name="error_pair_refused">Dieses Gerät wurde am Computer nicht erlaubt. Zeigen Sie dort einen neuen QR-Code an, um es noch einmal zu versuchen.</string>

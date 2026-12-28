@@ -23,7 +23,9 @@ def test_documents_too_large_lose_their_last_passages_and_the_question_stays():
     system = out[0]["content"]
     assert out[-2]["content"] == messages[3]["content"]          # the question is still there
     assert system.startswith("RULES before") and system.endswith("RULES after")
-    assert "payslip-0.pdf" in system and "payslip-39.pdf" not in system  # the last (lowest ranked) passages went
+    # the last (lowest ranked) passages went; the note after the documents names them
+    assert "[Document: payslip-0.pdf" in system and "[Document: payslip-39.pdf" not in system
+    assert "payslip-39.pdf" in system[system.index(f"<<<{END_DATA}>>>"):]
     head, history, tail = cb.split_prompt(out)
     budget = 16384 - cb.estimate_messages(head + tail) - cb.answer_tokens(None) - cb.safety_margin(16384)
     assert budget >= cb.estimate_messages(history[-1:])

@@ -7,9 +7,12 @@ extension Problem {
         switch self {
         case .unreachable: String(localized: "error_unreachable_ios")
         case .unreachableAway: String(localized: "error_unreachable_away_ios")
-        case .wrongPC: String(localized: "error_wrong_pc")
+        case .wrongPC: String(localized: "error_wrong_pc_ios")
         case .codeClosed: String(localized: "error_code_closed")
         case .wrongCode: String(localized: "error_wrong_code")
+        case .pairingRefused: String(localized: "error_pair_refused_ios")
+        case .pairingTimeout: String(localized: "error_pair_timeout")
+        case .pairingBusy: String(localized: "error_pair_busy_ios")
         case .tooManyDevices: String(localized: "error_too_many_ios")
         case .unpaired: String(localized: "error_unpaired_ios")
         case .pcOffline: String(localized: "error_pc_offline_ios")

@@ -14,7 +14,7 @@ Abra el **Centro de ayuda** con el botón **?** o `F1`. Mientras no haya ningún
 - Si su modelo de IA se ejecuta en este ordenador, además escribe una respuesta breve a partir de esas partes. Solo usa la ayuda y lo que la aplicación sabe de sí misma (por ejemplo, quién la creó): si la ayuda no responde a la pregunta, muestra el propio texto de la ayuda.
 - Si la ayuda no dice nada al respecto, responde **No encontré nada sobre esto en la ayuda.** y ofrece **Preguntar al soporte** y **Sugerir una mejora**.
 
-Su pregunta nunca sale de este ordenador. Lucy funciona en todos los modos de privacidad, también en Sin conexión y Confidencial, y nunca usa un proveedor de IA en línea ni un modelo en la nube.
+StarkLLM nunca envía su pregunta fuera de este ordenador. Lucy funciona en todos los modos de privacidad, también en Sin conexión y Confidencial, y nunca usa un proveedor de IA en línea ni un modelo en la nube.
 
 ## Enviar una pregunta o una sugerencia {#support}
 
