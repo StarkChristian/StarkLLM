@@ -17,6 +17,8 @@
 //   /sources/<json>        what the engine saves about the sources of each answer (none: an answer without documents)
 //   /old                   the phone link of a PC up to 2.8.3: it knows no Stop
 //   /document/<status>     the state of every uploaded document: processing (at first), indexed, failed
+//   /pair/<answer>         how the person at the PC answers the next pairings: allow (at first), refuse, timeout, busy
+//   /asked                 the pairings the PC asked about: the phone's name and the six digits shown (none: no nonce)
 //   /log                   what the engine saw: questions, uploads, dictations, done
 // It stops when its standard input closes (the test ended).
 'use strict';
@@ -45,6 +47,13 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
   const running = new Map(), ended = new Map();   // request_id -> what stops that answer, or its saved message
   const open = new Set();
   const guard = createGuard({ dir: null });
+  // the person at the PC (pair-confirm.js): answers each pairing at once, as /pair/<answer> says
+  let pairAnswer = 'allow';
+  const asked = [];
+  const createConfirm = () => ({
+    ask: async ({ name: phone, match }) => { asked.push({ name: phone, match }); return pairAnswer; },
+    answer: () => false, current: () => null, cancel: () => {},
+  });
 
   const engine = http.createServer((req, res) => {
     const parts = [];
@@ -144,7 +153,7 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
     getApi: () => ({ url: ready ? `http://127.0.0.1:${engine.address().port}` : null, token: signedIn ? 'LOCAL' : null }),
     now: () => Date.now() + later,
     interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }),
-    firstPort: 0, listenHost: '127.0.0.1',
+    firstPort: 0, listenHost: '127.0.0.1', createConfirm,
     actions: { 'backup-now': async () => ({ ok: true }), 'go-offline': async () => { guard.setOffline(true); await link.start(); } },
   });
   await link.setEnabled(true);
@@ -173,6 +182,8 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
       CHAT_FIELDS.delete('request_id');
       return done();
     }
+    if (verb === 'pair') { pairAnswer = a; return done(); }
+    if (verb === 'asked') return done(JSON.stringify(asked));
     if (verb === 'log') return done(JSON.stringify({ ...log, chats: [...chats].map(([id, c]) => ({ id, messages: c.messages })) }));
     res.writeHead(404);
     return res.end();
