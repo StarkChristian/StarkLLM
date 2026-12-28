@@ -41,6 +41,7 @@
     <string name="privacy_switch_note">设备只能让它更私密。要恢复，请在电脑上更改。</string>
     <string name="language_system">设备语言</string>
     <string name="deadlines_kept">保存在此设备上，可能不是最新的。</string>
+    <string name="error_wrong_pc">在电脑的地址上响应的是另一台设备，而不是已配对的电脑（其证书不同）。没有发送任何内容，配对已保留。如果电脑上重新安装了 StarkLLM，或这台设备长时间未使用，请使用新的二维码重新配对。</string>
     <string name="pair_allow_title">在电脑上允许这台设备</string>
     <string name="pair_allow_body">电脑上的 StarkLLM 会显示这台设备的名称和一个代码。只有代码相同时，才在电脑上点击“允许”：</string>
     <string name="error_pair_refused">电脑上没有允许这台设备。如要重试，请在电脑上显示新的二维码。</string>

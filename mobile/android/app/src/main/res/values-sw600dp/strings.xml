@@ -41,6 +41,7 @@
     <string name="privacy_switch_note">The device can only make it more private. To go back, change it on the computer.</string>
     <string name="language_system">Device language</string>
     <string name="deadlines_kept">Saved on this device. May be out of date.</string>
+    <string name="error_wrong_pc">Another device answered at the computer\'s address, not the paired computer (its certificate differs). Nothing was sent, and the pairing is kept. If StarkLLM was reinstalled on the computer or this device was not used for a long time, pair again with a new QR code.</string>
     <string name="pair_allow_title">Allow this device on the computer</string>
     <string name="pair_allow_body">StarkLLM on the computer shows this device\'s name and a code. Click \"Allow\" there only if it is the same code:</string>
     <string name="error_pair_refused">This device was not allowed on the computer. To try again, show a new QR code there.</string>

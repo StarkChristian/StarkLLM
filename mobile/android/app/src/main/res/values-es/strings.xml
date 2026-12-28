@@ -32,7 +32,7 @@
     <string name="pair_button">Vincular</string>
     <string name="pairing_progress">Conectando…</string>
     <string name="error_unreachable">No se puede acceder al ordenador. ¿Está encendido, funciona StarkLLM y están el teléfono y el ordenador en la misma wifi?</string>
-    <string name="error_wrong_pc">En la dirección del ordenador respondió otro dispositivo, no el ordenador vinculado (su certificado es distinto). No se envió nada y la vinculación se mantiene. Si se reinstaló StarkLLM en el ordenador, vuelva a vincular con un código QR nuevo.</string>
+    <string name="error_wrong_pc">En la dirección del ordenador respondió otro dispositivo, no el ordenador vinculado (su certificado es distinto). No se envió nada y la vinculación se mantiene. Si se reinstaló StarkLLM en el ordenador o este teléfono no se ha usado durante mucho tiempo, vuelva a vincular con un código QR nuevo.</string>
     <string name="error_code_closed">Este código ha caducado o ya se usó. Muestre un código QR nuevo en el ordenador.</string>
     <string name="error_wrong_code">El ordenador no aceptó el código. Muestre un código QR nuevo en el ordenador.</string>
     <string name="error_too_many">Ya hay diez teléfonos vinculados con este ordenador. Quite uno primero en el ordenador (Ajustes &gt; Teléfono).</string>

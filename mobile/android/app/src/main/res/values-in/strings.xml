@@ -32,7 +32,7 @@
     <string name="pair_button">Sandingkan</string>
     <string name="pairing_progress">Menghubungkan…</string>
     <string name="error_unreachable">Komputer tidak dapat dijangkau. Apakah komputer menyala, StarkLLM berjalan, dan ponsel serta komputer berada di Wi-Fi yang sama?</string>
-    <string name="error_wrong_pc">Perangkat lain menjawab di alamat komputer, bukan komputer yang disandingkan (sertifikatnya berbeda). Tidak ada yang dikirim, dan penyandingan tetap tersimpan. Jika StarkLLM dipasang ulang di komputer, sandingkan lagi dengan kode QR baru.</string>
+    <string name="error_wrong_pc">Perangkat lain menjawab di alamat komputer, bukan komputer yang disandingkan (sertifikatnya berbeda). Tidak ada yang dikirim, dan penyandingan tetap tersimpan. Jika StarkLLM dipasang ulang di komputer atau ponsel ini sudah lama tidak dipakai, sandingkan lagi dengan kode QR baru.</string>
     <string name="error_code_closed">Kode ini sudah kedaluwarsa atau sudah dipakai. Tampilkan kode QR baru di komputer.</string>
     <string name="error_wrong_code">Komputer tidak menerima kode ini. Tampilkan kode QR baru di komputer.</string>
     <string name="error_too_many">Sepuluh ponsel sudah disandingkan dengan komputer ini. Hapus satu di komputer terlebih dahulu (Pengaturan &gt; Ponsel).</string>

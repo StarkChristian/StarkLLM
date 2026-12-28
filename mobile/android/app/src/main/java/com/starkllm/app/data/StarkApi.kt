@@ -34,6 +34,7 @@ import javax.net.ssl.SSLException
 
 private val JSON_TYPE = "application/json".toMediaType()
 const val DEVICE_HEADER = "X-StarkLLM-Device"
+private const val HELLO = "/phone/v1/hello"
 private const val DIRECT_RETRY_MS = 2 * 60_000L     // a direct way that failed is tried again after this (or a network change)
 private const val KEY_RENEW_MS = 3 * 60_000L         // a new key is asked for when the one in use expires within this
 /** the relay gives the PC 10 s to take a phone (relay/server.js, pcWaitMs): the phone waits that and a little more */
@@ -97,6 +98,10 @@ class StarkApi(
     private val calendar: () -> CalendarChoice = { CalendarChoice.AUTO },
     /** the longest silence of the PC while it answers a read and during the TLS handshake (tests make it short) */
     private val silenceMs: Long = READ_SILENCE_MS,
+    /** the PC's next certificate fingerprint, announced on an earlier hello (PinRollover) */
+    nextPin: String? = null,
+    /** called when a hello changed the pins: the link keeps them (LinkStore.updatePins) */
+    private val onPinsChanged: (Pins) -> Unit = {},
     /** the shared relay id this phone had before the PC gave it one of its own (RelayIds.kt) */
     relayIdBefore: String? = null,
     /** the relay changed (hello named the phone's own id or a relay for a pairing without one, or the move ended): to be kept */
@@ -104,7 +109,8 @@ class StarkApi(
     /** the home addresses did not answer and the way away from home is tried now (the top bar says so) */
     private val onTryingAway: () -> Unit = {},
 ) {
-    private val client = Pinning.client(fingerprint, base, silenceMs)
+    @Volatile private var pins = Pins(fingerprint, nextPin)
+    private val client = Pinning.client({ pins }, base, silenceMs)
     // away from home: the same pinned TLS, over a WebSocket to the StarkLLM relay (RelaySocket.kt)
     // the relay of the pairing; a pairing without one may be given one in hello (relay_url, RelayIds.kt relayToTake)
     private val pairedRelayUrl = relayUrl
@@ -169,9 +175,31 @@ class StarkApi(
     @Volatile private var current: String? = null
 
     constructor(link: Link, base: OkHttpClient = OkHttpClient(), onAddressWorked: (String) -> Unit = {}, onRouteChanged: (Route) -> Unit = {},
-        calendar: () -> CalendarChoice = { CalendarChoice.AUTO }, onRelayIds: (String, String, String?) -> Unit = { _, _, _ -> }, onTryingAway: () -> Unit = {}) :
+        calendar: () -> CalendarChoice = { CalendarChoice.AUTO }, onPinsChanged: (Pins) -> Unit = {}, onRelayIds: (String, String, String?) -> Unit = { _, _, _ -> },
+        onTryingAway: () -> Unit = {}) :
         this(link.addresses, link.port, link.fingerprint, link.token, base, onAddressWorked, link.relayUrl, link.relayId, onRouteChanged, calendar,
-            relayIdBefore = link.relayIdBefore, onRelayIds = onRelayIds, onTryingAway = onTryingAway)
+            nextPin = link.nextPin, onPinsChanged = onPinsChanged, relayIdBefore = link.relayIdBefore, onRelayIds = onRelayIds, onTryingAway = onTryingAway)
+
+    /** the pins in use now (after a hello may have changed them) */
+    val currentPins: Pins get() = pins
+
+    /**
+     * After a hello answered 200: over the current pin it may announce or withdraw the next certificate; over nextPin,
+     * with this phone's token, it makes nextPin the pin (PinRollover).
+     */
+    private fun noteHello(res: Response, hello: Hello) {
+        val seen = res.request.tag(Reached::class.java)?.certificate ?: return
+        val changed = synchronized(this) {
+            val before = pins
+            val after = PinRollover.afterAnswer(before, seen, res.code, token != null, hello)
+            if (after == before) return
+            pins = after
+            before.pin != after.pin
+        }
+        // a connection made on the old certificate is not used again once the new one is the pin
+        if (changed) runCatching { client.connectionPool.evictAll() }
+        onPinsChanged(pins)
+    }
 
     private fun url(address: String, path: String) = "https://${when (address) {
         WAY_RELAY -> Relay.HOST
@@ -240,8 +268,8 @@ class StarkApi(
             val plan = DirectPlan(way, key, udpSignal = ::udpSignal, signal = ::signal)
             val c = Direct.client(client, plan)
             val hello = runCatching {
-                reading(c).newCall(build(WAY_DIRECT, "GET", "/phone/v1/hello", null)).execute().use { res ->
-                    if (res.isSuccessful) json.decodeFromString(Hello.serializer(), res.body.string()) else null
+                reading(c).newCall(build(WAY_DIRECT, "GET", HELLO, null, Reached())).execute().use { res ->
+                    if (res.isSuccessful) json.decodeFromString(Hello.serializer(), res.body.string()).also { noteHello(res, it) } else null
                 }
             }.getOrNull()
             if (hello?.via == "direct") {
@@ -314,6 +342,8 @@ class StarkApi(
         Request.Builder().url(url(address, path)).method(method, body).apply {
             if (reached != null) tag(Reached::class.java, reached)
             if (token != null) header(DEVICE_HEADER, token)
+            // the ready mark: this phone holds the PC's next certificate fingerprint (PinRollover)
+            if (path == HELLO) PinRollover.readyHeader(pins)?.let { header(PinRollover.HEADER, it) }
             header("Accept", "application/json")
             calendar().let { if (it != CalendarChoice.AUTO) header(CalendarChoice.HEADER, it.id) }
         }.build()
@@ -452,10 +482,13 @@ class StarkApi(
         )
     }
 
-    private suspend fun <T> get(path: String, serializer: KSerializer<T>): T = withContext(Dispatchers.IO) {
+    private suspend fun <T> get(path: String, serializer: KSerializer<T>, seen: (Response, T) -> Unit = { _, _ -> }): T = withContext(Dispatchers.IO) {
         val silence = Silence()
-        fun read() = check(execute("GET", path, silence = silence)).use { it.body.string() }
-        val text = try {
+        fun read(): T {
+            val res = check(execute("GET", path, silence = silence))
+            return json.decodeFromString(serializer, res.use { it.body.string() }).also { seen(res, it) }
+        }
+        try {
             read()
         } catch (e: SocketTimeoutException) {
             // silent in the middle of its answer: asked once more
@@ -466,7 +499,6 @@ class StarkApi(
                 throw ApiException(Problem.NO_ANSWER, e2.message.orEmpty())
             }
         }
-        json.decodeFromString(serializer, text)
     }
 
     private suspend fun <T> post(path: String, body: String, serializer: KSerializer<T>): T = withContext(Dispatchers.IO) {
@@ -494,7 +526,7 @@ class StarkApi(
         }
     }
 
-    suspend fun hello(): Hello = heard(get("/phone/v1/hello", Hello.serializer()))
+    suspend fun hello(): Hello = heard(get(HELLO, Hello.serializer(), ::noteHello))
 
     /** the PC named this phone's own relay id (relay_id): new relay connections open with it (RelayIds.kt) */
     private fun heard(hello: Hello): Hello {
@@ -534,8 +566,8 @@ class StarkApi(
             }
         }
         try {
-            val text = check(execute("GET", "/phone/v1/hello", register = { c -> calls += c; if (late.get()) c.cancel() })).use { it.body.string() }
-            heard(json.decodeFromString(Hello.serializer(), text))
+            val res = check(execute("GET", HELLO, register = { c -> calls += c; if (late.get()) c.cancel() }))
+            heard(json.decodeFromString(Hello.serializer(), res.use { it.body.string() }).also { noteHello(res, it) })
         } catch (e: IOException) {
             if (late.get()) throw ApiException(if (relayClient != null) Problem.UNREACHABLE_AWAY else Problem.UNREACHABLE, "no hello within $withinMs ms")
             throw e
