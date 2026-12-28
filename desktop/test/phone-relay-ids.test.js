@@ -216,9 +216,14 @@ const MOVE = require('./fixtures/relay-id-move.json');
 const RELAY_ID = /^[A-Za-z0-9_-]{22,64}$/;
 
 // the rules of the fixture, written out: the reference the phone implementations are compared with
+// the app's own check for relay addresses (Android Relay.validUrl)
+const validRelayUrl = (u) => typeof u === 'string' && u.startsWith('wss://') && u.length <= 200
+  && ((h) => h.includes('.') && !/^(10|127|192\.168|172\.(1[6-9]|2\d|3[01]))\.[\d.]+$/.test(h) && /^[A-Za-z0-9.-]+$/.test(h))(u.slice(6).split('/')[0].split(':')[0]);
+
 function phoneHello(link, hello) {
   const told = hello.relay_id;
-  if (!link.relayUrl || typeof told !== 'string' || !RELAY_ID.test(told)) return { ...link };
+  if (typeof told !== 'string' || !RELAY_ID.test(told)) return { ...link };
+  if (!link.relayUrl) return validRelayUrl(hello.relay_url) ? { ...link, relayUrl: hello.relay_url, relayId: told, oldRelayId: null } : { ...link };
   if (told === link.relayId || told === link.oldRelayId) return { ...link };
   return { ...link, relayId: told, oldRelayId: link.oldRelayId === null ? link.relayId : link.oldRelayId };
 }
