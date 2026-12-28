@@ -1,11 +1,11 @@
 """What the phone keeps when it syncs, so its reminders come while the computer is off (docs/design/proactive.md, 7.3):
 the open deadlines of the next 30 days with the days to remind, and the day each hint starts. Read only."""
 import json
-from datetime import timedelta
+from datetime import date, timedelta
 
 from app.services import deadline_ids
 from app.services.brief_service import DEFAULT_REMIND, PHONE_FIELDS, ahead as brief_ahead
-from app.services.hints_service import MAX_SHOWN, ahead
+from app.services.hints_service import MAX_SHOWN, ahead, hints, working_days_left
 from test_deadlines import TODAY, _server_today_is_the_letters_today, client  # noqa: F401
 from test_document_inbox import _drop, _user
 from test_hints import BILL_LATER, BILL_SOON, _contract, _entry
@@ -26,12 +26,50 @@ def _notice(days, key="ws:1:n:deadline", **extra):
     return _entry(key=key, days=days, notice={"count": 30}, **extra)
 
 
+def _last_start(days, friday_off=False):
+    """The day (from today) the last stage starts for a date `days` ahead: 3 calendar days or 3 working days before."""
+    due = TODAY + timedelta(days=days)
+    return next(k for k in range(days + 1)
+                if days - k <= 3 or working_days_left(TODAY + timedelta(days=k), due, friday_off) <= 3)
+
+
 def test_a_hint_is_listed_on_the_first_day_of_each_stage():
     assert _starts(ahead([_notice(40)], {}, 30)) == [(10, "notice_ahead", 30), (26, "notice_ahead", 14)]
-    assert _starts(ahead([_notice(20)], {}, 30)) == [(0, "notice_ahead", 30), (6, "notice_ahead", 14),
-                                                     (17, "notice_ahead", 3), (21, "overdue", 0)], \
+    assert _starts(ahead([_notice(20)], {}, 30, friday_off=False)) == [
+        (0, "notice_ahead", 30), (6, "notice_ahead", 14), (_last_start(20), "notice_ahead", 3), (21, "overdue", 0)], \
         "the stage it is in now starts today; a date not done becomes overdue the day after"
     assert ahead([_notice(80)], {}, 30) == [], "no stage reached within the days"
+
+
+def _bill(due: str, today: str, **extra):
+    """A bill on a fixed date as the deadline list gives it on a fixed day (the weekdays and holidays are known)."""
+    key = f"ws:1:{due}:payment"
+    return {"key": key, "keys": [key], "kind": "payment", "date": due,
+            "days": (date.fromisoformat(due) - date.fromisoformat(today)).days, "scope": "ws", "document_id": 1,
+            "workspace_id": 1, "filename": "bill.pdf", "sources": [], "done": False, **extra}
+
+
+def test_the_last_stage_counts_working_days_as_the_hints_do():
+    # 31 March 2027, a Wednesday after Easter: Good Friday to Easter Monday are days off, so the 3 working days left
+    # start on Wednesday 24 March (7 days before), not on Sunday 28 March (3 days before)
+    easter = _bill("2027-03-31", "2027-03-21")
+    assert _starts(ahead([easter], {}, 30, friday_off=False)) == [(3, "payment_ahead", 3), (11, "overdue", 0)]
+    shown = [k for k in range(11) if hints([{**easter, "days": 10 - k}], {}, friday_off=False)["hints"]]
+    assert shown[0] == 3, "the phone reminds on the day the computer shows the hint"
+    # Saturday 16 January 2027: with Friday off the 3 working days start on Tuesday 12, without on Wednesday 13
+    saturday = _bill("2027-01-16", "2027-01-02")
+    assert _starts(ahead([saturday], {}, 30, friday_off=True))[0] == (10, "payment_ahead", 3)
+    assert _starts(ahead([saturday], {}, 30, friday_off=False))[0] == (11, "payment_ahead", 3)
+    assert _starts(ahead([_bill("2027-01-16", "2027-01-02", text="\u062a\u0627 \u06f1\u06f4\u06f0\u06f5")],
+                         {}, 30, friday_off=False))[0] == (10, "payment_ahead", 3), "a date line in Arabic script"
+
+
+def test_the_app_language_decides_friday_for_the_phone_too(monkeypatch):
+    from app.core import ui_language
+    saturday = _bill("2027-01-16", "2027-01-02")
+    for language, first in (("fa", 10), ("de", 11)):
+        monkeypatch.setattr(ui_language, "saved", lambda language=language: language)
+        assert ahead([saturday], {}, 30)[0]["in_days"] == first, language
 
 
 def test_an_entry_carries_no_names_or_amounts():
@@ -113,7 +151,9 @@ def test_no_amount_name_or_key_reaches_the_phone():
     assert {h["deadline_key"] for h in got["hints"]} <= {d["key"] for d in got["deadlines"]}, "a hint joins its deadline"
 
 
-def test_api_the_next_30_days_of_the_letters(tmp_path):
+def test_api_the_next_30_days_of_the_letters(tmp_path, monkeypatch):
+    from app.core import ui_language
+    monkeypatch.setattr(ui_language, "saved", lambda: "de")
     ids, headers, _ = _user(tmp_path, [("contract.pdf", _contract(20)), ("Stadtwerke.pdf", BILL_SOON),
                                        ("Steuer.pdf", BILL_LATER)])
     try:
@@ -123,7 +163,7 @@ def test_api_the_next_30_days_of_the_letters(tmp_path):
         assert {_iso(2), _iso(20), _iso(30)} <= {d["date"] for d in body["deadlines"]}
         assert not [w for w in SECRETS if w in r.text], r.text
         starts = {(h["kind"], h["stage"], h["in_days"]) for h in body["hints"]}
-        assert {("payment_ahead", 3, 0), ("payment_ahead", 3, 27), ("notice_ahead", 30, 0), ("notice_ahead", 14, 6),
+        assert {("payment_ahead", 3, 0), ("payment_ahead", 3, _last_start(30)), ("notice_ahead", 30, 0), ("notice_ahead", 14, 6),
                 ("overdue", 0, 3)} <= starts
         # "mark done" on the phone sends the id it has; the computer finds the deadline behind it
         bill = next(d for d in body["deadlines"] if d["date"] == _iso(2))

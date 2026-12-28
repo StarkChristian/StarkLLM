@@ -118,7 +118,7 @@ const RENAMED = {
   'Context size for {model}': 'How much the AI reads at once',
   'Hybrid Search (Vector + TF-IDF)': 'Search by words and by meaning', 'Query Rewriting': 'Put the question into other words', 'Context Compression': 'Leave out repeated sentences',
   'Enable Local MCP Host': 'The AI may ask for tools', list_workspace_files: 'List your files', search_local_kb: 'Search your documents', fetch_cited_chunk: 'Read a passage',
-  'Configured Servers (Local Only)': 'They run inside StarkLLM; nothing leaves this computer.',
+  'Configured Servers (Local Only)': 'They run inside StarkLLM and send nothing out of this computer.',
 };
 // what the pages show: their own texts, and the name of each setting drawn with <SettingRow id> or nameOf (settingsTexts.js)
 const PANELS = readdirSync(new URL('components/', SRC)).filter((f) => f.endsWith('.jsx')).map((f) => read(`components/${f}`)).join('\n');

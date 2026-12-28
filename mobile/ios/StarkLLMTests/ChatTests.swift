@@ -277,6 +277,8 @@ class FakeChat: ChatService, @unchecked Sendable {
     }
     var statuses: [String] = []
     var uploadFails: Problem?
+    var uploadReason: String?
+    var reindexHelps = false
     var uploadHangs = false
     var fileLost = false
     var uploaded: [String] { lock.withLock { _uploaded } }
@@ -332,11 +334,12 @@ class FakeChat: ChatService, @unchecked Sendable {
         if let deadlinesFail { throw APIError(deadlinesFail) }
         return try JSONDecoder().decode(Deadlines.self, from: Data(deadlineList.utf8))
     }
+    func deadlinesAhead() async throws -> DeadlinesAhead? { nil }
     func upload(workspaceID: Int, file: URL, fileName: String, mimeType: String,
                 onProgress: @escaping @Sendable (Double) -> Void) async throws -> UploadResult {
         lock.withLock { _uploaded.append("\(workspaceID) \(fileName) \(mimeType)") }
         if fileLost { throw LinkError.fileUnreadable }
-        if let uploadFails { throw APIError(uploadFails) }
+        if let uploadFails { throw APIError(uploadFails, reason: uploadReason) }
         onProgress(0.5)
         if uploadHangs { try await Task.sleep(for: .seconds(60)) }
         return UploadResult(id: 7, status: "uploading")
@@ -344,7 +347,8 @@ class FakeChat: ChatService, @unchecked Sendable {
     func documentStatus(workspaceID: Int, documentID: Int) async throws -> UploadResult {
         lock.withLock {
             _statusCalls += 1
-            return UploadResult(id: documentID, status: statuses.isEmpty ? "indexed" : statuses.removeFirst())
+            return UploadResult(id: documentID, status: statuses.isEmpty ? "indexed" : statuses.removeFirst(),
+                                reason: uploadReason, reindexHelps: reindexHelps)
         }
     }
     func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?, phoneLanguages: String) async throws -> Transcription {

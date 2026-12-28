@@ -55,6 +55,7 @@ import { startWelcome, tourEndedForLucy } from './utils/lucy';
 import ModelHubModal from './components/ModelHubModal';
 import StudioModal from './components/StudioModal';
 import { useToast } from './components/Toast';
+import { usePhotoCoach } from './components/PhotoCoach';
 import { useChatFolders } from './hooks/useChatFolders';
 import { useInstalledModel } from './hooks/useInstalledModel';
 import { saveChatModel } from './utils/accountModel';
@@ -1616,8 +1617,10 @@ export default function App() {
 
   const { handleExportChat, handleExportAnswer } = chatExportActions({ messages, chats, activeChatId, getHeaders, toast });
 
+  const photoCoach = usePhotoCoach(getHeaders);
   const handleFileUpload = async (file) => {
     if (!activeWorkspace) { toast.warning(t('Please create or select a workspace before uploading files.')); return; }
+    if (!(await photoCoach.ok(file, handleFileUpload))) return; // a dark or blurred photo: "Check the photo" first
     // a new document or recording: the next question is about it, not about the image of the last answer (MSI 42 C)
     setImageFollowUp(null);
     const formData = new FormData();
@@ -1896,6 +1899,7 @@ export default function App() {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
       <PrivacyBar token={token} level={privacyLevel} helpTopic={pageHelp} helpLabel={pageHelpLabel} />
       <EngineRestartLine />
+      {photoCoach.dialog}
       <div style={{ flex: 1, display: 'flex', minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
       <ErrorBoundary>
         {activeView === 'dashboard' && (

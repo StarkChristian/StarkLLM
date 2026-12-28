@@ -19,6 +19,6 @@ struct BidiTests {
 
     @Test func aDeadlineAndALetterLine() throws {
         let doc = try JSONDecoder().decode(RecentDocument.self, from: Data(#"{"id":2,"filename":"eaux.png","sender":"Eaux de Paris","letter_amount":"63,40 EUR"}"#.utf8))
-        #expect(doc.summary(kind: "K", deadlines: []) == "\u{2068}Eaux de Paris\u{2069} · \u{2068}K\u{2069} · \u{2068}63,40 EUR\u{2069}")
+        #expect(doc.summary(kind: "K", deadlines: [], locale: Locale(identifier: "de_DE")) == "\u{2068}Eaux de Paris\u{2069} · \u{2068}K\u{2069} · \u{2068}63,40\u{00A0}EUR\u{2069}")
     }
 }
