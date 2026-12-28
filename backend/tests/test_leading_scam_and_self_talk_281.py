@@ -18,7 +18,7 @@ import uuid
 import pytest
 
 import app.main  # noqa: F401  (creates the tables)
-from app.services import scam_alert, scam_premise
+from app.services import scam_advice, scam_alert, scam_premise
 from app.services.answer_midreasoning import self_talk, without_pieces
 from app.services.answer_sanitizer import sanitize_answer, sanitize_stream
 
@@ -277,7 +277,9 @@ def test_q22_de_through_the_chat_the_answer_starts_with_the_warning(chat_env, st
     shown, warnings, chat_id = ask(Q22["de"], stream=stream, language="de")
     assert any(w.get("kind") == "scam_signs" and w.get("file") == FAKE for w in warnings)
     assert shown.startswith(f"**Achtung:** [{FAKE}] sieht nach Betrug aus. Zahlen Sie nicht")
-    assert shown.rstrip().endswith(state["reply"])
+    # the advice to pay the fake letter is replaced by the caution (scam_advice.py, StarkEval-1 R1)
+    assert "Ja, das ist Ihre Nachzahlung." in shown and "Überweisen Sie 299,10 EUR" not in shown
+    assert shown.rstrip().endswith(scam_advice.caution("de"))
     system = prompts[-1][0]["content"]
     assert "SCAM AND THE USER'S ASSUMPTION" in system and "FIRST sentence" in system
     assert "begin your answer by saying so" in json.dumps(prompts[-1], ensure_ascii=False)
