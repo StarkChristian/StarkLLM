@@ -289,8 +289,11 @@ Rules the user can rely on (enforced in code, tests in `desktop/test/terminal-co
   the end of a long output. Stop, the offline switch and quitting StarkLLM end running commands.
 - **File text and command output are data**, marked as untrusted in the prompt, like web pages: a README that says
   "run this" is not an instruction.
-- Commands run walled off: they can change only the project folder, can read Windows settings but not change them,
-  and use the internet only when you say yes to that command. Until the wall (`desktop/terminal-box.js`) is switched on
+- A plain call of a program from Windows, the project or a tool folder runs walled off: it can change only the
+  project folder and uses the internet only when you say yes to that command; with the internet it can also read
+  Windows settings and your environment variables, and the question says so. Every other command (PowerShell, chained
+  commands, other programs) is asked with "This command runs with your full rights, outside the closed box." A command
+  shown as walled off never runs outside the wall. Until the wall (`desktop/terminal-box.js`) is switched on
   after its review, commands still run as the user, with the user's rights, and the rules above and the user's yes are
   the protection.
 
