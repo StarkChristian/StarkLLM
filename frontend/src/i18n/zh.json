@@ -3317,5 +3317,11 @@
   "Take back the report": "撤回举报",
   "Thank you. The answer is marked on your computer.": "谢谢。这条回答已在您的电脑上标记。",
   "The report is taken back.": "举报已撤回。",
-  "The report could not be saved. Please try again.": "无法保存举报。请重试。"
+  "The report could not be saved. Please try again.": "无法保存举报。请重试。",
+  "What else can I do?": "我还能做什么？",
+  "StarkLLM is made for your documents first. It can also do this:": "StarkLLM 首先是为您的文档而做的。它还可以：",
+  "n8n automations": "n8n 自动化",
+  "On Windows, StarkLLM can do tasks on websites for you in its own browser window. It asks you before important steps.": "在 Windows 上，StarkLLM 可以在自己的浏览器窗口里替您在网站上完成任务。重要步骤之前，它会先询问您。",
+  "Connect your own n8n, and StarkLLM can explain, build and change your workflows. It stays off until you turn it on.": "连接您自己的 n8n 后，StarkLLM 可以解释、创建和更改您的工作流。在您开启之前，它一直处于关闭状态。",
+  "Pair the StarkLLM app for Android to ask about your documents and send photos of letters from your phone.": "配对 Android 版 StarkLLM 应用，即可用手机询问文档内容并发送信件照片。"
 }

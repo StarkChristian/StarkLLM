@@ -3317,5 +3317,11 @@
   "Take back the report": "پس گرفتن گزارش",
   "Thank you. The answer is marked on your computer.": "سپاس. این پاسخ روی رایانه شما علامت خورد.",
   "The report is taken back.": "گزارش پس گرفته شد.",
-  "The report could not be saved. Please try again.": "گزارش ذخیره نشد. لطفاً دوباره امتحان کنید."
+  "The report could not be saved. Please try again.": "گزارش ذخیره نشد. لطفاً دوباره امتحان کنید.",
+  "What else can I do?": "دیگر چه کارهایی می‌توانم بکنم؟",
+  "StarkLLM is made for your documents first. It can also do this:": "StarkLLM پیش از هر چیز برای اسناد شما ساخته شده است. این کارها را هم می‌تواند:",
+  "n8n automations": "خودکارسازی با n8n",
+  "On Windows, StarkLLM can do tasks on websites for you in its own browser window. It asks you before important steps.": "در Windows، StarkLLM می‌تواند در پنجرهٔ مرورگر خودش کارهایی را در وب‌سایت‌ها برایتان انجام دهد. پیش از گام‌های مهم از شما می‌پرسد.",
+  "Connect your own n8n, and StarkLLM can explain, build and change your workflows. It stays off until you turn it on.": "اگر n8n خودتان را وصل کنید، StarkLLM می‌تواند گردش‌کارهایتان را توضیح دهد، بسازد و تغییر دهد. تا آن را روشن نکنید، خاموش می‌ماند.",
+  "Pair the StarkLLM app for Android to ask about your documents and send photos of letters from your phone.": "برنامهٔ StarkLLM برای Android را جفت کنید تا از گوشی دربارهٔ اسنادتان بپرسید و عکس نامه‌ها را بفرستید."
 }

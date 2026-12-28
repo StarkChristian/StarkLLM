@@ -139,7 +139,12 @@ const openReport = async (page, tr = (text) => text) => {
   await dialog.getByRole('radio', { name: tr('Wrong or misleading') }).check();
 };
 // the dialogs saved as pictures with A11Y_SCREENS, for a look before merge (the PR template's screenshot)
-const SCREENS = [['report-answer', openReport]];
+// "What else can I do?" (WhatElse.jsx): the start page of the help centre
+const openWhatElse = async (page, tr = (text) => text) => {
+  await page.keyboard.press('F1');
+  await page.getByRole('dialog', { name: tr('Help centre') }).getByRole('heading', { name: tr('What else can I do?') }).waitFor();
+};
+const SCREENS = [['report-answer', openReport], ['what-else', openWhatElse]];
 const EXTRA = [
   ['dialog/report-answer', (page) => openReport(page)],
   ['inbox/cases', async (page) => { await nav('Inbox')(page); await page.waitForTimeout(500); await page.getByRole('tab', { name: /Cases/ }).click(); await page.getByRole('button', { name: /Stadtwerke/ }).first().click(); }],

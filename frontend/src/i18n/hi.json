@@ -3317,5 +3317,11 @@
   "The answer is marked on your computer. Nothing is sent anywhere else.": "जवाब पर निशान आपके कंप्यूटर पर ही लगता है। कहीं और कुछ नहीं भेजा जाता।",
   "The report could not be saved. Please try again.": "शिकायत सहेजी नहीं जा सकी। कृपया फिर से कोशिश करें।",
   "The report is taken back.": "शिकायत वापस ले ली गई है।",
-  "Wrong or misleading": "ग़लत या गुमराह करने वाला"
+  "Wrong or misleading": "ग़लत या गुमराह करने वाला",
+  "What else can I do?": "और क्या-क्या किया जा सकता है?",
+  "StarkLLM is made for your documents first. It can also do this:": "StarkLLM सबसे पहले आपके दस्तावेज़ों के लिए बना है। यह ये काम भी कर सकता है:",
+  "n8n automations": "n8n ऑटोमेशन",
+  "On Windows, StarkLLM can do tasks on websites for you in its own browser window. It asks you before important steps.": "Windows पर StarkLLM अपनी ब्राउज़र विंडो में आपके लिए वेबसाइटों पर टास्क कर सकता है। अहम कदमों से पहले वह आपसे पूछता है।",
+  "Connect your own n8n, and StarkLLM can explain, build and change your workflows. It stays off until you turn it on.": "अपना n8n जोड़ें, फिर StarkLLM आपके वर्कफ़्लो समझा, बना और बदल सकता है। जब तक आप इसे चालू न करें, यह बंद रहता है।",
+  "Pair the StarkLLM app for Android to ask about your documents and send photos of letters from your phone.": "Android का StarkLLM ऐप जोड़ें, ताकि आप फ़ोन से अपने दस्तावेज़ों के बारे में पूछ सकें और पत्रों की फ़ोटो भेज सकें।"
 }

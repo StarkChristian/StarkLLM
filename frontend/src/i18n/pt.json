@@ -3317,5 +3317,11 @@
   "Take back the report": "Retirar o relato",
   "Thank you. The answer is marked on your computer.": "Obrigado. A resposta está marcada no seu computador.",
   "The report is taken back.": "O relato foi retirado.",
-  "The report could not be saved. Please try again.": "Não foi possível guardar o relato. Tente novamente."
+  "The report could not be saved. Please try again.": "Não foi possível guardar o relato. Tente novamente.",
+  "What else can I do?": "O que mais posso fazer?",
+  "StarkLLM is made for your documents first. It can also do this:": "O StarkLLM foi feito antes de tudo para os seus documentos. Ele também pode:",
+  "n8n automations": "Automações com n8n",
+  "On Windows, StarkLLM can do tasks on websites for you in its own browser window. It asks you before important steps.": "No Windows, o StarkLLM pode fazer tarefas em sites por você, em uma janela de navegador própria. Ele pergunta antes das etapas importantes.",
+  "Connect your own n8n, and StarkLLM can explain, build and change your workflows. It stays off until you turn it on.": "Conecte o seu próprio n8n, e o StarkLLM poderá explicar, criar e alterar seus workflows. Fica desligado até você ligar.",
+  "Pair the StarkLLM app for Android to ask about your documents and send photos of letters from your phone.": "Pareie o aplicativo StarkLLM para Android para perguntar sobre seus documentos e enviar fotos de cartas do celular."
 }

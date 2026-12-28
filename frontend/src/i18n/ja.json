@@ -3317,5 +3317,11 @@
   "Take back the report": "報告を取り消す",
   "Thank you. The answer is marked on your computer.": "ありがとうございます。回答にパソコンで印を付けました。",
   "The report is taken back.": "報告を取り消しました。",
-  "The report could not be saved. Please try again.": "報告を保存できませんでした。もう一度お試しください。"
+  "The report could not be saved. Please try again.": "報告を保存できませんでした。もう一度お試しください。",
+  "What else can I do?": "ほかに何ができますか？",
+  "StarkLLM is made for your documents first. It can also do this:": "StarkLLM はまずドキュメントのためのアプリです。ほかにも次のことができます：",
+  "n8n automations": "n8n の自動化",
+  "On Windows, StarkLLM can do tasks on websites for you in its own browser window. It asks you before important steps.": "Windows では、StarkLLM が専用のブラウザーウィンドウで Web サイト上の作業を代わりに行えます。重要な操作の前には確認します。",
+  "Connect your own n8n, and StarkLLM can explain, build and change your workflows. It stays off until you turn it on.": "ご自身の n8n を接続すると、StarkLLM がワークフローの説明、作成、変更を行えます。オンにするまでは無効のままです。",
+  "Pair the StarkLLM app for Android to ask about your documents and send photos of letters from your phone.": "Android 用 StarkLLM アプリをペアリングすると、スマートフォンからドキュメントについて質問したり、手紙の写真を送ったりできます。"
 }
