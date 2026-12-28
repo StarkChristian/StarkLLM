@@ -4,7 +4,7 @@ summary: Veda che cosa StarkLLM ha letto nelle Sue lettere, le segni come comple
 keywords: posta in arrivo, lettere, posta, scadenze, data di scadenza, pagamento, promemoria, calendario, ics, pratiche, truffa, lettera di risposta, consulente fiscale, commercialista, esportare, zip
 ---
 
-La **Posta in arrivo** mostra che cosa StarkLLM ha letto in ogni nuova lettera o documento: mittente, tipo, data, numeri di riferimento, importi e date. Tutto viene letto su questo PC secondo regole fisse, parola per parola dai Suoi documenti. Controlli la lettera prima di agire.
+La **Posta in arrivo** mostra che cosa StarkLLM ha letto in ogni nuova lettera o documento: mittente, tipo, data, numeri di riferimento, importi e date. Tutto viene letto su questo computer secondo regole fisse, parola per parola dai Suoi documenti. Controlli la lettera prima di agire.
 
 ## Gestire la posta in arrivo {#inbox}
 
@@ -36,4 +36,4 @@ La scheda **Scadenze** elenca ogni scadenza, data di pagamento, termine di disde
 
 Può anche chiedere nella chat fino a quando può disdire un contratto. Se il contratto indica una fine chiara e un preavviso chiaro, la risposta mostra la fine, il preavviso e l'ultimo giorno, così che Lei possa verificarli. Se il contratto lascia spazio a dubbi, StarkLLM non indica alcun giorno e rimanda alla clausola del contratto. L'elenco delle scadenze non mostra la fine di un contratto come ultimo giorno per la disdetta. La risposta può essere sbagliata, quindi verifichi una scadenza importante nel contratto.
 
-I promemoria e i file di calendario restano su questo PC finché non li apre o li condivide Lei.
+I promemoria e i file di calendario restano su questo computer finché non li apre o li condivide Lei.

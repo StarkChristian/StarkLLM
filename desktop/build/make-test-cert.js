@@ -19,32 +19,38 @@ function run(cmd, args, label) {
   return r.stdout;
 }
 
-// returns { pfx, password, pem (certificate only, for STARKLLM_TEST_CA), cn }
-function makeTestCert(dir, cn = TEST_CN) {
+// the PowerShell lines that make the certificate on Windows; the key leaves the certificate store with it
+function windowsScript({ cn, pfx, cer, password, days }) {
+  return [
+    `$c = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN="${cn}"' -KeyAlgorithm RSA -KeyLength 3072 -HashAlgorithm SHA256 -CertStoreLocation Cert:\\CurrentUser\\My -NotAfter (Get-Date).AddDays(${Number(days)})`,
+    `Export-PfxCertificate -Cert $c -FilePath '${pfx}' -Password (ConvertTo-SecureString '${password}' -AsPlainText -Force) | Out-Null`,
+    `Export-Certificate -Cert $c -FilePath '${cer}' | Out-Null`,
+    'Remove-Item $c.PSPath -DeleteKey',
+  ].join('; ');
+}
+
+// returns { pfx, password, pem (certificate only, for STARKLLM_TEST_CA), cn }. days: how long it is valid (a test that
+// moves the clock ahead needs more than the default)
+function makeTestCert(dir, cn = TEST_CN, { days = 2 } = {}) {
   fs.mkdirSync(dir, { recursive: true });
   const password = crypto.randomBytes(12).toString('hex');
   const pfx = path.join(dir, 'test-sign.pfx');
   const pem = path.join(dir, 'test-sign.pem');
   if (process.platform === 'win32') {
-    const ps = [
-      `$c = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN="${cn}"' -KeyAlgorithm RSA -KeyLength 3072 -HashAlgorithm SHA256 -CertStoreLocation Cert:\\CurrentUser\\My -NotAfter (Get-Date).AddDays(2)`,
-      `Export-PfxCertificate -Cert $c -FilePath '${pfx}' -Password (ConvertTo-SecureString '${password}' -AsPlainText -Force) | Out-Null`,
-      `Export-Certificate -Cert $c -FilePath '${path.join(dir, 'test-sign.cer')}' | Out-Null`,
-      'Remove-Item $c.PSPath',
-    ].join('; ');
+    const ps = windowsScript({ cn, pfx, cer: path.join(dir, 'test-sign.cer'), password, days });
     const r = powershell(ps);
     if (r.status !== 0 || !fs.existsSync(pfx)) throw new Error(`New-SelfSignedCertificate failed: ${r.stderr || r.stdout}`);
     return { pfx, password, pem: null, cer: path.join(dir, 'test-sign.cer'), cn };
   }
   const key = path.join(dir, 'test-sign.key');
-  run('openssl', ['req', '-x509', '-newkey', 'rsa:3072', '-nodes', '-keyout', key, '-out', pem, '-days', '2',
+  run('openssl', ['req', '-x509', '-newkey', 'rsa:3072', '-nodes', '-keyout', key, '-out', pem, '-days', String(Number(days)),
     '-subj', `/CN=${cn}`, '-addext', 'keyUsage=critical,digitalSignature', '-addext', 'extendedKeyUsage=codeSigning'], 'openssl req');
   run('openssl', ['pkcs12', '-export', '-inkey', key, '-in', pem, '-out', pfx, '-passout', `pass:${password}`], 'openssl pkcs12');
   fs.rmSync(key, { force: true });
   return { pfx, password, pem, cer: null, cn };
 }
 
-module.exports = { makeTestCert, TEST_CN };
+module.exports = { makeTestCert, windowsScript, TEST_CN };
 
 if (require.main === module) {
   const c = makeTestCert(path.resolve(process.argv[2] || 'test-cert'));

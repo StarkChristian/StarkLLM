@@ -15,7 +15,7 @@ const { modelNoToolsText, smallModelQuestion } = await load('webTaskText.js', [[
 const dict = (code) => JSON.parse(readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
 const CODES = ['de', 'es', 'fr', 'it', 'tr', 'ar', 'fa', 'zh', 'ja'];
 const NO_TOOLS = 'The AI model {model} cannot use tools, so it cannot do this task. Please choose a local model that can use tools, with 14B or more, for example qwen3:14b. StarkLLM does not download a model by itself.';
-const HAVE = 'Already on this PC and suitable: {models}.';
+const HAVE = 'Already on this computer and suitable: {models}.';
 const SMALL = 'The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?';
 
 test('a model without tools: said plainly, with the kind of model that fits and the fitting ones already on the PC', () => {
@@ -23,7 +23,7 @@ test('a model without tools: said plainly, with the kind of model that fits and 
   assert.match(text, /^The AI model gemma3:4b cannot use tools, so it cannot do this task\./);
   assert.match(text, /14B or more, for example qwen3:14b/);
   assert.match(text, /does not download a model by itself\.$/);
-  assert.match(modelNoToolsText('gemma3:4b', ['qwen3:14b', 'qwen3:32b']), /Already on this PC and suitable: qwen3:14b, qwen3:32b\.$/);
+  assert.match(modelNoToolsText('gemma3:4b', ['qwen3:14b', 'qwen3:32b']), /Already on this computer and suitable: qwen3:14b, qwen3:32b\.$/);
   assert.equal(modelNoToolsText('gemma3:4b', []), text);
   assert.equal(modelNoToolsText('gemma3:4b', null), text);
 });

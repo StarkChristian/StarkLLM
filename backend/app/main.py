@@ -180,7 +180,7 @@ from app.core.local_hosts import LOCAL_HOSTS, host_name as _host_name, allowed_h
 async def local_only(request: Request, call_next):
     allowed = _allowed_hosts()
     if _host_name(request.headers.get("host", "")) not in allowed:
-        return JSONResponse({"detail": "StarkLLM answers only on this PC (localhost)."}, status_code=403)
+        return JSONResponse({"detail": "StarkLLM answers only on this computer (localhost)."}, status_code=403)
     origin = request.headers.get("origin")
     if origin and request.method not in ("GET", "HEAD", "OPTIONS"):
         if not _origins.may_use(origin, request.headers.get("host", ""), allowed, request.url.scheme):
@@ -247,6 +247,13 @@ async def generic_exception_handler(request: Request, exc: Exception):
         content={"detail": "Internal server error"},
         headers=extra_headers,
     )
+
+
+@app.get("/alive", include_in_schema=False)
+async def alive():
+    """The desktop app's ping (desktop/engine-watch-core.js): answered by the event loop itself, never by the threads that
+    read documents, so it fails only when the engine cannot answer at all. Nothing else is read or said."""
+    return {"ok": True}
 
 
 @app.get("/health")
@@ -561,7 +568,7 @@ if _STATIC_DIR and os.path.isfile(os.path.join(_STATIC_DIR, "index.html")):
     from fastapi.responses import FileResponse as _FileResponse
 
     _STATIC_ROOT = os.path.realpath(_STATIC_DIR)
-    _NOT_UI = ("api/", "v1/", "launcher/", "health")
+    _NOT_UI = ("api/", "v1/", "launcher/", "health", "alive")
     # the files of the built UI, listed once: no text of a request becomes a path (core/local_paths.py)
     _UI_FILES = {}
     for _dir, _, _names in os.walk(_STATIC_ROOT):
