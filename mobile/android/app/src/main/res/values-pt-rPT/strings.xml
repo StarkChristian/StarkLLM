@@ -37,7 +37,7 @@
     <string name="unpair_confirm">Para usar o StarkLLM de novo, precisa de um novo código QR do computador. Remova também este telemóvel no computador em Configurações &gt; Celular.</string>
     <string name="add_pc">Emparelhar outro computador</string>
     <string name="not_connected">Não ligado</string>
-    <string name="error_not_allowed">O computador não permite isso para este telemóvel. Pode mudar no computador em Configurações &gt; Celular.</string>
+    <string name="error_not_allowed">O computador não permite isso para este telemóvel. Pode mudar no computador em Configurações &gt; Celular. Escolha aí «Perguntar e enviar documentos».</string>
     <string name="share_not_paired">Primeiro emparelhe este telemóvel com o seu computador.</string>
     <string name="home_subtitle">O que quer saber sobre os seus documentos?</string>
     <string name="loading">A carregar…</string>
@@ -172,4 +172,9 @@
     <string name="report_send_preview">É enviado exatamente este texto:</string>
     <string name="pc_too_many_tries">Computador acessível · demasiadas tentativas erradas</string>
     <string name="pc_too_many_tries_short">Demasiadas tentativas erradas</string>
+    <string name="pair_allow_title">Permitir este telemóvel no computador</string>
+    <string name="pair_allow_body">O StarkLLM no computador mostra o nome deste telemóvel e um código. Clique em «Permitir» aí só se for o mesmo código:</string>
+    <string name="error_pair_refused">Este telemóvel não foi permitido no computador. Para tentar de novo, mostre aí um novo código QR.</string>
+    <string name="error_pair_timeout">Ninguém clicou em «Permitir» no computador a tempo. Mostre aí um novo código QR e tente de novo.</string>
+    <string name="error_pair_busy">O computador já está a perguntar sobre outro telemóvel. Responda aí a esse pedido e tente de novo.</string>
 </resources>
