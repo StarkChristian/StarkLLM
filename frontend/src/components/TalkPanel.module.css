@@ -1,0 +1,20 @@
+/* Talk mode above the message box; every colour comes from the theme (Paper, Doodle Night, ...). Logical properties
+   only, so the panel mirrors for Arabic and Persian. */
+.panel { margin: 0 0 8px; padding: 10px 12px; border: 2px solid var(--accent-bright, #888); border-radius: 12px; background: var(--bg-secondary, Canvas); color: var(--text-primary, inherit); }
+.row { display: flex; align-items: flex-start; gap: 12px; }
+.talk { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 16px; border-radius: 24px; border: 2px solid var(--accent, #8c14fc); background: var(--accent, #8c14fc); color: var(--on-accent, #fff); font: inherit; font-weight: 600; cursor: pointer; touch-action: none; user-select: none; }
+.talk.listening { background: transparent; color: var(--text-primary, inherit); border-style: dashed; }
+.talk:disabled { opacity: 0.6; cursor: default; }
+.talk:focus-visible, .close:focus-visible, .options input:focus-visible { outline: 2px solid var(--accent, #8c14fc); outline-offset: 2px; }
+.status { flex: 1; min-width: 0; }
+.status p { margin: 0 0 4px; }
+.step { font-weight: 600; }
+.heard { unicode-bidi: isolate; overflow-wrap: anywhere; }
+.note { color: var(--text-secondary, inherit); }
+.close { padding: 4px; border: 0; background: transparent; color: var(--text-secondary, inherit); cursor: pointer; }
+.options { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; }
+.options label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.privacy { margin: 6px 0 0; font-size: 0.9em; color: var(--text-secondary, inherit); }
+.spin { animation: spin 1.2s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }

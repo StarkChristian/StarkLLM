@@ -1,0 +1,122 @@
+// Talk mode (docs/design/live-voice.md): one conversation by voice. The steps are the same whatever hears and speaks
+// (today the chain speech to text, chat model, text to speech; later one speech-to-speech model):
+//   idle -> starting (the microphone opens) -> listening -> hearing (the speech is written down) -> thinking (the
+//   answer is being written, nothing is spoken yet) -> speaking -> idle
+// nextTurn(step, event, tap) -> [next step, what to do]. tap: "Tap to start and stop" instead of holding the button.
+// Pressing while the answer is spoken (or written) interrupts it and listens at once.
+
+export const STEPS = ['idle', 'starting', 'listening', 'hearing', 'thinking', 'speaking'];
+
+export function nextTurn(step, event, tap = false) {
+  switch (`${step}:${event}`) {
+    case 'idle:press': return ['starting', 'open'];
+    case 'thinking:press':
+    case 'speaking:press': return ['starting', 'interrupt'];
+    case 'starting:ready': return ['listening', null];
+    case 'starting:failed': return ['idle', null];
+    // let go before the microphone was open: nothing was said
+    case 'starting:release': return tap ? ['starting', null] : ['idle', 'discard'];
+    // the window or the button was left while held (another window, Tab): the letting go never arrives, so nothing
+    // is sent; in tap mode the second tap still ends it
+    case 'starting:left':
+    case 'listening:left': return tap ? [step, null] : ['idle', 'discard'];
+    case 'listening:release': return tap ? ['listening', null] : ['hearing', 'stop'];
+    case 'listening:press': return tap ? ['hearing', 'stop'] : ['listening', null];
+    case 'listening:limit': return ['hearing', 'stop'];
+    case 'hearing:heard': return ['thinking', 'send'];
+    case 'hearing:empty':
+    case 'hearing:failed': return ['idle', null];
+    case 'thinking:speaks': return ['speaking', null];
+    case 'thinking:finished':
+    case 'speaking:finished': return ['idle', null];
+    default:
+      if (event === 'cancel') {
+        if (step === 'idle') return ['idle', null];
+        if (step === 'thinking' || step === 'speaking') return ['idle', 'interrupt'];
+        return ['idle', 'discard'];
+      }
+      return [step, null];
+  }
+}
+
+// The chat may not take a spoken question (an answer is still being written, a button to open a site comes first):
+// then no answer comes. Once nothing is being written and no answer is there for this long, Talk stops waiting.
+export const NO_ANSWER_MS = 8000;
+
+/** When the quiet began (null while an answer is there or being written); busy: answer there or being written. */
+export const quietSince = (since, busy, now) => (busy ? null : (since ?? now));
+export const noAnswerYet = (since, now) => since != null && now - since >= NO_ANSWER_MS;
+
+/** Where the question just sent stands in the chat shown, or -1. It is put from `base` on, or up to two places
+ * earlier: a dropped greeting, or an unsent question and its note given way to the same question asked again
+ * (utils/sendProblem.js withoutUnsent). `before`: the messages from before the send (a Set), never the new question,
+ * so an earlier question with the same words is not taken for it. When another chat is shown instead, its answers are
+ * not the one being waited for. */
+export function questionAt(messages, base, question, before = null) {
+  const list = Array.isArray(messages) ? messages : [];
+  const wanted = String(question || '').trim();
+  for (let i = list.length - 1; i >= Math.max(0, base - 2); i -= 1) {
+    const m = list[i];
+    if (m && m.role === 'user' && String(m.content || '').trim() === wanted && !(before && before.has(m))) return i;
+  }
+  return -1;
+}
+
+export const askedHere = (messages, base, question, before = null) => questionAt(messages, base, question, before) >= 0;
+
+/** A new chat gets its id with the first answer: that is the same conversation, and the answer being waited for
+ * is still read aloud (speakAnswer checks with askedHere that it is). Any other change of chat ends what goes on. */
+export const sameConversation = (before, after, waiting) => before == null && after != null && Boolean(waiting);
+
+// a press shorter than this did not mean to speak (hold mode)
+export const SHORTEST_MS = 300;
+export const LONGEST_SECONDS = 120;       // the time the engine keeps a recording (dictation.HOLD_SECONDS)
+
+/** The text the panel shows for a step. t: the translation function. */
+export function stepText(step, t, tap = false) {
+  switch (step) {
+    case 'starting':
+    case 'listening': return tap ? t('Listening… Tap again when you are done.') : t('Listening… Let go when you are done.');
+    case 'hearing': return t('Writing down what you said…');
+    case 'thinking': return t('Thinking…');
+    case 'speaking': return t('Speaking… Press to interrupt.');
+    default: return tap ? t('Tap the button and speak.') : t('Hold the button (or the space bar) and speak.');
+  }
+}
+
+/** The answer to the message sent when the list had `base` messages: the first answer after it, or null. */
+export function answerAfter(messages, base) {
+  const list = Array.isArray(messages) ? messages : [];
+  for (let i = Math.max(0, base); i < list.length; i += 1) {
+    if (list[i] && list[i].role === 'assistant') return { index: i, content: String(list[i].content || '') };
+  }
+  return null;
+}
+
+const KEY = 'starkllm-talk';
+export const DEFAULT_SETTINGS = { tap: false, voice: true };
+
+/** Talk mode's own settings: tap instead of hold, answers read aloud or as text only. */
+export function talkSettings(store = globalThis.localStorage) {
+  try {
+    const saved = JSON.parse(store.getItem(KEY) || '{}');
+    return { tap: saved.tap === true, voice: saved.voice !== false };
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+export function saveTalkSettings(settings, store = globalThis.localStorage) {
+  try { store.setItem(KEY, JSON.stringify({ tap: Boolean(settings.tap), voice: settings.voice !== false })); } catch { /* private window */ }
+}
+
+/** What GET /voice/engines says about a language, as a note for the panel, or ''. */
+export function engineNote(engines, code, t, languageName = (c) => c) {
+  const entry = (engines && engines.languages || []).find((l) => l.language === code);
+  if (!entry) return '';
+  if (entry.tts && entry.tts.engine === 'system' && entry.tts.offer) {
+    return t('There is no voice for {language} on this computer yet.', { language: languageName(code) });
+  }
+  if (entry.stt && entry.stt.poor) return t('The speech model in use makes many mistakes in this language.');
+  return '';
+}
