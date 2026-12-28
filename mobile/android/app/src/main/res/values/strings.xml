@@ -33,7 +33,7 @@
     <string name="pair_button">Pair</string>
     <string name="pairing_progress">Connecting…</string>
     <string name="error_unreachable">The computer cannot be reached. Is it on, is StarkLLM running, and are the phone and the computer on the same Wi-Fi?</string>
-    <string name="error_wrong_pc">Another device answered at the computer\'s address, not the paired computer (its certificate differs). Nothing was sent, and the pairing is kept. If StarkLLM was reinstalled on the computer, pair again with a new QR code.</string>
+    <string name="error_wrong_pc">Another device answered at the computer\'s address, not the paired computer (its certificate differs). Nothing was sent, and the pairing is kept. If StarkLLM was reinstalled on the computer or this phone was not used for a long time, pair again with a new QR code.</string>
     <string name="error_code_closed">This code has expired or was already used. Show a new QR code on the computer.</string>
     <string name="error_wrong_code">The computer did not accept the code. Show a new QR code on the computer.</string>
     <string name="error_too_many">Ten phones are paired with this computer already. Remove one on the computer first (Settings &gt; Phone).</string>

@@ -32,7 +32,7 @@
     <string name="pair_button">Associer</string>
     <string name="pairing_progress">Connexion…</string>
     <string name="error_unreachable">L\'ordinateur est injoignable. Est-il allumé, StarkLLM fonctionne-t-il, et le téléphone et l\'ordinateur sont-ils sur le même Wi-Fi ?</string>
-    <string name="error_wrong_pc">Un autre appareil a répondu à l\'adresse de l\'ordinateur, pas l\'ordinateur associé (son certificat est différent). Rien n\'a été envoyé et l\'association est conservée. Si StarkLLM a été réinstallé sur l\'ordinateur, associez à nouveau avec un nouveau code QR.</string>
+    <string name="error_wrong_pc">Un autre appareil a répondu à l\'adresse de l\'ordinateur, pas l\'ordinateur associé (son certificat est différent). Rien n\'a été envoyé et l\'association est conservée. Si StarkLLM a été réinstallé sur l\'ordinateur ou si ce téléphone n\'a pas été utilisé depuis longtemps, associez à nouveau avec un nouveau code QR.</string>
     <string name="error_code_closed">Ce code a expiré ou a déjà été utilisé. Affichez un nouveau code QR sur l\'ordinateur.</string>
     <string name="error_wrong_code">L\'ordinateur n\'a pas accepté le code. Affichez un nouveau code QR sur l\'ordinateur.</string>
     <string name="error_too_many">Dix téléphones sont déjà associés à cet ordinateur. Retirez-en d\'abord un sur l\'ordinateur (Paramètres &gt; Téléphone).</string>

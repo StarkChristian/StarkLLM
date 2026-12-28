@@ -38,12 +38,18 @@ def files_for(warnings, message: str, top: Optional[str] = None) -> List[str]:
 
 
 class Guard(genuine_claim.Guard):
-    """genuine_claim.Guard with another test: a sentence that advises to follow the document."""
+    """genuine_claim.Guard with another test: a sentence that advises to follow the document. taken gets the sentences
+    taken out: the line of scam_aside after the answer still sees what the model wrote about the letter."""
+
+    def __init__(self, sanitizer, files, code=None, taken: Optional[list] = None):
+        super().__init__(sanitizer, files, code)
+        self.taken = taken if taken is not None else []
 
     def _sentence(self, sentence: str) -> str:
         if not advises(sentence):
             return sentence
         logger.warning("advice to follow a document with scam signs taken out of the answer: %r", sentence.strip()[:160])
+        self.taken.append(sentence.strip())
         lead = genuine_claim._LEAD.match(sentence).group(0)
         tail = sentence[len(sentence.rstrip()):]
         if self.replaced:
@@ -62,14 +68,19 @@ def _files(ct) -> List[str]:
 
 def wrap(sanitizer, ct):
     """The sanitizer itself when the question is about no document with scam signs, else a Guard around it."""
-    files = _files(ct)
-    return Guard(sanitizer, files, getattr(ct, "_answer_code", None)) if files else sanitizer
+    files, ct._advice_taken = _files(ct), []
+    return Guard(sanitizer, files, getattr(ct, "_answer_code", None), ct._advice_taken) if files else sanitizer
+
+
+def taken(ct) -> str:
+    """The sentences the guard took out of this answer (for scam_aside.after_notes), "" when none."""
+    return " ".join(getattr(ct, "_advice_taken", None) or [])
 
 
 def scrub_answer(text: str, ct) -> str:
     """The same for a whole answer."""
-    files = _files(ct)
+    files, ct._advice_taken = _files(ct), []
     if not files or not text:
         return text
-    g = Guard(genuine_claim._Plain(), files, getattr(ct, "_answer_code", None))
+    g = Guard(genuine_claim._Plain(), files, getattr(ct, "_answer_code", None), ct._advice_taken)
     return g.feed(text) + g.finish()
