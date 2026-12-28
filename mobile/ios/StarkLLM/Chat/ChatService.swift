@@ -49,7 +49,7 @@ extension LinkStore {
                                   return choice == .auto ? [] : [(CalendarChoice.header, choice.rawValue)]
                               },
                               onAddressWorked: { [self] in if !readsOnly { try? preferAddress($0, for: pc.id) } },
-                              keepRelayIDs: { [self] in !readsOnly && (try? setRelayIDs($0, for: pc.id)) != nil }, onRouteChanged: { route in
+                              keepRelayIDs: { [self] in !readsOnly && (try? setRelayIDs($0, url: $1, for: pc.id)) != nil }, onRouteChanged: { route in
                                   UserDefaults.standard.set(route != .home, forKey: away)
                                   onRoute(route)
                               },

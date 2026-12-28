@@ -3290,5 +3290,15 @@
   "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "«{name}» می‌خواهد به این رایانه وصل شود. فقط وقتی اجازه دهید که گوشی شما همین کد را نشان دهد:",
   "“{name}” wants to connect to this computer.": "«{name}» می‌خواهد به این رایانه وصل شود.",
   "This phone shows no code. Allow it only if you are pairing it right now.": "این گوشی کدی نشان نمی‌دهد. فقط وقتی اجازه دهید که همین الان در حال جفت کردن آن هستید.",
-  "It may ask questions and read. You can allow more below.": "می‌تواند پرسش کند و بخواند. اجازه‌های بیشتر را می‌توانید در پایین بدهید."
+  "It may ask questions and read. You can allow more below.": "می‌تواند پرسش کند و بخواند. اجازه‌های بیشتر را می‌توانید در پایین بدهید.",
+  "Check the photo": "عکس را بررسی کنید",
+  "Use anyway": "همین را استفاده کنید",
+  "Choose another": "عکس دیگری انتخاب کنید",
+  "The photo is too dark. Please take it again in more light.": "عکس خیلی تاریک است. لطفاً آن را در نور بیشتر دوباره بگیرید.",
+  "The photo is too bright and the text is pale. Please take it again without flash or strong light.": "عکس خیلی روشن است و نوشته‌ها کم‌رنگ‌اند. لطفاً آن را بدون فلاش و نور شدید دوباره بگیرید.",
+  "The photo is blurry. Please hold the phone still and take it again.": "عکس تار است. لطفاً گوشی را ثابت نگه دارید و دوباره عکس بگیرید.",
+  "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "عکس خیلی کوچک است و شاید بعضی کلمه‌ها خوانده نشوند. لطفاً عکس بزرگ‌تری بفرستید یا از نزدیک‌تر عکس بگیرید.",
+  "The page is very crooked in the photo. Please hold the phone straight above the page.": "صفحه در عکس خیلی کج است. لطفاً گوشی را صاف بالای صفحه نگه دارید.",
+  "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "بخشی از صفحه در عکس بریده شده است. لطفاً دوباره عکس بگیرید تا تمام صفحه در تصویر باشد.",
+  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "بخشی از صفحه در سایه است. لطفاً در نور یکنواخت و بدون سایه روی صفحه دوباره عکس بگیرید."
 }

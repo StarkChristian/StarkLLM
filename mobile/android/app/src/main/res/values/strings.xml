@@ -378,4 +378,14 @@
     <string name="error_pair_refused">This phone was not allowed on the computer. To try again, show a new QR code there.</string>
     <string name="error_pair_timeout">Nobody clicked \"Allow\" on the computer in time. Show a new QR code there and try again.</string>
     <string name="error_pair_busy">The computer is already asking about another phone. Answer that request there, then try again.</string>
+    <string name="photo_check_title">Check the photo</string>
+    <string name="photo_use_anyway">Use anyway</string>
+    <string name="photo_take_again">Take again</string>
+    <string name="photo_dark">The photo is too dark. Please take it again in more light.</string>
+    <string name="photo_bright">The photo is too bright and the text is pale. Please take it again without flash or strong light.</string>
+    <string name="photo_blurry">The photo is blurry. Please hold the camera still and take it again.</string>
+    <string name="photo_small">The photo is very small, so some words may not be readable. Please take it closer.</string>
+    <string name="photo_tilted">The page is very crooked in the photo. Please hold the camera straight above the page.</string>
+    <string name="photo_cut">Part of the page is cut off in the photo. Please take it again with the whole page in the picture.</string>
+    <string name="photo_shadow">Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.</string>
 </resources>
