@@ -2,6 +2,7 @@
 import importlib.util
 import os
 import re
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -163,4 +164,45 @@ def test_the_engine_without_docker_writes_the_info_lines_of_the_app_to_its_log(t
 def test_the_native_start_sets_up_logging_after_the_migrations():
     src = (BACKEND_DIR / "serve_native.py").read_text(encoding="utf-8")
     main = src[src.index("def main("):]
-    assert main.index("prepare_database()") < main.index("configure_logging()") < main.index("server.run()")
+    assert main.index("prepare_database()") < main.index("configure_logging()") < main.index("server.run(")
+
+
+def test_a_second_engine_ends_before_it_touches_the_data(tmp_path):
+    """The app crashed while its engine was starting and was opened again: the second engine found out about the taken
+    port last. It had run the migrations and the clean-up of a start by then, and timers of app/main.py kept it alive for
+    half a minute more, reading interrupted documents a second time next to the first engine."""
+    env = {**os.environ, "PYTHONPATH": str(BACKEND_DIR)}
+    with socket.socket() as first:
+        first.bind(("127.0.0.1", 0))
+        first.listen()
+        port = first.getsockname()[1]
+        r = subprocess.run([sys.executable, str(BACKEND_DIR / "serve_native.py"), "--port", str(port)], cwd=tmp_path, env=env,
+                           capture_output=True, text=True, timeout=30)
+    assert r.returncode == serve_native.PORT_TAKEN, r.stderr[-2000:]
+    assert f"port {port} is already in use" in r.stderr
+    assert list(tmp_path.iterdir()) == []   # no data folder, so no database, no migration, no clean-up
+
+
+def test_the_engine_holds_its_port_from_the_start_and_serves_on_it():
+    sock = serve_native.take_port("127.0.0.1", 0)
+    try:
+        port = sock.getsockname()[1]
+        if sys.platform != "linux":   # Linux lets two programs bind the same address until one of them listens
+            with pytest.raises(SystemExit) as end:
+                serve_native.take_port("127.0.0.1", port)
+            assert end.value.code == serve_native.PORT_TAKEN
+        with socket.socket() as client:   # not ready yet: refused, not left waiting
+            assert client.connect_ex(("127.0.0.1", port)) != 0
+    finally:
+        sock.close()
+    main = (BACKEND_DIR / "serve_native.py").read_text(encoding="utf-8")
+    main = main[main.index("def main("):]
+    assert main.index("take_port(") < main.index("os.makedirs(") < main.index("prepare_database()")
+    assert "server.run(sockets=[sock])" in main
+
+
+def test_the_app_knows_the_exit_code_of_a_taken_port():
+    app = BACKEND_DIR.parent / "desktop" / "native-start.js"
+    if not app.is_file():
+        pytest.skip("the app's files are not here")
+    assert f"const PORT_TAKEN = {serve_native.PORT_TAKEN};" in app.read_text(encoding="utf-8")

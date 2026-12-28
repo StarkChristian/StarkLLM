@@ -14,7 +14,9 @@ import os
 os.environ["ORT_DISABLE_TELEMETRY"] = "1"  # before anything else is imported (app/core/onnx_quiet.py)
 
 import argparse
+import errno
 import logging
+import socket
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -76,6 +78,29 @@ def raise_open_files_limit(platform=sys.platform, resource=None, wanted=(10240, 
         except (ValueError, OSError):
             continue
     return soft
+
+
+# the exit code of an engine whose port is taken: the app then waits for the engine that has it (desktop/native-start.js)
+PORT_TAKEN = 98
+
+
+def take_port(host, port):
+    """The first thing an engine does: take its port, before it touches the data. A second engine on the same data (the
+    app crashed while its engine was starting, and was opened again) ends here at once. Before, it found out last: it had
+    already run the migrations and the clean-up of a start, and timers of app/main.py kept it alive, and at work on the
+    same documents, for half a minute more. Bound but not listening: until the engine is ready, connections are refused."""
+    sock = socket.socket(socket.AF_INET6 if ":" in host else socket.AF_INET, socket.SOCK_STREAM)
+    if os.name == "posix":   # a port that was just closed counts as free; on Windows this would let two programs share it
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    try:
+        sock.bind((host, port))
+    except OSError as e:
+        sock.close()
+        taken = e.errno == errno.EADDRINUSE
+        print(f"The engine ends: port {port} is already in use (another engine of StarkLLM, or another program)" if taken
+              else f"The engine ends: port {port} cannot be used: {e}", file=sys.stderr, flush=True)
+        raise SystemExit(PORT_TAKEN if taken else 1)
+    return sock
 
 
 def watch_stop_file(server, path=None, pause=0.2, patience=4.0, leave=os._exit):
@@ -174,6 +199,7 @@ def main(argv=None):
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args(argv)
+    sock = take_port(args.host, args.port)
 
     if HERE not in sys.path:
         sys.path.insert(0, HERE)
@@ -192,7 +218,7 @@ def main(argv=None):
 
     server = uvicorn.Server(uvicorn.Config("app.main:app", host=args.host, port=args.port, log_level="info"))
     watch_stop_file(server)
-    server.run()
+    server.run(sockets=[sock])
 
 
 if __name__ == "__main__":
