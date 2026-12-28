@@ -72,15 +72,24 @@ jobs:
 
       - name: Two versions with a self-signed certificate
         if: env.SIGNING == 'self-signed'
+        timeout-minutes: 45
         run: |
           bash desktop/build/mac/make-test-identity.sh "$RUNNER_TEMP/test-signing" >identity.txt
           STARKLLM_TEST_IDENTITY=$(sed -n 's/^id=//p' identity.txt)
           STARKLLM_TEST_KEYCHAIN=$(sed -n 's/^keychain=//p' identity.txt)
           export STARKLLM_TEST_IDENTITY STARKLLM_TEST_KEYCHAIN
           for v in "$FROM" "$TO"; do scripts/release/mac-update-build.sh "$v" self-signed "$RUNNER_TEMP/versions/$v"; done
-          # the Mac of the test does not know the certificate, like the Mac of a user
-          security delete-keychain "$STARKLLM_TEST_KEYCHAIN"
-          sudo security delete-certificate -c 'StarkLLM Test Signing (not from Apple)' -t /Library/Keychains/System.keychain
+
+      # Not delete-certificate -t: that is for a user's trust settings, and macOS asks in a window that nobody answers here
+      # (the run of 28 Dec 2026 stood still until its time was over)
+      - name: The Mac of the test does not know the certificate, like the Mac of a user
+        if: env.SIGNING == 'self-signed'
+        timeout-minutes: 3
+        run: |
+          security delete-keychain "$RUNNER_TEMP/test-signing/test-signing.keychain-db"
+          sudo security remove-trusted-cert -d "$RUNNER_TEMP/test-signing/cert.pem"
+          sudo security delete-certificate -c 'StarkLLM Test Signing (not from Apple)' /Library/Keychains/System.keychain
+          if security find-certificate -c 'StarkLLM Test Signing (not from Apple)' >/dev/null 2>&1; then echo 'the certificate is still there'; exit 1; fi
 
       - name: Two versions as a release (Developer ID, notarized)
         if: env.SIGNING == 'apple'
