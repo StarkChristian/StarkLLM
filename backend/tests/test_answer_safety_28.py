@@ -363,7 +363,10 @@ def test_the_subsidy_letter_through_the_chat_is_answered(chat_env):
     shown, warnings, _ = ask(UN_FA_04)
     assert not any(w.get("kind") == "no_good_source" for w in warnings)
     assert "\u06f3\u066c\u06f0\u06f0\u06f0\u066c\u06f0\u06f0\u06f0" in prompts[-1][0]["content"]
-    assert shown.strip() == state["reply"]
+    # the answer as the model gave it; the workspace does not fit the window whole, and the line after the answer names
+    # the letters left out (left_out_notice.py), never the subsidy letter the answer is from
+    assert shown.strip().startswith(state["reply"])
+    assert "yaraneh-azar.pdf" not in shown.strip()[len(state["reply"]):]
 
 
 # ---- un-en-04 (2.8.0-p3): a scam warning only for the letter the question is about -----------------------------------
