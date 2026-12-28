@@ -3291,5 +3291,15 @@
   "Your words appear while you speak. When you stop, the whole recording is written down once more with the speech model you chose, and that text goes into the message box.": "आपके बोलते समय आपके शब्द दिखाई देते हैं। जब आप रुकते हैं, तो पूरी रिकॉर्डिंग आपके चुने हुए स्पीच मॉडल से एक बार फिर लिखी जाती है, और वही टेक्स्ट संदेश बॉक्स में जाता है।",
   "Heard so far": "अब तक सुना गया",
   "Writing slower than you speak…": "आपके बोलने की तुलना में धीमे लिखा जा रहा है…",
+  "Check the photo": "फ़ोटो जाँचें",
+  "Use anyway": "फिर भी इस्तेमाल करें",
+  "Choose another": "दूसरी चुनें",
+  "The photo is too dark. Please take it again in more light.": "फ़ोटो बहुत अँधेरी है। कृपया ज़्यादा रोशनी में फिर से लें।",
+  "The photo is too bright and the text is pale. Please take it again without flash or strong light.": "फ़ोटो बहुत चमकीली है और लिखावट फीकी है। कृपया फ़्लैश या तेज़ रोशनी के बिना फिर से लें।",
+  "The photo is blurry. Please hold the phone still and take it again.": "फ़ोटो धुँधली है। कृपया फ़ोन को स्थिर पकड़ें और फिर से लें।",
+  "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "फ़ोटो बहुत छोटी है, इसलिए कुछ शब्द शायद पढ़े न जा सकें। कृपया बड़ी फ़ोटो लें या पास से लें।",
+  "The page is very crooked in the photo. Please hold the phone straight above the page.": "फ़ोटो में पन्ना बहुत टेढ़ा है। कृपया फ़ोन को पन्ने के ठीक ऊपर सीधा पकड़ें।",
+  "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "फ़ोटो में पन्ने का कुछ हिस्सा कट गया है। कृपया पूरा पन्ना तस्वीर में रखकर फिर से लें।",
+  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "पन्ने का कुछ हिस्सा छाया में है। कृपया एक-सी रोशनी में, पन्ने पर बिना छाया के, फ़ोटो फिर से लें।",
   "Not used for half a year: pair this phone again to use it.": "आधे साल से इस्तेमाल नहीं हुआ: इस्तेमाल करने के लिए इस फ़ोन को फिर से पेयर करें।"
 }

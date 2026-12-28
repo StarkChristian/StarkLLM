@@ -3291,5 +3291,15 @@
   "“{name}” wants to connect to this computer.": "「{name}」がこのパソコンへの接続を求めています。",
   "This phone shows no code. Allow it only if you are pairing it right now.": "このスマートフォンにはコードが表示されません。今まさにペアリングしている場合にのみ許可してください。",
   "It may ask questions and read. You can allow more below.": "質問と閲覧ができます。より多くの権限は下で許可できます。",
+  "Check the photo": "写真を確認してください",
+  "Use anyway": "このまま使う",
+  "Choose another": "別の写真を選ぶ",
+  "The photo is too dark. Please take it again in more light.": "写真が暗すぎます。もっと明るい場所で撮り直してください。",
+  "The photo is too bright and the text is pale. Please take it again without flash or strong light.": "写真が明るすぎて、文字が薄くなっています。フラッシュや強い光を使わずに撮り直してください。",
+  "The photo is blurry. Please hold the phone still and take it again.": "写真がぼやけています。スマートフォンを動かさずに撮り直してください。",
+  "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "写真が小さすぎて、読めない文字があるかもしれません。もっと大きな写真を使うか、近づいて撮ってください。",
+  "The page is very crooked in the photo. Please hold the phone straight above the page.": "写真のページが大きく傾いています。スマートフォンをページの真上でまっすぐに持ってください。",
+  "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "写真でページの一部が切れています。ページ全体が写るように撮り直してください。",
+  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "ページの一部が影になっています。影がかからないよう、明るさが均一な場所で撮り直してください。",
   "Not used for half a year: pair this phone again to use it.": "半年間使われていません。使うには、このスマートフォンをもう一度ペアリングしてください。"
 }

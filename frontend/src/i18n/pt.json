@@ -3291,5 +3291,15 @@
   "“{name}” wants to connect to this computer.": "“{name}” quer se conectar a este computador.",
   "This phone shows no code. Allow it only if you are pairing it right now.": "Este celular não mostra nenhum código. Permita somente se você estiver pareando agora.",
   "It may ask questions and read. You can allow more below.": "Ele pode fazer perguntas e ler. Você pode permitir mais abaixo.",
+  "Check the photo": "Confira a foto",
+  "Use anyway": "Usar mesmo assim",
+  "Choose another": "Escolher outra",
+  "The photo is too dark. Please take it again in more light.": "A foto está escura demais. Tire de novo com mais luz.",
+  "The photo is too bright and the text is pale. Please take it again without flash or strong light.": "A foto está clara demais e o texto está fraco. Tire de novo sem flash e sem luz forte.",
+  "The photo is blurry. Please hold the phone still and take it again.": "A foto está tremida. Segure o celular firme e tire de novo.",
+  "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "A foto é muito pequena e algumas palavras podem não ser lidas. Use uma foto maior ou tire mais de perto.",
+  "The page is very crooked in the photo. Please hold the phone straight above the page.": "A página está muito torta na foto. Segure o celular reto sobre a página.",
+  "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "Parte da página ficou cortada na foto. Tire de novo com a página inteira na imagem.",
+  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "Parte da página está na sombra. Tire a foto de novo com luz uniforme, sem sombra na página.",
   "Not used for half a year: pair this phone again to use it.": "Sem uso há meio ano: pareie este celular novamente para usá-lo."
 }

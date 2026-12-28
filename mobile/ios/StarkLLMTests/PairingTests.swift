@@ -163,10 +163,17 @@ struct PairingTests {
                                 relayURL: relay, relayID: b), token: "T2")
         #expect(links.current?.relayID == b && links.current?.earlierRelayID == nil)
 
-        // a pairing without the relay stays without
+        // a pairing with a relay keeps its address
+        try links.setRelayIDs(try #require(RelayIDs(current: a)), url: "wss://other.example.com", for: fp)
+        #expect(links.current?.relayURL == relay && links.current?.relayID == a)
+
+        // a pairing without the relay stays without, until the PC names the address too
         try links.save(PairedPC(pcName: "PC", addresses: ["10.0.0.6"], port: 1, fingerprint: fp, deviceID: "d3"), token: "T3")
         try links.setRelayIDs(try #require(RelayIDs(current: b)), for: fp)
         #expect(links.current?.relayID == nil)
+        try links.setRelayIDs(try #require(RelayIDs(current: b)), url: relay, for: fp)
+        #expect(links.current?.relayURL == relay && links.current?.relayID == b && links.current?.earlierRelayID == nil)
+        #expect(links.current.flatMap(links.token(for:)) == "T3" && links.all.count == 2, "no new pairing")
     }
 
     @Test func aPairingOfAnEarlierVersionIsRead() throws {
