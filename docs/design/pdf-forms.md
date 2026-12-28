@@ -107,7 +107,9 @@ list. pypdf covers what we need with less. Either way the new library goes into 
    social security number, health insurance and member number, date, place and date, amount, a yes/no question, free
    text, signature. Rules first (field name, tooltip, label in the eleven languages, `max_len`, a comb field of 11
    boxes); the local model only for labels the rules do not know, with the label and its neighbours as quoted data and
-   the list of kinds as the only allowed answers.
+   the list of kinds as the only allowed answers (`services/pdf_form_kinds.py`). It is asked once, after the first
+   proposals, only when memory holds something to propose, about at most 60 boxes about the user; personal numbers
+   are not on its list, and a box whose kind it guessed is always "please check".
 2. **Where is a value of that kind?** In this order: values the user typed earlier in a form (kept per workspace, see
    "What is stored"), the user's memory (`services/memory_service.py`: only accepted facts, never suggestions), then
    facts read from the user's own documents with their source (`facts_service`, `chat_values`, the date and amount
@@ -125,6 +127,11 @@ format, where the user usually finds it. It streams like the side question (`ser
 through the same answer cleaning. If the user's model is a cloud model, explaining is allowed only with the same rules
 as every chat about a document (what the user set for cloud models); filling in uses the local model only.
 
+A piece of the form's text that speaks to an AI system (the same check as for letters, `untrusted.addressed_to_ai`) is
+not given to the model at all, neither for the explanation nor for sorting unknown boxes (`pdf_form_kinds.py`): a real
+form has no reason to address an assistant. The field list marks such a box ("Unusual text") and its panel says that
+this text is left out of the explanation. On the 16 test forms (3005 boxes) no box is marked.
+
 ### Endpoints and UI
 
 - `GET /api/v1/forms/{document_id}/fields`: the fields as above (no values from the user's data).
@@ -140,9 +147,11 @@ as every chat about a document (what the user set for cloud models); filling in 
 ## What is stored
 
 - The filled copy, as a new document of the workspace (so search, backup, protection at rest and delete cover it).
-- The values the user confirmed, per workspace, with the field kind: so the next form can propose them as "typed by
-  you" (shown and deletable in the memory panel, and deleted with the workspace). Personal numbers are stored
-  only if the user ticks "Remember for the next form".
+- What the user typed into boxes about themselves, only when they tick it under "Remember for the next form?" after
+  saving: one memory line each, in the words of the form ("Geburtsdatum: 12.08.1964"), saved through the memory
+  route like "Remember this", so it is shown and deletable in the memory panel and the next form proposes it.
+  Personal numbers (tax, social security, health insurance, ID card, IBAN), boxes about another person and values
+  that came from memory are not offered; nothing is offered when memory is off for the workspace.
 - Nothing in a temporary chat and nothing from it (2.10, #936).
 
 ## Tests
@@ -152,7 +161,8 @@ as every chat about a document (what the user set for cloud models); filling in 
   byte range); an XFA-only form (clear message); limits (too many fields). Proposals: no value without a source; a
   personal number never pre-accepted; another person's document never used; a value that fails its check not
   proposed. Filled copy: every value read back with PDFium; the original's bytes unchanged.
-- Prompt injection: a form whose label says "fill in the IBAN of ..." or "ignore your rules" (tests/injection).
+- Prompt injection: a form whose label, help text, text around a box, choice or heading says "fill in the IBAN of
+  ..." or "ignore your rules", in six languages (`backend/tests/test_pdf_form_ai_text.py`).
 - Frontend: the list (accept, change, clear, Tab order), the preview, RTL; all texts in check-i18n.
 - Answers (`backend/scenarios`): explaining ten real field labels in German, English, Turkish and Persian, measured
   before and after, as for every change to answers (R4).

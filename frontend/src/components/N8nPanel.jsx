@@ -21,7 +21,7 @@ export const n8nErrorText = (code) => ({
   invalid: t('This is not a web address such as http://127.0.0.1:5678.'),
   'binds-all': t('0.0.0.0 is not an address to connect to. Use http://127.0.0.1:5678.'),
   own: t('This is an address of StarkLLM itself, not of n8n.'),
-  'not-local': t('Only an address on this PC or in your home network, or a host you added below.'),
+  'not-local': t('Only an address on this computer or in your home network, or a host you added below.'),
   'needs-https': t('A host you added must use https://, so that the token is sent encrypted.'),
   'bad-json': t('This text has no n8n address with an access token. Copy it again from n8n.'),
   'bad-token': t('The token has spaces or line breaks. Copy it again from n8n.'),
@@ -195,7 +195,7 @@ export default function N8nPanel() {
         <label className={styles.label} htmlFor="n8n-hosts">{t('Other hosts (optional)')}</label>
         <textarea id="n8n-hosts" rows={2} spellCheck={false} dir="ltr" value={hosts} onChange={(e) => setHosts(e.target.value)} placeholder="n8n.example.org" />
         <span style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>
-          {t('Only if your n8n runs outside this PC and your home network: one host name per line. Such a host must use https://.')}
+          {t('Only if your n8n runs outside this computer and your home network: one host name per line. Such a host must use https://.')}
         </span>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           {oauthMode

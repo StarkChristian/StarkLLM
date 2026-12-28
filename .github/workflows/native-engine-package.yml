@@ -12,8 +12,9 @@ name: Engine package for Windows (no Docker)
 # every program file (.exe, .dll, .pyd) with its Authenticode signature: what Smart App Control will look at.
 
 on:
+  # backend/, frontend/ and this file: the end-to-end test builds the package (below), so it is built once per push
   pull_request:
-    paths: ['backend/**', 'frontend/**', '.github/workflows/native-engine-package.yml', '.github/scripts/engine-dlls.py', '.github/scripts/clean-windows-engine.ps1']
+    paths: ['.github/scripts/engine-dlls.py', '.github/scripts/clean-windows-engine.ps1', '.github/scripts/download.ps1']
   workflow_dispatch:
   workflow_call:   # the end-to-end test (native-desktop-e2e.yml) builds the package first
   release:
@@ -75,7 +76,7 @@ jobs:
         run: |
           $pkg = "$env:RUNNER_TEMP\starkllm-engine"
           New-Item -ItemType Directory -Force "$pkg\runtime" | Out-Null
-          Invoke-WebRequest $env:PYTHON_EMBED -OutFile "$env:RUNNER_TEMP\embed.zip"
+          & .github/scripts/download.ps1 -Url $env:PYTHON_EMBED -OutFile "$env:RUNNER_TEMP\embed.zip"
           $hash = (Get-FileHash "$env:RUNNER_TEMP\embed.zip" -Algorithm SHA256).Hash.ToLower()
           if ($hash -ne $env:PYTHON_EMBED_SHA256) { throw "Embeddable Python has hash $hash, expected $env:PYTHON_EMBED_SHA256" }
           Expand-Archive "$env:RUNNER_TEMP\embed.zip" "$pkg\runtime"
@@ -147,6 +148,9 @@ jobs:
           r = col.query(query_embeddings=[[0.1, 0.2, 0.3]], n_results=1)
           assert r['ids'][0] == ['1'], r
           from piper_tts import PiperVoice
+          import importlib.metadata as md
+          t = [f for f in md.distribution('piper-tts').files if f.name == 'COPYING' and 'licenses' in f.parts]
+          assert t and 'GNU GENERAL PUBLIC LICENSE' in t[0].read_text(encoding='utf-8'), 'the GPL text of piper-tts is not in the package'
           import pypdfium2, faster_whisper, av, pandas, numpy
           # the time zones of "what time is it in Tehran" (backend/app/services/world_time.py): Windows has none of its own
           import tzdata, zoneinfo
@@ -197,7 +201,7 @@ jobs:
         shell: pwsh
         run: |
           $setup = "$env:RUNNER_TEMP\tesseract-setup.exe"
-          Invoke-WebRequest $env:TESSERACT_SETUP -OutFile $setup
+          & .github/scripts/download.ps1 -Url $env:TESSERACT_SETUP -OutFile $setup
           $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
           if ($hash -ne $env:TESSERACT_SETUP_SHA256) { throw "Tesseract setup has hash $hash, expected $env:TESSERACT_SETUP_SHA256" }
           # The pinned SHA-256 above is what makes this exact file trusted. The signature is checked as well: it must be
@@ -242,7 +246,7 @@ jobs:
           $bundled = 'deu', 'fra', 'spa', 'ita', 'por', 'rus', 'hin', 'ind', 'tur', 'ara', 'fas', 'chi_sim', 'jpn'
           foreach ($l in $bundled) {
             $file = "$t\tessdata\$l.traineddata"
-            Invoke-WebRequest "$env:TESSDATA_FAST/$l.traineddata" -OutFile $file
+            & .github/scripts/download.ps1 -Url "$env:TESSDATA_FAST/$l.traineddata" -OutFile $file
             $want = [Environment]::GetEnvironmentVariable("TESSDATA_$($l.ToUpper())_SHA256")
             $blob = [Environment]::GetEnvironmentVariable("TESSDATA_$($l.ToUpper())_GIT_BLOB")
             $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLower()

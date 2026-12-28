@@ -1,5 +1,5 @@
 """Hindi letters (India): the words and formats locale_rules.py reads them by (months, rupees, the rules of dates and
-amounts, kinds of letters, reference numbers, signs of a scam). Three things differ from the languages in Latin or
+amounts, kinds of letters, reference numbers, signs of a scam). Four things differ from the languages in Latin or
 Cyrillic letters:
 
 - Hindi puts the word behind the date: "12 जनवरी 2027 तक" (by), "1 फ़रवरी 2027 से" (from). So "by_date_after" and
@@ -8,6 +8,8 @@ Cyrillic letters:
   which also reads a letter with or without its dot and both nasal signs); locale_rules counts Devanagari among the
   scripts whose words need no \\b.
 - Indian letters mix English into Hindi ("Due Date", "Last Date", "KYC", "OTP"): the English rules read those words.
+- Hindi is also written in Latin letters ("Kripya 15 Janvari 2027 tak bhugtan karein", "Antim tithi: 15/01/2027"):
+  LATIN_MONTHS, LATIN_BY_DATE and LATIN_BY_DATE_AFTER read those letters; "tak" counts only right behind a date.
 
 Digits ०-९ become 0-9 before anything is read (locale_rules.normalize_digits). Amounts are grouped the Indian way
 (1,25,000); "लाख" and "करोड़" behind a number are read by dates_service. Devanagari is also the script of Marathi and
@@ -21,6 +23,19 @@ MONTHS = {
     "जनवरी": 1, "फ़रवरी": 2, "फरवरी": 2, "\u095eरवरी": 2, "मार्च": 3, "अप्रैल": 4, "मई": 5, "जून": 6, "जुलाई": 7, "अगस्त": 8,
     "सितंबर": 9, "सितम्बर": 9, "अक्टूबर": 10, "अक्तूबर": 10, "नवंबर": 11, "नवम्बर": 11, "दिसंबर": 12, "दिसम्बर": 12,
 }
+# Hindi in Latin letters: the spellings of the months that are not the English ones ("15 Janvari 2027", "1 Maarch 2027")
+LATIN_MONTHS = {
+    "janvari": 1, "janwari": 1, "farvari": 2, "farwari": 2, "pharvari": 2, "maarch": 3, "aprail": 4, "aprel": 4,
+    "mai": 5, "joon": 6, "julai": 7, "julaai": 7, "agast": 8, "agasth": 8, "sitambar": 9, "sitamber": 9,
+    "aktubar": 10, "aktoobar": 10, "navambar": 11, "navamber": 11, "disambar": 12, "disamber": 12,
+}
+MONTHS.update(LATIN_MONTHS)
+_LATIN_DATE_WORD = r"(?:tithi|tithee|tareekh|tarikh|taarikh)"
+# "Antim tithi:", "Aakhri tareekh -", "Bhugtan ki antim tithi:" in front of the date
+LATIN_BY_DATE = (rf"\b(?:(?:bhugtan|jama karne) ki )?(?:antim|aakhri|aakhiri|akhri|aakhari) {_LATIN_DATE_WORD}\b"
+                 rf"|\b(?:dey|deya|niyat) {_LATIN_DATE_WORD}\b")
+# "15/01/2027 tak", "15 Janvari 2027 tak ya usse pehle", "15/01/2027 se pehle" behind the date; "tak" alone is no deadline
+LATIN_BY_DATE_AFTER = r"\b(?:tak(?: ya (?:usse|us se) (?:pehle|pahle))?|se (?:pehle|pahle|purv))\b"
 WEEKDAYS = "सोमवार|मंगलवार|बुधवार|गुरुवार|बृहस्पतिवार|शुक्रवार|शनिवार|रविवार|इतवार"
 
 # flat alternatives (locale_rules splits them at "|"); "Rs" and "रु" only count next to a number
@@ -46,12 +61,14 @@ CONTRACT_START = W("अनुबंध (?:शुरू|आरंभ|प्रा
 RULES = {
     "deadline": W(f"अंतिम (?:तिथि|तारीख़)|आख़िरी (?:तारीख़|तिथि)|देय (?:तिथि|तारीख़)|नियत (?:तिथि|तारीख़)|समय[- ]?सीमा|"
                   f"तक (?:जमा|भुगतान|भर{_END}|बता{_END}|जवाब|उत्तर|सूचित|भेज{_END}|कर{_END})|के (?:भीतर|अंदर)|से पहले|"
-                  f"चुनौती|आपत्ति|अपील"),
+                  f"चुनौती|आपत्ति|अपील") + f"|{LATIN_BY_DATE}",
     "payment": W(f"भुगतान|अदा{_END}|चुका{_END}|जमा कर{_END}|राशि|रक़म|बकाया|बिल|शुल्क|किस्त{_END}|क़िस्त{_END}|कट{_END}|डेबिट"),
-    "by_date": W("अंतिम (?:तिथि|तारीख़)|आख़िरी (?:तारीख़|तिथि)|देय (?:तिथि|तारीख़)|नियत (?:तिथि|तारीख़)|"
-                 "भुगतान की (?:अंतिम )?(?:तिथि|तारीख़)|जमा करने की (?:अंतिम )?(?:तिथि|तारीख़)") + r"\s*[:：\-–]?",
+    "by_date": "(?:" + W("अंतिम (?:तिथि|तारीख़)|आख़िरी (?:तारीख़|तिथि)|देय (?:तिथि|तारीख़)|नियत (?:तिथि|तारीख़)|"
+                         "भुगतान की (?:अंतिम )?(?:तिथि|तारीख़)|जमा करने की (?:अंतिम )?(?:तिथि|तारीख़)") +
+               f"|{LATIN_BY_DATE})" + r"\s*[:：\-–]?",
     # "13 जनवरी 2027 को सुबह 08:30 बजे तक": the time of day may stand between the date and the word
-    "by_date_after": W("(?:को )?(?:(?:सुबह|दोपहर|शाम|रात) )?(?:\\d{1,2}[:.]\\d{2} बजे )?(?:तक|तक या उससे पहले)|से पहले|को या उससे पहले|से पूर्व"),
+    "by_date_after": W("(?:को )?(?:(?:सुबह|दोपहर|शाम|रात) )?(?:\\d{1,2}[:.]\\d{2} बजे )?(?:तक|तक या उससे पहले)|से पहले|को या उससे पहले|से पूर्व")
+                     + f"|{LATIN_BY_DATE_AFTER}",
     "appointment": W(f"अपॉइंटमेंट|अपाइंटमेंट|मुलाक़ात|जाँच|जांच|परामर्श|सुनवाई|बैठक|साक्षात्कार|इंटरव्यू|उपस्थित हो{_END}|"
                      f"पेश हो{_END}|बुलाया|टेस्ट|अल्ट्रासाउंड|स्कैन|एक्स-रे|चेकअप|ऑपरेशन|सर्जरी|टीकाकरण"),
     "set_for": W("तय|निर्धारित|निश्चित|बुक|नियत"),

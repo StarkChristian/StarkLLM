@@ -17,6 +17,8 @@ StarkLLM dapat bekerja sama dengan program lain di komputer ini. Ada tiga halama
 
 Saat AI ingin memakai sebuah alat dalam chat, AI bertanya kepada Anda lebih dulu. Alat yang hanya membaca dapat diizinkan untuk satu sesi. Alat yang mengubah, menjalankan, mengirim, atau menghapus bertanya setiap kali dan menampilkan semua yang akan dikirimnya. Kata sandi dan kunci disimpan di Windows Credential Manager.
 
+Jika sebuah jawaban di chat menggunakan dokumen Anda, halaman web, atau pencarian web, StarkLLM bertanya lebih hati-hati di chat itu: alat yang mengubah, menjalankan, mengirim, atau menghapus sesuatu juga memerlukan centang di kotak **Saya sudah memeriksa argumennya dan ingin ini dijalankan.**, dan alat yang hanya membaca bertanya lagi, meskipun Anda sudah mengizinkannya untuk sesi ini. Sejak versi 2.9.1 hal ini juga berlaku untuk jawaban yang baru saja Anda terima, bukan hanya untuk chat yang Anda buka lagi nanti.
+
 Anda juga dapat menginstal koneksi dalam bentuk paket (file .mcpb) dengan **Pilih file .mcpb…** atau dengan meletakkannya di halaman. StarkLLM menampilkan isinya lebih dulu; instal hanya jika Anda memercayai asalnya.
 
 **Tampilkan log panggilan** mencantumkan setiap panggilan alat. **Hentikan semua koneksi** mengakhiri semua koneksi yang berjalan sekaligus dan melupakan alat yang Anda izinkan untuk sesi ini.
@@ -57,4 +59,4 @@ Di chat, Anda sekarang dapat meminta asisten menampilkan daftar, menjelaskan, me
 - **Koneksi:** saat halaman ini dibuka, StarkLLM memeriksa apakah n8n menjawab; **Hubungkan ulang** memeriksa lagi. Jika n8n tadinya tidak berjalan, koneksi kembali dengan sendirinya dalam beberapa menit. Jika n8n menolak token yang disimpan (ini terjadi setelah n8n dimulai ulang), StarkLLM menghapusnya: buat token baru di n8n dan tempelkan di sini.
 - **Di mana:** hanya alamat di komputer ini atau di jaringan rumah Anda, atau host yang Anda tambahkan di bawah **Host lain** (hanya https). Token disimpan di Windows Credential Manager.
 
-> **Catatan:** n8n adalah program terpisah dari pembuatnya sendiri. StarkLLM tidak menyertakan atau menginstalnya; Anda menjalankan n8n Anda sendiri.
+> **Catatan:** n8n adalah program terpisah dari pembuatnya sendiri. StarkLLM tidak menyertakan atau menginstalnya; Anda menjalankan n8n Anda sendiri. Gunakan versi n8n yang terbaru (2.50.19 atau lebih baru, 3.7.5 atau lebih baru, atau 3.8.1 atau lebih baru) dan selalu perbarui: pembuatnya merilis perbaikan secara berkala.
