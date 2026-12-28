@@ -45,7 +45,10 @@ test('the flag is under every saved answer, beside the thumbs', () => {
 test('the dialog: the answer quoted, three reasons, an optional note, where it is kept, and take back', () => {
   const card = read('components/ReportAnswer.jsx');
   assert.match(card, /<DialogBox className=\{box\.box\} onClose=\{\(\) => setOpen\(false\)\} labelledBy=\{`\$\{id\}-title`\}>/);
-  assert.match(card, /<blockquote className=\{styles\.quote\} dir="auto">\{msg\.content\}<\/blockquote>/);
+  assert.match(card, /<blockquote className=\{styles\.quote\} dir="auto" tabIndex=\{0\}>\{msg\.content\}<\/blockquote>/,
+    'the quote scrolls, so it can be reached with the keyboard');
+  assert.match(card, /<div className=\{box\.overlay\} dir=\{pageDirection\(\)\} lang=\{language\(\)\}>/,
+    "the app's direction and language, not those of the answer around it");
   for (const words of ['Offensive or harmful', 'Wrong or misleading', 'Something else', 'Note (optional)',
     'The answer is marked on your computer. Nothing is sent anywhere else.', 'Take back the report', 'Reported',
     'Thank you. The answer is marked on your computer.', 'The report is taken back.']) assert.ok(card.includes(`t('${words}')`), words);
