@@ -40,13 +40,13 @@ export default function SettingsLocalTools({ token }) {
           <N8nPanel />
         </div>
       )}
-      <Experts what={t('Tools the AI may ask for on this PC, and tool servers of your own')} open={!hasN8n}>
+      <Experts what={t('Tools the AI may ask for on this computer, and tool servers of your own')} open={!hasN8n}>
         {config && (
           <>
             <SettingRow id="tool-host" note={note('tool-host')} hint={t('Every call waits for your yes in the chat, where you see and can change what is asked. These tools only read.')}>
               <Switch checked={config.enabled} onChange={(on) => change('tool-host', { enabled: on })} label={nameOf('tool-host')} />
             </SettingRow>
-            <SettingRow id="builtin-tools" note={note('builtin-tools')} hint={t('They run inside StarkLLM; nothing leaves this PC.')} below={(
+            <SettingRow id="builtin-tools" note={note('builtin-tools')} hint={t('They run inside StarkLLM; nothing leaves this computer.')} below={(
               <div className={parts.inner}>
                 {TOOLS.map(([id, name, hint]) => (
                   <SettingRow key={id} id={id} name={name} technical={id} hint={hint}>

@@ -1,7 +1,8 @@
 // The PC side for StarkLink's relay test (Tests/StarkLinkTests/RelayTests.swift): relay/server.js, desktop/phonelink.js
 // with desktop/phone-relay.js and a stand-in engine, all on 127.0.0.1, as relay/e2e.test.js sets them up.
 // Prints one JSON line with what the phone needs, then answers on a small control server:
-//   POST /away/<device id>   allows that phone away from home and waits until the PC is online at the relay
+//   POST /away/<device id>   allows that phone away from home and to send documents, and waits until the PC is online at
+//                            the relay
 //   POST /code               a new pairing code (the answer is the code)
 //   POST /expire             eleven minutes pass on the PC
 //   POST /remove/<device id> that phone is removed on the PC
@@ -89,10 +90,16 @@ class LoggedWebSocket extends WebSocket {
     interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }),
     firstPort: 0, listenHost: '127.0.0.1', log,
     relayUrl: `ws://127.0.0.1:${relayPort}`, createRelay: (o) => createRelayClient({ ...o, log, WebSocketImpl: LoggedWebSocket }),
+    // a new phone waits for "Allow" on the computer (desktop/pair-confirm.js): here the test allows it at once
+    onChange: () => setImmediate(() => {
+      const asked = link.status().pairRequest;
+      if (asked) { log(`pc: allows ${asked.name}`); link.answerPairing(asked.id, true); }
+    }),
     ...(withDirect ? { createDirect: (o) => createDirect({ ...o, stun, udpPeerAllowed: loopback, interfaces: () => ({}) }) } : {}),
   });
   await link.setEnabled(true);
-  const q = new URL(link.startPairing().uri).searchParams;
+  link.setAway(true);   // the QR code names a relay id only with this on (registered before it is shown)
+  const q = new URL((await link.preparePairing()).uri).searchParams;
 
   const control = http.createServer(async (req, res) => {
     const done = (text = '') => { res.writeHead(200); res.end(text); };
@@ -115,6 +122,7 @@ class LoggedWebSocket extends WebSocket {
     if (req.method !== 'POST' || !m) { res.writeHead(404); res.end(); return; }
     link.setAway(true);
     link.setDeviceAway(decodeURIComponent(m[1]), true);
+    link.setLevel(decodeURIComponent(m[1]), 'work');   // a new phone may only ask; these tests also send documents
     const online = await until(() => link.status().relay.state === 'online');
     res.writeHead(online ? 200 : 504);
     res.end();
