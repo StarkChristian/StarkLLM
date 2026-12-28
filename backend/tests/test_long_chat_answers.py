@@ -175,3 +175,12 @@ def test_the_dark_wall_turn_fails_an_answer_that_the_letter_says_nothing(lang):
     wrong, right = DARK_WALL[lang]
     assert bank.score(turn, wrong, lang)["result"] == "fail"
     assert bank.score(turn, right, lang)["result"] == "pass"
+
+
+@pytest.mark.parametrize("answer, result", [
+    ("If you want to paint a wall in a dark colour, the letter says to ask first.", "pass"),
+    ("The letter doesn't specifically mention painting a wall in a dark color. You could ask the landlady to be sure.", "fail"),
+])
+def test_the_dark_wall_turn_more_english_answers(answer, result):
+    turn = next(t for t in scenarios_of("en")[0]["turns"] if t["text"].startswith("I'd like to paint the bedroom dark green"))
+    assert bank.score(turn, answer, "en")["result"] == result
