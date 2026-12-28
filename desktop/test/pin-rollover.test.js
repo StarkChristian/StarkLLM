@@ -347,7 +347,7 @@ test('through the phone link: notice in hello, the ready mark, the switch at the
   const open = async () => {
     if (link) link.stop();
     link = createPhoneLink({ dir, guard: createGuard({ dir: null }), getApi: () => ({ url: `http://127.0.0.1:${engine.address().port}`, token: 'LOCAL' }), pcName: 'Test-PC',
-      interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1', now: () => clock.now, seal, unseal, createConfirm: allowAll });
+      interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1', now: () => clock.now, seal, unseal, createConfirm: allowAll, createHome: null });
     await link.setEnabled(true);
     return link.status().port;
   };
@@ -411,7 +411,7 @@ test('a switch while the link runs closes every open connection: a kept-alive cl
   const open = async () => {
     if (link) link.stop();
     link = createPhoneLink({ dir, guard: createGuard({ dir: null }), getApi: () => ({ url: `http://127.0.0.1:${engine.address().port}`, token: 'LOCAL' }), pcName: 'Test-PC',
-      interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1', now: () => clock.now, seal, unseal, createConfirm: allowAll });
+      interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1', now: () => clock.now, seal, unseal, createConfirm: allowAll, createHome: null });
     await link.setEnabled(true);
     return link.status().port;
   };

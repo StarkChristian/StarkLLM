@@ -340,7 +340,7 @@ struct PhoneLinkTests {
         defer { try? FileManager.default.removeItem(at: file) }
         await #expect {
             _ = try await link.upload(workspaceID: 9, file: file, fileName: "a.pdf", mimeType: "application/pdf") { _ in }
-        } throws: { ($0 as? APIError)?.problem == .server }
+        } throws: { ($0 as? APIError)?.problem == .server && ($0 as? APIError)?.reason == "too_large" }
         #expect(pc.requests.count == 1)
     }
 

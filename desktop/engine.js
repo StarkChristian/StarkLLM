@@ -699,12 +699,12 @@ async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, gu
     return false;
   };
   // at most two starts (native-start.js); the working directory holds data\ (paths.data), as the Docker engine mounts it
-  const run = await startWithRetry({ native, dir, answers, waitFor, readLog, status, log, answerMs: NATIVE_ANSWER_MS,
+  const run = await startWithRetry({ native, dir, port, answers, waitFor, readLog, status, log, answerMs: NATIVE_ANSWER_MS,
     start: () => native.startNative(dir, { port, userDir: path.dirname(paths.data), env, logFile }),
     slowText: 'Starting the StarkLLM engine. The first start after an install or update can take a few minutes...' });
-  if (run.otherKey > 1) {
+  if (run.otherKey > 1 || run.foreign) {
     native.stopNative();
-    log(`what answers at port ${port} has another key`);
+    log(`what answers at port ${port} ${run.foreign ? 'is not an engine of this StarkLLM' : 'has another key'}`);
     return { ok: false, native: true, stage: 'engine', detail: notOurs(port) };
   }
   if (run.exited !== null || !(await answers(run))) {

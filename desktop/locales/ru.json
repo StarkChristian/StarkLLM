@@ -306,7 +306,7 @@
   "StarkLLM opens a port on your home router for paired phones.": "StarkLLM откроет порт на вашем домашнем роутере для привязанных телефонов.",
   "Say yes only if you chose this yourself just now in Settings.": "Отвечайте «да», только если вы сами только что выбрали это в настройках.",
   "Nothing was changed.": "Ничего не изменилось.",
-  "Confidential: on (documents never leave this computer)": "Конфиденциально: включено (документы не покидают этот компьютер)",
+  "Confidential: on (StarkLLM sends no documents out of this computer)": "Конфиденциально: включено (StarkLLM не отправляет документы за пределы этого компьютера)",
   "Make StarkLLM less private?": "Сделать StarkLLM менее приватным?",
   "StarkLLM may then use the internet again for the features you turned on: web search, web tasks, updates, model downloads and the phone link.": "Тогда StarkLLM снова сможет использовать интернет для функций, которые вы включили: поиск в интернете, веб-задачи, обновления, скачивание моделей и связь с телефоном.",
   "Stay private": "Оставить приватным",
