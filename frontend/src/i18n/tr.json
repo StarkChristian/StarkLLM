@@ -3304,5 +3304,6 @@
   "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "Sayfanın bir kısmı fotoğrafta kesik. Lütfen sayfanın tamamı görünecek şekilde yeniden çekin.",
   "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "Sayfanın bir kısmı gölgede. Lütfen fotoğrafı eşit ışıkta, sayfada gölge olmadan yeniden çekin.",
   "Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.": "Windows bu ağı ortak ağ olarak işaretliyor (bir kafedeki gibi), bu yüzden telefonlar bu bilgisayara burada ulaşamaz. Evde, Windows ağ ayarlarında onu “Özel ağ” olarak ayarlayın.",
-  "Not used for half a year: pair this phone again to use it.": "Yarım yıldır kullanılmadı: kullanmak için bu telefonu yeniden eşleştirin."
+  "Not used for half a year: pair this phone again to use it.": "Yarım yıldır kullanılmadı: kullanmak için bu telefonu yeniden eşleştirin.",
+  "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "Bu bilgisayar telefonlarla bağlantısını yeniledi ve bu telefon zamanında geçiş yapmadı: kullanmak için yeniden eşleştirin."
 }
