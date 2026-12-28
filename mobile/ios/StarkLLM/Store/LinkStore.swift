@@ -10,7 +10,8 @@ struct PairedPC: Codable, Equatable, Identifiable, Sendable {
     var fingerprint: String
     var deviceID: String
     var relayURL: String?
-    /// the id of the PC at the relay: from the pairing code, or the one it named in a hello since
+    /// the id of the PC at the relay: from the pairing code, or the one it named in a hello since (`relayURL` too, for a
+    /// pairing whose code named no relay)
     var relayID: String?
     /// the id before that one, for as long as the relay does not know the new one
     var earlierRelayID: String?
@@ -170,13 +171,14 @@ final class LinkStore: @unchecked Sendable {
         }
     }
 
-    /// the PC named its id at the relay in a hello; a pairing without a relay address stays without
-    func setRelayIDs(_ ids: RelayIDs, for id: String) throws {
+    /// the PC named its id at the relay in a hello; `url`: the relay's address, for a pairing that has none. One that has an
+    /// address keeps it, and without `url` a pairing without a relay stays without
+    func setRelayIDs(_ ids: RelayIDs, url: String? = nil, for id: String) throws {
         try lock.withLock {
             var s = read()
-            guard let i = s.pcs.firstIndex(where: { $0.id == id }), s.pcs[i].relayURL != nil,
-                  s.pcs[i].relayID != ids.current || s.pcs[i].earlierRelayID != ids.earlier else { return }
-            (s.pcs[i].relayID, s.pcs[i].earlierRelayID) = (ids.current, ids.earlier)
+            guard let i = s.pcs.firstIndex(where: { $0.id == id }), let address = s.pcs[i].relayURL ?? url,
+                  s.pcs[i].relayURL != address || s.pcs[i].relayID != ids.current || s.pcs[i].earlierRelayID != ids.earlier else { return }
+            (s.pcs[i].relayURL, s.pcs[i].relayID, s.pcs[i].earlierRelayID) = (address, ids.current, ids.earlier)
             try write(s)
         }
     }

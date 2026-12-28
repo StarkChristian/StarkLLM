@@ -53,7 +53,7 @@ extension LinkStore {
                               },
                               onAddressWorked: { [self] in if !readsOnly { try? preferAddress($0, for: pc.id) } },
                               keepPins: keepPins,
-                              keepRelayIDs: { [self] in !readsOnly && (try? setRelayIDs($0, for: pc.id)) != nil },
+                              keepRelayIDs: { [self] in !readsOnly && (try? setRelayIDs($0, url: $1, for: pc.id)) != nil },
                               onRouteChanged: { route in
                                   UserDefaults.standard.set(route != .home, forKey: away)
                                   onRoute(route)
