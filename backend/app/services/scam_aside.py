@@ -262,8 +262,11 @@ def after_notes(ct, language: Optional[str], notes):
                   skip=ct.scam_files if getattr(ct, "scam", False) else ())
 
     def run(answer: str) -> str:
+        from app.services import scam_advice  # it builds on genuine_claim, not on this module
         premise = getattr(ct, "_premise", None)
-        return notes(answer) + ("" if getattr(premise, "led", False) else after.check(answer))
+        # the advice the guard took out of the answer (scam_advice.py) still counts as the answer using the letter
+        seen = f"{answer} {scam_advice.taken(ct)}".strip()
+        return notes(answer) + ("" if getattr(premise, "led", False) else after.check(seen))
     return run
 
 
