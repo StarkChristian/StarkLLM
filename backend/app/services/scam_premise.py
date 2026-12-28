@@ -177,7 +177,8 @@ def asks_genuine(message: str) -> bool:
 def top_file(results) -> Optional[str]:
     """The file of the best match of the search (the first result), else None."""
     from app.services.chat_pipeline.citations import _citation_filename  # lazy: citations loads the store
-    first = (list(results or []) or [None])[0]
+    from app.services.search_rank import best
+    first = best(results)  # in a workspace read whole, the search's best match, not the first file by name
     return _citation_filename(first.get("metadata") or {}) if isinstance(first, dict) and first.get("metadata") else None
 
 

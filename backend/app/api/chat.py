@@ -33,7 +33,7 @@ from app.services.memory_service import memory_service, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard, this_computer
 from app.services import date_tool, letter_lines, solar_hijri, source_weekdays, user_dates, weekday_calendar, weekday_fix, world_time
-from app.services import answer_persona, chat_recall, chat_rewind, injected_names, untrusted, cloud_keys, source_quality, retrieval_plan, judged_letter
+from app.services import answer_persona, chat_recall, chat_rewind, injected_names, untrusted, cloud_keys, source_quality, retrieval_plan, judged_letter, search_rank
 from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
@@ -1025,7 +1025,7 @@ async def _retrieve(ct):
             ct.missing_section += NO_GOOD_SOURCE_NOTE
     ct.ext_tools = tool_scope.for_question(ct.ext_tools, req.message, bool(ct.ws_context or ct.kb_context or ct.dates_section or ct.overview_section), ct.tool_result_turn, db, ct.chat_obj.id)
     ct.ws_sources = []
-    for r in (ct.ws_results or []):
+    for r in search_rank.best_first(ct.ws_results):  # the search's best first, also in a workspace read whole
         if r.get("metadata"):
             ct._, ui_lbl = _build_citation_label(r)
             if ui_lbl not in ct.ws_sources:
