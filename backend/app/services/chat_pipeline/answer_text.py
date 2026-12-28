@@ -99,16 +99,18 @@ def _with_speed(sources_json, speed: dict):
 
 
 def _rule_answer(request, response, run, db, chat_obj, user_msg, question_id: int, text: str, code: str,
-                 chat_renamed: bool, compare: bool):
+                 chat_renamed: bool, compare: bool, warnings: Optional[list] = None):
     """An answer written by rule, without the model (services/current_info.py: a question about today's news without
-    web results). Saved and shown like any answer, with no sources."""
-    sources = json.dumps({"mode": "none", "kb_used": False, "kb": [], "ws": [], "evidence": [], "warnings": [], "web": [],
+    web results). Saved and shown like any answer, with no sources. warnings: notices shown with it (the "no good
+    source" box of services/answerable_check.py)."""
+    warnings = list(warnings or [])
+    sources = json.dumps({"mode": "none", "kb_used": False, "kb": [], "ws": [], "evidence": [], "warnings": warnings, "web": [],
                           "cloud": None, "memory": [], "language": code})
     headers = {
         "X-Chat-ID": str(chat_obj.id), "X-Question-ID": str(question_id), "X-KB-Used": "false", "X-KB-Sources": "",
         "X-WS-Sources": "", "X-Web-Sources": "", "X-Web-Sources-Urls": "", "X-Web-Sources-Json": urllib.parse.quote("[]"),
         "X-Cloud-Provider": "", "X-Chat-Renamed": "true" if chat_renamed else "false",
-        "X-Doc-Warnings": urllib.parse.quote("[]"), "X-Sources-Mode": "none", "X-Memory-Sources": urllib.parse.quote("[]"),
+        "X-Doc-Warnings": urllib.parse.quote(json.dumps(warnings)), "X-Sources-Mode": "none", "X-Memory-Sources": urllib.parse.quote("[]"),
         "X-Answer-Language": code,
         "X-Answer-Kind": "rule",  # written by rule, not by the model: no speed line under it
         "Access-Control-Expose-Headers": "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,"
