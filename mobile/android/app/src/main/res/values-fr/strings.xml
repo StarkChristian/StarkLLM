@@ -73,7 +73,7 @@
     <string name="nav_settings">Paramètres</string>
     <string name="recent">Récents</string>
     <string name="not_connected">Non connecté</string>
-    <string name="error_not_allowed">L\'ordinateur ne l\'autorise pas pour ce téléphone. Vous pouvez le modifier sur l\'ordinateur dans Paramètres &gt; Téléphone.</string>
+    <string name="error_not_allowed">L\'ordinateur ne l\'autorise pas pour ce téléphone. Vous pouvez le modifier sur l\'ordinateur dans Paramètres &gt; Téléphone. Choisissez-y « Poser des questions et envoyer des documents ».</string>
     <string name="share_title">Envoyer à StarkLLM</string>
     <string name="share_not_paired">Associez d\'abord ce téléphone à votre ordinateur.</string>
     <string name="lock_title">StarkLLM est verrouillé</string>
@@ -330,6 +330,13 @@
     <string name="language">Langue</string>
     <string name="language_system">Langue du téléphone</string>
     <string name="pc_checking">Connexion…</string>
+    <string name="pc_checking_away">Connexion hors de chez vous…</string>
+    <string name="pc_unreachable_pc_not_online">Injoignable · l\'ordinateur n\'est pas en ligne (en veille, éteint ou StarkLLM fermé)</string>
+    <string name="pc_unreachable_no_internet">Injoignable · ce téléphone n\'a pas internet</string>
+    <string name="pc_unreachable_relay_down">Injoignable · le relais StarkLLM ne répond pas</string>
+    <string name="pc_not_online_short">Ordinateur hors ligne</string>
+    <string name="no_internet_short">Pas d\'internet</string>
+    <string name="relay_down_short">Le relais ne répond pas</string>
     <string name="pc_unreachable">Injoignable</string>
     <string name="pc_engine_down">Ordinateur joignable · StarkLLM démarre ou est arrêté</string>
     <string name="pc_engine_down_short">StarkLLM pas prêt</string>
@@ -366,6 +373,11 @@
     <string name="report_send_also">Envoyer aussi ce signalement à StarkLLM</string>
     <string name="report_send_question">Inclure ma question</string>
     <string name="report_send_preview">Voici exactement le texte envoyé :</string>
+    <string name="pair_allow_title">Autoriser ce téléphone sur l\'ordinateur</string>
+    <string name="pair_allow_body">StarkLLM sur l\'ordinateur affiche le nom de ce téléphone et un code. Cliquez sur « Autoriser » uniquement si c\'est le même code :</string>
+    <string name="error_pair_refused">Ce téléphone n\'a pas été autorisé sur l\'ordinateur. Pour réessayer, affichez-y un nouveau code QR.</string>
+    <string name="error_pair_timeout">Personne n\'a cliqué sur « Autoriser » sur l\'ordinateur à temps. Affichez-y un nouveau code QR et réessayez.</string>
+    <string name="error_pair_busy">L\'ordinateur pose déjà la question pour un autre téléphone. Répondez-y sur l\'ordinateur, puis réessayez.</string>
     <string name="photo_check_title">Vérifiez la photo</string>
     <string name="photo_use_anyway">Utiliser quand même</string>
     <string name="photo_take_again">Reprendre</string>

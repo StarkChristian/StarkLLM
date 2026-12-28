@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
+const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const src = read('../src/utils/photoCoach.js').replace("import { t } from '../i18n';", "const t = (x) => 'T:' + x;");
 const { isPhoto, photoProblems, coachText, coachLabels } = await import('data:text/javascript,' + encodeURIComponent(src));
 

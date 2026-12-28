@@ -73,7 +73,7 @@
     <string name="nav_settings">Ayarlar</string>
     <string name="recent">Son kullanılanlar</string>
     <string name="not_connected">Bağlı değil</string>
-    <string name="error_not_allowed">Bilgisayar bu telefon için buna izin vermiyor. Bunu bilgisayarda Ayarlar &gt; Telefon bölümünden değiştirebilirsiniz.</string>
+    <string name="error_not_allowed">Bilgisayar bu telefon için buna izin vermiyor. Bunu bilgisayarda Ayarlar &gt; Telefon bölümünden değiştirebilirsiniz. Orada \"Soru sormak ve belge göndermek\" seçeneğini seçin.</string>
     <string name="share_title">StarkLLM\'e gönder</string>
     <string name="share_not_paired">Önce bu telefonu bilgisayarınızla eşleyin.</string>
     <string name="lock_title">StarkLLM kilitli</string>
@@ -330,6 +330,13 @@
     <string name="language">Dil</string>
     <string name="language_system">Telefonun dili</string>
     <string name="pc_checking">Bağlanıyor…</string>
+    <string name="pc_checking_away">Evden uzakta bağlanıyor…</string>
+    <string name="pc_unreachable_pc_not_online">Ulaşılamıyor · bilgisayar çevrim içi değil (uykuda, kapalı ya da StarkLLM kapalı)</string>
+    <string name="pc_unreachable_no_internet">Ulaşılamıyor · bu telefonun internet bağlantısı yok</string>
+    <string name="pc_unreachable_relay_down">Ulaşılamıyor · StarkLLM aktarıcısı yanıt vermiyor</string>
+    <string name="pc_not_online_short">Bilgisayar çevrim dışı</string>
+    <string name="no_internet_short">İnternet yok</string>
+    <string name="relay_down_short">Aktarıcı yanıt vermiyor</string>
     <string name="pc_unreachable">Ulaşılamıyor</string>
     <string name="pc_engine_down">Bilgisayara ulaşılabiliyor · StarkLLM başlatılıyor veya durdu</string>
     <string name="pc_engine_down_short">StarkLLM hazır değil</string>
@@ -366,6 +373,11 @@
     <string name="report_send_also">Bu bildirimi StarkLLM\'e de gönder</string>
     <string name="report_send_question">Sorumu da ekle</string>
     <string name="report_send_preview">Tam olarak bu metin gönderilir:</string>
+    <string name="pair_allow_title">Bu telefona bilgisayarda izin verin</string>
+    <string name="pair_allow_body">Bilgisayardaki StarkLLM bu telefonun adını ve bir kod gösterir. Orada yalnızca kod aynıysa \"İzin ver\" düğmesine tıklayın:</string>
+    <string name="error_pair_refused">Bu telefona bilgisayarda izin verilmedi. Yeniden denemek için orada yeni bir QR kodu gösterin.</string>
+    <string name="error_pair_timeout">Bilgisayarda zamanında \"İzin ver\" düğmesine tıklanmadı. Orada yeni bir QR kodu gösterip yeniden deneyin.</string>
+    <string name="error_pair_busy">Bilgisayar şu anda başka bir telefon için soruyor. Oradaki isteği yanıtlayın, sonra yeniden deneyin.</string>
     <string name="photo_check_title">Fotoğrafı kontrol edin</string>
     <string name="photo_use_anyway">Yine de kullan</string>
     <string name="photo_take_again">Yeniden çek</string>
