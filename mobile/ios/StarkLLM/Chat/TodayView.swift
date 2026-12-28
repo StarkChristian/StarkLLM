@@ -110,7 +110,7 @@ struct TodayView: View {
         .bottomBar()
     }
 
-    private var greeting: LocalizedStringKey { Self.greeting(hour: Calendar.current.component(.hour, from: Date())) }
+    private var greeting: LocalizedStringKey { Self.greeting(hour: DemoChatService.hour ?? Calendar.current.component(.hour, from: Date())) }
 
     /// by the hour: in the night (0 to 4) the plain "Hello", since "Good evening" reads wrong after midnight (and the
     /// Persian evening greeting means the afternoon)

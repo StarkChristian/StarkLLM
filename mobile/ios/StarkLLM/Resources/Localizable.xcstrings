@@ -6621,85 +6621,85 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏**الدفعة الإضافية** هي 52.40 يورو.\n\n- تستحق في *15 ديسمبر*\n- القسط الشهري الجديد: 81.00 يورو\n\n> يرجى تحويل المبلغ خلال 14 يومًا."
+            "value": "‏**الدفعة الإضافية** هي 52.40 يورو.\n\n- تستحق في *%1$@*\n- القسط الشهري الجديد: 81.00 يورو\n\n> يرجى تحويل المبلغ خلال 14 يومًا."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die **Nachzahlung** beträgt 52,40 Euro.\n\n- fällig am *15. Dezember*\n- neuer Abschlag: 81,00 Euro im Monat\n\n> Bitte überweisen Sie den Betrag innerhalb von 14 Tagen."
+            "value": "Die **Nachzahlung** beträgt 52,40 Euro.\n\n- fällig am *%1$@*\n- neuer Abschlag: 81,00 Euro im Monat\n\n> Bitte überweisen Sie den Betrag innerhalb von 14 Tagen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The **additional payment** is 52.40 euros.\n\n- due on *15 December*\n- new monthly amount: 81.00 euros\n\n> Please transfer the amount within 14 days."
+            "value": "The **additional payment** is 52.40 euros.\n\n- due on *%1$@*\n- new monthly amount: 81.00 euros\n\n> Please transfer the amount within 14 days."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El **pago adicional** es de 52,40 euros.\n\n- vence el *15 de diciembre*\n- nueva cuota mensual: 81,00 euros\n\n> Transfiera el importe en un plazo de 14 días."
+            "value": "El **pago adicional** es de 52,40 euros.\n\n- vence el *%1$@*\n- nueva cuota mensual: 81,00 euros\n\n> Transfiera el importe en un plazo de 14 días."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏**مبلغ اضافه** ۵۲٫۴۰ یورو است.\n\n- مهلت پرداخت: *۱۵ دسامبر*\n- مبلغ ماهانهٔ جدید: ۸۱ یورو\n\n> لطفاً مبلغ را ظرف ۱۴ روز واریز کنید."
+            "value": "‏**مبلغ اضافه** ۵۲٫۴۰ یورو است.\n\n- مهلت پرداخت: *%1$@*\n- مبلغ ماهانهٔ جدید: ۸۱ یورو\n\n> لطفاً مبلغ را ظرف ۱۴ روز واریز کنید."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le **complément à payer** est de 52,40 euros.\n\n- à régler le *15 décembre*\n- nouvelle mensualité : 81,00 euros\n\n> Merci de virer le montant sous 14 jours."
+            "value": "Le **complément à payer** est de 52,40 euros.\n\n- à régler le *%1$@*\n- nouvelle mensualité : 81,00 euros\n\n> Merci de virer le montant sous 14 jours."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "**अतिरिक्त भुगतान** 52.40 यूरो है।\n\n- भुगतान की तारीख़: *15 दिसंबर*\n- नई मासिक राशि: 81.00 यूरो\n\n> कृपया राशि 14 दिनों के भीतर ट्रांसफ़र करें।"
+            "value": "**अतिरिक्त भुगतान** 52.40 यूरो है।\n\n- भुगतान की तारीख़: *%1$@*\n- नई मासिक राशि: 81.00 यूरो\n\n> कृपया राशि 14 दिनों के भीतर ट्रांसफ़र करें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Pembayaran tambahan** adalah 52,40 euro.\n\n- jatuh tempo pada *15 Desember*\n- jumlah bulanan baru: 81,00 euro\n\n> Mohon transfer jumlah tersebut dalam waktu 14 hari."
+            "value": "**Pembayaran tambahan** adalah 52,40 euro.\n\n- jatuh tempo pada *%1$@*\n- jumlah bulanan baru: 81,00 euro\n\n> Mohon transfer jumlah tersebut dalam waktu 14 hari."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il **conguaglio** è di 52,40 euro.\n\n- da pagare entro il *15 dicembre*\n- nuova rata mensile: 81,00 euro\n\n> Si prega di bonificare l’importo entro 14 giorni."
+            "value": "Il **conguaglio** è di 52,40 euro.\n\n- scadenza: *%1$@*\n- nuova rata mensile: 81,00 euro\n\n> Si prega di bonificare l’importo entro 14 giorni."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "**追加支払い**は52.40ユーロです。\n\n- 支払期限：*12月15日*\n- 新しい月額：81.00ユーロ\n\n> 14日以内にお振り込みください。"
+            "value": "**追加支払い**は52.40ユーロです。\n\n- 支払期限：*%1$@*\n- 新しい月額：81.00ユーロ\n\n> 14日以内にお振り込みください。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O **pagamento adicional** é de 52,40 euros.\n\n- vence em *15 de dezembro*\n- novo valor mensal: 81,00 euros\n\n> Transfira o valor dentro de 14 dias."
+            "value": "O **pagamento adicional** é de 52,40 euros.\n\n- vence em *%1$@*\n- novo valor mensal: 81,00 euros\n\n> Transfira o valor dentro de 14 dias."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Доплата** составляет 52,40 евро.\n\n- срок оплаты: *15 декабря*\n- новый ежемесячный платеж: 81,00 евро\n\n> Пожалуйста, переведите сумму в течение 14 дней."
+            "value": "**Доплата** составляет 52,40 евро.\n\n- срок оплаты: *%1$@*\n- новый ежемесячный платеж: 81,00 евро\n\n> Пожалуйста, переведите сумму в течение 14 дней."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Ek ödeme** 52,40 avrodur.\n\n- son ödeme tarihi: *15 Aralık*\n- yeni aylık tutar: 81,00 avro\n\n> Lütfen tutarı 14 gün içinde havale edin."
+            "value": "**Ek ödeme** 52,40 avrodur.\n\n- son ödeme tarihi: *%1$@*\n- yeni aylık tutar: 81,00 avro\n\n> Lütfen tutarı 14 gün içinde havale edin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "**补缴金额**为 52.40 欧元。\n\n- 截止日期：*12 月 15 日*\n- 新的每月预付款：81.00 欧元\n\n> 请在 14 天内转账。"
+            "value": "**补缴金额**为 52.40 欧元。\n\n- 截止日期：*%1$@*\n- 新的每月预付款：81.00 欧元\n\n> 请在 14 天内转账。"
           }
         }
       }
