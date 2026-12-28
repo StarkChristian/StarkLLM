@@ -100,6 +100,14 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    cloud models. The phone app therefore shows no Web switch. A PC whose phone link lets a phone's question search the
    web says so in its hello: `"features": ["web_search"]`; the switch then appears without a new phone app. No PC up to
    2.8.3 sends `features`.
+
+   Why a document was refused or could not be read (2.10): a refused upload answers `{"detail": text, "reason": code}`
+   with `unsupported_type`, `too_large`, `empty_file`, `disk_full` or `save_failed`. The upload and status answers of a
+   document carry `reason` (null unless it failed) and `reindex_helps`: for status `failed` the code is
+   `index_model_mismatch`, `no_text`, `damaged_file`, `password_protected`, `embedding_unavailable`, `disk_full` or
+   `unknown`; for `missing` it is `missing`. `reindex_helps` is true for `index_model_mismatch`: Re-index of the
+   document on the computer moves the workspace's search index to the current embedding model. A PC up to 2.9 sends
+   no `reason`. The codes are listed in `backend/app/services/failure_reason.py`.
    Stop: the phone sends `"request_id"` with its question (`POST chat/`), an id it makes up: 1 to 36 letters, digits and
    dashes, for example a UUID, a new one for every question. `POST chat/stop` with `{"request_id": "<the same id>"}` ends
    that answer; the PC saves what there is with the status `stopped` and ends the stream of the question. The answer is
