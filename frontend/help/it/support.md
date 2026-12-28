@@ -14,7 +14,7 @@ Apra il **Centro assistenza** con il pulsante **?** o `F1`. Finché nessun artic
 - Se il Suo modello di IA funziona su questo computer, scrive anche una breve risposta da quelle parti. Usa solo la guida e ciò che l'app sa di sé stessa (per esempio chi l'ha creata): se la guida non risponde alla domanda, mostra il testo della guida stesso.
 - Se la guida non dice nulla in merito, risponde **Non ho trovato nulla su questo nella guida.** e propone **Chiedi al supporto** e **Suggerisci un miglioramento**.
 
-La Sua domanda non lascia mai questo computer. Lucy funziona in ogni modalità di privacy, anche Offline e Riservato, e non usa mai un fornitore di IA online né un modello cloud.
+StarkLLM non invia mai la Sua domanda fuori da questo computer. Lucy funziona in ogni modalità di privacy, anche Offline e Riservato, e non usa mai un fornitore di IA online né un modello cloud.
 
 ## Inviare una domanda o un suggerimento {#support}
 

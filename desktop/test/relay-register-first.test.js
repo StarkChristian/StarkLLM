@@ -96,7 +96,7 @@ async function link(t, relay) {
     dir, guard: createGuard({ dir: null }), getApi: () => ({ url: 'http://127.0.0.1:9', token: 'LOCAL' }), pcName: 'Test-PC', version: '2.10.0',
     interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1',
     relayUrl: 'wss://relay.example', createRelay: relay.createRelay,
-    createConfirm: () => ({ ask: async () => 'allow', answer: () => false, cancel() {}, current: () => null })
+    createConfirm: () => ({ ask: async () => 'allow', answer: () => false, cancel() {}, current: () => null }), createHome: null
   });
   t.after(() => { l.stop(); fs.rmSync(dir, { recursive: true, force: true }); });
   await l.setEnabled(true);

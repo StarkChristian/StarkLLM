@@ -10,7 +10,7 @@ whose kind was guessed is always "Please check" (pdf_form_fill.proposals)."""
 import re
 from typing import Callable, Dict, List
 
-from app.services import pdf_form_fill, pdf_form_person, untrusted
+from app.services import form_explain, pdf_form_fill, pdf_form_person, untrusted
 from app.services.pdf_form_fill import KINDS, PERSONAL
 
 ASKABLE = [k for k in KINDS if k not in PERSONAL]
@@ -20,7 +20,8 @@ _LINE = re.compile(r"^\s*(\d{1,3})\s*[=:]\s*([a-z_]+)\s*\.?\s*$")
 
 def unknown(fields: List[Dict], lines: List[Dict]) -> List[Dict]:
     """The boxes to write in whose kind the rules do not know and that show some text, at most MAX_BOXES. A box about
-    another person is left out: it never gets a value from the user's memories, so there is nothing to ask."""
+    another person is left out: it never gets a value from the user's memories, so there is nothing to ask. A box whose
+    text speaks to an AI system is left out too: the model never reads that text."""
     kinds = {line["id"]: line.get("kind") for line in lines}
     about_child = pdf_form_person.child_form(fields)
     out = []
@@ -28,6 +29,8 @@ def unknown(fields: List[Dict], lines: List[Dict]) -> List[Dict]:
         if field.get("id") not in kinds or kinds[field["id"]] or field.get("kind") != "text" or field.get("read_only"):
             continue
         if pdf_form_person.about(field, about_child) == "other" or pdf_form_fill.in_doubt(field):
+            continue
+        if form_explain.speaks_to_ai(field):
             continue
         if any(str(field.get(k) or "").strip() for k in ("tooltip", "printed", "label", "near")):
             out.append(field)

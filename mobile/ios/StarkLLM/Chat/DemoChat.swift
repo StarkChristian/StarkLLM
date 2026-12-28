@@ -191,6 +191,8 @@ struct DemoChatService: ChatService {
         if Self.coldStart { throw APIError(.unreachable) }
         return try sampleDeadlines()
     }
+    /// the demo plans nothing: its letters are samples
+    func deadlinesAhead() async throws -> DeadlinesAhead? { nil }
     func sampleDeadlines() throws -> Deadlines {
         try JSONDecoder().decode(Deadlines.self, from: Data(#"""
         {"today":"\#(day(0))","deadlines":[
