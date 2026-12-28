@@ -9,7 +9,7 @@ from app.services.locale_rules import ARITHMETIC, bounded, compiled, normalize_d
 from app.services import pasted_scam, scam_contacts
 from app.services import picture_text
 from app.services import source_quality, whole_question, judged_letter, cjk_question
-from app.services import named_files
+from app.services import abbreviations, named_files
 from app.services import meant_letter, scam_alert, scam_premise
 from app.services.without_documents import asked_without_documents
 from typing import Optional
@@ -279,6 +279,9 @@ def _matched(message: str, file: str, text: str, generic: bool, whole: bool = Fa
             found.add(word)
     if not generic:
         found |= {a for a in acronyms if re.search(rf"(?<!{_WORD}){re.escape(a)}(?!{_WORD})", head)}
+        # a short name and its full name: "HMRC" in the question, "HM Revenue and Customs" in the letter (D66)
+        raw = (text or "") if whole else (text or "")[:600]
+        found |= {g[0].lower() for g in abbreviations.groups(message) if abbreviations.in_text(g, raw, file or "")}
     return found
 
 
