@@ -103,4 +103,16 @@ struct ModelsTests {
         #expect(Pin.isFingerprint("ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0"))
         #expect(!Pin.isFingerprint("too-short"))
     }
+
+    @Test func whyADocumentCouldNotBeRead() throws {
+        func r(_ json: String) throws -> UploadResult { try JSONDecoder().decode(UploadResult.self, from: Data(json.utf8)) }
+        let new = try r(#"{"id":5,"status":"failed","reason":"index_model_mismatch","reindex_helps":true}"#)
+        #expect(new.reason == "index_model_mismatch" && new.reindexHelps && new.readable == false)
+        let old = try r(#"{"id":5,"status":"failed"}"#)
+        #expect(old.reason == nil && !old.reindexHelps && old.readable == false)
+        let odd = try r(#"{"id":5,"status":"indexed","reason":3,"reindex_helps":null}"#)
+        #expect(odd.reason == nil && !odd.reindexHelps && odd.readable == true)
+        #expect(Problem.reason(in: Data(#"{"detail":"x","reason":"empty_file"}"#.utf8)) == "empty_file")
+        #expect(Problem.reason(in: Data(#"{"detail":"x"}"#.utf8)) == nil && Problem.reason(in: Data("<html>".utf8)) == nil)
+    }
 }

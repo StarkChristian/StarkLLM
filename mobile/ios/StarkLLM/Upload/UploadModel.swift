@@ -86,22 +86,23 @@ final class UploadModel {
                 return
             }
             pc.failed(error)
-            phase = .failed(pc.notice ?? PairingModel.text(for: .server))
+            phase = .failed(UploadReason.text((error as? APIError)?.reason) ?? pc.notice ?? PairingModel.text(for: .server))
             pc.notice = nil     // the card says it
             return
         }
         file.delete()
         phase = .reading
         // the PC reads it (text, OCR, search index): asked every two seconds, for at most ten minutes
-        var readable = answer.readable
+        var last = answer
         var tries = 0
-        while readable == nil, tries < 300, !Task.isCancelled {
+        while last.readable == nil, tries < 300, !Task.isCancelled {
             try? await Task.sleep(for: poll)
-            readable = (try? await pc.service.documentStatus(workspaceID: workspace.id, documentID: answer.id))?.readable
+            last = (try? await pc.service.documentStatus(workspaceID: workspace.id, documentID: answer.id)) ?? last
             tries += 1
         }
-        guard let readable, !Task.isCancelled else { return }
-        phase = readable ? .ready : .failed(String(localized: "upload_unreadable"))
+        guard let readable = last.readable, !Task.isCancelled else { return }
+        phase = readable ? .ready : .failed(UploadReason.text(last.reason, reindexHelps: last.reindexHelps)
+                                                  ?? String(localized: "upload_unreadable"))
         if readable { await pc.refreshDeadlines() }
     }
 
