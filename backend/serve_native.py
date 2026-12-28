@@ -82,6 +82,7 @@ def raise_open_files_limit(platform=sys.platform, resource=None, wanted=(10240, 
 
 # the exit code of an engine whose port is taken: the app then waits for the engine that has it (desktop/native-start.js)
 PORT_TAKEN = 98
+IN_USE = {errno.EADDRINUSE, 10048}   # 10048: WSAEADDRINUSE, what Windows says
 
 
 def take_port(host, port):
@@ -96,7 +97,7 @@ def take_port(host, port):
         sock.bind((host, port))
     except OSError as e:
         sock.close()
-        taken = e.errno == errno.EADDRINUSE
+        taken = e.errno in IN_USE
         print(f"The engine ends: port {port} is already in use (another engine of StarkLLM, or another program)" if taken
               else f"The engine ends: port {port} cannot be used: {e}", file=sys.stderr, flush=True)
         raise SystemExit(PORT_TAKEN if taken else 1)

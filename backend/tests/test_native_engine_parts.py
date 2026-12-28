@@ -1,4 +1,5 @@
 """The engine without Docker (serve_native.py, Windows engine package) finds what the Docker image has built in."""
+import errno
 import importlib.util
 import os
 import re
@@ -199,6 +200,34 @@ def test_the_engine_holds_its_port_from_the_start_and_serves_on_it():
     main = main[main.index("def main("):]
     assert main.index("take_port(") < main.index("os.makedirs(") < main.index("prepare_database()")
     assert "server.run(sockets=[sock])" in main
+
+
+@pytest.mark.parametrize("number, code", [
+    (errno.EADDRINUSE, serve_native.PORT_TAKEN),   # this system: macOS 48, Linux 98
+    (10048, serve_native.PORT_TAKEN),              # Windows: WSAEADDRINUSE
+    (errno.EACCES, 1), (10013, 1),                 # the port may not be used: another error
+])
+def test_a_taken_port_is_known_by_the_error_number_also_on_windows(monkeypatch, capsys, number, code):
+    closed = []
+
+    class Sock:
+        def __init__(self, *_):
+            pass
+
+        def setsockopt(self, *_):
+            pass
+
+        def bind(self, _):
+            raise OSError(number, "bind")
+
+        def close(self):
+            closed.append(True)
+
+    monkeypatch.setattr(serve_native.socket, "socket", Sock)
+    with pytest.raises(SystemExit) as end:
+        serve_native.take_port("127.0.0.1", 5173)
+    assert end.value.code == code and closed
+    assert ("already in use" in capsys.readouterr().err) == (code == serve_native.PORT_TAKEN)
 
 
 def test_the_app_knows_the_exit_code_of_a_taken_port():
