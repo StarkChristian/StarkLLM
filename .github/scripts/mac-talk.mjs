@@ -170,6 +170,7 @@ const tryCdp = () => cdp().catch(() => null);
 async function started(extra = []) {
   const app = launch(extra);
   await until('engine ready', 600, () => {
+    remember();   // every second: an engine that outlives an app that ends while starting is still known as ours
     if (app.exited) throw new Error(`the test app exited (${app.exited})`);
     if (/did not start|could not be downloaded|engine package: /.test(app.log())) throw new Error(`the engine did not start: ${app.log().slice(-400)}`);
     return /^\S+ Ready\.$/m.test(app.log());
@@ -177,6 +178,7 @@ async function started(extra = []) {
   remember();
   let w = null;
   await until('the main page, signed in', 120, async () => {
+    remember();
     if (w) w.close();
     w = await tryCdp();
     return w && (await w.js(`/^http:\\/\\/(localhost|127\\.0\\.0\\.1):${PORTS.ui}\\//.test(location.href) && !!localStorage.getItem('token')`).catch(() => false));
