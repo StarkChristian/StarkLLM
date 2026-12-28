@@ -197,8 +197,9 @@ await test('first start of the old version, its question, a workspace and a note
 });
 
 await test('fully offline: nothing is asked and nothing is loaded', async () => {
+  // the app and its engine each keep the switch, and the more private one wins: both go back afterwards
   const state = path.join(userData(), 'privacy.json');
-  const before = read(state);
+  const both = [state, path.join(userData(), 'data', 'privacy.json')].map((file) => ({ file, before: read(file) }));
   const asked = await offer('good');
   fs.writeFileSync(state, JSON.stringify({ offline: true, asked: true, level: 'offline' }));
   await start();
@@ -207,7 +208,7 @@ await test('fully offline: nothing is asked and nothing is loaded', async () => 
   must(!ui().includes('is available'), 'an update is offered');
   must(asked().trim() === 'ready', `GitHub was asked: ${asked()}`);
   await oldStillWorks('offline');
-  fs.writeFileSync(state, before);
+  for (const { file, before } of both) if (before) fs.writeFileSync(file, before); else fs.rmSync(file, { force: true }); // an empty file means offline
 });
 
 await test('the app runs from the dmg: it says how to move it', async () => {
