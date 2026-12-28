@@ -132,6 +132,7 @@ def whole_workspace(collection, budget_tokens: int) -> Optional[List[Dict]]:
 def in_document_order(pieces: List[Dict], ranked: List[Dict]) -> List[Dict]:
     """All pieces; a piece the search found is its search result (scores, marks), with the piece's full text."""
     by_id = {r.get("id"): r for r in ranked if r.get("id")}
+    rank = {r.get("id"): n for n, r in enumerate(ranked) if r.get("id")}  # search_rank.py: the search's order is kept
     out = []
     for piece in pieces:
         hit = by_id.pop(piece["id"], None)
@@ -139,6 +140,7 @@ def in_document_order(pieces: List[Dict], ranked: List[Dict]) -> List[Dict]:
             out.append(piece)
             continue
         item = dict(hit)
+        item["_rank"] = rank[piece["id"]]
         item["content"] = piece["content"]
         item["metadata"] = {**piece["metadata"], **(hit.get("metadata") or {})}
         out.append(item)

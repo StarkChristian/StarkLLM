@@ -284,7 +284,12 @@ relay:   WebSocket to wss://relay (system TLS)     → bytes in binary frames �
 
 - After the user leaves the app, iOS gives it about 30 s. Long answers are finished on the PC and fetched when the app
   comes back (§1).
-- No sockets stay open in the background, and there is no push. Reminders are best effort with `BGAppRefreshTask`.
+- No sockets stay open in the background, and there is no push. Reminders are best effort with `BGAppRefreshTask`; the
+  reminder days of the next 30 days (`GET /api/v1/brief/ahead`) are planned with iOS each time the PC is read, so one
+  reminder a day, at 9:00 and without contents, comes without the PC too. **Differs** from Android: a reminder missed
+  while the device was off is shown by iOS itself right after it is switched on (seen in the Simulator, iOS 27.3; Apple
+  does not document it). The app adds none of its own, or there would be two, and cannot keep this one from coming after
+  21:00 or after the deadline has passed.
 - Waiting questions are sent only while the app is open, as on Android.
 
 ### 3.4 Local network permission

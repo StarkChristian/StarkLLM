@@ -41,6 +41,10 @@ data class Hello(
     val via: String = "",
     /** what this PC does for a phone beyond the basics (FEATURE_...); a PC that sends none offers none of it */
     val features: List<String> = emptyList(),
+    /** the PC's next certificate fingerprint, during a renewal (PinRollover); none: no renewal under way */
+    @SerialName("next_pin") val nextPin: String? = null,
+    /** the day the PC switches at the latest (YYYY-MM-DD): information only, the phone never decides by its own clock */
+    @SerialName("pin_switch") val pinSwitch: String? = null,
     /** this phone's own relay id, while it moves to it from the PC's shared one of older pairings (RelayIds.kt, 2.10) */
     // read as it comes: a number or a list there is ignored, not a reason to fail the whole hello (relay-id-move.json)
     @SerialName("relay_id") private val relayIdSent: JsonElement? = null,

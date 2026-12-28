@@ -5,6 +5,8 @@ import Foundation
 
 /// the header that carries the device token
 public let deviceHeader = "X-StarkLLM-Device"
+/// on hello: the next certificate this phone has stored, so the PC knows that it may change to it
+public let nextPinHeader = "X-StarkLLM-Next-Pin"
 
 extension KeyedDecodingContainer {
     func value<T: Decodable>(_ key: Key, _ fallback: T) throws -> T {
@@ -85,6 +87,10 @@ public struct Hello: Decodable, Equatable, Sendable {
     public var searchesWeb: Bool { features.contains("web_search") }
     /// the PC keeps the user's reports of its answers ("Report this answer")
     public var keepsReports: Bool { features.contains("answer_reports") }
+    /// the fingerprint of the PC's next certificate, while it has one ready; "" when it sent something unusable
+    public var nextPin: String?
+    /// the day the PC means to change to it: information only, the phone decides nothing by its own clock
+    public var pinSwitch: String?
     /// the id this PC has at the relay now (2.10; older PCs send none, then the one of the pairing code stays)
     public var relayID: String?
     /// the address of the relay, named with `relay_id`: only a pairing without a relay takes it (PhoneLink.hello)
@@ -92,17 +98,15 @@ public struct Hello: Decodable, Equatable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case pcName = "pc_name", version, deviceID = "device_id", signedIn = "signed_in", level, viaRelay = "via_relay", via, features
-        case relayID = "relay_id"
-        case relayURL = "relay_url"
+        case nextPin = "next_pin", pinSwitch = "pin_switch", relayID = "relay_id", relayURL = "relay_url"
     }
 
     public init(pcName: String = "", version: String = "", deviceID: String = "", signedIn: Bool = false,
-                level: String = "work", viaRelay: Bool = false, via: String = "", features: [String] = [], relayID: String? = nil,
-                relayURL: String? = nil) {
+                level: String = "work", viaRelay: Bool = false, via: String = "", features: [String] = [],
+                nextPin: String? = nil, pinSwitch: String? = nil, relayID: String? = nil, relayURL: String? = nil) {
         (self.pcName, self.version, self.deviceID, self.signedIn) = (pcName, version, deviceID, signedIn)
         (self.level, self.viaRelay, self.via, self.features) = (level, viaRelay, via, features)
-        self.relayID = relayID
-        self.relayURL = relayURL
+        (self.nextPin, self.pinSwitch, self.relayID, self.relayURL) = (nextPin, pinSwitch, relayID, relayURL)
     }
 
     public init(from decoder: Decoder) throws {
@@ -111,6 +115,10 @@ public struct Hello: Decodable, Equatable, Sendable {
                   deviceID: try c.value(.deviceID, ""), signedIn: try c.value(.signedIn, false),
                   level: try c.value(.level, "work"), viaRelay: try c.value(.viaRelay, false), via: try c.value(.via, ""),
                   features: try c.value(.features, []),
+                  // something that is no text: the hello itself is still good
+                  nextPin: c.contains(.nextPin) && (try? c.decodeNil(forKey: .nextPin)) != true
+                      ? (try? c.decode(String.self, forKey: .nextPin)) ?? "" : nil,
+                  pinSwitch: try? c.decode(String.self, forKey: .pinSwitch),
                   // one that is no relay id is left out: the hello itself is still good
                   relayID: (try? c.decodeIfPresent(String.self, forKey: .relayID)).flatMap { $0 }.flatMap { Relay.isValidID($0) ? $0 : nil },
                   relayURL: (try? c.decodeIfPresent(String.self, forKey: .relayURL)).flatMap { $0 }.flatMap { Relay.isValidURL($0) ? $0 : nil })

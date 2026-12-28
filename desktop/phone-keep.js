@@ -17,10 +17,12 @@ const DAY = 24 * 60 * 60 * 1000;
 const TOKEN_IDLE_DAYS = 180;
 const SESSION_RENEW_DAYS = 30;
 
-function loadCertificate({ dir, seal = null, unseal = null, log = () => {}, create = createSelfSigned }) {
-  const plainPath = path.join(dir, 'phone-link-key.pem');
-  const sealedPath = path.join(dir, 'phone-link-key.sealed');
-  const certPath = path.join(dir, 'phone-link-cert.pem');
+// prefix: the file names (pin-rollover.js keeps the next certificate under another one); make: create one when none
+// is there (else null). A certificate made here comes back with created: true.
+function loadCertificate({ dir, seal = null, unseal = null, log = () => {}, create = createSelfSigned, prefix = 'phone-link', make = true }) {
+  const plainPath = path.join(dir, `${prefix}-key.pem`);
+  const sealedPath = path.join(dir, `${prefix}-key.sealed`);
+  const certPath = path.join(dir, `${prefix}-cert.pem`);
   const sealKey = (keyPem) => {
     if (!seal) return false;
     try {
@@ -48,13 +50,14 @@ function loadCertificate({ dir, seal = null, unseal = null, log = () => {}, crea
     }
     return { keyPem, certPem, fingerprint: fingerprintOf(certPem) };
   }
+  if (!make) return null;
   const made = create(); // without the computer's name: with TLS 1.2 a certificate is sent in the clear
   fs.mkdirSync(dir, { recursive: true });
   if (sealKey(made.keyPem)) fs.rmSync(plainPath, { force: true });
   else { fs.writeFileSync(plainPath, made.keyPem, { mode: 0o600 }); fs.rmSync(sealedPath, { force: true }); }
   fs.writeFileSync(certPath, made.certPem);
   log('phone link: certificate created');
-  return made;
+  return { ...made, created: true };
 }
 
 /** a phone not used for TOKEN_IDLE_DAYS (since lastSeen, or since pairing) */

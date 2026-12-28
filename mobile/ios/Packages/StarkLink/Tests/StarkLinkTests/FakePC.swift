@@ -24,6 +24,12 @@ final class FakePC: @unchecked Sendable {
         get { lock.withLock { _helloExtra } }
         set { lock.withLock { _helloExtra = newValue } }
     }
+    /// 200, another status, or nil: hello is not answered
+    private var _helloStatus: Int? = 200
+    var helloStatus: Int? {
+        get { lock.withLock { _helloStatus } }
+        set { lock.withLock { _helloStatus = newValue } }
+    }
 
     /// the hello is refused: the PC takes this device on another id at the relay
     private var _wrongDevice = false
@@ -43,8 +49,8 @@ final class FakePC: @unchecked Sendable {
     var bodies: [String: String] { lock.withLock { _bodies } }
     func body(_ uri: String, _ text: String) { lock.withLock { _bodies[uri] = text } }
 
-    init(directKey: (id: [UInt8], secret: [UInt8])? = nil, group: EventLoopGroup = MultiThreadedEventLoopGroup.singleton) async throws {
-        let cert = try TestCertificate()
+    init(certificate cert: TestCertificate? = nil, directKey: (id: [UInt8], secret: [UInt8])? = nil, group: EventLoopGroup = MultiThreadedEventLoopGroup.singleton) async throws {
+        let cert = try cert ?? TestCertificate()
         certificate = cert
         var config = TLSConfiguration.makeServerConfiguration(certificateChain: [.certificate(cert.certificate)],
                                                               privateKey: .privateKey(cert.key))
@@ -174,6 +180,8 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
         case "/phone/v1/hello" where pc()?.wrongDevice == true:
             send(context, .forbidden, #"{"error":"wrong-device"}"#)
         case "/phone/v1/hello":
+            guard let status = pc()?.helloStatus else { return }
+            guard status == 200 else { return send(context, .init(statusCode: status), #"{"error":"no"}"#) }
             send(context, .ok, #"{"pc_name":"Demo-PC","version":"2.7.0","device_id":"d1","signed_in":true,"level":"work","via":"home"\#(pc()?.helloExtra ?? "")}"#)
         case "/api/v1/chat/sessions/78", "/api/v1/chat/sessions/79":
             // an answer in eight pieces, 150 ms between them; 79 stops after the third
@@ -195,6 +203,10 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
             send(context, .forbidden, #"{"error":"not-paired"}"#)
         case "/api/v1/dashboard/inbox/count":
             send(context, .ok, #"{"new_count":3}"#)
+        case "/api/v1/brief/ahead":
+            // an older PC does not have this for phones
+            if head.headers.first(name: deviceHeader) == "OLDER" { return send(context, .notFound, #"{"error":"not-available-on-phone"}"#) }
+            send(context, .ok, #"{"deadlines":[{"key":"a","date":"2027-01-21","done":false,"remind_on":["2027-01-18"]}],"hints":[]}"#)
         case "/api/v1/dashboard/home":
             send(context, .ok, #"{"today":"t","recent":[{"id":7,"filename":"m.pdf","suspicious":true,"asked_amount":"148.90 GBP"}],"dates":[]}"#)
         case "/api/v1/chat/message/7/report":

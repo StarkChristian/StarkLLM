@@ -9,7 +9,7 @@ from app.services.locale_rules import ARITHMETIC, bounded, compiled, normalize_d
 from app.services import pasted_scam, scam_contacts
 from app.services import picture_text
 from app.services import source_quality, whole_question, judged_letter, cjk_question
-from app.services import abbreviations, named_files
+from app.services import abbreviations, named_files, search_rank
 from app.services import meant_letter, scam_alert, scam_premise
 from app.services.without_documents import asked_without_documents
 from typing import Optional
@@ -259,6 +259,24 @@ def _common_word(word: str) -> bool:
     return not _CJK_LETTERS.search(word) and not source_quality.topic_words(word)
 
 
+# German compounds whose last part names a kind of letter: "Steuerbescheid" is the "Bescheid ... Einkommensteuer" of
+# the tax office, which holds neither the whole word nor its first seven letters (Topol, 2.9.0, D63: "Ist der
+# Steuerbescheid echt oder Betrug?" named no letter, so the scam warning of the flagged refund mail stayed and the answer
+# judged the mail). German only, by this fixed list; other languages are matched as before.
+_LETTER_KIND_ENDINGS = ("bescheid", "abrechnung", "rechnung", "mahnung", "schreiben", "brief")
+
+
+def _compound_in(word: str, head: str) -> bool:
+    """A German compound ending in a kind of letter: its last part is in the document and its first part (or a word
+    letters use for it, _SYNONYMS) starts a word there. "steuerbescheid": "Bescheid" and "Einkommensteuer" do not
+    count for the first part (not at a word start), "Steuernummer" or "Finanzamt" do."""
+    tail = next((e for e in _LETTER_KIND_ENDINGS if word.endswith(e)), None)
+    front = word[:-len(tail)] if tail else ""
+    if len(front) < 3 or not re.fullmatch(r"[a-zäöüß]+", word) or tail not in head:
+        return False
+    return any(re.search(rf"(?<!{_WORD})" + re.escape(f[:7]), head) for f in (front,) + _SYNONYMS.get(front, ()))
+
+
 def _matched(message: str, file: str, text: str, generic: bool, whole: bool = False) -> set:
     """The words of the question found in the document's file name and its beginning (sender, subject), or in all of
     its text when whole. generic: only the words that name a kind of letter ("Mahnung"); else only the others."""
@@ -275,7 +293,7 @@ def _matched(message: str, file: str, text: str, generic: bool, whole: bool = Fa
             continue
         # from the start of a word: "inkassobüro" ~ "Inkasso", "zollgebühr" ~ "Zollgebühr", but not "kündigung" in
         # "Pfändungsankündigung"
-        if re.search(rf"(?<!{_WORD})" + re.escape(word[:7]), head):
+        if re.search(rf"(?<!{_WORD})" + re.escape(word[:7]), head) or (not generic and _compound_in(word, head)):
             found.add(word)
     if not generic:
         found |= {a for a in acronyms if re.search(rf"(?<!{_WORD}){re.escape(a)}(?!{_WORD})", head)}
@@ -460,7 +478,7 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
     texts = {}
     for p in passages:
         texts[p["file"]] = texts.get(p["file"], "") + "\n" + p["text"]
-    ranked = [_citation_filename(r.get("metadata") or {}) for r in list(ws_results or []) + list(kb_results or [])]
+    ranked = [_citation_filename(r.get("metadata") or {}) for r in search_rank.best_first(ws_results) + list(kb_results or [])]
     top = ranked[:1]
     retrieved = set(ranked) | flagged_files  # documents found only to compare bank accounts are not sources of the answer
 

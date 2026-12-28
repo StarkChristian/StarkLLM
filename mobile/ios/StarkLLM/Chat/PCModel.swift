@@ -18,7 +18,7 @@ final class PCModel {
     let service: ChatService
     private(set) var hello: Hello? {
         didSet {
-            if hello != nil { pcOffline = false; refusal = nil }
+            if hello != nil { pcOffline = false; refusal = nil; otherDevice = false }
             if (hello == nil) != (oldValue == nil) { reachChanged() }
             // it is back (or not busy any more): an answer that was cut off on the screen is read again
             if hello?.signedIn == true, oldValue == nil || silent, let shownChat { Task { await shownChat.recover() } }
@@ -53,6 +53,8 @@ final class PCModel {
     var timeZone: () -> TimeZone = { .current }
     /// the deadlines were read or changed (the widget)
     var onDeadlines: (([Deadline]) -> Void)?
+    /// the PC has just told its deadlines, or changed one: the reminders are planned again
+    var onRead: (() -> Void)?
     /// the newest documents, and how many the user has not seen on the PC
     private(set) var home: Home?
     private(set) var inboxCount: Int?
@@ -67,6 +69,10 @@ final class PCModel {
     private(set) var tryAgain: (@MainActor () async -> Void)?
     /// the PC took the last request and did not answer: it is there, what is shown stays
     private(set) var silent = false { didSet { if silent != oldValue { reachChanged() } } }
+    /// At the PC's address only a certificate was met that is not the paired PC's: another device, StarkLLM installed anew,
+    /// or a planned change of the certificate that this phone missed. The phone cannot tell these apart; pairing again helps
+    /// with the last two.
+    private(set) var otherDevice = false
     /// a short confirmation (not an error)
     var info: String?
     /// the questions that wait for this PC, oldest first
@@ -222,6 +228,7 @@ final class PCModel {
         retry?.cancel()
         stopWatching()
         onDeadlines = nil
+        onRead = nil
         answering?.stop()
     }
 
@@ -280,6 +287,7 @@ final class PCModel {
         if [.unreachable, .unreachableAway, .wrongPC, .pcOffline, .notReady, .tooManyTries].contains(problem) {
             hello = nil
             refusal = problem.refusesForNow ? problem : nil
+            otherDevice = problem == .wrongPC
             // what is shown is old now
             deadlinesOld()
         }
@@ -310,6 +318,7 @@ final class PCModel {
             if let d = try await optional(service.deadlines) {
                 deadlines = counted(d.deadlines)
                 read = true
+                onRead?()
             }
             await loadRecent()
             Task { await sendWaiting() }
@@ -702,6 +711,7 @@ final class PCModel {
         await request(again: { [weak self] in await self?.loadDeadlines() }) {
             deadlines = counted(try await service.deadlines().deadlines)
             read = true
+            onRead?()
         }
         if !read, !Task.isCancelled { deadlinesOld() }
     }
@@ -716,6 +726,7 @@ final class PCModel {
                 throw error
             }
             if let i = deadlines?.firstIndex(where: { $0.key == d.key }) { deadlines?[i].done = done }
+            onRead?()
         }
     }
 
@@ -723,7 +734,10 @@ final class PCModel {
     func refreshDeadlines() async {
         if let h = try? await service.home() { home = h }
         if let n = try? await service.inboxCount() { inboxCount = n }
-        if let d = try? await service.deadlines() { deadlines = counted(d.deadlines) } else { deadlinesOld() }
+        if let d = try? await service.deadlines() {
+            deadlines = counted(d.deadlines)
+            onRead?()
+        } else { deadlinesOld() }
     }
 
     // MARK: sending documents and photos

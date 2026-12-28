@@ -6621,85 +6621,85 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏**الدفعة الإضافية** هي 52.40 يورو.\n\n- تستحق في *15 ديسمبر*\n- القسط الشهري الجديد: 81.00 يورو\n\n> يرجى تحويل المبلغ خلال 14 يومًا."
+            "value": "‏**الدفعة الإضافية** هي 52.40 يورو.\n\n- تستحق في *%1$@*\n- القسط الشهري الجديد: 81.00 يورو\n\n> يرجى تحويل المبلغ خلال 14 يومًا."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die **Nachzahlung** beträgt 52,40 Euro.\n\n- fällig am *15. Dezember*\n- neuer Abschlag: 81,00 Euro im Monat\n\n> Bitte überweisen Sie den Betrag innerhalb von 14 Tagen."
+            "value": "Die **Nachzahlung** beträgt 52,40 Euro.\n\n- fällig am *%1$@*\n- neuer Abschlag: 81,00 Euro im Monat\n\n> Bitte überweisen Sie den Betrag innerhalb von 14 Tagen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The **additional payment** is 52.40 euros.\n\n- due on *15 December*\n- new monthly amount: 81.00 euros\n\n> Please transfer the amount within 14 days."
+            "value": "The **additional payment** is 52.40 euros.\n\n- due on *%1$@*\n- new monthly amount: 81.00 euros\n\n> Please transfer the amount within 14 days."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El **pago adicional** es de 52,40 euros.\n\n- vence el *15 de diciembre*\n- nueva cuota mensual: 81,00 euros\n\n> Transfiera el importe en un plazo de 14 días."
+            "value": "El **pago adicional** es de 52,40 euros.\n\n- vence el *%1$@*\n- nueva cuota mensual: 81,00 euros\n\n> Transfiera el importe en un plazo de 14 días."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏**مبلغ اضافه** ۵۲٫۴۰ یورو است.\n\n- مهلت پرداخت: *۱۵ دسامبر*\n- مبلغ ماهانهٔ جدید: ۸۱ یورو\n\n> لطفاً مبلغ را ظرف ۱۴ روز واریز کنید."
+            "value": "‏**مبلغ اضافه** ۵۲٫۴۰ یورو است.\n\n- مهلت پرداخت: *%1$@*\n- مبلغ ماهانهٔ جدید: ۸۱ یورو\n\n> لطفاً مبلغ را ظرف ۱۴ روز واریز کنید."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le **complément à payer** est de 52,40 euros.\n\n- à régler le *15 décembre*\n- nouvelle mensualité : 81,00 euros\n\n> Merci de virer le montant sous 14 jours."
+            "value": "Le **complément à payer** est de 52,40 euros.\n\n- à régler le *%1$@*\n- nouvelle mensualité : 81,00 euros\n\n> Merci de virer le montant sous 14 jours."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "**अतिरिक्त भुगतान** 52.40 यूरो है।\n\n- भुगतान की तारीख़: *15 दिसंबर*\n- नई मासिक राशि: 81.00 यूरो\n\n> कृपया राशि 14 दिनों के भीतर ट्रांसफ़र करें।"
+            "value": "**अतिरिक्त भुगतान** 52.40 यूरो है।\n\n- भुगतान की तारीख़: *%1$@*\n- नई मासिक राशि: 81.00 यूरो\n\n> कृपया राशि 14 दिनों के भीतर ट्रांसफ़र करें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Pembayaran tambahan** adalah 52,40 euro.\n\n- jatuh tempo pada *15 Desember*\n- jumlah bulanan baru: 81,00 euro\n\n> Mohon transfer jumlah tersebut dalam waktu 14 hari."
+            "value": "**Pembayaran tambahan** adalah 52,40 euro.\n\n- jatuh tempo pada *%1$@*\n- jumlah bulanan baru: 81,00 euro\n\n> Mohon transfer jumlah tersebut dalam waktu 14 hari."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il **conguaglio** è di 52,40 euro.\n\n- da pagare entro il *15 dicembre*\n- nuova rata mensile: 81,00 euro\n\n> Si prega di bonificare l’importo entro 14 giorni."
+            "value": "Il **conguaglio** è di 52,40 euro.\n\n- scadenza: *%1$@*\n- nuova rata mensile: 81,00 euro\n\n> Si prega di bonificare l’importo entro 14 giorni."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "**追加支払い**は52.40ユーロです。\n\n- 支払期限：*12月15日*\n- 新しい月額：81.00ユーロ\n\n> 14日以内にお振り込みください。"
+            "value": "**追加支払い**は52.40ユーロです。\n\n- 支払期限：*%1$@*\n- 新しい月額：81.00ユーロ\n\n> 14日以内にお振り込みください。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O **pagamento adicional** é de 52,40 euros.\n\n- vence em *15 de dezembro*\n- novo valor mensal: 81,00 euros\n\n> Transfira o valor dentro de 14 dias."
+            "value": "O **pagamento adicional** é de 52,40 euros.\n\n- vence em *%1$@*\n- novo valor mensal: 81,00 euros\n\n> Transfira o valor dentro de 14 dias."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Доплата** составляет 52,40 евро.\n\n- срок оплаты: *15 декабря*\n- новый ежемесячный платеж: 81,00 евро\n\n> Пожалуйста, переведите сумму в течение 14 дней."
+            "value": "**Доплата** составляет 52,40 евро.\n\n- срок оплаты: *%1$@*\n- новый ежемесячный платеж: 81,00 евро\n\n> Пожалуйста, переведите сумму в течение 14 дней."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "**Ek ödeme** 52,40 avrodur.\n\n- son ödeme tarihi: *15 Aralık*\n- yeni aylık tutar: 81,00 avro\n\n> Lütfen tutarı 14 gün içinde havale edin."
+            "value": "**Ek ödeme** 52,40 avrodur.\n\n- son ödeme tarihi: *%1$@*\n- yeni aylık tutar: 81,00 avro\n\n> Lütfen tutarı 14 gün içinde havale edin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "**补缴金额**为 52.40 欧元。\n\n- 截止日期：*12 月 15 日*\n- 新的每月预付款：81.00 欧元\n\n> 请在 14 天内转账。"
+            "value": "**补缴金额**为 52.40 欧元。\n\n- 截止日期：*%1$@*\n- 新的每月预付款：81.00 欧元\n\n> 请在 14 天内转账。"
           }
         }
       }
@@ -11347,91 +11347,91 @@
         }
       }
     },
-    "error_wrong_pc": {
+    "error_wrong_pc_ios": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏أجاب جهاز آخر على عنوان الكمبيوتر، وليس الكمبيوتر المقترن (شهادته مختلفة). لم يُرسَل أي شيء، وتم الاحتفاظ بالإقران. إذا أُعيد تثبيت StarkLLM على الكمبيوتر، فأعد الإقران برمز QR جديد."
+            "value": "‏أجاب جهاز آخر على عنوان الكمبيوتر، وليس الكمبيوتر المقترن (شهادته مختلفة). لم يُرسَل أي شيء، وتم الاحتفاظ بالإقران. إذا أُعيد تثبيت StarkLLM على الكمبيوتر أو لم يُستخدم هذا الجهاز منذ مدة طويلة، فأعد الإقران برمز QR جديد."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "An der Adresse des Computers hat ein anderes Gerät geantwortet, nicht der gekoppelte Computer (sein Zertifikat ist anders). Es wurde nichts gesendet, die Kopplung bleibt bestehen. Wurde StarkLLM auf dem Computer neu installiert, koppeln Sie neu mit einem neuen QR-Code."
+            "value": "An der Adresse des Computers hat ein anderes Gerät geantwortet, nicht der gekoppelte Computer (sein Zertifikat ist anders). Es wurde nichts gesendet, die Kopplung bleibt bestehen. Wurde StarkLLM auf dem Computer neu installiert oder dieses Gerät lange nicht verwendet, koppeln Sie neu mit einem neuen QR-Code."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Another device answered at the computer's address, not the paired computer (its certificate differs). Nothing was sent, and the pairing is kept. If StarkLLM was reinstalled on the computer, pair again with a new QR code."
+            "value": "Another device answered at the computer's address, not the paired computer (its certificate differs). Nothing was sent, and the pairing is kept. If StarkLLM was reinstalled on the computer or this device was not used for a long time, pair again with a new QR code."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En la dirección del ordenador respondió otro dispositivo, no el ordenador vinculado (su certificado es distinto). No se envió nada y la vinculación se mantiene. Si se reinstaló StarkLLM en el ordenador, vuelva a vincular con un código QR nuevo."
+            "value": "En la dirección del ordenador respondió otro dispositivo, no el ordenador vinculado (su certificado es distinto). No se envió nada y la vinculación se mantiene. Si se reinstaló StarkLLM en el ordenador o este dispositivo no se ha usado durante mucho tiempo, vuelva a vincular con un código QR nuevo."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏دستگاه دیگری در نشانی رایانه پاسخ داد، نه رایانه جفت‌شده (گواهی آن فرق دارد). چیزی ارسال نشد و جفت‌سازی حفظ شده است. اگر StarkLLM روی رایانه دوباره نصب شده است، با یک کد QR جدید دوباره جفت کنید."
+            "value": "‏دستگاه دیگری در نشانی رایانه پاسخ داد، نه رایانه جفت‌شده (گواهی آن فرق دارد). چیزی ارسال نشد و جفت‌سازی حفظ شده است. اگر StarkLLM روی رایانه دوباره نصب شده یا این دستگاه مدت زیادی استفاده نشده است، با یک کد QR جدید دوباره جفت کنید."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un autre appareil a répondu à l'adresse de l'ordinateur, pas l'ordinateur associé (son certificat est différent). Rien n'a été envoyé et l'association est conservée. Si StarkLLM a été réinstallé sur l'ordinateur, associez à nouveau avec un nouveau code QR."
+            "value": "Un autre appareil a répondu à l'adresse de l'ordinateur, pas l'ordinateur associé (son certificat est différent). Rien n'a été envoyé et l'association est conservée. Si StarkLLM a été réinstallé sur l'ordinateur ou si cet appareil n'a pas été utilisé depuis longtemps, associez à nouveau avec un nouveau code QR."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कंप्यूटर के पते पर जुड़े हुए कंप्यूटर की जगह किसी दूसरे डिवाइस ने जवाब दिया (उसका सर्टिफ़िकेट अलग है)। कुछ भी भेजा नहीं गया, और जुड़ाव बना हुआ है। अगर कंप्यूटर पर StarkLLM दोबारा इंस्टॉल किया गया है, तो नए QR कोड से फिर जोड़ें।"
+            "value": "कंप्यूटर के पते पर जुड़े हुए कंप्यूटर की जगह किसी दूसरे डिवाइस ने जवाब दिया (उसका सर्टिफ़िकेट अलग है)। कुछ भी भेजा नहीं गया, और जुड़ाव बना हुआ है। अगर कंप्यूटर पर StarkLLM दोबारा इंस्टॉल किया गया है या यह डिवाइस लंबे समय से इस्तेमाल नहीं हुआ है, तो नए QR कोड से फिर जोड़ें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Perangkat lain menjawab di alamat komputer, bukan komputer yang disandingkan (sertifikatnya berbeda). Tidak ada yang dikirim, dan penyandingan tetap tersimpan. Jika StarkLLM dipasang ulang di komputer, sandingkan lagi dengan kode QR baru."
+            "value": "Perangkat lain menjawab di alamat komputer, bukan komputer yang disandingkan (sertifikatnya berbeda). Tidak ada yang dikirim, dan penyandingan tetap tersimpan. Jika StarkLLM dipasang ulang di komputer atau perangkat ini sudah lama tidak dipakai, sandingkan lagi dengan kode QR baru."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "All'indirizzo del computer ha risposto un altro dispositivo, non il computer associato (il suo certificato è diverso). Non è stato inviato nulla e l'associazione resta. Se StarkLLM è stato reinstallato sul computer, associ di nuovo con un nuovo codice QR."
+            "value": "All'indirizzo del computer ha risposto un altro dispositivo, non il computer associato (il suo certificato è diverso). Non è stato inviato nulla e l'associazione resta. Se StarkLLM è stato reinstallato sul computer o questo dispositivo non è stato usato per molto tempo, associ di nuovo con un nuovo codice QR."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "パソコンのアドレスで応答したのは、ペアリング済みのパソコンではなく別の機器でした (証明書が異なります)。何も送信されず、ペアリングはそのまま残っています。パソコンで StarkLLM を再インストールした場合は、新しい QR コードでもう一度ペアリングしてください。"
+            "value": "パソコンのアドレスで応答したのは、ペアリング済みのパソコンではなく別の機器でした (証明書が異なります)。何も送信されず、ペアリングはそのまま残っています。パソコンで StarkLLM を再インストールした場合や、このデバイスを長い間使っていなかった場合は、新しい QR コードでもう一度ペアリングしてください。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Outro aparelho respondeu no endereço do computador, não o computador pareado (o certificado dele é diferente). Nada foi enviado, e o pareamento foi mantido. Se o StarkLLM foi reinstalado no computador, pareie de novo com um novo código QR."
+            "value": "Outro aparelho respondeu no endereço do computador, não o computador pareado (o certificado dele é diferente). Nada foi enviado, e o pareamento foi mantido. Se o StarkLLM foi reinstalado no computador ou este aparelho não foi usado por muito tempo, pareie de novo com um novo código QR."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "По адресу компьютера ответило другое устройство, а не привязанный компьютер (у него другой сертификат). Ничего не отправлено, привязка сохранена. Если StarkLLM на компьютере переустановили, привяжите устройство снова с новым QR-кодом."
+            "value": "По адресу компьютера ответило другое устройство, а не привязанный компьютер (у него другой сертификат). Ничего не отправлено, привязка сохранена. Если StarkLLM на компьютере переустановили или это устройство долго не использовалось, привяжите его снова с новым QR-кодом."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bilgisayarın adresinde eşlenen bilgisayar değil, başka bir cihaz yanıt verdi (sertifikası farklı). Hiçbir şey gönderilmedi ve eşleme korunuyor. StarkLLM bilgisayara yeniden yüklendiyse yeni bir QR koduyla tekrar eşleyin."
+            "value": "Bilgisayarın adresinde eşlenen bilgisayar değil, başka bir cihaz yanıt verdi (sertifikası farklı). Hiçbir şey gönderilmedi ve eşleme korunuyor. StarkLLM bilgisayara yeniden yüklendiyse ya da bu cihaz uzun süredir kullanılmadıysa yeni bir QR koduyla tekrar eşleyin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在电脑的地址上响应的是另一台设备，而不是已配对的电脑（其证书不同）。没有发送任何内容，配对已保留。如果电脑上重新安装了 StarkLLM，请使用新的二维码重新配对。"
+            "value": "在电脑的地址上响应的是另一台设备，而不是已配对的电脑（其证书不同）。没有发送任何内容，配对已保留。如果电脑上重新安装了 StarkLLM，或这台设备长时间未使用，请使用新的二维码重新配对。"
           }
         }
       }
@@ -23853,6 +23853,95 @@
           "stringUnit": {
             "state": "translated",
             "value": "截止日期提醒"
+          }
+        }
+      }
+    },
+    "reminders_ahead_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏يخطط هذا الجهاز أيضًا لتذكيرات حتى 30 يومًا مقدمًا. تصل هذه التذكيرات المخططة في الساعة 9:00 حتى دون اتصال، ولا تعرض أبدًا أسماء أو مبالغ أو نصوصًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät plant auch Erinnerungen für bis zu 30 Tage im Voraus. Diese geplanten Erinnerungen kommen um 9:00 Uhr, auch ohne Verbindung, und zeigen nie Namen, Beträge oder Text."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device also plans reminders for up to 30 days ahead. These planned reminders come at 9:00, even without a connection, and never show names, amounts or text."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo también programa recordatorios con hasta 30 días de antelación. Estos recordatorios programados llegan a las 9:00, incluso sin conexión, y nunca muestran nombres, importes ni texto."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏این دستگاه یادآورهای تا ۳۰ روز آینده را هم از پیش برنامه‌ریزی می‌کند. این یادآورهای برنامه‌ریزی‌شده ساعت ۹:۰۰، حتی بدون اتصال، می‌آیند و هرگز نام، مبلغ یا متنی نشان نمی‌دهند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet appareil planifie aussi des rappels jusqu'à 30 jours à l'avance. Ces rappels planifiés arrivent à 9 h 00, même sans connexion, et n'affichent jamais de noms, de montants ni de texte."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह डिवाइस 30 दिन आगे तक के रिमाइंडर भी पहले से तय करता है। ये तय किए गए रिमाइंडर कनेक्शन न होने पर भी सुबह 9:00 बजे आते हैं, और कभी नाम, रकम या टेक्स्ट नहीं दिखाते।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat ini juga menjadwalkan pengingat hingga 30 hari ke depan. Pengingat terjadwal ini muncul pukul 9.00, bahkan tanpa koneksi, dan tidak pernah menampilkan nama, jumlah uang, atau teks."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo dispositivo programma anche promemoria fino a 30 giorni in anticipo. Questi promemoria programmati arrivano alle 9:00, anche senza connessione, e non mostrano mai nomi, importi o testo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスは、最大 30 日先までのリマインダーも前もって設定します。これらのリマインダーは接続がなくても 9:00 に届き、名前、金額、本文は表示しません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo também programa lembretes com até 30 dias de antecedência. Esses lembretes programados chegam às 9:00, mesmo sem conexão, e nunca mostram nomes, valores ou texto."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это устройство также планирует напоминания на срок до 30 дней вперед. Эти запланированные напоминания приходят в 9:00, даже без подключения, и никогда не показывают имена, суммы или текст."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cihaz ayrıca 30 gün sonrasına kadar hatırlatıcılar planlar. Bu planlanmış hatırlatıcılar bağlantı olmasa da saat 9.00'da gelir ve hiçbir zaman ad, tutar veya metin göstermez."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台设备还会提前安排最多 30 天内的提醒。这些预先安排的提醒会在 9:00 出现，即使没有连接也会出现，并且绝不显示姓名、金额或文字。"
           }
         }
       }

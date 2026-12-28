@@ -1,7 +1,8 @@
 import Foundation
 import StarkCore
 
-/// A paired PC. The token is the phone's key to it; the id is the PC's certificate fingerprint.
+/// A paired PC. The token is the phone's key to it. The id never changes: the token, the waiting questions, the kept
+/// answers and the choices of this PC are stored under it, also when the PC gets another certificate.
 struct PairedPC: Codable, Equatable, Identifiable, Sendable {
     var pcName: String
     var addresses: [String]
@@ -14,8 +15,24 @@ struct PairedPC: Codable, Equatable, Identifiable, Sendable {
     var relayID: String?
     /// the id before that one, for as long as the relay does not know the new one
     var earlierRelayID: String?
+    /// The fingerprint of the certificate at the first pairing. nil: the certificate is still that one (and what an
+    /// earlier version of the app stored).
+    var linkID: String?
 
-    var id: String { fingerprint }
+    /// the fingerprint of the certificate that the PC will change to, once it announced one
+    var nextFingerprint: String?
+
+    var id: String { linkID ?? fingerprint }
+
+    /// the certificates that are accepted; setting them keeps the id
+    var pins: LinkPins {
+        get { LinkPins(pin: fingerprint, nextPin: nextFingerprint) }
+        set {
+            let id = self.id
+            (fingerprint, nextFingerprint) = (newValue.pin, newValue.nextPin)
+            linkID = id == fingerprint ? nil : id
+        }
+    }
 }
 
 /// Keeps the paired PCs on this device (home, office, ...), as the Android app's LinkStore.kt: the list in a file in
@@ -136,6 +153,21 @@ final class LinkStore: @unchecked Sendable {
                   s.pcs[i].addresses.contains(address) else { return }
             s.pcs[i].addresses = [address] + s.pcs[i].addresses.filter { $0 != address }
             try write(s)
+        }
+    }
+
+    /// What a hello of the PC changes about its certificates (`LinkPins`), in one write: the token and all that is kept
+    /// stay under the id. Returns what is stored then; nil when it could not be stored (e.g. the device is locked).
+    func keepPins(for id: String, helloOver fingerprint: String, announcing next: String?) -> LinkPins? {
+        lock.withLock {
+            var s = read()
+            guard let i = s.pcs.firstIndex(where: { $0.id == id }) else { return nil }
+            let pins = s.pcs[i].pins.after(helloOver: fingerprint, announcing: next)
+            if pins != s.pcs[i].pins {
+                s.pcs[i].pins = pins
+                guard (try? write(s)) != nil else { return nil }
+            }
+            return pins
         }
     }
 
