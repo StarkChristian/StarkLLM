@@ -25,6 +25,14 @@ struct AmountsTests {
         #expect(shown(written, german) == de && shown(written, british) == en)
     }
 
+    /// German with the region USA would be "1,800" for iOS, which reads as 1.8 in German
+    @Test(arguments: ["de_US", "de_GB", "de_CH", "de_DE@rg=uszzzz", "de"])
+    func theRegionOfThePhoneChangesNoAmount(german: String) {
+        let locale = Locale(identifier: german)
+        #expect(shown("1,800 CNY", locale) == "1.800_CNY" && shown("1,234.56 USD", locale) == "1.234,56_USD")
+        #expect(shown("4.200 TRY", Locale(identifier: "en_DE")) == "4,200_TRY" && shown("1.234,56 EUR", Locale(identifier: "en_DE")) == "1,234.56_EUR")
+    }
+
     @Test func threeDecimalCurrenciesKeepTheirRule() {
         #expect(shown("12.500 KWD", british) == "12.500_KWD" && shown("12.500 KWD", german) == "12,500_KWD")
         #expect(shown("1,250.500 KWD", german) == "1.250,500_KWD")

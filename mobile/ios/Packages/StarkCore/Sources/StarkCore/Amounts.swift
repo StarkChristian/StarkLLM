@@ -8,10 +8,12 @@ public enum Amounts {
     /// currencies with three decimals: "12.500 KWD" is twelve and a half (locale_rules.THREE_DECIMALS)
     static let threeDecimals: Set<String> = ["KWD", "BHD", "OMR", "JOD", "TND", "LYD"]
 
-    /// `text` with the grouping and the decimal sign of `locale`, cents only when the letter writes them, the currency code
-    /// after a no-break space. The digits stay Latin in every language: an amount is text from a letter. Text that is not
-    /// "number CODE", or a number that cannot be read, is shown as written. `Locale.current` is the app's language with the
-    /// phone's region: German in Switzerland writes "1'800.50", Spanish in Mexico "1,800.50".
+    /// `text` with the grouping and the decimal sign of the language of `locale`, cents only when the letter writes them,
+    /// the currency code after a no-break space. The digits stay Latin in every language: an amount is text from a letter.
+    /// Text that is not "number CODE", or a number that cannot be read, is shown as written.
+    ///
+    /// Only the language counts, as on Android and on the PC, not the region of the phone (`Locale.current` has both): iOS
+    /// writes German with the region USA as "1,800", which reads as 1.8 in German.
     public static func shown(_ text: String, locale: Locale = .current) -> String {
         guard let m = text.wholeMatch(of: #/\s*([0-9][0-9.,\s'\x{2019}]*(?:[.,][-\x{2013}\x{2014}]+)?)\s([A-Z]{3})\s*/#) else { return text }
         let number = m.1.trimmingCharacters(in: .whitespacesAndNewlines), code = String(m.2)
@@ -20,7 +22,7 @@ public enum Amounts {
         var whole = Decimal(), exact = value
         NSDecimalRound(&whole, &exact, 0, .plain)
         let digits = if value != whole { three ? 3 : 2 } else if !three, number.contains(#/[.,][0-9]{2}$/#) { 2 } else { 0 }
-        var latin = Locale.Components(locale: locale)
+        var latin = Locale.Components(languageCode: locale.language.languageCode, script: locale.language.script)
         latin.numberingSystem = Locale.NumberingSystem("latn")
         return value.formatted(.number.precision(.fractionLength(digits)).locale(Locale(components: latin))) + "\u{00A0}" + code
     }
