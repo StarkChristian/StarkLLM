@@ -3340,5 +3340,11 @@
   "Interrupt by speaking": "Interromper falando",
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "Use fones de ouvido para interromper falando: sem eles, a própria voz pode interromper.",
   "Speaking… Speak or press to interrupt.": "Falando… Fale ou pressione para interromper.",
-  "Microphone on": "Microfone ligado"
+  "Microphone on": "Microfone ligado",
+  "What else can I do?": "O que mais posso fazer?",
+  "StarkLLM is made for your documents first. It can also do this:": "O StarkLLM foi feito antes de tudo para os seus documentos. Ele também pode:",
+  "n8n automations": "Automações com n8n",
+  "On Windows, StarkLLM can do tasks on websites for you in its own browser window. It asks you before important steps.": "No Windows, o StarkLLM pode fazer tarefas em sites por você, em uma janela de navegador própria. Ele pergunta antes das etapas importantes.",
+  "Connect your own n8n, and StarkLLM can explain, build and change your workflows. It stays off until you turn it on.": "Conecte o seu próprio n8n, e o StarkLLM poderá explicar, criar e alterar seus workflows. Fica desligado até você ligar.",
+  "Pair the StarkLLM app for Android to ask about your documents and send photos of letters from your phone.": "Pareie o aplicativo StarkLLM para Android para perguntar sobre seus documentos e enviar fotos de cartas do celular."
 }

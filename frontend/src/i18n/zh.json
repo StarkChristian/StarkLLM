@@ -3340,5 +3340,11 @@
   "Interrupt by speaking": "说话即可打断",
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "要通过说话打断，请使用耳机：没有耳机时，朗读的声音本身可能会触发打断。",
   "Speaking… Speak or press to interrupt.": "正在朗读… 说话或按下即可打断。",
-  "Microphone on": "麦克风已开启"
+  "Microphone on": "麦克风已开启",
+  "What else can I do?": "我还能做什么？",
+  "StarkLLM is made for your documents first. It can also do this:": "StarkLLM 首先是为您的文档而做的。它还可以：",
+  "n8n automations": "n8n 自动化",
+  "On Windows, StarkLLM can do tasks on websites for you in its own browser window. It asks you before important steps.": "在 Windows 上，StarkLLM 可以在自己的浏览器窗口里替您在网站上完成任务。重要步骤之前，它会先询问您。",
+  "Connect your own n8n, and StarkLLM can explain, build and change your workflows. It stays off until you turn it on.": "连接您自己的 n8n 后，StarkLLM 可以解释、创建和更改您的工作流。在您开启之前，它一直处于关闭状态。",
+  "Pair the StarkLLM app for Android to ask about your documents and send photos of letters from your phone.": "配对 Android 版 StarkLLM 应用，即可用手机询问文档内容并发送信件照片。"
 }

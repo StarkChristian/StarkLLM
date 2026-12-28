@@ -3340,5 +3340,11 @@
   "Interrupt by speaking": "話して中断する",
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "話して中断するにはヘッドホンを使ってください。ヘッドホンがないと、読み上げの声そのもので中断されることがあります。",
   "Speaking… Speak or press to interrupt.": "話しています… 話すか押すと中断します。",
-  "Microphone on": "マイクがオン"
+  "Microphone on": "マイクがオン",
+  "What else can I do?": "ほかに何ができますか？",
+  "StarkLLM is made for your documents first. It can also do this:": "StarkLLM はまずドキュメントのためのアプリです。ほかにも次のことができます：",
+  "n8n automations": "n8n の自動化",
+  "On Windows, StarkLLM can do tasks on websites for you in its own browser window. It asks you before important steps.": "Windows では、StarkLLM が専用のブラウザーウィンドウで Web サイト上の作業を代わりに行えます。重要な操作の前には確認します。",
+  "Connect your own n8n, and StarkLLM can explain, build and change your workflows. It stays off until you turn it on.": "ご自身の n8n を接続すると、StarkLLM がワークフローの説明、作成、変更を行えます。オンにするまでは無効のままです。",
+  "Pair the StarkLLM app for Android to ask about your documents and send photos of letters from your phone.": "Android 用 StarkLLM アプリをペアリングすると、スマートフォンからドキュメントについて質問したり、手紙の写真を送ったりできます。"
 }

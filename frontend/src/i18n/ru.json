@@ -3340,5 +3340,11 @@
   "Interrupt by speaking": "Прерывать голосом",
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "Чтобы прерывать голосом, используйте наушники: без них голос программы может прервать сам себя.",
   "Speaking… Speak or press to interrupt.": "Говорю… Скажите что-нибудь или нажмите, чтобы прервать.",
-  "Microphone on": "Микрофон включен"
+  "Microphone on": "Микрофон включен",
+  "What else can I do?": "Что ещё можно сделать?",
+  "StarkLLM is made for your documents first. It can also do this:": "StarkLLM создан прежде всего для ваших документов. Кроме того, он умеет:",
+  "n8n automations": "Автоматизация в n8n",
+  "On Windows, StarkLLM can do tasks on websites for you in its own browser window. It asks you before important steps.": "В Windows StarkLLM может выполнять за вас задачи на сайтах в собственном окне браузера. Перед важными шагами он спрашивает вас.",
+  "Connect your own n8n, and StarkLLM can explain, build and change your workflows. It stays off until you turn it on.": "Подключите свой n8n, и StarkLLM сможет объяснять, создавать и изменять ваши рабочие процессы. Это выключено, пока вы не включите.",
+  "Pair the StarkLLM app for Android to ask about your documents and send photos of letters from your phone.": "Привяжите приложение StarkLLM для Android, чтобы спрашивать о своих документах и отправлять фото писем с телефона."
 }

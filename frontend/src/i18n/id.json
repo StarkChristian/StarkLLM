@@ -3340,5 +3340,11 @@
   "Interrupt by speaking": "Sela dengan berbicara",
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "Gunakan headphone untuk menyela dengan berbicara: tanpa headphone, suara itu sendiri bisa menyela.",
   "Speaking… Speak or press to interrupt.": "Berbicara… Bicara atau tekan untuk menyela.",
-  "Microphone on": "Mikrofon menyala"
+  "Microphone on": "Mikrofon menyala",
+  "What else can I do?": "Apa lagi yang bisa saya lakukan?",
+  "StarkLLM is made for your documents first. It can also do this:": "StarkLLM dibuat terutama untuk dokumen Anda. StarkLLM juga bisa:",
+  "n8n automations": "Otomatisasi n8n",
+  "On Windows, StarkLLM can do tasks on websites for you in its own browser window. It asks you before important steps.": "Di Windows, StarkLLM dapat mengerjakan tugas di situs web untuk Anda di jendela browsernya sendiri. StarkLLM bertanya kepada Anda sebelum langkah penting.",
+  "Connect your own n8n, and StarkLLM can explain, build and change your workflows. It stays off until you turn it on.": "Hubungkan n8n Anda sendiri, lalu StarkLLM dapat menjelaskan, membuat, dan mengubah alur kerja Anda. Fitur ini tetap mati sampai Anda menyalakannya.",
+  "Pair the StarkLLM app for Android to ask about your documents and send photos of letters from your phone.": "Sandingkan aplikasi StarkLLM untuk Android untuk bertanya tentang dokumen Anda dan mengirim foto surat dari ponsel."
 }
