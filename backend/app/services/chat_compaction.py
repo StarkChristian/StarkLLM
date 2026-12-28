@@ -194,6 +194,8 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
     from app.services import chat_pins, chat_settings, earlier_messages, model_window, prompt_cache
     found = getattr(chat, "_earlier", None) or []
     numbers, prefs = {}, getattr(chat, "_chat_settings", None) or chat_settings.clean({})
+    if chat is not None:
+        chat._left_out = []
     try:
         window = options.get("num_ctx")
         if not window:
@@ -208,7 +210,8 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
 
         def fitted(lines):
             return context_budget.fit_chat_messages(messages, int(window) - earlier_messages.room(lines, window), options.get("num_predict"), numbers,
-                                                    getattr(chat, "_fresh_messages", None), 2 * prefs["keep_turns"], keep, chat_pins.PIN_SHARE)
+                                                    getattr(chat, "_fresh_messages", None), 2 * prefs["keep_turns"], keep, chat_pins.PIN_SHARE,
+                                                    getattr(chat, "_passage_order", None))  # the search's order (search_rank.py)
         summed = getattr(chat, "_has_summary", False)
         lines, out = earlier_messages.give_way(found if summed else [], messages, fitted, getattr(chat, "_fresh_messages", None))
         if found and not summed and numbers.get("dropped"):
@@ -223,6 +226,7 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
     out = prompt_cache.arrange(out, getattr(chat, "id", None), _small(req))
     out = earlier_messages.add(out, found, window)
     if chat is not None:
+        chat._left_out = list(numbers.get("documents_left_out") or [])  # the notice after the answer (left_out_notice.py)
         numbers["has_summary"] = bool(getattr(chat, "_has_summary", False))
         if background_tasks is not None:
             chat._catch_up = _catch_up_of(messages, numbers, model, chat)

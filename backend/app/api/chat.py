@@ -33,7 +33,7 @@ from app.services.memory_service import memory_service, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard, this_computer
 from app.services import date_tool, letter_lines, solar_hijri, source_weekdays, user_dates, weekday_calendar, weekday_fix, world_time
-from app.services import answer_persona, chat_recall, chat_rewind, injected_names, untrusted, cloud_keys, source_quality, retrieval_plan, judged_letter, search_rank
+from app.services import answer_persona, chat_recall, chat_rewind, injected_names, untrusted, cloud_keys, source_quality, retrieval_plan, judged_letter, search_rank, left_out_notice
 from app.services.follow_up import is_follow_up, prompt_note
 from app.core.config import settings
 from app.core.protection import protection
@@ -800,7 +800,7 @@ async def _retrieve_documents(ct):
         # (services/retrieval_plan.py)
         ws_res, kb_res = await asyncio.to_thread(
             retrieval_plan.retrieve, rag_service, model=ct.model_name, provider=req.provider, base_url=req.base_url,
-            overview=bool(ct.overview_rows), num_predict=req.max_tokens or getattr(current_user, "max_tokens", None),
+            overview=bool(ct.overview_rows), num_predict=req.max_tokens or getattr(current_user, "max_tokens", None), prefs=chat_settings.read(current_user),
             few=document_need.FEW_PASSAGES if ct.doc_need == document_need.FEW and not (named_sources or ct.overview_rows) else 0,
             workspace_id=req.workspace_id, user_id=current_user.id,
             query_text=ct.retrieval_query,
@@ -820,7 +820,7 @@ async def _retrieve_documents(ct):
         # a small PC without a graphics card: the passages and their neighbours within its token budget (small_cpu.py)
         if small_cpu.active(req.provider, req.base_url) and not any(r.get("_whole_workspace") for r in ws_res):
             ws_res = small_cpu.fit_workspace(ws_res, kb_res, ct.retrieval_query or req.message,
-                                             small_cpu.passage_tokens(retrieval_plan.window(ct.model_name, req.provider, req.base_url)))
+                                             small_cpu.passage_tokens(retrieval_plan.window(ct.model_name, req.provider, req.base_url, chat_settings.read(current_user))))
         ws_res = await asyncio.to_thread(_mark_replaced, ws_res, req.workspace_id, current_user.id)
         # a replaced letter's text is left out: small models still quoted its old amount when it was only
         # labelled outdated; the note keeps the model aware that it exists
@@ -846,9 +846,12 @@ async def _retrieve_documents(ct):
                                                                         r["content"])
         ws_ctx = "\n\n".join(replaced_notes + [
             f"[Document: {_build_citation_label(r)[0]}]\n{_passage_text(r, written)}" for r in ws_res])
+        # the search's order, for the passages a small window cannot hold (context_budget.trim_documents)
+        ct.chat_obj._passage_order = {_build_citation_label(r)[0]: (i, _citation_filename(r.get("metadata") or {}))
+                                      for i, r in enumerate(search_rank.best_first(ws_res) + list(kb_res or []))}
         # a question about a whole document (summary, ending, all people ...): its layered summaries first
         if summaries.is_whole_document_question(req.message):
-            _tokens = retrieval_plan.summary_budget(ct.model_name, req.provider, req.base_url, req.max_tokens)  # #560
+            _tokens = retrieval_plan.summary_budget(ct.model_name, req.provider, req.base_url, req.max_tokens, chat_settings.read(current_user))  # #560
             summary_ctx, labels = await asyncio.to_thread(summaries.context_for, req.workspace_id, req.message, _tokens)
             if summary_ctx:
                 ws_ctx = solar_hijri.annotate(summary_ctx) + ("\n\n" + ws_ctx if ws_ctx else "")
@@ -1736,8 +1739,8 @@ async def _call_prepare(ct):
 
     # the notes after the answer, by rule: a wrong result date or weekday (services/date_check.py), then the
     # payment data (services/payment_check.py)
-    ct._after_notes = empty_answer.after_notes(ct, _pay_code, about_question.after_notes(ct, sum_facts.after_notes(ct, _pay_code, change_claims.after_notes(ct, _pay_code, pasted_demand.after_notes(ct, _pay_code, scam_aside.after_notes(ct, _pay_code, date_check.notes_after(
-        ct.messages, _pay_read, _pay_code, ct.unreadable_account, ct.calendar_rule, req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today)))))))  # + a scam letter used (#586), card data for a pasted message, a change no tool made, a total worked out
+    ct._after_notes = left_out_notice.after_notes(ct, _pay_code, empty_answer.after_notes(ct, _pay_code, about_question.after_notes(ct, sum_facts.after_notes(ct, _pay_code, change_claims.after_notes(ct, _pay_code, pasted_demand.after_notes(ct, _pay_code, scam_aside.after_notes(ct, _pay_code, date_check.notes_after(
+        ct.messages, _pay_read, _pay_code, ct.unreadable_account, ct.calendar_rule, req.message, f"{ct.ws_context or ''}\n{ct.kb_context or ''}", ct._today))))))))  # + a scam letter used (#586), card data for a pasted message, a change no tool made, a total worked out
 
 
 async def _call_streamed(ct):
