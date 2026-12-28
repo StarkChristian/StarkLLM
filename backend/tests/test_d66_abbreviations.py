@@ -92,11 +92,11 @@ def test_a_short_name_in_no_document_is_an_absent_subject():
     assert source_quality.absent_topic(QUESTION, only_energy, present=lambda w: w == "Customs") == []
 
 
-def _ct(results, monkeypatch, found=False):
+def _ct(results, monkeypatch, found=False, rag=True):
     monkeypatch.setattr(letter_checks, "_topic_lookup", lambda *a: (lambda w: found))
     req = SimpleNamespace(message=QUESTION, workspace_id=1, use_knowledge_base=False, use_web_search=False)
     return SimpleNamespace(req=req, ws_results=[{**r, "_whole_workspace": True} for r in results], kb_results=[],
-                           no_source=None, is_rag_intent=True, current_user=SimpleNamespace(id=1), tool_result_turn=False,
+                           no_source=None, is_rag_intent=rag, current_user=SimpleNamespace(id=1), tool_result_turn=False,
                            ext_tools=None, overview_rows=None, matched_filepaths=[], fresh_names=set(), focus_kept=set(),
                            chat_obj=None, db=None)
 
@@ -105,6 +105,15 @@ def test_whole_workspace_without_the_subject_the_answer_says_so(monkeypatch):
     fact = asked_subject.prompt_fact(_ct([{"content": ENERGY_BILL}], monkeypatch))
     assert "HMRC = HM Revenue and Customs" in fact
     assert "NOT IN THE DOCUMENTS" in fact and '"HMRC"' in fact and "Never give an amount" in fact
+
+
+def test_a_question_that_names_an_office_counts_as_one_about_the_documents(monkeypatch):
+    # the chat does not see "How much do I have to pay HMRC?" as a document question (no "letter", no "my")
+    fact = asked_subject.prompt_fact(_ct([{"content": ENERGY_BILL}], monkeypatch, rag=False))
+    assert "NOT IN THE DOCUMENTS" in fact
+    ct = _ct([{"content": ENERGY_BILL}], monkeypatch, rag=False)
+    ct.req.message = "How much does a new phone cost?"
+    assert "NOT IN THE DOCUMENTS" not in asked_subject.prompt_fact(ct)
 
 
 def test_whole_workspace_with_the_letter_only_the_name_is_given(monkeypatch):
@@ -116,3 +125,33 @@ def test_a_summary_of_all_documents_is_never_told_something_is_missing(monkeypat
     ct = _ct([{"content": ENERGY_BILL}], monkeypatch)
     ct.req.message = "Summarise all my documents"
     assert asked_subject.prompt_fact(ct) == ""
+
+
+# ---- through the chat: a made-up UK tax letter and an unrelated bill, the question names HMRC ------------------------
+
+from test_leading_scam_and_self_talk_281 import _passage, chat_env  # noqa: E402,F401  (the fixture)
+
+TAX = "uk_tax_statement.txt"
+ENERGY = "brightfield_energy_bill.txt"
+
+
+def test_through_the_chat_the_hmrc_question_is_tied_to_the_tax_letter(chat_env):  # noqa: F811
+    state, prompts, store, ask = chat_env
+    store({TAX: HMRC_LETTER, ENERGY: ENERGY_BILL})
+    state["found"] = [_passage(ENERGY, ENERGY_BILL, 0.66), _passage(TAX, HMRC_LETTER, 0.61)]
+    state["reply"] = "You have to pay £1,240.00 by 31 January 2027 [uk_tax_statement.txt]."
+    shown, _, _ = ask(QUESTION)
+    system = prompts[-1][0]["content"]
+    assert "HMRC = HM Revenue and Customs" in system
+    assert "NOT IN THE DOCUMENTS" not in system
+    assert "£1,240.00" in shown
+
+
+def test_through_the_chat_without_the_tax_letter_no_amount_of_the_bill_is_asked_for(chat_env):  # noqa: F811
+    state, prompts, store, ask = chat_env
+    store({ENERGY: ENERGY_BILL})
+    state["found"] = [_passage(ENERGY, ENERGY_BILL, 0.66)]
+    ask(QUESTION)
+    system = prompts[-1][0]["content"]
+    assert "HMRC = HM Revenue and Customs" in system
+    assert "NOT IN THE DOCUMENTS" in system and "Never give an amount" in system

@@ -48,7 +48,10 @@ def prompt_fact(ct) -> str:
         results = list(getattr(ct, "ws_results", None) or []) + list(getattr(ct, "kb_results", None) or [])
         if getattr(ct, "no_source", None) or not results or not _whole(ct):
             return out
-        if not source_quality.about_documents(req.message, bool(getattr(ct, "is_rag_intent", False))):
+        # a question that names an office of the table ("How much do I have to pay HMRC?") asks about the user's own
+        # letters from it, even without a word like "letter" or "my"
+        asks_office = bool(named) and bool(source_quality._QUESTION.search((req.message or "").strip().lower()))
+        if not asks_office and not source_quality.about_documents(req.message, bool(getattr(ct, "is_rag_intent", False))):
             return out
         from app.services.chat_pipeline.letter_checks import _topic_lookup
         absent = source_quality.absent_topic(req.message, results, _topic_lookup(
