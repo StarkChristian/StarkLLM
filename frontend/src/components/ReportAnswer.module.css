@@ -14,5 +14,5 @@
 .reasons { border: 0; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .reason { display: flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; }
 .noteLabel { display: block; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 4px; }
-.note { width: 100%; box-sizing: border-box; resize: vertical; margin-bottom: 10px; }
+.note { box-sizing: border-box; resize: vertical; margin-bottom: 10px; }   /* the look: index.css .input-field */
 .error { color: var(--danger); margin: 0 0 10px; }

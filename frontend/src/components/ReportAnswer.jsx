@@ -5,7 +5,7 @@ import React, { useId, useState } from 'react';
 import { Flag } from 'lucide-react';
 import DialogBox from './DialogBox';
 import HintButton from './HoverHint';
-import { REPORT_REASONS, MAX_REPORT_NOTE, reportOf, reportRequest } from '../utils/answerReport';
+import { REPORT_REASONS, MAX_REPORT_NOTE, quoteText, reportOf, reportRequest } from '../utils/answerReport';
 import box from './ConfirmDialog.module.css';
 import styles from './ReportAnswer.module.css';
 import { language, t } from '../i18n';
@@ -49,7 +49,7 @@ export default function ReportAnswer({ msg, token, className }) {
         <div className={box.overlay} dir={pageDirection()} lang={language()}>
           <DialogBox className={box.box} onClose={() => setOpen(false)} labelledBy={`${id}-title`}>
             <h3 id={`${id}-title`} className={box.title}>{t('Report this answer')}</h3>
-            <blockquote className={styles.quote} dir="auto" tabIndex={0}>{msg.content}</blockquote>
+            <blockquote className={styles.quote} dir="auto" tabIndex={0}>{quoteText(msg.content)}</blockquote>
             <fieldset className={styles.reasons}>
               <legend className="sr-only">{t('Report this answer')}</legend>
               {REPORT_REASONS.map((value) => (
@@ -60,7 +60,7 @@ export default function ReportAnswer({ msg, token, className }) {
               ))}
             </fieldset>
             <label className={styles.noteLabel} htmlFor={`${id}-note`}>{t('Note (optional)')}</label>
-            <textarea id={`${id}-note`} className={styles.note} value={note} maxLength={MAX_REPORT_NOTE} rows={3}
+            <textarea id={`${id}-note`} className={`input-field ${styles.note}`} value={note} maxLength={MAX_REPORT_NOTE} rows={3}
               onChange={(e) => setNote(e.target.value)} />
             <p className={box.text}>{t('The answer is marked on your computer. Nothing is sent anywhere else.')}</p>
             {failed && <p className={styles.error} role="alert">{t('The report could not be saved. Please try again.')}</p>}

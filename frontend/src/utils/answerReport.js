@@ -14,5 +14,20 @@ export function reportRequest(id, report, token) {
   return { url, init: { method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body) } };
 }
 
+// the answer as the dialog quotes it: its words and lines without the marks of markdown (bold, italics, code, links,
+// headings, quotes); a list item keeps a bullet
+export function quoteText(md) {
+  return String(md || '').replace(/\r\n?/g, '\n').split('\n').map((line) => line
+    .replace(/^\s{0,3}(#{1,6}\s+|>\s?)/, '')
+    .replace(/^(\s*)[-*+]\s+/, '$1\u2022 ')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/(\*\*|__)(?=\S)(.+?)(?<=\S)\1/g, '$2')
+    .replace(/(^|[^\w*])\*(?=\S)([^*]+?)(?<=\S)\*(?![\w*])/g, '$1$2')
+    .replace(/(^|\W)_(?=\S)([^_]+?)(?<=\S)_(?!\w)/g, '$1$2')
+    .replace(/`+([^`]*)`+/g, '$1')
+    .trimEnd())
+    .join('\n').replace(/\n{2,}/g, '\n').trim();
+}
+
 // the report of a message as the engine gives it, or null
 export const reportOf = (msg) => (msg && msg.report && REPORT_REASONS.includes(msg.report.reason) ? msg.report : null);

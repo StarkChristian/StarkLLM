@@ -8,7 +8,8 @@
 //   A11Y_REPORT_ONLY=1 node scripts/a11y-check.mjs           (print, but exit 0)
 //   A11Y_SKIP_AXE=1 / A11Y_SKIP_KEYBOARD=1                   (only the keyboard, heading and zoom checks / only axe)
 //   A11Y_CONTRAST_PENDING=light,doodle,flowers               (colour contrast of these themes reported, not failing)
-//   A11Y_SCREENS=screens A11Y_SCREEN_LANGS=en,fa,hi           (also save a picture of each dialog in SCREENS, per language)
+//   A11Y_SCREENS=screens A11Y_SCREEN_LANGS=en,fa,hi           (also save a picture of each dialog in SCREENS, per language,
+//   A11Y_SCREEN_THEMES=doodle-night,paper                      in the default dark and light themes unless given)
 //
 // Needs playwright (with chromium) and axe-core. They are not in package.json, so `npm ci` stays small; CI installs
 // them for this step (.github/workflows/checks.yml). Locally: NODE_PATH=<dir with playwright and axe-core>.
@@ -23,7 +24,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.resolve(process.argv[2] || path.join(HERE, '..', 'dist'));
-import { THEME_IDS as ALL_THEMES } from '../src/utils/themeIds.js';
+import { THEME_IDS as ALL_THEMES, DEFAULT_DARK, DEFAULT_LIGHT } from '../src/utils/themeIds.js';
 const THEMES = (process.env.THEMES || ALL_THEMES.join(',')).split(',').filter(Boolean);
 // a text in the given language, for finding a button by its name when the app is not in English
 const translator = (lang) => {
@@ -381,19 +382,19 @@ if (!process.env.A11Y_SKIP_KEYBOARD) {
     await z.ctx.close();
   }
 }
-// ── pictures of the dialogs (A11Y_SCREENS=<dir>): one per dialog and language, in the first theme ──
+// ── pictures of the dialogs (A11Y_SCREENS=<dir>): one per dialog, language and theme ──
 if (process.env.A11Y_SCREENS) {
   fs.mkdirSync(process.env.A11Y_SCREENS, { recursive: true });
   for (const lang of (process.env.A11Y_SCREEN_LANGS || 'en,fa,hi').split(',').filter(Boolean)) {
-    for (const [name, go] of SCREENS) {
-      const { ctx, page } = await openApp(browser, THEMES[0], `screen ${name} ${lang}`, { language: lang });
+    for (const [name, go] of SCREENS) for (const theme of (process.env.A11Y_SCREEN_THEMES || `${DEFAULT_DARK},${DEFAULT_LIGHT}`).split(',')) {
+      const { ctx, page } = await openApp(browser, theme, `screen ${name} ${lang}`, { language: lang });
       try {
         await go(page, translator(lang)); await page.waitForTimeout(600);
         // the dialog runs in the app's direction, also over an answer in another language (Persian app, English answer)
         const dirs = await page.evaluate(() => [document.documentElement.dir || 'ltr',
           getComputedStyle(document.querySelector('[role="dialog"]')).direction]);
         expect(dirs[0] === dirs[1], `${name} in ${lang}: the dialog runs ${dirs[1]}, the app ${dirs[0]}`);
-        await page.screenshot({ path: path.join(process.env.A11Y_SCREENS, `${name}-${lang}-${THEMES[0]}.png`) });
+        await page.screenshot({ path: path.join(process.env.A11Y_SCREENS, `${name}-${lang}-${theme}.png`) });
       } catch (e) {
         errors.push(`screen ${name} ${lang}: could not open (${e.message.split('\n')[0]})`);
       }
