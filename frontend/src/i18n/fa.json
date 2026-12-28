@@ -3300,5 +3300,6 @@
   "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "عکس خیلی کوچک است و شاید بعضی کلمه‌ها خوانده نشوند. لطفاً عکس بزرگ‌تری بفرستید یا از نزدیک‌تر عکس بگیرید.",
   "The page is very crooked in the photo. Please hold the phone straight above the page.": "صفحه در عکس خیلی کج است. لطفاً گوشی را صاف بالای صفحه نگه دارید.",
   "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "بخشی از صفحه در عکس بریده شده است. لطفاً دوباره عکس بگیرید تا تمام صفحه در تصویر باشد.",
-  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "بخشی از صفحه در سایه است. لطفاً در نور یکنواخت و بدون سایه روی صفحه دوباره عکس بگیرید."
+  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "بخشی از صفحه در سایه است. لطفاً در نور یکنواخت و بدون سایه روی صفحه دوباره عکس بگیرید.",
+  "Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.": "Windows این شبکه را عمومی می‌داند (مثل شبکهٔ یک کافه)، برای همین گوشی‌ها اینجا به این رایانه دسترسی ندارند. در خانه، آن را در تنظیمات شبکهٔ Windows روی «شبکهٔ خصوصی» بگذارید."
 }
