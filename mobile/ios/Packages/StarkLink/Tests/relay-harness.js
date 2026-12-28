@@ -92,7 +92,7 @@ class LoggedWebSocket extends WebSocket {
     getApi: () => ({ url: ready ? `http://127.0.0.1:${engine.address().port}` : null, token: signedIn ? 'LOCAL' : null }),
     now: () => Date.now() + later,
     interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }),
-    firstPort: 0, listenHost: '127.0.0.1', log,
+    firstPort: 0, listenHost: '127.0.0.1', log, createHome: null,   // no home listener: the address above is made up
     relayUrl: `ws://127.0.0.1:${relayPort}`, createRelay: (o) => createRelayClient({ ...o, log, WebSocketImpl: LoggedWebSocket }),
     // a new phone waits for "Allow" on the computer (desktop/pair-confirm.js): here the test answers at once
     onChange: () => setImmediate(() => {
