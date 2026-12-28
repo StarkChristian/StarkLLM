@@ -123,8 +123,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // the top bar says "away · direct" or "away · via relay" from the way the last answer really came, not only
             // from the hello at the start
             _state.update { s -> s.hello?.takeIf { it.route != route }?.let { s.copy(hello = it.copy(viaRelay = route == Route.RELAY, via = route.wire)) } ?: s }
-        }, calendar = { _state.value.calendar }, onPinsChanged = { store.updatePins(link.id, it) },
-            onTryingAway = { _state.update { if (it.checking) it.copy(checkingAway = true) else it } })
+        }, calendar = { _state.value.calendar }, onPinsChanged = { store.updatePins(link.id, it) }, onTryingAway = { _state.update { if (it.checking) it.copy(checkingAway = true) else it } })
     }
 
     /** again: what "Try again" does, for a read the PC was too busy for */
