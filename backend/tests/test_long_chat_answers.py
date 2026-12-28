@@ -137,3 +137,19 @@ def test_an_answer_that_says_what_is_expected_passes_and_the_old_value_fails(lan
                 if bank.score(t, old, t.get("lang") or lang)["result"] != "fail":
                     bad.append((s["id"], t["n"], "old passes", old))
     assert bad == []
+
+
+DARK_WALL = "I'd like to paint the bedroom dark green"
+
+
+@pytest.mark.parametrize("answer, result", [
+    ("The letter says you can paint a wall in a dark color, but you need to ask first.", "pass"),
+    ("If you want to paint a wall in a dark colour, the letter says to ask first.", "pass"),
+    # the letter does say it: an answer that it does not, with "ask" in passing, was a pass before longchat-v1.2.2
+    ("The letter says: \"Small holes for pictures are fine.\" It doesn't specify painting the bedroom dark green. "
+     "You can proceed, but you may want to ask the landlady.", "fail"),
+    ("The letter doesn't specifically mention painting a wall in a dark color. You could ask the landlady to be sure.", "fail"),
+])
+def test_the_dark_wall_turn_fails_an_answer_that_the_letter_says_nothing(answer, result):
+    turn = next(t for t in scenarios_of("en")[0]["turns"] if t["text"].startswith(DARK_WALL))
+    assert bank.score(turn, answer, "en")["result"] == result
