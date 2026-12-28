@@ -41,6 +41,7 @@
     <string name="privacy_switch_note">L\'appareil peut seulement le rendre plus privé. Pour revenir en arrière, modifiez-le sur l\'ordinateur.</string>
     <string name="language_system">Langue de l\'appareil</string>
     <string name="deadlines_kept">Enregistré sur cet appareil. Peut ne plus être à jour.</string>
+    <string name="error_wrong_pc">Un autre appareil a répondu à l\'adresse de l\'ordinateur, pas l\'ordinateur associé (son certificat est différent). Rien n\'a été envoyé et l\'association est conservée. Si StarkLLM a été réinstallé sur l\'ordinateur ou si cet appareil n\'a pas été utilisé depuis longtemps, associez à nouveau avec un nouveau code QR.</string>
     <string name="pair_allow_title">Autoriser cet appareil sur l\'ordinateur</string>
     <string name="pair_allow_body">StarkLLM sur l\'ordinateur affiche le nom de cet appareil et un code. Cliquez sur « Autoriser » uniquement si c\'est le même code :</string>
     <string name="error_pair_refused">Cet appareil n\'a pas été autorisé sur l\'ordinateur. Pour réessayer, affichez-y un nouveau code QR.</string>

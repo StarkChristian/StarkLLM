@@ -26,7 +26,7 @@ pandas==3.1.2
 # the time zones for "what time is it in Tehran" (app/services/world_time.py): Windows has none of its own for Python, and
 # pandas brings this package there only
 tzdata==2026.6
-python-jose[cryptography]==3.5.0
+PyJWT==2.15.1
 passlib[argon2]==1.7.4
 argon2-cffi==25.1.0
 cryptography==51.0.1

@@ -1,7 +1,8 @@
 import Foundation
 import StarkCore
 
-/// A paired PC. The token is the phone's key to it; the id is the PC's certificate fingerprint.
+/// A paired PC. The token is the phone's key to it. The id never changes: the token, the waiting questions, the kept
+/// answers and the choices of this PC are stored under it, also when the PC gets another certificate.
 struct PairedPC: Codable, Equatable, Identifiable, Sendable {
     var pcName: String
     var addresses: [String]
@@ -9,12 +10,29 @@ struct PairedPC: Codable, Equatable, Identifiable, Sendable {
     var fingerprint: String
     var deviceID: String
     var relayURL: String?
-    /// the id of the PC at the relay: from the pairing code, or the one it named in a hello since
+    /// the id of the PC at the relay: from the pairing code, or the one it named in a hello since (`relayURL` too, for a
+    /// pairing whose code named no relay)
     var relayID: String?
     /// the id before that one, for as long as the relay does not know the new one
     var earlierRelayID: String?
+    /// The fingerprint of the certificate at the first pairing. nil: the certificate is still that one (and what an
+    /// earlier version of the app stored).
+    var linkID: String?
 
-    var id: String { fingerprint }
+    /// the fingerprint of the certificate that the PC will change to, once it announced one
+    var nextFingerprint: String?
+
+    var id: String { linkID ?? fingerprint }
+
+    /// the certificates that are accepted; setting them keeps the id
+    var pins: LinkPins {
+        get { LinkPins(pin: fingerprint, nextPin: nextFingerprint) }
+        set {
+            let id = self.id
+            (fingerprint, nextFingerprint) = (newValue.pin, newValue.nextPin)
+            linkID = id == fingerprint ? nil : id
+        }
+    }
 }
 
 /// Keeps the paired PCs on this device (home, office, ...), as the Android app's LinkStore.kt: the list in a file in
@@ -138,13 +156,29 @@ final class LinkStore: @unchecked Sendable {
         }
     }
 
-    /// the PC named its id at the relay in a hello; a pairing without a relay address stays without
-    func setRelayIDs(_ ids: RelayIDs, for id: String) throws {
+    /// What a hello of the PC changes about its certificates (`LinkPins`), in one write: the token and all that is kept
+    /// stay under the id. Returns what is stored then; nil when it could not be stored (e.g. the device is locked).
+    func keepPins(for id: String, helloOver fingerprint: String, announcing next: String?) -> LinkPins? {
+        lock.withLock {
+            var s = read()
+            guard let i = s.pcs.firstIndex(where: { $0.id == id }) else { return nil }
+            let pins = s.pcs[i].pins.after(helloOver: fingerprint, announcing: next)
+            if pins != s.pcs[i].pins {
+                s.pcs[i].pins = pins
+                guard (try? write(s)) != nil else { return nil }
+            }
+            return pins
+        }
+    }
+
+    /// the PC named its id at the relay in a hello; `url`: the relay's address, for a pairing that has none. One that has an
+    /// address keeps it, and without `url` a pairing without a relay stays without
+    func setRelayIDs(_ ids: RelayIDs, url: String? = nil, for id: String) throws {
         try lock.withLock {
             var s = read()
-            guard let i = s.pcs.firstIndex(where: { $0.id == id }), s.pcs[i].relayURL != nil,
-                  s.pcs[i].relayID != ids.current || s.pcs[i].earlierRelayID != ids.earlier else { return }
-            (s.pcs[i].relayID, s.pcs[i].earlierRelayID) = (ids.current, ids.earlier)
+            guard let i = s.pcs.firstIndex(where: { $0.id == id }), let address = s.pcs[i].relayURL ?? url,
+                  s.pcs[i].relayURL != address || s.pcs[i].relayID != ids.current || s.pcs[i].earlierRelayID != ids.earlier else { return }
+            (s.pcs[i].relayURL, s.pcs[i].relayID, s.pcs[i].earlierRelayID) = (address, ids.current, ids.earlier)
             try write(s)
         }
     }
