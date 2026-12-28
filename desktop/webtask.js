@@ -1752,7 +1752,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
       const folder = String(opts.folder);
       if (namesOtherPlace(folder) || !fs.existsSync(folder) || !foldersOfThisRun.has(fs.realpathSync(folder))) return { error: 'folder' };
       box = boxFor({ folder, runCommand, tempRoot: os.tmpdir(), dir: app.getPath('userData'), spawn, fs, env: () => commandEnv(folder, { offline: getShared().isOffline() }) });
-      terminal = createTerminal({ root: folder, fs, run: box.run, offline: () => getShared().isOffline(), walled: box.walled });
+      terminal = createTerminal({ root: folder, fs, run: box.run, offline: () => getShared().isOffline(), walled: box.walled, walledFor: box.walledFor });
     }
     // fully offline: without a project folder there is nothing to do; with one, the folder only (no browser)
     const offline = getShared().isOffline();

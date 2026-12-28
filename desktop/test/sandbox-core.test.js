@@ -72,12 +72,13 @@ test('which runner, and how a command starts inside it', () => {
   assert.equal(box.runnerOf({ platform: 'win32' }), '');
   assert.equal(box.runnerOf({ platform: 'darwin', sandboxExec: '/usr/bin/sandbox-exec' }), 'mac');
   assert.equal(box.runnerOf({ platform: 'linux' }), '');
-  const w = box.spawnSpec({ runner: 'windows', task: 'T1', command: 'npm test', project: 'C:\\code\\p', temp: 'C:\\t\\b', helper: 'C:\\app\\starkllm-box.exe', network: false });
+  const npm = { cmd: 'C:\\node\\node.exe', args: ['C:\\node\\node_modules\\npm\\bin\\npm-cli.js', 'test'] };
+  const w = box.spawnSpec({ runner: 'windows', task: 'T1', command: 'npm test', project: 'C:\\code\\p', temp: 'C:\\t\\b', helper: 'C:\\app\\starkllm-box.exe', network: false, direct: npm });
   assert.equal(w.file, 'C:\\app\\starkllm-box.exe');
   assert.deepEqual(w.args, [], 'the command never reaches the helper\'s own command line');
   const f = w.input.toString('utf8').split('\0');
   assert.equal(f[6], '0');
-  assert.match(f[f.length - 2], /npm test$/);
+  assert.deepEqual(f.slice(-5, -1), ['3', 'C:\\node\\node.exe', 'C:\\node\\node_modules\\npm\\bin\\npm-cli.js', 'test'], 'the program itself, no PowerShell');
   const m = box.spawnSpec({ runner: 'mac', command: 'make', project: '/Users/u/p', temp: '/private/tmp/b', home: '/Users/u' });
   assert.deepEqual([m.file, m.args[0], m.args.slice(2)], ['/usr/bin/sandbox-exec', '-p', ['/usr/bin/env', 'HOME=/private/tmp/b', 'TMPDIR=/private/tmp/b', '/bin/bash', '-c', 'make']]);
   assert.equal(box.spawnSpec({ runner: '', command: 'x', project: '/p/q', temp: '/t' }), null);
@@ -103,7 +104,22 @@ test('Windows: a plain program call starts directly, everything else in PowerShe
   const f = spec(true, d).input.toString('utf8').split('\0');
   assert.deepEqual(f.slice(-4, -1), ['2', 'C:\\Git\\cmd\\git.exe', 'fetch'], 'the program itself, no PowerShell');
   assert.deepEqual(spec(false, d).input.toString('utf8').split('\0').slice(-4, -1), ['2', 'C:\\Git\\cmd\\git.exe', 'fetch'], 'offline as well');
-  assert.match(spec(true, null).input.toString('utf8'), /powershell\.exe/i);
+  assert.throws(() => spec(true, null), /only a plain program call/, 'a PowerShell never goes into the wall');
+});
+
+test('Windows: walled off only a program the restricted container can start', () => {
+  const o = { systemRoot: 'C:\\Windows', folders: ['C:\\code\\p', 'C:\\Users\\u\\.nvm\\v20'] };
+  const at = (cmd, args = []) => box.startsInside({ cmd, args }, o);
+  assert.equal(at('C:\\Windows\\System32\\cmd.exe'), true);
+  assert.equal(at('C:\\code\\p\\tools\\x.exe'), true);
+  assert.equal(at('C:\\Users\\u\\.nvm\\v20\\node.exe', ['C:\\Users\\u\\.nvm\\v20\\node_modules\\npm\\bin\\npm-cli.js', 'test']), true);
+  assert.equal(at('C:\\Program Files\\Git\\cmd\\git.exe'), false, 'Program Files: outside the wall');
+  assert.equal(at('C:\\Program Files\\nodejs\\node.exe', ['C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js']), false);
+  assert.equal(at('C:\\code\\p2\\x.exe'), false, 'a folder that only starts like the project');
+  assert.equal(at('C:\\Windows2\\x.exe'), false);
+  assert.equal(box.startsInside({ cmd: 'C:\\code\\p\\x.exe', args: [] }, { ...o, real: () => 'C:\\Program Files\\x.exe' }), false, 'a link to elsewhere counts as elsewhere');
+  assert.equal(box.startsInside({ cmd: 'C:\\code\\p\\x.exe', args: [] }, { ...o, real: () => '' }), false, 'no real path: not walled off');
+  assert.equal(box.startsInside(null, o), false);
 });
 
 test('the terminal tells the runner whether the command may use the internet (asked as such on the card)', async () => {

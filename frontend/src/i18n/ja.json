@@ -3260,8 +3260,11 @@
   "Runs walled off: only this folder, no internet": "隔離して実行：このフォルダーのみ、インターネットなし",
   "Runs walled off: only this folder, with internet": "隔離して実行：このフォルダーのみ、インターネットあり",
   "Not walled off on this computer": "このパソコンでは隔離されません",
+  "Not walled off: runs with your full rights": "隔離されません：あなたのすべての権限で実行されます",
+  "This command runs with your full rights, outside the closed box.": "このコマンドは、閉じた箱の外で、あなたのすべての権限で実行されます。",
   "This command can change only the files in this folder. It cannot see your other files or use the internet.": "このコマンドが変更できるのは、このフォルダー内のファイルだけです。ほかのファイルを見ることも、インターネットを使うこともできません。",
   "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "このコマンドが変更できるのは、このフォルダー内のファイルだけです。このコマンドを許可したため、インターネットを使えます。",
+  "With the internet, this command can also read Windows settings and your environment variables.": "インターネットを使う場合、このコマンドは Windows の設定と環境変数も読み取れます。",
   "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "このパソコンではコマンドを隔離できません。ご自身で起動するプログラムと同じように、このコマンドはほかのファイルやインターネットにアクセスできます。",
   "The command was stopped: it ran too long.": "コマンドを停止しました：実行時間が長すぎました。",
   "The command did not start: the wall around it could not be set up. Nothing was run.": "コマンドを開始しませんでした：隔離の準備ができませんでした。何も実行されていません。"

@@ -266,6 +266,17 @@ test('the command question says whether the command runs walled off; nothing whi
   assert.match(await intro({ walled: true }), /Runs walled off: only this folder, no internet\nThis command can change only the files in this folder\. It cannot see/);
   assert.match(await intro({ walled: true, network: true }), /with internet\n.*because you said yes for this command/);
   assert.match(await intro({ walled: false }), /Not walled off on this computer\nThis computer cannot wall off commands/);
+  // this computer has the wall, but the command cannot run in it
+  const outside = await intro({ walled: false, outside: true });
+  assert.match(outside, /It runs with your rights\./);
+  assert.match(outside, /Not walled off: runs with your full rights\nThis command runs with your full rights, outside the closed box\./);
+  assert.doesNotMatch(outside, /This computer cannot wall off/);
+  // the Windows wall with the internet: it can also read Windows settings; offline or on another wall nothing is added
+  const settings = /With the internet, this command can also read Windows settings and your environment variables\./;
+  assert.match(await intro({ walled: true, network: true, settings: true }), settings);
+  assert.doesNotMatch(await intro({ walled: true, network: false, settings: true }), settings);
+  assert.doesNotMatch(await intro({ walled: true, network: true }), settings);
+  assert.doesNotMatch(await intro({ walled: false, outside: true, network: true, settings: true }), settings);
 });
 
 test('names and values with line breaks stay one entry of the question', async () => {

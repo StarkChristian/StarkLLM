@@ -157,6 +157,38 @@ test('commands: looking runs at once, others wait for yes, refused ones never ru
   assert.match(off.note, /offline/);
 });
 
+test('commands: the wall is decided per command, and a command allowed inside it asks again before it runs outside', async () => {
+  const root = project();
+  const opts = [];
+  const run = async (command, o) => { opts.push([command, o.walled]); return { code: 0, output: 'ok' }; };
+  let plain = true;
+  const term = createTerminal({ root, fs, run, platform: process.platform, walled: true, walledFor: (c) => plain && !/[;|]/.test(c) });
+  const asked = [];
+  const ask = async (q) => { asked.push(q); return { ok: true, remember: true }; };
+  const r1 = await term.call('run_command', { command: 'npm test' }, { ask });
+  assert.equal(asked[0].extra.walled, true);
+  assert.equal(asked[0].native.walled, true);
+  // the Windows wall: with the internet the question also says the command can read Windows settings
+  assert.equal(asked[0].extra.settings, process.platform === 'win32' ? true : undefined);
+  assert.equal(asked[0].native.settings, process.platform === 'win32' ? true : undefined);
+  assert.equal(r1.step.extra.walled, true);
+  const r2 = await term.call('run_command', { command: 'npm test; npm run lint' }, { ask });
+  assert.deepEqual([asked[1].extra.walled, asked[1].extra.outside], [false, true], 'the question says it runs outside the wall');
+  assert.equal(asked[1].native.outside, true);
+  assert.deepEqual([r2.step.extra.walled, r2.step.extra.outside], [false, true]);
+  await term.call('run_command', { command: 'npm test' }, { ask });
+  assert.equal(asked.length, 2, 'allowed inside the wall: not asked again');
+  plain = false; // the same command would now run outside the wall (PATH changed)
+  await term.call('run_command', { command: 'npm test' }, { ask });
+  assert.equal(asked.length, 3, 'asked again, now as a command outside the wall');
+  assert.equal(asked[2].extra.outside, true);
+  assert.deepEqual(opts, [['npm test', true], ['npm test; npm run lint', false], ['npm test', true], ['npm test', false]], 'the runner gets what the question showed');
+  const off = createTerminal({ root, fs, run: fakeRun() });
+  const asked2 = [];
+  await off.call('run_command', { command: 'npm test' }, { ask: async (q) => { asked2.push(q); return { ok: true }; } });
+  assert.equal(asked2[0].extra.walled, undefined, 'the wall switched off: nothing is said');
+});
+
 test('the loop fixes a bug with the terminal: read, change, test, finish', async () => {
   const root = project();
   const run = fakeRun({ 'npm test': { code: 0, output: '1 passing' } });

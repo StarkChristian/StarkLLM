@@ -449,8 +449,11 @@
   "Runs walled off: only this folder, no internet": "अलग रखकर चलता है: सिर्फ़ यह फ़ोल्डर, इंटरनेट नहीं",
   "Runs walled off: only this folder, with internet": "अलग रखकर चलता है: सिर्फ़ यह फ़ोल्डर, इंटरनेट के साथ",
   "Not walled off on this computer": "इस कंप्यूटर पर अलग नहीं रखा जाता",
+  "Not walled off: runs with your full rights": "अलग नहीं रखा गया: आपके पूरे अधिकारों के साथ चलता है",
+  "This command runs with your full rights, outside the closed box.": "यह कमांड आपके पूरे अधिकारों के साथ, बंद बॉक्स के बाहर चलती है।",
   "This command can change only the files in this folder. It cannot see your other files or use the internet.": "यह कमांड सिर्फ़ इस फ़ोल्डर की फ़ाइलें बदल सकता है। यह आपकी दूसरी फ़ाइलें नहीं देख सकता और इंटरनेट इस्तेमाल नहीं कर सकता।",
   "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "यह कमांड सिर्फ़ इस फ़ोल्डर की फ़ाइलें बदल सकता है। यह इंटरनेट इस्तेमाल कर सकता है, क्योंकि आपने इस कमांड के लिए हाँ कहा।",
+  "With the internet, this command can also read Windows settings and your environment variables.": "इंटरनेट के साथ, यह कमांड Windows की सेटिंग्स और आपके एनवायरनमेंट वेरिएबल भी पढ़ सकती है।",
   "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "यह कंप्यूटर कमांड को अलग नहीं रख सकता। यह कमांड आपकी दूसरी फ़ाइलों और इंटरनेट तक पहुँच सकता है, जैसे कोई प्रोग्राम जिसे आप ख़ुद चलाते हैं।",
   "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "टास्क सहायक इसे फ़ोल्डर {folder} में चलाना चाहता है। यह अलग रखकर, सीमित अधिकारों के साथ चलता है।"
 }

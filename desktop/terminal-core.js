@@ -254,14 +254,23 @@ function clip(text, max = MAX_OUTPUT) {
 
 // fs: node's fs (sync calls); run(command, { cwd, timeoutMs, signal }) -> Promise<{ code, output, timedOut }>
 // ask(question) -> Promise<{ ok, remember }> (the same as for the web part); offline() -> boolean
-// walled (terminal-box.js): null says nothing, false marks every command as not walled off, true as inside the wall
-function createTerminal({ root, fs, run, platform = process.platform, offline = () => false, commandSeconds = COMMAND_SECONDS, walled = null }) {
-  const wall = walled === null ? {} : { walled: walled === true };
+// walled (terminal-box.js): null says nothing, false marks every command as not walled off (no wall on this computer),
+// true says the computer has one; walledFor(command) whether this command runs inside it (outside: it runs with the
+// user's rights, and its question says so before the yes). settings: the Windows wall, where a command with the
+// internet can also read Windows settings and the user's environment variables (its question says so)
+function createTerminal({ root, fs, run, platform = process.platform, offline = () => false, commandSeconds = COMMAND_SECONDS, walled = null, walledFor = null }) {
+  const wallOf = (command) => {
+    if (walled === null) return {};
+    if (walled !== true) return { walled: false };
+    if (walledFor && walledFor(command) !== true) return { walled: false, outside: true };
+    return platform === 'win32' ? { walled: true, settings: true } : { walled: true };
+  };
   const p = platform === 'win32' ? path.win32 : path.posix;
   const realRoot = fs.realpathSync(root);
   const folderName = p.basename(realRoot) || realRoot;
   const originals = new Map(); // absolute path -> content before the task (null: the task created the file)
   const allowedCommands = new Map(); // command -> the files changed since it was allowed for this task
+  const allowedWalled = new Set(); // allowed while it ran inside the wall: outside it, it asks again
   const refusedCommands = new Set();
   let editsAllowed = false;
   let sourceAllowed = false; // changing source files of the folder, in this task
@@ -450,9 +459,12 @@ function createTerminal({ root, fs, run, platform = process.platform, offline = 
           return { step: { action: 'cmdblocked', detail: command, extra: { reason: c.reason } },
             note: `StarkLLM does not run "${command.slice(0, 80)}": ${c.reason}. Do the task another way, or finish and tell the user what they could do themselves.` };
         }
-        // a command that was allowed for this task asks again when files were changed since
+        // a command that was allowed for this task asks again when files were changed since, or when it was allowed
+        // inside the wall and would now run outside it
+        const wall = wallOf(command);
         const since = allowedCommands.get(command);
-        if (!c.readOnly && !(since && !since.size && !c.deletes)) {
+        const lostWall = allowedWalled.has(command) && wall.walled !== true;
+        if (!c.readOnly && !(since && !since.size && !c.deletes && !lostWall)) {
           const res = refusedCommands.has(command) ? { ok: false, again: true }
             : await ask({ type: 'command', text: command, extra: { network: c.network, deletes: c.deletes, folder: folderName, offline: offline(), ...wall },
               native: { command, network: c.network, deletes: c.deletes, since: Boolean(since), changed: since ? [...since] : [...originals.keys()].map(rel), ...wall } });
@@ -464,10 +476,13 @@ function createTerminal({ root, fs, run, platform = process.platform, offline = 
           }
           if (res.remember && !c.deletes) allowedCommands.set(command, new Set());
           else allowedCommands.delete(command);
+          if (res.remember && wall.walled === true) allowedWalled.add(command);
+          else allowedWalled.delete(command);
         }
         // network: the card said "uses the internet" and the user said yes; a wall around the command (sandbox-core.js)
         // opens the internet only then
-        const r = await run(command, { cwd: realRoot, timeoutMs: commandSeconds * 1000, signal, network: Boolean(c.network) });
+        // walled: what the question showed; a command shown inside the wall never runs outside it (terminal-box.js)
+        const r = await run(command, { cwd: realRoot, timeoutMs: commandSeconds * 1000, signal, network: Boolean(c.network), ...(walled === null ? {} : { walled: wall.walled === true }) });
         if (!c.readOnly) state.version++; // a command can change files
         const head = r.timedOut ? `The command was stopped after ${commandSeconds} seconds.` : `Exit code ${r.code}.`;
         const shown = redact(r.output || '');

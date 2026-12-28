@@ -1,7 +1,7 @@
 //! The Windows wall: a Less Privileged AppContainer per task, rights only on the project folder, the temp folder and
 //! the tool folders (set by the helper's own walk, src/winacl.rs, on folders checked by their real paths,
-//! src/winpath.rs), the internet capability only when the request says so, and a job object that ends every process
-//! of the command with it. The Windows calls are declared in src/winapi.rs.
+//! src/winpath.rs), the internet (with registryRead, which sockets need there) only when the request says so, and a
+//! job object that ends every process of the command with it. The Windows calls are declared in src/winapi.rs.
 #![allow(non_snake_case, clippy::upper_case_acronyms)]
 
 use crate::request::{command_line, Action, Request};
@@ -142,8 +142,10 @@ fn run_command(req: &Request) -> Result<u32, String> {
             }
             caps.push(SID_AND_ATTRIBUTES { Sid: net_sid, Attributes: SE_GROUP_ENABLED });
         }
-        let reg_sids = if req.registry_read { capability("registryRead") } else { Vec::new() };
-        if req.registry_read && reg_sids.is_empty() {
+        // sockets start in this kind of container only with the registryRead capability (their settings are in the
+        // registry): a command with the internet gets it too, and its question says it can read Windows settings
+        let reg_sids = if req.network { capability("registryRead") } else { Vec::new() };
+        if req.network && reg_sids.is_empty() {
             if !net_sid.is_null() { LocalFree(net_sid); }
             FreeSid(sid);
             return Err("the registry right could not be made".into());

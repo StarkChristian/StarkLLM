@@ -50,15 +50,16 @@ function collect(spawn, spec, { cwd, env, ms, signal }) {
   });
 }
 
-// boxFor({ folder, runCommand, ... }) -> { run, close, walled }
+// boxFor({ folder, runCommand, ... }) -> { run, close, walled, walledFor }
 //  runner: which wall this computer has (sandbox-core runnerOf), helper/bwrap/sandboxExec: their programs
 //  tempRoot: where the task's own temp folder is made (it is removed at the end); dir: the app's data folder
 //  walled: null while the switch is off (nothing is said), false when this computer has no wall (the card says
-//  "not walled off"), true when every command runs inside the wall
+//  "not walled off"), true when it has one; walledFor(command): whether this command runs inside it (on Windows only
+//  a plain program call does, sandbox-core directCall; any other runs with the user's rights and its card says so)
 function boxFor({ folder, runCommand, on = ON, runner = '', helper = '', bwrap = '', sandboxExec = '/usr/bin/sandbox-exec',
   home = '', pathVar = '', tempRoot, dir = '', platform = process.platform, spawn, fs, env: fullEnv = () => ({}) }) {
-  if (!on) return { run: runCommand, close: async () => {}, walled: null };
-  if (!runner) return { run: runCommand, close: async () => {}, walled: false };
+  if (!on) return { run: runCommand, close: async () => {}, walled: null, walledFor: () => null };
+  if (!runner) return { run: runCommand, close: async () => {}, walled: false, walledFor: () => false };
   const record = dir ? path.join(dir, RECORD) : '';
   const env = () => box.minimalEnv(fullEnv());
   const task = `T${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
@@ -94,7 +95,26 @@ function boxFor({ folder, runCommand, on = ON, runner = '', helper = '', bwrap =
     return opened;
   };
 
-  const run = async (command, { cwd, timeoutMs, signal, network = false }) => {
+  // Windows: only a plain program call of a program the container can start goes into the wall (started directly);
+  // null for any other command
+  const directOf = (command) => {
+    if (runner !== 'windows') return null;
+    const e = fullEnv();
+    const direct = box.directCall(command, { pathVar: pathVar || pathOf(e), exists: (f) => { try { return fs.statSync(f).isFile(); } catch { return false; } } });
+    const systemRoot = real(e.SystemRoot || e.SYSTEMROOT || 'C:\\Windows');
+    return box.startsInside(direct, { systemRoot, folders: [folder, temp, ...read], real }) ? direct : null;
+  };
+  const walledFor = (command) => runner !== 'windows' || directOf(command) !== null;
+
+  const run = async (command, opts) => {
+    const { cwd, timeoutMs, signal, network = false } = opts;
+    const direct = directOf(command);
+    if (runner === 'windows' && !direct) {
+      // shown inside the wall but no longer a plain call (PATH changed since): it does not start
+      if (opts.walled === true) return { code: box.EXIT.box, output: '', note: 'box', noteText: box.exitNote(box.EXIT.box, 'windows'), timedOut: false };
+      // not walled off: as without the wall, with the user's rights (its question said so before the yes)
+      return runCommand(command, opts);
+    }
     try {
       await open(signal);
     } catch (e) {
@@ -103,9 +123,6 @@ function boxFor({ folder, runCommand, on = ON, runner = '', helper = '', bwrap =
     }
     let spec;
     try {
-      // a plain program call starts without PowerShell, in the restricted container
-      const direct = runner === 'windows'
-        ? box.directCall(command, { pathVar: pathVar || pathOf(fullEnv()), exists: (f) => { try { return fs.statSync(f).isFile(); } catch { return false; } } }) : null;
       spec = box.spawnSpec({ runner, command, project: folder, temp, task, network: network === true, read, home, direct,
         seconds: Math.max(1, Math.min(3600, Math.ceil(timeoutMs / 1000))), helper, bwrap, sandboxExec });
     } catch (e) {
@@ -130,7 +147,7 @@ function boxFor({ folder, runCommand, on = ON, runner = '', helper = '', bwrap =
     if (record && r.code === 0) writeRecord(fs, record, readRecord(fs, record).filter((x) => x.task !== task));
   };
 
-  return { run, close, walled: true };
+  return { run, close, walled: true, walledFor };
 }
 
 // at the start of the app: every wall the record still names (the app ended without closing it) is closed now: the

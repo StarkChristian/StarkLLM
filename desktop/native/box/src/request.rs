@@ -15,8 +15,6 @@ pub struct Request {
     pub folder: String,
     pub temp: String,
     pub network: bool,
-    /// network "2": the internet and the registryRead capability (a test of what sockets need in the container)
-    pub registry_read: bool,
     pub seconds: u32,
     pub memory_mb: u32,
     pub processes: u32,
@@ -113,10 +111,9 @@ pub fn parse(input: &[u8], windir: &str) -> Result<Request, String> {
             return Err(format!("{name} cannot be walled off"));
         }
     }
-    let (network, registry_read) = match next("network")? {
-        "2" => (true, true),
-        "1" => (true, false),
-        "0" => (false, false),
+    let network = match next("network")? {
+        "1" => true,
+        "0" => false,
         _ => return Err("bad network".into()),
     };
     let seconds = number(next("seconds")?, 1, 3600, "seconds")?;
@@ -147,7 +144,7 @@ pub fn parse(input: &[u8], windir: &str) -> Result<Request, String> {
     if i != f.len() {
         return Err("extra fields".into());
     }
-    Ok(Request { action, task, folder, temp, network, registry_read, seconds, memory_mb, processes, read, cmd, args })
+    Ok(Request { action, task, folder, temp, network, seconds, memory_mb, processes, read, cmd, args })
 }
 
 #[cfg_attr(not(windows), allow(dead_code))]
@@ -216,12 +213,9 @@ mod tests {
         let r = parse(&req(&good()), WIN).unwrap();
         assert_eq!(r.action, Action::Run);
         assert_eq!(r.folder, "C:\\proj");
-        assert!(!r.network && !r.registry_read);
+        assert!(!r.network);
         let mut f = good();
         f[6] = "2";
-        let r2 = parse(&req(&f), WIN).unwrap();
-        assert!(r2.network && r2.registry_read);
-        f[6] = "3";
         assert!(parse(&req(&f), WIN).is_err());
         assert_eq!(r.read, vec!["C:\\Users\\u\\.nvm".to_string()]);
         assert_eq!(r.cmd, "C:\\Windows\\System32\\cmd.exe");

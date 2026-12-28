@@ -27,6 +27,15 @@ function fakeSpawn(codes) {
   return { spawn, calls };
 }
 
+// a PATH folder with the programs the Windows tests call as plain programs (npm as node with its own script), a tool
+// folder in the home folder as StarkLLM gives them to the wall
+function winTools(root) {
+  const bin = path.join(root, 'bin');
+  fs.mkdirSync(path.join(bin, 'node_modules', 'npm', 'bin'), { recursive: true });
+  for (const f of ['node.exe', 'npm.cmd', 'sleep.exe', 'helper.exe', path.join('node_modules', 'npm', 'bin', 'npm-cli.js')]) fs.writeFileSync(path.join(bin, f), '');
+  return { env: () => ({ Path: bin }), home: root, pathVar: bin };
+}
+
 test('off by default, and off means the plain runCommand', () => {
   assert.equal(ON, false);
   const runCommand = async () => ({ code: 0, output: '' });
@@ -41,7 +50,7 @@ test('Windows: opened once, each command through the helper, closed at the end',
   const project = path.join(root, 'proj');
   fs.mkdirSync(project);
   const { spawn, calls } = fakeSpawn({});
-  const b = boxFor({ folder: project, runCommand: null, on: true, runner: 'windows', helper: 'C:\\app\\starkllm-box.exe', tempRoot: root, spawn, fs, platform: 'win32' });
+  const b = boxFor({ folder: project, runCommand: null, on: true, runner: 'windows', helper: 'C:\\app\\starkllm-box.exe', tempRoot: root, spawn, fs, platform: 'win32', ...winTools(root) });
   assert.equal(b.walled, true);
   if (process.platform !== 'win32') return; // paths of the request are Windows paths
   const r1 = await b.run('npm test', { timeoutMs: 10000 });
@@ -59,7 +68,7 @@ test('Windows: opened once, each command through the helper, closed at the end',
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-test('Windows: a plain program call starts without PowerShell, online or not', async () => {
+test('Windows: only a plain program call runs walled off, online or not; anything else as without the wall', async () => {
   if (process.platform !== 'win32') return; // paths of the request are Windows paths
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-boxt-'));
   const project = path.join(root, 'proj');
@@ -68,19 +77,41 @@ test('Windows: a plain program call starts without PowerShell, online or not', a
   fs.mkdirSync(bin);
   fs.writeFileSync(path.join(bin, 'git.exe'), '');
   const { spawn, calls } = fakeSpawn({});
-  const b = boxFor({ folder: project, on: true, runner: 'windows', helper: 'C:\\b.exe', tempRoot: root, spawn, fs, platform: 'win32', env: () => ({ Path: bin }) });
+  const tools = { env: () => ({ Path: bin }), home: root, pathVar: bin };
+  const b = boxFor({ folder: project, on: true, runner: 'windows', helper: 'C:\\b.exe', tempRoot: root, spawn, fs, platform: 'win32', ...tools });
+  const outside = [];
+  const b2 = boxFor({ folder: project, on: true, runner: 'windows', helper: 'C:\\b.exe', tempRoot: root, spawn, fs, platform: 'win32', ...tools,
+    runCommand: async (command, opts) => { outside.push([command, opts.walled]); return { code: 0, output: 'as before', timedOut: false }; } });
   await b.run('git fetch origin', { timeoutMs: 10000, network: true });
   await b.run('git status', { timeoutMs: 10000 });
-  await b.run('git status; git log', { timeoutMs: 10000 });
-  const [online, offline, chained] = calls.slice(1).map((c) => c.input);
+  const [online, offline] = calls.slice(1).map((c) => c.input);
+  const before = calls.length;
+  // anything else is not walled off: it runs as without the wall, and says so (walledFor)
+  assert.equal(b2.walledFor('git status'), true);
+  assert.equal(b2.walledFor('git status; git log'), false);
+  // a program outside the Windows folder, the project and the tool folders (Program Files): not walled off
+  const pf = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-boxpf-'));
+  fs.writeFileSync(path.join(pf, 'tool.exe'), '');
+  const b3 = boxFor({ folder: project, on: true, runner: 'windows', helper: 'C:\\b.exe', tempRoot: root, spawn, fs, platform: 'win32', home: root,
+    pathVar: `${bin};${pf}`, env: () => ({ Path: `${bin};${pf}` }) });
+  assert.equal(b3.walledFor('tool x'), false);
+  assert.equal(b3.walledFor('git status'), true);
+  fs.rmSync(pf, { recursive: true, force: true });
+  assert.equal((await b2.run('git status; git log', { timeoutMs: 10000, walled: false })).output, 'as before');
+  assert.deepEqual(outside, [['git status; git log', false]]);
+  // shown inside the wall but not a plain call any more: it does not start at all
+  const r = await b2.run('git status; git log', { timeoutMs: 10000, walled: true });
+  assert.equal(r.code, 125);
+  assert.equal(outside.length, 1, 'never run outside the wall');
+  assert.equal(calls.length, before, 'and not through the helper either');
   assert.equal(online.at(-5), '3', 'the program and two words');
   assert.equal(online.at(-4).toLowerCase(), path.join(bin, 'git.exe').toLowerCase());
   assert.deepEqual(online.slice(-3, -1), ['fetch', 'origin']);
   assert.equal(online[6], '1', 'the internet only for the command the user said yes to');
   assert.equal(offline.at(-3).toLowerCase(), path.join(bin, 'git.exe').toLowerCase(), 'offline the same');
   assert.equal(offline[6], '0');
-  assert.match(chained.join(' '), /powershell\.exe/i, 'two commands run in PowerShell as before');
   await b.close();
+  await b2.close();
   fs.rmSync(root, { recursive: true, force: true });
 });
 
@@ -90,7 +121,7 @@ test('Windows: when the wall cannot be set up, nothing is run', async () => {
   const project = path.join(root, 'proj');
   fs.mkdirSync(project);
   const { spawn, calls } = fakeSpawn({ open: 125 });
-  const b = boxFor({ folder: project, on: true, runner: 'windows', helper: 'C:\\b.exe', tempRoot: root, spawn, fs, platform: 'win32' });
+  const b = boxFor({ folder: project, on: true, runner: 'windows', helper: 'C:\\b.exe', tempRoot: root, spawn, fs, platform: 'win32', ...winTools(root) });
   const r = await b.run('npm test', { timeoutMs: 10000 });
   assert.equal(r.code, 125);
   assert.equal(r.note, 'box', 'the card shows the line translated');
@@ -109,7 +140,7 @@ test('Windows: a command stopped after its time is marked as such', async () => 
   const project = path.join(root, 'proj');
   fs.mkdirSync(project);
   const { spawn } = fakeSpawn({ run: 124 });
-  const b = boxFor({ folder: project, on: true, runner: 'windows', helper: 'C:\\b.exe', tempRoot: root, spawn, fs, platform: 'win32' });
+  const b = boxFor({ folder: project, on: true, runner: 'windows', helper: 'C:\\b.exe', tempRoot: root, spawn, fs, platform: 'win32', ...winTools(root) });
   const r = await b.run('sleep', { timeoutMs: 1000 });
   assert.equal(r.timedOut, true);
   assert.equal(r.note, 'timeout');
@@ -147,7 +178,8 @@ test('the record of open walls: written at open, emptied at close, swept at the 
   fs.mkdirSync(data);
   const file = path.join(data, RECORD);
   const { spawn, calls } = fakeSpawn({});
-  const b = boxFor({ folder: project, on: true, runner: 'windows', helper: 'C:\\b.exe', tempRoot: root, dir: data, spawn, fs, platform: 'win32' });
+  const tools = winTools(root);
+  const b = boxFor({ folder: project, on: true, runner: 'windows', helper: 'C:\\b.exe', tempRoot: root, dir: data, spawn, fs, platform: 'win32', ...tools });
   await b.run('npm test', { timeoutMs: 10000 });
   const rec = JSON.parse(fs.readFileSync(file, 'utf8'));
   assert.equal(rec.length, 1);
@@ -163,7 +195,7 @@ test('the record of open walls: written at open, emptied at close, swept at the 
   assert.deepEqual(calls.at(-1).input.slice(2, 5), ['close', rec[0].task, rec[0].folder]);
   assert.ok(!fs.existsSync(rec[0].temp) && !fs.existsSync(file));
   // a normal end leaves no record
-  const b2 = boxFor({ folder: project, on: true, runner: 'windows', helper: 'C:\\b.exe', tempRoot: root, dir: data, spawn, fs, platform: 'win32' });
+  const b2 = boxFor({ folder: project, on: true, runner: 'windows', helper: 'C:\\b.exe', tempRoot: root, dir: data, spawn, fs, platform: 'win32', ...tools });
   await b2.run('npm test', { timeoutMs: 10000 });
   await b2.close();
   assert.ok(!fs.existsSync(file));

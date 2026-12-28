@@ -117,12 +117,12 @@ function runnerOf({ platform = process.platform, helper = '', sandboxExec = '', 
   return '';
 }
 
-// Windows: a command that is one plain program call (python x.py, npm test, git clone x, pip install y) is started
-// directly, without the PowerShell around it, so the program and all it starts run in the restricted container (the
-// helper gives only a PowerShell from its install folder the normal one, src/request.rs is_shell): no registry, fewer
-// Windows folders. Plain: a name and words without quotes, variables, pipes or other signs PowerShell would read, the
-// name found on PATH as an .exe before any script of that name; npm and npx are started as node with their own script,
-// as their .cmd and .ps1 do. Everything else returns null and runs in PowerShell as before.
+// Windows: only a command that is one plain program call (python x.py, npm test, git clone x, pip install y) runs
+// walled off: started directly, without PowerShell, the program and all it starts run in the restricted container
+// (desktop/native/box). Plain: a name and words without quotes, variables, pipes or other signs PowerShell would read,
+// the name found on PATH as an .exe before any script of that name; npm and npx are started as node with their own
+// script, as their .cmd and .ps1 do. Everything else returns null: it is not walled off, runs in PowerShell with the
+// user's rights, and its question says so before the yes (terminal-box.js walledFor).
 const PS_NAMES = new Set(['curl', 'wget', 'sc', 'where', 'sort', 'tee', 'diff', 'start', 'kill', 'ps', 'echo', 'type', 'cat', 'ls', 'dir', 'cp',
   'mv', 'rm', 'del', 'md', 'rd', 'cd', 'cls', 'copy', 'move', 'ren', 'set', 'man', 'mount', 'write', 'compare', 'fc', 'gc', 'gl', 'gp', 'ni', 'si']);
 const NODE_TOOLS = { npm: 'npm-cli.js', npx: 'npx-cli.js' };
@@ -147,17 +147,29 @@ function directCall(command, { pathVar = '', exists = () => false } = {}) {
 }
 
 // how to start one command inside the wall: { file, args, input } for child_process.spawn (input goes to stdin)
-function spawnSpec({ runner, command, project, temp, task = '', network = false, read = [], seconds = 600, helper = '', sandboxExec = '/usr/bin/sandbox-exec', bwrap = '', shell = '', home = '', direct = null }) {
+// Windows: whether the restricted container can start this plain call: its program (and npm's own script) lies in the
+// Windows folder, the project, the task's temp folder or a tool folder of the task. A program elsewhere (Program Files,
+// another drive) is not walled off: it runs with the user's rights, and its question says so. real(p) gives the real
+// path (links resolved), '' when there is none.
+function startsInside(direct, { systemRoot = '', folders = [], real = (p) => p } = {}) {
+  if (!direct || !direct.cmd) return false;
+  const roots = [systemRoot, ...folders].filter((d) => d && path.win32.isAbsolute(d)).map((d) => path.win32.resolve(d).toLowerCase());
+  const files = [direct.cmd, ...(/[\\/](npm|npx)-cli\.js$/i.test(direct.args[0] || '') ? [direct.args[0]] : [])];
+  return files.every((f) => {
+    const r = real(f);
+    const low = r ? path.win32.resolve(r).toLowerCase() : '';
+    return Boolean(low) && roots.some((root) => low.startsWith(`${root}\\`));
+  });
+}
+
+function spawnSpec({ runner, command, project, temp, task = '', network = false, read = [], seconds = 600, helper = '', sandboxExec = '/usr/bin/sandbox-exec', bwrap = '', home = '', direct = null }) {
   const platform = runner === 'windows' ? 'win32' : runner === 'mac' ? 'darwin' : 'linux';
   const why = unsafeFolder(project, { platform, home });
   if (why) bad(`the project folder cannot be walled off (${why})`);
   if (runner === 'windows') {
-    // a plain program call (directCall): the program itself, in the restricted container
-    if (direct) return { file: helper, args: [], input: encodeRequest({ action: 'run', task, folder: project, temp, cmd: direct.cmd, args: direct.args, network, seconds, read }) };
-    const ps = shell || 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe';
-    const args = ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command',
-      `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $ProgressPreference = 'SilentlyContinue'; ${command}`];
-    return { file: helper, args: [], input: encodeRequest({ action: 'run', task, folder: project, temp, cmd: ps, args, network, seconds, read }) };
+    // only a plain program call (directCall): the program itself, in the restricted container; a PowerShell never
+    if (!direct) bad('only a plain program call can be walled off');
+    return { file: helper, args: [], input: encodeRequest({ action: 'run', task, folder: project, temp, cmd: direct.cmd, args: direct.args, network, seconds, read }) };
   }
   if (runner === 'mac') {
     return { file: sandboxExec, args: ['-p', macProfile({ project, temp, read, network }), '/usr/bin/env', `HOME=${temp}`, `TMPDIR=${temp}`, '/bin/bash', '-c', command], input: null };
@@ -192,4 +204,4 @@ function exitNote(code, runner) {
   return '';
 }
 
-module.exports = { minimalEnv, passesEnv, encodeRequest, macProfile, linuxArgs, toolFolders, runnerOf, directCall, spawnSpec, exitNote, noteOf, unsafeFolder, EXIT, LIMITS, MAGIC };
+module.exports = { minimalEnv, passesEnv, encodeRequest, macProfile, linuxArgs, toolFolders, runnerOf, directCall, startsInside, spawnSpec, exitNote, noteOf, unsafeFolder, EXIT, LIMITS, MAGIC };

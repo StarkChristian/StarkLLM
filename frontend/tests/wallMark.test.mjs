@@ -7,12 +7,16 @@ import { readFileSync } from 'node:fs';
 const src = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
 const LANGS = ['ar', 'de', 'es', 'fa', 'fr', 'hi', 'id', 'it', 'ja', 'pt', 'ru', 'tr', 'zh'];
 
-test('three marks, each with its hint; no mark while the wall is switched off (walled absent)', () => {
+test('four marks, each with its hint; no mark while the wall is switched off (walled absent)', () => {
   const w = src('components/WallMark.jsx');
   assert.match(w, /if \(!x \|\| typeof x\.walled !== 'boolean'\) return null;/);
   const texts = [...w.matchAll(/\bt\('([^']+)'\)/g)].map((m) => m[1]);
-  assert.equal(texts.length, 8, 'three marks, three hints, two output lines');
-  assert.deepEqual(texts.slice(0, 2), ['Not walled off on this computer',
+  assert.equal(texts.length, 11, 'four marks, four hints, the Windows settings line, two output lines');
+  // the Windows wall with the internet adds one line
+  assert.match(w, /also: x\.settings === true \? t\('With the internet, this command can also read Windows settings and your environment variables\.'\) : '' \}/);
+  // a command this computer could wall off but that cannot run in the wall (Windows: not one plain program call)
+  assert.match(w, /if \(!x\.walled && x\.outside === true\) return \{ mark: t\('Not walled off: runs with your full rights'\), hint: t\('This command runs with your full rights, outside the closed box\.'\) \};/);
+  assert.deepEqual(texts.slice(2, 4), ['Not walled off on this computer',
     'This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.']);
   assert.match(w, /return x\.network\r?\n\s+\? \{ mark: t\('Runs walled off: only this folder, with internet'\)/);
   // the words: walled off, never a promise of safety
