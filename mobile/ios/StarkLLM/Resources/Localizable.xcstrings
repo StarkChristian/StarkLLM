@@ -10099,85 +10099,85 @@
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏لا يسمح الكمبيوتر بهذا لهذا الجهاز. يمكنك تغيير ذلك على الكمبيوتر من الإعدادات > الهاتف."
+            "value": "‏لا يسمح الكمبيوتر بهذا لهذا الجهاز. يمكنك تغيير ذلك على الكمبيوتر من الإعدادات > الهاتف. اختر هناك «السؤال وإرسال المستندات»."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Computer erlaubt das für dieses Gerät nicht. Sie können es auf dem Computer unter Einstellungen > Telefon ändern."
+            "value": "Der Computer erlaubt das für dieses Gerät nicht. Sie können es auf dem Computer unter Einstellungen > Telefon ändern. Wählen Sie dort „Fragen und Dokumente senden“."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The computer does not allow this for this device. You can change it on the computer under Settings > Phone."
+            "value": "The computer does not allow this for this device. You can change it on the computer under Settings > Phone. Choose \"Ask and send documents\" there."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "El ordenador no lo permite para este dispositivo. Puede cambiarlo en el ordenador, en Ajustes > Teléfono."
+            "value": "El ordenador no lo permite para este dispositivo. Puede cambiarlo en el ordenador, en Ajustes > Teléfono. Elija allí «Preguntar y enviar documentos»."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏رایانه این کار را برای این دستگاه مجاز نمی‌داند. می‌توانید آن را روی رایانه در تنظیمات > گوشی تغییر دهید."
+            "value": "‏رایانه این کار را برای این دستگاه مجاز نمی‌داند. می‌توانید آن را روی رایانه در تنظیمات > گوشی تغییر دهید. آنجا «پرسیدن و فرستادن سند» را انتخاب کنید."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "L'ordinateur ne l'autorise pas pour cet appareil. Vous pouvez le modifier sur l'ordinateur dans Paramètres > Téléphone."
+            "value": "L'ordinateur ne l'autorise pas pour cet appareil. Vous pouvez le modifier sur l'ordinateur dans Paramètres > Téléphone. Choisissez-y « Poser des questions et envoyer des documents »."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कंप्यूटर इस डिवाइस को यह करने की अनुमति नहीं देता। आप इसे कंप्यूटर पर सेटिंग्स > फ़ोन में बदल सकते हैं।"
+            "value": "कंप्यूटर इस डिवाइस को यह करने की अनुमति नहीं देता। आप इसे कंप्यूटर पर सेटिंग्स > फ़ोन में बदल सकते हैं। वहाँ \"पूछना और दस्तावेज़ भेजना\" चुनें।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Komputer tidak mengizinkan ini untuk perangkat ini. Anda dapat mengubahnya di komputer pada Pengaturan > Ponsel."
+            "value": "Komputer tidak mengizinkan ini untuk perangkat ini. Anda dapat mengubahnya di komputer pada Pengaturan > Ponsel. Pilih \"Bertanya dan mengirim dokumen\" di sana."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Il computer non lo consente per questo dispositivo. Può cambiarlo sul computer in Impostazioni > Telefono."
+            "value": "Il computer non lo consente per questo dispositivo. Può cambiarlo sul computer in Impostazioni > Telefono. Lì scelga «Fare domande e inviare documenti»."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "パソコンはこのデバイスにこの操作を許可していません。パソコンの「設定 > スマートフォン」で変更できます。"
+            "value": "パソコンはこのデバイスにこの操作を許可していません。パソコンの「設定 > スマートフォン」で変更できます。そこで「質問とドキュメント送信」を選んでください。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O computador não permite isso para este dispositivo. Você pode mudar isso no computador em Configurações > Celular."
+            "value": "O computador não permite isso para este dispositivo. Você pode mudar isso no computador em Configurações > Celular. Escolha lá \"Perguntar e enviar documentos\"."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Компьютер не разрешает это действие этому устройству. Изменить это можно на компьютере: Настройки > Телефон."
+            "value": "Компьютер не разрешает это действие этому устройству. Изменить это можно на компьютере: Настройки > Телефон. Выберите там «Спрашивать и отправлять документы»."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bilgisayar bu cihaz için buna izin vermiyor. Bunu bilgisayarda Ayarlar > Telefon bölümünden değiştirebilirsiniz."
+            "value": "Bilgisayar bu cihaz için buna izin vermiyor. Bunu bilgisayarda Ayarlar > Telefon bölümünden değiştirebilirsiniz. Orada \"Soru sormak ve belge göndermek\" seçeneğini seçin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "电脑不允许这台设备执行此操作。您可以在电脑上的“设置 > 手机”中更改。"
+            "value": "电脑不允许这台设备执行此操作。您可以在电脑上的“设置 > 手机”中更改。请在那里选择“提问和发送文档”。"
           }
         }
       }
@@ -10268,6 +10268,273 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "请在家庭网络中、与电脑连接同一个 Wi-Fi 时配对设备。"
+          }
+        }
+      }
+    },
+    "error_pair_busy_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏يسأل الكمبيوتر الآن عن جهاز آخر. أجب عن ذلك الطلب هناك، ثم حاول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Computer fragt gerade schon wegen eines anderen Geräts. Beantworten Sie diese Anfrage dort und versuchen Sie es dann noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The computer is already asking about another device. Answer that request there, then try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ordenador ya está preguntando por otro dispositivo. Responda allí a esa solicitud y vuelva a intentarlo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏رایانه همین حالا درباره دستگاه دیگری می‌پرسد. آنجا به آن درخواست پاسخ دهید و بعد دوباره تلاش کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'ordinateur pose déjà la question pour un autre appareil. Répondez-y sur l'ordinateur, puis réessayez."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर अभी किसी दूसरे डिवाइस के बारे में पूछ रहा है। वहाँ उस अनुरोध का जवाब दें, फिर दोबारा कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer sedang menanyakan perangkat lain. Jawab permintaan itu di sana, lalu coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il computer sta già chiedendo per un altro dispositivo. Risponda lì a quella richiesta, poi riprovi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パソコンは別のデバイスについてすでに確認中です。パソコンでその確認に答えてから、もう一度お試しください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O computador já está perguntando sobre outro dispositivo. Responda a esse pedido lá e tente de novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер уже спрашивает о другом устройстве. Ответьте там на этот запрос, затем попробуйте снова."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayar şu anda başka bir cihaz için soruyor. Oradaki isteği yanıtlayın, sonra yeniden deneyin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑正在询问另一台设备。请先在电脑上回应那个请求，然后重试。"
+          }
+        }
+      }
+    },
+    "error_pair_refused_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏لم يُسمح لهذا الجهاز على الكمبيوتر. لإعادة المحاولة، اعرض هناك رمز QR جديدًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät wurde am Computer nicht erlaubt. Zeigen Sie dort einen neuen QR-Code an, um es noch einmal zu versuchen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device was not allowed on the computer. To try again, show a new QR code there."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo no se permitió en el ordenador. Para volver a intentarlo, muestre allí un código QR nuevo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏به این دستگاه روی رایانه اجازه داده نشد. برای تلاش دوباره، آنجا یک کد QR جدید نمایش دهید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet appareil n'a pas été autorisé sur l'ordinateur. Pour réessayer, affichez-y un nouveau code QR."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर इस डिवाइस को अनुमति नहीं दी गई। फिर से कोशिश करने के लिए वहाँ नया QR कोड दिखाएँ।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat ini tidak diizinkan di komputer. Untuk mencoba lagi, tampilkan kode QR baru di sana."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo dispositivo non è stato consentito sul computer. Per riprovare, mostri lì un nuovo codice QR."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスはパソコンで許可されませんでした。もう一度試すには、パソコンで新しい QR コードを表示してください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo não foi permitido no computador. Para tentar de novo, mostre um novo código QR lá."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это устройство не было разрешено на компьютере. Чтобы попробовать снова, покажите там новый QR-код."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cihaza bilgisayarda izin verilmedi. Yeniden denemek için orada yeni bir QR kodu gösterin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑上没有允许这台设备。如要重试，请在电脑上显示新的二维码。"
+          }
+        }
+      }
+    },
+    "error_pair_timeout": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏لم ينقر أحد على «السماح» على الكمبيوتر في الوقت المحدد. اعرض هناك رمز QR جديدًا وحاول مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am Computer wurde nicht rechtzeitig auf „Erlauben“ geklickt. Zeigen Sie dort einen neuen QR-Code an und versuchen Sie es noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nobody clicked \"Allow\" on the computer in time. Show a new QR code there and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nadie hizo clic en «Permitir» en el ordenador a tiempo. Muestre allí un código QR nuevo y vuelva a intentarlo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏کسی به‌موقع روی «اجازه دادن» در رایانه کلیک نکرد. آنجا یک کد QR جدید نمایش دهید و دوباره تلاش کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personne n'a cliqué sur « Autoriser » sur l'ordinateur à temps. Affichez-y un nouveau code QR et réessayez."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर समय पर \"अनुमति दें\" पर क्लिक नहीं किया गया। वहाँ नया QR कोड दिखाएँ और फिर से कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada yang mengeklik \"Izinkan\" di komputer tepat waktu. Tampilkan kode QR baru di sana lalu coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuno ha fatto clic su «Consenti» sul computer in tempo. Mostri lì un nuovo codice QR e riprovi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "時間内にパソコンで「許可」がクリックされませんでした。パソコンで新しい QR コードを表示して、もう一度お試しください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguém clicou em \"Permitir\" no computador a tempo. Mostre um novo código QR lá e tente de novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На компьютере вовремя не нажали «Разрешить». Покажите там новый QR-код и попробуйте снова."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarda zamanında \"İzin ver\" düğmesine tıklanmadı. Orada yeni bir QR kodu gösterip yeniden deneyin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有人及时在电脑上点击“允许”。请在电脑上显示新的二维码，然后重试。"
           }
         }
       }
@@ -19301,6 +19568,184 @@
           "stringUnit": {
             "state": "translated",
             "value": "打开设置"
+          }
+        }
+      }
+    },
+    "pair_allow_body_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏يعرض StarkLLM على الكمبيوتر اسم هذا الجهاز ورمزًا. انقر هناك على «السماح» فقط إذا كان الرمز نفسه:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM auf dem Computer zeigt den Namen dieses Geräts und einen Code. Klicken Sie dort nur auf „Erlauben“, wenn es derselbe Code ist:"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM on the computer shows this device's name and a code. Click \"Allow\" there only if it is the same code:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM en el ordenador muestra el nombre de este dispositivo y un código. Haga clic allí en «Permitir» solo si es el mismo código:"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏StarkLLM روی رایانه نام این دستگاه و یک کد را نشان می‌دهد. فقط اگر کد یکی بود، آنجا روی «اجازه دادن» کلیک کنید:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM sur l'ordinateur affiche le nom de cet appareil et un code. Cliquez sur « Autoriser » uniquement si c'est le même code :"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर StarkLLM इस डिवाइस का नाम और एक कोड दिखाता है। वहाँ \"अनुमति दें\" पर तभी क्लिक करें जब कोड वही हो:"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM di komputer menampilkan nama perangkat ini dan sebuah kode. Klik \"Izinkan\" di sana hanya jika kodenya sama:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM sul computer mostra il nome di questo dispositivo e un codice. Faccia clic su «Consenti» solo se il codice è lo stesso:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パソコンの StarkLLM に、このデバイスの名前とコードが表示されます。同じコードの場合だけ、パソコンで「許可」をクリックしてください："
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O StarkLLM no computador mostra o nome deste dispositivo e um código. Clique em \"Permitir\" lá só se for o mesmo código:"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM на компьютере показывает имя этого устройства и код. Нажмите там «Разрешить», только если код тот же:"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayardaki StarkLLM bu cihazın adını ve bir kod gösterir. Orada yalnızca kod aynıysa \"İzin ver\" düğmesine tıklayın:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑上的 StarkLLM 会显示这台设备的名称和一个代码。只有代码相同时，才在电脑上点击“允许”："
+          }
+        }
+      }
+    },
+    "pair_allow_title_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏السماح لهذا الجهاز على الكمبيوتر"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät am Computer erlauben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow this device on the computer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir este dispositivo en el ordenador"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏اجازه دادن به این دستگاه روی رایانه"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser cet appareil sur l'ordinateur"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर पर इस डिवाइस को अनुमति दें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izinkan perangkat ini di komputer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consentire questo dispositivo sul computer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パソコンでこのデバイスを許可"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir este dispositivo no computador"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешить это устройство на компьютере"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cihaza bilgisayarda izin verin"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在电脑上允许这台设备"
           }
         }
       }

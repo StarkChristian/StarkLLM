@@ -25,14 +25,17 @@ public struct PairRequest: Codable, Equatable, Sendable {
     /// the earlier pairing of this phone with the same PC: the PC replaces it instead of listing the phone twice
     public var replaces: String?
     public var replacesToken: String?
+    /// for the code both screens show while the person at the PC decides (`PairMatch`); an older PC ignores it
+    public var nonce: String?
 
-    enum CodingKeys: String, CodingKey { case code, name, replaces, replacesToken = "replaces_token" }
+    enum CodingKeys: String, CodingKey { case code, name, replaces, replacesToken = "replaces_token", nonce }
 
-    public init(code: String, name: String, replaces: String? = nil, replacesToken: String? = nil) {
+    public init(code: String, name: String, replaces: String? = nil, replacesToken: String? = nil, nonce: String? = nil) {
         self.code = code
         self.name = name
         self.replaces = replaces
         self.replacesToken = replacesToken
+        self.nonce = nonce
     }
 
     // explicitNulls = false on Android: absent fields are left out, not sent as null
@@ -42,6 +45,7 @@ public struct PairRequest: Codable, Equatable, Sendable {
         try c.encode(name, forKey: .name)
         try c.encodeIfPresent(replaces, forKey: .replaces)
         try c.encodeIfPresent(replacesToken, forKey: .replacesToken)
+        try c.encodeIfPresent(nonce, forKey: .nonce)
     }
 }
 

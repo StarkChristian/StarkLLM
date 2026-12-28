@@ -434,8 +434,11 @@ public actor PhoneLink {
         try JSONDecoder().decode(T.self, from: try await checked(.json(.POST, path, value)))
     }
 
-    public func pair(code: String, deviceName: String, replaces: String? = nil, replacesToken: String? = nil) async throws -> PairResponse {
-        try await post("/phone/v1/pair", PairRequest(code: code, name: deviceName, replaces: replaces, replacesToken: replacesToken))
+    /// Waits until the person at the PC allows this device (up to two minutes); cancelled meanwhile, the PC stores nothing.
+    public func pair(code: String, deviceName: String, replaces: String? = nil, replacesToken: String? = nil,
+                     nonce: String? = nil) async throws -> PairResponse {
+        try await post("/phone/v1/pair", PairRequest(code: code, name: deviceName, replaces: replaces,
+                                                     replacesToken: replacesToken, nonce: nonce))
     }
 
     /// The PC says hello; from 2.10 with its id at the relay, which is stored and then used (it came over the pinned TLS,

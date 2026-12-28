@@ -6,6 +6,8 @@ import Foundation
 public enum Problem: String, Error, Sendable {
     case unreachable, wrongPC, codeClosed, wrongCode, tooManyDevices, unpaired, pcOffline, notSignedIn, notAllowed
     case awayOff, pairAtHome, unreachableAway, server
+    /// the person at the PC did not allow this device, did not answer in time, or is being asked about another one
+    case pairingRefused, pairingTimeout, pairingBusy
     /// StarkLLM on the PC is locked (Windows Hello / Touch ID): it answers again once it is unlocked there
     case pcLocked
     /// the PC took the request and then said nothing for too long: it is there, and busy
@@ -28,6 +30,9 @@ public enum Problem: String, Error, Sendable {
         case "offline": return .pcOffline
         case "pairing-closed": return .codeClosed
         case "wrong-code": return .wrongCode
+        case "pairing-refused": return .pairingRefused
+        case "pairing-timeout": return .pairingTimeout
+        case "pairing-busy": return .pairingBusy
         case "too-many-devices": return .tooManyDevices
         case "not-allowed": return .notAllowed
         case "away-off": return .awayOff
