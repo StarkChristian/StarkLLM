@@ -792,11 +792,11 @@ function phone() {
       refreshToken: () => local.obtain(),   // as at the start of the app
       sessionFor: (user) => phoneSessions.get(user) || null,
       sessionExpired: (user) => phoneSessions.delete(user),
+      renewSession: (session) => phoneSessionFor(session),   // a phone's own session, renewed while it is used
       // phones away from home (docs/phone-away.md); STARKLLM_RELAY_URL for tests
       relayUrl: process.env.STARKLLM_RELAY_URL || 'wss://relay.starkllm.com',
       createRelay: (opts) => require('./phone-relay').createRelayClient(opts),
-      // the direct way for phones away from home (the relay stays the fallback); the router port only when the user
-      // turns it on in Settings > Phone (docs/phone-away.md)
+      // the direct way for phones away from home, relay as fallback; the router port only if turned on (docs/phone-away.md)
       createDirect: (opts) => require('./phone-direct').createDirect(opts),
       portMapper: require('./port-map').createPortMapper({ guard, log: logLine }),
       seal: (text) => { // the encryption of the computer for the phones' sessions; asked when used
