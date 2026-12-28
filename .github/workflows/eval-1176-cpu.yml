@@ -1,14 +1,14 @@
-name: Eval of the D64 short-word fix (CPU)
+name: Eval of the D64 short-word fix, second run (CPU)
 
 # Before/after measurement of PR #1176 (letter checks: Persian and Arabic subject words of three letters) on
 # StarkEval-1's public dev questions (fa, de, en; 30 per language), gemma3:4b on CPU, same model and questions both
-# times. before = main as merged into #1176 (8610bfbb8), after = #1176 (46965c46c); they differ only in #1176's files.
+# times. before = main as merged into #1176 (8610bfbb8), after = #1176 (5aca3f08e); they differ only in #1176's files.
 # The engine is taken from that commit; the question kit from this branch. Nothing is secret: the engine key is made
 # in the job and thrown away. The answers are the artifact; they are scored elsewhere. Only on this eval branch.
 
 on:
   push:
-    branches: ['eval/lineb-1176']
+    branches: ['eval/lineb-1176b']
     paths: ['.github/workflows/eval-1176-cpu.yml']
   workflow_dispatch:
 
@@ -41,7 +41,7 @@ jobs:
         run: |
           case "${{ matrix.run }}" in
             before) ref=8610bfbb8bbc76b76484e3f0e31870dbe7395e2d ;;
-            after)  ref=46965c46cc8a94b5027610149207864702820a45 ;;
+            after)  ref=5aca3f08e523f39333e87bab254e8a31ee603482 ;;
           esac
           git fetch --no-tags origin "$ref"
           rm -rf backend
