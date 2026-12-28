@@ -56,6 +56,9 @@ ADDED_COLUMNS = (
     ("users", "answer_language", "TEXT"),
     ("users", "call_me", "TEXT"),
     ("users", "memory_settings", "TEXT"),   # "Use memory" and "Look into earlier chats" (services/chat_recall.py)
+    ("users", "hint_settings", "TEXT"),   # "Show hints before deadlines" (services/hints_service.py)
+    ("hint_states", "scope", "TEXT"),     # a hint choice goes with its letter (models.DOCUMENT_LINKED)
+    ("hint_states", "document_id", "INTEGER"),
     # attachments of saved mails (services/mail_files.py)
     ("documents", "parent_id", "INTEGER"),
     ("chats", "temporary", "INTEGER"),   # 2.10: a chat kept only while it is open (services/temporary_chat.py)
@@ -65,6 +68,8 @@ ADDED_COLUMNS = (
     # the part "Rewind to here" took out of a chat (services/chat_rewind.py)
     ("chats", "rewound_from", "INTEGER"),
     ("chats", "rewound_after", "INTEGER"),
+    # "Report this answer" (services/answer_reports.py)
+    ("messages", "report", "TEXT"),
 )
 
 TRIES = 6          # another program can hold the file for a moment (a virus scanner, a second start)

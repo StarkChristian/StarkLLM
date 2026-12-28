@@ -2,7 +2,7 @@
 
 A card file is data, not a prompt: what to do, the law it rests on (paragraph, link, the day it was checked), the
 official page, who gives advice, which counting rule (rules.RULES) and which draft (drafts.DRAFTS) it uses, and its
-texts in the eleven languages of the app. Each file carries "text_hash", the SHA-256 of everything else in it: a card
+texts in the fourteen languages of the app. Each file carries "text_hash", the SHA-256 of everything else in it: a card
 whose text was changed without a new review (and a new hash) is not loaded. After a reviewed change:
 
     python -m app.services.action_cards.catalog --rehash     (from backend/)
@@ -14,7 +14,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Dict
 
-LANGS = ("en", "de", "es", "fr", "it", "pt", "tr", "zh", "ja", "ar", "fa")
+LANGS = ("en", "de", "es", "fr", "it", "pt", "tr", "zh", "ja", "ar", "fa", "ru", "hi", "id")
 CARD_DIR = Path(__file__).with_name("cards")
 TEXTS_FILE = Path(__file__).with_name("texts.json")
 CARD_TEXT_FIELDS = ("title", "do", "why")
@@ -40,8 +40,11 @@ def problems(card: Dict) -> list:
         out.append(f"unknown rule {card.get('rule')!r}")
     if card.get("draft") and card["draft"] not in drafts.DRAFTS:
         out.append(f"unknown draft {card.get('draft')!r}")
-    if card.get("mode") not in ("act", "guide", "refer"):
-        out.append("mode must be act, guide or refer")
+    label = card.get("due_label")
+    if label and not (label in texts()["en"] and label + "_today" in texts()["en"]):
+        out.append(f"due_label {label!r} needs the texts {label} and {label}_today")
+    if card.get("mode") not in ("act", "guide", "refer", "note"):
+        out.append("mode must be act, guide, refer or note")
     for source in card.get("sources") or []:
         if not (source.get("cite") and str(source.get("url", "")).startswith("https://") and source.get("checked_on")):
             out.append(f"source without cite, https link or checked_on: {source}")

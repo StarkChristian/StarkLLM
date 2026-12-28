@@ -17,7 +17,7 @@ from app.services.llm_service import describe_indexing_error
 from app.core.config import settings
 from app.core import netguard
 import requests
-from app.services import file_kind, vault
+from app.services import failure_reason, file_kind, vault
 from app.services import read_progress
 from app.core.protection import ProtectionLocked, protection
 from app.services import label_search
@@ -102,14 +102,14 @@ def resume_interrupted_indexing():
         if attempts >= MAX_RESUMES:
             # a limit on how often a file is read again (reading it may need more memory than there is)
             _set_doc_status(doc_id, DocStatus.FAILED, error_message="Reading this file was interrupted several times. "
-                            "It may be too large for this PC. Press \"Re-index\" to try again.")
+                            "It may be too large for this computer. Press \"Re-index\" to try again.")
             continue
         if not path or not os.path.exists(path):
             from app.services import meetings
             if meetings.resume(doc_id):
                 continue  # a meeting cut off while it was written down: its recording is written down again
             _set_doc_status(doc_id, DocStatus.FAILED, error_message="Indexing was interrupted and the file is no longer "
-                            "on this PC. Delete this entry and upload the file again.")
+                            "on this computer. Delete this entry and upload the file again.")
             continue
         logger.info(f"Document {doc_id}: indexing was interrupted when StarkLLM closed; indexing it again")
         # what it has in the index stays until the new passages are embedded (Ollama may not be running yet)
@@ -379,10 +379,8 @@ def upload_document(
     ALLOWED_EXTENSIONS = ALLOWED_EXTENSIONS | {e.lstrip('.') for e in RECORDING_EXTENSIONS}
     ext = (file.filename.rsplit('.', 1)[-1] if '.' in file.filename else '').lower()
     if ext not in ALLOWED_EXTENSIONS:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Unsupported file type '.{ext}'. Allowed types: {', '.join(sorted(ALLOWED_EXTENSIONS))}"
-        )
+        raise failure_reason.Refused(400, f"Unsupported file type '.{ext}'. Allowed types: {', '.join(sorted(ALLOWED_EXTENSIONS))}",
+                      "unsupported_type")
 
     # Ensure upload directory exists
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
@@ -403,7 +401,9 @@ def upload_document(
         raise
     except Exception as e:
         logger.error(f"Failed to save uploaded file '{file.filename}': {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Failed to save file to disk: {str(e)[:200]}")
+        if os.path.exists(file_path):
+            os.remove(file_path)  # a part written before the disk was full
+        raise failure_reason.Refused(500, f"Failed to save file to disk: {str(e)[:200]}", failure_reason.of_save_error(e))
 
     # Validate file size after saving (100 MB; recordings 500 MB)
     is_recording = f".{ext}" in RECORDING_EXTENSIONS
@@ -412,13 +412,11 @@ def upload_document(
     if actual_size > MAX_FILE_SIZE:
         os.remove(file_path)
         size_mb = actual_size / (1024 * 1024)
-        raise HTTPException(
-            status_code=413,
-            detail=f"File too large ({size_mb:.1f} MB). Maximum allowed size is {MAX_FILE_SIZE // (1024 * 1024)} MB."
-        )
+        raise failure_reason.Refused(413, f"File too large ({size_mb:.1f} MB). Maximum allowed size is {MAX_FILE_SIZE // (1024 * 1024)} MB.",
+                      "too_large")
     if actual_size == 0:
         os.remove(file_path)
-        raise HTTPException(status_code=400, detail="Uploaded file is empty (0 bytes).")
+        raise failure_reason.Refused(400, "Uploaded file is empty (0 bytes).", "empty_file")
 
     logger.info(f"File saved: '{file.filename}' ({actual_size} bytes) → {file_path}")
 
@@ -432,6 +430,7 @@ def upload_document(
             "file_type": same.file_type,
             "status": same.status,
             "error_message": same.error_message,
+            **failure_reason.answer(same.status, same.error_message),
             "created_at": same.created_at.isoformat() if same.created_at else None,
             "file_size": actual_size,
             "duplicate": True,
@@ -444,6 +443,7 @@ def upload_document(
         "file_type": doc.file_type,
         "status": doc.status,
         "error_message": doc.error_message,
+        **failure_reason.answer(doc.status, doc.error_message),
         "created_at": doc.created_at.isoformat() if doc.created_at else None,
         "file_size": actual_size,
     }
@@ -1125,6 +1125,7 @@ def get_document_status(
         effective_status = "missing"
 
     return {"id": doc.id, "status": effective_status, "error_message": doc.error_message,
+            **failure_reason.answer(effective_status, doc.error_message),
             "reading_page": read_progress.of(doc.id) if doc.status in read_progress.IN_PROGRESS else None}
 
 
@@ -1150,7 +1151,7 @@ async def preview_document(
         raise HTTPException(status_code=404, detail="Document not found")
 
     try:
-        collection = await asyncio.to_thread(rag_service.get_or_create_collection, workspace_id, current_user.id)
+        collection = await asyncio.to_thread(rag_service.get_or_create_collection, workspace_id, current_user.id, db)
         preview_text = await asyncio.to_thread(rag_service.get_document_preview, collection, doc.filepath)
         return {"document_id": document_id, "filename": doc.filename, "preview": preview_text}
     except Exception as e:
@@ -1181,7 +1182,7 @@ def reindex_document(
         raise HTTPException(status_code=404, detail="Document not found")
 
     if not doc.filepath or not os.path.exists(doc.filepath):
-        raise HTTPException(status_code=400, detail="The original file is no longer on this PC. Delete this entry and upload the file again.")
+        raise HTTPException(status_code=400, detail="The original file is no longer on this computer. Delete this entry and upload the file again.")
 
     # Set status to EXTRACTING to let client know re-index started
     doc.status = DocStatus.EXTRACTING
@@ -1249,7 +1250,7 @@ def read_restored(db, doc, ws, user_id: int):
     from app.services import meetings
     if not meetings.resume(doc.id):
         _set_doc_status(doc.id, DocStatus.FAILED, error_message="Indexing was interrupted and the file is no longer "
-                        "on this PC. Delete this entry and upload the file again.")
+                        "on this computer. Delete this entry and upload the file again.")
 
 
 @router.get("/{workspace_id}/documents/{document_id}/file")
@@ -1301,12 +1302,12 @@ TEXT_FILE_TYPES = {"txt", "md", "markdown", "csv", "json", "xml", "log", "html"}
 PICTURE_FILE_TYPES = {"png", "jpg", "jpeg", "webp"}  # shown by the viewer; TIFF is not shown by browsers
 
 
-def _indexed_pages(workspace_id: int, user_id: int, filepath: str) -> dict:
+def _indexed_pages(workspace_id: int, user_id: int, filepath: str, db=None) -> dict:
     """The indexed text of one document, joined per page (1-based); files without pages are page 1. What a vision model
     wrote about a picture is kept apart (picture_text.Pages.model)."""
     from app.services import picture_text
     try:
-        got = rag_service.get_or_create_collection(workspace_id, user_id).get(
+        got = rag_service.get_or_create_collection(workspace_id, user_id, db).get(
             where={"source": filepath}, include=["documents", "metadatas"])
     except Exception as e:
         logger.warning(f"Could not read the indexed text of {filepath}: {e}")
@@ -1334,7 +1335,7 @@ def get_document_facts(
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found")
     from app.services import picture_text
-    pages = _indexed_pages(workspace_id, current_user.id, doc.filepath)
+    pages = _indexed_pages(workspace_id, current_user.id, doc.filepath, db)
     return {"id": doc.id, "filename": doc.filename,
             "facts": document_facts_cached(pages, doc.filename, doc.created_at), **picture_text.describe(pages)}
 
@@ -1364,7 +1365,7 @@ async def get_document_health(
         passages = []
         if filepath:
             try:
-                got = rag_service.get_or_create_collection(workspace_id, current_user.id).get(
+                got = rag_service.get_or_create_collection(workspace_id, current_user.id, db).get(
                     where={"source": filepath}, include=["documents", "metadatas"])
                 passages = list(zip(got.get("documents") or [], got.get("metadatas") or []))
             except ProtectionLocked:
@@ -1410,7 +1411,7 @@ def get_document_content(
     ext = (doc.file_type or "").lower().strip(".")
     # Photos, scans, Word and Excel files: the text StarkLLM indexed (OCR included), page by page
     from app.services import picture_text
-    own_words = _indexed_pages(workspace_id, current_user.id, doc.filepath)
+    own_words = _indexed_pages(workspace_id, current_user.id, doc.filepath, db)
     indexed = {**own_words.model, **own_words}
     pages = []
 

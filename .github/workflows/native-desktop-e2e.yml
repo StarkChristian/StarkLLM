@@ -8,7 +8,11 @@ name: StarkLLM without Docker (Windows, end to end)
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    paths: ['desktop/**', 'backend/**', 'frontend/**', '.github/workflows/native-desktop-e2e.yml', '.github/workflows/native-engine-package.yml']
+    # pull requests: the desktop app and the files that make the engine package. Changes to backend/ and frontend/
+    # alone are tested on Windows by native-engine.yml; main gets this whole run once a night (the job "changed")
+    paths: ['desktop/**', 'backend/serve_native.py', 'backend/requirements.txt', '.github/workflows/native-desktop-e2e.yml', '.github/workflows/native-engine-package.yml']
+  schedule:
+    - cron: '30 3 * * *'
   workflow_dispatch:
 
 # a newer push to the same pull request stops the run of the older one; runs on main all finish
@@ -17,8 +21,30 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  package:
+  changed:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft   # drafts: Checks only; runs when ready
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.look.outputs.run }}
+    steps:
+      - name: Did main change since the last night? (only the nightly run asks)
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=true
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            since=$(date -u -d '25 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+            n=$(gh api "repos/$GITHUB_REPOSITORY/commits?sha=main&since=$since&per_page=1" --jq length)
+            [ "$n" -gt 0 ] || run=false
+            echo "commits on main since $since: $n"
+          fi
+          echo "run=$run" >>"$GITHUB_OUTPUT"
+
+  package:
+    needs: changed
+    if: needs.changed.outputs.run == 'true'
     uses: ./.github/workflows/native-engine-package.yml
     permissions:
       contents: write   # the package workflow asks for it (it attaches the zip to releases)

@@ -1,7 +1,7 @@
 {
  "id": "refer.de.tenancy",
- "version": 1,
- "checked_on": "2026-12-23",
+ "version": 4,
+ "checked_on": "2026-12-26",
  "jurisdiction": "DE",
  "mode": "refer",
  "rule": "none",
@@ -52,12 +52,12 @@
   "it": {
    "title": "Il locatore disdice l'affitto",
    "do": "Chieda presto consiglio a un'associazione inquilini (Mieterverein) o a un avvocato. Non firmi nulla prima.",
-   "why": "Se la disdetta è valida e quali termini valgono dipende dal suo caso. StarkLLM non può giudicarlo."
+   "why": "Se la disdetta è valida e quali termini valgono dipende dal Suo caso. StarkLLM non può giudicarlo."
   },
   "pt": {
-   "title": "O senhorio termina o arrendamento",
-   "do": "Peça conselho em breve a uma associação de inquilinos (Mieterverein) ou a um advogado. Não assine nada antes disso.",
-   "why": "Se a denúncia é válida e que prazos se aplicam depende do seu caso. O StarkLLM não pode avaliar isso."
+   "title": "O locador encerra o contrato de aluguel",
+   "do": "Peça orientação logo a uma associação de inquilinos (Mieterverein) ou a um advogado. Não assine nada antes disso.",
+   "why": "Se a rescisão é válida e que prazos se aplicam depende do seu caso. O StarkLLM não pode avaliar isso."
   },
   "tr": {
    "title": "Ev sahibiniz kira sözleşmesini feshediyor",
@@ -72,7 +72,7 @@
   "ja": {
    "title": "家主が賃貸借を解約する",
    "do": "早めに借家人協会（Mieterverein）か弁護士に相談してください。その前に何も署名しないでください。",
-   "why": "解約が有効かどうか、どの期限が適用されるかはあなたのケースによります。StarkLLM には判断できません。"
+   "why": "解約が有効かどうか、どの期限が適用されるかはご自身の状況によります。StarkLLM には判断できません。"
   },
   "ar": {
    "title": "المؤجر ينهي عقد الإيجار",
@@ -83,7 +83,22 @@
    "title": "صاحبخانه اجاره را فسخ می‌کند",
    "do": "زود از انجمن مستأجران (Mieterverein) یا وکیل مشورت بگیرید. پیش از آن چیزی امضا نکنید.",
    "why": "اینکه فسخ معتبر است و چه مهلت‌هایی اعمال می‌شود به پروندهٔ شما بستگی دارد. StarkLLM نمی‌تواند در این باره قضاوت کند."
+  },
+  "ru": {
+   "title": "Арендодатель расторгает договор аренды",
+   "do": "Как можно скорее получите консультацию в союзе квартиросъёмщиков (Mieterverein) или у адвоката. До этого ничего не подписывайте.",
+   "why": "Действительно ли расторжение и какие сроки действуют, зависит от вашего случая. StarkLLM не может это оценить."
+  },
+  "hi": {
+   "title": "आपका मकान-मालिक किरायेदारी ख़त्म कर रहा है",
+   "do": "जल्दी किसी किरायेदार संघ (Mieterverein) या वकील से सलाह लें। उससे पहले किसी भी चीज़ पर हस्ताक्षर न करें।",
+   "why": "किरायेदारी ख़त्म करना वैध है या नहीं और कौन-सी समय-सीमाएँ लागू होती हैं, यह आपके मामले पर निर्भर करता है। StarkLLM इसे नहीं परख सकता।"
+  },
+  "id": {
+   "title": "Pemilik rumah mengakhiri sewa Anda",
+   "do": "Segera minta nasihat dari perkumpulan penyewa (Mieterverein) atau pengacara. Jangan menandatangani apa pun sebelum itu.",
+   "why": "Apakah pengakhiran itu sah dan jangka waktu mana yang berlaku bergantung pada kasus Anda. StarkLLM tidak dapat menilai hal ini."
   }
  },
- "text_hash": "sha256:ab28cf02b07aa0b8a04b1a1a171848a958c0970cee808115ddc33a3ceb3f5bb9"
+ "text_hash": "sha256:2b09515609a1406db1955019f40534b0b3c99ea19744a190c552fb244519f8d5"
 }

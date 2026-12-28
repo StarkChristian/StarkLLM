@@ -31,4 +31,4 @@ Open **Settings** > **Answers and AI model**. There you choose whether to **Summ
 
 - **When a long chat is summarized**: how full the memory must be (75 % by default).
 - **Newest questions kept word for word**: so many questions with their answers are never summarized (3 by default).
-- **How much the AI reads at once**: the context size of the current model. StarkLLM never goes above what this PC allows for it. Larger means the AI reads more at once, but needs more memory and answers more slowly.
+- **How much the AI reads at once**: the context size of the current model. StarkLLM never goes above what this computer allows for it. Larger means the AI reads more at once, but needs more memory and answers more slowly.

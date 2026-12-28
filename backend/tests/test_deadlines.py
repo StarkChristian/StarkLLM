@@ -283,7 +283,7 @@ def test_ics_is_a_valid_all_day_event_with_alarm():
     assert "SUMMARY:Deadline: Finanzamt Rheinstadt (1.234\\,56 EUR)" in lines
     assert "TRIGGER:-P2DT15H" in lines, "default: 3 days before, at 09:00"
     desc = next(l for l in lines if l.startswith("DESCRIPTION:Bitte"))
-    assert "\;" in desc and "\\," in desc and "Source: Steuer.pdf\\, page 2\\, line 9" in desc
+    assert "\\;" in desc and "\\," in desc and "Source: Steuer.pdf\\, page 2\\, line 9" in desc
 
 
 def test_ics_alarm_for_every_reminder_and_in_german():
