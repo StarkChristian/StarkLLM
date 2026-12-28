@@ -3336,5 +3336,9 @@
   "Your voice is written down on this computer and is not kept. The conversation is saved like a typed chat.": "Suara Anda dituliskan di komputer ini dan tidak disimpan. Percakapan disimpan seperti chat yang diketik.",
   "Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.": "Bicara dengan StarkLLM: tahan tombol lalu bicaralah, dan dengarkan jawabannya. Suara Anda tetap di komputer ini.",
   "No answer came. Please try again.": "Tidak ada jawaban. Silakan coba lagi.",
-  "An answer is still being written. Ask again when it is finished.": "Sebuah jawaban masih ditulis. Tanyakan lagi setelah selesai."
+  "An answer is still being written. Ask again when it is finished.": "Sebuah jawaban masih ditulis. Tanyakan lagi setelah selesai.",
+  "Interrupt by speaking": "Sela dengan berbicara",
+  "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "Gunakan headphone untuk menyela dengan berbicara: tanpa headphone, suara itu sendiri bisa menyela.",
+  "Speaking… Speak or press to interrupt.": "Berbicara… Bicara atau tekan untuk menyela.",
+  "Microphone on": "Mikrofon menyala"
 }

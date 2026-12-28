@@ -4,11 +4,13 @@ import { microphoneProblem, outcome, recordingFile } from '../utils/dictation';
 import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } from '../utils/speech';
 import { partsOf, playParts } from '../utils/playParts';
 import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, nextTurn, noAnswerYet, questionAt, quietSince, sameConversation, saveTalkSettings, talkSettings } from '../utils/voiceTurn';
+import { createDetector, createSilence, echoCancels, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
 
 // Talk mode (components/TalkPanel.jsx, docs/design/live-voice.md): hold to speak, the words are written down on this
 // PC (/voice/transcribe, the dictation of the message box) and sent as a message; the answer is read aloud while it is
 // written, by StarkLLM's voice for its language, else the computer's voice, else it stays text. Pressing again while
-// the answer is spoken stops it and listens. Nothing of the recording is kept: the engine drops it after /voice/done.
+// the answer is spoken stops it and listens; with "Interrupt by speaking" talking over the voice does the same, and the
+// turn then ends after a pause. Nothing of the recording is kept: the engine drops it after /voice/done.
 export default function useTalkMode({ token, workspaceId, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast }) {
   const [step, setStep] = useState('idle');
   const [settings, setSettings] = useState(talkSettings);
@@ -25,6 +27,9 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const speaking = useRef(null);     // AbortController of the answer being read
   const audio = useRef(null);
   const shown = useRef({});
+  // while the voice plays: the microphone's loudness only, never a recording (utils/voiceLevel.js)
+  const monitor = useRef(null);    // { stream, context, timer, start, detector, silence }
+  const [micOn, setMicOn] = useState(false);   // the panel shows "Microphone on" exactly while the monitor holds it open
   shown.current = { messages, isGenerating, settings };
   const auth = token ? { Authorization: `Bearer ${token}` } : {};
   const synth = typeof window === 'undefined' ? null : window.speechSynthesis;
@@ -36,7 +41,53 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     return action;
   };
 
+  const stopMonitor = () => {
+    const m = monitor.current;
+    monitor.current = null;
+    setMicOn(false);
+    if (!m) return;
+    clearInterval(m.timer);
+    m.context.close().catch(() => {});
+    if (!m.handedOver) m.stream.getTracks().forEach((track) => track.stop());
+  };
+  const startMonitor = async (gone) => {
+    let media;
+    try {
+      media = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    } catch {
+      return;       // no microphone now: interrupting by key still works
+    }
+    if (gone()) { media.getTracks().forEach((track) => track.stop()); return; }
+    let context;
+    let analyser;
+    try {
+      context = new AudioContext();
+      analyser = context.createAnalyser();
+      analyser.fftSize = 1024;
+      context.createMediaStreamSource(media).connect(analyser);
+    } catch {          // no way to listen: the microphone is closed again at once
+      media.getTracks().forEach((track) => track.stop());
+      if (context) context.close().catch(() => {});
+      return;
+    }
+    const samples = new Float32Array(analyser.fftSize);
+    const m = { stream: media, context, start: performance.now(), detector: createDetector(), silence: null, handedOver: false };
+    m.timer = setInterval(() => {
+      analyser.getFloatTimeDomainData(samples);
+      const level = rmsOf(samples);
+      const at = performance.now() - m.start;
+      if (m.silence) {
+        if (m.silence.feed(level, at) && go('silence') === 'stop') stopRecording();
+      } else if (m.detector.feed(level, at)) {
+        m.silence = createSilence(m.detector.threshold, undefined, at);
+        act(go('voice'));
+      }
+    }, 20);
+    monitor.current = m;
+    setMicOn(true);
+  };
   const closeMicrophone = () => {
+    stopMonitor();
     if (limit.current) { clearTimeout(limit.current); limit.current = null; }
     stream.current?.getTracks().forEach((track) => track.stop());
     stream.current = null;
@@ -231,12 +282,13 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     }
   };
 
-  const openMicrophone = async () => {
+  // given: the microphone that is already open (the user spoke over the voice); its first words are not lost
+  const openMicrophone = async (given = null) => {
     setNote('');
     setHeard('');
     try {
-      const media = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
-      if (stepRef.current !== 'starting') { media.getTracks().forEach((track) => track.stop()); return; }
+      const media = given || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+      if (!given && stepRef.current !== 'starting') { media.getTracks().forEach((track) => track.stop()); return; }
       stream.current = media;
       const r = new MediaRecorder(media);
       chunks.current = [];
@@ -250,7 +302,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       recorder.current = r;
       r.start();
       limit.current = setTimeout(() => { if (go('limit') === 'stop') stopRecording(); }, LONGEST_SECONDS * 1000);
-      go('ready');
+      if (!given) go('ready');
     } catch (error) {
       closeMicrophone();
       setNote(microphoneText(microphoneProblem(error)));
@@ -267,7 +319,11 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const act = (action) => {
     if (action === 'open') openMicrophone();
     else if (action === 'interrupt') { interrupt(); if (stepRef.current === 'starting') openMicrophone(); }
-    else if (action === 'stop') stopRecording();
+    else if (action === 'interrupt-voice') {
+      interrupt();
+      const m = monitor.current;
+      if (m) { m.handedOver = true; openMicrophone(m.stream); }
+    } else if (action === 'stop') stopRecording();
     else if (action === 'discard') discard();
   };
 
@@ -284,6 +340,16 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     act(go('release'));
   };
   const cancel = () => act(go('cancel'));
+  // the voice plays: listen for the user speaking over it, if that is on
+  useEffect(() => {
+    if (step !== 'speaking' || !speakingInterrupts(settings)) return undefined;
+    let gone = false;
+    startMonitor(() => gone);
+    return () => {
+      gone = true;
+      if (monitor.current && !monitor.current.handedOver) stopMonitor();
+    };
+  }, [step, settings.speak]); // eslint-disable-line react-hooks/exhaustive-deps
   // the window or the button was left while held: dropped, not sent
   function leave() {
     if (stepRef.current !== 'starting' && stepRef.current !== 'listening') return;
@@ -296,9 +362,11 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     saveTalkSettings(merged);
     setSettings(merged);
     shown.current.settings = merged;
-    // reading aloud turned off while the answer is spoken: the voice stops now; the answer is still written
+    // reading aloud turned off while the answer is spoken: the voice stops now (and with it listening over it);
+    // the answer is still written
     if (next.voice === false && stepRef.current === 'speaking') { silence(); go('finished'); }
   };
 
-  return { step, settings, change, heard, note, engines, opened, press, release, cancel, leave };
+  return { step, settings, change, heard, note, engines, opened, press, release, cancel, leave, micOn,
+    speakInterrupts: speakingInterrupts(settings), echo: echoCancels() };
 }
