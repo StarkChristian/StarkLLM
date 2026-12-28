@@ -83,17 +83,22 @@ public struct Hello: Decodable, Equatable, Sendable {
     public var keepsReports: Bool { features.contains("answer_reports") }
     /// the id this PC has at the relay now (2.10; older PCs send none, then the one of the pairing code stays)
     public var relayID: String?
+    /// the address of the relay, named with `relay_id`: only a pairing without a relay takes it (PhoneLink.hello)
+    public var relayURL: String?
 
     enum CodingKeys: String, CodingKey {
         case pcName = "pc_name", version, deviceID = "device_id", signedIn = "signed_in", level, viaRelay = "via_relay", via, features
         case relayID = "relay_id"
+        case relayURL = "relay_url"
     }
 
     public init(pcName: String = "", version: String = "", deviceID: String = "", signedIn: Bool = false,
-                level: String = "work", viaRelay: Bool = false, via: String = "", features: [String] = [], relayID: String? = nil) {
+                level: String = "work", viaRelay: Bool = false, via: String = "", features: [String] = [], relayID: String? = nil,
+                relayURL: String? = nil) {
         (self.pcName, self.version, self.deviceID, self.signedIn) = (pcName, version, deviceID, signedIn)
         (self.level, self.viaRelay, self.via, self.features) = (level, viaRelay, via, features)
         self.relayID = relayID
+        self.relayURL = relayURL
     }
 
     public init(from decoder: Decoder) throws {
@@ -103,7 +108,8 @@ public struct Hello: Decodable, Equatable, Sendable {
                   level: try c.value(.level, "work"), viaRelay: try c.value(.viaRelay, false), via: try c.value(.via, ""),
                   features: try c.value(.features, []),
                   // one that is no relay id is left out: the hello itself is still good
-                  relayID: (try? c.decodeIfPresent(String.self, forKey: .relayID)).flatMap { $0 }.flatMap { Relay.isValidID($0) ? $0 : nil })
+                  relayID: (try? c.decodeIfPresent(String.self, forKey: .relayID)).flatMap { $0 }.flatMap { Relay.isValidID($0) ? $0 : nil },
+                  relayURL: (try? c.decodeIfPresent(String.self, forKey: .relayURL)).flatMap { $0 }.flatMap { Relay.isValidURL($0) ? $0 : nil })
     }
 
     /// the way this answer came, for the top bar ("Connected · away · direct")
