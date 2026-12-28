@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import NIOCore
 import NIOHTTP1
@@ -12,6 +13,18 @@ protocol Transport: Sendable {
     func connect(group: EventLoopGroup, timeout: TimeAmount) async throws -> Channel
 }
 
+extension ClientBootstrap {
+    /// A PC that lost its power, or a network that is gone, closes nothing: the system asks the other end after 10 s of
+    /// silence, then every 5 s, and ends the connection after four questions without an answer. A model that thinks for
+    /// minutes is not affected, since the other end's system answers and not the model.
+    func noticingDeadPeers() -> ClientBootstrap {
+        channelOption(.socketOption(.so_keepalive), value: 1)
+            .channelOption(.tcpOption(.init(rawValue: TCP_KEEPALIVE)), value: 10)
+            .channelOption(.tcpOption(.init(rawValue: TCP_KEEPINTVL)), value: 5)
+            .channelOption(.tcpOption(.init(rawValue: TCP_KEEPCNT)), value: 4)
+    }
+}
+
 /// The home network: TCP to one of the PC's addresses
 struct HomeTransport: Transport {
     let host: String
@@ -21,6 +34,7 @@ struct HomeTransport: Transport {
         try await ClientBootstrap(group: group)
             .connectTimeout(timeout)
             .channelOption(.socketOption(.tcp_nodelay), value: 1)
+            .noticingDeadPeers()
             .connect(host: host, port: port)
             .get()
     }
@@ -51,6 +65,7 @@ struct DirectTransport: Transport {
         let channel = try await ClientBootstrap(group: group)
             .connectTimeout(min(timeout, .milliseconds(2_500)))
             .channelOption(.socketOption(.tcp_nodelay), value: 1)
+            .noticingDeadPeers()
             .connect(host: host, port: port)
             .get()
         let ack = channel.eventLoop.makePromise(of: Void.self)
@@ -131,6 +146,7 @@ struct RelayTransport: Transport {
         let tls = try NIOSSLContext(configuration: .makeClientConfiguration())   // the relay's public certificate, full check
         let channel = try await ClientBootstrap(group: group)
             .connectTimeout(timeout)
+            .noticingDeadPeers()
             .channelInitializer { channel in
                 channel.eventLoop.makeCompletedFuture {
                     if !plain {
@@ -177,6 +193,39 @@ struct RelayTransport: Transport {
     }
 }
 
+/// The relay and the ids the PC is known by there (`RelayIDs`).
+struct RelayRoute {
+    let base: String
+    var ids: RelayIDs
+    /// tests only: see `RelayTransport`
+    var plainForTesting = false
+}
+
+/// One way through the relay: the id the PC named last, and only when the relay knows no PC with it (404) the earlier
+/// one, once. `used` is the id the connection was made with.
+final class RelayTry: Transport, @unchecked Sendable {
+    private let route: RelayRoute
+    private let lock = NSLock()
+    private var _used: String?
+    var used: String? { lock.withLock { _used } }
+
+    init(_ route: RelayRoute) { self.route = route }
+
+    func connect(group: EventLoopGroup, timeout: TimeAmount) async throws -> Channel {
+        for id in [route.ids.current, route.ids.earlier].compactMap({ $0 }) {
+            guard let url = Relay.phoneURL(relayURL: route.base, id: id) else { continue }
+            do {
+                let channel = try await RelayTransport(url: url, plainForTesting: route.plainForTesting).connect(group: group, timeout: timeout)
+                lock.withLock { _used = id }
+                return channel
+            } catch LinkError.relayUnknownPC {
+                try Task.checkCancellation()
+            }
+        }
+        throw LinkError.relayUnknownPC
+    }
+}
+
 /// Sends the HTTP request that asks the relay for the WebSocket; an answer without the upgrade (the PC is unknown or
 /// offline: the relay answers with a status) fails the connection.
 final class UpgradeRequest: ChannelInboundHandler, RemovableChannelHandler, @unchecked Sendable {
@@ -204,7 +253,7 @@ final class UpgradeRequest: ChannelInboundHandler, RemovableChannelHandler, @unc
 
     func channelRead(context: ChannelHandlerContext, data: NIOAny) {
         if case .head(let head) = unwrapInboundIn(data) {
-            failed.fail(LinkError.relayRefused("relay \(head.status.code)"))
+            failed.fail(head.status == .notFound ? LinkError.relayUnknownPC : .relayRefused("relay \(head.status.code)"))
             context.close(promise: nil)
         }
     }

@@ -81,7 +81,22 @@
    "title": "اگر فکر می‌کنید اخراج نادرست است (Kündigungsschutzklage)",
    "do": "سریع مشورت بگیرید: از سندیکا، وکیل حقوق کار یا دفتر پذیرش دعوای دادگاه کار (Rechtsantragsstelle).",
    "why": "شکایت در دادگاه کار باید ظرف ۳ هفته پس از رسیدن اخراج کتبی ثبت شود. StarkLLM دربارهٔ درست بودن اخراج قضاوت نمی‌کند."
+  },
+  "ru": {
+   "title": "Если вы считаете увольнение неправомерным (Kündigungsschutzklage)",
+   "do": "Как можно скорее получите консультацию: в профсоюзе, у адвоката по трудовому праву или в приёмной суда по трудовым делам, где помогают составить иск (Rechtsantragsstelle).",
+   "why": "Иск в суд по трудовым делам нужно подать в течение 3 недель после получения письменного уведомления об увольнении. StarkLLM не оценивает, правомерно ли увольнение."
+  },
+  "hi": {
+   "title": "अगर आपको लगता है कि नौकरी से निकाला जाना ग़लत है (Kündigungsschutzklage)",
+   "do": "जल्दी सलाह लें: किसी यूनियन से, श्रम क़ानून के वकील से या श्रम अदालत की क़ानूनी सहायता डेस्क (Rechtsantragsstelle) से।",
+   "why": "श्रम अदालत में मुक़दमा, लिखित बर्ख़ास्तगी पत्र मिलने के 3 हफ़्ते के अंदर करना होगा। StarkLLM यह नहीं परखता कि बर्ख़ास्तगी सही है या नहीं।"
+  },
+  "id": {
+   "title": "Jika Anda menganggap pemutusan hubungan kerja itu salah (Kündigungsschutzklage)",
+   "do": "Segera minta nasihat: dari serikat pekerja, pengacara hukum ketenagakerjaan, atau loket layanan hukum pengadilan perburuhan (Rechtsantragsstelle).",
+   "why": "Gugatan di pengadilan perburuhan harus diajukan dalam 3 minggu setelah surat pemutusan hubungan kerja tertulis tiba. StarkLLM tidak menilai apakah pemutusan hubungan kerja itu benar."
   }
  },
- "text_hash": "sha256:cee706370a90bc8bef09760ab8e56dfff108814c94cb83bdd9ca0b25263b9d55"
+ "text_hash": "sha256:81fbca2367827173f36aea5c5c9c5e88794c396173125c76a6a6f6b391c32f41"
 }

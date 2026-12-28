@@ -71,7 +71,22 @@
    "title": "ثبت نشانی جدید (Anmeldung)",
    "do": "در ادارهٔ امور شهروندان (Bürgeramt) شهر جدیدتان ثبت‌نام کنید. کارت شناسایی یا گذرنامه و این تأییدیهٔ صاحبخانه را همراه ببرید. برخی شهرها این کار را آنلاین ارائه می‌دهند.",
    "why": "قانون دو هفته پس از اسباب‌کشی مهلت می‌دهد. اگر بدون خانهٔ جدید در آلمان به خارج می‌روید، باید ظرف دو هفته ثبت را لغو کنید."
+  },
+  "ru": {
+   "title": "Зарегистрировать новый адрес (Anmeldung)",
+   "do": "Зарегистрируйтесь в службе регистрации (Bürgeramt) вашего нового города. Возьмите удостоверение личности или паспорт и это подтверждение от арендодателя. В некоторых городах это можно сделать онлайн.",
+   "why": "По закону на это даётся две недели после переезда. Если вы переезжаете за границу и у вас нет нового жилья в Германии, нужно сняться с регистрации в течение двух недель."
+  },
+  "hi": {
+   "title": "अपना नया पता दर्ज कराएँ (Anmeldung)",
+   "do": "अपने नए शहर के पंजीकरण कार्यालय (Bürgeramt) में पता दर्ज कराएँ। अपना पहचान पत्र या पासपोर्ट और मकान-मालिक की यह पुष्टि साथ ले जाएँ। कुछ शहरों में यह ऑनलाइन भी हो जाता है।",
+   "why": "क़ानून के अनुसार नए घर में आने के बाद दो हफ़्ते का समय है। अगर आप जर्मनी में नया घर लिए बिना विदेश जा रहे हैं, तो आपको दो हफ़्ते के अंदर अपना पंजीकरण रद्द कराना होगा।"
+  },
+  "id": {
+   "title": "Daftarkan alamat baru Anda (Anmeldung)",
+   "do": "Daftarkan diri di kantor pendaftaran penduduk (Bürgeramt) di kota baru Anda. Bawa kartu identitas atau paspor dan konfirmasi dari pemilik rumah ini. Beberapa kota menyediakannya secara online.",
+   "why": "Undang-undang memberi waktu dua minggu setelah Anda pindah masuk. Jika Anda pindah ke luar negeri tanpa tempat tinggal baru di Jerman, Anda wajib membatalkan pendaftaran dalam dua minggu."
   }
  },
- "text_hash": "sha256:493110d912d6a87aa934460b56962128999e1a4cc10b91387f8a4be47af3cd9c"
+ "text_hash": "sha256:e5491390a636c7f7584450653ad1b17391a6061093c00f93e6c591f7891c1e22"
 }
