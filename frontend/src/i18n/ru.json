@@ -3301,6 +3301,7 @@
   "The page is very crooked in the photo. Please hold the phone straight above the page.": "Страница на фото сильно перекошена. Держите, пожалуйста, телефон ровно над страницей.",
   "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "Часть страницы на фото обрезана. Сфотографируйте, пожалуйста, еще раз так, чтобы вся страница была в кадре.",
   "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "Часть страницы в тени. Сфотографируйте, пожалуйста, еще раз при ровном свете, без тени на странице.",
+  "Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.": "Windows считает эту сеть общественной (как в кафе), поэтому телефоны не могут подключиться к этому компьютеру здесь. Дома выберите для неё «Частная сеть» в сетевых параметрах Windows.",
   "Not used for half a year: pair this phone again to use it.": "Не использовался полгода: чтобы пользоваться этим телефоном, привяжите его заново.",
   "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "Этот компьютер обновил соединение с телефонами, а этот телефон не успел перейти на него: чтобы пользоваться им, привяжите его заново."
 }

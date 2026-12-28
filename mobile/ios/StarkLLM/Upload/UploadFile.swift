@@ -3,19 +3,43 @@ import ImageIO
 import UIKit
 import UniformTypeIdentifiers
 
+/// Why the PC refused a document or could not read it, in the user's words; nil for a code without a text of its own and
+/// for an older PC, which sends no code: then the text stays what it was. The phone cannot re-index, it says where to.
+enum UploadReason {
+    static func text(_ code: String?, reindexHelps: Bool = false) -> String? {
+        if reindexHelps { return String(localized: "upload_reason_reindex") }
+        return switch code {
+        case "unsupported_type": String(localized: "upload_reason_type")
+        case "too_large": String(localized: "upload_too_large")
+        case "empty_file": String(localized: "upload_reason_empty")
+        case "disk_full": String(localized: "upload_reason_disk_full")
+        case "save_failed": String(localized: "upload_reason_save_failed")
+        case "index_model_mismatch": String(localized: "upload_reason_reindex")
+        case "no_text": String(localized: "upload_reason_no_text")
+        case "damaged_file": String(localized: "upload_reason_damaged")
+        case "password_protected": String(localized: "upload_reason_password")
+        case "embedding_unavailable": String(localized: "upload_reason_embedding")
+        default: nil
+        }
+    }
+}
+
 /// A file on its way to the PC: the app's own copy, deleted after it was sent (or not); that of a cut upload when its card is closed.
 struct UploadFile: Sendable {
     let url: URL
     let name: String
 
     enum Refused: Error, Equatable {
-        case tooLarge, unreadable, noSpace
+        case tooLarge, unreadable, noSpace, empty, type
 
         var text: String {
             switch self {
             case .tooLarge: String(localized: "upload_too_large")
             case .unreadable: String(localized: "upload_unreadable")
             case .noSpace: String(localized: "upload_no_space")
+            // the same words as when the PC refuses it
+            case .empty: String(localized: "upload_reason_empty")
+            case .type: String(localized: "upload_reason_type")
             }
         }
 
@@ -58,7 +82,7 @@ struct UploadFile: Sendable {
         defer { if scoped { source.stopAccessingSecurityScopedResource() } }
         let ext = source.pathExtension.lowercased()
         if !extensions.contains(ext) {
-            guard UTType(filenameExtension: ext)?.conforms(to: .image) == true else { throw Refused.unreadable }
+            guard UTType(filenameExtension: ext)?.conforms(to: .image) == true else { throw Refused.type }
             try check(source)
             return try from(imageData: try Data(contentsOf: source), name: source.deletingPathExtension().lastPathComponent,
                             maxPixels: maxPixels, protection: protection)
@@ -68,9 +92,9 @@ struct UploadFile: Sendable {
     }
 
     private static func check(_ file: URL) throws {
-        let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+        guard let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize else { throw Refused.unreadable }
         if size > maxSize { throw Refused.tooLarge }
-        if size == 0 { throw Refused.unreadable }
+        if size == 0 { throw Refused.empty }
     }
 
     /// a photo of the library, in its own format when the PC reads it, else as JPEG

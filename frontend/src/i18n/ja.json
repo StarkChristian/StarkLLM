@@ -3301,6 +3301,7 @@
   "The page is very crooked in the photo. Please hold the phone straight above the page.": "写真のページが大きく傾いています。スマートフォンをページの真上でまっすぐに持ってください。",
   "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "写真でページの一部が切れています。ページ全体が写るように撮り直してください。",
   "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "ページの一部が影になっています。影がかからないよう、明るさが均一な場所で撮り直してください。",
+  "Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.": "Windows はこのネットワークをパブリック（カフェなど）としているため、ここではスマートフォンからこのパソコンに接続できません。自宅では、Windows のネットワーク設定で「プライベート ネットワーク」にしてください。",
   "Not used for half a year: pair this phone again to use it.": "半年間使われていません。使うには、このスマートフォンをもう一度ペアリングしてください。",
   "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "このパソコンがスマートフォンとの接続を更新しましたが、このスマートフォンは期限までに切り替わりませんでした。使うには、もう一度ペアリングしてください。"
 }

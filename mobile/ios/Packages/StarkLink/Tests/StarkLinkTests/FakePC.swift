@@ -158,7 +158,7 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
             if let uri = head?.uri, uri.hasPrefix("/api/v1/voice/") || uri.hasSuffix("/report"), bytes.count < 100_000 { bytes += buffer.readableBytesView }
             if head?.uri == "/api/v1/documents/9/upload", !refused, let head {
                 refused = true
-                send(context, .payloadTooLarge, #"{"error":"too-large"}"#)
+                send(context, .payloadTooLarge, #"{"detail":"File too large","reason":"too_large"}"#)
                 _ = head
             }
         case .end:

@@ -92,7 +92,7 @@ async function setup(t) {
     dir, guard: createGuard({ dir: null }), getApi: () => ({ url: `http://127.0.0.1:${engine.address().port}`, token: 'LOCAL' }), pcName: 'Test-PC',
     interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1',
     now: () => clock.now, seal, unseal, renewSession: async (old) => { renewed.push(old); return `${old}+`; },
-    createConfirm: () => ({ ask: async () => 'allow', answer: () => false, cancel() {}, current: () => null })
+    createConfirm: () => ({ ask: async () => 'allow', answer: () => false, cancel() {}, current: () => null }), createHome: null
   });
   t.after(() => { link.stop(); engine.close(); });
   await link.setEnabled(true);
