@@ -147,7 +147,7 @@ export function engineNote(engines, code, t, languageName = (c) => c) {
   const entry = (engines && engines.languages || []).find((l) => l.language === code);
   if (!entry) return '';
   if (entry.tts && entry.tts.engine === 'system' && entry.tts.offer) {
-    return t('There is no voice for {language} on this PC yet.', { language: languageName(code) });
+    return t('There is no voice for {language} on this computer yet.', { language: languageName(code) });
   }
   if (entry.stt && entry.stt.poor) return t('The speech model in use makes many mistakes in this language.');
   return '';

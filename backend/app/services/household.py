@@ -156,21 +156,25 @@ def role(db, ws: models.Workspace, user_id: int) -> Optional[str]:
     return MEMBER if m else None
 
 
-def storage_owner(workspace_id: int, user_id: int) -> int:
+def storage_owner(workspace_id: int, user_id: int, db=None) -> int:
     """The account id in the name of a workspace's search index (user_<id>_workspace_<id>): the owner's for a shared
     workspace the account has joined; otherwise the account's own, as before (a workspace the account cannot see
-    gives an empty index, never another account's)."""
+    gives an empty index, never another account's). A request that holds a database session passes it as `db`: a
+    second connection while one is held made many requests at once wait on each other for the connection pool."""
     from app.db.session import SessionLocal
     if not workspace_id:
         return user_id
-    db = SessionLocal()
+    own = db is None
+    if own:
+        db = SessionLocal()
     try:
         row = db.query(models.Workspace.user_id).filter(models.Workspace.id == workspace_id, ws_visible(user_id)).first()
         return row[0] if row else user_id
     except Exception:
         return user_id
     finally:
-        db.close()
+        if own:
+            db.close()
 
 
 def memory_scope(ws: models.Workspace, user_id: int):
@@ -277,7 +281,7 @@ def invite(db, workspace_id: int, owner_id: int, username: str) -> models.Worksp
     ws = _owned_shared(db, workspace_id, owner_id)
     user = _account_named(db, (username or "").strip())
     if user is None:
-        raise HouseholdError("no_account", "There is no account with this name on this PC.", 404)
+        raise HouseholdError("no_account", "There is no account with this name on this computer.", 404)
     if user.id == owner_id:
         raise HouseholdError("self", "You are already in this workspace.")
     m = db.query(models.WorkspaceMember).filter_by(workspace_id=ws.id, user_id=user.id).first()

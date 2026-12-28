@@ -29,7 +29,7 @@ Sometimes Windows holds back a new installer for a while after its release (Smar
 
 ### Licence
 
-StarkLLM is free and open source under the Apache License 2.0. It is built local-first: your data stays on your PC. Because the code is open, you can check what the app sends over the network. It connects to the internet only for what you turn on or ask for yourself. **Settings** > **Privacy and permissions** lists every connection.
+StarkLLM is free and open source under the Apache License 2.0. It is built local-first: your data stays on your computer. Because the code is open, you can check what the app sends over the network. It connects to the internet only for what you turn on or ask for yourself. **Settings** > **Privacy and permissions** lists every connection.
 
 The software is provided "as is", without warranty of any kind.
 

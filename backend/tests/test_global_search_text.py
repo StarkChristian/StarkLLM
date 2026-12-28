@@ -52,7 +52,7 @@ def env(monkeypatch):
     def query(workspace_id, user_id, query_text, n_results=3, **kw):
         calls.append(workspace_id)
         return meaning[workspace_id][:n_results]
-    monkeypatch.setattr(rag_service, "get_or_create_collection", lambda ws_id, user_id=None: Collection(collections[ws_id]))
+    monkeypatch.setattr(rag_service, "get_or_create_collection", lambda ws_id, user_id=None, db=None: Collection(collections[ws_id]))
     monkeypatch.setattr(rag_service, "get_or_create_kb_collection", lambda user_id: Collection([]))
     monkeypatch.setattr(rag_service, "query", query)
     monkeypatch.setattr(rag_service, "query_kb", lambda **kw: calls.append("kb") or [])
@@ -108,7 +108,7 @@ def test_a_file_of_another_account_is_never_searched(env):
     search, calls, ws_ids = env
     seen = []
     old = rag_service.get_or_create_collection
-    rag_service.get_or_create_collection = lambda ws_id, user_id=None: seen.append(ws_id) or old(ws_id, user_id)
+    rag_service.get_or_create_collection = lambda ws_id, user_id=None, db=None: seen.append(ws_id) or old(ws_id, user_id, db)
     try:
         search("Zitronenfalter")
     finally:

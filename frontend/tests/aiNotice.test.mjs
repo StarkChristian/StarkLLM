@@ -72,7 +72,7 @@ test('the start says the whole sentence, a later time the short reminder', () =>
 test('the notice is always written and turned off nowhere; it is spoken whenever StarkLLM speaks', () => {
   const say = HOOK.slice(HOOK.indexOf('const sayNotice = async'), HOOK.indexOf('const speakAnswer = async'));
   assert.ok(say.indexOf('setNoticeShown(kind)') < say.indexOf('if (!shown.current.settings.voice) return;'));
-  assert.match(say, /There is no voice on this PC for the language of this text\./);
+  assert.match(say, /There is no voice on this computer for the language of this text\./);
   assert.match(PANEL, /\{noticeShown && <p className=\{styles\.notice\} role="note" dir="auto">\{t\('You are talking to a computer program \(AI\), not a person\. Your voice stays/);
   assert.match(PANEL, /\{noticeShown === 'reminder' && <p className=\{styles\.notice\} role="note" dir="auto">\{t\('This is still StarkLLM, a computer program\.'\)\}/);
   assert.doesNotMatch(HOOK + PANEL, /settings\.(notice|announce)/, 'no setting for it');
