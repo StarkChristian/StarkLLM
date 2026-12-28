@@ -3277,6 +3277,8 @@
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM veut cliquer sur un bouton sans nom. Ce clic pourrait payer, acheter ou vous connecter.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM veut écrire ce texte dans un champ et appuyer sur Entrée. Cela pourrait payer, acheter ou vous connecter.",
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM ne paie jamais à votre place. Si cela paie, achète ou vous connecte, appuyez sur « Ne pas autoriser » et faites-le vous-même.",
+  "This box has text meant for an AI assistant. A real form does not need that, so it is left out of the explanation. If in doubt, ask the office that sent the form.": "Cette case contient un texte destiné à un assistant d'IA. Un vrai formulaire n'en a pas besoin, il est donc laissé de côté dans l'explication. En cas de doute, demandez au service qui a envoyé le formulaire.",
+  "Unusual text": "Texte inhabituel",
   "This hint is hidden until the date comes closer.": "Ce rappel est masqué jusqu'à ce que la date approche.",
   "There are no more hints for this deadline.": "Il n'y aura plus de rappels pour cette échéance.",
   "Hints are on again.": "Les rappels sont de nouveau activés.",
@@ -3300,5 +3302,8 @@
   "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "La photo est très petite, certains mots risquent d'être illisibles. Utilisez une photo plus grande ou rapprochez-vous.",
   "The page is very crooked in the photo. Please hold the phone straight above the page.": "La page est très de travers sur la photo. Tenez le téléphone bien droit au-dessus de la page.",
   "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "Une partie de la page est coupée sur la photo. Reprenez-la avec toute la page dans l'image.",
-  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "Une partie de la page est dans l'ombre. Reprenez la photo sous une lumière égale, sans ombre sur la page."
+  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "Une partie de la page est dans l'ombre. Reprenez la photo sous une lumière égale, sans ombre sur la page.",
+  "Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.": "Windows indique que ce réseau est public (comme dans un café) : les téléphones ne peuvent pas joindre cet ordinateur ici. À la maison, réglez-le sur « Réseau privé » dans les paramètres réseau de Windows.",
+  "Not used for half a year: pair this phone again to use it.": "Inutilisé depuis six mois : associez à nouveau ce téléphone pour l’utiliser.",
+  "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "Cet ordinateur a renouvelé sa connexion avec les téléphones et ce téléphone n’a pas suivi à temps : associez-le à nouveau pour l’utiliser."
 }

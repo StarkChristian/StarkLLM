@@ -3277,6 +3277,8 @@
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM が名前のないボタンをクリックしようとしています。このクリックで支払い、購入、ログインが行われる可能性があります。",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM がこの文字を入力欄に入力して Enter キーを押そうとしています。これで支払い、購入、ログインが行われる可能性があります。",
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM が代わりに支払うことはありません。これが支払い、購入、ログインにあたる場合は「許可しない」を押して、ご自身で行ってください。",
+  "This box has text meant for an AI assistant. A real form does not need that, so it is left out of the explanation. If in doubt, ask the office that sent the form.": "この欄には AI アシスタントに向けた文があります。本物の書類には必要ないため、説明では使いません。迷ったときは、書類を送ってきた窓口に問い合わせてください。",
+  "Unusual text": "普通でない文",
   "This hint is hidden until the date comes closer.": "日付が近づくまで、このお知らせを隠しました。",
   "There are no more hints for this deadline.": "この期限のお知らせはもう表示されません。",
   "Hints are on again.": "お知らせをもう一度オンにしました。",
@@ -3300,5 +3302,8 @@
   "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "写真が小さすぎて、読めない文字があるかもしれません。もっと大きな写真を使うか、近づいて撮ってください。",
   "The page is very crooked in the photo. Please hold the phone straight above the page.": "写真のページが大きく傾いています。スマートフォンをページの真上でまっすぐに持ってください。",
   "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "写真でページの一部が切れています。ページ全体が写るように撮り直してください。",
-  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "ページの一部が影になっています。影がかからないよう、明るさが均一な場所で撮り直してください。"
+  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "ページの一部が影になっています。影がかからないよう、明るさが均一な場所で撮り直してください。",
+  "Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.": "Windows はこのネットワークをパブリック（カフェなど）としているため、ここではスマートフォンからこのパソコンに接続できません。自宅では、Windows のネットワーク設定で「プライベート ネットワーク」にしてください。",
+  "Not used for half a year: pair this phone again to use it.": "半年間使われていません。使うには、このスマートフォンをもう一度ペアリングしてください。",
+  "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "このパソコンがスマートフォンとの接続を更新しましたが、このスマートフォンは期限までに切り替わりませんでした。使うには、もう一度ペアリングしてください。"
 }

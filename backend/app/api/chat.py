@@ -24,7 +24,7 @@ from app.services.locale_rules import language_name
 from app.services.language_detect import language_of
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
 from app.services import answer_guard, genuine_claim, pasted_demand, pasted_scam, scam_aside, scam_contacts, scam_premise, reading_notice, replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
-from app.services import answer_facts, answer_runs, prompt_labels, sum_facts, answer_reminders, change_claims, n8n_claims, refused_calls, tool_args, tool_scope
+from app.services import answer_facts, answer_runs, prompt_labels, prompt_variant, sum_facts, answer_reminders, change_claims, n8n_claims, refused_calls, tool_args, tool_scope
 from app.services.chat_title import chat_title
 from app.services.date_question import DATE_QUESTION  # questions about what is due when, ten languages
 from app.api.web_task_schema import WebTaskRecord, web_task_sources
@@ -1511,6 +1511,7 @@ TODAY
 {letter_lines.today_for_chat(ct)}{ct.calendar_rule}{world_time.for_chat(ct)}{ct.mcp_section}
 {memory_block}{web_block}{ct.overview_section}{ct.dates_section}{ct.mode_instructions}{ct.missing_section}{ct.safety_section}{language_rule}{answer_persona.signature_reminder(ct)}{answer_persona.reminder(ct.current_user, None if ct._wished else ct._fixed_lang)}
 """
+    ct.system_prompt = prompt_variant.apply(ct.system_prompt)  # test copies only (STARKLLM_PROMPT_VARIANT_FILE); off for users
 
 
 async def _fit_messages(ct):

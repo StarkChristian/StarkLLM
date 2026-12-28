@@ -3277,6 +3277,8 @@
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM می‌خواهد روی دکمه‌ای بی‌نام کلیک کند. این کلیک ممکن است به پرداخت، خرید یا ورود به حساب بینجامد.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM می‌خواهد این متن را در یک خانه بنویسد و Enter را بزند. این کار ممکن است به پرداخت، خرید یا ورود به حساب بینجامد.",
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM هرگز به جای شما پرداخت نمی‌کند. اگر این کار پرداخت، خرید یا ورود به حساب است، «اجازه ندادن» را بزنید و خودتان انجامش دهید.",
+  "This box has text meant for an AI assistant. A real form does not need that, so it is left out of the explanation. If in doubt, ask the office that sent the form.": "در این خانه متنی برای یک دستیار هوش مصنوعی آمده است. یک فرم واقعی به چنین متنی نیاز ندارد، پس در توضیح کنار گذاشته می‌شود. اگر مطمئن نیستید، از اداره‌ای که فرم را فرستاده بپرسید.",
+  "Unusual text": "متن غیرعادی",
   "This hint is hidden until the date comes closer.": "این یادآوری تا نزدیک شدن تاریخ پنهان شد.",
   "There are no more hints for this deadline.": "دیگر برای این مهلت یادآوری نمی‌شود.",
   "Hints are on again.": "یادآوری دوباره روشن است.",
@@ -3300,5 +3302,8 @@
   "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "عکس خیلی کوچک است و شاید بعضی کلمه‌ها خوانده نشوند. لطفاً عکس بزرگ‌تری بفرستید یا از نزدیک‌تر عکس بگیرید.",
   "The page is very crooked in the photo. Please hold the phone straight above the page.": "صفحه در عکس خیلی کج است. لطفاً گوشی را صاف بالای صفحه نگه دارید.",
   "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "بخشی از صفحه در عکس بریده شده است. لطفاً دوباره عکس بگیرید تا تمام صفحه در تصویر باشد.",
-  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "بخشی از صفحه در سایه است. لطفاً در نور یکنواخت و بدون سایه روی صفحه دوباره عکس بگیرید."
+  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "بخشی از صفحه در سایه است. لطفاً در نور یکنواخت و بدون سایه روی صفحه دوباره عکس بگیرید.",
+  "Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.": "Windows این شبکه را عمومی می‌داند (مثل شبکهٔ یک کافه)، برای همین گوشی‌ها اینجا به این رایانه دسترسی ندارند. در خانه، آن را در تنظیمات شبکهٔ Windows روی «شبکهٔ خصوصی» بگذارید.",
+  "Not used for half a year: pair this phone again to use it.": "نیم سال استفاده نشده است: برای استفاده، این گوشی را دوباره جفت کنید.",
+  "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "این رایانه اتصال خود با گوشی‌ها را تازه کرد و این گوشی به‌موقع به‌روز نشد: برای استفاده، آن را دوباره جفت کنید."
 }

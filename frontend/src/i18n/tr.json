@@ -3277,6 +3277,8 @@
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM adsız bir düğmeye tıklamak istiyor. Bu tıklama ödeme yapabilir, satın alabilir ya da oturum açabilir.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM bu metni bir alana yazıp Enter tuşuna basmak istiyor. Bu, ödeme yapabilir, satın alabilir ya da oturum açabilir.",
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM sizin yerinize asla ödeme yapmaz. Bu adım ödeme yapıyor, satın alıyor ya da oturum açıyorsa “İzin verme” düğmesine basın ve bunu kendiniz yapın.",
+  "This box has text meant for an AI assistant. A real form does not need that, so it is left out of the explanation. If in doubt, ask the office that sent the form.": "Bu kutuda bir yapay zekâ asistanına yönelik metin var. Gerçek bir form buna ihtiyaç duymaz, bu yüzden açıklamada dikkate alınmaz. Emin değilseniz formu gönderen kuruma sorun.",
+  "Unusual text": "Alışılmadık metin",
   "This hint is hidden until the date comes closer.": "Bu hatırlatma, tarih yaklaşana kadar gizlendi.",
   "There are no more hints for this deadline.": "Bu son tarih için artık hatırlatma yapılmayacak.",
   "Hints are on again.": "Hatırlatmalar yeniden açık.",
@@ -3300,5 +3302,8 @@
   "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "Fotoğraf çok küçük, bazı kelimeler okunamayabilir. Lütfen daha büyük bir fotoğraf kullanın veya daha yakından çekin.",
   "The page is very crooked in the photo. Please hold the phone straight above the page.": "Sayfa fotoğrafta çok eğri. Lütfen telefonu sayfanın tam üstünde düz tutun.",
   "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "Sayfanın bir kısmı fotoğrafta kesik. Lütfen sayfanın tamamı görünecek şekilde yeniden çekin.",
-  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "Sayfanın bir kısmı gölgede. Lütfen fotoğrafı eşit ışıkta, sayfada gölge olmadan yeniden çekin."
+  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "Sayfanın bir kısmı gölgede. Lütfen fotoğrafı eşit ışıkta, sayfada gölge olmadan yeniden çekin.",
+  "Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.": "Windows bu ağı ortak ağ olarak işaretliyor (bir kafedeki gibi), bu yüzden telefonlar bu bilgisayara burada ulaşamaz. Evde, Windows ağ ayarlarında onu “Özel ağ” olarak ayarlayın.",
+  "Not used for half a year: pair this phone again to use it.": "Yarım yıldır kullanılmadı: kullanmak için bu telefonu yeniden eşleştirin.",
+  "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "Bu bilgisayar telefonlarla bağlantısını yeniledi ve bu telefon zamanında geçiş yapmadı: kullanmak için yeniden eşleştirin."
 }

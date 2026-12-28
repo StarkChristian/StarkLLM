@@ -23,6 +23,7 @@ const MESSAGES = {
   certificate: t('The phone link could not create its encryption certificate.'),
   failed: t('The phone link could not start.'),
   'no-network': t('This computer is not connected to a home network (Wi-Fi or cable), so a phone cannot reach it.'),
+  'public-network': t('Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.'),
   'too-many-devices': t('Ten phones are paired already. Remove one first.'),
   'not-on': t('Turn on the phone link first.'),
   'no-account': t('StarkLLM could not tell which account is signed in here. Please try again in a moment.'),
@@ -271,6 +272,8 @@ export default function PhoneSettings() {
               <div style={{ flex: '1 1 200px', minWidth: 0 }}>
                 <div>{d.name}{d.user && d.user !== 'local' ? <span className={styles.hint}> · {t('account {name}', { name: d.user })}</span> : null}</div>
                 <div className={styles.hint}>{t('Paired {time}', { time: when(d.created) })}{d.lastSeen ? ` · ${t('last seen {time}', { time: when(d.lastSeen) })}` : ''}</div>
+                {d.expired && <div className={styles.hint} role="status">{t('Not used for half a year: pair this phone again to use it.')}</div>}
+                {!d.expired && d.repair && <div className={styles.hint} role="status">{t('This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.')}</div>}
                 <label className={styles.hint} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 6 }}>
                   {t('This phone may:')}
                   <select value={d.level || 'work'} disabled={busy === `level-${d.id}`} onChange={(e) => setLevel(d, e.target.value)}
