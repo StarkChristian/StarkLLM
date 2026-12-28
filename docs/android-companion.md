@@ -105,6 +105,8 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
 7. **Allow-list and levels.** A paired phone reaches only these engine calls (`ALLOWED` in `phonelink.js`), each at a
    level; everything else gets 404, also with `..` or encoded slashes in the path. Settings > Phone sets the level of
    each phone ("This phone may:"); a new pairing gets "ask" (one paired before levels existed keeps "work"); a call above the phone's level gets 403.
+   So a newly paired phone can ask, dictate and read, but it cannot send documents or photos of letters, delete chats or
+   mark deadlines as done until someone at the PC chooses "Ask and send documents" (or more) for it in Settings > Phone.
 
    | Level | Method | Path (`/api/v1/...`) |
    |---|---|---|
