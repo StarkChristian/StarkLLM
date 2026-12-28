@@ -14,7 +14,7 @@ struct LocalizationTests {
 
     @Test func theCatalogHasTheTexts() {
         #expect(Self.keys.count >= 30)
-        #expect(Self.keys.contains("pair_title") && Self.keys.contains("error_wrong_pc"))
+        #expect(Self.keys.contains("pair_title") && Self.keys.contains("error_wrong_pc_ios"))
     }
 
     @Test(arguments: languages)

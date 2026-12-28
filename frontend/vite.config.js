@@ -36,6 +36,7 @@ export default defineConfig({
         target: 'http://localhost:8000',
         changeOrigin: true,
         secure: false,
+        ws: true, // live text while dictating (hooks/useLiveDictation.js) is a WebSocket
       }
     }
   }

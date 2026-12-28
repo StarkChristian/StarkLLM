@@ -4,7 +4,7 @@ summary: Faça um backup criptografado de todos os seus documentos, chats e conf
 keywords: backup, cópia de segurança, restaurar, restauração, backup criptografado, backup automático, frase secreta, pen drive, NAS, pasta na nuvem, starkbackup, zip, cópia, recuperar dados
 ---
 
-Um backup é um único arquivo com todos os seus documentos, chats e configurações. Guarde-o em um pen drive, em um NAS ou em uma pasta na nuvem, longe deste PC. Os backups são feitos em **Configurações** > **Proteção e backup** > **Backup e restauração**. Só o administrador deste StarkLLM pode fazer ou restaurar backups.
+Um backup é um único arquivo com todos os seus documentos, chats e configurações. Guarde-o em um pen drive, em um NAS ou em uma pasta na nuvem, longe deste computador. Os backups são feitos em **Configurações** > **Proteção e backup** > **Backup e restauração**. Só o administrador deste StarkLLM pode fazer ou restaurar backups.
 
 ## Fazer e restaurar backups {#backup}
 
@@ -26,7 +26,7 @@ No aplicativo para desktop, o **Backup automático** faz um backup criptografado
 2. Escolha quantas **Cópias a manter**. Quando houver mais, os arquivos de backup mais antigos do próprio StarkLLM são substituídos. Nada mais na pasta é alterado.
 3. Digite uma frase secreta duas vezes e clique em **Ativar o backup automático**.
 
-A frase secreta fica trancada no repositório de chaves do Windows da sua conta, para que o StarkLLM possa fazer backups sem perguntar. Anote-a também: depois de reinstalar o Windows ou em outro PC, você precisará dela para abrir os backups. Uma pasta na nuvem serve, porque o arquivo de backup é criptografado.
+A frase secreta fica trancada no repositório de chaves do Windows da sua conta, para que o StarkLLM possa fazer backups sem perguntar. Anote-a também: depois de reinstalar o Windows ou em outro computador, você precisará dela para abrir os backups. Uma pasta na nuvem serve, porque o arquivo de backup é criptografado.
 
 A página mostra o último e o próximo backup. **Fazer backup agora** faz um na hora, **Desativar** interrompe os backups semanais. Se um backup falhar, por exemplo porque o pen drive não está conectado, a página informa o motivo e o StarkLLM tenta de novo mais tarde.
 
@@ -43,7 +43,7 @@ Em **Testar um arquivo de backup**, escolha um arquivo de backup, digite a frase
 3. O StarkLLM testa o arquivo primeiro. Um arquivo danificado, um arquivo alterado ou uma frase secreta errada são recusados, e nada muda.
 4. Se o StarkLLM pedir, feche-o completamente e abra-o de novo para concluir a restauração.
 
-Seus dados de antes da restauração ficam guardados à parte neste PC. Depois de verificar os dados restaurados, clique em **Excluir os dados antigos**. Se a proteção estiver ativada, o StarkLLM pode mostrar uma **Nova chave de recuperação para este PC**: anote-a, ela é mostrada uma única vez.
+Seus dados de antes da restauração ficam guardados à parte neste computador. Depois de verificar os dados restaurados, clique em **Excluir os dados antigos**. Se a proteção estiver ativada, o StarkLLM pode mostrar uma **Nova chave de recuperação para este computador**: anote-a, ela é mostrada uma única vez.
 
 ### Backups antigos (.zip)
 

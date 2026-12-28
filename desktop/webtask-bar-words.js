@@ -17,7 +17,7 @@ function words() {
     noHistory: t('No pages in the history.'), today: t('Today'), yesterday: t('Yesterday'),
     noDownloads: t('No downloads. Files are only downloaded when you start a download and choose the place.'),
     showInFolder: t('Show in folder'), clearList: t('Clear the list'), downloading: t('Downloading'), done: t('Done'),
-    cancelled: t('Cancelled'), failed: t('Failed'), privateNote: t('Kept on this PC only, for your StarkLLM account, encrypted.'),
+    cancelled: t('Cancelled'), failed: t('Failed'), privateNote: t('Kept on this computer only, for your StarkLLM account, encrypted.'),
     notKept: t('Windows encryption is not available: these lists are kept until StarkLLM closes.'),
     invalidAddress: t('Only web addresses (http or https) can be saved.'),
     aiWorking: t('Lucy is working in this window'), aiWorkingHint: t('Please do not click or type here. If you want to do something yourself, choose “Take over”.'),
@@ -29,7 +29,7 @@ function words() {
     // the start page (webtask-start.js)
     morning: t('Good morning'), day: t('Good afternoon'), evening: t('Good evening'), looking: t('What are you looking for today?'),
     searchNote: t('Enter searches with DuckDuckGo. Nothing is sent while you type.'), often: t('Often used'), recent: t('Pick up where you left off'),
-    startNote: t('This page is on your PC and loads nothing from the internet.'), startLists: t('Show often used sites and the last pages'),
+    startNote: t('This page is on your computer and loads nothing from the internet.'), startLists: t('Show often used sites and the last pages'),
     hideSite: t('Do not show {site} here'), forgetPage: t('Remove from the history'), offline: t('StarkLLM is fully offline: web pages are not opened.'),
   };
 }

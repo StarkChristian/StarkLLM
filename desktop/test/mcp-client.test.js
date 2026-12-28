@@ -29,13 +29,13 @@ test('a program that does not exist gives a clear error', async () => {
   await assert.rejects(c.connect(conn), /could not start|ended/);
 });
 
-test('HTTP servers only on this PC; an answer as an event stream is read', async () => {
+test('HTTP servers only on this computer; an answer as an event stream is read', async () => {
   assert.equal(c.localUrl('http://127.0.0.1:8123/mcp'), 'http://127.0.0.1:8123/mcp');
   assert.equal(c.localUrl('http://localhost:9000/'), 'http://localhost:9000/');
   for (const bad of ['http://192.168.0.5:8000/mcp', 'https://example.com/mcp', 'file:///etc/passwd', 'http://127.0.0.1.evil.example/']) {
     assert.equal(c.localUrl(bad), null, bad);
   }
-  assert.throws(() => new c.HttpConnection({ url: 'https://example.com/mcp' }), /only servers on this PC/);
+  assert.throws(() => new c.HttpConnection({ url: 'https://example.com/mcp' }), /only servers on this computer/);
   const calls = [];
   const fetchFn = async (url, opts) => {
     const body = JSON.parse(opts.body);
