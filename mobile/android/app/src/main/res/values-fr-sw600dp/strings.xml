@@ -12,7 +12,7 @@
     <string name="several_accounts">StarkLLM sur l\'ordinateur n’a aucun compte connecté pour cet appareil. Ouvrez StarkLLM sur l\'ordinateur et connectez-vous. Si l\'ordinateur a plusieurs comptes, associez à nouveau l\'appareil pendant que votre compte est connecté sur l\'ordinateur.</string>
     <string name="unpair">Dissocier cet appareil</string>
     <string name="unpair_confirm">Pour réutiliser StarkLLM, il vous faudra un nouveau code QR de l\'ordinateur. Retirez aussi cet appareil sur l\'ordinateur dans Paramètres &gt; Téléphone.</string>
-    <string name="error_not_allowed">L\'ordinateur ne l\'autorise pas pour cet appareil. Vous pouvez le modifier sur l\'ordinateur dans Paramètres &gt; Téléphone.</string>
+    <string name="error_not_allowed">L\'ordinateur ne l\'autorise pas pour cet appareil. Vous pouvez le modifier sur l\'ordinateur dans Paramètres &gt; Téléphone. Choisissez-y « Poser des questions et envoyer des documents ».</string>
     <string name="share_not_paired">Associez d\'abord cet appareil à votre ordinateur.</string>
     <string name="this_phone_may">Cet appareil peut</string>
     <string name="action_offline_confirm">StarkLLM sur l\'ordinateur refuse alors les nouvelles connexions et coupe celle avec cet appareil. Pour réutiliser l\'appareil, rétablissez la connexion sur l\'ordinateur (Paramètres &gt; Confidentialité et autorisations).</string>
@@ -41,5 +41,9 @@
     <string name="privacy_switch_note">L\'appareil peut seulement le rendre plus privé. Pour revenir en arrière, modifiez-le sur l\'ordinateur.</string>
     <string name="language_system">Langue de l\'appareil</string>
     <string name="deadlines_kept">Enregistré sur cet appareil. Peut ne plus être à jour.</string>
+    <string name="pair_allow_title">Autoriser cet appareil sur l\'ordinateur</string>
+    <string name="pair_allow_body">StarkLLM sur l\'ordinateur affiche le nom de cet appareil et un code. Cliquez sur « Autoriser » uniquement si c\'est le même code :</string>
+    <string name="error_pair_refused">Cet appareil n\'a pas été autorisé sur l\'ordinateur. Pour réessayer, affichez-y un nouveau code QR.</string>
+    <string name="error_pair_busy">L\'ordinateur pose déjà la question pour un autre appareil. Répondez-y sur l\'ordinateur, puis réessayez.</string>
     <string name="pc_unreachable_no_internet">Injoignable · cet appareil n\'a pas internet</string>
 </resources>

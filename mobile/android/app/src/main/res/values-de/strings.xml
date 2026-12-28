@@ -73,7 +73,7 @@
     <string name="nav_settings">Einstellungen</string>
     <string name="recent">Zuletzt</string>
     <string name="not_connected">Nicht verbunden</string>
-    <string name="error_not_allowed">Der Computer erlaubt das für dieses Telefon nicht. Sie können es auf dem Computer unter Einstellungen &gt; Telefon ändern.</string>
+    <string name="error_not_allowed">Der Computer erlaubt das für dieses Telefon nicht. Sie können es auf dem Computer unter Einstellungen &gt; Telefon ändern. Wählen Sie dort „Fragen und Dokumente senden“.</string>
     <string name="share_title">An StarkLLM senden</string>
     <string name="share_not_paired">Koppeln Sie dieses Telefon zuerst mit Ihrem Computer.</string>
     <string name="lock_title">StarkLLM ist gesperrt</string>
@@ -372,4 +372,9 @@
     <string name="report_send_also">Diese Meldung auch an StarkLLM senden</string>
     <string name="report_send_question">Meine Frage mitsenden</string>
     <string name="report_send_preview">Genau dieser Text wird gesendet:</string>
+    <string name="pair_allow_title">Dieses Telefon am Computer erlauben</string>
+    <string name="pair_allow_body">StarkLLM auf dem Computer zeigt den Namen dieses Telefons und einen Code. Klicken Sie dort nur auf „Erlauben“, wenn es derselbe Code ist:</string>
+    <string name="error_pair_refused">Dieses Telefon wurde am Computer nicht erlaubt. Zeigen Sie dort einen neuen QR-Code an, um es noch einmal zu versuchen.</string>
+    <string name="error_pair_timeout">Am Computer wurde nicht rechtzeitig auf „Erlauben“ geklickt. Zeigen Sie dort einen neuen QR-Code an und versuchen Sie es noch einmal.</string>
+    <string name="error_pair_busy">Der Computer fragt gerade schon wegen eines anderen Telefons. Beantworten Sie diese Anfrage dort und versuchen Sie es dann noch einmal.</string>
 </resources>
