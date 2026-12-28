@@ -70,7 +70,7 @@ const ALLOWED = [
   ['GET', /^\/api\/v1\/(brief(\/ahead)?|hints)$/, 'ask'], // the brief, its next 30 days, the hints: read only
   ['POST', /^\/api\/v1\/chat\/save-partial$/, 'work'],
   ['DELETE', /^\/api\/v1\/chat\/session\/\d+$/, 'work'],
-  ['POST', /^\/api\/v1\/documents\/\d+\/upload$/, 'work'],
+  ['POST', /^\/api\/v1\/documents\/\d+\/upload$/, 'work'], ['POST', /^\/api\/v1\/photo-quality\/check$/, 'work'], // and a small copy of a photo before it
   ['PUT', /^\/api\/v1\/dashboard\/deadlines\/done$/, 'work']
 ];
 // Actions on this PC itself (not the engine), for phones at the level "manage": POST /phone/v1/actions/<name>

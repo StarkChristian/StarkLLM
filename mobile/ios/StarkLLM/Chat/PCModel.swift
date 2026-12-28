@@ -332,6 +332,15 @@ final class PCModel {
         return h
     }
 
+    /// asked before something says that the PC cannot be reached: nil when it answers, else what is wrong now
+    func stillAway() async -> Error? {
+        do {
+            return try await askHello().signedIn ? nil : APIError(.notSignedIn)
+        } catch {
+            return error
+        }
+    }
+
     /// The app is open again: "Connected" from before may not be true any more (#645). A PC that answers is only asked for
     /// its hello; everything is read when it was away before, or on another day (the PC counts the deadlines).
     func checkConnection() async {
