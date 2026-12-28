@@ -102,7 +102,22 @@
    "title": "اگر فکر می‌کنید یک تصمیم مالیاتی اشتباه است (Einspruch)",
    "do": "اعتراض (Einspruch) تا یک ماه ممکن است: به‌صورت کتبی به اداره مالیات (Finanzamt) یا صندوق کمک‌هزینه خانواده (Familienkasse) که در نامه تصمیم آمده، به‌صورت الکترونیکی (در اداره مالیات مثلاً از راه Mein ELSTER) یا حضوری در همان‌جا. نامه تصمیم را مشخص کنید (نوع مالیات، سال، تاریخ). آوردن دلیل اجباری نیست، ولی بهتر است دلیل نوشته شود. راهنمای راه‌های اعتراض (Rechtsbehelfsbelehrung) را در پایان نامه تصمیم بخوانید.",
    "why": "مهلت یک‌ماهه از زمان ابلاغ تصمیم شروع می‌شود: برای نامه‌ای که با پست فرستاده شده، روز چهارم پس از سپردن آن به پست. در مدت اعتراض، مبلغ همچنان باید پرداخت شود، مگر اینکه اداره بنا به درخواست، پرداخت را متوقف کند (Aussetzung der Vollziehung). StarkLLM درباره درست بودن تصمیم داوری نمی‌کند."
+  },
+  "ru": {
+   "title": "Если вы считаете, что налоговое решение неверно (Einspruch)",
+   "do": "Подать возражение (Einspruch) можно в течение одного месяца: письменно в налоговую инспекцию (Finanzamt) или семейную кассу (Familienkasse), указанную в решении, в электронном виде (в налоговую, например, через Mein ELSTER) или лично там же. Укажите решение (вид налога, год, дату). Указывать причину не обязательно, но желательно. Прочитайте разъяснение о порядке обжалования (Rechtsbehelfsbelehrung) в конце решения.",
+   "why": "Месяц начинается, когда решение считается доведённым до вашего сведения: для письма по почте — на четвёртый день после отправки. Пока рассматривается возражение, сумму всё равно нужно платить, если только ведомство по вашему заявлению не приостановит платёж (Aussetzung der Vollziehung). StarkLLM не оценивает, правильно ли решение."
+  },
+  "hi": {
+   "title": "अगर आपको लगता है कि टैक्स का कोई फ़ैसला ग़लत है (Einspruch)",
+   "do": "एक महीने के अंदर आपत्ति (Einspruch) की जा सकती है: फ़ैसले में लिखे टैक्स ऑफ़िस (Finanzamt) या फ़ैमिली बेनिफ़िट्स ऑफ़िस (Familienkasse) को लिखकर, इलेक्ट्रॉनिक तरीक़े से (टैक्स ऑफ़िस के लिए जैसे Mein ELSTER से), या वहाँ ख़ुद जाकर। फ़ैसले का ब्योरा दें (टैक्स का प्रकार, साल, तारीख़)। कारण बताना पूरी तरह ज़रूरी नहीं है, लेकिन बताना चाहिए। फ़ैसले के आख़िर में दी गई क़ानूनी उपायों की जानकारी (Rechtsbehelfsbelehrung) पढ़ें।",
+   "why": "महीना तब शुरू होता है जब फ़ैसले की सूचना दी जाती है: डाक से आए पत्र के लिए, डाक में डाले जाने के चौथे दिन। आपत्ति के दौरान भी रक़म चुकानी होती है, जब तक कि ऑफ़िस आपके अनुरोध पर भुगतान रोक न दे (Aussetzung der Vollziehung)। StarkLLM यह नहीं परखता कि फ़ैसला सही है या नहीं।"
+  },
+  "id": {
+   "title": "Jika Anda menganggap keputusan pajak salah (Einspruch)",
+   "do": "Keberatan (Einspruch) dapat diajukan dalam waktu satu bulan: secara tertulis kepada kantor pajak (Finanzamt) atau kantor tunjangan keluarga (Familienkasse) yang disebut dalam keputusan, secara elektronik (di kantor pajak misalnya melalui Mein ELSTER), atau langsung di kantor tersebut. Sebutkan keputusannya (jenis pajak, tahun, tanggal). Alasan tidak wajib, tetapi sebaiknya diberikan. Bacalah keterangan tentang upaya hukum (Rechtsbehelfsbelehrung) di akhir keputusan.",
+   "why": "Satu bulan itu dimulai saat keputusan diberitahukan: untuk surat lewat pos, pada hari keempat setelah surat dikirim. Jumlahnya tetap harus dibayar selama keberatan berjalan, kecuali kantor tersebut menangguhkan pembayaran atas permohonan (Aussetzung der Vollziehung). StarkLLM tidak menilai apakah keputusan itu benar."
   }
  },
- "text_hash": "sha256:943ca18d55f152b703a76b09c6b4176a721839a42192b6b4e4fea3124f3ba0ed"
+ "text_hash": "sha256:b01a8ebd77a9a127473ed0eff6b203602cabcb0af99264d190b5dfd6b46032bc"
 }

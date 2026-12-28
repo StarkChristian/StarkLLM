@@ -33,7 +33,7 @@ Las carpetas mantienen ordenadas las conversaciones de un espacio de trabajo.
 
 ### Carpetas de la base de conocimiento
 
-Su base de conocimiento es un conjunto de carpetas de este PC que pueden usar todos los espacios de trabajo. Usted elige en cuáles busca cada espacio de trabajo:
+Su base de conocimiento es un conjunto de carpetas de este ordenador que pueden usar todos los espacios de trabajo. Usted elige en cuáles busca cada espacio de trabajo:
 
 1. En la conversación, active **Base de conocimiento** en el cuadro de mensaje.
 2. Pulse el botón que hay al lado, que muestra en qué carpetas se busca (por ejemplo **Buscando en todas las carpetas de la base de conocimiento**).
@@ -43,14 +43,14 @@ Consulte [Base de conocimiento](help:knowledge-base#kb) para añadir carpetas.
 
 ## Espacios de trabajo compartidos {#shared}
 
-Un espacio de trabajo compartido reúne las cartas de un hogar. Otras cuentas de este PC ven sus cartas, la bandeja de entrada, los plazos y los expedientes en cuanto aceptan su invitación. Sus conversaciones siguen siendo privadas, igual que sus demás espacios de trabajo, recuerdos, recordatorios y base de conocimiento.
+Un espacio de trabajo compartido reúne las cartas de un hogar. Otras cuentas de este ordenador ven sus cartas, la bandeja de entrada, los plazos y los expedientes en cuanto aceptan su invitación. Sus conversaciones siguen siendo privadas, igual que sus demás espacios de trabajo, recuerdos, recordatorios y base de conocimiento.
 
 1. En la conversación, pulse el icono de personas (**Espacios de trabajo compartidos**) junto a **Espacio de trabajo**, en la barra lateral.
 2. Escriba un nombre, por ejemplo «Nuestra casa», y pulse **Crear espacio de trabajo compartido**.
-3. Debajo del espacio de trabajo, escriba el **Nombre de la cuenta** de otra cuenta de este PC y pulse **Invitar**.
+3. Debajo del espacio de trabajo, escriba el **Nombre de la cuenta** de otra cuenta de este ordenador y pulse **Invitar**.
 
 La persona invitada ve un número en el icono de personas. Abre **Espacios de trabajo compartidos** y pulsa **Aceptar** o **Rechazar**.
 
 El propietario puede quitar miembros, retirar invitaciones y usar **Eliminar el espacio de trabajo**. Un miembro puede **Salir**. Eliminar un espacio de trabajo compartido borra todas sus cartas y las conversaciones de todos los miembros en él, y no se puede deshacer. **Quién hizo qué** muestra quién ha añadido, eliminado o marcado cada carta.
 
-> **Nota:** Solo puede invitar a cuentas que existan en este PC. Antes de aceptar, la persona no ve nada del espacio de trabajo.
+> **Nota:** Solo puede invitar a cuentas que existan en este ordenador. Antes de aceptar, la persona no ve nada del espacio de trabajo.

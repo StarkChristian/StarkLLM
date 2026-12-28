@@ -5,6 +5,7 @@ import PromptTemplateModal from './PromptTemplateModal';
 import AddMenu from './AddMenu';
 import ModeChips from './ModeChips';
 import DictationNotes from './DictationNotes';
+import LiveTranscript from './LiveTranscript';
 import HintButton from './HoverHint';
 import NoticeQuestion from './NoticeQuestion';
 import { useToast } from './Toast';
@@ -53,7 +54,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   const fileInputRef = useRef(null);
   const imageInputRef = useRef(null);
   const textareaRef = useRef(null);
-  const { isRecording, isTranscribing, duration: recordingDuration, toggleRecording, cancelRecording, dictationSent, lookForModel, notes: dictationNotes } =
+  const { isRecording, isTranscribing, duration: recordingDuration, toggleRecording, cancelRecording, dictationSent, lookForModel, live: liveWords, notes: dictationNotes } =
     useDictation({ token, workspaceId: activeWorkspace?.id, chat: draftKey(activeWorkspace?.id, chatId), textNow, setText, textareaRef });
   // more than one line in the message box: the pill shape softens to rounded corners
   const [multiline, setMultiline] = useState(false);
@@ -228,7 +229,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   }
   if (onSetCompareModel) {
     modes.compare = { icon: <Columns2 size={18} />, label: t('Compare models'), checked: Boolean(compareModel || comparePicking),
-      description: t('Ask a second model on this PC and see both answers.'),
+      description: t('Ask a second model on this computer and see both answers.'),
       action: () => { if (compareModel || comparePicking) { onSetCompareModel(''); setComparePicking(false); } else openComparePicker(); } };
   }
   if (webTaskAvailable && onChooseTerminalFolder && terminalEnabled()) {
@@ -272,7 +273,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
             type="button"
             className={styles.cloudBadge}
             onClick={onOpenSettings}
-            title={t("Runs on Ollama's servers, not on this PC")}
+            title={t("Runs on Ollama's servers, not on this computer")}
             data-testid="cloud-model-badge"
           >
             <Cloud size={14} />
@@ -284,7 +285,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
       {pendingImage && (
         <div className={styles.imageChip} role="status">
           <img src={pendingImage.url} alt="" />
-          <span>{t('The image goes with your question to a vision model on this PC.')}</span>
+          <span>{t('The image goes with your question to a vision model on this computer.')}</span>
           <button type="button" onClick={clearImage} title={t('Remove the image')} aria-label={t('Remove the image')}><X size={14} /></button>
         </div>
       )}
@@ -298,6 +299,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
         </div>
       )}
       <DictationNotes {...dictationNotes} />
+      <LiveTranscript live={liveWords} />
       <NoticeQuestion chatId={chatId} />
       <div className={`${styles.inputWrapper} ${multiline ? styles.multiline : ''}`}>
         <ModeChips

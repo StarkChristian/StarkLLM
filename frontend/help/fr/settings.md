@@ -12,7 +12,7 @@ Choisissez **Paramètres** dans la barre latérale. La liste des pages prend alo
 - **Apparence et langue** : [thème, taille du texte, Lucy](help:appearance#themes), [langues et calendrier](help:appearance#language), raccourcis clavier.
 - **Réponses et modèle d'IA** : [quel modèle d'IA répond](help:models#settings), [ce que StarkLLM doit savoir sur vous](help:instructions#instructions), [longues conversations](help:chat-memory#settings).
 - **Documents et lettres** : [lecture des photos et des scans](help:letters-in#ocr), courriers depuis un dossier ou par e-mail, vos coordonnées pour les courriers, recherche dans les documents.
-- **Confidentialité et autorisations** : [ce qui peut quitter ce PC](help:privacy#levels), ce que StarkLLM a le droit de faire et ce qu'il a fait.
+- **Confidentialité et autorisations** : [ce qui peut quitter cet ordinateur](help:privacy#levels), ce que StarkLLM a le droit de faire et ce qu'il a fait.
 - **Protection et sauvegarde** : [verrouiller vos données](help:account-protection#protection) et [faire une sauvegarde](help:backup#backup).
 - **Applications et outils** : [les autres programmes qui fonctionnent avec StarkLLM](help:connections#connections).
 - **Téléphone** : [utiliser StarkLLM depuis votre téléphone](help:phone#phone).

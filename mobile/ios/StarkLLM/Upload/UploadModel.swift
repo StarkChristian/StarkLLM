@@ -48,8 +48,8 @@ final class UploadModel {
     func cancel() { task?.cancel() }
 
     private func run(_ file: UploadFile, pc: PCModel, poll: Duration) async {
-        let background = UIApplication.shared.beginBackgroundTask(withName: "upload")
-        defer { if background != .invalid { UIApplication.shared.endBackgroundTask(background) } }
+        let background = BackgroundTime("upload")
+        defer { background.end() }
         let answer: UploadResult
         do {
             defer { file.delete() }
