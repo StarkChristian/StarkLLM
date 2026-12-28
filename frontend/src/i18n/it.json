@@ -3305,5 +3305,17 @@
   "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "Una parte della pagina è in ombra. Rifaccia la foto con una luce uniforme, senza ombre sulla pagina.",
   "Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.": "Windows indica questa rete come pubblica (come in un bar), quindi i telefoni non possono raggiungere questo computer qui. A casa, la imposti su «Rete privata» nelle impostazioni di rete di Windows.",
   "Not used for half a year: pair this phone again to use it.": "Non usato da sei mesi: associ di nuovo questo telefono per usarlo.",
-  "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "Questo computer ha rinnovato la sua connessione con i telefoni e questo telefono non si è aggiornato in tempo: lo associ di nuovo per usarlo."
+  "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "Questo computer ha rinnovato la sua connessione con i telefoni e questo telefono non si è aggiornato in tempo: lo associ di nuovo per usarlo.",
+  "Report": "Segnala",
+  "Reported": "Segnalata",
+  "Report this answer": "Segnala questa risposta",
+  "Offensive or harmful": "Offensiva o dannosa",
+  "Wrong or misleading": "Sbagliata o fuorviante",
+  "Something else": "Altro",
+  "Note (optional)": "Nota (facoltativa)",
+  "The answer is marked on your computer. Nothing is sent anywhere else.": "La risposta viene contrassegnata sul Suo computer. Non viene inviato nulla altrove.",
+  "Take back the report": "Ritira la segnalazione",
+  "Thank you. The answer is marked on your computer.": "Grazie. La risposta è contrassegnata sul Suo computer.",
+  "The report is taken back.": "La segnalazione è stata ritirata.",
+  "The report could not be saved. Please try again.": "Non è stato possibile salvare la segnalazione. Riprova."
 }

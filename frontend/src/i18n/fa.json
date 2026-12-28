@@ -3305,5 +3305,17 @@
   "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "بخشی از صفحه در سایه است. لطفاً در نور یکنواخت و بدون سایه روی صفحه دوباره عکس بگیرید.",
   "Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.": "Windows این شبکه را عمومی می‌داند (مثل شبکهٔ یک کافه)، برای همین گوشی‌ها اینجا به این رایانه دسترسی ندارند. در خانه، آن را در تنظیمات شبکهٔ Windows روی «شبکهٔ خصوصی» بگذارید.",
   "Not used for half a year: pair this phone again to use it.": "نیم سال استفاده نشده است: برای استفاده، این گوشی را دوباره جفت کنید.",
-  "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "این رایانه اتصال خود با گوشی‌ها را تازه کرد و این گوشی به‌موقع به‌روز نشد: برای استفاده، آن را دوباره جفت کنید."
+  "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "این رایانه اتصال خود با گوشی‌ها را تازه کرد و این گوشی به‌موقع به‌روز نشد: برای استفاده، آن را دوباره جفت کنید.",
+  "Report": "گزارش",
+  "Reported": "گزارش شد",
+  "Report this answer": "گزارش این پاسخ",
+  "Offensive or harmful": "توهین‌آمیز یا آسیب‌زا",
+  "Wrong or misleading": "نادرست یا گمراه‌کننده",
+  "Something else": "چیز دیگر",
+  "Note (optional)": "یادداشت (اختیاری)",
+  "The answer is marked on your computer. Nothing is sent anywhere else.": "این پاسخ روی رایانه شما علامت می‌خورد. هیچ چیز به جای دیگری فرستاده نمی‌شود.",
+  "Take back the report": "پس گرفتن گزارش",
+  "Thank you. The answer is marked on your computer.": "سپاس. این پاسخ روی رایانه شما علامت خورد.",
+  "The report is taken back.": "گزارش پس گرفته شد.",
+  "The report could not be saved. Please try again.": "گزارش ذخیره نشد. لطفاً دوباره امتحان کنید."
 }

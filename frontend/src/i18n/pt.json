@@ -3305,5 +3305,17 @@
   "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "Parte da página está na sombra. Tire a foto de novo com luz uniforme, sem sombra na página.",
   "Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.": "O Windows marca esta rede como pública (como em um café), então os celulares não conseguem acessar este computador aqui. Em casa, mude-a para “Rede privada” nas configurações de rede do Windows.",
   "Not used for half a year: pair this phone again to use it.": "Sem uso há meio ano: pareie este celular novamente para usá-lo.",
-  "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "Este computador renovou sua conexão com os celulares e este celular não acompanhou a tempo: pareie-o novamente para usá-lo."
+  "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "Este computador renovou sua conexão com os celulares e este celular não acompanhou a tempo: pareie-o novamente para usá-lo.",
+  "Report": "Relatar problema",
+  "Reported": "Problema relatado",
+  "Report this answer": "Relatar um problema nesta resposta",
+  "Offensive or harmful": "Ofensiva ou prejudicial",
+  "Wrong or misleading": "Errada ou enganosa",
+  "Something else": "Outra coisa",
+  "Note (optional)": "Nota (opcional)",
+  "The answer is marked on your computer. Nothing is sent anywhere else.": "A resposta é marcada no seu computador. Nada é enviado para nenhum outro lugar.",
+  "Take back the report": "Retirar o relato",
+  "Thank you. The answer is marked on your computer.": "Obrigado. A resposta está marcada no seu computador.",
+  "The report is taken back.": "O relato foi retirado.",
+  "The report could not be saved. Please try again.": "Não foi possível guardar o relato. Tente novamente."
 }

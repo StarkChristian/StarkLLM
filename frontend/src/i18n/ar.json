@@ -3305,5 +3305,17 @@
   "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "جزء من الصفحة في الظل. يرجى التقاط الصورة مرة أخرى في ضوء متساوٍ، دون ظل على الصفحة.",
   "Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.": "يصنّف Windows هذه الشبكة على أنها عامة (كما في المقهى)، لذلك لا تستطيع الهواتف الوصول إلى هذا الكمبيوتر هنا. في المنزل، اجعلها «شبكة خاصة» في إعدادات الشبكة في Windows.",
   "Not used for half a year: pair this phone again to use it.": "لم يُستخدم منذ نصف عام: أعد إقران هذا الهاتف لاستخدامه.",
-  "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "جدّد هذا الكمبيوتر اتصاله بالهواتف ولم يواكب هذا الهاتف التغيير في الوقت المناسب: أعد إقرانه لاستخدامه."
+  "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "جدّد هذا الكمبيوتر اتصاله بالهواتف ولم يواكب هذا الهاتف التغيير في الوقت المناسب: أعد إقرانه لاستخدامه.",
+  "Report": "إبلاغ",
+  "Reported": "تم الإبلاغ",
+  "Report this answer": "الإبلاغ عن هذه الإجابة",
+  "Offensive or harmful": "مسيئة أو ضارة",
+  "Wrong or misleading": "خاطئة أو مضللة",
+  "Something else": "شيء آخر",
+  "Note (optional)": "ملاحظة (اختيارية)",
+  "The answer is marked on your computer. Nothing is sent anywhere else.": "توضع علامة على الإجابة في الكمبيوتر الخاص بك. لا يُرسل أي شيء إلى أي مكان آخر.",
+  "Take back the report": "سحب البلاغ",
+  "Thank you. The answer is marked on your computer.": "شكرًا. وُضعت علامة على الإجابة في الكمبيوتر الخاص بك.",
+  "The report is taken back.": "تم سحب البلاغ.",
+  "The report could not be saved. Please try again.": "تعذّر حفظ البلاغ. يُرجى المحاولة مرة أخرى."
 }

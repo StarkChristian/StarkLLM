@@ -3305,5 +3305,17 @@
   "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "页面有一部分在阴影里。请在光线均匀的地方重新拍摄，不要让阴影落在页面上。",
   "Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.": "Windows 将此网络标记为公用网络（如咖啡馆），因此手机在这里无法连接到这台电脑。在家时，请在 Windows 网络设置中将其设为“专用网络”。",
   "Not used for half a year: pair this phone again to use it.": "已有半年未使用：请重新配对这部手机后再使用。",
-  "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "这台电脑已更新与手机的连接，而这部手机未能及时跟进：请重新配对后再使用。"
+  "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "这台电脑已更新与手机的连接，而这部手机未能及时跟进：请重新配对后再使用。",
+  "Report": "举报",
+  "Reported": "已举报",
+  "Report this answer": "举报这条回答",
+  "Offensive or harmful": "冒犯或有害",
+  "Wrong or misleading": "错误或误导",
+  "Something else": "其他",
+  "Note (optional)": "备注（可选）",
+  "The answer is marked on your computer. Nothing is sent anywhere else.": "这条回答会在您的电脑上标记，不会发送到其他任何地方。",
+  "Take back the report": "撤回举报",
+  "Thank you. The answer is marked on your computer.": "谢谢。这条回答已在您的电脑上标记。",
+  "The report is taken back.": "举报已撤回。",
+  "The report could not be saved. Please try again.": "无法保存举报。请重试。"
 }

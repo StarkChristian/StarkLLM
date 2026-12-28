@@ -3305,5 +3305,17 @@
   "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "Sayfanın bir kısmı gölgede. Lütfen fotoğrafı eşit ışıkta, sayfada gölge olmadan yeniden çekin.",
   "Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.": "Windows bu ağı ortak ağ olarak işaretliyor (bir kafedeki gibi), bu yüzden telefonlar bu bilgisayara burada ulaşamaz. Evde, Windows ağ ayarlarında onu “Özel ağ” olarak ayarlayın.",
   "Not used for half a year: pair this phone again to use it.": "Yarım yıldır kullanılmadı: kullanmak için bu telefonu yeniden eşleştirin.",
-  "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "Bu bilgisayar telefonlarla bağlantısını yeniledi ve bu telefon zamanında geçiş yapmadı: kullanmak için yeniden eşleştirin."
+  "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "Bu bilgisayar telefonlarla bağlantısını yeniledi ve bu telefon zamanında geçiş yapmadı: kullanmak için yeniden eşleştirin.",
+  "Report": "Bildir",
+  "Reported": "Bildirildi",
+  "Report this answer": "Bu yanıtı bildir",
+  "Offensive or harmful": "Saldırgan veya zararlı",
+  "Wrong or misleading": "Yanlış veya yanıltıcı",
+  "Something else": "Başka bir şey",
+  "Note (optional)": "Not (isteğe bağlı)",
+  "The answer is marked on your computer. Nothing is sent anywhere else.": "Yanıt bilgisayarınızda işaretlenir. Başka hiçbir yere bir şey gönderilmez.",
+  "Take back the report": "Bildirimi geri al",
+  "Thank you. The answer is marked on your computer.": "Teşekkürler. Yanıt bilgisayarınızda işaretlendi.",
+  "The report is taken back.": "Bildirim geri alındı.",
+  "The report could not be saved. Please try again.": "Bildirim kaydedilemedi. Lütfen yeniden deneyin."
 }

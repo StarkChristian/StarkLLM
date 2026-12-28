@@ -3305,5 +3305,17 @@
   "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "Sebagian halaman terkena bayangan. Silakan ambil foto lagi dengan cahaya yang merata, tanpa bayangan di halaman.",
   "Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.": "Windows menandai jaringan ini sebagai publik (seperti di kafe), jadi ponsel tidak dapat menjangkau komputer ini di sini. Di rumah, setel menjadi “Jaringan pribadi” di pengaturan jaringan Windows.",
   "Not used for half a year: pair this phone again to use it.": "Tidak dipakai selama setengah tahun: pasangkan ulang ponsel ini untuk menggunakannya.",
-  "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "Komputer ini memperbarui koneksinya untuk ponsel, dan ponsel ini tidak mengikuti tepat waktu: pasangkan lagi untuk memakainya."
+  "This computer renewed its connection for phones, and this phone did not follow in time: pair it again to use it.": "Komputer ini memperbarui koneksinya untuk ponsel, dan ponsel ini tidak mengikuti tepat waktu: pasangkan lagi untuk memakainya.",
+  "Note (optional)": "Catatan (opsional)",
+  "Offensive or harmful": "Menyinggung atau berbahaya",
+  "Report": "Laporkan",
+  "Report this answer": "Laporkan jawaban ini",
+  "Reported": "Dilaporkan",
+  "Something else": "Lainnya",
+  "Take back the report": "Batalkan laporan",
+  "Thank you. The answer is marked on your computer.": "Terima kasih. Jawaban sudah ditandai di komputer Anda.",
+  "The answer is marked on your computer. Nothing is sent anywhere else.": "Jawaban ditandai di komputer Anda. Tidak ada yang dikirim ke tempat lain.",
+  "The report could not be saved. Please try again.": "Laporan tidak dapat disimpan. Silakan coba lagi.",
+  "The report is taken back.": "Laporan sudah dibatalkan.",
+  "Wrong or misleading": "Salah atau menyesatkan"
 }
