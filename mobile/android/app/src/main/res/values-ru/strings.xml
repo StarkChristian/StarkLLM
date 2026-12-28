@@ -74,7 +74,7 @@
     <string name="nav_settings">Настройки</string>
     <string name="recent">Недавние</string>
     <string name="not_connected">Не подключено</string>
-    <string name="error_not_allowed">Компьютер не разрешает это этому телефону. Это можно изменить на компьютере в разделе «Настройки &gt; Телефон».</string>
+    <string name="error_not_allowed">Компьютер не разрешает это этому телефону. Это можно изменить на компьютере в разделе «Настройки &gt; Телефон». Выберите там «Спрашивать и отправлять документы».</string>
     <string name="share_title">Отправить в StarkLLM</string>
     <string name="share_not_paired">Сначала привяжите этот телефон к компьютеру.</string>
     <string name="lock_title">StarkLLM заблокирован</string>
@@ -378,4 +378,19 @@
     <string name="error_too_many_tries">С этого устройства было слишком много неверных попыток. Компьютер снова примет его примерно через 10 минут.</string>
     <string name="pc_too_many_tries">Компьютер доступен · слишком много неверных попыток</string>
     <string name="pc_too_many_tries_short">Слишком много неверных попыток</string>
+    <string name="pair_allow_title">Разрешить этот телефон на компьютере</string>
+    <string name="pair_allow_body">StarkLLM на компьютере показывает имя этого телефона и код. Нажмите там «Разрешить», только если код тот же:</string>
+    <string name="error_pair_refused">Этот телефон не был разрешён на компьютере. Чтобы попробовать снова, покажите там новый QR-код.</string>
+    <string name="error_pair_timeout">На компьютере вовремя не нажали «Разрешить». Покажите там новый QR-код и попробуйте снова.</string>
+    <string name="error_pair_busy">Компьютер уже спрашивает о другом телефоне. Ответьте там на этот запрос, затем попробуйте снова.</string>
+    <string name="photo_check_title">Проверьте фото</string>
+    <string name="photo_use_anyway">Все равно отправить</string>
+    <string name="photo_take_again">Снять еще раз</string>
+    <string name="photo_dark">Фото слишком темное. Сфотографируйте, пожалуйста, еще раз при лучшем освещении.</string>
+    <string name="photo_bright">Фото слишком светлое, и текст бледный. Сфотографируйте, пожалуйста, еще раз без вспышки и яркого света.</string>
+    <string name="photo_blurry">Фото размыто. Держите, пожалуйста, камеру неподвижно и снимите еще раз.</string>
+    <string name="photo_small">Фото очень маленькое, поэтому некоторые слова могут не прочитаться. Снимите, пожалуйста, ближе.</string>
+    <string name="photo_tilted">Страница на фото сильно перекошена. Держите, пожалуйста, камеру ровно над страницей.</string>
+    <string name="photo_cut">Часть страницы на фото обрезана. Сфотографируйте, пожалуйста, еще раз так, чтобы вся страница была в кадре.</string>
+    <string name="photo_shadow">Часть страницы в тени. Сфотографируйте, пожалуйста, еще раз при ровном свете, без тени на странице.</string>
 </resources>

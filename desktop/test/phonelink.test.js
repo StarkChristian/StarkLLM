@@ -68,7 +68,7 @@ async function setup(t, opts = {}) {
   const make = () => createPhoneLink({
     dir, guard, getApi: () => api, refreshToken: async () => { calls.refresh += 1; }, version: '2.4.0', pcName: 'GEEKOM',
     interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }),
-    firstPort: 0, listenHost: '127.0.0.1', createConfirm: allowAll, ...opts.link
+    firstPort: 0, listenHost: '127.0.0.1', createConfirm: allowAll, createHome: null, ...opts.link
   });
   const link = make();
   t.after(() => {
@@ -394,7 +394,7 @@ test('an engine that sends nothing any more does not keep the phone waiting for 
     const { createPhoneLink, DEVICE_HEADER } = require('./phonelink'); const { createGuard } = require('./netguard');
     const engine = net.createServer((c) => { c.on('error', () => {}); c.once('data', () => c.write('HTTP/1.1 200 OK\\r\\ntransfer-encoding: chunked\\r\\n\\r\\n5\\r\\nHello\\r\\n')); });
     engine.listen(0, '127.0.0.1', async () => {
-      const link = createPhoneLink({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'pl-')), guard: createGuard({ dir: null }), getApi: () => ({ url: 'http://127.0.0.1:' + engine.address().port, token: 'x' }), refreshToken: async () => {}, version: '1', pcName: 'x', interfaces: () => ({ w: [{ family: 'IPv4', address: '192.168.0.4', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1', createConfirm: () => ({ ask: async () => 'allow', cancel() {}, current: () => null }) });
+      const link = createPhoneLink({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'pl-')), guard: createGuard({ dir: null }), getApi: () => ({ url: 'http://127.0.0.1:' + engine.address().port, token: 'x' }), refreshToken: async () => {}, version: '1', pcName: 'x', interfaces: () => ({ w: [{ family: 'IPv4', address: '192.168.0.4', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1', createConfirm: () => ({ ask: async () => 'allow', cancel() {}, current: () => null }), createHome: null });
       await link.setEnabled(true);
       const q = new URL(link.startPairing().uri).searchParams, port = link.status().port;
       const req = (p, method, headers, body, done) => { const r = https.request({ host: '127.0.0.1', port, method, path: p, headers, rejectUnauthorized: false, agent: false }, (res) => { let x = ''; res.on('data', (c) => { x += c; }); res.on('end', () => done(x)); res.on('error', () => done('BROKEN ' + x)); }); r.on('error', () => done('BROKEN')); r.end(body); };
@@ -486,6 +486,10 @@ test('the allow-list', () => {
   assert.ok(isAllowed('POST', '/api/v1/chat/'));
   assert.ok(isAllowed('POST', '/api/v1/chat'));
   assert.ok(isAllowed('POST', '/api/v1/documents/12/upload'));
+  // the quick look at a photo of a letter before it is sent (backend services/photo_quality.py): a small copy, at the level of sending
+  assert.strictEqual(neededLevel('POST', '/api/v1/photo-quality/check'), 'work');
+  assert.strictEqual(bodyLimit('/api/v1/photo-quality/check'), 1024 * 1024);
+  assert.ok(!isAllowed('GET', '/api/v1/photo-quality/check') && !isAllowed('POST', '/api/v1/photo-quality/check/x'));
   assert.ok(isAllowed('GET', '/api/v1/dashboard/deadlines'));
   assert.ok(!isAllowed('GET', '/api/v1/chat/'));
   assert.ok(!isAllowed('POST', '/api/v1/documents/12/ingest-url'));     // makes the engine go online

@@ -18,7 +18,7 @@ final class PCModel {
     let service: ChatService
     private(set) var hello: Hello? {
         didSet {
-            if hello != nil { pcOffline = false; refusal = nil }
+            if hello != nil { pcOffline = false; refusal = nil; otherDevice = false }
             if (hello == nil) != (oldValue == nil) { reachChanged() }
             // it is back (or not busy any more): an answer that was cut off on the screen is read again
             if hello?.signedIn == true, oldValue == nil || silent, let shownChat { Task { await shownChat.recover() } }
@@ -67,6 +67,10 @@ final class PCModel {
     private(set) var tryAgain: (@MainActor () async -> Void)?
     /// the PC took the last request and did not answer: it is there, what is shown stays
     private(set) var silent = false { didSet { if silent != oldValue { reachChanged() } } }
+    /// At the PC's address only a certificate was met that is not the paired PC's: another device, StarkLLM installed anew,
+    /// or a planned change of the certificate that this phone missed. The phone cannot tell these apart; pairing again helps
+    /// with the last two.
+    private(set) var otherDevice = false
     /// a short confirmation (not an error)
     var info: String?
     /// the questions that wait for this PC, oldest first
@@ -280,6 +284,7 @@ final class PCModel {
         if [.unreachable, .unreachableAway, .wrongPC, .pcOffline, .notReady, .tooManyTries].contains(problem) {
             hello = nil
             refusal = problem.refusesForNow ? problem : nil
+            otherDevice = problem == .wrongPC
             // what is shown is old now
             deadlinesOld()
         }
@@ -325,6 +330,15 @@ final class PCModel {
         hello = h
         silent = false
         return h
+    }
+
+    /// asked before something says that the PC cannot be reached: nil when it answers, else what is wrong now
+    func stillAway() async -> Error? {
+        do {
+            return try await askHello().signedIn ? nil : APIError(.notSignedIn)
+        } catch {
+            return error
+        }
     }
 
     /// The app is open again: "Connected" from before may not be true any more (#645). A PC that answers is only asked for

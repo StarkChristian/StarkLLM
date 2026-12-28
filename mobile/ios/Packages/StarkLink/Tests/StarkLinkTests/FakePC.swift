@@ -24,6 +24,12 @@ final class FakePC: @unchecked Sendable {
         get { lock.withLock { _helloExtra } }
         set { lock.withLock { _helloExtra = newValue } }
     }
+    /// 200, another status, or nil: hello is not answered
+    private var _helloStatus: Int? = 200
+    var helloStatus: Int? {
+        get { lock.withLock { _helloStatus } }
+        set { lock.withLock { _helloStatus = newValue } }
+    }
 
     /// the hello is refused: the PC takes this device on another id at the relay
     private var _wrongDevice = false
@@ -43,8 +49,8 @@ final class FakePC: @unchecked Sendable {
     var bodies: [String: String] { lock.withLock { _bodies } }
     func body(_ uri: String, _ text: String) { lock.withLock { _bodies[uri] = text } }
 
-    init(directKey: (id: [UInt8], secret: [UInt8])? = nil, group: EventLoopGroup = MultiThreadedEventLoopGroup.singleton) async throws {
-        let cert = try TestCertificate()
+    init(certificate cert: TestCertificate? = nil, directKey: (id: [UInt8], secret: [UInt8])? = nil, group: EventLoopGroup = MultiThreadedEventLoopGroup.singleton) async throws {
+        let cert = try cert ?? TestCertificate()
         certificate = cert
         var config = TLSConfiguration.makeServerConfiguration(certificateChain: [.certificate(cert.certificate)],
                                                               privateKey: .privateKey(cert.key))
@@ -158,7 +164,7 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
             if let uri = head?.uri, uri.hasPrefix("/api/v1/voice/") || uri.hasSuffix("/report"), bytes.count < 100_000 { bytes += buffer.readableBytesView }
             if head?.uri == "/api/v1/documents/9/upload", !refused, let head {
                 refused = true
-                send(context, .payloadTooLarge, #"{"error":"too-large"}"#)
+                send(context, .payloadTooLarge, #"{"detail":"File too large","reason":"too_large"}"#)
                 _ = head
             }
         case .end:
@@ -174,6 +180,8 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
         case "/phone/v1/hello" where pc()?.wrongDevice == true:
             send(context, .forbidden, #"{"error":"wrong-device"}"#)
         case "/phone/v1/hello":
+            guard let status = pc()?.helloStatus else { return }
+            guard status == 200 else { return send(context, .init(statusCode: status), #"{"error":"no"}"#) }
             send(context, .ok, #"{"pc_name":"Demo-PC","version":"2.7.0","device_id":"d1","signed_in":true,"level":"work","via":"home"\#(pc()?.helloExtra ?? "")}"#)
         case "/api/v1/chat/sessions/78", "/api/v1/chat/sessions/79":
             // an answer in eight pieces, 150 ms between them; 79 stops after the third
