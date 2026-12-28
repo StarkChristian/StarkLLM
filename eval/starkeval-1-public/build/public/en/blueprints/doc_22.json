@@ -1,0 +1,131 @@
+{
+ "key": "k2",
+ "type": "receipt",
+ "cluster": "school",
+ "desc": "speeding fine notice",
+ "sender": "Sheffield Central Ticket Office",
+ "facts": {
+  "authority": {
+   "label": "sender",
+   "text": "Sheffield Central Ticket Office",
+   "keys": [
+    "Sheffield Central Ticket Office"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "Simon Walsh, 87 Kingfisher Drive, S10 6ZZ Sheffield",
+   "keys": [
+    "Simon Walsh, 87 Kingfisher Drive, S10 6ZZ Sheffield"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "offence_date": {
+   "label": "date of the offence",
+   "text": "14 November 2026",
+   "keys": [
+    "14 November 2026",
+    "14 November",
+    "November 14",
+    "14/11/2026",
+    "14/11/2026",
+    "14 Nov 2026"
+   ],
+   "kind": "date",
+   "raw": "2026-11-14"
+  },
+  "place": {
+   "label": "place",
+   "text": "Sheffield",
+   "keys": [
+    "Sheffield"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "speed": {
+   "label": "measured speed",
+   "text": "74 km/h",
+   "keys": [
+    "74"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "limit": {
+   "label": "speed limit",
+   "text": "50 km/h",
+   "keys": [
+    "50"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "fine": {
+   "label": "fine",
+   "text": "£100.00",
+   "keys": [
+    "£100.00",
+    "100"
+   ],
+   "kind": "money",
+   "raw": 100.0
+  },
+  "points": {
+   "label": "penalty points",
+   "text": "3 penalty points",
+   "keys": [
+    "3 penalty points",
+    "3 points",
+    "three points"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "letter_date": {
+   "label": "date of this notice",
+   "text": "24 November 2026",
+   "keys": [
+    "24 November 2026",
+    "24 November",
+    "November 24",
+    "24/11/2026",
+    "24/11/2026",
+    "24 Nov 2026"
+   ],
+   "kind": "date",
+   "raw": "2026-11-24"
+  },
+  "pay_by": {
+   "label": "pay by",
+   "text": "11 December 2026",
+   "keys": [
+    "11 December 2026",
+    "11 December",
+    "December 11",
+    "11/12/2026",
+    "11/12/2026",
+    "11 Dec 2026"
+   ],
+   "kind": "date",
+   "raw": "2026-12-11"
+  }
+ },
+ "derived": {},
+ "absent": [
+  "parking"
+ ],
+ "notes": [],
+ "words": [
+  150,
+  300
+ ],
+ "sections": null,
+ "file": "doc_22.txt",
+ "lang": "en",
+ "split": "train",
+ "kit": "starkeval-1"
+}

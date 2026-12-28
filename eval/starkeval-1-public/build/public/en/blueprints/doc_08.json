@@ -1,0 +1,89 @@
+{
+ "key": "s2",
+ "type": "school",
+ "cluster": "school",
+ "desc": "letter from the nursery about a new monthly fee",
+ "sender": "Oakridline Nursery",
+ "facts": {
+  "nursery": {
+   "label": "sender (nursery)",
+   "text": "Oakridline Nursery",
+   "keys": [
+    "Oakridline Nursery"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "child": {
+   "label": "child",
+   "text": "Michael Walsh",
+   "keys": [
+    "Michael Walsh"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "23 November 2026",
+   "keys": [
+    "23 November 2026",
+    "23 November",
+    "November 23",
+    "23/11/2026",
+    "23/11/2026",
+    "23 Nov 2026"
+   ],
+   "kind": "date",
+   "raw": "2026-11-23"
+  },
+  "new_fee": {
+   "label": "new monthly fee",
+   "text": "£240.00",
+   "keys": [
+    "£240.00",
+    "240"
+   ],
+   "kind": "money",
+   "raw": 240
+  },
+  "effective": {
+   "label": "new fee applies from (date only, NO weekday)",
+   "text": "1 January 2027",
+   "keys": [
+    "1 January 2027",
+    "1 January",
+    "January 1",
+    "01/01/2027",
+    "1/1/2027",
+    "1 Jan 2027"
+   ],
+   "kind": "date",
+   "raw": "2027-01-01"
+  }
+ },
+ "derived": {
+  "weekday": {
+   "label": "weekday (do NOT state it)",
+   "text": "Friday",
+   "keys": [
+    "Friday"
+   ],
+   "kind": "text",
+   "raw": null
+  }
+ },
+ "absent": [
+  "weekday names"
+ ],
+ "notes": [],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_08.txt",
+ "lang": "en",
+ "split": "train",
+ "kit": "starkeval-1"
+}

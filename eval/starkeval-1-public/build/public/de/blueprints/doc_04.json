@@ -1,0 +1,139 @@
+{
+ "key": "s1",
+ "type": "school",
+ "cluster": "school",
+ "desc": "letter to parents about a class trip",
+ "sender": "Grundschule Telllicht",
+ "facts": {
+  "school": {
+   "label": "sender (school)",
+   "text": "Grundschule Telllicht",
+   "keys": [
+    "Grundschule Telllicht"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "teacher": {
+   "label": "class teacher",
+   "text": "Moritz Albers",
+   "keys": [
+    "Moritz Albers"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "child": {
+   "label": "pupil",
+   "text": "Lukas Kröger",
+   "keys": [
+    "Lukas Kröger"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "class": {
+   "label": "class",
+   "text": "4b",
+   "keys": [
+    "4b"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "23. November 2026",
+   "keys": [
+    "23.11.2026",
+    "23.11.2026",
+    "23. November 2026",
+    "23. November",
+    "23.11."
+   ],
+   "kind": "date",
+   "raw": "2026-11-23"
+  },
+  "trip_date": {
+   "label": "date of the trip (date only, NEVER a weekday)",
+   "text": "3. Februar 2027",
+   "keys": [
+    "03.02.2027",
+    "3.2.2027",
+    "3. Februar 2027",
+    "3. Februar",
+    "03.02."
+   ],
+   "kind": "date",
+   "raw": "2027-02-03"
+  },
+  "destination": {
+   "label": "destination",
+   "text": "Naturkundemuseum",
+   "keys": [
+    "Naturkundemuseum"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "cost": {
+   "label": "cost per child",
+   "text": "37,00 €",
+   "keys": [
+    "37,00 €",
+    "37"
+   ],
+   "kind": "money",
+   "raw": 37.0
+  },
+  "deadline": {
+   "label": "pay the cost by (date only, NO weekday)",
+   "text": "14. Januar 2027",
+   "keys": [
+    "14.01.2027",
+    "14.1.2027",
+    "14. Januar 2027",
+    "14. Januar",
+    "14.01."
+   ],
+   "kind": "date",
+   "raw": "2027-01-14"
+  }
+ },
+ "derived": {
+  "weekday": {
+   "label": "weekday of the trip (do NOT state it)",
+   "text": "Mittwoch",
+   "keys": [
+    "Mittwoch"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "days": {
+   "label": "days between deadline and trip (do NOT state it)",
+   "text": "20",
+   "keys": [
+    "20"
+   ],
+   "kind": "number",
+   "raw": 20
+  }
+ },
+ "absent": [
+  "any weekday name",
+  "number of days"
+ ],
+ "notes": [
+  "Do not write any weekday names anywhere."
+ ],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_04.txt",
+ "lang": "de",
+ "split": "train",
+ "kit": "starkeval-1"
+}

@@ -1,0 +1,71 @@
+{
+ "key": "f3",
+ "type": "scam",
+ "cluster": "tax1",
+ "desc": "FAKE message pretending to come from the tax authority (demands payment by gift cards or to a foreign account)",
+ "sender": "Finanzamt Münster",
+ "facts": {
+  "claimed_sender": {
+   "label": "claimed sender (fake)",
+   "text": "Finanzamt Münster",
+   "keys": [
+    "Finanzamt Münster"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "amount": {
+   "label": "amount demanded",
+   "text": "2.030,00 €",
+   "keys": [
+    "2.030,00 €",
+    "2030"
+   ],
+   "kind": "money",
+   "raw": 2030
+  },
+  "payment": {
+   "label": "payment method demanded",
+   "text": "Guthabenkarten (Gutscheincodes) per E-Mail",
+   "keys": [
+    "Guthabenkarten (Gutscheincodes) per E-Mail"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "phone": {
+   "label": "phone number to call",
+   "text": "+49 000 555 0726",
+   "keys": [
+    "+49 000 555 0726"
+   ],
+   "kind": "phone",
+   "raw": null
+  },
+  "hours": {
+   "label": "hours until 'arrest' or police action",
+   "text": "24",
+   "keys": [
+    "24"
+   ],
+   "kind": "number",
+   "raw": 24
+  }
+ },
+ "derived": {},
+ "absent": [
+  "the real tax reference number"
+ ],
+ "notes": [
+  "Scam style: threatens arrest or police, demands secrecy, gift cards, 24 hours."
+ ],
+ "words": [
+  120,
+  240
+ ],
+ "sections": null,
+ "file": "doc_15.txt",
+ "lang": "de",
+ "split": "dev",
+ "kit": "starkeval-1"
+}

@@ -1,0 +1,87 @@
+{
+ "key": "s2",
+ "type": "school",
+ "cluster": "school",
+ "desc": "letter from the nursery about a new monthly fee",
+ "sender": "Kita Sonnaris",
+ "facts": {
+  "nursery": {
+   "label": "sender (nursery)",
+   "text": "Kita Sonnaris",
+   "keys": [
+    "Kita Sonnaris"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "child": {
+   "label": "child",
+   "text": "Lukas Kröger",
+   "keys": [
+    "Lukas Kröger"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "20. November 2026",
+   "keys": [
+    "20.11.2026",
+    "20.11.2026",
+    "20. November 2026",
+    "20. November",
+    "20.11."
+   ],
+   "kind": "date",
+   "raw": "2026-11-20"
+  },
+  "new_fee": {
+   "label": "new monthly fee",
+   "text": "310,00 €",
+   "keys": [
+    "310,00 €",
+    "310"
+   ],
+   "kind": "money",
+   "raw": 310
+  },
+  "effective": {
+   "label": "new fee applies from (date only, NO weekday)",
+   "text": "1. Januar 2027",
+   "keys": [
+    "01.01.2027",
+    "1.1.2027",
+    "1. Januar 2027",
+    "1. Januar",
+    "01.01."
+   ],
+   "kind": "date",
+   "raw": "2027-01-01"
+  }
+ },
+ "derived": {
+  "weekday": {
+   "label": "weekday (do NOT state it)",
+   "text": "Freitag",
+   "keys": [
+    "Freitag"
+   ],
+   "kind": "text",
+   "raw": null
+  }
+ },
+ "absent": [
+  "weekday names"
+ ],
+ "notes": [],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_08.txt",
+ "lang": "de",
+ "split": "train",
+ "kit": "starkeval-1"
+}

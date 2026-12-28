@@ -1,0 +1,142 @@
+{
+ "key": "x1",
+ "type": "tax",
+ "cluster": "tax1",
+ "desc": "income tax assessment notice with a back-payment",
+ "sender": "Finanzamt Münster",
+ "facts": {
+  "authority": {
+   "label": "sender (tax authority)",
+   "text": "Finanzamt Münster",
+   "keys": [
+    "Finanzamt Münster"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "Lea Kröger, Talstraße 29, 48143 Münster",
+   "keys": [
+    "Lea Kröger, Talstraße 29, 48143 Münster"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "tax_no": {
+   "label": "tax reference number",
+   "text": "262/712/90268",
+   "keys": [
+    "262/712/90268"
+   ],
+   "kind": "code",
+   "raw": "262/712/90268"
+  },
+  "tax_year": {
+   "label": "tax year",
+   "text": "2025",
+   "keys": [
+    "2025"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "letter_date": {
+   "label": "date of this notice",
+   "text": "3. November 2026",
+   "keys": [
+    "03.11.2026",
+    "3.11.2026",
+    "3. November 2026",
+    "3. November",
+    "03.11."
+   ],
+   "kind": "date",
+   "raw": "2026-11-03"
+  },
+  "assessed": {
+   "label": "tax assessed",
+   "text": "4.180,00 €",
+   "keys": [
+    "4.180,00 €",
+    "4180"
+   ],
+   "kind": "money",
+   "raw": 4180
+  },
+  "prepaid": {
+   "label": "already paid in advance",
+   "text": "3.633,00 €",
+   "keys": [
+    "3.633,00 €",
+    "3633"
+   ],
+   "kind": "money",
+   "raw": 3633
+  },
+  "back_payment": {
+   "label": "amount still to pay",
+   "text": "547,00 €",
+   "keys": [
+    "547,00 €",
+    "547"
+   ],
+   "kind": "money",
+   "raw": 547
+  },
+  "pay_deadline": {
+   "label": "payment deadline (date only, NO weekday)",
+   "text": "14. Dezember 2026",
+   "keys": [
+    "14.12.2026",
+    "14.12.2026",
+    "14. Dezember 2026",
+    "14. Dezember",
+    "14.12."
+   ],
+   "kind": "date",
+   "raw": "2026-12-14"
+  },
+  "objection_rule": {
+   "label": "appeal period (copy this sentence)",
+   "text": "innerhalb eines Monats nach dem Datum dieses Bescheids",
+   "keys": [
+    "innerhalb eines Monats nach dem Datum dieses Bescheids"
+   ],
+   "kind": "text",
+   "raw": null
+  }
+ },
+ "derived": {
+  "objection_end": {
+   "label": "last day to appeal (do NOT state it)",
+   "text": "3. Dezember 2026",
+   "keys": [
+    "03.12.2026",
+    "3.12.2026",
+    "3. Dezember 2026",
+    "3. Dezember",
+    "03.12."
+   ],
+   "kind": "date",
+   "raw": "2026-12-03"
+  }
+ },
+ "absent": [
+  "name of a clerk or case worker",
+  "weekday names",
+  "explicit last date for an appeal"
+ ],
+ "notes": [
+  "Give the appeal period only as the sentence in 'appeal period', no calendar date for it."
+ ],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_25.txt",
+ "lang": "de",
+ "split": "dev",
+ "kit": "starkeval-1"
+}

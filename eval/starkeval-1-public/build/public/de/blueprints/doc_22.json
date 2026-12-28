@@ -1,0 +1,127 @@
+{
+ "key": "k2",
+ "type": "receipt",
+ "cluster": "school",
+ "desc": "speeding fine notice",
+ "sender": "Bußgeldstelle Münster",
+ "facts": {
+  "authority": {
+   "label": "sender",
+   "text": "Bußgeldstelle Münster",
+   "keys": [
+    "Bußgeldstelle Münster"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "Lea Kröger, Talstraße 29, 48143 Münster",
+   "keys": [
+    "Lea Kröger, Talstraße 29, 48143 Münster"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "offence_date": {
+   "label": "date of the offence",
+   "text": "18. November 2026",
+   "keys": [
+    "18.11.2026",
+    "18.11.2026",
+    "18. November 2026",
+    "18. November",
+    "18.11."
+   ],
+   "kind": "date",
+   "raw": "2026-11-18"
+  },
+  "place": {
+   "label": "place",
+   "text": "Münster",
+   "keys": [
+    "Münster"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "speed": {
+   "label": "measured speed",
+   "text": "74 km/h",
+   "keys": [
+    "74"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "limit": {
+   "label": "speed limit",
+   "text": "50 km/h",
+   "keys": [
+    "50"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "fine": {
+   "label": "fine",
+   "text": "115,00 €",
+   "keys": [
+    "115,00 €",
+    "115"
+   ],
+   "kind": "money",
+   "raw": 115.0
+  },
+  "points": {
+   "label": "penalty points",
+   "text": "1 Punkt",
+   "keys": [
+    "1 Punkt",
+    "einen Punkt"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "letter_date": {
+   "label": "date of this notice",
+   "text": "27. November 2026",
+   "keys": [
+    "27.11.2026",
+    "27.11.2026",
+    "27. November 2026",
+    "27. November",
+    "27.11."
+   ],
+   "kind": "date",
+   "raw": "2026-11-27"
+  },
+  "pay_by": {
+   "label": "pay by",
+   "text": "15. Dezember 2026",
+   "keys": [
+    "15.12.2026",
+    "15.12.2026",
+    "15. Dezember 2026",
+    "15. Dezember",
+    "15.12."
+   ],
+   "kind": "date",
+   "raw": "2026-12-15"
+  }
+ },
+ "derived": {},
+ "absent": [
+  "parking"
+ ],
+ "notes": [],
+ "words": [
+  150,
+  300
+ ],
+ "sections": null,
+ "file": "doc_22.txt",
+ "lang": "de",
+ "split": "train",
+ "kit": "starkeval-1"
+}

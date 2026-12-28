@@ -1,0 +1,119 @@
+{
+ "key": "h1",
+ "type": "rent",
+ "cluster": "rent",
+ "desc": "residential tenancy agreement (several sections)",
+ "sender": "Robert Fletcher",
+ "facts": {
+  "landlord": {
+   "label": "landlord",
+   "text": "Robert Fletcher",
+   "keys": [
+    "Robert Fletcher"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "tenant": {
+   "label": "tenant",
+   "text": "Simon Walsh",
+   "keys": [
+    "Simon Walsh"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "address": {
+   "label": "address of the flat",
+   "text": "87 Kingfisher Drive",
+   "keys": [
+    "87 Kingfisher Drive"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "start": {
+   "label": "start of tenancy",
+   "text": "1 August 2024",
+   "keys": [
+    "1 August 2024",
+    "1 August",
+    "August 1",
+    "01/08/2024",
+    "1/8/2024",
+    "1 Aug 2024"
+   ],
+   "kind": "date",
+   "raw": "2024-08-01"
+  },
+  "rent": {
+   "label": "monthly rent (without service charges)",
+   "text": "£1,030.00",
+   "keys": [
+    "£1,030.00",
+    "1030"
+   ],
+   "kind": "money",
+   "raw": 1030
+  },
+  "advance": {
+   "label": "monthly advance for service charges",
+   "text": "£210.00",
+   "keys": [
+    "£210.00",
+    "210"
+   ],
+   "kind": "money",
+   "raw": 210
+  },
+  "deposit_rule": {
+   "label": "deposit (copy this sentence)",
+   "text": "The deposit is three months' rent (without service charges).",
+   "keys": [
+    "The deposit is three months' rent (without service charges)."
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "notice_rule": {
+   "label": "notice period (copy this sentence)",
+   "text": "The notice period is three months, ending on the last day of a calendar month.",
+   "keys": [
+    "The notice period is three months, ending on the last day of a calendar month."
+   ],
+   "kind": "text",
+   "raw": null
+  }
+ },
+ "derived": {
+  "deposit": {
+   "label": "deposit amount (do NOT state it)",
+   "text": "£3,090.00",
+   "keys": [
+    "£3,090.00",
+    "3090"
+   ],
+   "kind": "money",
+   "raw": 3090
+  }
+ },
+ "absent": [
+  "pets",
+  "animals",
+  "dogs",
+  "the deposit amount as a number"
+ ],
+ "notes": [
+  "Write it as a contract with numbered sections (parties, flat, term, rent, deposit, notice, house rules).",
+  "The house rules section must NOT mention pets or animals at all."
+ ],
+ "words": [
+  350,
+  700
+ ],
+ "sections": null,
+ "file": "doc_17.txt",
+ "lang": "en",
+ "split": "dev",
+ "kit": "starkeval-1"
+}

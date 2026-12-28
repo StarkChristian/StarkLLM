@@ -1,0 +1,101 @@
+{
+ "key": "d2",
+ "type": "doctor",
+ "cluster": "doctor",
+ "desc": "prescription and medication plan",
+ "sender": "Dr Hannah Price",
+ "facts": {
+  "doctor": {
+   "label": "doctor",
+   "text": "Dr Hannah Price",
+   "keys": [
+    "Dr Hannah Price"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "patient": {
+   "label": "patient",
+   "text": "Simon Walsh",
+   "keys": [
+    "Simon Walsh"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "medication": {
+   "label": "medication",
+   "text": "vitamin D3 1000 IU",
+   "keys": [
+    "vitamin D3 1000 IU"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "times": {
+   "label": "how often a day",
+   "text": "once a day",
+   "keys": [
+    "once a day"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "start": {
+   "label": "first day of intake",
+   "text": "7 November 2026",
+   "keys": [
+    "7 November 2026",
+    "7 November",
+    "November 7",
+    "07/11/2026",
+    "7/11/2026",
+    "7 Nov 2026"
+   ],
+   "kind": "date",
+   "raw": "2026-11-07"
+  },
+  "duration": {
+   "label": "duration",
+   "text": "8 weeks",
+   "keys": [
+    "8 week",
+    "8 weeks"
+   ],
+   "kind": "duration",
+   "raw": 8
+  }
+ },
+ "derived": {
+  "last_day": {
+   "label": "last day of intake (do NOT state it)",
+   "text": "1 January 2027",
+   "keys": [
+    "1 January 2027",
+    "1 January",
+    "January 1",
+    "01/01/2027",
+    "1/1/2027",
+    "1 Jan 2027"
+   ],
+   "kind": "date",
+   "raw": "2027-01-01"
+  }
+ },
+ "absent": [
+  "end date of the intake",
+  "blood pressure"
+ ],
+ "notes": [
+  "Do NOT state the last day of intake; give only the first day and the duration."
+ ],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_11.txt",
+ "lang": "en",
+ "split": "train",
+ "kit": "starkeval-1"
+}

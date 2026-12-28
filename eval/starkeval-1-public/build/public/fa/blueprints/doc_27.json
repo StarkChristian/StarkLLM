@@ -1,0 +1,112 @@
+{
+ "key": "i2",
+ "type": "insurance",
+ "cluster": "insurance",
+ "desc": "premium increase letter",
+ "sender": "بیمه آسمانپویا",
+ "facts": {
+  "insurer": {
+   "label": "sender (insurer)",
+   "text": "بیمه آسمانپویا",
+   "keys": [
+    "بیمه آسمانپویا"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "مریم قاسمی، مشهد، کوچه نسترن، پلاک ۴۲، کد پستی ۹۱۷۷۰۰۰۰۰۰",
+   "keys": [
+    "مریم قاسمی، مشهد، کوچه نسترن، پلاک ۴۲، کد پستی ۹۱۷۷۰۰۰۰۰۰"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "policy_no": {
+   "label": "policy / membership number",
+   "text": "۱۷۰۰۴۷۸۶۷",
+   "keys": [
+    "170047867"
+   ],
+   "kind": "code",
+   "raw": "170047867"
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "۱۹ آبان ۱۴۰۵",
+   "keys": [
+    "1405/08/19",
+    "1405/8/19",
+    "19 آبان 1405",
+    "19 آبان",
+    "1405-08-19"
+   ],
+   "kind": "date",
+   "raw": "2026-11-10"
+  },
+  "old_premium": {
+   "label": "current monthly premium",
+   "text": "۳۰٬۱۲۰٬۰۰۰ ریال",
+   "keys": [
+    "۳۰٬۱۲۰٬۰۰۰ ریال",
+    "30120000",
+    "3,012,000 تومان"
+   ],
+   "kind": "money",
+   "raw": 30120000
+  },
+  "new_premium": {
+   "label": "new monthly premium",
+   "text": "۳۶٬۲۱۰٬۰۰۰ ریال",
+   "keys": [
+    "۳۶٬۲۱۰٬۰۰۰ ریال",
+    "36210000",
+    "3,621,000 تومان"
+   ],
+   "kind": "money",
+   "raw": 36210000
+  },
+  "effective": {
+   "label": "new premium applies from",
+   "text": "۱ بهمن ۱۴۰۵",
+   "keys": [
+    "1405/11/01",
+    "1405/11/1",
+    "1 بهمن 1405",
+    "1 بهمن",
+    "1405-11-01"
+   ],
+   "kind": "date",
+   "raw": "2027-01-21"
+  },
+  "cancel_until": {
+   "label": "special right to cancel until",
+   "text": "۱۴۰۵/۱۰/۳۰",
+   "keys": [
+    "1405/10/30",
+    "1405/10/30",
+    "30 دی 1405",
+    "30 دی",
+    "1405-10-30"
+   ],
+   "kind": "date",
+   "raw": "2027-01-20"
+  }
+ },
+ "derived": {},
+ "absent": [
+  "yearly amounts",
+  "number of days"
+ ],
+ "notes": [],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_27.txt",
+ "lang": "fa",
+ "split": "dev",
+ "kit": "starkeval-1"
+}

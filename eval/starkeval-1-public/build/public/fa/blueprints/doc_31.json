@@ -1,0 +1,80 @@
+{
+ "key": "d1",
+ "type": "doctor",
+ "cluster": "doctor",
+ "desc": "letter from the family doctor about blood test results",
+ "sender": "دکتر مریم یزدانی",
+ "facts": {
+  "doctor": {
+   "label": "doctor",
+   "text": "دکتر مریم یزدانی",
+   "keys": [
+    "دکتر مریم یزدانی"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "patient": {
+   "label": "patient",
+   "text": "مریم قاسمی",
+   "keys": [
+    "مریم قاسمی"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "۱۳ آبان ۱۴۰۵",
+   "keys": [
+    "1405/08/13",
+    "1405/8/13",
+    "13 آبان 1405",
+    "13 آبان",
+    "1405-08-13"
+   ],
+   "kind": "date",
+   "raw": "2026-11-04"
+  },
+  "diagnosis": {
+   "label": "diagnosis",
+   "text": "کم‌خونی فقر آهن",
+   "keys": [
+    "فقر آهن",
+    "کمبود آهن",
+    "کم خونی"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "follow_up": {
+   "label": "follow-up appointment",
+   "text": "۲۵ آذر ۱۴۰۵",
+   "keys": [
+    "1405/09/25",
+    "1405/9/25",
+    "25 آذر 1405",
+    "25 آذر",
+    "1405-09-25"
+   ],
+   "kind": "date",
+   "raw": "2026-12-16"
+  }
+ },
+ "derived": {},
+ "absent": [
+  "blood pressure",
+  "eyes",
+  "medication doses"
+ ],
+ "notes": [],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_31.txt",
+ "lang": "fa",
+ "split": "train",
+ "kit": "starkeval-1"
+}

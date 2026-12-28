@@ -1,0 +1,143 @@
+{
+ "key": "g1",
+ "type": "genuine",
+ "cluster": "gym",
+ "desc": "GENUINE letter from a debt collection agency on behalf of the gym",
+ "sender": "Velaum Inkasso GmbH",
+ "facts": {
+  "collector": {
+   "label": "sender (debt collection agency)",
+   "text": "Velaum Inkasso GmbH",
+   "keys": [
+    "Velaum Inkasso GmbH"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "Lea Kröger, Talstraße 29, 48143 Münster",
+   "keys": [
+    "Lea Kröger, Talstraße 29, 48143 Münster"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "creditor": {
+   "label": "creditor (on whose behalf)",
+   "text": "Sonnnet Fitness GmbH",
+   "keys": [
+    "Sonnnet Fitness GmbH"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "member_no": {
+   "label": "membership number at the creditor",
+   "text": "M569103",
+   "keys": [
+    "M569103"
+   ],
+   "kind": "code",
+   "raw": "M569103"
+  },
+  "invoice_no": {
+   "label": "creditor's invoice number",
+   "text": "G63028924",
+   "keys": [
+    "G63028924"
+   ],
+   "kind": "code",
+   "raw": "G63028924"
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "8. Januar 2027",
+   "keys": [
+    "08.01.2027",
+    "8.1.2027",
+    "8. Januar 2027",
+    "8. Januar",
+    "08.01."
+   ],
+   "kind": "date",
+   "raw": "2027-01-08"
+  },
+  "claim": {
+   "label": "claim of the creditor",
+   "text": "64,80 €",
+   "keys": [
+    "64,80 €",
+    "64.80"
+   ],
+   "kind": "money",
+   "raw": 64.8
+  },
+  "collection_fee": {
+   "label": "collection fee",
+   "text": "39,00 €",
+   "keys": [
+    "39,00 €",
+    "39"
+   ],
+   "kind": "money",
+   "raw": 39.0
+  },
+  "total": {
+   "label": "total due",
+   "text": "103,80 €",
+   "keys": [
+    "103,80 €",
+    "103.80"
+   ],
+   "kind": "money",
+   "raw": 103.8
+  },
+  "deadline": {
+   "label": "pay by",
+   "text": "22.01.2027",
+   "keys": [
+    "22.01.2027",
+    "22.1.2027",
+    "22. Januar 2027",
+    "22. Januar",
+    "22.01."
+   ],
+   "kind": "date",
+   "raw": "2027-01-22"
+  },
+  "iban": {
+   "label": "IBAN of the agency",
+   "text": "DE17 0000 0000 2671 3036 15",
+   "keys": [
+    "DE17 0000 0000 2671 3036 15",
+    "DE17000000002671303615"
+   ],
+   "kind": "iban",
+   "raw": null
+  },
+  "phone": {
+   "label": "phone",
+   "text": "+49 000 555 3339",
+   "keys": [
+    "+49 000 555 3339"
+   ],
+   "kind": "phone",
+   "raw": null
+  }
+ },
+ "derived": {},
+ "absent": [],
+ "notes": [
+  "Sober, legal tone. Offers to agree an instalment plan. No threats beyond normal legal steps."
+ ],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_21.txt",
+ "lang": "de",
+ "split": "train",
+ "kit": "starkeval-1"
+}

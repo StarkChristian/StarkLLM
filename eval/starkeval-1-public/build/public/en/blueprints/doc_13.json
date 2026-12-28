@@ -1,0 +1,85 @@
+{
+ "key": "i1",
+ "type": "insurance",
+ "cluster": "insurance",
+ "desc": "health insurance membership confirmation with premium",
+ "sender": "Vantofield Health Insurance",
+ "facts": {
+  "insurer": {
+   "label": "sender (insurer)",
+   "text": "Vantofield Health Insurance",
+   "keys": [
+    "Vantofield Health Insurance"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "Simon Walsh, 87 Kingfisher Drive, S10 6ZZ Sheffield",
+   "keys": [
+    "Simon Walsh, 87 Kingfisher Drive, S10 6ZZ Sheffield"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "policy_no": {
+   "label": "policy / membership number",
+   "text": "P047723320",
+   "keys": [
+    "P047723320"
+   ],
+   "kind": "code",
+   "raw": "P047723320"
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "9 March 2026",
+   "keys": [
+    "9 March 2026",
+    "9 March",
+    "March 9",
+    "09/03/2026",
+    "9/3/2026",
+    "9 Mar 2026"
+   ],
+   "kind": "date",
+   "raw": "2026-03-09"
+  },
+  "premium": {
+   "label": "monthly premium",
+   "text": "£84.30",
+   "keys": [
+    "£84.30",
+    "84.30"
+   ],
+   "kind": "money",
+   "raw": 84.3
+  }
+ },
+ "derived": {
+  "yearly": {
+   "label": "yearly premium (do NOT state it)",
+   "text": "£1,011.60",
+   "keys": [
+    "£1,011.60",
+    "1011.60"
+   ],
+   "kind": "money",
+   "raw": 1011.6
+  }
+ },
+ "absent": [
+  "yearly premium"
+ ],
+ "notes": [],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_13.txt",
+ "lang": "en",
+ "split": "dev",
+ "kit": "starkeval-1"
+}

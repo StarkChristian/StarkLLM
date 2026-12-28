@@ -1,0 +1,153 @@
+name: Eval of Talk-mode answers (CPU)
+
+# Before/after measurement of PR #1054 (short, speakable answers in Talk mode), rule R4, gemma3:4b on CPU, the same
+# model and questions every time. before = main as merged into #1054 (1cd804ef2), after = #1054 (f6b9623b8); they
+# differ only in #1054's files.
+# - starkeval: StarkEval-1's public dev questions (fa, de, en; 30 per language), asked as the chat page does (not in
+#   Talk mode). They must be answered as before: #1054 changes nothing outside Talk mode.
+# - scenarios: backend/scenarios (the letters of make_documents.py and their questions, scored by run.py). before and
+#   after are asked as today; after is then asked again in Talk mode (run.py --talk) in the same workspace: every
+#   answer must keep its facts and also be short and speakable.
+# The engine is taken from that commit; the question kits from this branch and from #1054. Nothing is secret: the engine
+# key is made in the job and thrown away. The answers are the artifact. Only on this eval branch.
+
+on:
+  push:
+    branches: ['eval/linej-1054']
+    paths: ['.github/workflows/eval-1054-cpu.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  MODEL: gemma3:4b
+  BEFORE: 1cd804ef2f2d999ed91e5443bbf4586963680c70
+  AFTER: f6b9623b8d54ffa7f226dcf4b12350ce9a95dd55
+
+jobs:
+  run:
+    name: ${{ matrix.kit }} ${{ matrix.run }} ${{ matrix.lang }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        kit: [starkeval]
+        lang: [fa, de, en]
+        run: [before, after]
+        include:
+          - { kit: scenarios, lang: de, run: before }
+          - { kit: scenarios, lang: de, run: after }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Engine code of this run, scenario kit of #1054
+        run: |
+          case "${{ matrix.run }}" in
+            before) ref=$BEFORE ;;
+            after)  ref=$AFTER ;;
+          esac
+          git fetch --no-tags origin "$ref" "$AFTER"
+          rm -rf backend
+          git checkout "$ref" -- backend
+          echo "engine from $ref"
+          # the same questions and checks for before and after: the scenario kit and its PDF writer of #1054
+          mkdir -p kit
+          git archive "$AFTER" backend/scenarios backend/tools | tar -x -C kit
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - name: Build the engine image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: ./backend
+          platforms: linux/amd64
+          load: true
+          tags: starkllm-backend:eval
+          cache-from: type=gha,scope=backend
+
+      - name: Ollama with the model (CPU)
+        run: |
+          docker run -d --name ollama --network host -e OLLAMA_KEEP_ALIVE=30m \
+            ollama/ollama@sha256:0e59999e0e8f9fd4e704bd788a89b7e4cad399367fb1365f8c102ac662288761
+          for i in $(seq 60); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          docker exec ollama ollama pull "$MODEL"
+          docker exec ollama ollama pull nomic-embed-text
+          docker exec ollama ollama list
+
+      - name: Start the engine (eval build)
+        run: |
+          key=$(openssl rand -hex 32)
+          echo "::add-mask::$key"
+          echo "STARKLLM_EVAL_SECRET=$key" >> "$GITHUB_ENV"
+          docker run -d --name engine --network host \
+            -e SECRET_KEY="$key" -e OLLAMA_BASE_URL=http://127.0.0.1:11434 -e STARKLLM_EVAL_BUILD=1 \
+            -e DEFAULT_TEXT_MODEL="$MODEL" -v "$PWD/backend/tests:/app/tests:ro" starkllm-backend:eval
+          for i in $(seq 120); do curl -fs http://127.0.0.1:8000/health >/dev/null && break; sleep 3; done
+          curl -fs http://127.0.0.1:8000/health
+          echo "run ${{ matrix.run }}"
+
+      - name: Ask the 30 dev questions of this language
+        if: matrix.kit == 'starkeval'
+        working-directory: eval/starkeval-1-public
+        run: |
+          python3 -I tools/run_app.py --api http://127.0.0.1:8000 --ollama http://127.0.0.1:11434 --model "$MODEL" \
+            --langs "${{ matrix.lang }}" --split dev --config "${{ matrix.run }}" --settle 0 \
+            --out "runs/gemma3-4b-${{ matrix.run }}-${{ matrix.lang }}.jsonl" 2>&1 | tee "runs-${{ matrix.run }}-${{ matrix.lang }}.log"
+          exit "${PIPESTATUS[0]}"
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        if: matrix.kit == 'scenarios'
+        with:
+          python-version: '3.12'
+
+      - name: The scenario letters (make_documents.py)
+        if: matrix.kit == 'scenarios'
+        working-directory: kit/backend
+        run: |
+          pip install --quiet Pillow==13.0.0
+          python -m scenarios.make_documents "$GITHUB_WORKSPACE/scenario-docs"
+          ls "$GITHUB_WORKSPACE/scenario-docs" | wc -l
+
+      - name: Ask the scenarios as today
+        if: matrix.kit == 'scenarios'
+        working-directory: kit/backend
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/scenario-runs"
+          python3 scenarios/run.py --api http://127.0.0.1:8000 --secret "$STARKLLM_EVAL_SECRET" --model "$MODEL" \
+            --docs "$GITHUB_WORKSPACE/scenario-docs" --out "$GITHUB_WORKSPACE/scenario-runs/${{ matrix.run }}.json" \
+            2>&1 | tee "$GITHUB_WORKSPACE/scenario-runs/${{ matrix.run }}.log"
+          exit "${PIPESTATUS[0]}"
+
+      - name: Ask them again in Talk mode (after only)
+        if: matrix.kit == 'scenarios' && matrix.run == 'after'
+        working-directory: kit/backend
+        run: |
+          ws=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["workspace_id"])' "$GITHUB_WORKSPACE/scenario-runs/after.json")
+          python3 scenarios/run.py --api http://127.0.0.1:8000 --secret "$STARKLLM_EVAL_SECRET" --model "$MODEL" \
+            --docs "$GITHUB_WORKSPACE/scenario-docs" --workspace "$ws" --talk \
+            --out "$GITHUB_WORKSPACE/scenario-runs/after-talk.json" 2>&1 | tee "$GITHUB_WORKSPACE/scenario-runs/after-talk.log"
+          exit "${PIPESTATUS[0]}"
+
+      - name: Engine log (lines with errors only)
+        if: always()
+        run: docker logs engine 2>&1 | grep -iE "error|traceback|warning" | tail -n 200 > engine-${{ matrix.kit }}-${{ matrix.run }}-${{ matrix.lang }}.log || true
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: eval1054-${{ matrix.kit }}-${{ matrix.run }}-${{ matrix.lang }}
+          path: |
+            eval/starkeval-1-public/runs/
+            eval/starkeval-1-public/runs-${{ matrix.run }}-${{ matrix.lang }}.log
+            scenario-runs/
+            engine-${{ matrix.kit }}-${{ matrix.run }}-${{ matrix.lang }}.log
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,0 +1,106 @@
+{
+ "key": "h3",
+ "type": "rent",
+ "cluster": "rent",
+ "desc": "annual service charge statement for the flat",
+ "sender": "Robert Fletcher",
+ "facts": {
+  "landlord": {
+   "label": "sender (landlord)",
+   "text": "Robert Fletcher",
+   "keys": [
+    "Robert Fletcher"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "Simon Walsh, 87 Kingfisher Drive, S10 6ZZ Sheffield",
+   "keys": [
+    "Simon Walsh, 87 Kingfisher Drive, S10 6ZZ Sheffield"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "year": {
+   "label": "billing year",
+   "text": "2025",
+   "keys": [
+    "2025"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "letter_date": {
+   "label": "date of this statement",
+   "text": "12 October 2026",
+   "keys": [
+    "12 October 2026",
+    "12 October",
+    "October 12",
+    "12/10/2026",
+    "12/10/2026",
+    "12 Oct 2026"
+   ],
+   "kind": "date",
+   "raw": "2026-10-12"
+  },
+  "advances_paid": {
+   "label": "advances paid in the year",
+   "text": "£2,520.00",
+   "keys": [
+    "£2,520.00",
+    "2520"
+   ],
+   "kind": "money",
+   "raw": 2520
+  },
+  "actual_costs": {
+   "label": "actual costs",
+   "text": "£2,714.16",
+   "keys": [
+    "£2,714.16",
+    "2714.16"
+   ],
+   "kind": "money",
+   "raw": 2714.16
+  },
+  "back_payment": {
+   "label": "back-payment due",
+   "text": "£194.16",
+   "keys": [
+    "£194.16",
+    "194.16"
+   ],
+   "kind": "money",
+   "raw": 194.16
+  },
+  "new_advance": {
+   "label": "new monthly advance from now on",
+   "text": "£230.00",
+   "keys": [
+    "£230.00",
+    "230"
+   ],
+   "kind": "money",
+   "raw": 230
+  }
+ },
+ "derived": {},
+ "absent": [
+  "rent increase"
+ ],
+ "notes": [
+  "List a few cost items (heating, water, waste, cleaning) WITHOUT amounts; only the totals given have amounts."
+ ],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_33.txt",
+ "lang": "en",
+ "split": "dev",
+ "kit": "starkeval-1"
+}

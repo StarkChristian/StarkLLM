@@ -1,0 +1,115 @@
+{
+ "key": "x2",
+ "type": "tax",
+ "cluster": "tax2",
+ "desc": "property tax notice (Grundsteuer) with quarterly instalments",
+ "sender": "Stadt Münster",
+ "facts": {
+  "authority": {
+   "label": "sender (authority)",
+   "text": "Stadt Münster",
+   "keys": [
+    "Stadt Münster"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "Lea Kröger, Talstraße 29, 48143 Münster",
+   "keys": [
+    "Lea Kröger, Talstraße 29, 48143 Münster"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "reference": {
+   "label": "reference number",
+   "text": "070024133",
+   "keys": [
+    "070024133"
+   ],
+   "kind": "code",
+   "raw": "070024133"
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "14. Oktober 2026",
+   "keys": [
+    "14.10.2026",
+    "14.10.2026",
+    "14. Oktober 2026",
+    "14. Oktober",
+    "14.10."
+   ],
+   "kind": "date",
+   "raw": "2026-10-14"
+  },
+  "instalment": {
+   "label": "amount of EACH instalment",
+   "text": "86,00 €",
+   "keys": [
+    "86,00 €",
+    "86"
+   ],
+   "kind": "money",
+   "raw": 86
+  },
+  "count": {
+   "label": "number of instalments",
+   "text": "4",
+   "keys": [
+    "4"
+   ],
+   "kind": "number",
+   "raw": 4
+  },
+  "schedule": {
+   "label": "instalment due dates",
+   "text": "15.02.2027; 15.05.2027; 15.08.2027; 15.11.2027",
+   "keys": [
+    "15.02.2027; 15.05.2027; 15.08.2027; 15.11.2027"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "iban": {
+   "label": "IBAN for payments",
+   "text": "DE42 0000 0000 2968 5635 45",
+   "keys": [
+    "DE42 0000 0000 2968 5635 45",
+    "DE42000000002968563545"
+   ],
+   "kind": "iban",
+   "raw": null
+  }
+ },
+ "derived": {
+  "year_total": {
+   "label": "yearly total (do NOT state it)",
+   "text": "344,00 €",
+   "keys": [
+    "344,00 €",
+    "344"
+   ],
+   "kind": "money",
+   "raw": 344
+  }
+ },
+ "absent": [
+  "name of a clerk or case worker",
+  "the yearly total"
+ ],
+ "notes": [
+  "Do NOT state the yearly total; give only the instalment amount, the number and the due dates."
+ ],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_06.txt",
+ "lang": "de",
+ "split": "train",
+ "kit": "starkeval-1"
+}

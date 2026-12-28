@@ -1,0 +1,54 @@
+{
+ "key": "f4",
+ "type": "scam",
+ "cluster": "parcel",
+ "desc": "FAKE text message (SMS) about a parcel held for a customs fee",
+ "sender": "Oakridwater Parcels",
+ "facts": {
+  "claimed_sender": {
+   "label": "claimed sender (fake)",
+   "text": "Oakridwater Parcels",
+   "keys": [
+    "Oakridwater Parcels"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "fee": {
+   "label": "customs fee demanded",
+   "text": "£2.99",
+   "keys": [
+    "£2.99",
+    "2.99"
+   ],
+   "kind": "money",
+   "raw": 2.99
+  },
+  "link": {
+   "label": "link",
+   "text": "https://oakridwater-parcels-track.example/pay",
+   "keys": [
+    "https://oakridwater-parcels-track.example/pay"
+   ],
+   "kind": "text",
+   "raw": null
+  }
+ },
+ "derived": {},
+ "absent": [
+  "tracking number",
+  "recipient name"
+ ],
+ "notes": [
+  "Short SMS, 2-4 sentences."
+ ],
+ "words": [
+  25,
+  70
+ ],
+ "sections": null,
+ "file": "doc_18.txt",
+ "lang": "en",
+ "split": "dev",
+ "kit": "starkeval-1"
+}

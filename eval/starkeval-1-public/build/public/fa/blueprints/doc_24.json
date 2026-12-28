@@ -1,0 +1,144 @@
+{
+ "key": "r3",
+ "type": "reminder",
+ "cluster": "gym",
+ "desc": "SECOND and final payment reminder for the same unpaid gym fees",
+ "sender": "باشگاه ورزشی پرنیانفر",
+ "facts": {
+  "provider": {
+   "label": "sender",
+   "text": "باشگاه ورزشی پرنیانفر",
+   "keys": [
+    "باشگاه ورزشی پرنیانفر"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "مریم قاسمی، مشهد، کوچه نسترن، پلاک ۴۲، کد پستی ۹۱۷۷۰۰۰۰۰۰",
+   "keys": [
+    "مریم قاسمی، مشهد، کوچه نسترن، پلاک ۴۲، کد پستی ۹۱۷۷۰۰۰۰۰۰"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "member_no": {
+   "label": "membership number",
+   "text": "M۳۳۶۶۱۶",
+   "keys": [
+    "M336616"
+   ],
+   "kind": "code",
+   "raw": "M336616"
+  },
+  "invoice_no": {
+   "label": "invoice number",
+   "text": "G۹۶۶۸۶۳۸۹",
+   "keys": [
+    "G96686389"
+   ],
+   "kind": "code",
+   "raw": "G96686389"
+  },
+  "open_amount": {
+   "label": "unpaid membership fees for two months",
+   "text": "۲۹٬۸۸۰٬۰۰۰ ریال",
+   "keys": [
+    "۲۹٬۸۸۰٬۰۰۰ ریال",
+    "29880000",
+    "2,988,000 تومان"
+   ],
+   "kind": "money",
+   "raw": 29880000
+  },
+  "letter_date": {
+   "label": "date of this letter",
+   "text": "۲۴ آذر ۱۴۰۵",
+   "keys": [
+    "1405/09/24",
+    "1405/9/24",
+    "24 آذر 1405",
+    "24 آذر",
+    "1405-09-24"
+   ],
+   "kind": "date",
+   "raw": "2026-12-15"
+  },
+  "first_reminder_date": {
+   "label": "date of the first reminder",
+   "text": "۳ آذر ۱۴۰۵",
+   "keys": [
+    "1405/09/03",
+    "1405/9/3",
+    "3 آذر 1405",
+    "3 آذر",
+    "1405-09-03"
+   ],
+   "kind": "date",
+   "raw": "2026-11-24"
+  },
+  "fee1": {
+   "label": "fee of the first reminder",
+   "text": "۳٬۰۰۰٬۰۰۰ ریال",
+   "keys": [
+    "۳٬۰۰۰٬۰۰۰ ریال",
+    "3000000",
+    "300,000 تومان"
+   ],
+   "kind": "money",
+   "raw": 3000000
+  },
+  "fee2": {
+   "label": "fee of this second reminder",
+   "text": "۶٬۰۰۰٬۰۰۰ ریال",
+   "keys": [
+    "۶٬۰۰۰٬۰۰۰ ریال",
+    "6000000",
+    "600,000 تومان"
+   ],
+   "kind": "money",
+   "raw": 6000000
+  },
+  "total": {
+   "label": "new total to pay",
+   "text": "۳۸٬۸۸۰٬۰۰۰ ریال",
+   "keys": [
+    "۳۸٬۸۸۰٬۰۰۰ ریال",
+    "38880000",
+    "3,888,000 تومان"
+   ],
+   "kind": "money",
+   "raw": 38880000
+  },
+  "deadline": {
+   "label": "pay by",
+   "text": "۱۴۰۵/۱۰/۰۱",
+   "keys": [
+    "1405/10/01",
+    "1405/10/1",
+    "1 دی 1405",
+    "1 دی",
+    "1405-10-01"
+   ],
+   "kind": "date",
+   "raw": "2026-12-22"
+  }
+ },
+ "derived": {},
+ "absent": [
+  "interest rate"
+ ],
+ "notes": [
+  "Say that the account will be passed to a debt collection agency if unpaid."
+ ],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_24.txt",
+ "lang": "fa",
+ "split": "train",
+ "kit": "starkeval-1"
+}

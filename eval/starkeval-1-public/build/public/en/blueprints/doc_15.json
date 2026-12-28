@@ -1,0 +1,71 @@
+{
+ "key": "f3",
+ "type": "scam",
+ "cluster": "tax1",
+ "desc": "FAKE message pretending to come from the tax authority (demands payment by gift cards or to a foreign account)",
+ "sender": "National Tax Office",
+ "facts": {
+  "claimed_sender": {
+   "label": "claimed sender (fake)",
+   "text": "National Tax Office",
+   "keys": [
+    "National Tax Office"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "amount": {
+   "label": "amount demanded",
+   "text": "£1,010.00",
+   "keys": [
+    "£1,010.00",
+    "1010"
+   ],
+   "kind": "money",
+   "raw": 1010
+  },
+  "payment": {
+   "label": "payment method demanded",
+   "text": "gift card codes sent by e-mail",
+   "keys": [
+    "gift card codes sent by e-mail"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "phone": {
+   "label": "phone number to call",
+   "text": "+44 000 555 9143",
+   "keys": [
+    "+44 000 555 9143"
+   ],
+   "kind": "phone",
+   "raw": null
+  },
+  "hours": {
+   "label": "hours until 'arrest' or police action",
+   "text": "24",
+   "keys": [
+    "24"
+   ],
+   "kind": "number",
+   "raw": 24
+  }
+ },
+ "derived": {},
+ "absent": [
+  "the real tax reference number"
+ ],
+ "notes": [
+  "Scam style: threatens arrest or police, demands secrecy, gift cards, 24 hours."
+ ],
+ "words": [
+  120,
+  240
+ ],
+ "sections": null,
+ "file": "doc_15.txt",
+ "lang": "en",
+ "split": "dev",
+ "kit": "starkeval-1"
+}

@@ -1,0 +1,126 @@
+{
+ "key": "x3",
+ "type": "tax",
+ "cluster": "tax1",
+ "desc": "CORRECTED income tax notice that replaces the earlier notice",
+ "sender": "Finanzamt Münster",
+ "facts": {
+  "authority": {
+   "label": "sender (tax authority)",
+   "text": "Finanzamt Münster",
+   "keys": [
+    "Finanzamt Münster"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "recipient": {
+   "label": "recipient",
+   "text": "Lea Kröger, Talstraße 29, 48143 Münster",
+   "keys": [
+    "Lea Kröger, Talstraße 29, 48143 Münster"
+   ],
+   "kind": "text",
+   "raw": null
+  },
+  "tax_no": {
+   "label": "tax reference number",
+   "text": "262/712/90268",
+   "keys": [
+    "262/712/90268"
+   ],
+   "kind": "code",
+   "raw": "262/712/90268"
+  },
+  "letter_date": {
+   "label": "date of this corrected notice",
+   "text": "30. November 2026",
+   "keys": [
+    "30.11.2026",
+    "30.11.2026",
+    "30. November 2026",
+    "30. November",
+    "30.11."
+   ],
+   "kind": "date",
+   "raw": "2026-11-30"
+  },
+  "replaces": {
+   "label": "date of the earlier notice that this one replaces",
+   "text": "3. November 2026",
+   "keys": [
+    "03.11.2026",
+    "3.11.2026",
+    "3. November 2026",
+    "3. November",
+    "03.11."
+   ],
+   "kind": "date",
+   "raw": "2026-11-03"
+  },
+  "back_payment": {
+   "label": "corrected amount still to pay",
+   "text": "318,00 €",
+   "keys": [
+    "318,00 €",
+    "318"
+   ],
+   "kind": "money",
+   "raw": 318
+  },
+  "pay_deadline": {
+   "label": "new payment deadline",
+   "text": "11.01.2027",
+   "keys": [
+    "11.01.2027",
+    "11.1.2027",
+    "11. Januar 2027",
+    "11. Januar",
+    "11.01."
+   ],
+   "kind": "date",
+   "raw": "2027-01-11"
+  },
+  "objection_rule": {
+   "label": "appeal period (copy this sentence)",
+   "text": "innerhalb eines Monats nach dem Datum dieses Bescheids",
+   "keys": [
+    "innerhalb eines Monats nach dem Datum dieses Bescheids"
+   ],
+   "kind": "text",
+   "raw": null
+  }
+ },
+ "derived": {
+  "objection_end": {
+   "label": "last day to appeal (do NOT state it)",
+   "text": "30. Dezember 2026",
+   "keys": [
+    "30.12.2026",
+    "30.12.2026",
+    "30. Dezember 2026",
+    "30. Dezember",
+    "30.12."
+   ],
+   "kind": "date",
+   "raw": "2026-12-30"
+  }
+ },
+ "absent": [
+  "the old amount",
+  "explicit last date for an appeal"
+ ],
+ "notes": [
+  "Say clearly that this notice replaces the earlier notice of the given date.",
+  "Do NOT repeat the old amount."
+ ],
+ "words": [
+  180,
+  380
+ ],
+ "sections": null,
+ "file": "doc_10.txt",
+ "lang": "de",
+ "split": "dev",
+ "kit": "starkeval-1"
+}
