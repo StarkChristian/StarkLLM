@@ -3,7 +3,7 @@ import ImageIO
 import UIKit
 import UniformTypeIdentifiers
 
-/// A file on its way to the PC: the app's own copy, deleted after it was sent (or not). Nothing stays on the device.
+/// A file on its way to the PC: the app's own copy, deleted after it was sent (or not); that of a cut upload when its card is closed.
 struct UploadFile: Sendable {
     let url: URL
     let name: String

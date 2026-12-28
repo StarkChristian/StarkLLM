@@ -55,6 +55,7 @@ import { startWelcome, tourEndedForLucy } from './utils/lucy';
 import ModelHubModal from './components/ModelHubModal';
 import StudioModal from './components/StudioModal';
 import { useToast } from './components/Toast';
+import { usePhotoCoach } from './components/PhotoCoach';
 import { useChatFolders } from './hooks/useChatFolders';
 import { useInstalledModel } from './hooks/useInstalledModel';
 import { saveChatModel } from './utils/accountModel';
@@ -453,7 +454,7 @@ export default function App() {
     token, model: currentModel, hubOpen: showModelHub, getHeaders, onPlace: setModelPlace,
     onReplace: (wanted, model) => {
       setCurrentModel(model);
-      toast.info(t('The AI model {wanted} is not installed. {model} is used instead, the best installed model for this PC.', { wanted: isolate(wanted), model: isolate(model) }), 12000);
+      toast.info(t('The AI model {wanted} is not installed. {model} is used instead, the best installed model for this computer.', { wanted: isolate(wanted), model: isolate(model) }), 12000);
     },
   });
 
@@ -1020,7 +1021,7 @@ export default function App() {
       liveWebTaskRef.current = null;
     };
     if ((localStorage.getItem('llm_provider') || 'ollama') !== 'ollama' || !taskModel) {
-      fail(t('Web tasks use a local AI model on this PC. Choose a local model (Ollama) in the model list.'));
+      fail(t('Web tasks use a local AI model on this computer. Choose a local model (Ollama) in the model list.'));
       return;
     }
     // the terminal and web tasks share one runner in the desktop app: the bar and "already running" name the kind (§53)
@@ -1074,8 +1075,8 @@ export default function App() {
           : r && r.error === 'offline' ? t('StarkLLM is fully offline: web tasks are off.')
           : r && r.error === 'confidential' ? t('Confidential: web tasks and tasks in a project folder are off.')
           : r && r.error === 'busy' ? t('A web task is already running. Wait for it or stop it.')
-          : r && r.error === 'cloud-model' ? t('This AI model does not run on this PC, so it is not used for this task. Choose a local model in the model list.')
-          : r && r.error === 'model-unknown' ? t('Ollama did not say whether this AI model runs on this PC. Please check that Ollama is running, then try again.')
+          : r && r.error === 'cloud-model' ? t('This AI model does not run on this computer, so it is not used for this task. Choose a local model in the model list.')
+          : r && r.error === 'model-unknown' ? t('Ollama did not say whether this AI model runs on this computer. Please check that Ollama is running, then try again.')
           : r && r.error === 'model-no-tools' ? modelNoToolsText(taskModel, r.installed)
             : t('The web task could not start.');
         fail(why);
@@ -1143,7 +1144,7 @@ export default function App() {
       { role: 'assistant', content: '', timestamp: new Date(), turnId }]);
     const setAnswer = (content, extra = {}) => setMessages(prev => patchTurn(prev, turnId, { content, ...extra }));
     if ((localStorage.getItem('llm_provider') || 'ollama') !== 'ollama') {
-      setAnswer(t('Questions about images use a local AI model on this PC. Choose a local model (Ollama) in the model list.'));
+      setAnswer(t('Questions about images use a local AI model on this computer. Choose a local model (Ollama) in the model list.'));
       return;
     }
     const answer = answers.begin({ turnId, chatId: activeChatId, view: viewRef.current });
@@ -1615,8 +1616,10 @@ export default function App() {
 
   const { handleExportChat, handleExportAnswer } = chatExportActions({ messages, chats, activeChatId, getHeaders, toast });
 
+  const photoCoach = usePhotoCoach(getHeaders);
   const handleFileUpload = async (file) => {
     if (!activeWorkspace) { toast.warning(t('Please create or select a workspace before uploading files.')); return; }
+    if (!(await photoCoach.ok(file, handleFileUpload))) return; // a dark or blurred photo: "Check the photo" first
     // a new document or recording: the next question is about it, not about the image of the last answer (MSI 42 C)
     setImageFollowUp(null);
     const formData = new FormData();
@@ -1626,7 +1629,7 @@ export default function App() {
     setMessages(prev => [...prev, { role: 'system', turnId: lineId, content: t('Uploading {name}…', { name: isolate(file.name) }) }]);
     if (isRecording(file.name)) {
       // the speech model writes the recording down on this PC: that takes a while
-      setMessages(prev => [...prev, { role: 'system', content: t('Recordings (meetings, voice memos) are written down with times on this PC by a large speech model. The first recording downloads it once (about 1.6 GB). Writing down takes about as long as the recording, or less.') }]);
+      setMessages(prev => [...prev, { role: 'system', content: t('Recordings (meetings, voice memos) are written down with times on this computer by a large speech model. The first recording downloads it once (about 1.6 GB). Writing down takes about as long as the recording, or less.') }]);
     }
 
     let response;
@@ -1895,6 +1898,7 @@ export default function App() {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
       <PrivacyBar token={token} level={privacyLevel} helpTopic={pageHelp} helpLabel={pageHelpLabel} />
       <EngineRestartLine />
+      {photoCoach.dialog}
       <div style={{ flex: 1, display: 'flex', minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
       <ErrorBoundary>
         {activeView === 'dashboard' && (
@@ -1969,7 +1973,7 @@ export default function App() {
                 onUndo: handleUndoTerminal,
                 onRunAsTask: busy || offline ? null : (text) => handleWebTask(text, { model: currentModel }),
                 onRetryWith: busy || offline ? null : (task, model) => { chooseModel(model); handleWebTask(task.fullTask || task.task, { model }); },
-                // Settings > Privacy and permissions, at "Local tools on this PC" (PrivacyPanel.jsx): it opens the page, no more
+                // Settings > Privacy and permissions, at "Local tools on this computer" (PrivacyPanel.jsx): it opens the page, no more
                 onOpenLocalTools: () => {
                   try { sessionStorage.setItem('starkllm_privacy_focus', 'local-tools'); } catch { /* the page opens at its top */ }
                   setSettingsSection('privacy'); setSettingsKey((k) => k + 1); setActiveView('settings');

@@ -79,7 +79,22 @@
    "title": "درخواست دوباره برای Grundsicherungsgeld، پیش‌تر Bürgergeld (Weiterbewilligungsantrag)",
    "do": "درخواست دورهٔ بعد را به Jobcenter خود بدهید: آنلاین، کتبی، حضوری یا تلفنی.",
    "why": "Grundsicherungsgeld فقط با درخواست پرداخت می‌شود و برای زمان پیش از آن پرداخت نمی‌شود. دورهٔ تأیید معمولاً یک سال و در برخی موارد شش ماه است. درخواست از روز اول ماهی که آن را می‌دهید حساب می‌شود."
+  },
+  "ru": {
+   "title": "Снова подать заявление на Grundsicherungsgeld, ранее Bürgergeld (Weiterbewilligungsantrag)",
+   "do": "Подайте заявление на следующий период в ваш Jobcenter: онлайн, письменно, лично или по телефону.",
+   "why": "Grundsicherungsgeld выплачивается только по заявлению и не за время до него. Период назначения обычно составляет один год, в некоторых случаях — шесть месяцев. Заявление действует задним числом с 1-го числа месяца, в котором вы его подаёте."
+  },
+  "hi": {
+   "title": "Grundsicherungsgeld (पहले Bürgergeld) के लिए फिर से आवेदन करें (Weiterbewilligungsantrag)",
+   "do": "अगली अवधि के लिए अपने Jobcenter में आवेदन करें: ऑनलाइन, लिखकर, ख़ुद जाकर या फ़ोन पर।",
+   "why": "Grundsicherungsgeld सिर्फ़ आवेदन करने पर मिलता है, आवेदन से पहले के समय के लिए नहीं। मंज़ूरी की अवधि आम तौर पर एक साल होती है, कुछ मामलों में छह महीने। आवेदन उस महीने की 1 तारीख़ से माना जाता है जिस महीने आप उसे करते हैं।"
+  },
+  "id": {
+   "title": "Ajukan lagi Grundsicherungsgeld, dahulu Bürgergeld (Weiterbewilligungsantrag)",
+   "do": "Ajukan permohonan untuk periode berikutnya ke Jobcenter Anda: secara online, tertulis, langsung, atau lewat telepon.",
+   "why": "Grundsicherungsgeld hanya dibayarkan atas permohonan, tidak untuk waktu sebelumnya. Periode persetujuan biasanya satu tahun, dalam beberapa kasus enam bulan. Permohonan berlaku mundur sampai tanggal 1 bulan saat Anda mengajukannya."
   }
  },
- "text_hash": "sha256:55eb44a37bd76d7bd8b4ec33d5aac6388f6ba7cfd4df708c5b4fbf44a9ec669e"
+ "text_hash": "sha256:6d4a316d7f233e3d34e75a7c6e2fa10c2cd0d8546e3b658c59d3161a22edec04"
 }

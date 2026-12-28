@@ -254,8 +254,8 @@ final class ChatModel {
 
     private func answer(_ request: ChatRequest) async {
         // iOS gives the app about 30 s after it is left; a longer answer is read from the PC when it comes back
-        let background = UIApplication.shared.beginBackgroundTask(withName: "answer")
-        defer { if background != .invalid { UIApplication.shared.endBackgroundTask(background) } }
+        let background = BackgroundTime("answer")
+        defer { background.end() }
         let (events, events_) = AsyncStream.makeStream(of: Progress.self, bufferingPolicy: .bufferingNewest(1))
         let box = ProgressBox()
         let service = pc.service

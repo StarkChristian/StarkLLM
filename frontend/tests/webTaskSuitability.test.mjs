@@ -23,7 +23,7 @@ const TEXTS = [
   'This model is small or cannot use tools: it can do simple web tasks and may stop early on longer ones.',
   'This model is too small for web tasks, or it is not a chat model.',
   '{model} can do only simple web tasks.', '{model} is not suitable for web tasks.',
-  '{model} is already on this PC and suits web tasks better.',
+  '{model} is already on this computer and suits web tasks better.',
   'Use {model}', 'Continue yourself in the window', 'Retry with {model}',
 ];
 
@@ -36,9 +36,9 @@ test('the badge: good, limited or not suitable, each with its reason; nothing kn
 });
 
 test('the line for a weak model names the stronger one that is already on this PC; a good model gets no line', () => {
-  assert.equal(webTaskModelHint({ model: 'qwen3:8b', fit: 'limited', stronger: 'qwen3:14b' }), 'qwen3:8b can do only simple web tasks. qwen3:14b is already on this PC and suits web tasks better.');
+  assert.equal(webTaskModelHint({ model: 'qwen3:8b', fit: 'limited', stronger: 'qwen3:14b' }), 'qwen3:8b can do only simple web tasks. qwen3:14b is already on this computer and suits web tasks better.');
   assert.equal(webTaskModelHint({ model: 'qwen3:8b', fit: 'limited', stronger: '' }), 'qwen3:8b can do only simple web tasks.');
-  assert.equal(webTaskModelHint({ model: 'nomic-embed-text', fit: 'unsuitable', stronger: 'qwen3:14b' }), 'nomic-embed-text is not suitable for web tasks. qwen3:14b is already on this PC and suits web tasks better.');
+  assert.equal(webTaskModelHint({ model: 'nomic-embed-text', fit: 'unsuitable', stronger: 'qwen3:14b' }), 'nomic-embed-text is not suitable for web tasks. qwen3:14b is already on this computer and suits web tasks better.');
   assert.equal(webTaskModelHint({ model: 'qwen3:14b', fit: 'good', stronger: 'qwen3:32b' }), '');
   assert.equal(webTaskModelHint({ model: 'x', fit: '' }), '');
   assert.equal(webTaskModelHint({ model: '', fit: 'limited' }), '');
@@ -112,5 +112,5 @@ test('the texts are translated in all nine languages, with their placeholders', 
   }
   // the Persian word for the PC, without the two forms the owner does not want (written as code points: the repository holds only English and German)
   assert.doesNotMatch(TEXTS.map((x) => dict('fa')[x]).join(' '), /\u0631\u0627\u06cc\u0627\u0646\u0647\u0654|\u0631\u0627\u06cc\u0627\u0646\u0647\u200c\u06cc/);
-  assert.match(dict('fa')['{model} is already on this PC and suits web tasks better.'], /\u0631\u0627\u06cc\u0627\u0646\u0647/);
+  assert.match(dict('fa')['{model} is already on this computer and suits web tasks better.'], /\u0631\u0627\u06cc\u0627\u0646\u0647/);
 });

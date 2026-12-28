@@ -33,7 +33,7 @@ Le cartelle tengono in ordine le chat di un'area di lavoro.
 
 ### Cartelle della base di conoscenza
 
-La Sua base di conoscenza è un insieme di cartelle su questo PC che tutte le aree di lavoro possono usare. Lei sceglie in quali di esse cerca un'area di lavoro:
+La Sua base di conoscenza è un insieme di cartelle su questo computer che tutte le aree di lavoro possono usare. Lei sceglie in quali di esse cerca un'area di lavoro:
 
 1. Nella chat, attivi **Base di conoscenza** nella casella dei messaggi.
 2. Prema il pulsante accanto, che mostra in quali cartelle si cerca (per esempio **Ricerca in tutte le cartelle della base di conoscenza**).
@@ -43,14 +43,14 @@ Per aggiungere cartelle, veda [Base di conoscenza](help:knowledge-base#kb).
 
 ## Aree di lavoro condivise {#shared}
 
-Un'area di lavoro condivisa contiene le lettere di una famiglia. Gli altri account di questo PC ne vedono le lettere, la posta in arrivo, le scadenze e le pratiche dopo aver accettato il Suo invito. Le Sue chat restano private, così come le altre aree di lavoro, i ricordi, i promemoria e la base di conoscenza.
+Un'area di lavoro condivisa contiene le lettere di una famiglia. Gli altri account di questo computer ne vedono le lettere, la posta in arrivo, le scadenze e le pratiche dopo aver accettato il Suo invito. Le Sue chat restano private, così come le altre aree di lavoro, i ricordi, i promemoria e la base di conoscenza.
 
 1. Nella chat, prema l'icona delle persone (**Aree di lavoro condivise**) accanto ad **Area di lavoro** nella barra laterale.
 2. Scriva un nome, per esempio "Casa nostra", e prema **Crea area di lavoro condivisa**.
-3. Sotto l'area di lavoro, scriva il **Nome dell'account** di un altro account di questo PC e prema **Invita**.
+3. Sotto l'area di lavoro, scriva il **Nome dell'account** di un altro account di questo computer e prema **Invita**.
 
 La persona invitata vede un numero sull'icona delle persone. Apre **Aree di lavoro condivise** e preme **Accetta** o **Rifiuta**.
 
 Il proprietario può rimuovere membri, ritirare inviti ed eseguire **Elimina l'area di lavoro**. Un membro può usare **Lascia**. Eliminare un'area di lavoro condivisa rimuove tutte le sue lettere e le chat di ogni membro al suo interno, e non può essere annullato. **Chi ha fatto cosa** mostra chi ha aggiunto, eliminato o contrassegnato quale lettera.
 
-> **Nota:** Può invitare solo account che esistono su questo PC. Finché una persona non accetta, non vede nulla dell'area di lavoro.
+> **Nota:** Può invitare solo account che esistono su questo computer. Finché una persona non accetta, non vede nulla dell'area di lavoro.
