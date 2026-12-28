@@ -4,15 +4,15 @@ summary: Choisissez Connecté, Hors ligne ou Confidentiel, voyez ce que bloque c
 keywords: confidentialité, vie privée, hors ligne, entièrement hors ligne, confidentiel, connecté, internet, réseau, connexions, télémétrie, cookies, règles des sites, outils locaux, journal réseau, exporter
 ---
 
-StarkLLM n'établit aucune connexion à Internet, sauf si vous activez une fonction qui en a besoin. Le sélecteur de confidentialité de la barre supérieure vous permet de couper toutes les connexions d'un coup, et **Paramètres** > **Confidentialité et autorisations** affiche chaque connexion établie par l'application.
+StarkLLM n'envoie rien tant que vous n'activez pas une fonction en ligne. Les rares exceptions sont nommées ici : les téléchargements de modèles au premier démarrage, la recherche de mises à jour (si vous l'autorisez), les tâches web que vous lancez et la liaison avec le téléphone hors de chez vous via le relais StarkLLM. Le sélecteur de confidentialité de la barre supérieure vous permet de couper toutes les connexions d'un coup, et **Paramètres** > **Confidentialité et autorisations** affiche chaque connexion établie par l'application.
 
 ## Les trois modes de confidentialité {#levels}
 
 Le sélecteur se trouve au bout de la barre supérieure, sur chaque page. Il a trois positions :
 
 - **Connecté** : les fonctions Internet que vous avez activées sont autorisées, par exemple la recherche web, les tâches web, les mises à jour, les téléchargements de modèles, les fournisseurs d'IA en ligne et la liaison avec le téléphone.
-- **Hors ligne** : rien ne part vers Internet. La recherche web, les tâches web, les mises à jour, les téléchargements, les fournisseurs d'IA en ligne, les serveurs d'outils et la liaison avec le téléphone sont désactivés. Tout ce qui se trouve sur cet ordinateur continue de fonctionner : la conversation, les documents, la recherche et le modèle d'IA.
-- **Confidentiel** : comme Hors ligne, et en plus StarkLLM n'exécute aucune tâche dans un dossier de projet et ses boutons de copie ne mettent rien dans le presse-papiers. Vos documents ne quittent jamais cet ordinateur.
+- **Hors ligne** : StarkLLM n'envoie rien vers Internet. La recherche web, les tâches web, les mises à jour, les téléchargements, les fournisseurs d'IA en ligne, les serveurs d'outils et la liaison avec le téléphone sont désactivés. Tout ce qui se trouve sur cet ordinateur continue de fonctionner : la conversation, les documents, la recherche et le modèle d'IA.
+- **Confidentiel** : comme Hors ligne, et en plus StarkLLM n'exécute aucune tâche dans un dossier de projet et ses boutons de copie ne mettent rien dans le presse-papiers. StarkLLM n'envoie jamais vos documents hors de cet ordinateur.
 
 Maintenez le pointeur sur une position pour lire ce qu'elle autorise. Un mode plus privé s'applique immédiatement. Un mode moins privé demande d'abord confirmation : choisissez **Passer à « Connecté »** (ou **Passer à « Hors ligne »**) pour confirmer, ou **Rester privé** pour garder le mode actuel. Hors ligne et Confidentiel arrêtent aussi ce qui est en cours à ce moment-là : les téléchargements et les réponses en ligne s'arrêtent aussitôt. Deux exceptions : une recherche web déjà lancée peut durer encore quelques secondes et, avec Docker, un téléchargement déjà commencé du moteur lui-même va jusqu'au bout.
 

@@ -55,6 +55,8 @@ struct RootView: View {
         .sheet(isPresented: $pairing) {
             PairingView(model: PairingModel(store: store, deviceName: UIDevice.current.name), onPaired: switched)
         }
+        // switched on away from home: the check then reached no PC
+        .onChange(of: reminders.isOn) { planReminders() }
         // a tap on a reminder
         .onChange(of: ReminderTaps.shared.count) { if pc != nil { go(.deadlines) } }
         .alert(unpairedNotice ?? "", isPresented: Binding(get: { unpairedNotice != nil }, set: { if !$0 { unpairedNotice = nil } })) {
@@ -220,6 +222,13 @@ struct RootView: View {
             widget.update($0, locked: lock.isOn)
             reminders.settle($0)
         }
+        pc?.onRead = { planReminders() }
+    }
+
+    /// the reminder days of the PC in use, over whatever way it is reached now
+    private func planReminders() {
+        guard reminders.isOn, !demo, let pc else { return }
+        Task { await reminders.planAhead { [service = pc.service] in try await service.deadlinesAhead() } }
     }
 
     private func startDemo() {
@@ -240,6 +249,7 @@ struct RootView: View {
         // "Unpair" in the demo ends it; there is no pairing to remove
         if demo { return endDemo() }
         old.onDeadlines = nil
+        old.onRead = nil
         old.forgetChoices()
         widget.clear()
         reminders.forget()

@@ -17,7 +17,7 @@ from app.services.llm_service import describe_indexing_error
 from app.core.config import settings
 from app.core import netguard
 import requests
-from app.services import file_kind, vault
+from app.services import failure_reason, file_kind, vault
 from app.services import read_progress
 from app.core.protection import ProtectionLocked, protection
 from app.services import label_search
@@ -379,10 +379,8 @@ def upload_document(
     ALLOWED_EXTENSIONS = ALLOWED_EXTENSIONS | {e.lstrip('.') for e in RECORDING_EXTENSIONS}
     ext = (file.filename.rsplit('.', 1)[-1] if '.' in file.filename else '').lower()
     if ext not in ALLOWED_EXTENSIONS:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Unsupported file type '.{ext}'. Allowed types: {', '.join(sorted(ALLOWED_EXTENSIONS))}"
-        )
+        raise failure_reason.Refused(400, f"Unsupported file type '.{ext}'. Allowed types: {', '.join(sorted(ALLOWED_EXTENSIONS))}",
+                      "unsupported_type")
 
     # Ensure upload directory exists
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
@@ -403,7 +401,9 @@ def upload_document(
         raise
     except Exception as e:
         logger.error(f"Failed to save uploaded file '{file.filename}': {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Failed to save file to disk: {str(e)[:200]}")
+        if os.path.exists(file_path):
+            os.remove(file_path)  # a part written before the disk was full
+        raise failure_reason.Refused(500, f"Failed to save file to disk: {str(e)[:200]}", failure_reason.of_save_error(e))
 
     # Validate file size after saving (100 MB; recordings 500 MB)
     is_recording = f".{ext}" in RECORDING_EXTENSIONS
@@ -412,13 +412,11 @@ def upload_document(
     if actual_size > MAX_FILE_SIZE:
         os.remove(file_path)
         size_mb = actual_size / (1024 * 1024)
-        raise HTTPException(
-            status_code=413,
-            detail=f"File too large ({size_mb:.1f} MB). Maximum allowed size is {MAX_FILE_SIZE // (1024 * 1024)} MB."
-        )
+        raise failure_reason.Refused(413, f"File too large ({size_mb:.1f} MB). Maximum allowed size is {MAX_FILE_SIZE // (1024 * 1024)} MB.",
+                      "too_large")
     if actual_size == 0:
         os.remove(file_path)
-        raise HTTPException(status_code=400, detail="Uploaded file is empty (0 bytes).")
+        raise failure_reason.Refused(400, "Uploaded file is empty (0 bytes).", "empty_file")
 
     logger.info(f"File saved: '{file.filename}' ({actual_size} bytes) → {file_path}")
 
@@ -432,6 +430,7 @@ def upload_document(
             "file_type": same.file_type,
             "status": same.status,
             "error_message": same.error_message,
+            **failure_reason.answer(same.status, same.error_message),
             "created_at": same.created_at.isoformat() if same.created_at else None,
             "file_size": actual_size,
             "duplicate": True,
@@ -444,6 +443,7 @@ def upload_document(
         "file_type": doc.file_type,
         "status": doc.status,
         "error_message": doc.error_message,
+        **failure_reason.answer(doc.status, doc.error_message),
         "created_at": doc.created_at.isoformat() if doc.created_at else None,
         "file_size": actual_size,
     }
@@ -1125,6 +1125,7 @@ def get_document_status(
         effective_status = "missing"
 
     return {"id": doc.id, "status": effective_status, "error_message": doc.error_message,
+            **failure_reason.answer(effective_status, doc.error_message),
             "reading_page": read_progress.of(doc.id) if doc.status in read_progress.IN_PROGRESS else None}
 
 
