@@ -3291,5 +3291,15 @@
   "“{name}” wants to connect to this computer.": "“{name}”想要连接到这台电脑。",
   "This phone shows no code. Allow it only if you are pairing it right now.": "这部手机没有显示代码。只有在您正在配对它时才允许。",
   "It may ask questions and read. You can allow more below.": "它可以提问和阅读。您可以在下方允许更多。",
+  "Check the photo": "请检查照片",
+  "Use anyway": "仍然使用",
+  "Choose another": "选择其他照片",
+  "The photo is too dark. Please take it again in more light.": "照片太暗了。请在更亮的地方重新拍摄。",
+  "The photo is too bright and the text is pale. Please take it again without flash or strong light.": "照片太亮，文字很淡。请不要用闪光灯或强光，重新拍摄。",
+  "The photo is blurry. Please hold the phone still and take it again.": "照片模糊。请拿稳手机，重新拍摄。",
+  "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "照片太小，有些字可能看不清。请使用更大的照片，或靠近一些拍摄。",
+  "The page is very crooked in the photo. Please hold the phone straight above the page.": "照片里的页面太歪了。请把手机平稳地放在页面正上方拍摄。",
+  "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "照片中页面有一部分被截掉了。请重新拍摄，让整页都在画面里。",
+  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "页面有一部分在阴影里。请在光线均匀的地方重新拍摄，不要让阴影落在页面上。",
   "Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.": "Windows 将此网络标记为公用网络（如咖啡馆），因此手机在这里无法连接到这台电脑。在家时，请在 Windows 网络设置中将其设为“专用网络”。"
 }

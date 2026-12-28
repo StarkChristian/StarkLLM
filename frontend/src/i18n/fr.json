@@ -3291,5 +3291,15 @@
   "“{name}” wants to connect to this computer.": "« {name} » veut se connecter à cet ordinateur.",
   "This phone shows no code. Allow it only if you are pairing it right now.": "Ce téléphone n’affiche pas de code. Autorisez-le seulement si vous l’associez en ce moment.",
   "It may ask questions and read. You can allow more below.": "Il peut poser des questions et lire. Vous pouvez autoriser plus ci-dessous.",
+  "Check the photo": "Vérifiez la photo",
+  "Use anyway": "Utiliser quand même",
+  "Choose another": "En choisir une autre",
+  "The photo is too dark. Please take it again in more light.": "La photo est trop sombre. Reprenez-la avec plus de lumière.",
+  "The photo is too bright and the text is pale. Please take it again without flash or strong light.": "La photo est trop claire et le texte est pâle. Reprenez-la sans flash ni lumière forte.",
+  "The photo is blurry. Please hold the phone still and take it again.": "La photo est floue. Tenez le téléphone immobile et reprenez-la.",
+  "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "La photo est très petite, certains mots risquent d'être illisibles. Utilisez une photo plus grande ou rapprochez-vous.",
+  "The page is very crooked in the photo. Please hold the phone straight above the page.": "La page est très de travers sur la photo. Tenez le téléphone bien droit au-dessus de la page.",
+  "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "Une partie de la page est coupée sur la photo. Reprenez-la avec toute la page dans l'image.",
+  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "Une partie de la page est dans l'ombre. Reprenez la photo sous une lumière égale, sans ombre sur la page.",
   "Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.": "Windows indique que ce réseau est public (comme dans un café) : les téléphones ne peuvent pas joindre cet ordinateur ici. À la maison, réglez-le sur « Réseau privé » dans les paramètres réseau de Windows."
 }

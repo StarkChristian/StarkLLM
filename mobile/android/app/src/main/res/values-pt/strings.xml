@@ -380,4 +380,14 @@
     <string name="error_pair_refused">Este celular não foi permitido no computador. Para tentar de novo, mostre um novo código QR lá.</string>
     <string name="error_pair_timeout">Ninguém clicou em \"Permitir\" no computador a tempo. Mostre um novo código QR lá e tente de novo.</string>
     <string name="error_pair_busy">O computador já está perguntando sobre outro celular. Responda a esse pedido lá e tente de novo.</string>
+    <string name="photo_check_title">Confira a foto</string>
+    <string name="photo_use_anyway">Usar mesmo assim</string>
+    <string name="photo_take_again">Tirar de novo</string>
+    <string name="photo_dark">A foto está escura demais. Tire de novo com mais luz.</string>
+    <string name="photo_bright">A foto está clara demais e o texto está fraco. Tire de novo sem flash e sem luz forte.</string>
+    <string name="photo_blurry">A foto está tremida. Segure a câmera firme e tire de novo.</string>
+    <string name="photo_small">A foto é muito pequena e algumas palavras podem não ser lidas. Tire mais de perto.</string>
+    <string name="photo_tilted">A página está muito torta na foto. Segure a câmera reta sobre a página.</string>
+    <string name="photo_cut">Parte da página ficou cortada na foto. Tire de novo com a página inteira na imagem.</string>
+    <string name="photo_shadow">Parte da página está na sombra. Tire a foto de novo com luz uniforme, sem sombra na página.</string>
 </resources>
