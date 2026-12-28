@@ -219,7 +219,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     try {
       const { voice, own, code } = await voiceFor(text);
       if (stopped.signal.aborted) return;
-      if (!voice && !own) { setNote(t('There is no voice on this PC for the language of this text.')); return; }
+      if (!voice && !own) { setNote(t('There is no voice on this computer for the language of this text.')); return; }
       const { make, play } = players(voice, own, code);
       await play(await make(text, stopped.signal), stopped.signal);
     } catch {
