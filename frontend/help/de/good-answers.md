@@ -29,3 +29,21 @@ Die KI kann nur eine begrenzte Menge auf einmal lesen. In einem langen Chat lies
 - Fragen Sie noch einmal mit anderen Worten oder wählen Sie **Antwort neu erzeugen**.
 
 > **Hinweis:** StarkLLM prüft manche Daten und Zahlen selbst, findet aber nicht jeden Fehler.
+
+## Eine Antwort melden {#report}
+
+Wenn eine Antwort schädlich, falsch oder irreführend ist, können Sie sie melden. Eine Meldung markiert die Antwort nur, auf Ihrem eigenen Computer. **Es wird nichts an StarkLLM oder an andere gesendet.**
+
+**Am Computer:** Klicken Sie unter einer Antwort, die StarkLLM gespeichert hat, auf die Fahne (**Diese Antwort melden**).
+
+1. Wählen Sie einen Grund: **Beleidigend oder schädlich**, **Falsch oder irreführend** oder **Etwas anderes**.
+2. Wenn Sie möchten, schreiben Sie eine kurze Notiz (bis zu 500 Zeichen). Schreiben Sie keine Passwörter oder privaten Daten hinein.
+3. Klicken Sie auf **Melden**. Die Antwort zeigt jetzt **Gemeldet**.
+
+Zum Rückgängigmachen klicken Sie auf **Gemeldet** und wählen **Meldung zurücknehmen**.
+
+**Auf Android und dem iPhone:** Tippen Sie unter einer Antwort auf **Melden** und wählen Sie genauso einen Grund. Das Handy bittet Ihren Computer, die Antwort zu markieren. Der Computer muss also verbunden sein und eine StarkLLM-Version haben, die das kann. Wenn nicht, sagt das Handy es Ihnen. Wenn die Antwort nicht mehr auf dem Computer ist, sagt es auch das.
+
+**Schreiben Sie uns:** Sie können uns jederzeit zu einer Antwort an info@starkllm.com schreiben. Sagen Sie, was falsch war, und kopieren Sie die Antwort, wenn Sie möchten, in Ihre Nachricht. Wir antworten innerhalb von 14 Tagen. Auf dem iPhone öffnet **An StarkLLM schreiben** eine E-Mail mit der Antwort darin. Sie sehen die ganze Nachricht und können sie vor dem Senden ändern; ist auf dem Gerät kein E-Mail-Konto eingerichtet, zeigt die App die Adresse.
+
+**Eine Möglichkeit, eine Meldung an StarkLLM zu senden,** ist für eine spätere Version geplant. Sie bleibt aus, bis Sie sie einschalten, und jede Meldung zeigt vor dem Senden genau, was gesendet wird. Bis dahin sendet StarkLLM von sich aus keine Meldung.
