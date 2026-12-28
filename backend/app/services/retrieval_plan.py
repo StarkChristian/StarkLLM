@@ -30,7 +30,7 @@ import time
 from typing import Dict, List, Optional, Tuple
 
 from app.core.config import settings
-from app.services import context_budget, focus_documents, small_cpu
+from app.services import abbreviations, context_budget, focus_documents, small_cpu
 
 logger = logging.getLogger(__name__)
 
@@ -239,6 +239,8 @@ def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str
     compress = getattr(settings, "RAG_CONTEXT_COMPRESSION", True) if compress is None else compress
     if best:
         search["use_context_compression"] = False
+    # a short name of an office is searched with its full name too, and the other way round (abbreviations.py, D66)
+    search["query_text"] = abbreviations.expanded(search.get("query_text") or "")
     ws, kb = rag.query_merged(n_results=n, max_ws_chars=chars, **search)
     if mode == "whole":
         # marked: the answer reads every document, so chat.py does not leave them out as "no good source"

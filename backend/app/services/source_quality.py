@@ -403,21 +403,32 @@ def absent_topic(message: str, results: List[Dict], present: Optional[Callable[[
     looks a word up in every document of the workspace (chat.py: the search index and the file names); without it only
     the passages are read. [] when the question has no topic word, is not in the passages' language, or one of its
     topic words is found: the question is about a thing the documents name, and the other signals decide."""
+    from app.services import abbreviations
     results = list(results or [])
-    words = topic_words(message)
-    if not words or not results or not _same_language(message, results):
+    words, named = topic_words(message), abbreviations.groups(message)
+    if not (words or named) or not results or not _same_language(message, results):
         return []
     texts = [_normal(r.get("content") or "") for r in results]
     if any(topic_key(w) in t for w in words for t in texts):
         return []
+    # a short name of an office and its full names (D66): "HMRC" is found as "HM Revenue and Customs"
+    if any(abbreviations.in_text(g, r.get("content") or "") for g in named for r in results):
+        return []
     if present is not None:
-        for w in words:
+        for w in words + [f for g in named for f in _group_words(g)]:
             try:
                 if present(w):
                     return []
             except Exception:
                 return []  # when it cannot be looked up, it counts as found: no notice
-    return words
+    return words + [g[0] for g in named]
+
+
+def _group_words(group) -> List[str]:
+    """What is looked up of a short name in all documents: the short name and the subject words of its full names
+    ("Revenue", "Customs" of "HM Revenue and Customs"). One of them found is enough: no notice rather than a wrong one."""
+    short, full = group
+    return list(dict.fromkeys([short] + [w for name in full for w in topic_words(name)]))
 
 
 def no_good_source(results: List[Dict], message: str, *, strict_document_mode: bool, whole_document: bool = False,
