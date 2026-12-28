@@ -11,7 +11,7 @@
     <string name="several_accounts">StarkLLM di komputer tidak punya akun yang sedang masuk untuk perangkat ini. Buka StarkLLM di komputer dan masuk. Jika komputer punya beberapa akun, sandingkan perangkat ini lagi saat akun Anda sedang masuk di komputer.</string>
     <string name="unpair">Putuskan penyandingan perangkat ini</string>
     <string name="unpair_confirm">Untuk memakai StarkLLM lagi, Anda memerlukan kode QR baru dari komputer. Hapus juga perangkat ini di komputer pada Pengaturan &gt; Ponsel.</string>
-    <string name="error_not_allowed">Komputer tidak mengizinkan ini untuk perangkat ini. Anda dapat mengubahnya di komputer pada Pengaturan &gt; Ponsel.</string>
+    <string name="error_not_allowed">Komputer tidak mengizinkan ini untuk perangkat ini. Anda dapat mengubahnya di komputer pada Pengaturan &gt; Ponsel. Pilih \"Bertanya dan mengirim dokumen\" di sana.</string>
     <string name="share_not_paired">Sandingkan perangkat ini dengan komputer Anda terlebih dahulu.</string>
     <string name="this_phone_may">Perangkat ini boleh</string>
     <string name="action_offline_confirm">StarkLLM di komputer lalu menolak koneksi baru dan mengakhiri koneksi ke perangkat ini. Untuk memakai perangkat lagi, aktifkan kembali koneksinya di komputer (Pengaturan &gt; Privasi dan izin).</string>
@@ -41,4 +41,9 @@
     <string name="language_system">Bahasa perangkat</string>
     <string name="deadlines_kept">Tersimpan di perangkat ini. Mungkin sudah usang.</string>
     <string name="error_wrong_pc">Perangkat lain menjawab di alamat komputer, bukan komputer yang disandingkan (sertifikatnya berbeda). Tidak ada yang dikirim, dan penyandingan tetap tersimpan. Jika StarkLLM dipasang ulang di komputer atau perangkat ini sudah lama tidak dipakai, sandingkan lagi dengan kode QR baru.</string>
+    <string name="pair_allow_title">Izinkan perangkat ini di komputer</string>
+    <string name="pair_allow_body">StarkLLM di komputer menampilkan nama perangkat ini dan sebuah kode. Klik \"Izinkan\" di sana hanya jika kodenya sama:</string>
+    <string name="error_pair_refused">Perangkat ini tidak diizinkan di komputer. Untuk mencoba lagi, tampilkan kode QR baru di sana.</string>
+    <string name="error_pair_busy">Komputer sedang menanyakan perangkat lain. Jawab permintaan itu di sana, lalu coba lagi.</string>
+    <string name="pc_unreachable_no_internet">Tidak dapat dijangkau · perangkat ini tidak terhubung ke internet</string>
 </resources>

@@ -155,7 +155,8 @@ test('simulation: direct on localhost first, the relay when the direct way is bl
   t.after(() => { link.stop(); relayServer.close(); engine.close(); fs.rmSync(dir, { recursive: true, force: true }); });
 
   await link.setEnabled(true);
-  const q = new URL(link.startPairing().uri).searchParams;
+  link.setAway(true);   // the QR code names a relay id only with this on (registered before it is shown)
+  const q = new URL((await link.preparePairing()).uri).searchParams;
   const paired = await new Promise((resolve, reject) => {
     const req = https.request({ host: '127.0.0.1', port: link.status().port, method: 'POST', path: '/phone/v1/pair', rejectUnauthorized: false }, (res) => {
       let text = ''; res.on('data', (c) => { text += c; }); res.on('end', () => resolve(JSON.parse(text)));
@@ -265,7 +266,8 @@ test('simulation over UDP: candidates swapped inside the TLS through the relay, 
   t.after(() => { link.stop(); relayServer.close(); engine.close(); stunServer.close(); fs.rmSync(dir, { recursive: true, force: true }); });
 
   await link.setEnabled(true);
-  const q = new URL(link.startPairing().uri).searchParams;
+  link.setAway(true);   // the QR code names a relay id only with this on (registered before it is shown)
+  const q = new URL((await link.preparePairing()).uri).searchParams;
   const paired = await new Promise((resolve, reject) => {
     const req = https.request({ host: '127.0.0.1', port: link.status().port, method: 'POST', path: '/phone/v1/pair', rejectUnauthorized: false }, (res) => {
       let text = ''; res.on('data', (c) => { text += c; }); res.on('end', () => resolve(JSON.parse(text)));

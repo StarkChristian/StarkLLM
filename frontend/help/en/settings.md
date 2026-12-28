@@ -12,7 +12,7 @@ Choose **Settings** in the sidebar. The list of pages then takes the place of th
 - **Look and language**: [theme, text size, Lucy](help:appearance#themes), [languages and calendar](help:appearance#language), keyboard shortcuts.
 - **Answers and AI model**: [which AI model answers](help:models#settings), [what StarkLLM should know about you](help:instructions#instructions), [long chats](help:chat-memory#settings).
 - **Documents and letters**: [reading photos and scans](help:letters-in#ocr), letters from a folder or from e-mail, your details for letters, document search.
-- **Privacy and permissions**: [what may leave this PC](help:privacy#levels), what StarkLLM may do, and what it did.
+- **Privacy and permissions**: [what may leave this computer](help:privacy#levels), what StarkLLM may do, and what it did.
 - **Protection and backup**: [lock your data](help:account-protection#protection) and [make a backup](help:backup#backup).
 - **Apps and tools**: [other programs that work with StarkLLM](help:connections#connections).
 - **Phone**: [use StarkLLM from your phone](help:phone#phone).

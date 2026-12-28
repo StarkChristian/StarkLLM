@@ -11,7 +11,7 @@
     <string name="several_accounts">O StarkLLM do computador não tem uma conta com sessão iniciada para este dispositivo. Abra o StarkLLM no computador e inicie sessão. Se o computador tiver várias contas, emparelhe este dispositivo de novo enquanto a sua conta tiver sessão iniciada no computador.</string>
     <string name="unpair">Desemparelhar este dispositivo</string>
     <string name="unpair_confirm">Para usar o StarkLLM de novo, precisa de um novo código QR do computador. Remova também este dispositivo no computador em Configurações &gt; Celular.</string>
-    <string name="error_not_allowed">O computador não permite isso para este dispositivo. Pode mudar no computador em Configurações &gt; Celular.</string>
+    <string name="error_not_allowed">O computador não permite isso para este dispositivo. Pode mudar no computador em Configurações &gt; Celular. Escolha aí «Perguntar e enviar documentos».</string>
     <string name="share_not_paired">Primeiro emparelhe este dispositivo com o seu computador.</string>
     <string name="this_phone_may">Este dispositivo pode</string>
     <string name="action_offline_confirm">Depois disso, o StarkLLM do computador recusa novas ligações e encerra a ligação com este dispositivo. Para usar o dispositivo de novo, ative a ligação outra vez no computador (Configurações &gt; Privacidade e permissões).</string>
@@ -41,4 +41,9 @@
     <string name="language_system">Idioma do dispositivo</string>
     <string name="deadlines_kept">Guardado neste dispositivo. Pode estar desatualizado.</string>
     <string name="error_wrong_pc">Outro aparelho respondeu no endereço do computador, não o computador emparelhado (o certificado dele é diferente). Nada foi enviado e o emparelhamento continua. Se o StarkLLM foi reinstalado no computador ou este dispositivo não foi usado durante muito tempo, emparelhe de novo com um novo código QR.</string>
+    <string name="pair_allow_title">Permitir este dispositivo no computador</string>
+    <string name="pair_allow_body">O StarkLLM no computador mostra o nome deste dispositivo e um código. Clique em «Permitir» aí só se for o mesmo código:</string>
+    <string name="error_pair_refused">Este dispositivo não foi permitido no computador. Para tentar de novo, mostre aí um novo código QR.</string>
+    <string name="error_pair_busy">O computador já está a perguntar sobre outro dispositivo. Responda aí a esse pedido e tente de novo.</string>
+    <string name="pc_unreachable_no_internet">Inacessível · este dispositivo não tem internet</string>
 </resources>

@@ -73,7 +73,7 @@
     <string name="nav_settings">設定</string>
     <string name="recent">最近</string>
     <string name="not_connected">未接続</string>
-    <string name="error_not_allowed">パソコンはこのスマートフォンにこの操作を許可していません。パソコンの「設定 &gt; スマートフォン」で変更できます。</string>
+    <string name="error_not_allowed">パソコンはこのスマートフォンにこの操作を許可していません。パソコンの「設定 &gt; スマートフォン」で変更できます。そこで「質問とドキュメント送信」を選んでください。</string>
     <string name="share_title">StarkLLM に送る</string>
     <string name="share_not_paired">先にこのスマートフォンをパソコンとペアリングしてください。</string>
     <string name="lock_title">StarkLLM はロックされています</string>
@@ -327,6 +327,13 @@
     <string name="language">言語</string>
     <string name="language_system">スマホの言語</string>
     <string name="pc_checking">接続中…</string>
+    <string name="pc_checking_away">外出先から接続中…</string>
+    <string name="pc_unreachable_pc_not_online">接続できません · パソコンがオンラインではありません（スリープ、電源オフ、または StarkLLM が終了）</string>
+    <string name="pc_unreachable_no_internet">接続できません · このスマートフォンはインターネットに接続されていません</string>
+    <string name="pc_unreachable_relay_down">接続できません · StarkLLM のリレーが応答しません</string>
+    <string name="pc_not_online_short">パソコンがオフライン</string>
+    <string name="no_internet_short">インターネットなし</string>
+    <string name="relay_down_short">リレーが応答しません</string>
     <string name="pc_unreachable">接続できません</string>
     <string name="pc_engine_down">パソコンに接続できます · StarkLLM は起動中か停止中です</string>
     <string name="pc_engine_down_short">StarkLLM 準備中</string>
@@ -363,4 +370,9 @@
     <string name="report_send_also">この報告を StarkLLM にも送信する</string>
     <string name="report_send_question">自分の質問も含める</string>
     <string name="report_send_preview">次のテキストがそのまま送信されます：</string>
+    <string name="pair_allow_title">パソコンでこのスマートフォンを許可</string>
+    <string name="pair_allow_body">パソコンの StarkLLM に、このスマートフォンの名前とコードが表示されます。同じコードの場合だけ、パソコンで「許可」をクリックしてください：</string>
+    <string name="error_pair_refused">このスマートフォンはパソコンで許可されませんでした。もう一度試すには、パソコンで新しい QR コードを表示してください。</string>
+    <string name="error_pair_timeout">時間内にパソコンで「許可」がクリックされませんでした。パソコンで新しい QR コードを表示して、もう一度お試しください。</string>
+    <string name="error_pair_busy">パソコンは別のスマートフォンについてすでに確認中です。パソコンでその確認に答えてから、もう一度お試しください。</string>
 </resources>

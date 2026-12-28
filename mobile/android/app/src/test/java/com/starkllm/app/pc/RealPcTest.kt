@@ -94,6 +94,7 @@ class RealPcTest {
 
     private fun pair(pc: RealPc, name: String = "PC-A"): Link = runBlocking {
         val r = StarkApi(listOf("127.0.0.1"), pc.port, pc.fingerprint, null).pair(pc.tell("code"), "Test phone")
+        pc.tell("level/${r.deviceId}/work")      // a new phone may only ask (#1113); these tests send documents too
         Link(name, listOf("127.0.0.1"), pc.port, pc.fingerprint, r.deviceId, r.token)
     }
 
@@ -124,6 +125,7 @@ class RealPcTest {
         assertEquals("PC-A", vm.state.value.link?.pcName)
         assertEquals(listOf("PC-A Briefe", "PC-A Steuer"), vm.state.value.workspaces?.map { it.name })
         assertEquals(0, pc.questions.size)
+        assertFalse("a new phone may only ask until the computer allows more (#1113)", vm.state.value.canSend)
     }
 
     @Test
@@ -143,6 +145,27 @@ class RealPcTest {
         assertEquals(Screen.Pair, vm.state.value.screen)
         assertNull(vm.state.value.link)
         assertNull("the code is asked for again", vm.state.value.scanned)
+    }
+
+    @Test
+    fun s02b_theComputerAsksFirstAndItsAnswerIsSaid() {
+        val pc = pc()
+        val vm = startApp()
+        fun scan(answer: String): Problem? {
+            pc.tell("pair/$answer")
+            change(vm) { it.copy(scanned = info.copy(code = pc.tell("code")), notice = null) }
+            vm.confirmPairing()
+            until("answer") { vm.state.value.notice != null || vm.state.value.link != null }
+            return vm.state.value.notice?.problem
+        }
+        assertEquals(Problem.PAIR_REFUSED, scan("refuse"))
+        assertEquals(Problem.PAIR_TIMEOUT, scan("timeout"))
+        assertNull("a refused phone is not paired", vm.state.value.link)
+        assertEquals(Problem.PAIR_BUSY, scan("busy"))
+        assertNotNull("another phone is being paired: the code stays for another try", vm.state.value.scanned)
+        // the computer showed six digits for each try: the phone sent its nonce (the digits themselves: PairAllowTest)
+        assertEquals(3, Regex("\"match\":\"[0-9]{6}\"").findAll(pc.tell("asked")).count())
+        assertNull(vm.state.value.pairMatch)
     }
 
     @Test

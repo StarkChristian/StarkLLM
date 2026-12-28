@@ -12,7 +12,7 @@
     <string name="several_accounts">StarkLLM on the computer has no signed-in account for this device. Open StarkLLM on the computer and sign in. If the computer has several accounts, pair this device again while your account is signed in on the computer.</string>
     <string name="unpair">Unpair this device</string>
     <string name="unpair_confirm">To use StarkLLM again you need a new QR code from the computer. Also remove this device on the computer under Settings &gt; Phone.</string>
-    <string name="error_not_allowed">The computer does not allow this for this device. You can change it on the computer under Settings &gt; Phone.</string>
+    <string name="error_not_allowed">The computer does not allow this for this device. You can change it on the computer under Settings &gt; Phone. Choose \"Ask and send documents\" there.</string>
     <string name="share_not_paired">Pair this device with your computer first.</string>
     <string name="this_phone_may">This device may</string>
     <string name="action_offline_confirm">StarkLLM on the computer then refuses new connections and ends the one to this device. To use the device again, turn the connection on again on the computer (Settings &gt; Privacy and permissions).</string>
@@ -42,4 +42,9 @@
     <string name="language_system">Device language</string>
     <string name="deadlines_kept">Saved on this device. May be out of date.</string>
     <string name="error_wrong_pc">Another device answered at the computer\'s address, not the paired computer (its certificate differs). Nothing was sent, and the pairing is kept. If StarkLLM was reinstalled on the computer or this device was not used for a long time, pair again with a new QR code.</string>
+    <string name="pair_allow_title">Allow this device on the computer</string>
+    <string name="pair_allow_body">StarkLLM on the computer shows this device\'s name and a code. Click \"Allow\" there only if it is the same code:</string>
+    <string name="error_pair_refused">This device was not allowed on the computer. To try again, show a new QR code there.</string>
+    <string name="error_pair_busy">The computer is already asking about another device. Answer that request there, then try again.</string>
+    <string name="pc_unreachable_no_internet">Not reachable · this device has no internet</string>
 </resources>
