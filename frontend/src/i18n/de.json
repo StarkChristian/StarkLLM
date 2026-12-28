@@ -2888,7 +2888,6 @@
   "{site} did not answer. Try again later, or open the page yourself.": "{site} hat nicht geantwortet. Versuchen Sie es später noch einmal oder öffnen Sie die Seite selbst.",
   "StarkLLM found no text to read on {site}. You can open the page yourself.": "StarkLLM hat auf {site} keinen lesbaren Text gefunden. Sie können die Seite selbst öffnen.",
   "Search in the browser": "Im Browser suchen",
-  "You can try again later, or search in the browser yourself. If the search service asks whether you are a human, you answer that there; StarkLLM does not do it for you.": "Sie können es später noch einmal versuchen oder selbst im Browser suchen. Fragt der Suchdienst, ob Sie ein Mensch sind, beantworten Sie das dort; StarkLLM übernimmt das nicht für Sie.",
   "The button opens DuckDuckGo with your question.": "Die Schaltfläche öffnet DuckDuckGo mit Ihrer Frage.",
   "Use this page for the answer": "Diese Seite für die Antwort nutzen",
   "The page is open. When it shows what you want to know, StarkLLM can answer from it.": "Die Seite ist geöffnet. Sobald sie zeigt, was Sie wissen möchten, kann StarkLLM daraus antworten.",

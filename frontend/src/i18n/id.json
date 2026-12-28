@@ -2877,7 +2877,6 @@
   "{site} did not answer. Try again later, or open the page yourself.": "{site} tidak menjawab. Coba lagi nanti, atau buka halamannya sendiri.",
   "StarkLLM found no text to read on {site}. You can open the page yourself.": "StarkLLM tidak menemukan teks untuk dibaca di {site}. Anda dapat membuka halamannya sendiri.",
   "Search in the browser": "Cari di browser",
-  "You can try again later, or search in the browser yourself. If the search service asks whether you are a human, you answer that there; StarkLLM does not do it for you.": "Anda dapat mencoba lagi nanti, atau mencari sendiri di browser. Jika layanan pencarian bertanya apakah Anda manusia, Anda menjawabnya di sana; StarkLLM tidak melakukannya untuk Anda.",
   "The button opens DuckDuckGo with your question.": "Tombol ini membuka DuckDuckGo dengan pertanyaan Anda.",
   "Use this page for the answer": "Gunakan halaman ini untuk jawaban",
   "The page is open. When it shows what you want to know, StarkLLM can answer from it.": "Halaman sudah terbuka. Saat halaman menampilkan apa yang ingin Anda ketahui, StarkLLM dapat menjawab berdasarkan isinya.",

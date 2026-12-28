@@ -2888,7 +2888,6 @@
   "{site} did not answer. Try again later, or open the page yourself.": "{site} から応答がありませんでした。後でもう一度試すか、ご自分でページを開いてください。",
   "StarkLLM found no text to read on {site}. You can open the page yourself.": "StarkLLM は {site} で読めるテキストを見つけられませんでした。ご自分でページを開くことができます。",
   "Search in the browser": "ブラウザーで検索",
-  "You can try again later, or search in the browser yourself. If the search service asks whether you are a human, you answer that there; StarkLLM does not do it for you.": "後でもう一度試すか、ご自分でブラウザーで検索できます。検索サービスから人間かどうかを確認された場合は、そこでご自分で答えてください。StarkLLM が代わりに答えることはありません。",
   "The button opens DuckDuckGo with your question.": "このボタンは、ご質問の内容で DuckDuckGo を開きます。",
   "Use this page for the answer": "このページを使って答える",
   "The page is open. When it shows what you want to know, StarkLLM can answer from it.": "ページを開きました。知りたい内容が表示されたら、StarkLLM はそこから答えることができます。",

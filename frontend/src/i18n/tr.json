@@ -2888,7 +2888,6 @@
   "{site} did not answer. Try again later, or open the page yourself.": "{site} yanıt vermedi. Daha sonra yeniden deneyin veya sayfayı kendiniz açın.",
   "StarkLLM found no text to read on {site}. You can open the page yourself.": "StarkLLM {site} adresinde okunacak metin bulamadı. Sayfayı kendiniz açabilirsiniz.",
   "Search in the browser": "Tarayıcıda ara",
-  "You can try again later, or search in the browser yourself. If the search service asks whether you are a human, you answer that there; StarkLLM does not do it for you.": "Daha sonra yeniden deneyebilir veya tarayıcıda kendiniz arayabilirsiniz. Arama hizmeti insan olup olmadığınızı sorarsa orada siz yanıtlarsınız; StarkLLM bunu sizin yerinize yapmaz.",
   "The button opens DuckDuckGo with your question.": "Düğme, DuckDuckGo'yu sorunuzla açar.",
   "Use this page for the answer": "Yanıt için bu sayfayı kullan",
   "The page is open. When it shows what you want to know, StarkLLM can answer from it.": "Sayfa açık. Öğrenmek istediğiniz şey görününce StarkLLM oradan yanıt verebilir.",

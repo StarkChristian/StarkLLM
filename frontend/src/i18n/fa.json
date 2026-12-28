@@ -2888,7 +2888,6 @@
   "{site} did not answer. Try again later, or open the page yourself.": "{site} پاسخ نداد. بعداً دوباره امتحان کنید یا خودتان صفحه را باز کنید.",
   "StarkLLM found no text to read on {site}. You can open the page yourself.": "StarkLLM در {site} متنی برای خواندن پیدا نکرد. می‌توانید خودتان صفحه را باز کنید.",
   "Search in the browser": "جستجو در مرورگر",
-  "You can try again later, or search in the browser yourself. If the search service asks whether you are a human, you answer that there; StarkLLM does not do it for you.": "می‌توانید بعداً دوباره امتحان کنید یا خودتان در مرورگر جستجو کنید. اگر سرویس جستجو پرسید که آیا انسان هستید، همان‌جا خودتان پاسخ بدهید؛ StarkLLM این کار را به جای شما انجام نمی‌دهد.",
   "The button opens DuckDuckGo with your question.": "این دکمه DuckDuckGo را با پرسش شما باز می‌کند.",
   "Use this page for the answer": "استفاده از این صفحه برای پاسخ",
   "The page is open. When it shows what you want to know, StarkLLM can answer from it.": "صفحه باز است. وقتی چیزی را که می‌خواهید بدانید نشان داد، StarkLLM می‌تواند از روی آن پاسخ بدهد.",
