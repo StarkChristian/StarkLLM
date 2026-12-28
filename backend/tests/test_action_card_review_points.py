@@ -15,7 +15,7 @@ TODAY = D("2026-12-23")
 
 def test_fee_card_says_who_can_apply_not_that_this_decision_is_enough():
     texts = catalog.cards()["de.rundfunk.exemption"]["texts"]
-    assert len(texts) == 11
+    assert set(texts) == set(catalog.LANGS)
     for lang, t in texts.items():
         assert "Grundsicherungsgeld" in t["do"] and "rundfunkbeitrag.de" in t["do"], lang
     assert "Mit diesem Bescheid" not in texts["de"]["do"]

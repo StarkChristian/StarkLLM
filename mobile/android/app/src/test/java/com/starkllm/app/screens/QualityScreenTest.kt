@@ -140,6 +140,21 @@ class QualityScreenTest : ScreenTest() {
         assertEquals(listOf(activity.getString(R.string.upload_no_space)), announced())
     }
 
+    // ---- too many wrong tries from this phone (429 try-later)
+
+    @Test
+    fun tooManyWrongTriesSaysSoAndHowLongItLasts() {
+        val state = Demo.state().copy(hello = null, tooManyTries = true, notice = Notice(Problem.TOO_MANY_TRIES))
+        show { a, vm -> HomeScreen(state, vm, a, openDrawer = {}, focusAsk = 0) }
+        val message = activity.getString(R.string.error_too_many_tries)
+        assertTrue("the wait is named", message.contains("10"))
+        compose.onNodeWithText(message).assertExists()
+        assertTrue("not the engine's words", nodesWithText(activity.getString(R.string.pc_engine_down)).isEmpty() &&
+            nodesWithText(activity.getString(R.string.pc_engine_down_short)).isEmpty())
+        screenshot("too-many-tries")
+        assertEveryTapTargetIsLabelled()
+    }
+
     // ---- a busy PC
 
     @Test

@@ -1,4 +1,5 @@
 import Foundation
+import StarkCore
 
 /// A paired PC. The token is the phone's key to it; the id is the PC's certificate fingerprint.
 struct PairedPC: Codable, Equatable, Identifiable, Sendable {
@@ -8,7 +9,10 @@ struct PairedPC: Codable, Equatable, Identifiable, Sendable {
     var fingerprint: String
     var deviceID: String
     var relayURL: String?
+    /// the id of the PC at the relay: from the pairing code, or the one it named in a hello since
     var relayID: String?
+    /// the id before that one, for as long as the relay does not know the new one
+    var earlierRelayID: String?
 
     var id: String { fingerprint }
 }
@@ -130,6 +134,17 @@ final class LinkStore: @unchecked Sendable {
             guard let i = s.pcs.firstIndex(where: { $0.id == id }), s.pcs[i].addresses.first != address,
                   s.pcs[i].addresses.contains(address) else { return }
             s.pcs[i].addresses = [address] + s.pcs[i].addresses.filter { $0 != address }
+            try write(s)
+        }
+    }
+
+    /// the PC named its id at the relay in a hello; a pairing without a relay address stays without
+    func setRelayIDs(_ ids: RelayIDs, for id: String) throws {
+        try lock.withLock {
+            var s = read()
+            guard let i = s.pcs.firstIndex(where: { $0.id == id }), s.pcs[i].relayURL != nil,
+                  s.pcs[i].relayID != ids.current || s.pcs[i].earlierRelayID != ids.earlier else { return }
+            (s.pcs[i].relayID, s.pcs[i].earlierRelayID) = (ids.current, ids.earlier)
             try write(s)
         }
     }

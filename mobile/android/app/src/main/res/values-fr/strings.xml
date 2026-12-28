@@ -36,6 +36,7 @@
     <string name="error_code_closed">Ce code a expiré ou a déjà été utilisé. Affichez un nouveau code QR sur l\'ordinateur.</string>
     <string name="error_wrong_code">L\'ordinateur n\'a pas accepté le code. Affichez un nouveau code QR sur l\'ordinateur.</string>
     <string name="error_too_many">Dix téléphones sont déjà associés à cet ordinateur. Retirez-en d\'abord un sur l\'ordinateur (Paramètres &gt; Téléphone).</string>
+    <string name="error_too_many_tries">Trop de tentatives échouées ont été faites depuis cet appareil. L\'ordinateur l\'acceptera de nouveau dans environ 10 minutes.</string>
     <string name="error_unpaired">Ce téléphone n\'est plus associé à l\'ordinateur. Associez-le à nouveau.</string>
     <string name="error_pc_offline">StarkLLM sur l\'ordinateur est entièrement hors ligne et n\'accepte pas le téléphone pour le moment.</string>
     <string name="error_pc_locked">StarkLLM sur l\'ordinateur est verrouillé. Déverrouillez-le sur l\'ordinateur, puis réessayez.</string>
@@ -72,7 +73,7 @@
     <string name="nav_settings">Paramètres</string>
     <string name="recent">Récents</string>
     <string name="not_connected">Non connecté</string>
-    <string name="error_not_allowed">L\'ordinateur ne l\'autorise pas pour ce téléphone. Vous pouvez le modifier sur l\'ordinateur dans Paramètres &gt; Téléphone.</string>
+    <string name="error_not_allowed">L\'ordinateur ne l\'autorise pas pour ce téléphone. Vous pouvez le modifier sur l\'ordinateur dans Paramètres &gt; Téléphone. Choisissez-y « Poser des questions et envoyer des documents ».</string>
     <string name="share_title">Envoyer à StarkLLM</string>
     <string name="share_not_paired">Associez d\'abord ce téléphone à votre ordinateur.</string>
     <string name="lock_title">StarkLLM est verrouillé</string>
@@ -329,9 +330,18 @@
     <string name="language">Langue</string>
     <string name="language_system">Langue du téléphone</string>
     <string name="pc_checking">Connexion…</string>
+    <string name="pc_checking_away">Connexion hors de chez vous…</string>
+    <string name="pc_unreachable_pc_not_online">Injoignable · l\'ordinateur n\'est pas en ligne (en veille, éteint ou StarkLLM fermé)</string>
+    <string name="pc_unreachable_no_internet">Injoignable · ce téléphone n\'a pas internet</string>
+    <string name="pc_unreachable_relay_down">Injoignable · le relais StarkLLM ne répond pas</string>
+    <string name="pc_not_online_short">Ordinateur hors ligne</string>
+    <string name="no_internet_short">Pas d\'internet</string>
+    <string name="relay_down_short">Le relais ne répond pas</string>
     <string name="pc_unreachable">Injoignable</string>
     <string name="pc_engine_down">Ordinateur joignable · StarkLLM démarre ou est arrêté</string>
     <string name="pc_engine_down_short">StarkLLM pas prêt</string>
+    <string name="pc_too_many_tries">Ordinateur joignable · trop de tentatives échouées</string>
+    <string name="pc_too_many_tries_short">Trop de tentatives échouées</string>
     <string name="deadlines_kept">Enregistré sur ce téléphone. Peut ne plus être à jour.</string>
     <string name="workspaces_unread">Vos espaces de travail s\'afficheront ici quand l\'ordinateur répondra. Vous pourrez alors commencer une conversation.</string>
     <string name="documents_unread">Les nouveaux documents s\'afficheront ici quand l\'ordinateur répondra.</string>
@@ -363,4 +373,9 @@
     <string name="report_send_also">Envoyer aussi ce signalement à StarkLLM</string>
     <string name="report_send_question">Inclure ma question</string>
     <string name="report_send_preview">Voici exactement le texte envoyé :</string>
+    <string name="pair_allow_title">Autoriser ce téléphone sur l\'ordinateur</string>
+    <string name="pair_allow_body">StarkLLM sur l\'ordinateur affiche le nom de ce téléphone et un code. Cliquez sur « Autoriser » uniquement si c\'est le même code :</string>
+    <string name="error_pair_refused">Ce téléphone n\'a pas été autorisé sur l\'ordinateur. Pour réessayer, affichez-y un nouveau code QR.</string>
+    <string name="error_pair_timeout">Personne n\'a cliqué sur « Autoriser » sur l\'ordinateur à temps. Affichez-y un nouveau code QR et réessayez.</string>
+    <string name="error_pair_busy">L\'ordinateur pose déjà la question pour un autre téléphone. Répondez-y sur l\'ordinateur, puis réessayez.</string>
 </resources>
