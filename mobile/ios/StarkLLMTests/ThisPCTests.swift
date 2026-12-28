@@ -134,6 +134,20 @@ struct ThisPCTests {
         #expect(service.asked.isEmpty && queue.forPC("f").count == 1, "its questions go on waiting for it")
     }
 
+    /// "pair again" is offered while another certificate answers at the PC's address, not when the PC is only away
+    @Test func anotherDeviceAtItsAddressOffersPairing() async {
+        let service = FakeChat()
+        let pc = model(service)
+        for (problem, offered) in [(Problem.wrongPC, true), (.unreachable, false), (.wrongPC, true), (.notReady, false), (.wrongPC, true)] {
+            service.helloFails = problem
+            await pc.refresh()
+            #expect(pc.otherDevice == offered, "\(problem)")
+        }
+        service.helloFails = nil
+        await pc.refresh()
+        #expect(!pc.otherDevice && pc.hello != nil)
+    }
+
     private func model(_ service: FakeChat) -> PCModel {
         PCModel(pc: PairedPC(pcName: "PC", addresses: [], port: 1, fingerprint: "f", deviceID: "d"), service: service,
                 prefs: UserDefaults(suiteName: UUID().uuidString)!)

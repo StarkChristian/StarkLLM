@@ -30,6 +30,8 @@ const big = Buffer.alloc(2 * 1024 * 1024, 'x');
     dir: '/tmp/pc', guard: createGuard({ dir: null }), version: 'lab', pcName: 'NAT lab PC',
     getApi: () => ({ url: `http://127.0.0.1:${engine.address().port}`, token: 'LOCAL' }),
     interfaces: () => ({ eth0: [{ family: 'IPv4', address: '10.31.1.10', internal: false }] }), firstPort: 47615, listenHost: '0.0.0.0',
+    // the lab listens on every address already (no extra home listeners), and its PC has no window: pairing is allowed at once
+    createHome: null, createConfirm: () => ({ ask: async () => 'allow', answer: () => false, cancel() {}, current: () => null }),
     remoteAllowed: (a) => ['127.0.0.1', '::1'].includes(String(a || '').replace(/^::ffff:/, '')),
     relayUrl: RELAY, createRelay: (o) => createRelayClient({ ...o, WebSocketImpl: WebSocket }),
     createDirect: (o) => createDirect({ ...o, stun: [{ host, port: Number(port) }] }),

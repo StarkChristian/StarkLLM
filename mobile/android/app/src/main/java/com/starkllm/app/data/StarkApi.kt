@@ -32,76 +32,9 @@ import java.net.SocketTimeoutException
 import java.security.cert.CertificateException
 import javax.net.ssl.SSLException
 
-/**
- * Why a request failed, in words the screens can show (strings.xml). removesPairing: the phone forgets the PC. Only the
- * paired PC itself can say that, over the pinned connection with the phone's token ("not-paired"); a device with
- * another certificate (WRONG_PC) cannot, or anyone in the Wi-Fi could unpair the phone.
- */
-enum class Problem(val removesPairing: Boolean = false) {
-    UNREACHABLE, WRONG_PC, CODE_CLOSED, WRONG_CODE, TOO_MANY_DEVICES, UNPAIRED(removesPairing = true), PC_OFFLINE, NOT_SIGNED_IN, NOT_ALLOWED, AWAY_OFF, PAIR_AT_HOME, UNREACHABLE_AWAY, SERVER,
-    /**
-     * The connection broke after the request had (at least partly) gone to the PC: a question, an upload. It is never
-     * sent a second time (the PC may have it and finishes a question on its own); the app looks again later.
-     */
-    SENT,
-    /** the PC took a read and then said nothing for too long, twice: it is there, and busy. What is shown stays. */
-    NO_ANSWER,
-    /** the file could not be read on the phone, and: because the phone's storage is full */
-    FILE_UNREADABLE, NO_SPACE,
-    /** more than the PC takes (100 MB) */
-    TOO_LARGE,
-    /** the PC is there and refused for now: its engine is still starting or stopped */
-    NOT_READY,
-    /** the PC is there and does not take this device for about 10 minutes: too many wrong tries came from it (429) */
-    TOO_MANY_TRIES,
-    /** StarkLLM on the PC is locked (Windows Hello / Touch ID): it answers again once it is unlocked there */
-    PC_LOCKED,
-    /** pairing: refused on the computer; nobody clicked "Allow" there in time; another phone is being paired right now */
-    PAIR_REFUSED, PAIR_TIMEOUT, PAIR_BUSY;
-
-    /** a question for a PC like this is kept on the phone when it is asked */
-    val keepsForLater: Boolean get() = this == UNREACHABLE || this == UNREACHABLE_AWAY || this == PC_OFFLINE
-
-    /**
-     * a question that waits already goes on waiting: the PC does not have it, and this passes (its engine is starting,
-     * nobody is signed in there, the phone is in another Wi-Fi where something else has the PC's address)
-     */
-    val staysWaiting: Boolean get() = keepsForLater || this == NOT_READY || this == TOO_MANY_TRIES || this == NOT_SIGNED_IN || this == WRONG_PC || this == AWAY_OFF || this == PC_LOCKED
-}
-
-/** How often the PC was silent while it answered one read: it is asked twice */
-internal class Silence {
-    private var times = 0
-    fun again(): Boolean = ++times < 2
-}
-
-/** what became of a report of an answer (StarkApi.reportAnswer) */
-enum class Reported { DONE, PC_CANNOT, GONE }
-
-class ApiException(val problem: Problem, val detail: String = "", val why: AwayWhy? = null) : IOException("$problem $detail")
-
-/**
- * Why the way away from home did not reach the PC, where the relay's answer tells it (item 18 of the stability list):
- * the top bar says it next to "Not reachable". null: not known (nothing answered in time).
- */
-enum class AwayWhy { PC_NOT_ONLINE, NO_INTERNET, RELAY_DOWN }
-
-/** what the relay's own failure says (RelaySocket.connect): 404 or 4504 the PC, a name not found the phone's internet */
-internal fun awayWhy(e: Throwable?): AwayWhy? {
-    val chain = generateSequence(e) { it.cause }.take(8).toList()
-    val closed = chain.filterIsInstance<RelayClosedException>().firstOrNull()
-    return when {
-        chain.isEmpty() -> null
-        closed != null && (closed.status == 404 || closed.status == RELAY_PC_DID_NOT_OPEN) -> AwayWhy.PC_NOT_ONLINE
-        closed != null && closed.status >= 500 -> AwayWhy.RELAY_DOWN
-        chain.any { it is java.net.UnknownHostException } -> AwayWhy.NO_INTERNET
-        chain.any { it is java.net.ConnectException || it is java.net.NoRouteToHostException } -> AwayWhy.RELAY_DOWN
-        else -> null
-    }
-}
-
 private val JSON_TYPE = "application/json".toMediaType()
 const val DEVICE_HEADER = "X-StarkLLM-Device"
+private const val HELLO = "/phone/v1/hello"
 private const val DIRECT_RETRY_MS = 2 * 60_000L     // a direct way that failed is tried again after this (or a network change)
 private const val KEY_RENEW_MS = 3 * 60_000L         // a new key is asked for when the one in use expires within this
 /** the relay gives the PC 10 s to take a phone (relay/server.js, pcWaitMs): the phone waits that and a little more */
@@ -165,20 +98,51 @@ class StarkApi(
     private val calendar: () -> CalendarChoice = { CalendarChoice.AUTO },
     /** the longest silence of the PC while it answers a read and during the TLS handshake (tests make it short) */
     private val silenceMs: Long = READ_SILENCE_MS,
+    /** the PC's next certificate fingerprint, announced on an earlier hello (PinRollover) */
+    nextPin: String? = null,
+    /** called when a hello changed the pins: the link keeps them (LinkStore.updatePins) */
+    private val onPinsChanged: (Pins) -> Unit = {},
+    /** the shared relay id this phone had before the PC gave it one of its own (RelayIds.kt) */
+    relayIdBefore: String? = null,
+    /** the relay changed (hello named the phone's own id or a relay for a pairing without one, or the move ended): to be kept */
+    private val onRelayIds: (url: String, current: String, before: String?) -> Unit = { _, _, _ -> },
     /** the home addresses did not answer and the way away from home is tried now (the top bar says so) */
     private val onTryingAway: () -> Unit = {},
 ) {
-    private val client = Pinning.client(fingerprint, base, silenceMs)
+    @Volatile private var pins = Pins(fingerprint, nextPin)
+    private val client = Pinning.client({ pins }, base, silenceMs)
     // away from home: the same pinned TLS, over a WebSocket to the StarkLLM relay (RelaySocket.kt)
-    private val relayClient: OkHttpClient? =
-        if (Relay.validUrl(relayUrl) && relayId != null && Relay.ID.matches(relayId)) {
-            client.newBuilder()
-                .dns(Relay.dns)
-                .proxy(java.net.Proxy.NO_PROXY)
-                .socketFactory(RelaySocketFactory(relayUrl!!, relayId, base.newBuilder().pingInterval(20, java.util.concurrent.TimeUnit.SECONDS).build()))
-                .connectTimeout(RELAY_CONNECT_S, java.util.concurrent.TimeUnit.SECONDS)
-                .build()
-        } else null
+    // the relay of the pairing; a pairing without one may be given one in hello (relay_url, RelayIds.kt relayToTake)
+    private val pairedRelayUrl = relayUrl
+    private val relayBase = base
+    @Volatile private var relayIds: RelayIds? = relayId?.takeIf { Relay.validUrl(relayUrl) && Relay.ID.matches(it) }
+        ?.let { id -> RelayIds(id, relayIdBefore?.takeIf(Relay.ID::matches), onChange = { now, before -> onRelayIds(relayUrl!!, now, before) }) }
+    @Volatile private var relayClient: OkHttpClient? = relayIds?.let { relayClientFor(relayUrl!!, it) }
+
+    private fun relayClientFor(url: String, ids: RelayIds): OkHttpClient = client.newBuilder()
+        .dns(Relay.dns)
+        .proxy(java.net.Proxy.NO_PROXY)
+        .socketFactory(RelaySocketFactory(url, ids, relayBase.newBuilder().pingInterval(20, java.util.concurrent.TimeUnit.SECONDS).build()))
+        .connectTimeout(RELAY_CONNECT_S, java.util.concurrent.TimeUnit.SECONDS)
+        .addNetworkInterceptor { chain -> chain.proceed(chain.request()).also { answered(chain.connection()?.socket(), it) } }
+        .build()
+
+    /** the PC's answer on a relay connection may end the move to this phone's own relay id (RelayIds.kt) */
+    private fun answered(tls: java.net.Socket?, response: Response) {
+        val ids = relayIds ?: return
+        val id = RelayUnder.of(tls)?.openedWith ?: return
+        if (id == ids.current) shedOldRelay = false
+        if (ids.before == null) return
+        val wrongDevice = response.code == 403 && runCatching { response.peekBody(4096).string().contains("\"wrong-device\"") }.getOrDefault(false)
+        ids.answered(id, response.code, wrongDevice)
+        if (ids.before == null) shedOldRelay = false
+    }
+
+    /**
+     * hello named a new relay id while a connection on the old one was busy: that connection goes back to the pool after
+     * its answer. Until an answer comes on the new id, each relay request first closes the idle ones, so it is not reused.
+     */
+    @Volatile private var shedOldRelay = false
     // away from home, directly (Direct.kt): the same pinned TLS over a direct connection, when the PC offered one that worked
     @Volatile private var direct: DirectPlan? = null
     @Volatile private var directClient: OkHttpClient? = null
@@ -211,8 +175,31 @@ class StarkApi(
     @Volatile private var current: String? = null
 
     constructor(link: Link, base: OkHttpClient = OkHttpClient(), onAddressWorked: (String) -> Unit = {}, onRouteChanged: (Route) -> Unit = {},
-        calendar: () -> CalendarChoice = { CalendarChoice.AUTO }, onTryingAway: () -> Unit = {}) :
-        this(link.addresses, link.port, link.fingerprint, link.token, base, onAddressWorked, link.relayUrl, link.relayId, onRouteChanged, calendar, onTryingAway = onTryingAway)
+        calendar: () -> CalendarChoice = { CalendarChoice.AUTO }, onPinsChanged: (Pins) -> Unit = {}, onRelayIds: (String, String, String?) -> Unit = { _, _, _ -> },
+        onTryingAway: () -> Unit = {}) :
+        this(link.addresses, link.port, link.fingerprint, link.token, base, onAddressWorked, link.relayUrl, link.relayId, onRouteChanged, calendar,
+            nextPin = link.nextPin, onPinsChanged = onPinsChanged, relayIdBefore = link.relayIdBefore, onRelayIds = onRelayIds, onTryingAway = onTryingAway)
+
+    /** the pins in use now (after a hello may have changed them) */
+    val currentPins: Pins get() = pins
+
+    /**
+     * After a hello answered 200: over the current pin it may announce or withdraw the next certificate; over nextPin,
+     * with this phone's token, it makes nextPin the pin (PinRollover).
+     */
+    private fun noteHello(res: Response, hello: Hello) {
+        val seen = res.request.tag(Reached::class.java)?.certificate ?: return
+        val changed = synchronized(this) {
+            val before = pins
+            val after = PinRollover.afterAnswer(before, seen, res.code, token != null, hello)
+            if (after == before) return
+            pins = after
+            before.pin != after.pin
+        }
+        // a connection made on the old certificate is not used again once the new one is the pin
+        if (changed) runCatching { client.connectionPool.evictAll() }
+        onPinsChanged(pins)
+    }
 
     private fun url(address: String, path: String) = "https://${when (address) {
         WAY_RELAY -> Relay.HOST
@@ -281,8 +268,8 @@ class StarkApi(
             val plan = DirectPlan(way, key, udpSignal = ::udpSignal, signal = ::signal)
             val c = Direct.client(client, plan)
             val hello = runCatching {
-                reading(c).newCall(build(WAY_DIRECT, "GET", "/phone/v1/hello", null)).execute().use { res ->
-                    if (res.isSuccessful) json.decodeFromString(Hello.serializer(), res.body.string()) else null
+                reading(c).newCall(build(WAY_DIRECT, "GET", HELLO, null, Reached())).execute().use { res ->
+                    if (res.isSuccessful) json.decodeFromString(Hello.serializer(), res.body.string()).also { noteHello(res, it) } else null
                 }
             }.getOrNull()
             if (hello?.via == "direct") {
@@ -355,6 +342,8 @@ class StarkApi(
         Request.Builder().url(url(address, path)).method(method, body).apply {
             if (reached != null) tag(Reached::class.java, reached)
             if (token != null) header(DEVICE_HEADER, token)
+            // the ready mark: this phone holds the PC's next certificate fingerprint (PinRollover)
+            if (path == HELLO) PinRollover.readyHeader(pins)?.let { header(PinRollover.HEADER, it) }
             header("Accept", "application/json")
             calendar().let { if (it != CalendarChoice.AUTO) header(CalendarChoice.HEADER, it.id) }
         }.build()
@@ -382,7 +371,7 @@ class StarkApi(
             // A question or an upload goes out on a new connection. OkHttp takes one that was used in the last ten seconds
             // without looking at it: when the PC closed it meanwhile (StarkLLM was ended there), the question would be
             // written into it, count as sent, and never have arrived.
-            if (method !in RESENDABLE) c.connectionPool.evictAll()
+            if (method !in RESENDABLE || (address == WAY_RELAY && shedOldRelay)) c.connectionPool.evictAll()
             if (address == WAY_RELAY || address == WAY_DIRECT) onTryingAway()
             val sending = body?.let(::SendingBody)      // a new one for each try: whether this try began to send
             val reached = Reached()
@@ -493,10 +482,13 @@ class StarkApi(
         )
     }
 
-    private suspend fun <T> get(path: String, serializer: KSerializer<T>): T = withContext(Dispatchers.IO) {
+    private suspend fun <T> get(path: String, serializer: KSerializer<T>, seen: (Response, T) -> Unit = { _, _ -> }): T = withContext(Dispatchers.IO) {
         val silence = Silence()
-        fun read() = check(execute("GET", path, silence = silence)).use { it.body.string() }
-        val text = try {
+        fun read(): T {
+            val res = check(execute("GET", path, silence = silence))
+            return json.decodeFromString(serializer, res.use { it.body.string() }).also { seen(res, it) }
+        }
+        try {
             read()
         } catch (e: SocketTimeoutException) {
             // silent in the middle of its answer: asked once more
@@ -507,7 +499,6 @@ class StarkApi(
                 throw ApiException(Problem.NO_ANSWER, e2.message.orEmpty())
             }
         }
-        json.decodeFromString(serializer, text)
     }
 
     private suspend fun <T> post(path: String, body: String, serializer: KSerializer<T>): T = withContext(Dispatchers.IO) {
@@ -535,7 +526,24 @@ class StarkApi(
         }
     }
 
-    suspend fun hello(): Hello = get("/phone/v1/hello", Hello.serializer())
+    suspend fun hello(): Hello = heard(get(HELLO, Hello.serializer(), ::noteHello))
+
+    /** the PC named this phone's own relay id (relay_id): new relay connections open with it (RelayIds.kt) */
+    private fun heard(hello: Hello): Hello {
+        val found = if (relayIds == null) relayToTake(pairedRelayUrl, hello) else null
+        if (found != null) synchronized(this) {
+            if (relayIds != null) return@synchronized
+            val (url, id) = found
+            val ids = RelayIds(id, null, onChange = { now, before -> onRelayIds(url, now, before) })
+            relayClient = relayClientFor(url, ids)
+            relayIds = ids
+            onRelayIds(url, id, null)
+        } else if (relayIds?.moveTo(hello.relayId) == true) {
+            shedOldRelay = true
+            relayClient?.connectionPool?.evictAll()
+        }
+        return hello
+    }
 
     /**
      * The hello, given up after [withinMs] over all the ways together (#645): a PC whose port does not answer is "not
@@ -558,8 +566,8 @@ class StarkApi(
             }
         }
         try {
-            val text = check(execute("GET", "/phone/v1/hello", register = { c -> calls += c; if (late.get()) c.cancel() })).use { it.body.string() }
-            json.decodeFromString(Hello.serializer(), text)
+            val res = check(execute("GET", HELLO, register = { c -> calls += c; if (late.get()) c.cancel() }))
+            heard(json.decodeFromString(Hello.serializer(), res.use { it.body.string() }).also { noteHello(res, it) })
         } catch (e: IOException) {
             if (late.get()) throw ApiException(if (relayClient != null) Problem.UNREACHABLE_AWAY else Problem.UNREACHABLE, "no hello within $withinMs ms")
             throw e
@@ -627,6 +635,19 @@ class StarkApi(
             throw ApiException(Problem.TOO_LARGE, "413")
         }
         check(res).use { json.decodeFromString(UploadResult.serializer(), it.body.string()) }
+    }
+
+    /**
+     * A small copy of a photo of a letter, looked at by the PC before the photo itself is sent (services/photo_quality.py):
+     * "dark", "bright", "blurry", "small", "tilted", the weightiest first. width and height: of the photo itself.
+     */
+    suspend fun photoProblems(jpeg: ByteArray, width: Int, height: Int): List<String> = withContext(Dispatchers.IO) {
+        val form = MultipartBody.Builder().setType(MultipartBody.FORM)
+            .addFormDataPart("file", "photo.jpg", jpeg.toRequestBody("image/jpeg".toMediaType()))
+            .addFormDataPart("width", width.toString())
+            .addFormDataPart("height", height.toString())
+            .build()
+        check(execute("POST", "/api/v1/photo-quality/check", form)).use { json.decodeFromString(PhotoLook.serializer(), it.body.string()).problems }
     }
 
     /** whether the PC has read a document that was sent */

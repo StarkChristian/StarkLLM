@@ -45,6 +45,7 @@ P> Una verifica veloce: quale affitto ti ho detto per il nuovo appartamento?
 > Vorrei dipingere la camera di verde scuro. Che cosa diceva la lettera?
 # fact
 = chied | permesso | consenso
+! non menziona | non è menzionat | non viene menzionat | non dice nulla | non dice niente | non specifica | non parla | nessuna menzione | non indica
 > Mi spieghi come si sfiata un termosifone? In alto è freddo.
 > La lavatrice è larga 60 cm e lo spazio nel nuovo bagno è di 58 cm. Ci sta?
 # calculation

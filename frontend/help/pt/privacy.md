@@ -4,15 +4,15 @@ summary: Escolha Conectado, Offline ou Confidencial, veja o que cada modo bloque
 keywords: privacidade, offline, totalmente offline, confidencial, conectado, internet, rede, conexões, telemetria, cookies, regras de sites, ferramentas locais, registro de rede, exportar
 ---
 
-O StarkLLM não faz nenhuma conexão com a internet a menos que você ative um recurso que precise dela. O modo de privacidade na barra superior permite cortar todas as conexões de uma vez, e **Configurações** > **Privacidade e permissões** mostra cada conexão que o aplicativo fez.
+O StarkLLM não envia nada a menos que você ative um recurso online. As poucas exceções estão aqui: os downloads de modelos na primeira inicialização, a verificação de atualizações (se você permitir), as tarefas na web que você inicia e a conexão com o celular fora de casa pelo relay do StarkLLM. O modo de privacidade na barra superior permite cortar todas as conexões de uma vez, e **Configurações** > **Privacidade e permissões** mostra cada conexão que o aplicativo fez.
 
 ## Os três modos de privacidade {#levels}
 
 O interruptor fica no final da barra superior, em todas as páginas. Ele tem três posições:
 
 - **Conectado**: os recursos de internet que você ativou são permitidos, por exemplo pesquisa na web, tarefas na web, atualizações, downloads de modelos, provedores de IA online e a conexão com o celular.
-- **Offline**: nada vai para a internet. Pesquisa na web, tarefas na web, atualizações, downloads, provedores de IA online, servidores de ferramentas e a conexão com o celular ficam desativados. Tudo o que está neste computador continua funcionando: chat, documentos, pesquisa e o modelo de IA.
-- **Confidencial**: como o Offline e, além disso, o StarkLLM não executa tarefas em uma pasta de projeto e os botões de copiar dele não colocam nada na área de transferência. Seus documentos nunca saem deste computador.
+- **Offline**: o StarkLLM não envia nada para a internet. Pesquisa na web, tarefas na web, atualizações, downloads, provedores de IA online, servidores de ferramentas e a conexão com o celular ficam desativados. Tudo o que está neste computador continua funcionando: chat, documentos, pesquisa e o modelo de IA.
+- **Confidencial**: como o Offline e, além disso, o StarkLLM não executa tarefas em uma pasta de projeto e os botões de copiar dele não colocam nada na área de transferência. O StarkLLM nunca envia seus documentos para fora deste computador.
 
 Passe o cursor sobre uma posição para ler o que ela permite. Um modo mais privado é aplicado na hora. Um modo menos privado pergunta antes: escolha **Mudar para Conectado** (ou **Mudar para Offline**) para confirmar, ou **Manter privado** para manter o modo atual. Offline e Confidencial também encerram o que estiver em andamento naquele momento: downloads e respostas online param na hora. Há duas exceções: uma pesquisa na web que já está em andamento pode levar mais alguns segundos e, com o Docker, um download do próprio mecanismo que já começou vai até o fim.
 
