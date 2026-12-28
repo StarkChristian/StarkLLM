@@ -19,7 +19,7 @@ Under an answer, **Documents** or **Knowledge base** names the files it used. Cl
 
 **Play audio** reads the answer in the language it is written in. If this PC has no voice for that language, StarkLLM says so under the answer and, if there is one, offers it with its size. All voices are under **Settings** > **Look and language** > **Languages**; there you can also remove them.
 
-Dates and weekdays in an answer are checked: if the AI model names a wrong deadline date or weekday, StarkLLM adds a line with the correct one. When you ask whether you should pay a letter or a pasted text message that shows signs of a scam, the answer starts with the warning, and the account number and payee from it are not repeated.
+Dates and weekdays in an answer are checked: if the AI model names a wrong deadline date or weekday, StarkLLM adds a line with the correct one. When you ask whether you should pay a letter or a pasted text message that shows signs of a scam, the answer starts with the warning, and the account number and payee from it are not repeated. When you ask about a document with signs of a scam, for example whether to enter your card details on its page, the answer does not advise you to do what the document asks: StarkLLM puts a caution in place of such advice.
 
 Is a contract among your documents? Then you can ask “Until when can I cancel?”. If the contract asks for notice a certain time before it ends, StarkLLM counts back from the end date in the contract, not from today. If the contract gives no clear end date, StarkLLM does not work out a day: please look at the contract yourself.
 
