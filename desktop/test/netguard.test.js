@@ -222,6 +222,8 @@ const NETWORK_USERS = {
   'mcp-client.js': /localUrl\(url\)/,
   // Obsidian's own certificate, pinned (docs/connections.md): only addresses on this PC; called through mcp.js's wrapFetch
   'pinned-https.js': /const href = localUrl\(url\)/,
+  // does a program accept connections at the engine's port: this PC only, nothing is sent
+  'native-start.js': /net\.connect\(\{ host: '127\.0\.0\.1', port \}\)/,
   // incoming only (Settings > Phone); its calls to the engine stay on 127.0.0.1
   'phonelink.js': /guard\.inbound\('phone_link'/,
   // phones away from home: the relay connection is recorded and refused while offline; its local side is 127.0.0.1
