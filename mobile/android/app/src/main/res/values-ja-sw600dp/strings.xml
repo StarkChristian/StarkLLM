@@ -41,6 +41,7 @@
     <string name="privacy_switch_note">端末からはプライバシーを高めることしかできません。元に戻すにはパソコンで変更してください。</string>
     <string name="language_system">端末の言語</string>
     <string name="deadlines_kept">この端末に保存された内容です。最新でない可能性があります。</string>
+    <string name="error_wrong_pc">パソコンのアドレスで応答したのは、ペアリング済みのパソコンではなく別の機器でした (証明書が異なります)。何も送信されず、ペアリングはそのまま残っています。パソコンで StarkLLM を再インストールした場合や、この端末を長い間使っていなかった場合は、新しい QR コードでもう一度ペアリングしてください。</string>
     <string name="pair_allow_title">パソコンでこの端末を許可</string>
     <string name="pair_allow_body">パソコンの StarkLLM に、この端末の名前とコードが表示されます。同じコードの場合だけ、パソコンで「許可」をクリックしてください：</string>
     <string name="error_pair_refused">この端末はパソコンで許可されませんでした。もう一度試すには、パソコンで新しい QR コードを表示してください。</string>

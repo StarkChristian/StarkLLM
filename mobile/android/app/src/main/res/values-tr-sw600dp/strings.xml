@@ -41,6 +41,7 @@
     <string name="privacy_switch_note">Cihaz yalnızca daha gizli hâle getirebilir. Geri almak için bilgisayarda değiştirin.</string>
     <string name="language_system">Cihazın dili</string>
     <string name="deadlines_kept">Bu cihazda kayıtlı. Güncel olmayabilir.</string>
+    <string name="error_wrong_pc">Bilgisayarın adresinde eşlenen bilgisayar değil, başka bir cihaz yanıt verdi (sertifikası farklı). Hiçbir şey gönderilmedi ve eşleme korunuyor. StarkLLM bilgisayara yeniden yüklendiyse ya da bu cihaz uzun süredir kullanılmadıysa yeni bir QR koduyla tekrar eşleyin.</string>
     <string name="pair_allow_title">Bu cihaza bilgisayarda izin verin</string>
     <string name="pair_allow_body">Bilgisayardaki StarkLLM bu cihazın adını ve bir kod gösterir. Orada yalnızca kod aynıysa \"İzin ver\" düğmesine tıklayın:</string>
     <string name="error_pair_refused">Bu cihaza bilgisayarda izin verilmedi. Yeniden denemek için orada yeni bir QR kodu gösterin.</string>

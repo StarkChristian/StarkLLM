@@ -41,6 +41,7 @@
     <string name="privacy_switch_note">Il dispositivo può solo renderlo più privato. Per tornare indietro, lo cambi sul computer.</string>
     <string name="language_system">Lingua del dispositivo</string>
     <string name="deadlines_kept">Salvato su questo dispositivo. Potrebbe non essere aggiornato.</string>
+    <string name="error_wrong_pc">All\'indirizzo del computer ha risposto un altro dispositivo, non il computer associato (il suo certificato è diverso). Non è stato inviato nulla e l\'associazione resta. Se StarkLLM è stato reinstallato sul computer o questo dispositivo non è stato usato per molto tempo, associ di nuovo con un nuovo codice QR.</string>
     <string name="pair_allow_title">Consentire questo dispositivo sul computer</string>
     <string name="pair_allow_body">StarkLLM sul computer mostra il nome di questo dispositivo e un codice. Faccia clic su «Consenti» solo se il codice è lo stesso:</string>
     <string name="error_pair_refused">Questo dispositivo non è stato consentito sul computer. Per riprovare, mostri lì un nuovo codice QR.</string>

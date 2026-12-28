@@ -45,6 +45,7 @@ P> Arada kısa bir kontrol: yeni daire için sana hangi kirayı söyledim?
 > Yatak odasını koyu yeşile boyamak istiyorum. Mektup bu konuda ne diyordu?
 # fact
 = sorma | önce sor | danış | izin
+! bahsetmiyor | bahsedilmiyor | bahsedilmemiş | belirtilmemiş | belirtmiyor | geçmiyor | yer almıyor | söz edilmiyor | hiçbir şey söylemiyor
 > Kaloriferin havası nasıl alınır, açıklar mısın? Üstü soğuk.
 > Çamaşır makinesi 60 cm genişliğinde, yeni banyodaki boşluk 58 cm. Sığar mı?
 # calculation
