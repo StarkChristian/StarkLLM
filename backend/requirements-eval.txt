@@ -4,9 +4,9 @@
 #   pip install -r requirements.txt -r requirements-eval.txt
 # (pandas, which ragas needs too, stays in requirements.txt: the code runner offers it.)
 datasets
-langchain==1.7.0
+langchain==1.7.1
 langchain-community==0.4.2
-langchain-core==1.9.5
+langchain-core==1.9.6
 ragas==0.4.4
 langchain-google-vertexai==3.3.0
 langchain-openai==1.8.11

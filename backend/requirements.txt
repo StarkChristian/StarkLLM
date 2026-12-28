@@ -1,4 +1,4 @@
-fastapi==0.168.3
+fastapi==0.168.5
 uvicorn==0.58.0
 # WebSockets for uvicorn: live voice streams the microphone to the engine on this PC (docs/design/live-voice.md, section 9).
 # Was already installed through another package; named here so it cannot go missing.
@@ -11,9 +11,9 @@ chromadb==1.5.9
 faster-whisper==1.2.1
 piper-tts==1.9.2
 # reading Chinese aloud (app/services/speak_chinese.py): how a character is spoken, and numbers as words
-pypinyin==0.55.0
+pypinyin==0.56.0
 unicode-rbnf==2.5.2
-pypdfium2==5.15.2
+pypdfium2==5.16.0
 requests==2.34.2
 pytesseract==0.3.13
 Pillow==13.0.0
@@ -27,7 +27,7 @@ pandas==3.1.2
 # pandas brings this package there only
 tzdata==2026.6
 PyJWT==2.15.1
-passlib[argon2]==1.7.4
+passlib[argon2]==1.9.6
 argon2-cffi==25.1.0
 cryptography==51.0.1
 alembic==1.20.1
