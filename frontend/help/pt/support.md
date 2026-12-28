@@ -14,7 +14,7 @@ Abra a **Central de ajuda** com o botão **?** ou com `F1`. Enquanto nenhum arti
 - Quando o seu modelo de IA roda neste computador, ela também escreve uma resposta curta com base nessas partes. Ela usa só a ajuda e o que o aplicativo sabe sobre si mesmo (por exemplo, quem o criou): quando a ajuda não responde à pergunta, ela mostra o próprio texto da ajuda.
 - Quando a ajuda não tem nada sobre o assunto, ela diz **Não encontrei nada sobre isso na ajuda.** e oferece **Perguntar ao suporte** e **Sugerir uma melhoria**.
 
-Sua pergunta nunca sai deste computador. A Lucy funciona em todos os modos de privacidade, também em Offline e Confidencial, e nunca usa um provedor de IA online nem um modelo na nuvem.
+O StarkLLM nunca envia sua pergunta para fora deste computador. A Lucy funciona em todos os modos de privacidade, também em Offline e Confidencial, e nunca usa um provedor de IA online nem um modelo na nuvem.
 
 ## Enviar uma pergunta ou uma sugestão {#support}
 
