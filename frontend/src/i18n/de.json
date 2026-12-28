@@ -3290,5 +3290,15 @@
   "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "„{name}“ möchte sich mit diesem Computer verbinden. Erlauben Sie es nur, wenn Ihr Telefon denselben Code zeigt:",
   "“{name}” wants to connect to this computer.": "„{name}“ möchte sich mit diesem Computer verbinden.",
   "This phone shows no code. Allow it only if you are pairing it right now.": "Dieses Telefon zeigt keinen Code. Erlauben Sie es nur, wenn Sie es gerade jetzt verbinden.",
-  "It may ask questions and read. You can allow more below.": "Es darf Fragen stellen und lesen. Mehr können Sie unten erlauben."
+  "It may ask questions and read. You can allow more below.": "Es darf Fragen stellen und lesen. Mehr können Sie unten erlauben.",
+  "Check the photo": "Foto prüfen",
+  "Use anyway": "Trotzdem verwenden",
+  "Choose another": "Anderes wählen",
+  "The photo is too dark. Please take it again in more light.": "Das Foto ist zu dunkel. Bitte machen Sie es noch einmal bei mehr Licht.",
+  "The photo is too bright and the text is pale. Please take it again without flash or strong light.": "Das Foto ist zu hell, die Schrift ist blass. Bitte machen Sie es noch einmal ohne Blitz und ohne starkes Licht.",
+  "The photo is blurry. Please hold the phone still and take it again.": "Das Foto ist unscharf. Bitte halten Sie das Handy ruhig und machen Sie es noch einmal.",
+  "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "Das Foto ist sehr klein, manche Wörter sind vielleicht nicht lesbar. Bitte nehmen Sie ein größeres Foto oder gehen Sie näher heran.",
+  "The page is very crooked in the photo. Please hold the phone straight above the page.": "Die Seite ist auf dem Foto sehr schief. Bitte halten Sie das Handy gerade über die Seite.",
+  "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "Ein Teil der Seite ist auf dem Foto abgeschnitten. Bitte machen Sie es noch einmal mit der ganzen Seite im Bild.",
+  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "Ein Teil der Seite liegt im Schatten. Bitte machen Sie das Foto noch einmal bei gleichmäßigem Licht, ohne Schatten auf der Seite."
 }
