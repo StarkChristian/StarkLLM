@@ -95,6 +95,11 @@ class RelayIdsTest {
         override fun onOpen(webSocket: WebSocket, response: Response) {
             webSocket.send("""{"type":"ready"}""")
         }
+
+        // the phone's close is answered, so the fake relay can shut down at the end of the test
+        override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+            webSocket.close(1000, null)
+        }
     }).build())
 
     private fun socket(ids: RelayIds) = RelaySocket("ws://127.0.0.1:${relay.port}", ids, OkHttpClient())
