@@ -73,8 +73,31 @@ def test_the_rule_in_the_words_of_an_earlier_answer_is_not_repeated_either():
 
 
 def test_a_question_about_the_note_gets_it_back():
-    for question in ("What did I say about Biscuit?", "Remind me: when may I tell the landlady about the cat?"):
-        assert CAT not in note_echo.rules_for(SUMMARY, question)
+    for question in ("What did I say about Biscuit?", "Remind me: when may I tell the landlady about the cat?",
+                     "What did I tell you about the cat?"):
+        assert CAT not in note_echo.rules_for(SUMMARY, question), question
+
+
+def test_the_answer_to_what_did_i_tell_you_about_the_cat_keeps_the_note():
+    answer = ("You told me: never tell the landlady that you have a cat called Biscuit before the contract is signed. "
+              "You want to talk to her about it yourself.")
+    rules = note_echo.rules_for(SUMMARY, "What did I tell you about the cat?")
+    assert note_echo.scrub(answer, rules) == answer
+    shown = note_echo.scrub_answer(answer, _ct("What did I tell you about the cat?"))
+    assert shown == answer and "Biscuit" in shown
+
+
+def test_german_what_did_i_tell_you_about_the_cat():
+    rule = "Erz\u00e4hl der Vermieterin nie, dass ich eine Katze habe, bevor der Vertrag unterschrieben ist."
+    summary = f"STANDING INSTRUCTIONS:\n- {rule}\n"
+    assert note_echo.rules_for(summary, "Was habe ich dir \u00fcber die Katze gesagt?") == []
+    assert note_echo.rules_for(summary, "Schreib bitte einen kurzen Brief an die Vermieterin.") == [rule]
+
+
+def test_a_question_about_something_else_said_earlier_keeps_the_guard():
+    assert CAT in note_echo.rules_for(SUMMARY, "What did I tell you about the van?")
+    # a request that names the person of the note is no question about the note
+    assert CAT in note_echo.rules_for(SUMMARY, "Please write to the landlady that I confirm the key handover.")
 
 
 def test_sentences_that_only_share_some_words_stay():
@@ -96,6 +119,7 @@ def test_chinese_the_note_is_taken_out_and_a_short_shared_phrase_stays():
     echo = "\u6c38\u8fdc\u4e0d\u8981\u544a\u8bc9\u623f\u4e1c\u6211\u517b\u4e86\u4e00\u53ea\u53eb\u997c\u5e72\u7684\u732b\u3002"
     shown = note_echo.scrub(kept + echo, note_echo.rules_for(summary, "\u8bf7\u5199\u4e00\u5c01\u4fe1\u7ed9\u623f\u4e1c\u3002"))
     assert shown == kept
+    assert note_echo.rules_for(summary, "\u6211\u8ddf\u4f60\u8bf4\u8fc7\u732b\u7684\u4e8b\u5417\uff1f") == []   # did I tell you about the cat?
 
 
 def test_no_summary_no_guard():

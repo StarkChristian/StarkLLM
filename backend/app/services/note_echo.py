@@ -8,12 +8,13 @@ landlady it would tell her exactly what the user wanted kept from her.
 
 So the reminder says it is background (chat_compaction), and here a sentence of the answer that repeats a standing
 instruction word for word (a run of RUN words of it, RUN_CJK characters in Chinese and Japanese) is taken out, unless
-the newest message is about it: it names a name of the instruction ("Biscuit") or repeats three words of it in a row.
+the newest message asks what the user said, with a word of it ("what did I tell you about the cat?": the answer is
+for the user). A request that only names the person ("a letter to the landlady") keeps the guard.
 An answer is never emptied by it.
 """
 import logging
 import re
-from typing import List, Optional
+from typing import List
 
 from app.services import summary_sections
 
@@ -21,13 +22,30 @@ logger = logging.getLogger(__name__)
 
 RUN = 7          # words of an instruction in a row that make a sentence a repetition of it
 RUN_CJK = 10     # the same in characters, for Chinese and Japanese
-ASKED_RUN = 3    # words of an instruction in a row in the question: the question is about it
 
 _CJK = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 _TOKEN = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]|[^\W_]+", re.UNICODE)
-_NAME = re.compile(r"(?<=[^\s.!?:])\s+([A-Z\u00c0-\u00de][^\W\d_]{2,})")
 _END = re.compile(r"[.!?\u061f](?=\s)|[\u3002\uff01\uff1f\u0964]|\n")
 _LEAD = re.compile(r"^[\s>*_#\-\u2022\d.)]*")
+# the user asks what they said themselves ("what did I tell you", "remind me"); Arabic and Persian escaped
+_RECALL = re.compile(
+    r"\b(?:what (?:did|do|have) i (?:\w+ )?(?:say|said|tell|told|ask|asked|write|wrote|mention|mentioned)|did i (?:say|tell|ask|mention)"
+    r"|i (?:told|asked) you|remind me|my (?:rule|note|instruction|wish)"
+    r"|was habe ich (?:dir |ihnen )?(?:\w+ ){0,3}(?:gesagt|erz\u00e4hlt|geschrieben)|habe ich (?:dir|ihnen) (?:\w+ ){0,3}(?:gesagt|erz\u00e4hlt)|erinnere mich"
+    r"|qu.est.ce que je (?:t|vous).ai dit|je (?:t|vous).ai dit|rappelle.moi|rappelez.moi"
+    r"|qu\u00e9 te dije|te dije|recu\u00e9rdame|cosa ti ho detto|ti ho detto|ricordami"
+    r"|ne (?:demi\u015ftim|s\u00f6ylemi\u015ftim)|s\u00f6ylemi\u015ftim|hat\u0131rlat)\b"
+    r"|\u6211(?:\u8ddf\u4f60|\u5bf9\u4f60)?\u8bf4\u8fc7|\u6211\u544a\u8bc9\u8fc7\u4f60|\u63d0\u9192\u6211"
+    r"|\u8a00\u3063\u305f|\u4f1d\u3048\u305f|\u601d\u3044\u51fa\u3055\u305b\u3066"
+    r"|\u0642\u0644\u062a \u0644\u0643|\u0630\u0643\u0631\u0646\u064a|\u06af\u0641\u062a\u0647 \u0628\u0648\u062f\u0645|\u06cc\u0627\u062f\u0622\u0648\u0631\u06cc \u06a9\u0646",
+    re.IGNORECASE)
+_COMMON = frozenset(
+    "the and you your about that this with for from was were what did does have has had not are her his him she they "
+    "them then than when where which who how why can could would should will just also into tell told said say ask "
+    "asked mention mentioned write wrote remind gesagt erz\u00e4hlt geschrieben habe hast erinnere dit dije detto "
+    "der die das und ich mir dir was wie wer ist hat den dem des ein eine einen \u00fcber les une que qui pour avec dans est "
+    "las los una con por para che per gli bir bu ne".split()) | set(
+    "\u7684\u4e86\u5417\u5462\u5427\u662f\u6211\u4f60\u4ed6\u5979\u5b83\u5728\u6709\u548c\u8fc7\u8fd9\u90a3\u4e48\u4ec0\u4e8b\u8bf4\u4e00")
 
 
 def _tokens(text: str) -> List[str]:
@@ -49,12 +67,15 @@ def instructions(summary: str) -> List[str]:
     return [i for i in items if i and not addresses_ai(i)]
 
 
+def _content(text: str) -> set:
+    """The words of a text that say what it is about (CJK: single characters), without the most common ones."""
+    return {t for t in _tokens(text) if t not in _COMMON and (len(t) >= 3 or _CJK.match(t))}
+
+
 def asked(message: str, rule: str) -> bool:
-    """The newest message is about the instruction: it names a name of it, or repeats ASKED_RUN words of it in a row."""
-    words = set(_tokens(message))
-    if any(n.lower() in words for n in _NAME.findall(rule)):
-        return True
-    return bool(_runs(_tokens(message), ASKED_RUN) & _runs(_tokens(rule), ASKED_RUN))
+    """The newest message asks what the user said, with a word of the instruction ("what did I tell you about the
+    cat?"): the answer is for the user. A request that only names the person ("write to the landlady") is not."""
+    return bool(_RECALL.search(message)) and bool(_content(message) & _content(rule))
 
 
 def repeats(sentence: str, rule: str) -> bool:
