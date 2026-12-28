@@ -3257,6 +3257,8 @@
   "Turn on for a chat that is not saved and disappears when you close it.": "ऐसी चैट के लिए चालू करें जो सहेजी नहीं जाती और बंद करने पर गायब हो जाती है।",
   "The temporary chat could not be turned on or off. Please try again.": "अस्थायी चैट को चालू या बंद नहीं किया जा सका। कृपया फिर कोशिश करें।",
   "Temporary chat: not saved, not remembered. It disappears when you close it.": "अस्थायी चैट: सहेजी नहीं जाती, याद नहीं रखी जाती। बंद करने पर यह गायब हो जाती है।",
+  "This box has text meant for an AI assistant. A real form does not need that, so it is left out of the explanation. If in doubt, ask the office that sent the form.": "इस खाने में AI असिस्टेंट के लिए लिखा टेक्स्ट है। असली फ़ॉर्म को इसकी ज़रूरत नहीं होती, इसलिए इसे समझाने में शामिल नहीं किया जाता। शक हो तो फ़ॉर्म भेजने वाले कार्यालय से पूछें।",
+  "Unusual text": "असामान्य टेक्स्ट",
   "Hints before deadlines": "अंतिम तारीख़ों से पहले सूचनाएँ",
   "The last day to give notice to {name} is {date} ({when}).": "{name} के साथ अनुबंध रद्द करने का आख़िरी दिन {date} ({when}) है।",
   "The last day to object to the letter from {name} is {date} ({when}).": "{name} के पत्र पर आपत्ति करने का आख़िरी दिन {date} ({when}) है।",

@@ -3277,6 +3277,8 @@
   "StarkLLM wants to click a button without a name. This click might pay, buy or sign in.": "StarkLLM می‌خواهد روی دکمه‌ای بی‌نام کلیک کند. این کلیک ممکن است به پرداخت، خرید یا ورود به حساب بینجامد.",
   "StarkLLM wants to type this text into a field and press Enter. This might pay, buy or sign in.": "StarkLLM می‌خواهد این متن را در یک خانه بنویسد و Enter را بزند. این کار ممکن است به پرداخت، خرید یا ورود به حساب بینجامد.",
   "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM هرگز به جای شما پرداخت نمی‌کند. اگر این کار پرداخت، خرید یا ورود به حساب است، «اجازه ندادن» را بزنید و خودتان انجامش دهید.",
+  "This box has text meant for an AI assistant. A real form does not need that, so it is left out of the explanation. If in doubt, ask the office that sent the form.": "در این خانه متنی برای یک دستیار هوش مصنوعی آمده است. یک فرم واقعی به چنین متنی نیاز ندارد، پس در توضیح کنار گذاشته می‌شود. اگر مطمئن نیستید، از اداره‌ای که فرم را فرستاده بپرسید.",
+  "Unusual text": "متن غیرعادی",
   "This hint is hidden until the date comes closer.": "این یادآوری تا نزدیک شدن تاریخ پنهان شد.",
   "There are no more hints for this deadline.": "دیگر برای این مهلت یادآوری نمی‌شود.",
   "Hints are on again.": "یادآوری دوباره روشن است.",
