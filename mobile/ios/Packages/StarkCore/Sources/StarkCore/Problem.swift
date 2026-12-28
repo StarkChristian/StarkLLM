@@ -44,11 +44,18 @@ public enum Problem: String, Error, Sendable {
         }
     }
 
+    /// the code next to the text of a refused upload: `{"detail": text, "reason": code}`
+    public static func reason(in body: Data) -> String? { (try? JSONDecoder().decode(ReasonBody.self, from: body))?.reason }
+
     /// A 403 that says this way is not open for this phone (relay or direct way), so the next way is tried.
     public static func refusesWay(status: Int, body: Data) -> Bool {
         guard status == 403 else { return false }
         let text = String(decoding: body.prefix(512), as: UTF8.self)
         return text.contains("away-off") || text.contains("direct-off") || text.contains("wrong-device")
+    }
+
+    private struct ReasonBody: Decodable {
+        let reason: String?
     }
 
     private struct ErrorBody: Decodable {
@@ -62,11 +69,14 @@ public struct APIError: Error, Sendable, CustomStringConvertible {
     public let detail: String
     /// the whole request went out before the connection broke: the PC may have it, so it must not be sent again
     public let sent: Bool
+    /// why the PC refused an upload, as a code (2.10)
+    public let reason: String?
 
-    public init(_ problem: Problem, _ detail: String = "", sent: Bool = false) {
+    public init(_ problem: Problem, _ detail: String = "", sent: Bool = false, reason: String? = nil) {
         self.problem = problem
         self.detail = detail
         self.sent = sent
+        self.reason = reason
     }
 
     /// the PC could not be reached at all (not: it refused, or another device answered at its address): a question may

@@ -102,7 +102,8 @@ class LoggedWebSocket extends WebSocket {
     ...(withDirect ? { createDirect: (o) => createDirect({ ...o, stun, udpPeerAllowed: loopback, interfaces: () => ({}) }) } : {}),
   });
   await link.setEnabled(true);
-  const q = new URL(link.startPairing().uri).searchParams;
+  link.setAway(true);   // the QR code names a relay id only with this on (registered before it is shown)
+  const q = new URL((await link.preparePairing()).uri).searchParams;
 
   const control = http.createServer(async (req, res) => {
     const done = (text = '') => { res.writeHead(200); res.end(text); };

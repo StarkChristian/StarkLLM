@@ -18,7 +18,7 @@ The **Dashboard** is the first page you see. It shows what needs your attention 
 
 **All deadlines** opens the deadline list in the **Inbox**. See [Inbox and deadlines](help:inbox-deadlines#deadlines).
 
-**Upcoming dates** lists the deadlines, payments and appointments that StarkLLM found in your documents, with the amount, the file name and the page. Click a date to open the document with the line highlighted. A date shown with "?" is unclear in the letter, so check it yourself. **Add to calendar** saves all dates as a calendar file that you can open in Outlook, Google Calendar or on your phone. The file is made on this PC.
+**Upcoming dates** lists the deadlines, payments and appointments that StarkLLM found in your documents, with the amount, the file name and the page. Click a date to open the document with the line highlighted. A date shown with "?" is unclear in the letter, so check it yourself. **Add to calendar** saves all dates as a calendar file that you can open in Outlook, Google Calendar or on your phone. The file is made on this computer.
 
 > **Note:** The dates are copied word for word from your documents. Check the letter before you act on a date.
 
@@ -29,7 +29,7 @@ The **Dashboard** is the first page you see. It shows what needs your attention 
 - **Replaced by a newer letter**: a newer letter on the same matter exists.
 - **Read by the AI model, please check**: the text was read by the AI model, which can make mistakes.
 
-Below that are three small cards about this PC:
+Below that are three small cards about this computer:
 
 - **System Time**: the clock.
 - **System Status**: whether the StarkLLM engine and its models are ready.

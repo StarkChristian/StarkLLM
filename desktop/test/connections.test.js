@@ -173,8 +173,8 @@ test('configurations that listen on every interface are refused; loopback is fin
   assert.equal(core.checkBinding({ url: 'http://homeassistant.local:8123/api/mcp', allowLan: true }), null);
   assert.equal(core.checkBinding({ url: 'https://example.com/mcp', allowLan: true }), 'not-local');
   // the client refuses the same
-  assert.throws(() => new client.HttpConnection({ url: 'http://192.168.0.5:8123/api/mcp' }), /only servers on this PC/);
-  assert.throws(() => new client.HttpConnection({ url: 'http://0.0.0.0:8123/api/mcp', allowLan: true }), /only servers on this PC/);
+  assert.throws(() => new client.HttpConnection({ url: 'http://192.168.0.5:8123/api/mcp' }), /only servers on this computer/);
+  assert.throws(() => new client.HttpConnection({ url: 'http://0.0.0.0:8123/api/mcp', allowLan: true }), /only servers on this computer/);
   assert.ok(new client.HttpConnection({ url: 'http://192.168.0.5:8123/api/mcp', allowLan: true }).url);
   // and the form of Settings › Local Tools
   const { cleanServer } = require('../mcp');
@@ -520,7 +520,7 @@ test('pinned HTTPS: the first certificate is pinned; another certificate on that
     assert.equal((await again(`https://127.0.0.1:${a.address().port}/mcp/`, { method: 'POST', body: '{}' })).status, 200);
     await assert.rejects(again(`https://127.0.0.1:${b.address().port}/mcp/`, { method: 'POST', headers: { Authorization: 'Bearer key-1' }, body: '{}' }), /certificate of this address changed/);
     assert.deepEqual(seenB, [], 'nothing was sent to the other certificate');
-    await assert.rejects(again('https://example.com/mcp/', {}), /only servers on this PC/);
+    await assert.rejects(again('https://example.com/mcp/', {}), /only servers on this computer/);
   } finally {
     for (const s of [a, b]) { s.closeAllConnections(); s.close(); }
   }

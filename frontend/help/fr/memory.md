@@ -68,4 +68,4 @@ Avec le globe d’un souvenir, vous l’utilisez dans **tous mes espaces de trav
 
 Quand un souvenir n’a pas servi dans une réponse depuis six mois, il affiche **Est-ce toujours vrai ?** avec **Oui, c’est toujours vrai**, **Modifier** et **Supprimer**. Rien n’est jamais supprimé automatiquement.
 
-> **Note :** La mémoire est conservée sur ce PC. Lorsque la protection est activée, le texte de vos souvenirs est enregistré sous forme chiffrée. Voir [Compte et protection](help:account-protection#protection).
+> **Note :** La mémoire est conservée sur cet ordinateur. Lorsque la protection est activée, le texte de vos souvenirs est enregistré sous forme chiffrée. Voir [Compte et protection](help:account-protection#protection).

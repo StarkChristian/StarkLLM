@@ -73,7 +73,7 @@
     <string name="nav_settings">الإعدادات</string>
     <string name="recent">الأخيرة</string>
     <string name="not_connected">غير متصل</string>
-    <string name="error_not_allowed">لا يسمح الكمبيوتر بهذا لهذا الهاتف. يمكنك تغيير ذلك على الكمبيوتر من الإعدادات ← الهاتف.</string>
+    <string name="error_not_allowed">لا يسمح الكمبيوتر بهذا لهذا الهاتف. يمكنك تغيير ذلك على الكمبيوتر من الإعدادات ← الهاتف. اختر هناك «السؤال وإرسال المستندات».</string>
     <string name="share_title">إرسال إلى StarkLLM</string>
     <string name="share_not_paired">أقرن هذا الهاتف بجهاز الكمبيوتر أولًا.</string>
     <string name="lock_title">StarkLLM مقفل</string>
@@ -338,6 +338,13 @@
     <string name="language">اللغة</string>
     <string name="language_system">لغة الهاتف</string>
     <string name="pc_checking">جارٍ الاتصال…</string>
+    <string name="pc_checking_away">جارٍ الاتصال من خارج المنزل…</string>
+    <string name="pc_unreachable_pc_not_online">يتعذر الوصول · الكمبيوتر غير متصل (في وضع السكون أو مطفأ أو StarkLLM مغلق)</string>
+    <string name="pc_unreachable_no_internet">يتعذر الوصول · لا يوجد إنترنت على هذا الهاتف</string>
+    <string name="pc_unreachable_relay_down">يتعذر الوصول · مرحّل StarkLLM لا يستجيب</string>
+    <string name="pc_not_online_short">الكمبيوتر غير متصل</string>
+    <string name="no_internet_short">لا يوجد إنترنت</string>
+    <string name="relay_down_short">المرحّل لا يستجيب</string>
     <string name="pc_unreachable">يتعذر الوصول</string>
     <string name="pc_engine_down">الكمبيوتر متاح · StarkLLM يبدأ أو متوقف</string>
     <string name="pc_engine_down_short">StarkLLM غير جاهز</string>
@@ -374,4 +381,19 @@
     <string name="report_send_also">إرسال هذا البلاغ إلى StarkLLM أيضًا</string>
     <string name="report_send_question">تضمين سؤالي</string>
     <string name="report_send_preview">يُرسل هذا النص بالضبط:</string>
+    <string name="pair_allow_title">السماح لهذا الهاتف على الكمبيوتر</string>
+    <string name="pair_allow_body">يعرض StarkLLM على الكمبيوتر اسم هذا الهاتف ورمزًا. انقر هناك على «السماح» فقط إذا كان الرمز نفسه:</string>
+    <string name="error_pair_refused">لم يُسمح لهذا الهاتف على الكمبيوتر. لإعادة المحاولة، اعرض هناك رمز QR جديدًا.</string>
+    <string name="error_pair_timeout">لم ينقر أحد على «السماح» على الكمبيوتر في الوقت المحدد. اعرض هناك رمز QR جديدًا وحاول مرة أخرى.</string>
+    <string name="error_pair_busy">يسأل الكمبيوتر الآن عن هاتف آخر. أجب عن ذلك الطلب هناك، ثم حاول مرة أخرى.</string>
+    <string name="photo_check_title">تحقق من الصورة</string>
+    <string name="photo_use_anyway">استخدامها على أي حال</string>
+    <string name="photo_take_again">التقاط مرة أخرى</string>
+    <string name="photo_dark">الصورة مظلمة جدًا. يرجى التقاطها مرة أخرى في ضوء أكثر.</string>
+    <string name="photo_bright">الصورة فاتحة جدًا والنص باهت. يرجى التقاطها مرة أخرى بدون فلاش أو ضوء قوي.</string>
+    <string name="photo_blurry">الصورة غير واضحة. يرجى تثبيت الكاميرا والتقاطها مرة أخرى.</string>
+    <string name="photo_small">الصورة صغيرة جدًا، وقد لا تُقرأ بعض الكلمات. يرجى التصوير من مسافة أقرب.</string>
+    <string name="photo_tilted">الصفحة مائلة جدًا في الصورة. يرجى إمساك الكاميرا بشكل مستقيم فوق الصفحة.</string>
+    <string name="photo_cut">جزء من الصفحة مقطوع في الصورة. يرجى التقاطها مرة أخرى بحيث تظهر الصفحة كاملة.</string>
+    <string name="photo_shadow">جزء من الصفحة في الظل. يرجى التقاط الصورة مرة أخرى في ضوء متساوٍ، دون ظل على الصفحة.</string>
 </resources>
