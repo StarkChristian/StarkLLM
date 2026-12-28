@@ -148,6 +148,7 @@ const openWhatElse = async (page, tr = (text) => text) => {
 const SCREENS = [['report-answer', openReport], ['what-else', openWhatElse]];
 const EXTRA = [
   ['dialog/report-answer', (page) => openReport(page)],
+  ['help/what-else', (page) => openWhatElse(page)],
   ['inbox/cases', async (page) => { await nav('Inbox')(page); await page.waitForTimeout(500); await page.getByRole('tab', { name: /Cases/ }).click(); await page.getByRole('button', { name: /Stadtwerke/ }).first().click(); }],
   ['inbox/deadlines', async (page) => { await nav('Inbox')(page); await page.waitForTimeout(500); await page.getByRole('tab', { name: /Deadlines/ }).click(); }],
   ['inbox/all', async (page) => { await nav('Inbox')(page); await page.waitForTimeout(500); await page.getByRole('tab', { name: /All documents/ }).click(); }],
