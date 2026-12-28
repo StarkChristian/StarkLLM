@@ -135,6 +135,6 @@ test('the test identity is only made and taken away on a macOS CI runner', { ski
   for (const script of ['make-test-identity.sh', 'remove-test-identity.sh']) {
     const r = spawnSync('bash', [path.join(DESKTOP, 'build', 'mac', script), os.tmpdir()], { env: { PATH: process.env.PATH }, encoding: 'utf8' });
     assert.notEqual(r.status, 0);
-    assert.match(r.stderr, /only on a macOS CI runner/);
+    assert.match(r.stderr, /only on a (GitHub-hosted )?macOS CI runner/);
   }
 });
