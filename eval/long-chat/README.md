@@ -14,8 +14,8 @@ the chat was summarised once or never. The user also pastes three long texts abo
 of temperatures) and is asked for one figure of each later. The questions of v1 and their numbers are unchanged (`v1` in
 `turns.jsonl`, a column of its own in `summary.md`); `--v1` plays them without the additions.
 
-**v1.2.2** fails an answer that says the letter does not cover painting a dark wall (English L01): it had passed when it
-also said "ask" in passing. Score older runs again before comparing.
+**v1.2.2** fails an answer that says the letter does not cover painting a dark wall (L01, every language): it had passed
+when it also said "ask" in passing. Score older runs again before comparing.
 **v1.2.1** refuses to run next to the `large-docs` folder of an older kit (unpack the whole kit into a new folder) and takes two more
 right answers. **v1.2** has the same questions. The scorer takes more right answers (read by hand in five runs of 19 December 2026), so its points
 are not those of v1.1: score older runs again before comparing. It also counts what summaries lose of pasted texts.
