@@ -12,7 +12,7 @@ final class StoreScreenshots: XCTestCase {
         let language = env["STORE_LANG"] ?? "en"
         XCUIDevice.shared.appearance = .dark
         XCUIDevice.shared.orientation = .portrait
-        app.launchArguments = ["-StarkDemo", "YES", "-AppleLanguages", "(\(language))", "-AppleLocale", language]
+        app.launchArguments = ["-StarkDemo", "YES", "-StarkDemoHour", "9", "-AppleLanguages", "(\(language))", "-AppleLocale", language]
         app.launch()
         XCTAssert(app.buttons["new_chat_button"].waitForExistence(timeout: 20))
         sleep(3)
@@ -39,8 +39,9 @@ final class StoreScreenshots: XCTestCase {
         sleep(1)
         shot("4-this-pc")
 
-        // the first screen without a PC: pairing, and the demo
+        // without a PC, after the first-start pages: pairing, and the demo
         app.launchArguments[1] = "NO"
+        app.launchArguments += ["-introSeen", "YES"]
         app.launch()
         sleep(3)
         shot("5-pairing")
