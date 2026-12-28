@@ -3335,13 +3335,13 @@
   "Read answers aloud": "خواندن پاسخ‌ها با صدا",
   "Your voice is written down on this computer and is not kept. The conversation is saved like a typed chat.": "صدای شما روی این رایانه به نوشته تبدیل می‌شود و نگه داشته نمی‌شود. گفتگو مثل گفتگوی تایپ‌شده ذخیره می‌شود.",
   "Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.": "با StarkLLM حرف بزنید: دکمه‌ای را نگه دارید، حرف بزنید و پاسخ را بشنوید. صدای شما روی همین رایانه می‌ماند.",
+  "No answer came. Please try again.": "پاسخی نیامد. لطفاً دوباره امتحان کنید.",
+  "An answer is still being written. Ask again when it is finished.": "هنوز پاسخی در حال نوشته شدن است. وقتی تمام شد دوباره بپرسید.",
   "Interrupt by speaking": "قطع کردن با حرف زدن",
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "برای قطع کردن با حرف زدن از هدفون استفاده کنید: بدون آن ممکن است خود صدا پاسخ را قطع کند.",
   "Speaking… Speak or press to interrupt.": "حرف می‌زنم… برای قطع کردن، حرف بزنید یا فشار دهید.",
+  "Microphone on": "میکروفون روشن است",
   "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "شما با یک برنامهٔ هوش مصنوعی صحبت می‌کنید، نه با یک انسان. صدای شما روی همین رایانه می‌ماند.",
   "Computer voice": "صدای رایانه",
-  "StarkLLM's AI voice is speaking": "صدای هوش مصنوعی StarkLLM در حال صحبت است",
-  "No answer came. Please try again.": "پاسخی نیامد. لطفاً دوباره امتحان کنید.",
-  "An answer is still being written. Ask again when it is finished.": "هنوز پاسخی در حال نوشته شدن است. وقتی تمام شد دوباره بپرسید.",
-  "Microphone on": "میکروفون روشن است"
+  "StarkLLM's AI voice is speaking": "صدای هوش مصنوعی StarkLLM در حال صحبت است"
 }

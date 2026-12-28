@@ -3335,13 +3335,13 @@
   "Read answers aloud": "Leer las respuestas en voz alta",
   "Your voice is written down on this computer and is not kept. The conversation is saved like a typed chat.": "Su voz se escribe en este ordenador y no se guarda. La conversación se guarda como un chat escrito.",
   "Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.": "Hable con StarkLLM: mantenga pulsado un botón, hable y escuche la respuesta. Su voz se queda en este ordenador.",
+  "No answer came. Please try again.": "No llegó ninguna respuesta. Inténtelo de nuevo.",
+  "An answer is still being written. Ask again when it is finished.": "Todavía se está escribiendo una respuesta. Vuelva a preguntar cuando termine.",
   "Interrupt by speaking": "Interrumpir hablando",
   "Use headphones to interrupt by speaking: without them the voice itself may interrupt.": "Use auriculares para interrumpir hablando: sin ellos, la propia voz puede interrumpir.",
   "Speaking… Speak or press to interrupt.": "Hablando… Hable o pulse para interrumpir.",
+  "Microphone on": "Micrófono activado",
   "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "Está hablando con un programa de ordenador (IA), no con una persona. Su voz se queda en este ordenador.",
   "Computer voice": "Voz de ordenador",
-  "StarkLLM's AI voice is speaking": "Habla la voz de IA de StarkLLM",
-  "No answer came. Please try again.": "No llegó ninguna respuesta. Inténtelo de nuevo.",
-  "An answer is still being written. Ask again when it is finished.": "Todavía se está escribiendo una respuesta. Vuelva a preguntar cuando termine.",
-  "Microphone on": "Micrófono activado"
+  "StarkLLM's AI voice is speaking": "Habla la voz de IA de StarkLLM"
 }
