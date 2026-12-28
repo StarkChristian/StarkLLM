@@ -41,7 +41,10 @@ extension LinkStore {
         guard let token = token(for: pc) else { return nil }
         // away from home last time: the next start tries the direct way or the relay before the home addresses
         let away = "StarkLastAway." + pc.id
-        return try? PhoneLink(addresses: pc.addresses, port: pc.port, fingerprint: pc.fingerprint, token: token,
+        let keepPins: (@Sendable (String, String?) -> LinkPins?)? = readsOnly ? nil : { @Sendable [self] over, next in
+            self.keepPins(for: pc.id, helloOver: over, announcing: next)
+        }
+        return try? PhoneLink(addresses: pc.addresses, port: pc.port, fingerprint: pc.fingerprint, nextPin: pc.nextFingerprint, token: token,
                               relayURL: pc.relayURL, relayID: pc.relayID, earlierRelayID: pc.earlierRelayID,
                               // the PC writes its dates in the user's calendar; "auto" is what it does anyway
                               moreHeaders: {
@@ -49,7 +52,9 @@ extension LinkStore {
                                   return choice == .auto ? [] : [(CalendarChoice.header, choice.rawValue)]
                               },
                               onAddressWorked: { [self] in if !readsOnly { try? preferAddress($0, for: pc.id) } },
-                              keepRelayIDs: { [self] in !readsOnly && (try? setRelayIDs($0, for: pc.id)) != nil }, onRouteChanged: { route in
+                              keepPins: keepPins,
+                              keepRelayIDs: { [self] in !readsOnly && (try? setRelayIDs($0, url: $1, for: pc.id)) != nil },
+                              onRouteChanged: { route in
                                   UserDefaults.standard.set(route != .home, forKey: away)
                                   onRoute(route)
                               },
@@ -61,7 +66,7 @@ extension LinkStore {
     /// the connection at home only, without the relay (the reminders)
     func homeLink(to pc: PairedPC) -> PhoneLink? {
         guard let token = token(for: pc) else { return nil }
-        return try? PhoneLink(addresses: pc.addresses, port: pc.port, fingerprint: pc.fingerprint, token: token)
+        return try? PhoneLink(addresses: pc.addresses, port: pc.port, fingerprint: pc.fingerprint, nextPin: pc.nextFingerprint, token: token)
     }
 }
 

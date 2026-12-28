@@ -7,7 +7,7 @@ import Testing
 @testable import StarkLink
 import StarkCore
 
-/// The PC names its own id at the relay in its hello (`relay_id`): every case of
+/// The PC names its own id at the relay in its hello (`relay_id`; `relay_url` for a pairing without a relay): every case of
 /// desktop/test/fixtures/relay-id-move.json, with a stand-in for the PC and one for the relay.
 @Suite(.serialized)
 struct RelayIDTests {
@@ -49,7 +49,7 @@ struct RelayIDTests {
     }()
 
     @Test func theFileHasItsCases() {
-        #expect(Self.hellos.count >= 15 && Self.connects.count >= 8)
+        #expect(Self.hellos.count >= 21 && Self.connects.count >= 8)
     }
 
     @Test(arguments: hellos) func hello(_ c: HelloCase) async throws {
@@ -58,11 +58,13 @@ struct RelayIDTests {
         pc.helloExtra = c.fields
         let kept = Kept()
         let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "T", relayURL: c.link.relayUrl,
-                                 relayID: c.link.relayId, earlierRelayID: c.link.oldRelayId, keepRelayIDs: { kept.add($0) })
+                                 relayID: c.link.relayId, earlierRelayID: c.link.oldRelayId, keepRelayIDs: { kept.add($0, $1) })
         #expect(try await link.hello().pcName == "Demo-PC", "the hello itself is good")
         #expect(await link.relayIDs == c.then.ids)
+        #expect(await link.relayURL == c.then.relayUrl)
         _ = try await link.hello()
         #expect(kept.values == (c.then == c.link ? [] : [c.then.ids]), "stored once, and only when something changed")
+        #expect(kept.urls == (c.then.relayUrl == c.link.relayUrl ? [] : [c.then.relayUrl]), "an address only for a pairing without one")
     }
 
     @Test(arguments: connects) func connect(_ c: ConnectCase) async throws {
@@ -72,7 +74,7 @@ struct RelayIDTests {
         let relay = try await FakeRelay(answers: c.answers, pcPort: pc.port)
         defer { relay.stop() }
         let kept = Kept()
-        let link = try PhoneLink(addresses: [], port: pc.port, fingerprint: pc.pin, token: "T", keepRelayIDs: { kept.add($0) })
+        let link = try PhoneLink(addresses: [], port: pc.port, fingerprint: pc.pin, token: "T", keepRelayIDs: { kept.add($0, $1) })
         await link.setRelayForTesting(url: "ws://127.0.0.1:\(relay.port)", id: try #require(c.link.relayId), earlier: c.link.oldRelayId)
         let answered = try? await link.hello()
         #expect((answered != nil) == c.tried.contains { c.answers[$0] == "200" })
@@ -88,9 +90,14 @@ struct RelayIDTests {
         defer { Task { await pc.stop() } }
         pc.helloExtra = #","relay_id":"\#(new)""#
         let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "T",
-                                 relayURL: "wss://relay.starkllm.com", relayID: old, keepRelayIDs: { _ in false })
+                                 relayURL: "wss://relay.starkllm.com", relayID: old, keepRelayIDs: { _, _ in false })
         _ = try await link.hello()
         #expect(await link.relayIDs == RelayIDs(current: old))
+        // nor a relay for a pairing without one
+        pc.helloExtra += #","relay_url":"wss://relay.starkllm.com""#
+        let home = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "T", keepRelayIDs: { _, _ in false })
+        _ = try await home.hello()
+        #expect(await home.relayIDs == nil)
     }
 
     @Test func anotherRefusalIsNoReasonForTheEarlierId() async throws {
@@ -107,9 +114,11 @@ struct RelayIDTests {
 
 private final class Kept: @unchecked Sendable {
     private let lock = NSLock()
-    private var all: [RelayIDs?] = []
-    var values: [RelayIDs?] { lock.withLock { all } }
-    func add(_ ids: RelayIDs) -> Bool { lock.withLock { all.append(ids) }; return true }
+    private var all: [(ids: RelayIDs?, url: String?)] = []
+    var values: [RelayIDs?] { lock.withLock { all.map(\.ids) } }
+    /// the addresses that came with them
+    var urls: [String?] { lock.withLock { all.map(\.url).filter { $0 != nil } } }
+    func add(_ ids: RelayIDs, _ url: String?) -> Bool { lock.withLock { all.append((ids, url)) }; return true }
 }
 
 /// A relay (relay/server.js): an id with "200" or "403" gets the WebSocket, "ready" and the bytes of the PC; "timeout" is

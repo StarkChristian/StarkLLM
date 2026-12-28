@@ -73,7 +73,7 @@
     <string name="nav_settings">Einstellungen</string>
     <string name="recent">Zuletzt</string>
     <string name="not_connected">Nicht verbunden</string>
-    <string name="error_not_allowed">Der Computer erlaubt das für dieses Telefon nicht. Sie können es auf dem Computer unter Einstellungen &gt; Telefon ändern.</string>
+    <string name="error_not_allowed">Der Computer erlaubt das für dieses Telefon nicht. Sie können es auf dem Computer unter Einstellungen &gt; Telefon ändern. Wählen Sie dort „Fragen und Dokumente senden“.</string>
     <string name="share_title">An StarkLLM senden</string>
     <string name="share_not_paired">Koppeln Sie dieses Telefon zuerst mit Ihrem Computer.</string>
     <string name="lock_title">StarkLLM ist gesperrt</string>
@@ -372,4 +372,19 @@
     <string name="report_send_also">Diese Meldung auch an StarkLLM senden</string>
     <string name="report_send_question">Meine Frage mitsenden</string>
     <string name="report_send_preview">Genau dieser Text wird gesendet:</string>
+    <string name="pair_allow_title">Dieses Telefon am Computer erlauben</string>
+    <string name="pair_allow_body">StarkLLM auf dem Computer zeigt den Namen dieses Telefons und einen Code. Klicken Sie dort nur auf „Erlauben“, wenn es derselbe Code ist:</string>
+    <string name="error_pair_refused">Dieses Telefon wurde am Computer nicht erlaubt. Zeigen Sie dort einen neuen QR-Code an, um es noch einmal zu versuchen.</string>
+    <string name="error_pair_timeout">Am Computer wurde nicht rechtzeitig auf „Erlauben“ geklickt. Zeigen Sie dort einen neuen QR-Code an und versuchen Sie es noch einmal.</string>
+    <string name="error_pair_busy">Der Computer fragt gerade schon wegen eines anderen Telefons. Beantworten Sie diese Anfrage dort und versuchen Sie es dann noch einmal.</string>
+    <string name="photo_check_title">Foto prüfen</string>
+    <string name="photo_use_anyway">Trotzdem verwenden</string>
+    <string name="photo_take_again">Neu aufnehmen</string>
+    <string name="photo_dark">Das Foto ist zu dunkel. Bitte machen Sie es noch einmal bei mehr Licht.</string>
+    <string name="photo_bright">Das Foto ist zu hell, die Schrift ist blass. Bitte machen Sie es noch einmal ohne Blitz und ohne starkes Licht.</string>
+    <string name="photo_blurry">Das Foto ist unscharf. Bitte halten Sie die Kamera ruhig und machen Sie es noch einmal.</string>
+    <string name="photo_small">Das Foto ist sehr klein, manche Wörter sind vielleicht nicht lesbar. Bitte gehen Sie näher heran.</string>
+    <string name="photo_tilted">Die Seite ist auf dem Foto sehr schief. Bitte halten Sie die Kamera gerade über die Seite.</string>
+    <string name="photo_cut">Ein Teil der Seite ist auf dem Foto abgeschnitten. Bitte machen Sie es noch einmal mit der ganzen Seite im Bild.</string>
+    <string name="photo_shadow">Ein Teil der Seite liegt im Schatten. Bitte machen Sie das Foto noch einmal bei gleichmäßigem Licht, ohne Schatten auf der Seite.</string>
 </resources>
