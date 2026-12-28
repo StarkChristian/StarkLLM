@@ -38,7 +38,6 @@ offer: `NOTICE` and `docs/source-offer.md`.
 | ddgs | 9.16.1 | MIT | https://github.com/deedy5/ddgs | yes |
 | defusedxml | 0.7.1 | PSF-2.0 | https://github.com/tiran/defusedxml |  |
 | durationpy | 0.12 | MIT | https://github.com/icholy/durationpy |  |
-| ecdsa | 0.19.2 | MIT | http://github.com/tlsfuzzer/python-ecdsa |  |
 | et_xmlfile | 2.0.0 | MIT | https://foss.heptapod.net/openpyxl/et_xmlfile |  |
 | fastapi | 0.168.3 | MIT | https://github.com/fastapi/fastapi | yes |
 | faster-whisper | 1.2.1 | MIT | https://github.com/SYSTRAN/faster-whisper | yes |
@@ -99,6 +98,7 @@ offer: `NOTICE` and `docs/source-offer.md`.
 | pydantic_core | 2.50.5 | MIT | https://github.com/pydantic/pydantic/tree/main/pydantic-core |  |
 | pydantic-settings | 2.16.4 | MIT | https://github.com/pydantic/pydantic-settings | yes |
 | Pygments | 2.21.1 | BSD-2-Clause | https://github.com/pygments/pygments |  |
+| PyJWT | 2.15.1 | MIT | https://github.com/jpadilla/pyjwt | yes |
 | pypdfium2 | 5.15.2 | BSD-3-Clause, Apache-2.0 (PDFium: see licenses/ of the package) | https://github.com/pypdfium2-team/pypdfium2 | yes |
 | PyPika | 0.51.1 | Apache License Version 2.0 | https://github.com/kayak/pypika |  |
 | pypinyin | 0.55.0 | MIT | https://github.com/mozillazg/python-pinyin | yes |
@@ -107,7 +107,6 @@ offer: `NOTICE` and `docs/source-offer.md`.
 | python-dateutil | 4.0.0 | BSD-3-Clause | https://github.com/dateutil/dateutil |  |
 | python-docx | 1.2.0 | MIT | https://github.com/python-openxml/python-docx | yes |
 | python-dotenv | 1.2.4 | BSD-3-Clause | https://github.com/theskumar/python-dotenv |  |
-| python-jose | 3.5.0 | MIT | https://github.com/mpdavis/python-jose/ | yes |
 | python-multipart | 0.0.37 | Apache-2.0 | https://github.com/Kludex/python-multipart | yes |
 | PyYAML | 6.0.5 | MIT | https://github.com/yaml/pyyaml |  |
 | referencing | 0.37.0 | MIT | https://github.com/python-jsonschema/referencing |  |

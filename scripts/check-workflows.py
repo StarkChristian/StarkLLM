@@ -25,6 +25,8 @@ Rules:
            server or the network fails; a plain `Invoke-WebRequest ... -OutFile` fails the whole build on one 503.
   main     The Mac app workflow (ON_MAIN) also runs for main itself, on a schedule or on pushes to main: a merge that
            combines branches never had a pull request of its own.
+  results  The signing dry runs (DRY_RUNS) upload only results: every `path:` of an upload-artifact step is a folder
+           named `...-results`. The test-signed installer and the test certificate never leave the runner.
 
 Only the few keys the rules need are read, with plain text matching (no YAML library on every machine).
 """
@@ -42,6 +44,7 @@ CANCEL_PR = "${{github.event_name=='pull_request'}}"
 DRAFT_IF = "github.event_name != 'pull_request' || !github.event.pull_request.draft"
 PACKAGES = {"native-engine-package.yml"}
 ON_MAIN = {"desktop-mac.yml"}
+DRY_RUNS = {"signing-dry-run.yml", "signing-dry-run-mac.yml"}
 
 
 def top_block(text, key):
@@ -161,6 +164,31 @@ def cancels_on_pull_requests(text):
     return False
 
 
+def uploads(text):
+    """The paths of the upload-artifact steps: `path: x` or the lines of a `path: |` block."""
+    out, lines = [], text.splitlines()
+    for n, line in enumerate(lines):
+        if "actions/upload-artifact" not in line:
+            continue
+        for m in range(n + 1, len(lines)):
+            if re.match(r"\s*-\s", lines[m]):
+                break  # the next step
+            key = re.match(r"(\s*)path:\s*(.*?)\s*(?:#.*)?$", lines[m])
+            if not key:
+                continue
+            if key.group(2) not in ("|", ">", ""):
+                out.append(key.group(2))
+                break
+            indent = len(key.group(1))
+            for k in range(m + 1, len(lines)):
+                if lines[k].strip() and len(lines[k]) - len(lines[k].lstrip()) <= indent:
+                    break
+                if lines[k].strip():
+                    out.append(lines[k].strip())
+            break
+    return out
+
+
 def problems(files):
     """files: {name: text}. Returns the broken rules as lines of text."""
     out = []
@@ -185,6 +213,11 @@ def problems(files):
     for name in sorted(ON_MAIN & files.keys()):
         if "schedule" not in triggers(files[name]) and "main" not in push_branches(files[name]):
             out.append(f"{name}: never runs for main itself (add a schedule, or push: branches: [main])")
+    for name in sorted(DRY_RUNS & files.keys()):
+        bad = [p for p in uploads(files[name]) if not re.search(r"-results/?$", p.strip("'\""))]
+        if bad:
+            out.append(f"{name}: uploads more than results ({', '.join(bad)}); only a folder named ...-results, "
+                       "never the test-signed installer or the test certificate")
     for name in sorted(HEAVY & files.keys()):
         missing = skips_drafts(files[name])
         if missing:
@@ -267,6 +300,15 @@ jobs: {}
         return [f for f in problems(files) if "never runs for main" in f]
     assert [f.split(":")[0] for f in on_main({"desktop-mac.yml": pr_only, "other.yml": pr_only})] == ["desktop-mac.yml"]
     assert on_main({"desktop-mac.yml": nightly}) == on_main({"desktop-mac.yml": pushed}) == []
+    dry = ("on:\n  workflow_dispatch:\njobs:\n  w:\n    steps:\n      - uses: actions/upload-artifact@x # v7\n"
+           "        with:\n          name: r\n          path: ${{ runner.temp }}/release-work/out/\n          retention-days: 3\n")
+    block = dry.replace("path: ${{ runner.temp }}/release-work/out/", "path: |\n            a-results/\n            dist/x.exe")
+    good = dry.replace("release-work/out/", "signing-results/")
+    assert uploads(dry) == ["${{ runner.temp }}/release-work/out/"] and uploads(block) == ["a-results/", "dist/x.exe"]
+    found = problems({"signing-dry-run.yml": dry, "signing-dry-run-mac.yml": block, "other.yml": dry})
+    assert [f.split(":")[0] for f in found] == ["signing-dry-run-mac.yml", "signing-dry-run.yml"], found
+    assert "dist/x.exe" in found[0] and "a-results/" not in found[0], found
+    assert problems({"signing-dry-run.yml": good}) == []
     print("self-test passed")
 
 

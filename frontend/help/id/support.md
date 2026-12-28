@@ -14,7 +14,7 @@ Buka **Pusat bantuan** dengan tombol **?** atau `F1`. Selama tidak ada artikel y
 - Jika model AI Anda berjalan di komputer ini, Lucy juga menulis jawaban singkat dari bagian-bagian itu. Lucy hanya menggunakan bantuan dan apa yang diketahui aplikasi tentang dirinya sendiri (misalnya siapa pembuatnya): jika bantuan tidak menjawab pertanyaannya, Lucy menampilkan teks bantuan itu sendiri.
 - Jika bantuan tidak memuat apa pun tentang hal itu, Lucy mengatakan **Saya tidak menemukan apa pun tentang ini di bantuan.** dan menawarkan **Tanya dukungan** dan **Sarankan perbaikan**.
 
-Pertanyaan Anda tidak pernah meninggalkan komputer ini. Lucy bekerja di setiap mode privasi, juga di Offline dan Rahasia, dan tidak pernah menggunakan penyedia AI online atau model cloud.
+StarkLLM tidak pernah mengirim pertanyaan Anda keluar dari komputer ini. Lucy bekerja di setiap mode privasi, juga di Offline dan Rahasia, dan tidak pernah menggunakan penyedia AI online atau model cloud.
 
 ## Mengirim pertanyaan atau saran {#support}
 
