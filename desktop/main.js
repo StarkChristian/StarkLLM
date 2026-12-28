@@ -214,14 +214,14 @@ function initApp() {
     }
   };
   ipcMain.handle('auth:register', async (event, username, password) => {
-    const r = await askEngine(event, 'A new account on this PC', '/api/v1/auth/register', { username: String(username || ''), password: String(password || '') });
+    const r = await askEngine(event, 'A new account on this computer', '/api/v1/auth/register', { username: String(username || ''), password: String(password || '') });
     return { ok: r.ok, status: r.status, detail: r.detail };
   });
   // with Docker a folder is a path inside the container: it is typed, and the page adds it itself
   ipcMain.handle('watch:chosen-only', (event) => fromApp(event) && runsWithoutDocker());
   ipcMain.handle('watch:add', async (event, session, f) => {
     const folder = String((f && f.folder_path) || '');
-    if (!chosenFolders.has(folder)) return { ok: false, status: 403, detail: 'This can only be done in the StarkLLM window on this PC.' };
+    if (!chosenFolders.has(folder)) return { ok: false, status: 403, detail: 'This can only be done in the StarkLLM window on this computer.' };
     const r = await askEngine(event, 'A folder to watch, chosen in the folder dialog', '/api/v1/watch-folders/', {
       folder_path: folder, workspace_id: Number(f.workspace_id) || 0, import_existing: Boolean(f.import_existing), move_imported: Boolean(f.move_imported)
     }, { authorization: `Bearer ${String(session || '')}` });
@@ -443,11 +443,11 @@ function setSplashStatus(text, fraction) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setProgressBar(f == null ? -1 : f);
 }
 
-// An engine that ends by itself is started again (engine-watch-core.js); the app page stays and hears it (engine-back.js)
+// An engine that ends or hangs is started again (engine-watch-core.js); the app page stays and hears it (engine-back.js)
 const engineBack = require('./engine-back').createEngineBack({ window: () => mainWindow, isApp: (url) => sameOrigin(url, APP_URL), keys: () => keyManager(),
   unlock: () => unlockEngine(), relock: () => { engineUnlocked = false; }, obtain: () => local.obtain(), askPassphrase, log: logLine });
-const engineWatch = require('./engine-watch-core').createEngineWatch({ native: nativeEngine, log: logLine, down: engineBack.down, back: engineBack.back,
-  restart: () => startEngine(APP_URL, () => {}),
+const engineWatch = require('./engine-watch-core').createEngineWatch({ native: nativeEngine, log: logLine, down: engineBack.down, back: engineBack.back, restart: () => startEngine(APP_URL, () => {}),
+  askAlive: (ms) => localFetch(`${apiUrl()}/alive`, { timeoutMs: ms }), power: () => require('electron').powerMonitor, // a hung engine
   gaveUp: () => showEngineProblem({ ok: false, native: true, stage: 'engine', warnings: [], detail: t('The StarkLLM engine stopped and could not be started again. Its log is in {log}.', { log: path.join(app.getPath('userData'), 'engine-native.log') }) }) });
 
 // Starts Docker, Ollama and the engine (see engine.js), then shows the app or a page that says what is missing.
@@ -500,7 +500,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // The session of the account "local" of this PC (local-session.js)
 const local = createLocalSession({
-  ask: (body) => appRequest({ apiUrl: apiUrl(), secret: engineSecret(), path: '/api/v1/auth/desktop-session', body, fetchImpl: engineFetch('Sign-in of the local user at the engine on this PC') }),
+  ask: (body) => appRequest({ apiUrl: apiUrl(), secret: engineSecret(), path: '/api/v1/auth/desktop-session', body, fetchImpl: engineFetch('Sign-in of the local user at the engine on this computer') }),
   log: logLine
 });
 let questions = null; // native-confirm.js; without it nothing that needs a yes is done
@@ -662,7 +662,7 @@ function engineFetch(purpose) {
 async function deliverMailPasswords(ids, { fresh = [] } = {}) {
   const secrets = mailSecrets();
   const passwords = secrets.passwords(ids);
-  const r = await deliverPasswords({ apiUrl: apiUrl(), secret: engineSecret(), passwords, fresh, fetchImpl: engineFetch('Mail passwords for the engine on this PC') });
+  const r = await deliverPasswords({ apiUrl: apiUrl(), secret: engineSecret(), passwords, fresh, fetchImpl: engineFetch('Mail passwords for the engine on this computer') });
   if (r.ok && r.known.length) mailDelivered = true;
   for (const id of r.unknown || []) secrets.remove(id);       // the account was removed in the engine
   if (!r.ok && Object.keys(passwords).length) logLine(`mail import: the engine refused the passwords (${r.status})`);
@@ -875,7 +875,7 @@ function registerPhoneLinkHandlers() {
     if (!user) return { error: 'no-account' };
     if (!(await yes('pair'))) return notDone();
     const session = await phoneSessionFor(String(token));
-    const p = phone().startPairing({ user, session });
+    const p = await phone().preparePairing({ user, session });
     return p.error ? p : { ...p, qr: qrMatrix(p.uri) };
   }));
   ipcMain.handle('phone:cancel-pair', allowed(() => phone().cancelPairing()));
@@ -993,7 +993,7 @@ async function switchAppAndEngineLevel(level, from) {
   if (on) webtask.stopForOffline(); // a web task that runs ends with the switch
   if (on) mcp.stopEverything(); // tool servers end with the offline switch (and read tools allowed for the session)
   const setEngine = (value) => setEngineLevel({
-    fetchFn: engineFetch('Fully offline switch of the engine on this PC'),
+    fetchFn: engineFetch('Fully offline switch of the engine on this computer'),
     apiUrl: apiUrl(), secret: engineSecret(), level: value
   });
   const r = await switchLevel({ guard, level, setEngine });
@@ -1077,7 +1077,7 @@ function refreshTrayMenu() {
     },
     { type: 'separator' },
     {
-      label: guard && guard.isConfidential() ? t('Confidential: on (documents never leave this PC)')
+      label: guard && guard.isConfidential() ? t('Confidential: on (StarkLLM sends no documents out of this computer)')
         : guard && guard.isOffline() ? t('Fully offline: on (no connections)') : t('Fully offline: off'),
       type: 'checkbox',
       checked: Boolean(guard && guard.isOffline()),

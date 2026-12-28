@@ -1,20 +1,20 @@
 ---
 title: Lucy fragen und den Support kontaktieren
-summary: Fragen Sie Lucy „Wie mache ich …?“ und erhalten Sie die Antwort aus dieser Hilfe auf Ihrem PC, oder senden Sie dem StarkLLM-Team eine Frage oder einen Vorschlag.
+summary: Fragen Sie Lucy „Wie mache ich …?“ und erhalten Sie die Antwort aus dieser Hilfe auf Ihrem Computer, oder senden Sie dem StarkLLM-Team eine Frage oder einen Vorschlag.
 keywords: fragen, Lucy, Frage, wie mache ich, Support, Kontakt, Hilfe, Vorschlag, Idee, Verbesserung, Feedback, Rückmeldung, E-Mail, technische Angaben
 ---
 
-Wenn Sie nicht wissen, wie etwas funktioniert, fragen Sie zuerst Lucy. Sie antwortet aus dieser Hilfe, auf diesem PC. Hat die Hilfe keine Antwort, können Sie Ihre Frage an das StarkLLM-Support-Team senden oder uns sagen, wie StarkLLM besser werden kann.
+Wenn Sie nicht wissen, wie etwas funktioniert, fragen Sie zuerst Lucy. Sie antwortet aus dieser Hilfe, auf diesem Computer. Hat die Hilfe keine Antwort, können Sie Ihre Frage an das StarkLLM-Support-Team senden oder uns sagen, wie StarkLLM besser werden kann.
 
 ## Lucy fragen {#ask-lucy}
 
 Öffnen Sie das **Hilfe-Center** mit der Schaltfläche **?** oder `F1`. Solange kein Artikel geöffnet ist, tippen Sie Ihre Frage unter **Lucy fragen** ein, zum Beispiel „Wie erstelle ich eine Sicherung?“, und drücken Sie **Fragen**.
 
 - Lucy sucht die Stellen der Hilfe, die Ihre Frage beantworten, und listet sie unter **Aus der Hilfe:** auf. Ein Klick öffnet den Artikel an dieser Stelle.
-- Wenn Ihr KI-Modell auf diesem PC läuft, schreibt sie aus diesen Stellen außerdem eine kurze Antwort. Sie verwendet nur die Hilfe und das, was die App über sich selbst weiß (zum Beispiel, wer sie gemacht hat): Beantwortet die Hilfe die Frage nicht, zeigt sie den Hilfetext selbst.
+- Wenn Ihr KI-Modell auf diesem Computer läuft, schreibt sie aus diesen Stellen außerdem eine kurze Antwort. Sie verwendet nur die Hilfe und das, was die App über sich selbst weiß (zum Beispiel, wer sie gemacht hat): Beantwortet die Hilfe die Frage nicht, zeigt sie den Hilfetext selbst.
 - Steht in der Hilfe nichts dazu, sagt sie **Dazu habe ich in der Hilfe nichts gefunden.** und bietet **Support fragen** und **Verbesserung vorschlagen** an.
 
-Ihre Frage verlässt diesen PC nie. Lucy funktioniert in jedem Datenschutz-Modus, auch in Offline und Vertraulich, und verwendet nie einen Online-KI-Anbieter oder ein Cloud-Modell.
+StarkLLM sendet Ihre Frage nie aus diesem Computer hinaus. Lucy funktioniert in jedem Datenschutz-Modus, auch in Offline und Vertraulich, und verwendet nie einen Online-KI-Anbieter oder ein Cloud-Modell.
 
 ## Eine Frage oder einen Vorschlag senden {#support}
 

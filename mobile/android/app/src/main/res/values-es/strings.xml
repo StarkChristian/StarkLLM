@@ -73,7 +73,7 @@
     <string name="nav_settings">Ajustes</string>
     <string name="recent">Recientes</string>
     <string name="not_connected">Sin conexión</string>
-    <string name="error_not_allowed">El ordenador no lo permite para este teléfono. Puede cambiarlo en el ordenador, en Ajustes &gt; Teléfono.</string>
+    <string name="error_not_allowed">El ordenador no lo permite para este teléfono. Puede cambiarlo en el ordenador, en Ajustes &gt; Teléfono. Elija allí «Preguntar y enviar documentos».</string>
     <string name="share_title">Enviar a StarkLLM</string>
     <string name="share_not_paired">Vincule primero este teléfono con su ordenador.</string>
     <string name="lock_title">StarkLLM está bloqueado</string>
@@ -330,6 +330,13 @@
     <string name="language">Idioma</string>
     <string name="language_system">Idioma del teléfono</string>
     <string name="pc_checking">Conectando…</string>
+    <string name="pc_checking_away">Conectando desde fuera de casa…</string>
+    <string name="pc_unreachable_pc_not_online">No disponible · el ordenador no está en línea (en reposo, apagado o StarkLLM cerrado)</string>
+    <string name="pc_unreachable_no_internet">No disponible · este teléfono no tiene internet</string>
+    <string name="pc_unreachable_relay_down">No disponible · el relé de StarkLLM no responde</string>
+    <string name="pc_not_online_short">Ordenador sin conexión</string>
+    <string name="no_internet_short">Sin internet</string>
+    <string name="relay_down_short">El relé no responde</string>
     <string name="pc_unreachable">No disponible</string>
     <string name="pc_engine_down">Ordenador disponible · StarkLLM se está iniciando o está detenido</string>
     <string name="pc_engine_down_short">StarkLLM no está listo</string>
@@ -366,4 +373,19 @@
     <string name="report_send_also">Enviar también esta notificación a StarkLLM</string>
     <string name="report_send_question">Incluir mi pregunta</string>
     <string name="report_send_preview">Se envía exactamente este texto:</string>
+    <string name="pair_allow_title">Permitir este teléfono en el ordenador</string>
+    <string name="pair_allow_body">StarkLLM en el ordenador muestra el nombre de este teléfono y un código. Haga clic allí en «Permitir» solo si es el mismo código:</string>
+    <string name="error_pair_refused">Este teléfono no se permitió en el ordenador. Para volver a intentarlo, muestre allí un código QR nuevo.</string>
+    <string name="error_pair_timeout">Nadie hizo clic en «Permitir» en el ordenador a tiempo. Muestre allí un código QR nuevo y vuelva a intentarlo.</string>
+    <string name="error_pair_busy">El ordenador ya está preguntando por otro teléfono. Responda allí a esa solicitud y vuelva a intentarlo.</string>
+    <string name="photo_check_title">Revise la foto</string>
+    <string name="photo_use_anyway">Usar de todos modos</string>
+    <string name="photo_take_again">Hacer otra</string>
+    <string name="photo_dark">La foto está demasiado oscura. Hágala de nuevo con más luz.</string>
+    <string name="photo_bright">La foto está demasiado clara y el texto se ve pálido. Hágala de nuevo sin flash ni luz fuerte.</string>
+    <string name="photo_blurry">La foto está borrosa. Mantenga la cámara quieta y hágala de nuevo.</string>
+    <string name="photo_small">La foto es muy pequeña y puede que algunas palabras no se lean. Acérquese más.</string>
+    <string name="photo_tilted">La página sale muy torcida en la foto. Sostenga la cámara recta encima de la página.</string>
+    <string name="photo_cut">Una parte de la página queda cortada en la foto. Hágala de nuevo con la página entera en la imagen.</string>
+    <string name="photo_shadow">Una parte de la página está en sombra. Haga la foto de nuevo con una luz uniforme, sin sombras sobre la página.</string>
 </resources>

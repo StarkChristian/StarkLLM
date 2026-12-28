@@ -25,14 +25,17 @@ public struct PairRequest: Codable, Equatable, Sendable {
     /// the earlier pairing of this phone with the same PC: the PC replaces it instead of listing the phone twice
     public var replaces: String?
     public var replacesToken: String?
+    /// for the code both screens show while the person at the PC decides (`PairMatch`); an older PC ignores it
+    public var nonce: String?
 
-    enum CodingKeys: String, CodingKey { case code, name, replaces, replacesToken = "replaces_token" }
+    enum CodingKeys: String, CodingKey { case code, name, replaces, replacesToken = "replaces_token", nonce }
 
-    public init(code: String, name: String, replaces: String? = nil, replacesToken: String? = nil) {
+    public init(code: String, name: String, replaces: String? = nil, replacesToken: String? = nil, nonce: String? = nil) {
         self.code = code
         self.name = name
         self.replaces = replaces
         self.replacesToken = replacesToken
+        self.nonce = nonce
     }
 
     // explicitNulls = false on Android: absent fields are left out, not sent as null
@@ -42,6 +45,7 @@ public struct PairRequest: Codable, Equatable, Sendable {
         try c.encode(name, forKey: .name)
         try c.encodeIfPresent(replaces, forKey: .replaces)
         try c.encodeIfPresent(replacesToken, forKey: .replacesToken)
+        try c.encodeIfPresent(nonce, forKey: .nonce)
     }
 }
 
@@ -83,17 +87,22 @@ public struct Hello: Decodable, Equatable, Sendable {
     public var keepsReports: Bool { features.contains("answer_reports") }
     /// the id this PC has at the relay now (2.10; older PCs send none, then the one of the pairing code stays)
     public var relayID: String?
+    /// the address of the relay, named with `relay_id`: only a pairing without a relay takes it (PhoneLink.hello)
+    public var relayURL: String?
 
     enum CodingKeys: String, CodingKey {
         case pcName = "pc_name", version, deviceID = "device_id", signedIn = "signed_in", level, viaRelay = "via_relay", via, features
         case relayID = "relay_id"
+        case relayURL = "relay_url"
     }
 
     public init(pcName: String = "", version: String = "", deviceID: String = "", signedIn: Bool = false,
-                level: String = "work", viaRelay: Bool = false, via: String = "", features: [String] = [], relayID: String? = nil) {
+                level: String = "work", viaRelay: Bool = false, via: String = "", features: [String] = [], relayID: String? = nil,
+                relayURL: String? = nil) {
         (self.pcName, self.version, self.deviceID, self.signedIn) = (pcName, version, deviceID, signedIn)
         (self.level, self.viaRelay, self.via, self.features) = (level, viaRelay, via, features)
         self.relayID = relayID
+        self.relayURL = relayURL
     }
 
     public init(from decoder: Decoder) throws {
@@ -103,7 +112,8 @@ public struct Hello: Decodable, Equatable, Sendable {
                   level: try c.value(.level, "work"), viaRelay: try c.value(.viaRelay, false), via: try c.value(.via, ""),
                   features: try c.value(.features, []),
                   // one that is no relay id is left out: the hello itself is still good
-                  relayID: (try? c.decodeIfPresent(String.self, forKey: .relayID)).flatMap { $0 }.flatMap { Relay.isValidID($0) ? $0 : nil })
+                  relayID: (try? c.decodeIfPresent(String.self, forKey: .relayID)).flatMap { $0 }.flatMap { Relay.isValidID($0) ? $0 : nil },
+                  relayURL: (try? c.decodeIfPresent(String.self, forKey: .relayURL)).flatMap { $0 }.flatMap { Relay.isValidURL($0) ? $0 : nil })
     }
 
     /// the way this answer came, for the top bar ("Connected · away · direct")
@@ -359,10 +369,15 @@ public struct UploadResult: Decodable, Equatable, Sendable {
     public var id: Int
     public var filename: String
     public var status: String
-    enum CodingKeys: String, CodingKey { case id, filename, status }
+    /// why the PC could not read it, as a code (2.10; an older PC sends none): docs/android-companion.md
+    public var reason: String?
+    /// re-indexing on the PC helps
+    public var reindexHelps: Bool
+    enum CodingKeys: String, CodingKey { case id, filename, status, reason, reindexHelps = "reindex_helps" }
 
-    public init(id: Int, filename: String = "", status: String) {
+    public init(id: Int, filename: String = "", status: String, reason: String? = nil, reindexHelps: Bool = false) {
         (self.id, self.filename, self.status) = (id, filename, status)
+        (self.reason, self.reindexHelps) = (reason, reindexHelps)
     }
 
     /// nil while the PC is still reading the document, else whether it could
@@ -378,6 +393,9 @@ public struct UploadResult: Decodable, Equatable, Sendable {
         id = try c.value(.id, 0)
         filename = try c.value(.filename, "")
         status = try c.value(.status, "")
+        // something else than expected: the document's status is still good
+        reason = try? c.decode(String.self, forKey: .reason)
+        reindexHelps = (try? c.decode(Bool.self, forKey: .reindexHelps)) ?? false
     }
 }
 

@@ -148,14 +148,15 @@ test('simulation: direct on localhost first, the relay when the direct way is bl
   };
   const link = createPhoneLink({
     dir: path.join(dir, 'pc'), guard: createGuard({ dir: null }), getApi: () => ({ url: `http://127.0.0.1:${engine.address().port}`, token: 'LOCAL' }),
-    interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1',
+    interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1', createHome: null,
     relayUrl: `ws://127.0.0.1:${relayPort}`, createRelay: (o) => createRelayClient({ ...o, WebSocketImpl: WatchedWebSocket }),
     createDirect, portMapper, directListenHost: '127.0.0.1'
   });
   t.after(() => { link.stop(); relayServer.close(); engine.close(); fs.rmSync(dir, { recursive: true, force: true }); });
 
   await link.setEnabled(true);
-  const q = new URL(link.startPairing().uri).searchParams;
+  link.setAway(true);   // the QR code names a relay id only with this on (registered before it is shown)
+  const q = new URL((await link.preparePairing()).uri).searchParams;
   const paired = await new Promise((resolve, reject) => {
     const req = https.request({ host: '127.0.0.1', port: link.status().port, method: 'POST', path: '/phone/v1/pair', rejectUnauthorized: false }, (res) => {
       let text = ''; res.on('data', (c) => { text += c; }); res.on('end', () => resolve(JSON.parse(text)));
@@ -258,14 +259,15 @@ test('simulation over UDP: candidates swapped inside the TLS through the relay, 
   const stun = [{ host: '127.0.0.1', port: await stunServer.listen(0, '127.0.0.1') }];
   const link = createPhoneLink({
     dir: path.join(dir, 'pc'), guard: createGuard({ dir: null }), getApi: () => ({ url: `http://127.0.0.1:${engine.address().port}`, token: 'LOCAL' }),
-    interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1',
+    interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1', createHome: null,
     relayUrl: `ws://127.0.0.1:${relayPort}`, createRelay: (o) => createRelayClient({ ...o, WebSocketImpl: WatchedWebSocket }),
     createDirect: (o) => createDirect({ ...o, stun, udpPeerAllowed: loopback, interfaces: () => ({}) })
   });
   t.after(() => { link.stop(); relayServer.close(); engine.close(); stunServer.close(); fs.rmSync(dir, { recursive: true, force: true }); });
 
   await link.setEnabled(true);
-  const q = new URL(link.startPairing().uri).searchParams;
+  link.setAway(true);   // the QR code names a relay id only with this on (registered before it is shown)
+  const q = new URL((await link.preparePairing()).uri).searchParams;
   const paired = await new Promise((resolve, reject) => {
     const req = https.request({ host: '127.0.0.1', port: link.status().port, method: 'POST', path: '/phone/v1/pair', rejectUnauthorized: false }, (res) => {
       let text = ''; res.on('data', (c) => { text += c; }); res.on('end', () => resolve(JSON.parse(text)));

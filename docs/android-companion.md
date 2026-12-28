@@ -31,7 +31,7 @@ encrypts it (file-based encryption). Nothing is in a cloud backup or goes to a n
 | What | Where | Protection |
 |---|---|---|
 | Device token of each paired PC | `link` (`LinkStore`) | encrypted by the app: AES-256-GCM, key in the Android Keystore; the key is deleted with the last PC |
-| Name, addresses, port, certificate fingerprint, device id and relay of each paired PC | `link` | Android's |
+| Name, addresses, port, certificate fingerprint, device id and relay (its relay id; while it moves to its own, also the shared one) of each paired PC | `link` | Android's |
 | Waiting questions, at most 20, with their workspace and chat | `queue` (`QuestionQueue`) | encrypted by the app: AES-256-GCM, a Keystore key of its own |
 | All open deadlines of the PC in use, as last read (sender, amount and the text quoted from the letter) | `app` (`AppPrefs`, `KeptTexts`) | encrypted by the app: AES-256-GCM, a Keystore key of its own; deleted when the PC is changed or unpaired |
 | Names of the workspaces of each paired PC | `app` (`AppPrefs`, `KeptTexts`) | encrypted by the app with the same key; deleted when the PC is unpaired |
@@ -87,7 +87,7 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
 
    | Level | Method | Path (`/api/v1/...`) |
    |---|---|---|
-   | ask | GET | `auth/me`, `workspaces/`, `chat/sessions/{ws}`, `chat/session/{id}`, `chat/messages/{id}`, `chat/models`, `documents/{ws}`, `documents/{ws}/documents/{id}/status`, `dashboard/home`, `dashboard/inbox`, `dashboard/inbox/count`, `dashboard/deadlines`, `dashboard/system-status` |
+   | ask | GET | `auth/me`, `workspaces/`, `chat/sessions/{ws}`, `chat/session/{id}`, `chat/messages/{id}`, `chat/models`, `documents/{ws}`, `documents/{ws}/documents/{id}/status`, `dashboard/home`, `dashboard/inbox`, `dashboard/inbox/count`, `dashboard/deadlines`, `dashboard/system-status`, `brief` (the morning brief), `brief/ahead` (the next 30 days of deadlines and the days a hint starts, kept so reminders come while the PC is off; a deadline's `key` and a hint's `deadline_key` are opaque, `d:` and 32 hex digits, with no amount or name in them: the phone keeps them as they are and sends the same `key` to `dashboard/deadlines/done` and for reminders; there is no `id` field), `hints` (hints before deadlines; choosing "Not now" stays on the PC) |
    | ask | POST | `auth/login`, `chat/`, `chat/stop` (the phone's own answers only, see below), `chat/sessions/{ws}`, `voice/transcribe` (dictation with the PC's speech model), `voice/again` and `voice/done` (the same recording in another of the user's languages; the text was sent) |
    | work | POST, PUT, DELETE | `documents/{ws}/upload`, `dashboard/deadlines/done`, `chat/session/{id}`, `chat/save-partial` |
    | manage | POST | `/phone/v1/actions/backup-now`, `/phone/v1/actions/go-offline`: actions of the desktop app, not of the engine; the phone app asks for the fingerprint first (checked on the phone, not on the PC) |
@@ -100,6 +100,14 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    cloud models. The phone app therefore shows no Web switch. A PC whose phone link lets a phone's question search the
    web says so in its hello: `"features": ["web_search"]`; the switch then appears without a new phone app. No PC up to
    2.8.3 sends `features`.
+
+   Why a document was refused or could not be read (2.10): a refused upload answers `{"detail": text, "reason": code}`
+   with `unsupported_type`, `too_large`, `empty_file`, `disk_full` or `save_failed`. The upload and status answers of a
+   document carry `reason` (null unless it failed) and `reindex_helps`: for status `failed` the code is
+   `index_model_mismatch`, `no_text`, `damaged_file`, `password_protected`, `embedding_unavailable`, `disk_full` or
+   `unknown`; for `missing` it is `missing`. `reindex_helps` is true for `index_model_mismatch`: Re-index of the
+   document on the computer moves the workspace's search index to the current embedding model. A PC up to 2.9 sends
+   no `reason`. The codes are listed in `backend/app/services/failure_reason.py`.
    Stop: the phone sends `"request_id"` with its question (`POST chat/`), an id it makes up: 1 to 36 letters, digits and
    dashes, for example a UUID, a new one for every question. `POST chat/stop` with `{"request_id": "<the same id>"}` ends
    that answer; the PC saves what there is with the status `stopped` and ends the stream of the question. The answer is
@@ -124,13 +132,17 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    PC has no session for the phone's account (signed out for more than 7 days, or a phone paired before 2.5.0 on a PC
    with several accounts), the PC answers `signed_in: false` and the app asks to sign in on the PC, or to pair again
    while the own account is signed in (`Problem.NOT_SIGNED_IN`, text `several_accounts`). The app has no login screen.
-8. **Only the home network.** Connections from addresses that are not private (RFC 1918, link-local, this PC) are
-   closed before TLS. Each connection of a phone is recorded in Settings > Privacy and permissions as "Paired phone
+8. **Only the home network.** The port listens on the PC's home addresses only (one listener each, `home-listen.js`;
+   never on all addresses), and on Windows not on adapters of a network that Windows marks as Public
+   (`net-profile.js`; Settings > Phone then says so). The TLS server itself is on 127.0.0.1, where the relay and the
+   direct way hand over their connections. Addresses are read again every 30 seconds; a listener whose network went
+   away or became Public is closed with its connections. Connections from addresses that are not private
+   (RFC 1918, link-local, this PC) are closed before TLS. Each connection of a phone is recorded in Settings > Privacy and permissions as "Paired phone
    (incoming)" (feature `phone_link`, method `IN`); see [privacy-network.md](privacy-network.md), D11.
 9. **Windows Firewall.** Windows may ask once whether StarkLLM may be reached on networks. StarkLLM never changes the
    firewall itself; the settings page tells the user to allow private networks only.
 
-Away from home: since 2.6.0, per phone and only when switched on, through the StarkLLM relay (end-to-end encrypted); with option 15 directly where the networks allow it (IPv6, or a router port the user turned on), and over IPv4 behind NAT by UDP through the routers (`Udp.kt`; the app asks Cloudflare's public STUN server `stun.cloudflare.com` for its public address), the relay as the fallback; see [phone-away.md](phone-away.md).
+Away from home: since 2.6.0, per phone and only when switched on, through the StarkLLM relay (end-to-end encrypted); with option 15 directly where the networks allow it (IPv6, or a router port the user turned on), and over IPv4 behind NAT by UDP through the routers (`Udp.kt`; the app asks Cloudflare's public STUN server `stun.cloudflare.com` for its public address), the relay as the fallback; see [phone-away.md](phone-away.md). A phone paired before 2.10 moves to a relay id of its own when the PC names it in `hello` (`relay_id`): it opens the relay with its own id, and with the PC's shared id once only when the relay does not know its own (404); it forgets the shared id after the PC's first answer on its own id, or when the PC says on the shared id that it already moved the phone (`RelayIds.kt`; the rules and cases are shared with the PC and the iPhone app in `desktop/test/fixtures/relay-id-move.json`). A phone paired without a relay (the pairing code named none) takes the relay the PC names in `hello` (`relay_url` with `relay_id`), only a `wss://` address to a public name; a pairing that has a relay keeps its address.
 
 ## The Android app (`mobile/android`)
 

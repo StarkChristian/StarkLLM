@@ -38,8 +38,9 @@ public actor PhoneLink {
     static let directRetry: TimeInterval = 120
     /// called when an address of the home network answered: it goes first next time
     private let onAddressWorked: @Sendable (String) -> Void
-    /// stores the PC's ids at the relay when they change; false: they could not be stored, and nothing changes here either
-    private let keepRelayIDs: @Sendable (RelayIDs) -> Bool
+    /// stores the PC's ids at the relay when they change, with the relay's address when a pairing without a relay takes
+    /// one (nil: the address stays); false: they could not be stored, and nothing changes here either
+    private let keepRelayIDs: @Sendable (RelayIDs, String?) -> Bool
     /// called when the way to the PC changes (home, direct, relay), for the top bar
     private let onRouteChanged: @Sendable (Route) -> Void
 
@@ -47,7 +48,7 @@ public actor PhoneLink {
                 relayID: String? = nil, earlierRelayID: String? = nil, group: EventLoopGroup = MultiThreadedEventLoopGroup.singleton,
                 moreHeaders: @escaping @Sendable () -> [(String, String)] = { [] },
                 onAddressWorked: @escaping @Sendable (String) -> Void = { _ in },
-                keepRelayIDs: @escaping @Sendable (RelayIDs) -> Bool = { _ in true },
+                keepRelayIDs: @escaping @Sendable (RelayIDs, String?) -> Bool = { _, _ in true },
                 onRouteChanged: @escaping @Sendable (Route) -> Void = { _ in }, tryDirect: Bool = false,
                 startAway: Bool = false) throws {
         self.lastAway = startAway
@@ -280,7 +281,7 @@ public actor PhoneLink {
         guard let ids = relay?.ids, let earlier = ids.earlier, let used = (transport as? RelayTry)?.used else { return }
         let over = tookThisDevice ? used == ids.current
             : used == earlier && String(decoding: body, as: UTF8.self).contains("wrong-device")
-        if over, keepRelayIDs(ids.moved) { relay?.ids = ids.moved }
+        if over, keepRelayIDs(ids.moved, nil) { relay?.ids = ids.moved }
     }
 
     private func arrived(_ way: Way) {
@@ -420,7 +421,7 @@ public actor PhoneLink {
         }
         guard response.isSuccess else {
             throw APIError(Problem.of(status: response.status, body: body),
-                           "\(response.status) \(String(decoding: body.prefix(200), as: UTF8.self))")
+                           "\(response.status) \(String(decoding: body.prefix(200), as: UTF8.self))", reason: Problem.reason(in: body))
         }
         return body
     }
@@ -433,16 +434,23 @@ public actor PhoneLink {
         try JSONDecoder().decode(T.self, from: try await checked(.json(.POST, path, value)))
     }
 
-    public func pair(code: String, deviceName: String, replaces: String? = nil, replacesToken: String? = nil) async throws -> PairResponse {
-        try await post("/phone/v1/pair", PairRequest(code: code, name: deviceName, replaces: replaces, replacesToken: replacesToken))
+    /// Waits until the person at the PC allows this device (up to two minutes); cancelled meanwhile, the PC stores nothing.
+    public func pair(code: String, deviceName: String, replaces: String? = nil, replacesToken: String? = nil,
+                     nonce: String? = nil) async throws -> PairResponse {
+        try await post("/phone/v1/pair", PairRequest(code: code, name: deviceName, replaces: replaces,
+                                                     replacesToken: replacesToken, nonce: nonce))
     }
 
     /// The PC says hello; from 2.10 with its id at the relay, which is stored and then used (it came over the pinned TLS,
-    /// so from the PC itself). A pairing without a relay address stays without the relay.
-    /// TODO: take `relay_url` too for such a pairing, once relay-id-move.json has its rule and cases.
+    /// so from the PC itself). A pairing without a relay takes the relay's address too, only together with such an id; one that
+    /// has a relay keeps its address whatever the hello says (relay-id-move.json).
     public func hello() async throws -> Hello {
         let hello: Hello = try await get("/phone/v1/hello")
-        if let ids = relay?.ids.learning(hello.relayID), keepRelayIDs(ids) { relay?.ids = ids }
+        if let route = relay {
+            if let ids = route.ids.learning(hello.relayID), keepRelayIDs(ids, nil) { relay?.ids = ids }
+        } else if let url = hello.relayURL, let ids = RelayIDs(current: hello.relayID), keepRelayIDs(ids, url) {
+            relay = RelayRoute(base: url, ids: ids)
+        }
         return hello
     }
 
@@ -602,6 +610,9 @@ extension PhoneLink {
 
     /// tests only: the PC's ids at the relay as they are now
     var relayIDs: RelayIDs? { relay?.ids }
+
+    /// tests only: the relay's address as it is now
+    var relayURL: String? { relay?.base }
 
     /// tests only: the relay of relay/server.js on this machine (ws://, no TLS to the relay; the pinned TLS inside is
     /// the same), which the pairing code's checks refuse

@@ -86,6 +86,39 @@ struct PairingTests {
         #expect(model.isPaired && !model.isPairing)
     }
 
+    @Test func theCodeOfThePcIsShownAndCancelGoesBackToTheScanner() async throws {
+        let service = FakeService()
+        service.hold = true
+        let links = store()
+        let model = PairingModel(store: links, service: service, deviceName: "iPhone")
+        model.scanned(code)
+        let work = Task { await model.confirm() }
+        for _ in 0..<400 where service.nonces.isEmpty { try await Task.sleep(for: .milliseconds(5)) }
+        guard case .pairing(let info, let match) = model.state else { Issue.record("not waiting: \(model.state)"); return }
+        let nonce = try #require(service.nonces.first)
+        #expect(match == PairMatch.code(pairingCode: info.code, fingerprint: info.fingerprint, nonce: nonce) && match.count == 6)
+        model.cancel()
+        await work.value
+        #expect(model.state == .idle && links.all.isEmpty && service.paired.isEmpty)
+
+        // the same QR code again: another code, and it can be allowed
+        service.hold = false
+        model.scanned(code)
+        await model.confirm()
+        #expect(model.isPaired && Set(service.nonces).count == 2)
+    }
+
+    @Test func whatThePersonAtThePcDecidedIsSaid() async {
+        for (problem, key) in [(Problem.pairingRefused, "error_pair_refused_ios"), (.pairingTimeout, "error_pair_timeout"),
+                               (.pairingBusy, "error_pair_busy_ios")] {
+            let model = PairingModel(store: store(), service: FakeService(fail: problem), deviceName: "iPhone")
+            model.scanned(code)
+            await model.confirm()
+            let text = Bundle.main.localizedString(forKey: key, value: nil, table: nil)
+            #expect(text != key && model.state == .failed(text))
+        }
+    }
+
     /// swiped down or closed at the top, not with the button under the result
     @Test func thePcIsUsedHoweverTheScreenIsClosed() async throws {
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
@@ -163,10 +196,17 @@ struct PairingTests {
                                 relayURL: relay, relayID: b), token: "T2")
         #expect(links.current?.relayID == b && links.current?.earlierRelayID == nil)
 
-        // a pairing without the relay stays without
+        // a pairing with a relay keeps its address
+        try links.setRelayIDs(try #require(RelayIDs(current: a)), url: "wss://other.example.com", for: fp)
+        #expect(links.current?.relayURL == relay && links.current?.relayID == a)
+
+        // a pairing without the relay stays without, until the PC names the address too
         try links.save(PairedPC(pcName: "PC", addresses: ["10.0.0.6"], port: 1, fingerprint: fp, deviceID: "d3"), token: "T3")
         try links.setRelayIDs(try #require(RelayIDs(current: b)), for: fp)
         #expect(links.current?.relayID == nil)
+        try links.setRelayIDs(try #require(RelayIDs(current: b)), url: relay, for: fp)
+        #expect(links.current?.relayURL == relay && links.current?.relayID == b && links.current?.earlierRelayID == nil)
+        #expect(links.current.flatMap(links.token(for:)) == "T3" && links.all.count == 2, "no new pairing")
     }
 
     @Test func aPairingOfAnEarlierVersionIsRead() throws {
@@ -184,6 +224,7 @@ final class FakeService: PairingService, @unchecked Sendable {
     private let lock = NSLock()
     private var _paired: [String] = []
     private var _replaced: [String] = []
+    private var _nonces: [String] = []
     let fail: Problem?
     private var _hold = false
     /// the PC takes its time
@@ -196,8 +237,10 @@ final class FakeService: PairingService, @unchecked Sendable {
 
     var paired: [String] { lock.withLock { _paired } }
     var replaced: [String] { lock.withLock { _replaced } }
+    var nonces: [String] { lock.withLock { _nonces } }
 
-    func pair(_ info: PairingInfo, deviceName: String, earlier: PairedPC?, earlierToken: String?) async throws -> PairResponse {
+    func pair(_ info: PairingInfo, deviceName: String, nonce: String, earlier: PairedPC?, earlierToken: String?) async throws -> PairResponse {
+        lock.withLock { _nonces.append(nonce) }
         while hold { try await Task.sleep(for: .milliseconds(5)) }
         if let fail { throw APIError(fail) }
         lock.withLock {

@@ -32,7 +32,9 @@ ENV ORT_DISABLE_TELEMETRY=1
 
 # Install Python dependencies
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# current pip and setuptools first (the base image brings older ones)
+RUN pip install --no-cache-dir --upgrade "pip>=26.2" "setuptools>=84.1" \
+    && pip install --no-cache-dir -r requirements.txt
 
 # The licence text of the GPL programs inside piper-tts stays in the image (source offer: NOTICE, docs/source-offer.md)
 RUN python -c "import importlib.metadata as md; t = [f for f in md.distribution('piper-tts').files if f.name == 'COPYING' and 'licenses' in f.parts]; assert t and 'GNU GENERAL PUBLIC LICENSE' in t[0].read_text(encoding='utf-8'), 'the GPL text of piper-tts is missing'"
