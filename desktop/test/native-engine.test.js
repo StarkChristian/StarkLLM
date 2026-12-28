@@ -584,6 +584,36 @@ test('native-start: an engine killed by a signal has ended at once, it is not wa
   assert.deepStrictEqual([f.calls.starts, run.exited], [2, null]);
 });
 
+test('native-start: an engine whose port is taken waits for the engine that has it, and takes the port when that one ended', async () => {
+  const { startWithRetry, PORT_TAKEN } = require('../native-start');
+  // another engine is still starting: it answers after a while, and is used
+  let f = fakeStart([PORT_TAKEN], []);
+  let looks = 0;
+  let run = await startWithRetry({ ...f.opts, port: 1, listening: async () => false, answers: async (r) => r.exited === null && f.calls.starts > 0 && ++looks > 3 });
+  assert.deepStrictEqual([run.exited, run.foreign, f.calls.starts, f.calls.stops], [null, false, 1, 0]);
+  // it ended before it was ready: the next try has the port; these tries do not count as the two starts
+  f = fakeStart([PORT_TAKEN, PORT_TAKEN, PORT_TAKEN, null], []);
+  run = await startWithRetry({ ...f.opts, answerMs: 60000, port: 1, listening: async () => false });
+  assert.deepStrictEqual([run.exited, run.foreign, f.calls.starts], [null, false, 4]);
+  // an engine with another key is told, as before
+  f = fakeStart([PORT_TAKEN], []);
+  run = await startWithRetry({ ...f.opts, port: 1, listening: async () => true, answers: async (r) => { if (r.exited === null) r.otherKey += 1; return false; } });
+  assert.deepStrictEqual([run.otherKey > 1, f.calls.starts], [true, 1]);
+});
+
+test('native-start: a program that is no engine of StarkLLM has the port: told after three looks, not waited for', async () => {
+  const { startWithRetry, accepts, PORT_TAKEN } = require('../native-start');
+  const f = fakeStart([PORT_TAKEN, PORT_TAKEN, PORT_TAKEN, null], []);
+  const run = await startWithRetry({ ...f.opts, answerMs: 60000, port: 1, listening: async () => true });
+  assert.deepStrictEqual([run.foreign, run.exited, f.calls.starts], [true, PORT_TAKEN, 3]);
+  const server = require('net').createServer().listen(0, '127.0.0.1');
+  await new Promise((r) => server.on('listening', r));
+  const { port } = server.address();
+  assert.strictEqual(await accepts(port), true);
+  await new Promise((r) => server.close(r));
+  assert.strictEqual(await accepts(port), false);
+});
+
 test('native-start: at most two starts, and none again for a blocked file or another error', async () => {
   const { startWithRetry } = require('../native-start');
   let f = fakeStart([1, 1, null], [['No module named x'], ['No module named x']]);

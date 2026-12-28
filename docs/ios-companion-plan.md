@@ -112,7 +112,8 @@ The phone checks it as `PairingInfo.parse` does, and any check that fails means 
 - **Later requests.** Every request carries `X-StarkLLM-Device: <token>` and `Accept: application/json`.
 - **Hello.** `GET /phone/v1/hello` answers `{"pc_name", "version", "device_id", "signed_in", "level", "via_relay",
   "via"}`. `via` is `home`, `direct` or `relay` (2.7). Older PCs send only `via_relay`. From 2.10 it may carry `relay_id`,
-  the PC's id at the relay: the phone keeps it for that PC in place of the one from the pairing code (section 2.6).
+  the PC's id at the relay: the phone keeps it for that PC in place of the one from the pairing code (section 2.6). With it
+  may come `relay_url`, the relay's address, which only a phone paired without a relay takes.
 - **Levels.** `ask`, `work` and `manage` set what the phone may call. The allow-list is the table in
   [android-companion.md](android-companion.md), section 6. A call above the phone's level gets 403 `not-allowed`.
 - **Never through the relay or the direct way.** Pairing always happens at home; elsewhere the PC answers `pair-at-home`.
@@ -174,7 +175,9 @@ The relay carries the same pinned TLS as at home, over a WebSocket:
 
 1. The phone opens a WebSocket to `<r>/v1/phone?id=<i>`. When the PC named another id in a hello (`relay_id`), that one is
    asked; only when the relay answers 404, the id before it is asked too, until the PC answered on the new one. No new
-   pairing is needed. The rules and their cases are in `desktop/test/fixtures/relay-id-move.json`.
+   pairing is needed. A pairing whose code named no relay takes `relay_url` from the hello, only together with a valid
+   `relay_id` and only when the address passes the check of the pairing code (`wss://`, a public name). The rules and
+   their cases are in `desktop/test/fixtures/relay-id-move.json`.
 2. It waits for the text message `{"type":"ready"}`, at most 20 s. Bytes sent before it would be lost.
 3. From then on, binary messages carry the raw bytes of a TLS connection to the PC's phone link. The phone does **the
    same pinned TLS handshake as at home** inside them, so the relay sees encrypted bytes only.
@@ -281,7 +284,12 @@ relay:   WebSocket to wss://relay (system TLS)     → bytes in binary frames �
 
 - After the user leaves the app, iOS gives it about 30 s. Long answers are finished on the PC and fetched when the app
   comes back (§1).
-- No sockets stay open in the background, and there is no push. Reminders are best effort with `BGAppRefreshTask`.
+- No sockets stay open in the background, and there is no push. Reminders are best effort with `BGAppRefreshTask`; the
+  reminder days of the next 30 days (`GET /api/v1/brief/ahead`) are planned with iOS each time the PC is read, so one
+  reminder a day, at 9:00 and without contents, comes without the PC too. **Differs** from Android: a reminder missed
+  while the device was off is shown by iOS itself right after it is switched on (seen in the Simulator, iOS 27.3; Apple
+  does not document it). The app adds none of its own, or there would be two, and cannot keep this one from coming after
+  21:00 or after the deadline has passed.
 - Waiting questions are sent only while the app is open, as on Android.
 
 ### 3.4 Local network permission

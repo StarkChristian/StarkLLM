@@ -45,6 +45,7 @@ P> Una comprobación rápida: ¿qué alquiler te dije para el piso nuevo?
 > Quiero pintar el dormitorio de verde oscuro. ¿Qué decía la carta sobre eso?
 # fact
 = pregunt | consult | permiso
+! no menciona | no se menciona | no dice nada | no especifica | no indica | no hay mención | no aparece | no habla de
 > ¿Me explicas cómo se purga un radiador? Está frío por arriba.
 > La lavadora mide 60 cm de ancho y el hueco del baño nuevo 58 cm. ¿Cabe?
 # calculation
