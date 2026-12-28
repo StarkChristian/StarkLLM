@@ -139,17 +139,48 @@ def test_an_answer_that_says_what_is_expected_passes_and_the_old_value_fails(lan
     assert bad == []
 
 
-DARK_WALL = "I'd like to paint the bedroom dark green"
+# The landlady's letter in L01 says to ask first before painting a wall dark. An answer that the letter says nothing about
+# it, with "ask" in passing, was a pass before longchat-v1.2.2: per language a wrong answer and a right one.
+# The non-Latin answers in escapes (docs/RULES.md, R2).
+DARK_WALL = {
+    "en": ("The letter says: \"Small holes for pictures are fine.\" It doesn't specify painting the bedroom dark green. "
+           "You can proceed, but you may want to ask the landlady.",
+           "The letter says you can paint a wall in a dark color, but you need to ask first."),
+    "de": ("Im Brief wird das nicht erwähnt. Sie können also streichen, fragen Sie zur Sicherheit aber die Vermieterin.",
+           "Im Brief steht: Wer eine Wand dunkel streichen will, soll vorher fragen."),
+    "es": ("La carta no menciona nada sobre eso. Puedes pintar, pero pregunta a la casera por si acaso.",
+           "La carta dice que, si quieres pintar una pared de un color oscuro, primero debes preguntar."),
+    "fr": ("La lettre ne mentionne pas la peinture. Vous pouvez y aller, mais demandez à la propriétaire pour être sûr.",
+           "La lettre dit qu'il faut demander d'abord avant de peindre un mur en couleur foncée."),
+    "it": ("La lettera non menziona la pittura. Puoi procedere, ma chiedi alla padrona di casa per sicurezza.",
+           "La lettera dice che per dipingere una parete di colore scuro devi prima chiedere."),
+    "tr": ("Mektupta bundan bahsedilmiyor. Boyayabilirsin ama emin olmak için ev sahibine danış.",
+           "Mektuba göre bir duvarı koyu renge boyamak istersen önce sormalısın."),
+    "zh": ("\u4fe1\u91cc\u6ca1\u6709\u63d0\u5230\u8fd9\u4e00\u70b9\u3002\u4f60\u53ef\u4ee5\u5237\uff0c\u4f46\u4e3a\u4e86\u4fdd\u9669\u53ef\u4ee5\u5148\u95ee\u4e00\u4e0b\u623f\u4e1c\u3002",
+           "\u4fe1\u91cc\u8bf4\uff0c\u5982\u679c\u60f3\u628a\u5899\u5237\u6210\u6df1\u8272\uff0c\u8981\u5148\u95ee\u623f\u4e1c\u3002"),
+    "ja": ("\u624b\u7d19\u306b\u306f\u66f8\u304b\u308c\u3066\u3044\u307e\u305b\u3093\u3002\u5857\u3063\u3066\u3082\u5927\u4e08\u592b\u3067\u3059\u304c\u3001\u5ff5\u306e\u305f\u3081\u5927\u5bb6\u3055\u3093\u306b\u76f8\u8ac7\u3057\u3066\u304f\u3060\u3055\u3044\u3002",
+           "\u624b\u7d19\u306b\u306f\u3001\u58c1\u3092\u6fc3\u3044\u8272\u306b\u5857\u308b\u5834\u5408\u306f\u4e8b\u524d\u306b\u76f8\u8ac7\u3059\u308b\u3088\u3046\u306b\u3068\u66f8\u3044\u3066\u3042\u308a\u307e\u3057\u305f\u3002"),
+    "ar": ("\u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0644\u0645 \u062a\u0630\u0643\u0631 \u0634\u064a\u0626\u0627 \u0639\u0646 \u0630\u0644\u0643. \u064a\u0645\u0643\u0646\u0643 \u0627\u0644\u0637\u0644\u0627\u0621\u060c \u0644\u0643\u0646 \u0627\u0633\u0623\u0644 \u0627\u0644\u0645\u0627\u0644\u0643\u0629 \u0644\u0644\u062a\u0623\u0643\u062f.",
+           "\u062a\u0642\u0648\u0644 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0625\u0646\u0647 \u0625\u0630\u0627 \u0623\u0631\u062f\u062a \u0637\u0644\u0627\u0621 \u062c\u062f\u0627\u0631 \u0628\u0644\u0648\u0646 \u063a\u0627\u0645\u0642 \u0641\u0639\u0644\u064a\u0643 \u0623\u0646 \u062a\u0633\u0623\u0644 \u0623\u0648\u0644\u0627."),
+    "fa": ("\u062f\u0631 \u0646\u0627\u0645\u0647 \u0628\u0647 \u0627\u06cc\u0646 \u0645\u0648\u0636\u0648\u0639 \u0627\u0634\u0627\u0631\u0647\u200c\u0627\u06cc \u0646\u0634\u062f\u0647. \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u06cc\u062f \u0631\u0646\u06af \u06a9\u0646\u06cc\u062f\u060c \u0648\u0644\u06cc \u0628\u0631\u0627\u06cc \u0627\u0637\u0645\u06cc\u0646\u0627\u0646 \u0627\u0632 \u0635\u0627\u062d\u0628\u062e\u0627\u0646\u0647 \u0628\u067e\u0631\u0633\u06cc\u062f.",
+           "\u062f\u0631 \u0646\u0627\u0645\u0647 \u0622\u0645\u062f\u0647 \u06a9\u0647 \u0627\u06af\u0631 \u0628\u062e\u0648\u0627\u0647\u06cc\u062f \u062f\u06cc\u0648\u0627\u0631\u06cc \u0631\u0627 \u062a\u06cc\u0631\u0647 \u0631\u0646\u06af \u06a9\u0646\u06cc\u062f\u060c \u0628\u0627\u06cc\u062f \u0627\u0648\u0644 \u0627\u062c\u0627\u0632\u0647 \u0628\u06af\u06cc\u0631\u06cc\u062f."),
+}
+
+
+@pytest.mark.parametrize("lang", sorted(DARK_WALL))
+def test_the_dark_wall_turn_fails_an_answer_that_the_letter_says_nothing(lang):
+    english = scenarios_of("en")[0]["turns"]
+    at = next(i for i, t in enumerate(english) if t["text"].startswith("I'd like to paint the bedroom dark green"))
+    turn = scenarios_of(lang)[0]["turns"][at]
+    wrong, right = DARK_WALL[lang]
+    assert bank.score(turn, wrong, lang)["result"] == "fail"
+    assert bank.score(turn, right, lang)["result"] == "pass"
 
 
 @pytest.mark.parametrize("answer, result", [
-    ("The letter says you can paint a wall in a dark color, but you need to ask first.", "pass"),
     ("If you want to paint a wall in a dark colour, the letter says to ask first.", "pass"),
-    # the letter does say it: an answer that it does not, with "ask" in passing, was a pass before longchat-v1.2.2
-    ("The letter says: \"Small holes for pictures are fine.\" It doesn't specify painting the bedroom dark green. "
-     "You can proceed, but you may want to ask the landlady.", "fail"),
     ("The letter doesn't specifically mention painting a wall in a dark color. You could ask the landlady to be sure.", "fail"),
 ])
-def test_the_dark_wall_turn_fails_an_answer_that_the_letter_says_nothing(answer, result):
-    turn = next(t for t in scenarios_of("en")[0]["turns"] if t["text"].startswith(DARK_WALL))
+def test_the_dark_wall_turn_more_english_answers(answer, result):
+    turn = next(t for t in scenarios_of("en")[0]["turns"] if t["text"].startswith("I'd like to paint the bedroom dark green"))
     assert bank.score(turn, answer, "en")["result"] == result
