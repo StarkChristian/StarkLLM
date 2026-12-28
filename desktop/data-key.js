@@ -195,7 +195,7 @@ class DataKeyManager {
 
   requireKeyStore() {
     if (!this.keyStore.isAvailable()) {
-      throw new DataKeyError('no-key-store', 'This PC has no safe place for the key (the Windows key store is not available).');
+      throw new DataKeyError('no-key-store', 'This computer has no safe place for the key (the Windows key store is not available).');
     }
   }
 
