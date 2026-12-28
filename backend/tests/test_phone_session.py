@@ -63,7 +63,7 @@ def test_a_new_password_ends_the_phone_session_and_the_windows_one(db):
 
 def test_a_phone_session_lasts_90_days_and_the_desktop_app_renews_it_with_the_phone_session(db):
     import time
-    from jose import jwt
+    import jwt
     anna = _user(db)
     from fastapi.testclient import TestClient
     from app.main import app
@@ -77,7 +77,7 @@ def test_a_phone_session_lasts_90_days_and_the_desktop_app_renews_it_with_the_ph
     finally:
         app.dependency_overrides.pop(get_db, None)
     for tok in (first, renewed):
-        claims = jwt.get_unverified_claims(tok)
+        claims = jwt.decode(tok, options={"verify_signature": False})
         assert claims["kind"] == auth.PHONE_KIND
         assert abs(claims["exp"] - time.time() - 90 * 86400) < 120
     assert auth.get_current_user(token=renewed, db=db).username == "anna"
