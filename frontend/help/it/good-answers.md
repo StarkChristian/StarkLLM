@@ -29,3 +29,21 @@ L'IA può leggere solo una quantità limitata alla volta. In una chat lunga legg
 - Chieda di nuovo con altre parole o scelga **Rigenera risposta**.
 
 > **Nota:** StarkLLM controlla da solo alcune date e cifre, ma non trova tutti gli errori.
+
+## Segnalare una risposta {#report}
+
+Se una risposta è dannosa, sbagliata o fuorviante, può segnalarla. Una segnalazione contrassegna soltanto la risposta, sul Suo computer. **Non viene inviato nulla a StarkLLM né ad altri.**
+
+**Sul computer:** sotto una risposta che StarkLLM ha salvato, clicchi sulla bandierina (**Segnala questa risposta**).
+
+1. Scelga un motivo: **Offensiva o dannosa**, **Sbagliata o fuorviante** o **Altro**.
+2. Se vuole, scriva una breve nota (fino a 500 caratteri). Non scriva password o dati privati.
+3. Clicchi su **Segnala**. La risposta ora mostra **Segnalata**.
+
+Per annullare, clicchi su **Segnalata** e scelga **Ritira la segnalazione**.
+
+**Su Android e iPhone:** sotto una risposta, tocchi **Segnala** e scelga un motivo allo stesso modo. Il telefono chiede al Suo computer di contrassegnare la risposta, quindi il computer deve essere collegato e avere una versione di StarkLLM che lo sappia fare. Se non può, il telefono glielo dice. Se la risposta non è più sul computer, glielo dice anche.
+
+**Ci scriva:** può sempre scriverci su una risposta a info@starkllm.com. Ci dica che cosa non andava e, se vuole, copi la risposta nel messaggio. Rispondiamo entro 14 giorni. Sull’iPhone, **Scrivi a StarkLLM** apre un’e-mail con la risposta. Vede tutto il messaggio e può modificarlo prima di inviarlo; se sul dispositivo non è configurato alcun account e-mail, l’app mostra l’indirizzo.
+
+**Un’opzione per inviare una segnalazione a StarkLLM** è prevista per una versione successiva. Resterà disattivata finché non la attiva Lei, e ogni segnalazione mostrerà esattamente che cosa viene inviato prima dell’invio. Fino ad allora, StarkLLM non invia nessuna segnalazione da solo.
