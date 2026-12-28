@@ -3286,5 +3286,9 @@
   "It may ask questions and read. You can allow more below.": "यह सवाल पूछ सकता है और पढ़ सकता है। नीचे आप और अनुमति दे सकते हैं।",
   "This phone shows no code. Allow it only if you are pairing it right now.": "यह फ़ोन कोई कोड नहीं दिखाता। अनुमति तभी दें जब आप इसे अभी पेयर कर रहे हों।",
   "“{name}” wants to connect to this computer.": "“{name}” इस कंप्यूटर से कनेक्ट होना चाहता है।",
-  "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "“{name}” इस कंप्यूटर से कनेक्ट होना चाहता है। अनुमति तभी दें जब आपका फ़ोन यही कोड दिखाए:"
+  "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "“{name}” इस कंप्यूटर से कनेक्ट होना चाहता है। अनुमति तभी दें जब आपका फ़ोन यही कोड दिखाए:",
+  "Show the words while I speak": "बोलते समय शब्द दिखाएँ",
+  "Your words appear while you speak. When you stop, the whole recording is written down once more with the speech model you chose, and that text goes into the message box.": "आपके बोलते समय आपके शब्द दिखाई देते हैं। जब आप रुकते हैं, तो पूरी रिकॉर्डिंग आपके चुने हुए स्पीच मॉडल से एक बार फिर लिखी जाती है, और वही टेक्स्ट संदेश बॉक्स में जाता है।",
+  "Heard so far": "अब तक सुना गया",
+  "Writing slower than you speak…": "आपके बोलने की तुलना में धीमे लिखा जा रहा है…"
 }
