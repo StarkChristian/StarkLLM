@@ -306,7 +306,7 @@
   "StarkLLM opens a port on your home router for paired phones.": "StarkLLM, eşleştirilmiş telefonlar için ev yönlendiricinizde bir bağlantı noktası açar.",
   "Say yes only if you chose this yourself just now in Settings.": "Yalnızca bunu az önce Ayarlar'da kendiniz seçtiyseniz onaylayın.",
   "Nothing was changed.": "Hiçbir şey değiştirilmedi.",
-  "Confidential: on (documents never leave this computer)": "Gizli: açık (belgeler bu bilgisayardan asla çıkmaz)",
+  "Confidential: on (StarkLLM sends no documents out of this computer)": "Gizli: açık (StarkLLM bu bilgisayarın dışına belge göndermez)",
   "Make StarkLLM less private?": "StarkLLM daha az gizli olsun mu?",
   "StarkLLM may then use the internet again for the features you turned on: web search, web tasks, updates, model downloads and the phone link.": "StarkLLM, açtığınız özellikler için interneti yeniden kullanabilir: web araması, web görevleri, güncellemeler, model indirmeleri ve telefon bağlantısı.",
   "Stay private": "Gizli kal",
