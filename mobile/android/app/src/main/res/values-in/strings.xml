@@ -32,7 +32,7 @@
     <string name="pair_button">Sandingkan</string>
     <string name="pairing_progress">Menghubungkan…</string>
     <string name="error_unreachable">Komputer tidak dapat dijangkau. Apakah komputer menyala, StarkLLM berjalan, dan ponsel serta komputer berada di Wi-Fi yang sama?</string>
-    <string name="error_wrong_pc">Perangkat lain menjawab di alamat komputer, bukan komputer yang disandingkan (sertifikatnya berbeda). Tidak ada yang dikirim, dan penyandingan tetap tersimpan. Jika StarkLLM dipasang ulang di komputer, sandingkan lagi dengan kode QR baru.</string>
+    <string name="error_wrong_pc">Perangkat lain menjawab di alamat komputer, bukan komputer yang disandingkan (sertifikatnya berbeda). Tidak ada yang dikirim, dan penyandingan tetap tersimpan. Jika StarkLLM dipasang ulang di komputer atau ponsel ini sudah lama tidak dipakai, sandingkan lagi dengan kode QR baru.</string>
     <string name="error_code_closed">Kode ini sudah kedaluwarsa atau sudah dipakai. Tampilkan kode QR baru di komputer.</string>
     <string name="error_wrong_code">Komputer tidak menerima kode ini. Tampilkan kode QR baru di komputer.</string>
     <string name="error_too_many">Sepuluh ponsel sudah disandingkan dengan komputer ini. Hapus satu di komputer terlebih dahulu (Pengaturan &gt; Ponsel).</string>
@@ -72,7 +72,7 @@
     <string name="nav_settings">Pengaturan</string>
     <string name="recent">Terbaru</string>
     <string name="not_connected">Tidak terhubung</string>
-    <string name="error_not_allowed">Komputer tidak mengizinkan ini untuk ponsel ini. Anda dapat mengubahnya di komputer pada Pengaturan &gt; Ponsel.</string>
+    <string name="error_not_allowed">Komputer tidak mengizinkan ini untuk ponsel ini. Anda dapat mengubahnya di komputer pada Pengaturan &gt; Ponsel. Pilih \"Bertanya dan mengirim dokumen\" di sana.</string>
     <string name="share_title">Kirim ke StarkLLM</string>
     <string name="share_not_paired">Sandingkan ponsel ini dengan komputer Anda terlebih dahulu.</string>
     <string name="lock_title">StarkLLM terkunci</string>
@@ -326,6 +326,13 @@
     <string name="language">Bahasa</string>
     <string name="language_system">Bahasa ponsel</string>
     <string name="pc_checking">Menghubungkan…</string>
+    <string name="pc_checking_away">Menghubungkan dari luar rumah…</string>
+    <string name="pc_unreachable_pc_not_online">Tidak dapat dijangkau · komputer tidak online (mode tidur, mati, atau StarkLLM ditutup)</string>
+    <string name="pc_unreachable_no_internet">Tidak dapat dijangkau · ponsel ini tidak terhubung ke internet</string>
+    <string name="pc_unreachable_relay_down">Tidak dapat dijangkau · relay StarkLLM tidak merespons</string>
+    <string name="pc_not_online_short">Komputer tidak online</string>
+    <string name="no_internet_short">Tidak ada internet</string>
+    <string name="relay_down_short">Relay tidak merespons</string>
     <string name="pc_unreachable">Tidak dapat dijangkau</string>
     <string name="pc_engine_down">Komputer dapat dijangkau · StarkLLM sedang dimulai atau berhenti</string>
     <string name="pc_engine_down_short">StarkLLM belum siap</string>
@@ -360,4 +367,22 @@
     <string name="report_send_also">Kirim juga laporan ini ke StarkLLM</string>
     <string name="report_send_question">Sertakan pertanyaan saya</string>
     <string name="report_send_preview">Persis teks ini yang dikirim:</string>
+    <string name="error_too_many_tries">Terlalu banyak percobaan yang salah dari perangkat ini. Komputer akan menerimanya lagi setelah sekitar 10 menit.</string>
+    <string name="pc_too_many_tries">Komputer dapat dijangkau · terlalu banyak percobaan yang salah</string>
+    <string name="pc_too_many_tries_short">Terlalu banyak percobaan yang salah</string>
+    <string name="pair_allow_title">Izinkan ponsel ini di komputer</string>
+    <string name="pair_allow_body">StarkLLM di komputer menampilkan nama ponsel ini dan sebuah kode. Klik \"Izinkan\" di sana hanya jika kodenya sama:</string>
+    <string name="error_pair_refused">Ponsel ini tidak diizinkan di komputer. Untuk mencoba lagi, tampilkan kode QR baru di sana.</string>
+    <string name="error_pair_timeout">Tidak ada yang mengeklik \"Izinkan\" di komputer tepat waktu. Tampilkan kode QR baru di sana lalu coba lagi.</string>
+    <string name="error_pair_busy">Komputer sedang menanyakan ponsel lain. Jawab permintaan itu di sana, lalu coba lagi.</string>
+    <string name="photo_check_title">Periksa foto</string>
+    <string name="photo_use_anyway">Tetap kirim</string>
+    <string name="photo_take_again">Ambil lagi</string>
+    <string name="photo_dark">Foto terlalu gelap. Silakan ambil lagi dengan cahaya yang lebih terang.</string>
+    <string name="photo_bright">Foto terlalu terang dan tulisannya pucat. Silakan ambil lagi tanpa lampu kilat atau cahaya yang kuat.</string>
+    <string name="photo_blurry">Foto buram. Silakan pegang kamera dengan tenang dan ambil lagi.</string>
+    <string name="photo_small">Foto sangat kecil, jadi beberapa kata mungkin tidak terbaca. Silakan ambil dari lebih dekat.</string>
+    <string name="photo_tilted">Halaman di foto sangat miring. Silakan pegang kamera lurus di atas halaman.</string>
+    <string name="photo_cut">Sebagian halaman terpotong di foto. Silakan ambil lagi dengan seluruh halaman masuk ke dalam gambar.</string>
+    <string name="photo_shadow">Sebagian halaman terkena bayangan. Silakan ambil foto lagi dengan cahaya yang merata, tanpa bayangan di halaman.</string>
 </resources>

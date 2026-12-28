@@ -272,14 +272,14 @@ struct QueueTests {
 
     @Test func whatPassesKeepsAQuestionWaiting() async {
         // the PC starts (the phone link is there before its engine), nobody is signed in there, another Wi-Fi
-        for passes in [Problem.notReady, .notSignedIn, .wrongPC, .pcOffline] {
+        for passes in [Problem.notReady, .tooManyTries, .notSignedIn, .wrongPC, .pcOffline] {
             let service = FakeChat(), queue = QuestionQueue(directory: dir(), keys: MemoryQueueKey())
             service.askFails = passes
             _ = queue.add(q("a"))
             let pc = model(service, queue)
             await pc.sendWaiting()
             #expect(pc.waiting.first?.failed == false && pc.notice == nil, "\(passes)")
-            #expect(pc.engineDown == (passes == .notReady) && !pc.reachable, "\(passes)")
+            #expect(pc.refusal == (passes.refusesForNow ? passes : nil) && !pc.reachable, "\(passes)")
             service.askFails = nil
             await until { pc.waiting.isEmpty && pc.answered.map(\.id) == ["a"] }
             pc.retire()

@@ -78,7 +78,7 @@ def home(monkeypatch):
     class Empty:
         def get(self, **k):
             return {"documents": [], "metadatas": [], "ids": []}
-    monkeypatch.setattr(rag_service, "get_or_create_collection", lambda ws_id, user_id: Col())
+    monkeypatch.setattr(rag_service, "get_or_create_collection", lambda ws_id, user_id, db=None: Col())
     monkeypatch.setattr(rag_service, "get_or_create_kb_collection", lambda user_id: Empty())
     monkeypatch.setattr(O.ocr_service, "status", _no_reading_language)
     app.dependency_overrides[get_current_user] = lambda: type("U", (), {"id": user_id, "username": "x", "default_model": None})()

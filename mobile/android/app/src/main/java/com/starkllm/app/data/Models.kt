@@ -14,6 +14,8 @@ data class PairRequest(
     // the earlier pairing of this phone with the same PC: the PC replaces it instead of listing the phone twice
     val replaces: String? = null,
     @SerialName("replaces_token") val replacesToken: String? = null,
+    // new for each try; the phone and the computer both show the six digits made from it (PairMatch) before "Allow"
+    val nonce: String? = null,
 )
 
 @Serializable
@@ -39,7 +41,19 @@ data class Hello(
     val via: String = "",
     /** what this PC does for a phone beyond the basics (FEATURE_...); a PC that sends none offers none of it */
     val features: List<String> = emptyList(),
-)
+    /** the PC's next certificate fingerprint, during a renewal (PinRollover); none: no renewal under way */
+    @SerialName("next_pin") val nextPin: String? = null,
+    /** the day the PC switches at the latest (YYYY-MM-DD): information only, the phone never decides by its own clock */
+    @SerialName("pin_switch") val pinSwitch: String? = null,
+    /** this phone's own relay id, while it moves to it from the PC's shared one of older pairings (RelayIds.kt, 2.10) */
+    // read as it comes: a number or a list there is ignored, not a reason to fail the whole hello (relay-id-move.json)
+    @SerialName("relay_id") private val relayIdSent: JsonElement? = null,
+    /** the relay's address, named with relay_id for a phone paired without a relay (RelayIds.kt relayToTake, 2.11) */
+    @SerialName("relay_url") private val relayUrlSent: JsonElement? = null,
+) {
+    val relayId: String? get() = (relayIdSent as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
+    val relayUrl: String? get() = (relayUrlSent as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
+}
 
 /** the PC searches the web for a question of this phone ("use_web_search" is not dropped by its phone link) */
 const val FEATURE_WEB_SEARCH = "web_search"
@@ -235,6 +249,10 @@ data class ActionResult(val ok: Boolean = false, val action: String = "")
 
 @Serializable
 data class DoneRequest(val key: String, val done: Boolean)
+
+/** What the PC saw in a photo before it is sent (StarkApi.photoProblems) */
+@Serializable
+data class PhotoLook(val problems: List<String> = emptyList())
 
 @Serializable
 data class UploadResult(val id: Int = 0, val filename: String = "", val status: String = "") {

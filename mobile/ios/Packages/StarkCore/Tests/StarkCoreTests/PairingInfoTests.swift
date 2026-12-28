@@ -94,4 +94,16 @@ struct PairingInfoTests {
         #expect(Relay.phoneURL(relayURL: "wss://relay.starkllm.com/", id: id)?.absoluteString
                 == "wss://relay.starkllm.com/v1/phone?id=" + id)
     }
+
+    @Test func theIdsOfAPcAtTheRelay() throws {
+        let a = String(repeating: "A", count: 22), b = String(repeating: "B", count: 22), c = String(repeating: "C", count: 22)
+        #expect(RelayIDs(current: nil) == nil && RelayIDs(current: "short") == nil)
+        let ids = try #require(RelayIDs(current: a, earlier: a))
+        #expect(ids.earlier == nil, "the same id twice is one")
+        for nothing in [nil, a, "", "no id"] { #expect(ids.learning(nothing) == nil) }
+        // to B, then to C before that move is over: A stays the earlier one, and naming it again changes nothing
+        let move = try #require(ids.learning(b)), again = try #require(move.learning(c))
+        #expect(move == RelayIDs(current: b, earlier: a) && again == RelayIDs(current: c, earlier: a))
+        #expect(again.learning(a) == nil && again.moved == RelayIDs(current: c))
+    }
 }
