@@ -69,7 +69,7 @@ fun documentSummary(doc: RecentDocument, kind: String?, deadlines: List<Deadline
             d.filename == doc.filename && !d.amount.isNullOrBlank() &&
                 (doc.workspaceId == null || d.workspaceId == null || d.workspaceId == doc.workspaceId)
         }?.amount?.trim()
-    val shown = amount?.let { com.starkllm.app.ui.Words.amount(it) }
+    val shown = amount?.let { com.starkllm.app.ui.Words.amount(it, locale) }
     val sender = doc.sender?.trim()?.takeIf { it.isNotEmpty() }
     if (sender == null && kind == null) return com.starkllm.app.ui.Words.parts(listOfNotNull(doc.filename.ifBlank { null }, shown), locale)
     return com.starkllm.app.ui.Words.parts(listOfNotNull(sender, kind, shown), locale)

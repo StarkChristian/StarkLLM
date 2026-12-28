@@ -151,7 +151,7 @@ class HttpConnection {
     this.url = localUrl(url);
     if (!this.url && allowLan && !require('./connections-core').checkUrl(url, { allowLan: true })) this.url = new URL(String(url)).href;
     if (!this.url && checked) this.url = new URL(String(url)).href;
-    if (!this.url) throw new Error('only servers on this PC (127.0.0.1 or localhost)');
+    if (!this.url) throw new Error('only servers on this computer (127.0.0.1 or localhost)');
     this.fetch = fetchFn;
     this.extraHeaders = headers || {};
     this.session = '';
