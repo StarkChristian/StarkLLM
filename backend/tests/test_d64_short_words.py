@@ -45,3 +45,39 @@ def test_the_gas_bill_question_is_about_the_gas_bill_not_the_lease_that_mentions
     assert not letter_checks._is_about(STILL_PAY, "fa08_ekhtariye_vam.txt", LOAN, others)
     assert letter_checks._mentions(STILL_PAY, "fa03_ghabz_gaz.txt", GAS_BILL)
     assert not letter_checks._mentions(STILL_PAY, "fa08_ekhtariye_vam.txt", LOAN)
+
+
+# "Why must I pay the tax by 11 Azar 1405 according to the letter?": a deadline and function words, no subject
+BY_AZAR = ("\u0686\u0631\u0627 \u0628\u0627\u06cc\u062f \u0645\u0627\u0644\u06cc\u0627\u062a \u0631\u0627 \u062a\u0627 \u06f1\u06f1 \u0622\u0630\u0631 "
+           "\u06f1\u06f4\u06f0\u06f5 \u0637\u0628\u0642 \u0646\u0627\u0645\u0647 \u067e\u0631\u062f\u0627\u062e\u062a \u06a9\u0646\u0645\u061f")
+
+
+def test_month_names_and_function_words_are_no_subject():
+    assert short_words.words(BY_AZAR) == []
+    # Tir, Mehr (Persian solar), Mars in Persian, Mayu and Ayyar (Arabic): each in "by the 5th of ..."
+    for month in ("\u062a\u06cc\u0631", "\u0645\u0647\u0631", "\u0645\u0627\u0631\u0633", "\u0645\u0627\u064a\u0648",
+                  "\u0623\u064a\u0627\u0631"):
+        assert short_words.words(f"\u062a\u0627 \u06f5 {month}") == [], month
+
+
+def test_a_word_written_with_the_zero_width_non_joiner_is_one_word():
+    # "I paid the gas bills between two months?": "bills" is bill + plural ending joined by the non-joiner
+    bills = ("\u0642\u0628\u0636\u200c\u0647\u0627\u06cc \u06af\u0627\u0632 \u0631\u0627 \u0628\u06cc\u0646 \u062f\u0648 "
+             "\u0645\u0627\u0647 \u067e\u0631\u062f\u0627\u062e\u062a \u06a9\u0631\u062f\u0645\u061f")
+    assert short_words.words(bills) == [GHABZ, GAZ]
+    # "at least" (dast + kam): its first half is no subject word "hand"
+    assert short_words.words("\u062f\u0633\u062a\u200c\u06a9\u0645 \u06f2 \u0645\u0627\u0647") == []
+    # the ending on its own is never a subject word
+    assert short_words.words("\u0647\u0627\u06cc \u06af\u0627\u0632") == [GAZ]
+    # in the document too: "this year's bills" written with the non-joiner still holds the word "bill"
+    assert short_words.in_text(GHABZ, "\u0642\u0628\u0636\u200c\u0647\u0627\u06cc \u0627\u0645\u0633\u0627\u0644")
+    # and the lease ("ejare-name", written with the non-joiner) still counts as the lease for the gas question
+    assert short_words.in_text(GAZ, LEASE)
+
+
+def test_the_first_part_of_a_verb_written_with_a_space_is_no_subject():
+    # "... reaches the landlord" (be dast-e ... beresad), "may I keep a dog" (negah daram)
+    assert short_words.words("\u0628\u0647 \u062f\u0633\u062a \u0645\u0648\u062c\u0631 \u0628\u0631\u0633\u062f") == []
+    assert short_words.words("\u0633\u06af \u0646\u06af\u0647 \u062f\u0627\u0631\u0645\u061f") == []
+    # termination and cancellation (faskh, laghv) are subjects
+    assert short_words.words("\u0646\u0627\u0645\u0647 \u0641\u0633\u062e") == ["\u0641\u0633\u062e"]
