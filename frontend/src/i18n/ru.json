@@ -3286,5 +3286,9 @@
   "“{name}” wants to connect to this computer. Allow it only if your phone shows the same code:": "«{name}» хочет подключиться к этому компьютеру. Разрешайте, только если ваш телефон показывает тот же код:",
   "“{name}” wants to connect to this computer.": "«{name}» хочет подключиться к этому компьютеру.",
   "This phone shows no code. Allow it only if you are pairing it right now.": "Этот телефон не показывает код. Разрешайте, только если вы привязываете его прямо сейчас.",
-  "It may ask questions and read. You can allow more below.": "Он может задавать вопросы и читать. Больше можно разрешить ниже."
+  "It may ask questions and read. You can allow more below.": "Он может задавать вопросы и читать. Больше можно разрешить ниже.",
+  "Show the words while I speak": "Показывать слова, пока я говорю",
+  "Your words appear while you speak. When you stop, the whole recording is written down once more with the speech model you chose, and that text goes into the message box.": "Ваши слова появляются, пока вы говорите. Когда вы закончите, вся запись ещё раз переводится в текст выбранной вами моделью распознавания речи, и этот текст попадает в поле сообщения.",
+  "Heard so far": "Услышано на данный момент",
+  "Writing slower than you speak…": "Текст записывается медленнее, чем вы говорите…"
 }
