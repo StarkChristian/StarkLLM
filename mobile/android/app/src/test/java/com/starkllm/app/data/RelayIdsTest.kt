@@ -87,7 +87,8 @@ class RelayIdsTest {
     @After
     fun stop() = relay.close()
 
-    private fun refuse(code: Int) = relay.enqueue(MockResponse.Builder().code(code).build())
+    // the connection ends with the refusal, so no idle connection holds the fake relay open at the end
+    private fun refuse(code: Int) = relay.enqueue(MockResponse.Builder().code(code).addHeader("Connection", "close").build())
 
     /** the relay connects the PC: it says "ready" */
     private fun connectThePc() = relay.enqueue(MockResponse.Builder().webSocketUpgrade(object : WebSocketListener() {
