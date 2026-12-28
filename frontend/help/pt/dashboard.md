@@ -18,7 +18,7 @@ O **Painel** é a primeira página que você vê. Ele mostra o que precisa da su
 
 **Todos os prazos** abre a lista de prazos na **Caixa de entrada**. Veja [Caixa de entrada e prazos](help:inbox-deadlines#deadlines).
 
-**Próximas datas** lista os prazos, pagamentos e compromissos que o StarkLLM encontrou nos seus documentos, com o valor, o nome do arquivo e a página. Clique em uma data para abrir o documento com a linha destacada. Uma data mostrada com “?” não está clara na carta, então confira-a você mesmo. **Adicionar ao calendário** salva todas as datas como um arquivo de calendário que você pode abrir no Outlook, no Google Agenda ou no celular. O arquivo é criado neste PC.
+**Próximas datas** lista os prazos, pagamentos e compromissos que o StarkLLM encontrou nos seus documentos, com o valor, o nome do arquivo e a página. Clique em uma data para abrir o documento com a linha destacada. Uma data mostrada com “?” não está clara na carta, então confira-a você mesmo. **Adicionar ao calendário** salva todas as datas como um arquivo de calendário que você pode abrir no Outlook, no Google Agenda ou no celular. O arquivo é criado neste computador.
 
 > **Observação:** As datas são copiadas palavra por palavra dos seus documentos. Confira a carta antes de agir com base em uma data.
 
@@ -29,7 +29,7 @@ O **Painel** é a primeira página que você vê. Ele mostra o que precisa da su
 - **Substituída por uma carta mais recente**: existe uma carta mais recente sobre o mesmo assunto.
 - **Lido pelo modelo de IA, verifique**: o texto foi lido pelo modelo de IA, que pode cometer erros.
 
-Abaixo disso há três pequenos cartões sobre este PC:
+Abaixo disso há três pequenos cartões sobre este computador:
 
 - **Hora do sistema**: o relógio.
 - **Status do sistema**: se o mecanismo do StarkLLM e seus modelos estão prontos.

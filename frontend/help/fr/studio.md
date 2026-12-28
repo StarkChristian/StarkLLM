@@ -4,7 +4,7 @@ summary: Transformez les documents d'un espace de travail en podcast parlé, en 
 keywords: studio, studio IA, podcast, aperçu audio, synthèse, résumé, guide d'étude, quiz, fiches, comparaison, comparer des documents, markdown
 ---
 
-Le Studio IA crée quelque chose de nouveau à partir de tous les documents de l'espace de travail ouvert : un podcast à écouter, une synthèse, un guide d'étude avec un quiz, ou une comparaison des documents. Tout est produit par le modèle d'IA sur ce PC.
+Le Studio IA crée quelque chose de nouveau à partir de tous les documents de l'espace de travail ouvert : un podcast à écouter, une synthèse, un guide d'étude avec un quiz, ou une comparaison des documents. Tout est produit par le modèle d'IA sur cet ordinateur.
 
 ## Utiliser le Studio IA {#studio}
 
@@ -16,13 +16,13 @@ Le Studio IA crée quelque chose de nouveau à partir de tous les documents de l
    - **Guide d'étude et quiz** : les idées principales avec des explications, et des questions de quiz.
    - **Analyse comparative** : là où les documents diffèrent, se contredisent ou se confirment.
 4. Si vous le souhaitez, tapez une question ou un angle dans la zone en haut, par exemple « seulement le bail » ou « que dois-je payer cette année ».
-5. Appuyez sur le bouton à côté de la zone, par exemple **Générer podcast**. Cela peut prendre un moment, selon le nombre de documents et la vitesse de votre PC.
+5. Appuyez sur le bouton à côté de la zone, par exemple **Générer podcast**. Cela peut prendre un moment, selon le nombre de documents et la vitesse de votre ordinateur.
 
 L'espace de travail doit contenir au moins un document. StarkLLM utilise le texte de chaque document de l'espace de travail. S'il y a beaucoup de documents, il prend une partie de chacun, afin que chaque document soit inclus.
 
 ### Écouter le podcast
 
-Appuyez sur le bouton de lecture pour écouter le podcast. Il est lu à voix haute par une voix de synthèse dans la langue du texte. Lorsque le sélecteur de confidentialité est sur **Hors ligne** ou **Confidentiel**, seules les voix installées sur ce PC sont utilisées ; si aucune ne correspond à la langue, StarkLLM vous le signale, et vous pouvez toujours lire la conversation. Choisissez la vitesse dans la liste à côté du bouton de lecture. Cliquez sur n'importe quelle ligne de la conversation pour reprendre à partir de là.
+Appuyez sur le bouton de lecture pour écouter le podcast. Il est lu à voix haute par une voix de synthèse dans la langue du texte. Lorsque le sélecteur de confidentialité est sur **Hors ligne** ou **Confidentiel**, seules les voix installées sur cet ordinateur sont utilisées ; si aucune ne correspond à la langue, StarkLLM vous le signale, et vous pouvez toujours lire la conversation. Choisissez la vitesse dans la liste à côté du bouton de lecture. Cliquez sur n'importe quelle ligne de la conversation pour reprendre à partir de là.
 
 ### Guide d'étude et quiz
 

@@ -5,8 +5,10 @@
     python3 scripts/check-workflows.py --self-test  the rules on small made-up workflows
 
 Rules:
-  cancel   A workflow that starts on pull requests stops its older run when the same pull request gets a newer push:
-           a top-level `concurrency:` with `cancel-in-progress:` that is true or depends on the pull request event.
+  cancel   A workflow that starts on pull requests stops its older run when the same pull request gets a newer push,
+           and never stops a run on main: a top-level `concurrency:` with
+           `cancel-in-progress: ${{ github.event_name == 'pull_request' }}` (a plain `true` would also cancel the run
+           of an earlier merge to main, a scheduled run or a run started by hand).
            Workflows that other workflows call (`workflow_call:`) are left out: a concurrency group there would be
            shared with the caller's runs, release runs included. So is the release workflow itself (NEVER_CANCEL):
            a release run is never stopped; it starts on pull requests only to check its own files.
@@ -19,6 +21,8 @@ Rules:
   push     A `push:` trigger names its branches one by one (main, or one named branch); no pattern such as 'ci/**'.
            Work branches are checked by their pull request; a pattern would run the same workflows a second time
            for every push to a matching branch.
+  download The package workflows (PACKAGES) fetch files with .github/scripts/download.ps1, which tries again when the
+           server or the network fails; a plain `Invoke-WebRequest ... -OutFile` fails the whole build on one 503.
   main     The Mac app workflow (ON_MAIN) also runs for main itself, on a schedule or on pushes to main: a merge that
            combines branches never had a pull request of its own.
 
@@ -34,7 +38,9 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 NEVER_CANCEL = {"desktop-release.yml"}
 HEAVY = {"desktop-windows.yml", "native-desktop-e2e.yml", "native-engine.yml", "windows-trust.yml", "desktop-mac.yml",
          "mac-suites.yml"}
+CANCEL_PR = "${{github.event_name=='pull_request'}}"
 DRAFT_IF = "github.event_name != 'pull_request' || !github.event.pull_request.draft"
+PACKAGES = {"native-engine-package.yml"}
 ON_MAIN = {"desktop-mac.yml"}
 
 
@@ -151,8 +157,7 @@ def cancels_on_pull_requests(text):
     for line in block:
         m = re.search(r"cancel-in-progress:\s*(.+?)\s*(#.*)?$", line)
         if m:
-            value = m.group(1).strip("'\"")
-            return value == "true" or "pull_request" in value
+            return re.sub(r"\s+", "", m.group(1).strip("'\"")) == CANCEL_PR
     return False
 
 
@@ -164,13 +169,19 @@ def problems(files):
         if name in NEVER_CANCEL or "workflow_call" in on:
             continue
         if "pull_request" in on and not cancels_on_pull_requests(text):
-            out.append(f"{name}: starts on pull requests but does not stop its older run on a newer push "
-                       "(add concurrency with cancel-in-progress for pull requests)")
+            out.append(f"{name}: starts on pull requests, so it must stop older runs of a pull request and only those "
+                       "(use cancel-in-progress: ${{ github.event_name == 'pull_request' }})")
     for name, text in sorted(files.items()):
         pats = push_patterns(text)
         if pats:
             out.append(f"{name}: runs on pushes to every branch matching {', '.join(pats)} "
                        "(name the branches; work branches are checked by their pull request)")
+    for name in sorted(PACKAGES & files.keys()):
+        plain = [n for n, line in enumerate(files[name].splitlines(), 1)
+                 if re.search(r"\bInvoke-WebRequest\b.*-OutFile\b", line) and not line.lstrip().startswith("#")]
+        if plain:
+            out.append(f"{name}: downloads without tries again (line {', '.join(map(str, plain))}); "
+                       "use & .github/scripts/download.ps1 -Url ... -OutFile ...")
     for name in sorted(ON_MAIN & files.keys()):
         if "schedule" not in triggers(files[name]) and "main" not in push_branches(files[name]):
             out.append(f"{name}: never runs for main itself (add a schedule, or push: branches: [main])")
@@ -207,10 +218,11 @@ jobs: {}
     called = "on:\n  pull_request:\n  workflow_call:   # called by e2e\njobs: {}\n"
     no_pr = "on:\n  workflow_dispatch:\n  release:\n    types: [published]\n"
     assert triggers(missing) == {"workflow_dispatch", "pull_request"}, triggers(missing)
-    assert problems({"ok.yml": ok, "t.yml": plain_true, "called.yml": called, "rel.yml": no_pr}) == []
+    spaced = ok.replace("${{ github.event_name == 'pull_request' }}", "${{github.event_name=='pull_request'}}")
+    assert problems({"ok.yml": ok, "s.yml": spaced, "called.yml": called, "rel.yml": no_pr}) == []
     assert problems({"desktop-release.yml": never}) == []
-    found = problems({"missing.yml": missing, "never.yml": never})
-    assert [f.split(":")[0] for f in found] == ["missing.yml", "never.yml"], found
+    found = problems({"missing.yml": missing, "never.yml": never, "t.yml": plain_true})
+    assert [f.split(":")[0] for f in found] == ["missing.yml", "never.yml", "t.yml"], found
 
     package = "on:\n  pull_request:\n    paths: ['backend/**', '.github/scripts/dlls.py']\n  workflow_call:\n"
     own_only = "on:\n  pull_request:\n    paths:\n      - '.github/scripts/dlls.py'  # only here\n  workflow_call:\n"
@@ -224,7 +236,7 @@ jobs: {}
     assert problems({"package.yml": no_pr + "  workflow_call:\n", "e2e.yml": e2e}) == []
 
     heavy_ok = ("on:\n  pull_request:\n    types: [opened, synchronize, reopened, ready_for_review]\n    paths: ['desktop/**']\n"
-                "concurrency:\n  group: g-${{ github.ref }}\n  cancel-in-progress: true\njobs:\n"
+                "concurrency:\n  group: g\n  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\njobs:\n"
                 f"  build:\n    if: {DRAFT_IF}   # drafts\n    runs-on: windows-latest\n"
                 "  test:\n    needs: build\n    runs-on: windows-latest\n")
     assert jobs_without_needs(heavy_ok) == {"build": DRAFT_IF}
@@ -242,6 +254,12 @@ jobs: {}
     found = problems({"a.yml": ci_push, "b.yml": block_push, "c.yml": named})
     assert [f.split(":")[0] for f in found] == ["a.yml", "b.yml"], found
 
+    plain_get = "on:\n  workflow_dispatch:\njobs:\n  p:\n    steps:\n      - run: |\n          Invoke-WebRequest $env:U -OutFile $f\n"
+    helper = plain_get.replace("Invoke-WebRequest $env:U -OutFile $f", "& .github/scripts/download.ps1 -Url $env:U -OutFile $f")
+    probe = plain_get.replace("-OutFile $f", "-UseBasicParsing")
+    found = problems({"native-engine-package.yml": plain_get, "other.yml": plain_get})
+    assert len(found) == 1 and "line 7" in found[0] and "download.ps1" in found[0], found
+    assert problems({"native-engine-package.yml": helper}) == problems({"native-engine-package.yml": probe}) == []
     pr_only = "on:\n  pull_request:\n  workflow_dispatch:\n"
     nightly = "on:\n  pull_request:\n  schedule:\n    - cron: '30 2 * * *'\n"
     pushed = "on:\n  push:\n    branches: [main]\n"
