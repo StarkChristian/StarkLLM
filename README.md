@@ -11,9 +11,10 @@ desktop window, reads your PDFs, Word files, e-books, saved e-mails, presentatio
 answers questions about them with the page it found the answer on, and lists the deadlines and amounts in your letters.
 The AI models run on your computer through Ollama.
 
-Your files, documents and chats stay on your machine. A few optional features go online only when you turn them on or
-start them: web search (DuckDuckGo), a cloud model provider in Settings (DeepSeek, OpenRouter, Groq, ...), YouTube and
-GitHub import, market prices, and the update check. The chat shows when a question leaves your computer, Settings > Privacy and
+Your files, documents and chats stay on your machine. StarkLLM sends nothing unless you turn on an online feature or start it
+yourself: web search (DuckDuckGo), a cloud model provider in Settings (DeepSeek, OpenRouter, Groq, ...), YouTube and
+GitHub import, market prices, web tasks, the phone link away from home (through the StarkLLM relay), and the update check
+(if you allow it). The first start also downloads the AI models. The chat shows when a question leaves your computer, Settings > Privacy and
 permissions lists every connection, and the "Fully offline" switch refuses all of them.
 
 ---
@@ -64,7 +65,7 @@ ollama pull nomic-embed-text
 
 *Hardware tiers & alternatives:*
 - **Standard (16GB RAM / 8GB+ VRAM):** `ollama pull qwen2.5:7b` + `ollama pull nomic-embed-text`
-- **Lightweight (8GB RAM laptops):** `ollama pull qwen3:4b-instruct` + `ollama pull nomic-embed-text`. In Persian, Turkish and Arabic, StarkLLM picks `gemma3:4b` instead, which writes these languages better; for web tasks, project folders and n8n it then offers `qwen3:4b-instruct` (2.5 GB) as a second model
+- **Lightweight (8GB RAM laptops):** `ollama pull qwen3:4b-instruct` + `ollama pull nomic-embed-text`. In Persian, Turkish, Russian, Portuguese, Hindi and Indonesian, StarkLLM picks `gemma3:4b` instead, which writes these languages better; for web tasks, project folders and n8n it then offers `qwen3:4b-instruct` (2.5 GB) as a second model
 - **Power Workstations (32GB+ RAM / 16GB+ VRAM):** `ollama pull qwen2.5:14b`
 - **Multimodal / Vision:** `ollama pull qwen2.5vl:7b` (about 6 GB; reads letters and scans far better than `llava`)
 

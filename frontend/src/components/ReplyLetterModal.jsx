@@ -31,7 +31,7 @@ function languageLabel(code) {
   }
 }
 
-export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, onOpenSettings }) {
+export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, onOpenSettings, initialKind = null }) {
   useEscape(onClose, true);
   const toast = useToast();
   const headers = { Authorization: `Bearer ${token}` };
@@ -81,6 +81,9 @@ export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, on
       if (id === request.current) setLoading(false);
     }
   };
+
+  // opened from a hint before a deadline: the kind it offered is written at once (shown here, nothing is sent)
+  useEffect(() => { if (initialKind) write(initialKind); }, []);
 
   useEffect(() => { setCopied(false); }, [text]);
 
@@ -141,7 +144,7 @@ export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, on
           {loading && (
             <div className={styles.loading}>
               <Loader size={22} className="spinner" />
-              <p>{t('Writing the draft on this PC…')}</p>
+              <p>{t('Writing the draft on this computer…')}</p>
               <p className={styles.muted}>{t('The local model writes the letter from the facts of this letter. This can take a minute.')}</p>
             </div>
           )}

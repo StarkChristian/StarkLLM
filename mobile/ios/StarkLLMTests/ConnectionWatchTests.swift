@@ -86,6 +86,23 @@ struct ConnectionWatchTests {
         #expect(!pc.engineDown && pc.connectionText == String(localized: "connected"))
     }
 
+    /// too many wrong codes or passwords came from this device: the PC refuses it for 10 minutes ("try-later", 429)
+    @Test func aPcThatRefusesAfterTooManyTriesSaysSo() async {
+        let service = FakeChat(), pc = model(service)
+        await pc.refresh()
+        service.helloFails = .tooManyTries
+        await until { pc.refusal == .tooManyTries }
+        #expect(pc.connectionText == String(localized: "pc_too_many_tries") && !pc.engineDown && !pc.reachable && pc.notice == nil)
+        await pc.refresh()
+        #expect(pc.connectionText == String(localized: "pc_too_many_tries") && pc.notice == String(localized: "error_too_many_tries"))
+        service.helloFails = .notReady
+        await pc.refresh()
+        #expect(pc.engineDown && pc.connectionText == String(localized: "pc_engine_down"))
+        service.helloFails = nil
+        await until { pc.reachable && !pc.busy }
+        #expect(pc.refusal == nil && pc.connectionText == String(localized: "connected"))
+    }
+
     @Test func nothingIsAskedWhileTheAppIsLeftOrThePcIsNotInUse() async {
         for leave in [{ (pc: PCModel) in pc.setActive(false) }, { $0.retire() }, { $0.forgetChoices() }, { $0.transcribing = true }] {
             let service = FakeChat(), pc = model(service)
