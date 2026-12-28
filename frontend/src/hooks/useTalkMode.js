@@ -1,0 +1,304 @@
+import { useEffect, useRef, useState } from 'react';
+import { language, t } from '../i18n';
+import { microphoneProblem, outcome, recordingFile } from '../utils/dictation';
+import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } from '../utils/speech';
+import { partsOf, playParts } from '../utils/playParts';
+import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, nextTurn, noAnswerYet, questionAt, quietSince, sameConversation, saveTalkSettings, talkSettings } from '../utils/voiceTurn';
+
+// Talk mode (components/TalkPanel.jsx, docs/design/live-voice.md): hold to speak, the words are written down on this
+// PC (/voice/transcribe, the dictation of the message box) and sent as a message; the answer is read aloud while it is
+// written, by StarkLLM's voice for its language, else the computer's voice, else it stays text. Pressing again while
+// the answer is spoken stops it and listens. Nothing of the recording is kept: the engine drops it after /voice/done.
+export default function useTalkMode({ token, workspaceId, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast }) {
+  const [step, setStep] = useState('idle');
+  const [settings, setSettings] = useState(talkSettings);
+  const [heard, setHeard] = useState('');
+  const [note, setNote] = useState('');
+  const [engines, setEngines] = useState(null);
+  const stepRef = useRef('idle');
+  const stream = useRef(null);
+  const recorder = useRef(null);
+  const chunks = useRef([]);
+  const pressedAt = useRef(0);
+  const limit = useRef(null);
+  const request = useRef(null);
+  const speaking = useRef(null);     // AbortController of the answer being read
+  const audio = useRef(null);
+  const shown = useRef({});
+  shown.current = { messages, isGenerating, settings };
+  const auth = token ? { Authorization: `Bearer ${token}` } : {};
+  const synth = typeof window === 'undefined' ? null : window.speechSynthesis;
+
+  const go = (event) => {
+    const [next, action] = nextTurn(stepRef.current, event, shown.current.settings.tap);
+    stepRef.current = next;
+    setStep(next);
+    return action;
+  };
+
+  const closeMicrophone = () => {
+    if (limit.current) { clearTimeout(limit.current); limit.current = null; }
+    stream.current?.getTracks().forEach((track) => track.stop());
+    stream.current = null;
+  };
+  const silence = () => {
+    speaking.current?.abort();
+    speaking.current = null;
+    if (audio.current) audio.current.pause();
+    audio.current = null;
+    if (synth) synth.cancel();
+  };
+  const discard = () => {
+    request.current?.abort();
+    request.current = null;
+    const r = recorder.current;
+    recorder.current = null;
+    if (r && r.state !== 'inactive') { r.onstop = null; try { r.stop(); } catch { /* stopped */ } }
+    closeMicrophone();
+  };
+  const interrupt = () => {
+    silence();
+    if (shown.current.isGenerating) onStopGeneration?.();
+  };
+  useEffect(() => () => { discard(); silence(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // another chat: nothing goes on in the one that was left (a new chat getting its id with the answer is not another)
+  const lastChat = useRef(chatId);
+  useEffect(() => {
+    const before = lastChat.current;
+    lastChat.current = chatId;
+    if (sameConversation(before, chatId, speaking.current)) return;
+    discard(); silence(); stepRef.current = 'idle'; setStep('idle');
+  }, [chatId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the window is left while the button is held: the letting go would never arrive
+  useEffect(() => {
+    const away = () => { if (!document.hasFocus() || document.visibilityState === 'hidden') leave(); };
+    window.addEventListener('blur', away);
+    document.addEventListener('visibilitychange', away);
+    return () => { window.removeEventListener('blur', away); document.removeEventListener('visibilitychange', away); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const microphoneText = (problem) => ({
+    none: t('No microphone was found. Connect one and try again.'),
+    denied: /Mac/.test(navigator.platform)
+      ? t('StarkLLM may not use the microphone. Please allow it in the System Settings of the Mac (Privacy & Security > Microphone).')
+      : t('StarkLLM may not use the microphone. Please allow it in the Windows settings (Privacy > Microphone).'),
+    busy: t('The microphone could not be started. Another program may be using it.'),
+    unsupported: t('Recording is not possible in this window.'),
+  })[problem];
+  const problemText = (result) => ({
+    no_speech: t('Nothing was heard. Speak a little closer to the microphone and try again.'),
+    unclear: t('The recording could not be understood. Please try again.'),
+    too_large: t('The recording is too long. Please dictate in shorter parts.'),
+    unreadable: t('The recording could not be read. Please try again.'),
+    no_model: t('The speech model is not on this computer yet. It is downloaded once, the first time you dictate while StarkLLM may go online.'),
+  })[result] || t('The text could not be written down. Please try again.');
+
+  // the panel opens: the speech model is loaded now, and the engines for the user's languages are looked up
+  const opened = () => {
+    const query = `ui_language=${encodeURIComponent(language())}`;
+    fetch(`/api/v1/voice/prepare?${query}`, { method: 'POST', headers: auth }).catch(() => {});
+    fetch(`/api/v1/voice/engines?${query}`, { headers: auth })
+      .then((r) => (r.ok ? r.json() : null)).then((found) => setEngines(found)).catch(() => {});
+  };
+
+  const speakAnswer = async (base, question) => {
+    const stopped = new AbortController();
+    speaking.current = stopped;
+    // the question shows in the chat a moment after it is sent; once it was there and is gone, another chat was
+    // opened before the answer came, and that chat's messages are not the answer to this question
+    let seen = false;
+    const before = new Set(shown.current.messages || []);   // the chat before the send: not the new question
+    const at = () => questionAt(shown.current.messages, base, question, before);
+    const here = () => { const asked = at() >= 0; seen = seen || asked; return asked; };
+    const reply = () => answerAfter(shown.current.messages, at() + 1);   // the answer after the question's own place
+    const left = () => !here() && seen;
+    const latest = () => {
+      if (!here()) return { content: '', writing: true };
+      const answer = reply();
+      // until the answer is there, it counts as still being written
+      return { content: answer ? answer.content : '', writing: !answer || Boolean(shown.current.isGenerating) };
+    };
+    const partAt = partsOf(latest, stopped.signal);
+    const done = () => { if (speaking.current === stopped) { speaking.current = null; go('finished'); } };
+    // no answer comes when the chat did not take the question: stop waiting and say so
+    let quiet = null;
+    const watch = setInterval(() => {
+      if (speaking.current !== stopped) { clearInterval(watch); return; }
+      if (left()) { clearInterval(watch); stopped.abort(); done(); return; }   // left for another chat: nothing more
+      const now = Date.now();
+      quiet = quietSince(quiet, (here() && Boolean(reply())) || Boolean(shown.current.isGenerating), now);
+      if (!noAnswerYet(quiet, now)) return;
+      clearInterval(watch);
+      stopped.abort();
+      setNote(t('No answer came. Please try again.'));
+      done();
+    }, 250);
+    try {
+      const first = await partAt(0);
+      if (stopped.signal.aborted) return;
+      if (first === undefined || !shown.current.settings.voice) { done(); return; }
+      const text = spokenText(latest().content);
+      const code = textLanguage(text, language());
+      const { voices } = await fetch('/api/v1/voice/voices', { headers: auth }).then((r) => (r.ok ? r.json() : { voices: [] }));
+      if (stopped.signal.aborted) return;
+      const voice = pickVoice(voices, text, language());
+      const own = !voice && code !== UNKNOWN && synth ? localVoice(await listVoices(synth), code) : null;
+      if (!voice && !own) {
+        setNote(t('There is no voice on this computer for the language of this text.'));
+        done();
+        return;
+      }
+      go('speaks');
+      const make = voice
+        ? async (part, signal) => {
+          const response = await fetch('/api/v1/voice/synthesize', {
+            method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: part, voice, language: code }), signal,
+          });
+          if (!response.ok) throw new Error(String(response.status));
+          return response.blob();
+        }
+        : async (part) => part;
+      const play = voice
+        ? async (blob, signal) => {
+          const url = URL.createObjectURL(blob);
+          const sound = new Audio(url);
+          audio.current = sound;
+          try {
+            await new Promise((resolve, reject) => {
+              sound.onended = resolve;
+              sound.onerror = () => reject(new Error('audio'));
+              signal.addEventListener('abort', resolve);
+              sound.play().catch(reject);
+            });
+          } finally { URL.revokeObjectURL(url); }
+        }
+        : (part, signal) => new Promise((resolve) => {
+          const utterance = new SpeechSynthesisUtterance(part);
+          utterance.voice = own;
+          utterance.lang = own.lang;
+          utterance.onend = resolve;
+          utterance.onerror = resolve;
+          signal.addEventListener('abort', resolve);
+          synth.speak(utterance);
+        });
+      await playParts(partAt, make, play, stopped.signal);
+      done();
+    } catch (error) {
+      if (stopped.signal.aborted) return;
+      done();
+      toast?.error(t('Failed to play audio: ') + error.message);
+    }
+  };
+
+  const writeDown = async (blob) => {
+    const file = recordingFile(blob.type);
+    const form = new FormData();
+    form.append('file', blob, file.name);
+    form.append('languages', 'auto');
+    form.append('ui_language', language());
+    if (workspaceId) form.append('workspace_id', String(workspaceId));
+    const controller = new AbortController();
+    request.current = controller;
+    try {
+      const response = await fetch('/api/v1/voice/transcribe', { method: 'POST', headers: auth, body: form, signal: controller.signal });
+      const body = await response.json().catch(() => null);
+      if (request.current !== controller) return;
+      request.current = null;
+      const result = outcome(response.status, body);
+      if (result !== 'ok') {
+        setNote(problemText(result));
+        go(result === 'no_speech' || result === 'unclear' ? 'empty' : 'failed');
+        return;
+      }
+      const text = body.text.trim();
+      setHeard(text);
+      // the text is sent as it is: the engine may drop the recording, and the language counts as used
+      if (body.id) fetch('/api/v1/voice/done', { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ id: body.id, kept: true }) }).catch(() => {});
+      if (shown.current.isGenerating) {      // one answer at a time in a chat: the question would not be taken
+        setNote(t('An answer is still being written. Ask again when it is finished.'));
+        go('empty');
+        return;
+      }
+      if (go('heard') !== 'send') return;
+      const base = (shown.current.messages || []).length;
+      onSendMessage(text);
+      speakAnswer(base, text);
+    } catch {
+      if (controller.signal.aborted) return;
+      setNote(t('The text could not be written down. Please try again.'));
+      go('failed');
+    }
+  };
+
+  const openMicrophone = async () => {
+    setNote('');
+    setHeard('');
+    try {
+      const media = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+      if (stepRef.current !== 'starting') { media.getTracks().forEach((track) => track.stop()); return; }
+      stream.current = media;
+      const r = new MediaRecorder(media);
+      chunks.current = [];
+      r.ondataavailable = (e) => { if (e.data && e.data.size) chunks.current.push(e.data); };
+      r.onstop = () => {
+        closeMicrophone();
+        const blob = new Blob(chunks.current, { type: r.mimeType || 'audio/webm' });
+        chunks.current = [];
+        writeDown(blob);
+      };
+      recorder.current = r;
+      r.start();
+      limit.current = setTimeout(() => { if (go('limit') === 'stop') stopRecording(); }, LONGEST_SECONDS * 1000);
+      go('ready');
+    } catch (error) {
+      closeMicrophone();
+      setNote(microphoneText(microphoneProblem(error)));
+      go('failed');
+    }
+  };
+
+  const stopRecording = () => {
+    const r = recorder.current;
+    recorder.current = null;
+    if (r && r.state !== 'inactive') r.stop(); else { closeMicrophone(); go('empty'); }
+  };
+
+  const act = (action) => {
+    if (action === 'open') openMicrophone();
+    else if (action === 'interrupt') { interrupt(); if (stepRef.current === 'starting') openMicrophone(); }
+    else if (action === 'stop') stopRecording();
+    else if (action === 'discard') discard();
+  };
+
+  const press = () => { pressedAt.current = Date.now(); act(go('press')); };
+  const release = () => {
+    // a short press in hold mode did not mean to speak
+    if (!shown.current.settings.tap && stepRef.current === 'listening' && Date.now() - pressedAt.current < SHORTEST_MS) {
+      discard();
+      stepRef.current = 'idle';
+      setStep('idle');
+      setNote(t('Hold the button while you speak.'));
+      return;
+    }
+    act(go('release'));
+  };
+  const cancel = () => act(go('cancel'));
+  // the window or the button was left while held: dropped, not sent
+  function leave() {
+    if (stepRef.current !== 'starting' && stepRef.current !== 'listening') return;
+    if (go('left') !== 'discard') return;
+    discard();
+    setNote(t('Hold the button while you speak.'));
+  }
+  const change = (next) => {
+    const merged = { ...shown.current.settings, ...next };
+    saveTalkSettings(merged);
+    setSettings(merged);
+    shown.current.settings = merged;
+    // reading aloud turned off while the answer is spoken: the voice stops now; the answer is still written
+    if (next.voice === false && stepRef.current === 'speaking') { silence(); go('finished'); }
+  };
+
+  return { step, settings, change, heard, note, engines, opened, press, release, cancel, leave };
+}

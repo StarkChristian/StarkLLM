@@ -156,19 +156,22 @@ def hints(deadlines: Iterable[Dict], states: Dict, friday_off: Optional[bool] = 
     return {"hints": found[:MAX_SHOWN], "more": max(0, len(found) - MAX_SHOWN), "off": off}
 
 
-def ahead(deadlines: Iterable[Dict], states: Dict, days: int) -> List[Dict]:
+def ahead(deadlines: Iterable[Dict], states: Dict, days: int, friday_off: Optional[bool] = None) -> List[Dict]:
     """The days in the next `days` days (0 = today) on which a hint starts, for the phone's reminders while the computer
     is off (design 7.3): [{"in_days", "key", "kind", "stage", "deadline_key", "date", "action"}], soonest first.
     A hint is listed on the first day of each stage (today for the stage it is in now), with the same rules as hints():
-    "Not for this letter" hides every stage, "Not now" only the stage it was chosen in; at most MAX_SHOWN start on one
-    day, the nearest date first. No title, sender or amount: the phone joins the entry by deadline_key."""
+    "Not for this letter" hides every stage, "Not now" only the stage it was chosen in; the last stage counts working
+    days, so the phone reminds on the day the computer would show it; at most MAX_SHOWN start on one day, the nearest
+    date first. No title, sender or amount: the phone joins the entry by deadline_key. friday_off: as in hints()."""
+    if friday_off is None:
+        friday_off = friday_off_for_app()
     found = []
     for d in deadlines:
         keys, seen = d.get("keys") or [d["key"]], None
         for k in range(days + 1):
             then = {**d, "days": d["days"] - k}
             kind = kind_of(then)
-            stage = stage_of(kind, then["days"]) if kind else None
+            stage = stage_of(kind, then["days"], _working(then, kind, friday_off)) if kind else None
             if stage is None or (kind, stage) == seen:
                 continue
             seen = (kind, stage)
