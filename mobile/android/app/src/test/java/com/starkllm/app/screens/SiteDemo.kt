@@ -11,6 +11,7 @@ import com.starkllm.app.UiState
 import com.starkllm.app.data.AnswerSources
 import com.starkllm.app.data.ChatLine
 import com.starkllm.app.data.Deadline
+import com.starkllm.app.data.EngineStatus
 import com.starkllm.app.data.Hello
 import com.starkllm.app.data.Home
 import com.starkllm.app.data.Link
@@ -56,7 +57,7 @@ internal object SiteDemo {
     )
 
     val sites = listOf(
-        Site("en", "en-rUS", "Home PC", "Letters", "Electricity bill",
+        Site("en", "en-rUS", "Computer", "Letters", "Electricity bill",
             "How much is the electricity bill and when is it due?",
             "Your bill from **Sampletown Power & Light** is **\$142.37**. Please pay it by **%s**.\n\n" +
                 "- Period: November 2026, 512 kWh\n- Customer number: 2048-7731\n- Invoice number: INV-2026-11-4471\n\n" +
@@ -64,7 +65,7 @@ internal object SiteDemo {
             listOf("Electric-bill-Dec.pdf (Page 1)", "Electric-bill-Dec.pdf (Page 2)", "Electric-bill-Nov.pdf (Page 1)"),
             "Sampletown Power & Light", "\$142.37", "Electric-bill-Dec.pdf",
             "Elm Court Property Management", "Example Mutual Insurance", "\$89.90", "Parcel Express Collections", "Sampletown City Hall"),
-        Site("de", "de", "Büro-PC", "Briefe", "Stromrechnung",
+        Site("de", "de", "Computer", "Briefe", "Stromrechnung",
             "Wie viel kostet die Stromrechnung und bis wann muss ich zahlen?",
             "Die Rechnung der **Stadtwerke Musterstadt** beträgt **142,37 €**. Bitte überweisen Sie den Betrag bis zum **%s**.\n\n" +
                 "- Zeitraum: November 2026, 512 kWh\n- Kundennummer: 2048-7731\n- Verwendungszweck: RE-2026-11-4471\n\n" +
@@ -72,7 +73,7 @@ internal object SiteDemo {
             listOf("Strom-Dezember.pdf (Page 1)", "Strom-Dezember.pdf (Page 2)", "Strom-November.pdf (Page 1)"),
             "Stadtwerke Musterstadt", "142,37 €", "Strom-Dezember.pdf",
             "Hausverwaltung Beispielweg", "Musterland Versicherung AG", "89,90 €", "Express-Paketdienst Inkasso", "Finanzamt Musterstadt"),
-        Site("es", "es-rES", "PC de casa", "Cartas", "Factura de la luz",
+        Site("es", "es-rES", "Ordenador", "Cartas", "Factura de la luz",
             "¿Cuánto es la factura de la luz y hasta cuándo tengo que pagarla?",
             "La factura de **Energía Villaejemplo** es de **142,37 €**. Debe pagarla antes del **%s**.\n\n" +
                 "- Periodo: noviembre de 2026, 512 kWh\n- Número de cliente: 2048-7731\n- Concepto: FAC-2026-11-4471\n\n" +
@@ -80,7 +81,7 @@ internal object SiteDemo {
             listOf("Luz-diciembre.pdf (Page 1)", "Luz-diciembre.pdf (Page 2)", "Luz-noviembre.pdf (Page 1)"),
             "Energía Villaejemplo", "142,37 €", "Luz-diciembre.pdf",
             "Comunidad de Propietarios Calle Ejemplo", "Seguros Ejemplo Mutua", "89,90 €", "Envíos Rápidos Cobros", "Ayuntamiento de Villaejemplo"),
-        Site("fr", "fr-rFR", "PC du salon", "Courrier", "Facture d'électricité",
+        Site("fr", "fr-rFR", "Ordinateur", "Courrier", "Facture d'électricité",
             "Combien coûte la facture d'électricité et avant quelle date dois-je payer ?",
             "La facture d'**Énergie de Villexemple** s'élève à **142,37 €**. Merci de la régler avant le **%s**.\n\n" +
                 "- Période : novembre 2026, 512 kWh\n- Numéro client : 2048-7731\n- Référence : FAC-2026-11-4471\n\n" +
@@ -88,7 +89,7 @@ internal object SiteDemo {
             listOf("Electricite-dec.pdf (Page 1)", "Electricite-dec.pdf (Page 2)", "Electricite-nov.pdf (Page 1)"),
             "Énergie de Villexemple", "142,37 €", "Electricite-dec.pdf",
             "Syndic Résidence des Exemples", "Mutuelle Exemple Assurances", "89,90 €", "Colis Express Recouvrement", "Mairie de Villexemple"),
-        Site("it", "it-rIT", "PC di casa", "Posta", "Bolletta della luce",
+        Site("it", "it-rIT", "Computer", "Posta", "Bolletta della luce",
             "Quanto costa la bolletta della luce e entro quando devo pagarla?",
             "La bolletta di **Luce e Gas Città Esempio** è di **142,37 €**. Va pagata entro il **%s**.\n\n" +
                 "- Periodo: novembre 2026, 512 kWh\n- Codice cliente: 2048-7731\n- Causale: FAT-2026-11-4471\n\n" +
@@ -96,7 +97,7 @@ internal object SiteDemo {
             listOf("Luce-dicembre.pdf (Page 1)", "Luce-dicembre.pdf (Page 2)", "Luce-novembre.pdf (Page 1)"),
             "Luce e Gas Città Esempio", "142,37 €", "Luce-dicembre.pdf",
             "Condominio Via Esempio", "Assicurazioni Esempio SpA", "89,90 €", "Pacchi Veloci Recupero Crediti", "Comune di Città Esempio"),
-        Site("tr", "tr-rTR", "Ev bilgisayarı", "Mektuplar", "Elektrik faturası",
+        Site("tr", "tr-rTR", "Bilgisayar", "Mektuplar", "Elektrik faturası",
             "Elektrik faturası ne kadar ve son ödeme tarihi ne zaman?",
             "**Örnekkent Elektrik A.Ş.** faturası **1.842,37 TL**. Son ödeme tarihi **%s**.\n\n" +
                 "- Dönem: Kasım 2026, 512 kWh\n- Abone numarası: 2048-7731\n- Fatura no: FTR-2026-11-4471\n\n" +
@@ -104,7 +105,7 @@ internal object SiteDemo {
             listOf("Elektrik-Aralik.pdf (Page 1)", "Elektrik-Aralik.pdf (Page 2)", "Elektrik-Kasim.pdf (Page 1)"),
             "Örnekkent Elektrik A.Ş.", "1.842,37 TL", "Elektrik-Aralik.pdf",
             "Örnek Sitesi Yönetimi", "Örnek Sigorta A.Ş.", "1.290,00 TL", "Hızlı Kargo Tahsilat", "Örnekkent Belediyesi"),
-        Site("zh", "zh-rCN", "家里的电脑", "信件", "电费账单",
+        Site("zh", "zh-rCN", "电脑", "信件", "电费账单",
             "这张电费账单要交多少钱？最晚什么时候交？",
             "**示例市电力公司**的账单金额为 **386.50 元**，请在 **%s** 之前缴纳。\n\n" +
                 "- 计费周期：2026年11月，用电 512 千瓦时\n- 户号：2048-7731\n- 账单编号：DF-2026-11-4471\n\n" +
@@ -112,7 +113,7 @@ internal object SiteDemo {
             listOf("电费账单-12月.pdf (Page 1)", "电费账单-12月.pdf (Page 2)", "电费账单-11月.pdf (Page 1)"),
             "示例市电力公司", "386.50 元", "电费账单-12月.pdf",
             "示例花园物业", "示例人寿保险", "1,280.00 元", "快递理赔中心", "示例市税务局"),
-        Site("ja", "ja-rJP", "自宅のPC", "郵便物", "電気料金",
+        Site("ja", "ja-rJP", "パソコン", "郵便物", "電気料金",
             "電気料金はいくらで、いつまでに払えばいいですか？",
             "**サンプル電力株式会社**からの請求額は **12,480円** です。**%s** までにお支払いください。\n\n" +
                 "- 対象期間：2026年11月分（512 kWh）\n- お客様番号：2048-7731\n- 請求番号：DK-2026-11-4471\n\n" +
@@ -120,7 +121,7 @@ internal object SiteDemo {
             listOf("電気料金-12月.pdf (Page 1)", "電気料金-12月.pdf (Page 2)", "電気料金-11月.pdf (Page 1)"),
             "サンプル電力株式会社", "12,480円", "電気料金-12月.pdf",
             "サンプル荘管理センター", "見本損害保険株式会社", "8,900円", "宅配便未払い通知センター", "サンプル市役所"),
-        Site("ar", "ar-ldrtl", "حاسوب المنزل", "الرسائل", "فاتورة الكهرباء",
+        Site("ar", "ar-ldrtl", "الكمبيوتر", "الرسائل", "فاتورة الكهرباء",
             "كم قيمة فاتورة الكهرباء، وما آخر موعد للدفع؟",
             "قيمة فاتورة **شركة كهرباء مدينة المثال** هي **٤٨٦٫٥٠ ريال**. يرجى الدفع قبل **%s**.\n\n" +
                 "- الفترة: نوفمبر ٢٠٢٦، الاستهلاك ٥١٢ كيلوواط ساعة\n- رقم الحساب: ٢٠٤٨٧٧٣١\n- رقم الفاتورة: ٤٤٧١٠٩\n\n" +
@@ -128,7 +129,7 @@ internal object SiteDemo {
             listOf("كهرباء-ديسمبر.pdf (Page 1)", "كهرباء-ديسمبر.pdf (Page 2)", "كهرباء-نوفمبر.pdf (Page 1)"),
             "شركة كهرباء مدينة المثال", "٤٨٦٫٥٠ ريال", "كهرباء-ديسمبر.pdf",
             "إدارة عمارة النموذج", "شركة التأمين النموذجية", "٣٥٠٫٠٠ ريال", "خدمة الطرود السريعة للتحصيل", "بلدية مدينة المثال"),
-        Site("fa", "fa-ldrtl", "کامپیوتر خانه", "نامه‌ها", "قبض برق",
+        Site("fa", "fa-ldrtl", "رایانه", "نامه‌ها", "قبض برق",
             "قبض برق چقدر است و تا کی باید پرداخت کنم؟",
             "مبلغ قبض **شرکت برق شهر نمونه** **۴۸۶٬۰۰۰ تومان** است. لطفاً تا **%s** پرداخت کنید.\n\n" +
                 "- دوره: آبان ۱۴۰۵، مصرف ۵۱۲ کیلووات‌ساعت\n- شناسه قبض: ۲۰۴۸۷۷۳۱\n- شناسه پرداخت: ۴۴۷۱۰۹\n\n" +
@@ -140,7 +141,7 @@ internal object SiteDemo {
 
     /** Languages of the store page that the website does not have yet: only in the store pictures ([PlayShotsTest]) */
     val storeOnly = listOf(
-        Site("pt", "pt-rBR", "Computador de casa", "Cartas", "Conta de luz",
+        Site("pt", "pt-rBR", "Computador", "Cartas", "Conta de luz",
             "Quanto é a conta de luz e até quando tenho que pagar?",
             "A conta da **Energia Cidade Exemplo** é de **R\$ 342,37**. Pague até **%s**.\n\n" +
                 "- Período: novembro de 2026, 512 kWh\n- Número do cliente: 2048-7731\n- Número da fatura: FAT-2026-11-4471\n\n" +
@@ -148,7 +149,7 @@ internal object SiteDemo {
             listOf("Luz-dezembro.pdf (Page 1)", "Luz-dezembro.pdf (Page 2)", "Luz-novembro.pdf (Page 1)"),
             "Energia Cidade Exemplo", "R\$ 342,37", "Luz-dezembro.pdf",
             "Condomínio Residencial Exemplo", "Seguradora Exemplo S.A.", "R\$ 89,90", "Entregas Rápidas Cobrança", "Prefeitura de Cidade Exemplo"),
-        Site("ru", "ru", "Домашний компьютер", "Письма", "Счёт за электричество",
+        Site("ru", "ru", "Компьютер", "Письма", "Счёт за электричество",
             "Сколько нужно заплатить по счёту за электричество и до какого числа?",
             "Счёт от **АО «Энергосбыт Примерска»** составляет **4\u00A0842,37\u00A0₽**. Оплатите его до **%s**.\n\n" +
                 "- Период: ноябрь 2026, 512 кВт·ч\n- Лицевой счёт: 2048-7731\n- Номер счёта: СЧ-2026-11-4471\n\n" +
@@ -204,6 +205,24 @@ internal object SiteDemo {
                 "Признаки мошенничества в письме:\n\n- оплата кодом подарочной карты или по незнакомой ссылке\n- давление: 199\u00A0₽ **в течение 24 часов**"),
     )
 
+    /** The other demo letters' file names in each language: the meter reading, the insurance and the tax notice */
+    class Papers(val meter: String, val insurance: String, val tax: String)
+
+    val papers = mapOf(
+        "en" to Papers("Meter-reading.pdf", "Insurance-renewal.pdf", "Tax-notice.pdf"),
+        "de" to Papers("Zählerablesung.pdf", "Versicherung-Beitrag.pdf", "Steuerbescheid.pdf"),
+        "es" to Papers("Lectura-contador.pdf", "Seguro-renovacion.pdf", "Impuesto-municipal.pdf"),
+        "fr" to Papers("Releve-compteur.pdf", "Assurance-echeance.pdf", "Avis-impot.pdf"),
+        "it" to Papers("Lettura-contatore.pdf", "Assicurazione-rinnovo.pdf", "Avviso-tributi.pdf"),
+        "tr" to Papers("Sayac-okuma.pdf", "Sigorta-yenileme.pdf", "Vergi-bildirimi.pdf"),
+        "zh" to Papers("抄表通知.pdf", "保险续费.pdf", "税务通知.pdf"),
+        "ja" to Papers("検針のお知らせ.pdf", "保険料のお知らせ.pdf", "納税通知書.pdf"),
+        "ar" to Papers("قراءة-العداد.pdf", "تجديد-التأمين.pdf", "إشعار-الضريبة.pdf"),
+        "fa" to Papers("قرائت-کنتور.pdf", "تمدید-بیمه.pdf", "برگه-مالیات.pdf"),
+        "pt" to Papers("Leitura-medidor.pdf", "Seguro-renovacao.pdf", "Aviso-IPTU.pdf"),
+        "ru" to Papers("Pokazaniya-schetchika.pdf", "Strakhovka-prodlenie.pdf", "Nalogovoe-uvedomlenie.pdf"),
+    )
+
     /** 1080 x 2340 px at 480 dpi */
     fun device(site: Site) = "${site.qualifiers}-w360dp-h780dp-port-480dpi"
 
@@ -230,24 +249,27 @@ internal object SiteDemo {
 
     fun state(site: Site): UiState {
         val folder = Workspace(1, site.folder)
+        val paper = papers.getValue(site.language)
         val link = Link(site.pc, listOf("192.168.0.10"), 8443, "demo-fingerprint", "demo-device", "demo-token")
         val deadlines = listOf(
             Deadline("bill", today.plusDays(4).toString(), kind = "payment", amount = site.amount, sender = site.sender, filename = site.bill,
                 days = 4, state = "soon", workspaceId = 1),
-            Deadline("meter", today.plusDays(9).toString(), sender = site.housing, filename = "meter.pdf", days = 9, state = "upcoming", workspaceId = 1),
+            Deadline("meter", today.plusDays(9).toString(), sender = site.housing, filename = paper.meter, days = 9, state = "upcoming", workspaceId = 1),
             Deadline("insurance", today.plusDays(24).toString(), kind = "payment", amount = site.insurance, sender = site.insurer,
-                filename = "insurance.pdf", days = 24, state = "upcoming", workspaceId = 1),
+                filename = paper.insurance, days = 24, state = "upcoming", workspaceId = 1),
         )
         val recent = listOf(
             RecentDocument(1, site.bill, site.folder, 1, sender = site.sender, letterKind = "invoice"),
             RecentDocument(2, scams.getValue(site.language).file, site.folder, 1, sender = site.scam, letterKind = "reminder", askedAmount = "2.99", suspicious = true),
-            RecentDocument(3, "tax.pdf", site.folder, 1, sender = site.city, letterKind = "tax_notice"),
+            RecentDocument(3, paper.tax, site.folder, 1, sender = site.city, letterKind = "tax_notice"),
         )
         return UiState(
             screen = Screen.Home,
             links = listOf(link),
             link = link,
-            hello = Hello(pcName = site.pc, version = "2.8.1", signedIn = true, level = "work"),
+            hello = Hello(pcName = site.pc, version = RepoFacts.version, signedIn = true, level = "work"),
+            // StarkLLM on the computer is running with its default model, ready to answer
+            engine = EngineStatus(ollama = EngineStatus.Part("online"), textModel = EngineStatus.Part("online", RepoFacts.defaultModel)),
             workspaces = listOf(folder),
             workspaceId = 1,
             home = Home(today = today.toString(), recent = recent),

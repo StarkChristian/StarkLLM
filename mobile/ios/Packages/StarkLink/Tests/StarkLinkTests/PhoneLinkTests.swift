@@ -177,6 +177,36 @@ struct PhoneLinkTests {
         _ = try? await task.value
     }
 
+    /// the PC lost its power, or the network is gone, while the answer came in: it does not stay "being written" for ever
+    @Test func anAnswerThatFallsSilentEnds() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN", moreHeaders: { [("X-Test-Half", "1")] })
+        await link.setReadTimeout(.milliseconds(200))
+        await link.setAnswerTimeout(.milliseconds(1200))
+        let texts = Recorder(), start = ContinuousClock.now
+        do {
+            _ = try await link.ask(ChatRequest(workspaceID: 1, message: "Hallo"), onText: { texts.add($0) })
+            Issue.record("must not succeed")
+        } catch let error as APIError {
+            #expect(error.problem == .noAnswer && error.sent)
+        }
+        #expect(ContinuousClock.now - start > .milliseconds(1100), "a model may pause longer than a read")
+        #expect(texts.values.last == "Half" && pc.requests.count == 1, "what came stays, and the question is not sent twice")
+    }
+
+    /// the system itself asks whether the other end is still there: a dead connection ends after about 30 s
+    @Test func connectionsNoticeADeadPeer() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let channel = try await HomeTransport(host: "127.0.0.1", port: pc.port).connect(group: MultiThreadedEventLoopGroup.singleton, timeout: .seconds(4))
+        defer { channel.close(promise: nil) }
+        #expect(try await channel.getOption(.socketOption(.so_keepalive)).get() != 0)
+        #expect(try await channel.getOption(.tcpOption(.init(rawValue: TCP_KEEPALIVE))).get() == 10)
+        #expect(try await channel.getOption(.tcpOption(.init(rawValue: TCP_KEEPINTVL))).get() == 5)
+        #expect(try await channel.getOption(.tcpOption(.init(rawValue: TCP_KEEPCNT))).get() == 4)
+    }
+
     /// takes the connection and never speaks TLS: not the PC, as far as the app knows
     @Test func aDeviceThatNeverSpeaksIsNotReached() async throws {
         let quiet = try await ServerBootstrap(group: MultiThreadedEventLoopGroup.singleton).bind(host: "127.0.0.1", port: 0).get()
