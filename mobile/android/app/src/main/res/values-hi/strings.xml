@@ -72,7 +72,7 @@
     <string name="nav_settings">सेटिंग्स</string>
     <string name="recent">हाल के</string>
     <string name="not_connected">कनेक्ट नहीं है</string>
-    <string name="error_not_allowed">कंप्यूटर इस फ़ोन को यह करने की अनुमति नहीं देता। आप इसे कंप्यूटर पर सेटिंग्स &gt; फ़ोन में बदल सकते हैं।</string>
+    <string name="error_not_allowed">कंप्यूटर इस फ़ोन को यह करने की अनुमति नहीं देता। आप इसे कंप्यूटर पर सेटिंग्स &gt; फ़ोन में बदल सकते हैं। वहाँ \"पूछना और दस्तावेज़ भेजना\" चुनें।</string>
     <string name="share_title">StarkLLM को भेजें</string>
     <string name="share_not_paired">पहले इस फ़ोन को अपने कंप्यूटर से जोड़ें।</string>
     <string name="lock_title">StarkLLM लॉक है</string>
@@ -328,6 +328,13 @@
     <string name="language">भाषा</string>
     <string name="language_system">फ़ोन की भाषा</string>
     <string name="pc_checking">कनेक्ट हो रहा है…</string>
+    <string name="pc_checking_away">बाहर से कनेक्ट हो रहा है…</string>
+    <string name="pc_unreachable_pc_not_online">संपर्क नहीं हो रहा · कंप्यूटर ऑनलाइन नहीं है (स्लीप में, बंद, या StarkLLM बंद है)</string>
+    <string name="pc_unreachable_no_internet">संपर्क नहीं हो रहा · इस फ़ोन पर इंटरनेट नहीं है</string>
+    <string name="pc_unreachable_relay_down">संपर्क नहीं हो रहा · StarkLLM रिले जवाब नहीं दे रहा</string>
+    <string name="pc_not_online_short">कंप्यूटर ऑनलाइन नहीं</string>
+    <string name="no_internet_short">इंटरनेट नहीं</string>
+    <string name="relay_down_short">रिले जवाब नहीं दे रहा</string>
     <string name="pc_unreachable">संपर्क नहीं हो रहा</string>
     <string name="pc_engine_down">कंप्यूटर से संपर्क हो रहा है · StarkLLM शुरू हो रहा है या बंद है</string>
     <string name="pc_engine_down_short">StarkLLM तैयार नहीं</string>
@@ -365,4 +372,9 @@
     <string name="error_too_many_tries">इस डिवाइस से बहुत ज़्यादा ग़लत कोशिशें हुईं। कंप्यूटर लगभग 10 मिनट बाद इसे फिर से स्वीकार करेगा।</string>
     <string name="pc_too_many_tries">कंप्यूटर से संपर्क है · बहुत ज़्यादा ग़लत कोशिशें</string>
     <string name="pc_too_many_tries_short">बहुत ज़्यादा ग़लत कोशिशें</string>
+    <string name="pair_allow_title">कंप्यूटर पर इस फ़ोन को अनुमति दें</string>
+    <string name="pair_allow_body">कंप्यूटर पर StarkLLM इस फ़ोन का नाम और एक कोड दिखाता है। वहाँ \"अनुमति दें\" पर तभी क्लिक करें जब कोड वही हो:</string>
+    <string name="error_pair_refused">कंप्यूटर पर इस फ़ोन को अनुमति नहीं दी गई। फिर से कोशिश करने के लिए वहाँ नया QR कोड दिखाएँ।</string>
+    <string name="error_pair_timeout">कंप्यूटर पर समय पर \"अनुमति दें\" पर क्लिक नहीं किया गया। वहाँ नया QR कोड दिखाएँ और फिर से कोशिश करें।</string>
+    <string name="error_pair_busy">कंप्यूटर अभी किसी दूसरे फ़ोन के बारे में पूछ रहा है। वहाँ उस अनुरोध का जवाब दें, फिर दोबारा कोशिश करें।</string>
 </resources>
