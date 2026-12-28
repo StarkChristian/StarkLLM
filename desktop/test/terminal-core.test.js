@@ -191,6 +191,31 @@ test('commands: the wall is decided per command, and a command allowed inside it
   assert.equal(asked2[0].extra.walled, undefined, 'the wall switched off: nothing is said');
 });
 
+test('commands: a walled command allowed for the task asks again after another command, and the question shows its parts and the wall', async () => {
+  const root = project();
+  const opts = [];
+  const run = async (command, o) => { opts.push([command, o.walled]); return { code: 0, output: 'ok' }; };
+  const term = createTerminal({ root, fs, run, platform: process.platform, walled: true, walledFor: (c) => !/[;|]/.test(c) });
+  const asked = [];
+  const ask = async (q) => { asked.push(q); return { ok: true, remember: true }; };
+  await term.call('run_command', { command: 'git status' }, { ask });
+  await term.call('run_command', { command: 'git status' }, { ask });
+  assert.equal(asked.length, 1);
+  assert.equal(asked[0].extra.canRemember, true);
+  await term.call('run_command', { command: 'npm test' }, { ask });
+  assert.equal(asked[1].extra.canRemember, false, 'npm test runs the project\'s own scripts: asked every time');
+  await term.call('run_command', { command: 'git status' }, { ask });
+  assert.equal(asked.length, 3, 'after another command the allowance ends');
+  assert.equal(asked[2].extra.walled, true);
+  await term.call('run_command', { command: 'git log\u200b; npm test' }, { ask });
+  const q = asked[3];
+  assert.deepEqual([q.extra.walled, q.extra.outside, q.native.outside], [false, true, true]);
+  assert.deepEqual(q.extra.parts, ['git log\u27e8U+200B\u27e9', 'npm test']);
+  assert.deepEqual(q.native.parts, q.extra.parts);
+  assert.equal(q.native.shown, 'git log\u27e8U+200B\u27e9; npm test');
+  assert.deepEqual(opts.map((o) => o[1]), [true, true, true, true, false], 'the runner gets what the question showed');
+});
+
 test('the loop fixes a bug with the terminal: read, change, test, finish', async () => {
   const root = project();
   const run = fakeRun({ 'npm test': { code: 0, output: '1 passing' } });

@@ -544,7 +544,7 @@ function createTerminal({ root, fs, run, platform = process.platform, offline = 
         const r = await run(command, { cwd: realRoot, timeoutMs: commandSeconds * 1000, signal, network: Boolean(c.network), ...(walled === null ? {} : { walled: wall.walled === true }) });
         if (!c.readOnly) state.version++; // a command can change files
         // what another command did is not seen: a command allowed for this task asks again after it
-        if (!c.readOnly && !canRemember) allowedCommands.clear();
+        if (!c.readOnly && !canRemember) { allowedCommands.clear(); allowedWalled.clear(); }
         const head = r.timedOut ? `The command was stopped after ${commandSeconds} seconds.` : `Exit code ${r.code}.`;
         const shown = redact(r.output || '');
         // a line of the wall around the command (terminal-box.js): a key for the card, its English text for the assistant
