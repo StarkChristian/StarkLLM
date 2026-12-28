@@ -64,6 +64,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val questions = QuestionQueue.of(app).also { it.failInterrupted() }
     private var flushing: Job? = null
     private var retry: Job? = null
+    private var pairJob: Job? = null
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state
     private var api: StarkApi? = null
@@ -227,28 +228,29 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(scanned = info, notice = if (info == null) Notice(null, notACode = true) else null) }
     }
 
-    fun cancelPairing() = _state.update {
-        it.copy(scanned = null, notice = null, screen = if (it.link != null && it.screen == Screen.Pair) Screen.Home else it.screen)
+    fun cancelPairing() {   // also Cancel while the computer asks "Allow?": the request ends, nothing is stored, the code stays open there
+        pairJob?.cancel(); _state.update { it.copy(scanned = null, notice = null, screen = if (it.link != null && it.screen == Screen.Pair) Screen.Home else it.screen) }
     }
 
     fun confirmPairing() {
         val info = _state.value.scanned ?: return
-        viewModelScope.launch {
-            _state.update { it.copy(busy = true, notice = null) }
+        val (nonce, match) = info.newTry()
+        pairJob = viewModelScope.launch {
+            _state.update { it.copy(busy = true, notice = null, pairMatch = match) }
             try {
                 val earlier = store.all().firstOrNull { it.fingerprint == info.fingerprint }
-                val r = StarkApi(info.addresses, info.port, info.fingerprint, token = null).pair(info.code, deviceName(getApplication()), earlier)
+                val r = StarkApi(info.addresses, info.port, info.fingerprint, token = null).pair(info.code, deviceName(getApplication()), earlier, nonce)
                 val link = Link(r.pcName.ifBlank { info.pcName }, info.addresses, info.port, info.fingerprint, r.deviceId, r.token, info.relayUrl, info.relayId)
                 store.save(link)
                 switchTo(link)
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: ApiException) {
-                _state.update { it.copy(notice = Notice(e.problem), scanned = null) }
+            } catch (e: ApiException) {   // another phone is being paired: the code is still open, "Pair" again a moment later
+                _state.update { it.copy(notice = Notice(e.problem), scanned = it.scanned.takeIf { e.problem == Problem.PAIR_BUSY }) }
             } catch (e: Exception) {
                 _state.update { it.copy(notice = Notice(Problem.UNREACHABLE), scanned = null) }
             } finally {
-                _state.update { it.copy(busy = false) }
+                _state.update { it.copy(busy = false, pairMatch = null) }
             }
         }
     }

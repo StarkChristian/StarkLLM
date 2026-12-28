@@ -140,7 +140,7 @@ def test_the_document_is_ready_and_says_which_pages_are_missing(pdf, tmp_path, m
     monkeypatch.setattr(llm_service, "generate_embeddings_batch", lambda model, texts: [[1.0] * 4 for _ in texts])
     monkeypatch.setattr(rag_service, "chroma_client", open_chroma(str(tmp_path / "chroma")))
     monkeypatch.setattr(protection, "vector_mode", lambda: "chroma")
-    monkeypatch.setattr("app.services.household.storage_owner", lambda ws, user: user)
+    monkeypatch.setattr("app.services.household.storage_owner", lambda ws, user, db=None: user)
     monkeypatch.setenv("STARKLLM_SUMMARIES", "off")
     db = SessionLocal()
     user = models.User(username="pages" + uuid.uuid4().hex[:8], hashed_password="x")
