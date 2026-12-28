@@ -12,7 +12,7 @@
     <string name="several_accounts">StarkLLM auf dem Computer hat für dieses Gerät kein angemeldetes Konto. Öffnen Sie StarkLLM auf dem Computer und melden Sie sich an. Hat der Computer mehrere Konten, koppeln Sie das Gerät erneut, während Ihr Konto auf dem Computer angemeldet ist.</string>
     <string name="unpair">Dieses Gerät entkoppeln</string>
     <string name="unpair_confirm">Um StarkLLM wieder zu nutzen, brauchen Sie einen neuen QR-Code vom Computer. Entfernen Sie dieses Gerät auch auf dem Computer unter Einstellungen &gt; Telefon.</string>
-    <string name="error_not_allowed">Der Computer erlaubt das für dieses Gerät nicht. Sie können es auf dem Computer unter Einstellungen &gt; Telefon ändern.</string>
+    <string name="error_not_allowed">Der Computer erlaubt das für dieses Gerät nicht. Sie können es auf dem Computer unter Einstellungen &gt; Telefon ändern. Wählen Sie dort „Fragen und Dokumente senden“.</string>
     <string name="share_not_paired">Koppeln Sie dieses Gerät zuerst mit Ihrem Computer.</string>
     <string name="this_phone_may">Dieses Gerät darf</string>
     <string name="action_offline_confirm">StarkLLM auf dem Computer lehnt dann neue Verbindungen ab und beendet die zu diesem Gerät. Um das Gerät wieder zu nutzen, schalten Sie die Verbindung auf dem Computer wieder ein (Einstellungen &gt; Datenschutz und Erlaubnisse).</string>
@@ -41,5 +41,10 @@
     <string name="privacy_switch_note">Das Gerät kann es nur privater machen. Zurück geht es am Computer.</string>
     <string name="language_system">Sprache des Geräts</string>
     <string name="deadlines_kept">Auf diesem Gerät gespeichert. Kann veraltet sein.</string>
+    <string name="error_wrong_pc">An der Adresse des Computers hat ein anderes Gerät geantwortet, nicht der gekoppelte Computer (sein Zertifikat ist anders). Es wurde nichts gesendet, die Kopplung bleibt bestehen. Wurde StarkLLM auf dem Computer neu installiert oder dieses Gerät lange nicht verwendet, koppeln Sie neu mit einem neuen QR-Code.</string>
+    <string name="pair_allow_title">Dieses Gerät am Computer erlauben</string>
+    <string name="pair_allow_body">StarkLLM auf dem Computer zeigt den Namen dieses Geräts und einen Code. Klicken Sie dort nur auf „Erlauben“, wenn es derselbe Code ist:</string>
+    <string name="error_pair_refused">Dieses Gerät wurde am Computer nicht erlaubt. Zeigen Sie dort einen neuen QR-Code an, um es noch einmal zu versuchen.</string>
+    <string name="error_pair_busy">Der Computer fragt gerade schon wegen eines anderen Geräts. Beantworten Sie diese Anfrage dort und versuchen Sie es dann noch einmal.</string>
     <string name="pc_unreachable_no_internet">Nicht erreichbar · dieses Gerät hat kein Internet</string>
 </resources>

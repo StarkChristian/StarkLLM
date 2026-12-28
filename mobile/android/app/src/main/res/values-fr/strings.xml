@@ -32,7 +32,7 @@
     <string name="pair_button">Associer</string>
     <string name="pairing_progress">Connexion…</string>
     <string name="error_unreachable">L\'ordinateur est injoignable. Est-il allumé, StarkLLM fonctionne-t-il, et le téléphone et l\'ordinateur sont-ils sur le même Wi-Fi ?</string>
-    <string name="error_wrong_pc">Un autre appareil a répondu à l\'adresse de l\'ordinateur, pas l\'ordinateur associé (son certificat est différent). Rien n\'a été envoyé et l\'association est conservée. Si StarkLLM a été réinstallé sur l\'ordinateur, associez à nouveau avec un nouveau code QR.</string>
+    <string name="error_wrong_pc">Un autre appareil a répondu à l\'adresse de l\'ordinateur, pas l\'ordinateur associé (son certificat est différent). Rien n\'a été envoyé et l\'association est conservée. Si StarkLLM a été réinstallé sur l\'ordinateur ou si ce téléphone n\'a pas été utilisé depuis longtemps, associez à nouveau avec un nouveau code QR.</string>
     <string name="error_code_closed">Ce code a expiré ou a déjà été utilisé. Affichez un nouveau code QR sur l\'ordinateur.</string>
     <string name="error_wrong_code">L\'ordinateur n\'a pas accepté le code. Affichez un nouveau code QR sur l\'ordinateur.</string>
     <string name="error_too_many">Dix téléphones sont déjà associés à cet ordinateur. Retirez-en d\'abord un sur l\'ordinateur (Paramètres &gt; Téléphone).</string>
@@ -73,7 +73,7 @@
     <string name="nav_settings">Paramètres</string>
     <string name="recent">Récents</string>
     <string name="not_connected">Non connecté</string>
-    <string name="error_not_allowed">L\'ordinateur ne l\'autorise pas pour ce téléphone. Vous pouvez le modifier sur l\'ordinateur dans Paramètres &gt; Téléphone.</string>
+    <string name="error_not_allowed">L\'ordinateur ne l\'autorise pas pour ce téléphone. Vous pouvez le modifier sur l\'ordinateur dans Paramètres &gt; Téléphone. Choisissez-y « Poser des questions et envoyer des documents ».</string>
     <string name="share_title">Envoyer à StarkLLM</string>
     <string name="share_not_paired">Associez d\'abord ce téléphone à votre ordinateur.</string>
     <string name="lock_title">StarkLLM est verrouillé</string>
@@ -373,4 +373,19 @@
     <string name="report_send_also">Envoyer aussi ce signalement à StarkLLM</string>
     <string name="report_send_question">Inclure ma question</string>
     <string name="report_send_preview">Voici exactement le texte envoyé :</string>
+    <string name="pair_allow_title">Autoriser ce téléphone sur l\'ordinateur</string>
+    <string name="pair_allow_body">StarkLLM sur l\'ordinateur affiche le nom de ce téléphone et un code. Cliquez sur « Autoriser » uniquement si c\'est le même code :</string>
+    <string name="error_pair_refused">Ce téléphone n\'a pas été autorisé sur l\'ordinateur. Pour réessayer, affichez-y un nouveau code QR.</string>
+    <string name="error_pair_timeout">Personne n\'a cliqué sur « Autoriser » sur l\'ordinateur à temps. Affichez-y un nouveau code QR et réessayez.</string>
+    <string name="error_pair_busy">L\'ordinateur pose déjà la question pour un autre téléphone. Répondez-y sur l\'ordinateur, puis réessayez.</string>
+    <string name="photo_check_title">Vérifiez la photo</string>
+    <string name="photo_use_anyway">Utiliser quand même</string>
+    <string name="photo_take_again">Reprendre</string>
+    <string name="photo_dark">La photo est trop sombre. Reprenez-la avec plus de lumière.</string>
+    <string name="photo_bright">La photo est trop claire et le texte est pâle. Reprenez-la sans flash ni lumière forte.</string>
+    <string name="photo_blurry">La photo est floue. Tenez l\'appareil immobile et reprenez-la.</string>
+    <string name="photo_small">La photo est très petite, certains mots risquent d\'être illisibles. Rapprochez-vous.</string>
+    <string name="photo_tilted">La page est très de travers sur la photo. Tenez l\'appareil bien droit au-dessus de la page.</string>
+    <string name="photo_cut">Une partie de la page est coupée sur la photo. Reprenez-la avec toute la page dans l\'image.</string>
+    <string name="photo_shadow">Une partie de la page est dans l\'ombre. Reprenez la photo sous une lumière égale, sans ombre sur la page.</string>
 </resources>

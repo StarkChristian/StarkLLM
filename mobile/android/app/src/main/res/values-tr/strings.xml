@@ -32,7 +32,7 @@
     <string name="pair_button">Eşle</string>
     <string name="pairing_progress">Bağlanıyor…</string>
     <string name="error_unreachable">Bilgisayara ulaşılamıyor. Açık mı, StarkLLM çalışıyor mu, telefon ve bilgisayar aynı Wi-Fi ağında mı?</string>
-    <string name="error_wrong_pc">Bilgisayarın adresinde eşlenen bilgisayar değil, başka bir cihaz yanıt verdi (sertifikası farklı). Hiçbir şey gönderilmedi ve eşleme korunuyor. StarkLLM bilgisayara yeniden yüklendiyse yeni bir QR koduyla tekrar eşleyin.</string>
+    <string name="error_wrong_pc">Bilgisayarın adresinde eşlenen bilgisayar değil, başka bir cihaz yanıt verdi (sertifikası farklı). Hiçbir şey gönderilmedi ve eşleme korunuyor. StarkLLM bilgisayara yeniden yüklendiyse ya da bu telefon uzun süredir kullanılmadıysa yeni bir QR koduyla tekrar eşleyin.</string>
     <string name="error_code_closed">Bu kodun süresi doldu ya da zaten kullanıldı. Bilgisayarda yeni bir QR kodu gösterin.</string>
     <string name="error_wrong_code">Bilgisayar kodu kabul etmedi. Bilgisayarda yeni bir QR kodu gösterin.</string>
     <string name="error_too_many">Bu bilgisayarla zaten on telefon eşlendi. Önce bilgisayarda birini kaldırın (Ayarlar &gt; Telefon).</string>
@@ -73,7 +73,7 @@
     <string name="nav_settings">Ayarlar</string>
     <string name="recent">Son kullanılanlar</string>
     <string name="not_connected">Bağlı değil</string>
-    <string name="error_not_allowed">Bilgisayar bu telefon için buna izin vermiyor. Bunu bilgisayarda Ayarlar &gt; Telefon bölümünden değiştirebilirsiniz.</string>
+    <string name="error_not_allowed">Bilgisayar bu telefon için buna izin vermiyor. Bunu bilgisayarda Ayarlar &gt; Telefon bölümünden değiştirebilirsiniz. Orada \"Soru sormak ve belge göndermek\" seçeneğini seçin.</string>
     <string name="share_title">StarkLLM\'e gönder</string>
     <string name="share_not_paired">Önce bu telefonu bilgisayarınızla eşleyin.</string>
     <string name="lock_title">StarkLLM kilitli</string>
@@ -373,4 +373,19 @@
     <string name="report_send_also">Bu bildirimi StarkLLM\'e de gönder</string>
     <string name="report_send_question">Sorumu da ekle</string>
     <string name="report_send_preview">Tam olarak bu metin gönderilir:</string>
+    <string name="pair_allow_title">Bu telefona bilgisayarda izin verin</string>
+    <string name="pair_allow_body">Bilgisayardaki StarkLLM bu telefonun adını ve bir kod gösterir. Orada yalnızca kod aynıysa \"İzin ver\" düğmesine tıklayın:</string>
+    <string name="error_pair_refused">Bu telefona bilgisayarda izin verilmedi. Yeniden denemek için orada yeni bir QR kodu gösterin.</string>
+    <string name="error_pair_timeout">Bilgisayarda zamanında \"İzin ver\" düğmesine tıklanmadı. Orada yeni bir QR kodu gösterip yeniden deneyin.</string>
+    <string name="error_pair_busy">Bilgisayar şu anda başka bir telefon için soruyor. Oradaki isteği yanıtlayın, sonra yeniden deneyin.</string>
+    <string name="photo_check_title">Fotoğrafı kontrol edin</string>
+    <string name="photo_use_anyway">Yine de kullan</string>
+    <string name="photo_take_again">Yeniden çek</string>
+    <string name="photo_dark">Fotoğraf çok karanlık. Lütfen daha fazla ışıkta yeniden çekin.</string>
+    <string name="photo_bright">Fotoğraf çok aydınlık, yazı soluk. Lütfen flaş ve güçlü ışık olmadan yeniden çekin.</string>
+    <string name="photo_blurry">Fotoğraf bulanık. Lütfen kamerayı sabit tutup yeniden çekin.</string>
+    <string name="photo_small">Fotoğraf çok küçük, bazı kelimeler okunamayabilir. Lütfen daha yakından çekin.</string>
+    <string name="photo_tilted">Sayfa fotoğrafta çok eğri. Lütfen kamerayı sayfanın tam üstünde düz tutun.</string>
+    <string name="photo_cut">Sayfanın bir kısmı fotoğrafta kesik. Lütfen sayfanın tamamı görünecek şekilde yeniden çekin.</string>
+    <string name="photo_shadow">Sayfanın bir kısmı gölgede. Lütfen fotoğrafı eşit ışıkta, sayfada gölge olmadan yeniden çekin.</string>
 </resources>

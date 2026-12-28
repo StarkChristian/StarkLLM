@@ -34,7 +34,7 @@
     <string name="pair_button">Parear</string>
     <string name="pairing_progress">Conectando…</string>
     <string name="error_unreachable">Não é possível acessar o computador. Ele está ligado, o StarkLLM está aberto, e o celular e o computador estão no mesmo Wi-Fi?</string>
-    <string name="error_wrong_pc">Outro aparelho respondeu no endereço do computador, não o computador pareado (o certificado dele é diferente). Nada foi enviado e o pareamento continua. Se o StarkLLM foi reinstalado no computador, pareie de novo com um novo código QR.</string>
+    <string name="error_wrong_pc">Outro aparelho respondeu no endereço do computador, não o computador pareado (o certificado dele é diferente). Nada foi enviado e o pareamento continua. Se o StarkLLM foi reinstalado no computador ou este celular não foi usado por muito tempo, pareie de novo com um novo código QR.</string>
     <string name="error_code_closed">Este código expirou ou já foi usado. Mostre um novo código QR no computador.</string>
     <string name="error_wrong_code">O computador não aceitou o código. Mostre um novo código QR no computador.</string>
     <string name="error_too_many">Já há dez celulares pareados com este computador. Remova um no computador primeiro (Configurações &gt; Celular).</string>
@@ -75,7 +75,7 @@
     <string name="nav_settings">Configurações</string>
     <string name="recent">Recentes</string>
     <string name="not_connected">Não conectado</string>
-    <string name="error_not_allowed">O computador não permite isso para este celular. Você pode mudar no computador em Configurações &gt; Celular.</string>
+    <string name="error_not_allowed">O computador não permite isso para este celular. Você pode mudar no computador em Configurações &gt; Celular. Escolha lá \"Perguntar e enviar documentos\".</string>
     <string name="share_title">Enviar ao StarkLLM</string>
     <string name="share_not_paired">Primeiro pareie este celular com o seu computador.</string>
     <string name="lock_title">O StarkLLM está bloqueado</string>
@@ -375,4 +375,19 @@
     <string name="report_send_also">Enviar este relato também para o StarkLLM</string>
     <string name="report_send_question">Incluir minha pergunta</string>
     <string name="report_send_preview">Exatamente este texto é enviado:</string>
+    <string name="pair_allow_title">Permitir este celular no computador</string>
+    <string name="pair_allow_body">O StarkLLM no computador mostra o nome deste celular e um código. Clique em \"Permitir\" lá só se for o mesmo código:</string>
+    <string name="error_pair_refused">Este celular não foi permitido no computador. Para tentar de novo, mostre um novo código QR lá.</string>
+    <string name="error_pair_timeout">Ninguém clicou em \"Permitir\" no computador a tempo. Mostre um novo código QR lá e tente de novo.</string>
+    <string name="error_pair_busy">O computador já está perguntando sobre outro celular. Responda a esse pedido lá e tente de novo.</string>
+    <string name="photo_check_title">Confira a foto</string>
+    <string name="photo_use_anyway">Usar mesmo assim</string>
+    <string name="photo_take_again">Tirar de novo</string>
+    <string name="photo_dark">A foto está escura demais. Tire de novo com mais luz.</string>
+    <string name="photo_bright">A foto está clara demais e o texto está fraco. Tire de novo sem flash e sem luz forte.</string>
+    <string name="photo_blurry">A foto está tremida. Segure a câmera firme e tire de novo.</string>
+    <string name="photo_small">A foto é muito pequena e algumas palavras podem não ser lidas. Tire mais de perto.</string>
+    <string name="photo_tilted">A página está muito torta na foto. Segure a câmera reta sobre a página.</string>
+    <string name="photo_cut">Parte da página ficou cortada na foto. Tire de novo com a página inteira na imagem.</string>
+    <string name="photo_shadow">Parte da página está na sombra. Tire a foto de novo com luz uniforme, sem sombra na página.</string>
 </resources>

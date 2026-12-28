@@ -32,7 +32,7 @@
     <string name="pair_button">配对</string>
     <string name="pairing_progress">正在连接…</string>
     <string name="error_unreachable">无法连接电脑。电脑是否已开机、StarkLLM 是否正在运行，手机和电脑是否连接同一个 Wi-Fi？</string>
-    <string name="error_wrong_pc">在电脑的地址上响应的是另一台设备，而不是已配对的电脑（其证书不同）。没有发送任何内容，配对已保留。如果电脑上重新安装了 StarkLLM，请使用新的二维码重新配对。</string>
+    <string name="error_wrong_pc">在电脑的地址上响应的是另一台设备，而不是已配对的电脑（其证书不同）。没有发送任何内容，配对已保留。如果电脑上重新安装了 StarkLLM，或这部手机长时间未使用，请使用新的二维码重新配对。</string>
     <string name="error_code_closed">此二维码已过期或已被使用。请在电脑上显示新的二维码。</string>
     <string name="error_wrong_code">电脑未接受此二维码。请在电脑上显示新的二维码。</string>
     <string name="error_too_many">这台电脑已配对十部手机。请先在电脑上移除一部（设置 &gt; 手机）。</string>
@@ -73,7 +73,7 @@
     <string name="nav_settings">设置</string>
     <string name="recent">最近</string>
     <string name="not_connected">未连接</string>
-    <string name="error_not_allowed">电脑不允许这部手机执行此操作。您可以在电脑上的“设置 &gt; 手机”中更改。</string>
+    <string name="error_not_allowed">电脑不允许这部手机执行此操作。您可以在电脑上的“设置 &gt; 手机”中更改。请在那里选择“提问和发送文档”。</string>
     <string name="share_title">发送到 StarkLLM</string>
     <string name="share_not_paired">请先将这部手机与您的电脑配对。</string>
     <string name="lock_title">StarkLLM 已锁定</string>
@@ -370,4 +370,19 @@
     <string name="report_send_also">同时将此举报发送给 StarkLLM</string>
     <string name="report_send_question">附上我的问题</string>
     <string name="report_send_preview">将发送的正是以下文本：</string>
+    <string name="pair_allow_title">在电脑上允许这部手机</string>
+    <string name="pair_allow_body">电脑上的 StarkLLM 会显示这部手机的名称和一个代码。只有代码相同时，才在电脑上点击“允许”：</string>
+    <string name="error_pair_refused">电脑上没有允许这部手机。如要重试，请在电脑上显示新的二维码。</string>
+    <string name="error_pair_timeout">没有人及时在电脑上点击“允许”。请在电脑上显示新的二维码，然后重试。</string>
+    <string name="error_pair_busy">电脑正在询问另一部手机。请先在电脑上回应那个请求，然后重试。</string>
+    <string name="photo_check_title">请检查照片</string>
+    <string name="photo_use_anyway">仍然使用</string>
+    <string name="photo_take_again">重新拍摄</string>
+    <string name="photo_dark">照片太暗了。请在更亮的地方重新拍摄。</string>
+    <string name="photo_bright">照片太亮，文字很淡。请不要用闪光灯或强光，重新拍摄。</string>
+    <string name="photo_blurry">照片模糊。请拿稳相机，重新拍摄。</string>
+    <string name="photo_small">照片太小，有些字可能看不清。请靠近一些拍摄。</string>
+    <string name="photo_tilted">照片里的页面太歪了。请把相机平稳地放在页面正上方拍摄。</string>
+    <string name="photo_cut">照片中页面有一部分被截掉了。请重新拍摄，让整页都在画面里。</string>
+    <string name="photo_shadow">页面有一部分在阴影里。请在光线均匀的地方重新拍摄，不要让阴影落在页面上。</string>
 </resources>

@@ -13,7 +13,12 @@ import StarkCore
 public actor PhoneLink {
     public let addresses: [String]
     public let port: Int
-    public let fingerprint: String
+    /// the certificates that are accepted: the current one and, while the PC has announced one, the next
+    public private(set) var pins: LinkPins
+    /// Keeps what a hello changes about the certificates: the fingerprint it came over and the next one it announced.
+    /// Returns what is stored now, nil when it could not be stored: then nothing changes here either, so the PC never
+    /// hears of a next certificate that a restart of the app would forget. No `keepPins`: they never change.
+    private let keepPins: (@Sendable (_ over: String, _ next: String?) -> LinkPins?)?
     private let token: String?
     /// more headers of every request, asked each time (the user's calendar)
     private let moreHeaders: @Sendable () -> [(String, String)]
@@ -38,22 +43,25 @@ public actor PhoneLink {
     static let directRetry: TimeInterval = 120
     /// called when an address of the home network answered: it goes first next time
     private let onAddressWorked: @Sendable (String) -> Void
-    /// stores the PC's ids at the relay when they change; false: they could not be stored, and nothing changes here either
-    private let keepRelayIDs: @Sendable (RelayIDs) -> Bool
+    /// stores the PC's ids at the relay when they change, with the relay's address when a pairing without a relay takes
+    /// one (nil: the address stays); false: they could not be stored, and nothing changes here either
+    private let keepRelayIDs: @Sendable (RelayIDs, String?) -> Bool
     /// called when the way to the PC changes (home, direct, relay), for the top bar
     private let onRouteChanged: @Sendable (Route) -> Void
 
-    public init(addresses: [String], port: Int, fingerprint: String, token: String?, relayURL: String? = nil,
+    public init(addresses: [String], port: Int, fingerprint: String, nextPin: String? = nil, token: String?, relayURL: String? = nil,
                 relayID: String? = nil, earlierRelayID: String? = nil, group: EventLoopGroup = MultiThreadedEventLoopGroup.singleton,
                 moreHeaders: @escaping @Sendable () -> [(String, String)] = { [] },
                 onAddressWorked: @escaping @Sendable (String) -> Void = { _ in },
-                keepRelayIDs: @escaping @Sendable (RelayIDs) -> Bool = { _ in true },
+                keepPins: (@Sendable (_ over: String, _ next: String?) -> LinkPins?)? = nil,
+                keepRelayIDs: @escaping @Sendable (RelayIDs, String?) -> Bool = { _, _ in true },
                 onRouteChanged: @escaping @Sendable (Route) -> Void = { _ in }, tryDirect: Bool = false,
                 startAway: Bool = false) throws {
         self.lastAway = startAway
         self.addresses = addresses
         self.port = port
-        self.fingerprint = fingerprint
+        self.pins = LinkPins(pin: fingerprint, nextPin: nextPin)
+        self.keepPins = keepPins
         self.token = token
         self.moreHeaders = moreHeaders
         if let relayURL, Relay.isValidURL(relayURL), let ids = RelayIDs(current: relayID, earlier: earlierRelayID) {
@@ -153,7 +161,7 @@ public actor PhoneLink {
                         }
                         arrived(way)
                         return LinkResponse.replay(status: response.status, headers: response.headers, body: body,
-                                                   channel: response.channel)
+                                                   channel: response.channel, fingerprint: response.fingerprint)
                     }
                     arrived(way)
                     if response.status == 200 { relayMove(transport, tookThisDevice: true) }
@@ -226,10 +234,11 @@ public actor PhoneLink {
         for way in ways {
             guard direct == nil else { return }
             do {
-                let response = try await exchange(LinkRequest(.GET, "/phone/v1/hello"), transport: way, way: .direct,
+                let response = try await exchange(helloRequest, transport: way, way: .direct,
                                                   outcome: PinOutcome())
                 let body = try await response.collect(limit: 64 << 10)
-                guard response.isSuccess, (try? JSONDecoder().decode(Hello.self, from: body))?.route == .direct else { continue }
+                guard response.isSuccess, let hello = try? JSONDecoder().decode(Hello.self, from: body), hello.route == .direct else { continue }
+                learn(hello, from: response)
                 direct = way
                 arrived(.direct)
                 if !(way is UDPTransport) { kept.setOpen(false) }
@@ -280,7 +289,7 @@ public actor PhoneLink {
         guard let ids = relay?.ids, let earlier = ids.earlier, let used = (transport as? RelayTry)?.used else { return }
         let over = tookThisDevice ? used == ids.current
             : used == earlier && String(decoding: body, as: UTF8.self).contains("wrong-device")
-        if over, keepRelayIDs(ids.moved) { relay?.ids = ids.moved }
+        if over, keepRelayIDs(ids.moved, nil) { relay?.ids = ids.moved }
     }
 
     private func arrived(_ way: Way) {
@@ -301,32 +310,38 @@ public actor PhoneLink {
         case .relay: .seconds(20)
         }
         let keeps = transport is UDPTransport
-        let reused = keeps ? kept.take() : nil
-        if keeps && reused == nil { udpConnects += 1 }
+        var reused = keeps ? kept.take() : nil
+        // opened with a certificate that is not accepted any more
+        if let old = reused, !pins.accepts(old.fingerprint) {
+            old.channel.close(promise: nil)
+            reused = nil
+        }
+        let isNew = reused == nil
+        if keeps && isNew { udpConnects += 1 }
         let channel: Channel
         if let reused {
-            channel = reused
+            channel = reused.channel
         } else {
             channel = try await transport.connect(group: group, timeout: timeout)
         }
         // a kept connection showed the pinned certificate when it was opened
-        if reused != nil { outcome.verified() }
+        if let reused { outcome.verified(reused.fingerprint) }
         let headPromise = channel.eventLoop.makePromise(of: HTTPResponseHead.self)
         let (body, continuation) = AsyncThrowingStream<Data, Error>.makeStream()
-        let pin = fingerprint
+        let pins = pins
         let tls = self.tls
         var onIdle: (@Sendable (Channel) -> Void)?
         if keeps {
             let kept = kept
-            onIdle = { channel in kept.put(channel) }
+            onIdle = { channel in kept.put(channel, fingerprint: outcome.fingerprint ?? "") }
         }
         let handler = ResponseHandler(head: headPromise, continuation: continuation, reads: request.method == .GET,
                                       readTimeout: readTimeout, answerTimeout: answerTimeout, outcome: outcome, onIdle: onIdle)
         do {
             try await channel.eventLoop.submit {
                 let sync = channel.pipeline.syncOperations
-                if reused == nil {
-                    try sync.addHandler(PinnedTLS.handler(context: tls, pin: pin, outcome: outcome))
+                if isNew {
+                    try sync.addHandler(PinnedTLS.handler(context: tls, pins: pins, outcome: outcome))
                     try sync.addHTTPClientHandlers()
                 }
                 try sync.addHandler(handler)
@@ -353,7 +368,8 @@ public actor PhoneLink {
             } onCancel: {
                 channel.close(promise: nil)
             }
-            return LinkResponse(status: Int(responseHead.status.code), headers: responseHead.headers, body: body, channel: channel)
+            return LinkResponse(status: Int(responseHead.status.code), headers: responseHead.headers, body: body,
+                                channel: channel, fingerprint: outcome.fingerprint)
         } catch {
             channel.close(promise: nil)
             throw error
@@ -408,7 +424,9 @@ public actor PhoneLink {
     // MARK: the calls of the app
 
     /// the body of a success, else the problem the PC named
-    public func checked(_ request: LinkRequest) async throws -> Data {
+    public func checked(_ request: LinkRequest) async throws -> Data { try await answer(request).body }
+
+    private func answer(_ request: LinkRequest) async throws -> (response: LinkResponse, body: Data) {
         var (response, body) = (try await send(request), Data())
         do {
             body = try await response.collect()
@@ -420,9 +438,9 @@ public actor PhoneLink {
         }
         guard response.isSuccess else {
             throw APIError(Problem.of(status: response.status, body: body),
-                           "\(response.status) \(String(decoding: body.prefix(200), as: UTF8.self))")
+                           "\(response.status) \(String(decoding: body.prefix(200), as: UTF8.self))", reason: Problem.reason(in: body))
         }
-        return body
+        return (response, body)
     }
 
     public func get<T: Decodable>(_ path: String, as type: T.Type = T.self) async throws -> T {
@@ -433,17 +451,40 @@ public actor PhoneLink {
         try JSONDecoder().decode(T.self, from: try await checked(.json(.POST, path, value)))
     }
 
-    public func pair(code: String, deviceName: String, replaces: String? = nil, replacesToken: String? = nil) async throws -> PairResponse {
-        try await post("/phone/v1/pair", PairRequest(code: code, name: deviceName, replaces: replaces, replacesToken: replacesToken))
+    /// Waits until the person at the PC allows this device (up to two minutes); cancelled meanwhile, the PC stores nothing.
+    public func pair(code: String, deviceName: String, replaces: String? = nil, replacesToken: String? = nil,
+                     nonce: String? = nil) async throws -> PairResponse {
+        try await post("/phone/v1/pair", PairRequest(code: code, name: deviceName, replaces: replaces,
+                                                     replacesToken: replacesToken, nonce: nonce))
     }
 
     /// The PC says hello; from 2.10 with its id at the relay, which is stored and then used (it came over the pinned TLS,
-    /// so from the PC itself). A pairing without a relay address stays without the relay.
-    /// TODO: take `relay_url` too for such a pairing, once relay-id-move.json has its rule and cases.
+    /// so from the PC itself), and with its next certificate (`LinkPins`). A pairing without a relay takes the relay's
+    /// address too, only together with such an id; one that has a relay keeps its address whatever the hello says
+    /// (relay-id-move.json).
     public func hello() async throws -> Hello {
-        let hello: Hello = try await get("/phone/v1/hello")
-        if let ids = relay?.ids.learning(hello.relayID), keepRelayIDs(ids) { relay?.ids = ids }
+        let (response, body) = try await answer(helloRequest)
+        let hello = try JSONDecoder().decode(Hello.self, from: body)
+        learn(hello, from: response)
+        if let route = relay {
+            if let ids = route.ids.learning(hello.relayID), keepRelayIDs(ids, nil) { relay?.ids = ids }
+        } else if let url = hello.relayURL, let ids = RelayIDs(current: hello.relayID), keepRelayIDs(ids, url) {
+            relay = RelayRoute(base: url, ids: ids)
+        }
         return hello
+    }
+
+    /// while a next certificate is stored here, the PC hears it: it may change to it once every phone is ready
+    private var helloRequest: LinkRequest {
+        LinkRequest(.GET, "/phone/v1/hello", headers: pins.nextPin.map { [(nextPinHeader, $0)] } ?? [])
+    }
+
+    /// what the PC's hello says about its certificates (`LinkPins`); it counts only as an answer to this phone's token
+    private func learn(_ hello: Hello, from response: LinkResponse) {
+        guard let keepPins, token != nil, response.status == 200, let over = response.fingerprint,
+              pins.after(helloOver: over, announcing: hello.nextPin) != pins,
+              let stored = keepPins(over, hello.nextPin) else { return }
+        pins = stored
     }
 
     public func workspaces() async throws -> [Workspace] { try await get("/api/v1/workspaces/") }
@@ -537,6 +578,11 @@ public actor PhoneLink {
 
     public func deadlines() async throws -> Deadlines { try await get("/api/v1/dashboard/deadlines") }
 
+    /// the reminder days of the next 30 days, without contents; nil from an older PC (404 `not-available-on-phone`)
+    public func deadlinesAhead() async throws -> DeadlinesAhead? {
+        do { return try await get("/api/v1/brief/ahead") } catch let error as APIError where error.detail.hasPrefix("404 ") { return nil }
+    }
+
     public func home() async throws -> Home { try await get("/api/v1/dashboard/home") }
 
     public func inboxCount() async throws -> Int { try await get("/api/v1/dashboard/inbox/count", as: InboxCount.self).newCount }
@@ -579,11 +625,11 @@ public actor PhoneLink {
 
 extension LinkResponse {
     /// a response whose body was read already (to look at a 403), handed on as it was
-    static func replay(status: Int, headers: HTTPHeaders, body: Data, channel: Channel) -> LinkResponse {
+    static func replay(status: Int, headers: HTTPHeaders, body: Data, channel: Channel, fingerprint: String?) -> LinkResponse {
         let (stream, continuation) = AsyncThrowingStream<Data, Error>.makeStream()
         continuation.yield(body)
         continuation.finish()
-        return LinkResponse(status: status, headers: headers, body: stream, channel: channel)
+        return LinkResponse(status: status, headers: headers, body: stream, channel: channel, fingerprint: fingerprint)
     }
 }
 
@@ -603,6 +649,9 @@ extension PhoneLink {
     /// tests only: the PC's ids at the relay as they are now
     var relayIDs: RelayIDs? { relay?.ids }
 
+    /// tests only: the relay's address as it is now
+    var relayURL: String? { relay?.base }
+
     /// tests only: the relay of relay/server.js on this machine (ws://, no TLS to the relay; the pinned TLS inside is
     /// the same), which the pairing code's checks refuse
     func setRelayForTesting(url: String, id: String, earlier: String? = nil) {
@@ -616,7 +665,7 @@ final class KeptConnections: @unchecked Sendable {
     static let keptFor: TimeInterval = 25
     static let atMost = 4
     private let lock = NSLock()
-    private var items: [(channel: Channel, since: Date)] = []
+    private var items: [(channel: Channel, fingerprint: String, since: Date)] = []
     private var open = false
 
     func setOpen(_ on: Bool) {
@@ -629,20 +678,20 @@ final class KeptConnections: @unchecked Sendable {
         for c in closing { c.close(promise: nil) }
     }
 
-    func put(_ channel: Channel) {
+    func put(_ channel: Channel, fingerprint: String) {
         let taken = lock.withLock {
             guard open, channel.isActive, items.count < Self.atMost else { return false }
-            items.append((channel, Date()))
+            items.append((channel, fingerprint, Date()))
             return true
         }
         if !taken { channel.close(promise: nil) }
     }
 
-    func take() -> Channel? {
+    func take() -> (channel: Channel, fingerprint: String)? {
         var stale: [Channel] = []
-        let found: Channel? = lock.withLock {
+        let found: (channel: Channel, fingerprint: String)? = lock.withLock {
             while let k = items.popLast() {
-                if k.channel.isActive && Date().timeIntervalSince(k.since) < Self.keptFor { return k.channel }
+                if k.channel.isActive && Date().timeIntervalSince(k.since) < Self.keptFor { return (k.channel, k.fingerprint) }
                 stale.append(k.channel)
             }
             return nil

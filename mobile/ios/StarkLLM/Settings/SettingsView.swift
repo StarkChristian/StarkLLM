@@ -26,7 +26,10 @@ struct SettingsView: View {
                 Section {
                     SwitchRow("reminders", image: "bell", isOn: Binding(get: { reminders.isOn }, set: { on in Task { await reminders.set(on) } }))
                 } footer: {
-                    QuietText("reminders_hint_ios")
+                    VStack(alignment: .leading, spacing: 6) {
+                        QuietText("reminders_hint_ios")
+                        if reminders.isOn, reminders.plansAhead { QuietText("reminders_ahead_hint") }
+                    }
                 }
                 Section {
                     TextSizeRow()
