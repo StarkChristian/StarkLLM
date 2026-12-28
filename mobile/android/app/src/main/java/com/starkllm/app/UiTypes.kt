@@ -126,6 +126,8 @@ data class UiState(
     val link: Link? = null,
     val hello: Hello? = null,
     val scanned: PairingInfo? = null,
+    /** the six digits shown while the computer asks its person to allow this phone (PairMatch); null when not waiting */
+    val pairMatch: String? = null,
     val busy: Boolean = false,
     /** the PC took the last request and did not answer: it is there, and what is shown stays */
     val silent: Boolean = false,

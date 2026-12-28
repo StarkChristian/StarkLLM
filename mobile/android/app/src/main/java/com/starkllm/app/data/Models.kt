@@ -14,6 +14,8 @@ data class PairRequest(
     // the earlier pairing of this phone with the same PC: the PC replaces it instead of listing the phone twice
     val replaces: String? = null,
     @SerialName("replaces_token") val replacesToken: String? = null,
+    // new for each try; the phone and the computer both show the six digits made from it (PairMatch) before "Allow"
+    val nonce: String? = null,
 )
 
 @Serializable
