@@ -4,15 +4,15 @@ summary: Pilih Online, Offline atau Rahasia, lihat apa yang diblokir setiap mode
 keywords: privasi, mode privasi, offline, offline sepenuhnya, rahasia, online, terhubung, internet, jaringan, koneksi, telemetri, cookie, aturan situs, alat lokal, log jaringan, ekspor
 ---
 
-StarkLLM tidak membuat koneksi ke internet kecuali Anda mengaktifkan fitur yang memerlukannya. Mode privasi di bilah atas memungkinkan Anda memutus semua koneksi sekaligus, dan **Pengaturan** > **Privasi dan izin** menampilkan setiap koneksi yang pernah dibuat aplikasi.
+StarkLLM tidak mengirim apa pun kecuali Anda mengaktifkan fitur online. Beberapa pengecualian disebutkan di sini: unduhan model saat pertama kali dimulai, pemeriksaan pembaruan (jika Anda mengizinkannya), tugas web yang Anda mulai, dan koneksi ponsel dari luar rumah melalui relay StarkLLM. Mode privasi di bilah atas memungkinkan Anda memutus semua koneksi sekaligus, dan **Pengaturan** > **Privasi dan izin** menampilkan setiap koneksi yang pernah dibuat aplikasi.
 
 ## Tiga mode privasi {#levels}
 
 Pengalihnya ada di ujung bilah atas pada setiap halaman. Ada tiga posisi:
 
 - **Online**: fitur internet yang Anda aktifkan diizinkan, misalnya pencarian web, tugas web, pembaruan, unduhan model, penyedia AI online dan koneksi ponsel.
-- **Offline**: tidak ada yang keluar ke internet. Pencarian web, tugas web, pembaruan, unduhan, penyedia AI online, server alat dan koneksi ponsel nonaktif. Semua yang ada di komputer ini tetap berfungsi: chat, dokumen, pencarian dan model AI.
-- **Rahasia**: seperti Offline, dan StarkLLM juga tidak menjalankan tugas di folder proyek, dan tombol salinnya tidak menaruh apa pun di papan klip. Dokumen Anda tidak pernah meninggalkan komputer ini.
+- **Offline**: StarkLLM tidak mengirim apa pun ke internet. Pencarian web, tugas web, pembaruan, unduhan, penyedia AI online, server alat dan koneksi ponsel nonaktif. Semua yang ada di komputer ini tetap berfungsi: chat, dokumen, pencarian dan model AI.
+- **Rahasia**: seperti Offline, dan StarkLLM juga tidak menjalankan tugas di folder proyek, dan tombol salinnya tidak menaruh apa pun di papan klip. StarkLLM tidak pernah mengirim dokumen Anda keluar dari komputer ini.
 
 Tahan penunjuk di atas sebuah posisi untuk membaca apa yang diizinkannya. Mode yang lebih privat langsung diterapkan. Mode yang kurang privat bertanya lebih dulu: pilih **Beralih ke Online** (atau **Beralih ke Offline**) untuk mengonfirmasi, atau **Tetap privat** untuk mempertahankan mode saat ini. Offline dan Rahasia juga mengakhiri apa yang sedang berjalan saat itu: unduhan dan jawaban online langsung berhenti. Dua pengecualian: pencarian web yang sudah berjalan bisa memakan beberapa detik lagi, dan dengan Docker, unduhan mesin itu sendiri yang sudah dimulai berjalan sampai selesai.
 
