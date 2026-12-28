@@ -57,7 +57,7 @@ test('the panel opens with the sentence; a press after a pause says it before li
 test('the sentence is always written; it is spoken only when answers are read aloud', () => {
   const say = HOOK.slice(HOOK.indexOf('const sayNotice = async'), HOOK.indexOf('const speakAnswer = async'));
   assert.ok(say.indexOf('setNoticeShown(true)') < say.indexOf('if (!shown.current.settings.voice) return;'));
-  assert.match(say, /There is no voice on this PC for the language of this text\./);
+  assert.match(say, /There is no voice on this computer for the language of this text\./);
   assert.match(PANEL, /noticeShown && <p className=\{styles\.notice\} role="note"/);
 });
 
