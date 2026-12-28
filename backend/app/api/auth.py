@@ -14,7 +14,8 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
-from jose import JWTError, jwt
+import jwt
+from jwt import PyJWTError
 from passlib.context import CryptContext
 from pydantic import BaseModel, Field, field_validator
 
@@ -96,6 +97,10 @@ def session_token(user, expires_delta: Optional[timedelta] = None, **extra) -> s
     return create_access_token({"sub": user.username, "pw": password_tag(user), **extra},
                                expires_delta or timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES))
 
+def unverified_claims(token: str) -> dict:
+    """The claims of a session without checking its signature: only for reading after a check, or to allow less."""
+    return jwt.decode(token, options={"verify_signature": False})
+
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
     to_encode = data.copy()
     if expires_delta:
@@ -140,7 +145,7 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
         username: str = payload.get("sub")
         if username is None:
             raise credentials_exception
-    except JWTError:
+    except PyJWTError:
         raise credentials_exception
         
     user = db.query(User).filter(User.username == username).first()
@@ -247,8 +252,8 @@ def may_register(app_calls: bool = Depends(from_desktop_app), authorization: str
 def is_phone_session(authorization: str) -> bool:
     """Whether an Authorization header holds the session of a phone. Only ever used to allow less."""
     try:
-        return jwt.get_unverified_claims((authorization or "").partition(" ")[2].strip()).get("kind") == PHONE_KIND
-    except JWTError:
+        return unverified_claims((authorization or "").partition(" ")[2].strip()).get("kind") == PHONE_KIND
+    except PyJWTError:
         return False
 
 
@@ -420,7 +425,7 @@ def logout(token: str = Depends(oauth2_scheme), current_user: User = Depends(get
     cloud_keys.forget(current_user.id)   # the desktop app hands them over again after the next sign-in
     search_keys.forget(current_user.id)
     now = int(datetime.utcnow().replace(tzinfo=timezone.utc).timestamp())
-    ends = int(jwt.get_unverified_claims(token).get("exp") or now + 366 * 86400)
+    ends = int(unverified_claims(token).get("exp") or now + 366 * 86400)
     db.query(EndedSession).filter(EndedSession.ends < now).delete()
     if db.get(EndedSession, _digest(token)) is None:
         db.add(EndedSession(digest=_digest(token), ends=ends))
