@@ -3302,5 +3302,6 @@
   "The photo is very small, so some words may not be readable. Please use a bigger photo or take it closer.": "写真が小さすぎて、読めない文字があるかもしれません。もっと大きな写真を使うか、近づいて撮ってください。",
   "The page is very crooked in the photo. Please hold the phone straight above the page.": "写真のページが大きく傾いています。スマートフォンをページの真上でまっすぐに持ってください。",
   "Part of the page is cut off in the photo. Please take it again with the whole page in the picture.": "写真でページの一部が切れています。ページ全体が写るように撮り直してください。",
-  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "ページの一部が影になっています。影がかからないよう、明るさが均一な場所で撮り直してください。"
+  "Part of the page is in shadow. Please take the photo again in even light, with no shadow on the page.": "ページの一部が影になっています。影がかからないよう、明るさが均一な場所で撮り直してください。",
+  "Windows marks this network as public (as in a café), so phones cannot reach this computer here. At home, set it to “Private network” in the Windows network settings.": "Windows はこのネットワークをパブリック（カフェなど）としているため、ここではスマートフォンからこのパソコンに接続できません。自宅では、Windows のネットワーク設定で「プライベート ネットワーク」にしてください。"
 }

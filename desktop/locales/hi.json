@@ -306,7 +306,7 @@
   "StarkLLM opens a port on your home router for paired phones.": "StarkLLM जुड़े हुए फ़ोन के लिए आपके घर के राउटर पर एक पोर्ट खोलता है।",
   "Say yes only if you chose this yourself just now in Settings.": "हाँ तभी कहें जब आपने यह अभी-अभी सेटिंग्स में ख़ुद चुना हो।",
   "Nothing was changed.": "कुछ भी नहीं बदला गया।",
-  "Confidential: on (documents never leave this computer)": "गोपनीय: चालू (दस्तावेज़ कभी इस कंप्यूटर से बाहर नहीं जाते)",
+  "Confidential: on (StarkLLM sends no documents out of this computer)": "गोपनीय: चालू (StarkLLM कोई दस्तावेज़ इस कंप्यूटर से बाहर नहीं भेजता)",
   "Make StarkLLM less private?": "StarkLLM को कम निजी बनाएँ?",
   "StarkLLM may then use the internet again for the features you turned on: web search, web tasks, updates, model downloads and the phone link.": "तब StarkLLM उन सुविधाओं के लिए फिर इंटरनेट इस्तेमाल कर सकेगा जो आपने चालू की हैं: वेब खोज, वेब टास्क, अपडेट, मॉडल डाउनलोड और फ़ोन कनेक्शन।",
   "Stay private": "निजी रखें",

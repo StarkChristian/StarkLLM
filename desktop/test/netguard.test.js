@@ -224,6 +224,8 @@ const NETWORK_USERS = {
   'pinned-https.js': /const href = localUrl\(url\)/,
   // incoming only (Settings > Phone); its calls to the engine stay on 127.0.0.1
   'phonelink.js': /guard\.inbound\('phone_link'/,
+  // incoming only: listeners on the home addresses hand every connection to phonelink.js's server, which checks it
+  'home-listen.js': /t\.server\.emit\('connection', raw\)/,
   // phones away from home: the relay connection is recorded and refused while offline; its local side is 127.0.0.1
   'phone-relay.js': /guard\.record\(\{ feature: 'phone_relay'/,
   // phones away from home, directly: recorded and refused while offline; only paired phones with a valid key get in

@@ -124,8 +124,12 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    PC has no session for the phone's account (signed out for more than 7 days, or a phone paired before 2.5.0 on a PC
    with several accounts), the PC answers `signed_in: false` and the app asks to sign in on the PC, or to pair again
    while the own account is signed in (`Problem.NOT_SIGNED_IN`, text `several_accounts`). The app has no login screen.
-8. **Only the home network.** Connections from addresses that are not private (RFC 1918, link-local, this PC) are
-   closed before TLS. Each connection of a phone is recorded in Settings > Privacy and permissions as "Paired phone
+8. **Only the home network.** The port listens on the PC's home addresses only (one listener each, `home-listen.js`;
+   never on all addresses), and on Windows not on adapters of a network that Windows marks as Public
+   (`net-profile.js`; Settings > Phone then says so). The TLS server itself is on 127.0.0.1, where the relay and the
+   direct way hand over their connections. Addresses are read again every 30 seconds; a listener whose network went
+   away or became Public is closed with its connections. Connections from addresses that are not private
+   (RFC 1918, link-local, this PC) are closed before TLS. Each connection of a phone is recorded in Settings > Privacy and permissions as "Paired phone
    (incoming)" (feature `phone_link`, method `IN`); see [privacy-network.md](privacy-network.md), D11.
 9. **Windows Firewall.** Windows may ask once whether StarkLLM may be reached on networks. StarkLLM never changes the
    firewall itself; the settings page tells the user to allow private networks only.
