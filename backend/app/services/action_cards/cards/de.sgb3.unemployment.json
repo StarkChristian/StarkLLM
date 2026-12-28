@@ -84,7 +84,22 @@
    "title": "ثبت‌نام به عنوان بیکار (Arbeitslosmeldung)",
    "do": "حضوری یا آنلاین در اداره کار به عنوان بیکار ثبت‌نام کنید. برای آنلاین به کارت شناسایی با قابلیت آنلاین (eID) نیاز دارید. این کار درخواست پول بیکاری (Arbeitslosengeld) هم حساب می‌شود. پس از آن، اداره کار از شما می‌خواهد فرم درخواست پول بیکاری را جداگانه پر کنید. زود این کار را بکنید تا پرداخت دیر نشود.",
    "why": "پول بیکاری فقط پس از ثبت‌نام به عنوان بیکار پرداخت می‌شود. این قدم دوم است: ثبت‌نام به عنوان جویای کار کافی نیست."
+  },
+  "ru": {
+   "title": "Встать на учёт как безработный (Arbeitslosmeldung)",
+   "do": "Встаньте на учёт как безработный в агентстве по труду, лично или онлайн. Для онлайн-способа нужно удостоверение личности с онлайн-функцией (eID). Это одновременно считается заявлением на пособие по безработице (Arbeitslosengeld). После этого агентство всё равно попросит вас отдельно заполнить заявление на пособие. Сделайте это поскорее, чтобы выплата не задержалась.",
+   "why": "Пособие по безработице выплачивается только после того, как вы встали на учёт как безработный. Это второй шаг: учёта как ищущего работу для этого недостаточно."
+  },
+  "hi": {
+   "title": "बेरोज़गार के रूप में नाम दर्ज कराएँ (Arbeitslosmeldung)",
+   "do": "रोज़गार एजेंसी में बेरोज़गार के रूप में नाम दर्ज कराएँ, ख़ुद जाकर या ऑनलाइन। ऑनलाइन के लिए आपको ऑनलाइन सुविधा (eID) वाला पहचान पत्र चाहिए। इसे बेरोज़गारी भत्ते (Arbeitslosengeld) का आवेदन भी माना जाता है। इसके बाद भी एजेंसी आपसे अलग से भत्ते का आवेदन फ़ॉर्म भरने को कहती है। इसे जल्दी भरें ताकि पैसा मिलने में देर न हो।",
+   "why": "बेरोज़गारी भत्ता तभी मिलता है जब आप बेरोज़गार के रूप में नाम दर्ज करा चुके हों। यह दूसरा क़दम है: नौकरी ढूँढने वाले के रूप में नाम दर्ज कराना काफ़ी नहीं है।"
+  },
+  "id": {
+   "title": "Daftar sebagai penganggur (Arbeitslosmeldung)",
+   "do": "Daftarkan diri sebagai penganggur di badan ketenagakerjaan, secara langsung atau online. Untuk mendaftar online, Anda memerlukan kartu identitas dengan fungsi online (eID). Ini juga dihitung sebagai permohonan tunjangan pengangguran (Arbeitslosengeld). Setelah itu, badan tersebut tetap meminta Anda mengisi permohonan tunjangan sebagai langkah tersendiri. Lakukan segera agar pembayaran tidak tertunda.",
+   "why": "Tunjangan pengangguran hanya dibayarkan setelah Anda terdaftar sebagai penganggur. Ini langkah kedua: mendaftar sebagai pencari kerja saja tidak cukup."
   }
  },
- "text_hash": "sha256:7b7be19e5ecea0e73df681ca20e8c11a245c1cbe9c3f5f7f300b62f5641f89e4"
+ "text_hash": "sha256:e535185f088b29e0e9055377897be6509296f069ca3c6d168f7ab6fec49be0ec"
 }

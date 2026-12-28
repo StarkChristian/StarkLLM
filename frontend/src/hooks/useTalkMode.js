@@ -150,7 +150,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     unclear: t('The recording could not be understood. Please try again.'),
     too_large: t('The recording is too long. Please dictate in shorter parts.'),
     unreadable: t('The recording could not be read. Please try again.'),
-    no_model: t('The speech model is not on this PC yet. It is downloaded once, the first time you dictate while StarkLLM may go online.'),
+    no_model: t('The speech model is not on this computer yet. It is downloaded once, the first time you dictate while StarkLLM may go online.'),
   })[result] || t('The text could not be written down. Please try again.');
 
   // the panel opens: the speech model is loaded now, and the engines for the user's languages are looked up
@@ -219,7 +219,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     try {
       const { voice, own, code } = await voiceFor(text);
       if (stopped.signal.aborted) return;
-      if (!voice && !own) { setNote(t('There is no voice on this PC for the language of this text.')); return; }
+      if (!voice && !own) { setNote(t('There is no voice on this computer for the language of this text.')); return; }
       const { make, play } = players(voice, own, code);
       await play(await make(text, stopped.signal), stopped.signal);
     } catch {
@@ -273,7 +273,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       const { voice, own, code } = await voiceFor(text);
       if (stopped.signal.aborted) return;
       if (!voice && !own) {
-        setNote(t('There is no voice on this PC for the language of this text.'));
+        setNote(t('There is no voice on this computer for the language of this text.'));
         done();
         return;
       }
