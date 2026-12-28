@@ -53,6 +53,8 @@ final class PCModel {
     var timeZone: () -> TimeZone = { .current }
     /// the deadlines were read or changed (the widget)
     var onDeadlines: (([Deadline]) -> Void)?
+    /// the PC has just told its deadlines, or changed one: the reminders are planned again
+    var onRead: (() -> Void)?
     /// the newest documents, and how many the user has not seen on the PC
     private(set) var home: Home?
     private(set) var inboxCount: Int?
@@ -226,6 +228,7 @@ final class PCModel {
         retry?.cancel()
         stopWatching()
         onDeadlines = nil
+        onRead = nil
         answering?.stop()
     }
 
@@ -315,6 +318,7 @@ final class PCModel {
             if let d = try await optional(service.deadlines) {
                 deadlines = counted(d.deadlines)
                 read = true
+                onRead?()
             }
             await loadRecent()
             Task { await sendWaiting() }
@@ -707,6 +711,7 @@ final class PCModel {
         await request(again: { [weak self] in await self?.loadDeadlines() }) {
             deadlines = counted(try await service.deadlines().deadlines)
             read = true
+            onRead?()
         }
         if !read, !Task.isCancelled { deadlinesOld() }
     }
@@ -721,6 +726,7 @@ final class PCModel {
                 throw error
             }
             if let i = deadlines?.firstIndex(where: { $0.key == d.key }) { deadlines?[i].done = done }
+            onRead?()
         }
     }
 
@@ -728,7 +734,10 @@ final class PCModel {
     func refreshDeadlines() async {
         if let h = try? await service.home() { home = h }
         if let n = try? await service.inboxCount() { inboxCount = n }
-        if let d = try? await service.deadlines() { deadlines = counted(d.deadlines) } else { deadlinesOld() }
+        if let d = try? await service.deadlines() {
+            deadlines = counted(d.deadlines)
+            onRead?()
+        } else { deadlinesOld() }
     }
 
     // MARK: sending documents and photos
