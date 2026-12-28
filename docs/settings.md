@@ -72,6 +72,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_SUMMARY_PACE` | `gentle` | `full`: summaries are made without the pauses for battery and heat (tests, servers). |
 | `STARKLLM_SMALL_CPU` | (none) | `1`: answers about documents always get the shorter document text of a small PC without a graphics card; `0`: never. Without it the PC itself decides (no graphics card of its own and at most 12 GB of memory). |
 | `STARKLLM_RERANK_BUDGET_S` | `1.5` | Most seconds a question waits for the reranker. |
+| `STARKLLM_PHOTO_COACH` | `on` | `off`: no quick look at a photo of a letter before it is read (too dark, blurred, too small ...). |
 | `STARKLLM_RECORDING_MODEL` | `large-v3-turbo` | Model that writes recordings down; `base` keeps the small one. |
 | `STARKLLM_MAIL_IMPORT` | `on` | `off`: no mail import (docs/mail-import.md). |
 | `STARKLLM_WATCH_FOLDERS` | `on` | `off`: watched folders are not looked at. |
@@ -79,6 +80,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_WATCH_STABLE_SECONDS` | `4` | How long a new file must keep its size before it is imported. |
 | `STARKLLM_SUPPORT_URL` | `https://www.starkllm.com/api/support` | Where Help > Support sends a message the user wrote. |
 | `STARKLLM_API_DOCS` | (none) | `1`: the engine's API pages (/docs, /redoc) are on (developers). |
+| `STARKLLM_PROMPT_VARIANT_FILE` | (none) | Answer tests only: the path of a small JSON file (`name`, `replace` pairs, `append`) applied to the finished system prompt of a test copy, to compare a variant with the built-in prompt on the same questions (services/prompt_variant.py). The desktop app never sets it; a missing or broken file changes nothing. |
 | `STARKLLM_ENGINE_BUILD` | (none) | Fingerprint of the engine files, set by the desktop app and shown by /health; another one makes the app rebuild the engine. |
 
 ## Desktop app: updates, engine, phone

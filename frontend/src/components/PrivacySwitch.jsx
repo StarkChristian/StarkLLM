@@ -22,8 +22,8 @@ export function levelName(level) {
 
 // what the level allows and blocks, in one sentence (the tooltip, and the text under the switch in Settings)
 export function levelHelp(level) {
-  if (level === 'confidential') return t('Confidential: like Offline, and StarkLLM also runs no tasks in a project folder and copies nothing to the clipboard. Your documents never leave this computer.');
-  if (level === 'offline') return t('Offline: nothing goes to the internet. No web search, web tasks, updates, downloads, online AI providers, tool servers or phone link. Everything on this computer keeps working.');
+  if (level === 'confidential') return t('Confidential: like Offline, and StarkLLM also runs no tasks in a project folder and copies nothing to the clipboard. StarkLLM never sends your documents out of this computer.');
+  if (level === 'offline') return t('Offline: StarkLLM sends nothing to the internet. No web search, web tasks, updates, downloads, online AI providers, tool servers or phone link. Everything on this computer keeps working.');
   return t('Connected: the internet features you turned on are allowed (web search, web tasks, updates, model downloads, online AI providers, phone link). Every connection is listed in Settings > Privacy and permissions.');
 }
 

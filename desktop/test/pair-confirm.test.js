@@ -46,7 +46,7 @@ async function linkWith(t, confirmOpts = {}) {
   const link = createPhoneLink({
     dir, guard: createGuard({ dir: null }), getApi: () => ({ url: 'http://127.0.0.1:9', token: 'x' }), refreshToken: async () => {},
     version: '2.9.0', pcName: 'Test-PC', interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }),
-    firstPort: 0, listenHost: '127.0.0.1', createConfirm: (o) => createPairConfirm({ ...o, ...confirmOpts })
+    firstPort: 0, listenHost: '127.0.0.1', createConfirm: (o) => createPairConfirm({ ...o, ...confirmOpts }), createHome: null
   });
   t.after(() => { link.stop(); fs.rmSync(dir, { recursive: true, force: true }); });
   await link.setEnabled(true);
