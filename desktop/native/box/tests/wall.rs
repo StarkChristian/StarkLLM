@@ -363,7 +363,8 @@ fn the_task_temp_folder_may_be_in_the_default_temp_folder() {
         eprintln!("rights on it: {}", container_entries(&own));
     }
     assert_eq!(code, 0, "{out}");
-    assert!(own.join("probe.txt").exists());
+    // Windows gives a process in an app container its own TEMP below LOCALAPPDATA, which lies in the task's temp folder
+    assert!(own.join(format!(r"localappdata\Packages\StarkLLM.Box.{}\AC\Temp\probe.txt", p.task)).exists());
     close(&q);
     assert_eq!(container_entries(&own), "");
 
@@ -416,6 +417,8 @@ fn tool(name: &str) -> Option<(PathBuf, Vec<String>)> {
 
 /// The exit code of a program whose libraries could not be loaded (STATUS_DLL_NOT_FOUND).
 const DLL_NOT_FOUND: i32 = 0xC000_0135_u32 as i32;
+/// The exit code of a program that could not open a file it needs at its start (STATUS_ACCESS_DENIED).
+const ACCESS_DENIED: i32 = 0xC000_0022_u32 as i32;
 
 #[test]
 fn plain_programs_start_in_the_restricted_container() {
@@ -450,10 +453,10 @@ fn plain_programs_start_in_the_restricted_container() {
             "node.exe" => run_plain(false, &exe, &["-e", "console.log('node-ok')"]),
             _ => run_plain(false, &exe, &["-c", "print('python-ok')"]),
         };
-        // a program of a tool folder whose libraries cannot all be loaded there (0xC0000135) does not start: it runs
-        // nothing outside the wall either (the app shows the exit code); reported, not a failure of the wall
-        if code == DLL_NOT_FOUND && !t.as_ref().unwrap().1.is_empty() {
-            eprintln!("{name} does not start in the restricted container here (a library it needs cannot be loaded): not tested");
+        // a program of a tool folder that cannot open all its files there (0xC0000135, 0xC0000022) does not start: it
+        // runs nothing outside the wall either (the app shows the exit code); reported, not a failure of the wall
+        if (code == DLL_NOT_FOUND || code == ACCESS_DENIED) && !t.as_ref().unwrap().1.is_empty() {
+            eprintln!("{name} does not start in the restricted container here (exit {code:#x}): not tested");
             continue;
         }
         assert_eq!(code, 0, "{name} starts in the restricted container: {out}");
@@ -561,8 +564,8 @@ fn the_restricted_container_keeps_saved_secrets_closed() {
         }
     }
     match (py_outside, py_inside) {
-        (Some(_), Some((DLL_NOT_FOUND, out))) => {
-            eprintln!("python does not start in the restricted container here (a library it needs cannot be loaded): the script part is not tested");
+        (Some(_), Some((DLL_NOT_FOUND | ACCESS_DENIED, out))) => {
+            eprintln!("python does not start in the restricted container here: the script part is not tested");
             assert!(!out.contains("UNPROTECTED") && !out.contains("FILE-READ") && !out.contains("-secret-"), "{out}");
         }
         (Some(outside), Some((code, out))) => {

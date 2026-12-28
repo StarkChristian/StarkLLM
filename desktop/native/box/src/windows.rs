@@ -184,6 +184,9 @@ fn run_command(req: &Request) -> Result<u32, String> {
         let mut cmdline = wide(&command_line(&req.cmd, &req.args));
         let app = wide(&req.cmd);
         let cwd = wide(&req.folder);
+        // Windows points TEMP and TMP of a process in an app container to its own folder below LOCALAPPDATA (here the
+        // task's temp folder): it has to exist, or the command finds no temp folder
+        let _ = std::fs::create_dir_all(format!(r"{}\localappdata\Packages\StarkLLM.Box.{}\AC\Temp", req.temp, req.task));
         let env = environment(req);
         let mut pi: PROCESS_INFORMATION = std::mem::zeroed();
         let ok = CreateProcessW(app.as_ptr(), cmdline.as_mut_ptr(), null(), null(), (n_handles == 3) as BOOL,
