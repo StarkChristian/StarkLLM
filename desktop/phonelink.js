@@ -47,7 +47,7 @@ const PROBE_LOG_MS = 10 * 60 * 1000;   // a device without a pairing is listed o
 const DEVICE_HEADER = 'x-starkllm-device';
 
 // What a phone may do, set per phone in Settings > Phone (owner's plan 2026-11-18, "permission like the Claude app"):
-//   ask    - read workspaces, chats, documents, inbox and deadlines; ask questions; dictate (the default of a new pairing)
+//   ask    - read workspaces, chats, documents, inbox and deadlines; ask questions; dictate; report an answer (the default of a new pairing)
 //   work   - also send documents and photos, delete chats, mark deadlines done
 //   manage - also run actions on this PC: back up now, go fully offline (PHONE_ACTIONS)
 const LEVELS = ['ask', 'work', 'manage'];
@@ -69,6 +69,8 @@ const ALLOWED = [
   ['GET', /^\/api\/v1\/documents\/\d+$/, 'ask'],
   ['GET', /^\/api\/v1\/documents\/\d+\/documents\/\d+\/status$/, 'ask'],
   ['GET', /^\/api\/v1\/dashboard\/(home|inbox|inbox\/count|deadlines|system-status)$/, 'ask'],
+  ['PUT', /^\/api\/v1\/chat\/message\/\d{1,12}\/report$/, 'ask'], // "Report this answer": a mark kept on this PC
+  ['DELETE', /^\/api\/v1\/chat\/message\/\d{1,12}\/report$/, 'ask'],
   ['GET', /^\/api\/v1\/(brief(\/ahead)?|hints)$/, 'ask'], // the brief, its next 30 days, the hints: read only
   ['POST', /^\/api\/v1\/chat\/save-partial$/, 'work'],
   ['DELETE', /^\/api\/v1\/chat\/session\/\d+$/, 'work'],
@@ -101,10 +103,7 @@ function endWith(up, res) {
 const HOP_HEADERS = new Set(['connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'proxy-authenticate', 'proxy-authorization', 'te', 'trailer', 'set-cookie']);
 
 // The level an engine call needs, or null when no phone may make it
-function neededLevel(method, pathname) {
-  const hit = ALLOWED.find(([m, re]) => m === method && re.test(pathname));
-  return hit ? hit[2] : null;
-}
+const neededLevel = (method, pathname) => ALLOWED.find(([m, re]) => m === method && re.test(pathname))?.[2] ?? null;
 const isAllowed = (method, pathname) => neededLevel(method, pathname) !== null;
 
 // The largest body a phone may send with an engine call
@@ -661,7 +660,8 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
       const api = apiFor(device); if (!api.url || !(await engineReady())) return send(res, 503, { error: 'engine-not-ready', pc_name: pcName, version });
       return send(res, 200, { ...keys.hello(device, req), pc_name: pcName, version, device_id: device.id, signed_in: Boolean(api.token), level, away: Boolean(state.away && device.away),
         via_relay: viaRelay, via: viaDirect ? 'direct' : viaRelay ? 'relay' : 'home', direct: Boolean(direct && relayAllowsDirect && state.away && device.away),
-        ...relayTell(device, state.away && device.away, relayUrl) });
+        ...relayTell(device, state.away && device.away, relayUrl),
+        features: ['answer_reports'] }); // what this PC offers beyond the first version: "Report this answer"
     }
     // the direct way (phone-direct.js): a key for this phone and the ways this PC offers; asked through a connection the
     // phone already has (the relay, end to end encrypted), so the relay never sees an address or a key
