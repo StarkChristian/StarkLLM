@@ -12,7 +12,7 @@
     <string name="several_accounts">StarkLLM en el ordenador no tiene ninguna cuenta con sesión iniciada para este dispositivo. Abra StarkLLM en el ordenador e inicie sesión. Si el ordenador tiene varias cuentas, vuelva a vincular el dispositivo mientras su cuenta tiene la sesión iniciada en el ordenador.</string>
     <string name="unpair">Desvincular este dispositivo</string>
     <string name="unpair_confirm">Para volver a usar StarkLLM necesitará un código QR nuevo del ordenador. Quite también este dispositivo en el ordenador, en Ajustes &gt; Teléfono.</string>
-    <string name="error_not_allowed">El ordenador no lo permite para este dispositivo. Puede cambiarlo en el ordenador, en Ajustes &gt; Teléfono.</string>
+    <string name="error_not_allowed">El ordenador no lo permite para este dispositivo. Puede cambiarlo en el ordenador, en Ajustes &gt; Teléfono. Elija allí «Preguntar y enviar documentos».</string>
     <string name="share_not_paired">Vincule primero este dispositivo con su ordenador.</string>
     <string name="this_phone_may">Este dispositivo puede</string>
     <string name="action_offline_confirm">StarkLLM en el ordenador rechaza entonces las conexiones nuevas y corta la de este dispositivo. Para volver a usar el dispositivo, vuelva a activar la conexión en el ordenador (Ajustes &gt; Privacidad y permisos).</string>
@@ -41,4 +41,9 @@
     <string name="privacy_switch_note">El dispositivo solo puede hacerlo más privado. Para volver, cámbielo en el ordenador.</string>
     <string name="language_system">Idioma del dispositivo</string>
     <string name="deadlines_kept">Guardado en este dispositivo. Puede estar desactualizado.</string>
+    <string name="pair_allow_title">Permitir este dispositivo en el ordenador</string>
+    <string name="pair_allow_body">StarkLLM en el ordenador muestra el nombre de este dispositivo y un código. Haga clic allí en «Permitir» solo si es el mismo código:</string>
+    <string name="error_pair_refused">Este dispositivo no se permitió en el ordenador. Para volver a intentarlo, muestre allí un código QR nuevo.</string>
+    <string name="error_pair_busy">El ordenador ya está preguntando por otro dispositivo. Responda allí a esa solicitud y vuelva a intentarlo.</string>
+    <string name="pc_unreachable_no_internet">No disponible · este dispositivo no tiene internet</string>
 </resources>

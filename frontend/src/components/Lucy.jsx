@@ -72,7 +72,7 @@ export function LucyGuide() {
   const [index, setIndex] = useState(0);
   if (!visible || done) return null;
   const steps = [
-    t('Hi, I am Lucy! I read your letters and documents here on this PC. Nothing is sent anywhere.'),
+    t('Hi, I am Lucy! I read your letters and documents here on this computer. Nothing is sent anywhere.'),
     t('Add a letter, a scan or a photo. I find the sender, the dates and the amounts, and show you the line they stand on.'),
     t('Open the Inbox to check what I read. Click a value and you see it on the page. If a date is unclear, I ask you instead of guessing.'),
   ];
@@ -104,7 +104,7 @@ export function LucyWelcome() {
     <aside className={styles.helper} aria-label={t('First steps with Lucy')}>
       <LucyFigure state="wave" />
       <div className={styles.bubble} role="status">
-        <p>{t('Hi, I am Lucy, and I am here to help. Questions like “How do I…?” are answered in the help: press ? on any page, or F1. It works right here on this PC, without the internet.')}</p>
+        <p>{t('Hi, I am Lucy, and I am here to help. Questions like “How do I…?” are answered in the help: press ? on any page, or F1. It works right here on this computer, without the internet.')}</p>
         <span className={styles.buttons}>
           <button onClick={() => { dismissWelcome(); openHelp(); }}>{t('Help centre')}</button>
           <button className={styles.primary} onClick={() => dismissWelcome()}>{t('Got it')}</button>

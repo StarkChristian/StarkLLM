@@ -74,7 +74,7 @@
     <string name="nav_settings">Настройки</string>
     <string name="recent">Недавние</string>
     <string name="not_connected">Не подключено</string>
-    <string name="error_not_allowed">Компьютер не разрешает это этому телефону. Это можно изменить на компьютере в разделе «Настройки &gt; Телефон».</string>
+    <string name="error_not_allowed">Компьютер не разрешает это этому телефону. Это можно изменить на компьютере в разделе «Настройки &gt; Телефон». Выберите там «Спрашивать и отправлять документы».</string>
     <string name="share_title">Отправить в StarkLLM</string>
     <string name="share_not_paired">Сначала привяжите этот телефон к компьютеру.</string>
     <string name="lock_title">StarkLLM заблокирован</string>
@@ -334,6 +334,13 @@
     <string name="language">Язык</string>
     <string name="language_system">Язык телефона</string>
     <string name="pc_checking">Подключение…</string>
+    <string name="pc_checking_away">Подключение вне дома…</string>
+    <string name="pc_unreachable_pc_not_online">Недоступен · компьютер не в сети (в спящем режиме, выключен или StarkLLM закрыт)</string>
+    <string name="pc_unreachable_no_internet">Недоступен · на этом телефоне нет интернета</string>
+    <string name="pc_unreachable_relay_down">Недоступен · ретранслятор StarkLLM не отвечает</string>
+    <string name="pc_not_online_short">Компьютер не в сети</string>
+    <string name="no_internet_short">Нет интернета</string>
+    <string name="relay_down_short">Ретранслятор не отвечает</string>
     <string name="pc_unreachable">Недоступен</string>
     <string name="pc_engine_down">Компьютер доступен · StarkLLM запускается или остановлен</string>
     <string name="pc_engine_down_short">StarkLLM не готов</string>
@@ -368,4 +375,12 @@
     <string name="report_send_also">Также отправить эту жалобу в StarkLLM</string>
     <string name="report_send_question">Приложить мой вопрос</string>
     <string name="report_send_preview">Будет отправлен именно этот текст:</string>
+    <string name="error_too_many_tries">С этого устройства было слишком много неверных попыток. Компьютер снова примет его примерно через 10 минут.</string>
+    <string name="pc_too_many_tries">Компьютер доступен · слишком много неверных попыток</string>
+    <string name="pc_too_many_tries_short">Слишком много неверных попыток</string>
+    <string name="pair_allow_title">Разрешить этот телефон на компьютере</string>
+    <string name="pair_allow_body">StarkLLM на компьютере показывает имя этого телефона и код. Нажмите там «Разрешить», только если код тот же:</string>
+    <string name="error_pair_refused">Этот телефон не был разрешён на компьютере. Чтобы попробовать снова, покажите там новый QR-код.</string>
+    <string name="error_pair_timeout">На компьютере вовремя не нажали «Разрешить». Покажите там новый QR-код и попробуйте снова.</string>
+    <string name="error_pair_busy">Компьютер уже спрашивает о другом телефоне. Ответьте там на этот запрос, затем попробуйте снова.</string>
 </resources>
