@@ -40,8 +40,9 @@ test('the QR code and the link are the same text, with one use and five minutes 
   const link = desktop('phonelink.js');
   assert.match(link, /const PAIR_MS = 5 \* 60 \* 1000;/);
   assert.match(link, /return \{ uri: pairingUri\(/, 'startPairing hands out the link');
-  // one use: a right code closes the pairing before the phone is added
-  assert.match(link, /const session = pairing\.session \|\| '';(\s+const \w+ = pairing\.\w+;)*\s+pairing = null;/);
+  // one use: once the person at the computer answered, the pairing is closed before the phone is added
+  assert.match(link, /if \(pairing === held\) pairing = null;\s+if \(outcome !== 'allow'\)/);
+  assert.match(link, /const session = held\.session \|\| '';/);
   assert.match(desktop('main.js'), /\{ \.\.\.p, qr: qrMatrix\(p\.uri\) \}/, 'the QR code is drawn from the same uri');
 });
 

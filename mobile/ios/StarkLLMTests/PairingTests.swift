@@ -144,6 +144,44 @@ struct PairingTests {
         #expect(links.current?.addresses == ["10.0.0.5", "192.168.0.47"])
     }
 
+    @Test func anotherIdAtTheRelayIsKeptForThatPcOnly() throws {
+        let links = store()
+        let a = String(repeating: "A", count: 22), b = String(repeating: "B", count: 22), other = String(repeating: "C", count: 43)
+        let relay = "wss://relay.starkllm.com"
+        try links.save(PairedPC(pcName: "Home", addresses: ["10.0.0.5"], port: 1, fingerprint: other, deviceID: "d",
+                                relayURL: relay, relayID: a), token: "T")
+        try links.save(PairedPC(pcName: "PC", addresses: ["10.0.0.6"], port: 1, fingerprint: fp, deviceID: "d",
+                                relayURL: relay, relayID: a), token: "T")
+        try links.setRelayIDs(try #require(RelayIDs(current: b, earlier: a)), for: fp)
+        #expect(links.current?.relayID == b && links.current?.earlierRelayID == a)
+        #expect(links.current.flatMap(links.token(for:)) == "T", "no new pairing")
+        let home = try #require(links.all.first { $0.id == other })
+        #expect(home.relayID == a && home.earlierRelayID == nil)
+
+        // pairing again takes what the code says
+        try links.save(PairedPC(pcName: "PC", addresses: ["10.0.0.6"], port: 1, fingerprint: fp, deviceID: "d2",
+                                relayURL: relay, relayID: b), token: "T2")
+        #expect(links.current?.relayID == b && links.current?.earlierRelayID == nil)
+
+        // a pairing with a relay keeps its address
+        try links.setRelayIDs(try #require(RelayIDs(current: a)), url: "wss://other.example.com", for: fp)
+        #expect(links.current?.relayURL == relay && links.current?.relayID == a)
+
+        // a pairing without the relay stays without, until the PC names the address too
+        try links.save(PairedPC(pcName: "PC", addresses: ["10.0.0.6"], port: 1, fingerprint: fp, deviceID: "d3"), token: "T3")
+        try links.setRelayIDs(try #require(RelayIDs(current: b)), for: fp)
+        #expect(links.current?.relayID == nil)
+        try links.setRelayIDs(try #require(RelayIDs(current: b)), url: relay, for: fp)
+        #expect(links.current?.relayURL == relay && links.current?.relayID == b && links.current?.earlierRelayID == nil)
+        #expect(links.current.flatMap(links.token(for:)) == "T3" && links.all.count == 2, "no new pairing")
+    }
+
+    @Test func aPairingOfAnEarlierVersionIsRead() throws {
+        let old = #"{"pcName":"PC","addresses":["10.0.0.5"],"port":1,"fingerprint":"F","deviceID":"d","relayURL":"wss://relay.starkllm.com","relayID":"R"}"#
+        let pc = try JSONDecoder().decode(PairedPC.self, from: Data(old.utf8))
+        #expect(pc.relayID == "R" && pc.earlierRelayID == nil)
+    }
+
     private func store(vault: TokenVault = MemoryVault()) -> LinkStore {
         LinkStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), vault: vault)
     }

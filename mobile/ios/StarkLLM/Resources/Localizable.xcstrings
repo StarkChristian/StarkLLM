@@ -10631,6 +10631,96 @@
         }
       }
     },
+    "error_too_many_tries": {
+      "comment": "New on iOS (no Android text yet).",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏صدرت محاولات خاطئة كثيرة جدًا من هذا الجهاز. سيقبل الكمبيوتر هذا الجهاز مجددًا بعد نحو 10 دقائق."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von diesem Gerät kamen zu viele Fehlversuche. Der Computer nimmt es nach etwa 10 Minuten wieder an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There were too many wrong tries from this device. The computer accepts it again after about 10 minutes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hubo demasiados intentos fallidos desde este dispositivo. El ordenador volverá a aceptarlo dentro de unos 10 minutos."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏از این دستگاه تلاش‌های اشتباه زیادی انجام شد. رایانه پس از حدود ۱۰ دقیقه دوباره این دستگاه را می‌پذیرد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il y a eu trop de tentatives incorrectes depuis cet appareil. L'ordinateur l'acceptera de nouveau dans environ 10 minutes."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस डिवाइस से बहुत ज़्यादा ग़लत कोशिशें हुईं। कंप्यूटर लगभग 10 मिनट बाद इसे फिर से स्वीकार करेगा।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terlalu banyak percobaan yang salah dari perangkat ini. Komputer akan menerimanya lagi setelah sekitar 10 menit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ci sono stati troppi tentativi errati da questo dispositivo. Il computer lo accetterà di nuovo tra circa 10 minuti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスからの失敗した試行が多すぎます。約10分後に、パソコンは再びこのデバイスを受け付けます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Houve tentativas erradas demais a partir deste dispositivo. O computador volta a aceitá-lo em cerca de 10 minutos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С этого устройства было слишком много неверных попыток. Компьютер снова примет его примерно через 10 минут."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cihazdan çok fazla hatalı deneme yapıldı. Bilgisayar yaklaşık 10 dakika sonra bu cihazı yeniden kabul eder."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备的错误尝试次数过多。大约 10 分钟后，电脑会重新接受此设备。"
+          }
+        }
+      }
+    },
     "error_unpaired_ios": {
       "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",
@@ -20193,6 +20283,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "电脑不连接互联网，也不接受此设备。在电脑上切回“已联网”之前，您的问题会在这里等待（设置 > 隐私和权限）。"
+          }
+        }
+      }
+    },
+    "pc_too_many_tries": {
+      "comment": "New on iOS (no Android text yet).",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏الكمبيوتر متاح · محاولات خاطئة كثيرة جدًا"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computer erreichbar · zu viele Fehlversuche"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computer reachable · too many wrong tries"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenador disponible · demasiados intentos fallidos"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏رایانه در دسترس است · تلاش‌های اشتباه زیاد"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordinateur joignable · trop de tentatives incorrectes"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कंप्यूटर से संपर्क है · बहुत ज़्यादा ग़लत कोशिशें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer dapat dijangkau · terlalu banyak percobaan yang salah"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computer raggiungibile · troppi tentativi errati"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パソコンに接続できます · 失敗した試行が多すぎます"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computador acessível · tentativas erradas demais"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компьютер доступен · слишком много неверных попыток"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayara ulaşılabiliyor · çok fazla hatalı deneme"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑可连接 · 错误尝试次数过多"
           }
         }
       }
@@ -29832,6 +30012,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "StarkLLM 在文档中没有找到这些引用的文字。在依赖它们之前请先核实："
+          }
+        }
+      }
+    },
+    "upload_cut": {
+      "comment": "New on iOS (no Android text yet).",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏انقطع الاتصال أثناء إرسال الملف."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Verbindung wurde unterbrochen, während die Datei gesendet wurde."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The connection was interrupted while the file was being sent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La conexión se interrumpió mientras se enviaba el archivo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏هنگام ارسال فایل، اتصال قطع شد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La connexion a été interrompue pendant l'envoi du fichier."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फ़ाइल भेजते समय कनेक्शन टूट गया।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koneksi terputus saat file sedang dikirim."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La connessione si è interrotta durante l'invio del file."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルの送信中に接続が中断されました。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A conexão foi interrompida enquanto o arquivo era enviado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Соединение прервалось во время отправки файла."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosya gönderilirken bağlantı kesildi."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送文件时连接中断。"
           }
         }
       }

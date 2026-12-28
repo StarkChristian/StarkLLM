@@ -44,8 +44,8 @@ object Relay {
     val ID = Regex("^[A-Za-z0-9_-]{22,64}$")
 }
 
-class RelaySocketFactory(private val relayUrl: String, private val id: String, private val ws: OkHttpClient) : SocketFactory() {
-    override fun createSocket(): Socket = RelaySocket(relayUrl, id, ws)
+class RelaySocketFactory(private val relayUrl: String, private val ids: RelayIds, private val ws: OkHttpClient) : SocketFactory() {
+    override fun createSocket(): Socket = RelaySocket(relayUrl, ids, ws)
     override fun createSocket(host: String?, port: Int): Socket = createSocket().also { it.connect(InetSocketAddress.createUnresolved(host, port)) }
     override fun createSocket(host: String?, port: Int, localHost: InetAddress?, localPort: Int): Socket = createSocket(host, port)
     override fun createSocket(host: InetAddress?, port: Int): Socket = createSocket().also { it.connect(InetSocketAddress(host, port)) }
@@ -55,12 +55,20 @@ class RelaySocketFactory(private val relayUrl: String, private val id: String, p
 /** the relay's answer when the PC is not there: off, not allowed away from home, or not running */
 class RelayClosedException(val status: Int, message: String) : IOException(message)
 
+/** the relay's close code when the PC did not open the phone's stream in its time (relay/server.js, pcWaitMs) */
+internal const val RELAY_PC_DID_NOT_OPEN = 4504
+
 private val EOF = ByteArray(0)
 
-class RelaySocket(private val relayUrl: String, private val id: String, private val client: OkHttpClient) : Socket() {
+class RelaySocket(private val relayUrl: String, private val ids: RelayIds, private val client: OkHttpClient) : Socket() {
     private val incoming = LinkedBlockingQueue<ByteArray>()
-    private val ready = CountDownLatch(1)
+    @Volatile private var ready = CountDownLatch(1)
+    /** the try in progress: what an earlier WebSocket still says is not heard */
+    @Volatile private var attempt = 0
     @Volatile private var ws: WebSocket? = null
+    /** the relay id this socket was opened with: the PC's answers over it are told to [RelayIds.answered] */
+    @Volatile var openedWith: String? = null
+        private set
     @Volatile private var failure: IOException? = null
     @Volatile private var connected = false
     @Volatile private var closed = false
@@ -68,28 +76,59 @@ class RelaySocket(private val relayUrl: String, private val id: String, private 
 
     override fun connect(endpoint: SocketAddress?) = connect(endpoint, 0)
 
+    /**
+     * Opens the relay with the pairing's id; a relay that does not know it (404: the phone's own id is not registered
+     * yet) is asked once with the id before it ([RelayIds]). Any other answer is final for this try. When both are
+     * unknown, the first answer is the one.
+     */
     override fun connect(endpoint: SocketAddress?, timeout: Int) {
+        val tries = ids.list()
+        var first: RelayClosedException? = null
+        for ((n, id) in tries.withIndex()) {
+            try {
+                open(id, timeout)
+                openedWith = id
+                connected = true
+                return
+            } catch (e: RelayClosedException) {
+                if (e.status != 404) throw e
+                if (first == null) first = e
+                if (n == tries.lastIndex) throw first
+            }
+        }
+        throw IOException("no relay id")
+    }
+
+    private fun open(id: String, timeout: Int) {
+        val mine = ++attempt
+        if (closed) throw IOException("The relay connection is closed")      // closed between two tries: no second one
+        incoming.clear()
+        failure = null
+        ready = CountDownLatch(1)
         val request = Request.Builder().url("${relayUrl.trimEnd('/')}/v1/phone?id=$id").build()
         ws = client.newWebSocket(request, object : WebSocketListener() {
             override fun onMessage(webSocket: WebSocket, text: String) {
-                if (text.contains("\"ready\"")) ready.countDown()
+                if (mine == attempt && text.contains("\"ready\"")) ready.countDown()
             }
 
             override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
-                if (bytes.size > 0) incoming.put(bytes.toByteArray())
+                if (mine == attempt && bytes.size > 0) incoming.put(bytes.toByteArray())
             }
 
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
                 webSocket.close(1000, null)
-                end(null)
+                // before "ready": the relay closed it because the PC did not take this phone (asleep, or just gone)
+                if (mine == attempt) end(if (!connected && code == RELAY_PC_DID_NOT_OPEN) RelayClosedException(code, "relay $code") else null)
             }
 
-            override fun onClosed(webSocket: WebSocket, code: Int, reason: String) = end(null)
+            override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+                if (mine == attempt) end(null)
+            }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                 val status = response?.code ?: 0
                 response?.close()
-                end(if (status > 0) RelayClosedException(status, "relay $status") else IOException(t.message ?: "relay", t))
+                if (mine == attempt) end(if (status > 0) RelayClosedException(status, "relay $status") else IOException(t.message ?: "relay", t))
             }
         })
         val wait = if (timeout > 0) timeout.toLong() else 20_000L
@@ -98,7 +137,6 @@ class RelaySocket(private val relayUrl: String, private val id: String, private 
             throw failure ?: SocketTimeoutException("The relay did not connect the PC in time")
         }
         failure?.let { throw it }
-        connected = true
     }
 
     private fun end(e: IOException?) {
@@ -169,7 +207,8 @@ class RelaySocket(private val relayUrl: String, private val id: String, private 
     override fun close() {
         if (closed) return
         closed = true
-        ws?.close(1000, null)
-        incoming.offer(EOF)
+        // before the relay connected the PC: the handshake is dropped, and a connect() that waits for it ends at once
+        if (connected) ws?.close(1000, null) else ws?.cancel()
+        end(IOException("The relay connection is closed"))
     }
 }

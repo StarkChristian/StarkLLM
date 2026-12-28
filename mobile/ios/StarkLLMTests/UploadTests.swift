@@ -47,6 +47,40 @@ struct UploadTests {
         #expect(pc.notice == nil && !FileManager.default.fileExists(atPath: file.url.path))
     }
 
+    @Test func aCutUploadIsSentAgainWithTheSameFile() async throws {
+        let service = FakeChat()
+        service.uploadFails = .unreachable
+        let pc = model(service)
+        let file = try UploadFile.from(try source("a.txt", Data([1])))
+        let upload = UploadModel(name: "a.txt", workspace: letters)
+        upload.start(file, pc: pc, poll: .milliseconds(5))
+        // the PC answers again: not "cannot be reached"
+        await until { upload.phase == .cut(String(localized: "upload_cut")) }
+        #expect(pc.hello?.signedIn == true && pc.notice == nil && !upload.isSending)
+        #expect(FileManager.default.fileExists(atPath: file.url.path))
+        service.uploadFails = nil
+        upload.sendAgain(pc: pc, poll: .milliseconds(5))
+        upload.sendAgain(pc: pc)       // a second tap does nothing
+        await until { upload.phase == .ready }
+        #expect(service.uploaded.count == 2 && !FileManager.default.fileExists(atPath: file.url.path))
+    }
+
+    @Test func aCutUploadSaysThatThePcIsAwayAndClosingDeletesTheFile() async throws {
+        let service = FakeChat()
+        service.uploadFails = .unreachable
+        service.helloFails = .unreachable
+        let pc = model(service)
+        let file = try UploadFile.from(try source("a.txt", Data([1])))
+        let upload = UploadModel(name: "a.txt", workspace: letters)
+        upload.start(file, pc: pc)
+        await until { upload.phase == .cut(PairingModel.text(for: .unreachable)) }
+        #expect(pc.hello == nil && pc.notice == nil && FileManager.default.fileExists(atPath: file.url.path))
+        upload.cancel()
+        #expect(!FileManager.default.fileExists(atPath: file.url.path))
+        upload.sendAgain(pc: pc)
+        #expect(service.uploaded.count == 1)
+    }
+
     @Test func cancelStopsAndLeavesNothing() async throws {
         let service = FakeChat()
         service.uploadHangs = true
