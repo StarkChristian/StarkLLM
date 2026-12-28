@@ -649,13 +649,16 @@ def _left_out_files(labels: list, order: dict) -> list:
 
 
 def _with_left_out_note(head: list, labels: list, order: dict) -> list:
-    """The model is told which documents it does not see in full (left_out_notice.MODEL_NOTE), after the last system
-    message's documents."""
+    """The model is told which documents it does not see in full (left_out_notice.MODEL_NOTE), right after the last
+    block of documents; the text of the system prompt after the documents stays where it is."""
     from app.services.left_out_notice import model_note
     note = model_note(_left_out_files(labels, order))
     for hi in range(len(head) - 1, -1, -1):
-        if note and isinstance(head[hi].get("content"), str) and _data_blocks(head[hi]["content"]):
-            return head[:hi] + [dict(head[hi], content=head[hi]["content"] + note)] + head[hi + 1:]
+        text = head[hi].get("content")
+        blocks = _data_blocks(text) if note and isinstance(text, str) else []
+        if blocks:
+            end = blocks[-1].end()
+            return head[:hi] + [dict(head[hi], content=text[:end] + note.rstrip("\n") + text[end:])] + head[hi + 1:]
     return head
 
 
