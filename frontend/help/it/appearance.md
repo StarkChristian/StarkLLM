@@ -4,7 +4,7 @@ summary: Cambi il tema dei colori e la dimensione del testo, mostri o nasconda L
 keywords: tema, temi, colore, colori, modalità scura, modalità chiara, contrasto elevato, dimensione carattere, dimensione testo, Lucy, lingua, lingua interfaccia, traduzione, calendario, egira solare, data persiana, egira, gregoriano, da destra a sinistra
 ---
 
-Può cambiare l'aspetto di StarkLLM e la lingua in cui si esprime. Le Sue scelte vengono conservate su questo PC.
+Può cambiare l'aspetto di StarkLLM e la lingua in cui si esprime. Le Sue scelte vengono conservate su questo computer.
 
 ## Temi e dimensione del testo {#themes}
 

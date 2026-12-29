@@ -25,6 +25,9 @@ for dev in $devices; do
     # the iPad's status bar shows the date in the system language: the simulator speaks the language of the pictures
     xcrun simctl spawn "$dev" defaults write -g AppleLanguages -array "$lang"
     xcrun simctl spawn "$dev" defaults write -g AppleLocale -string "$lang"
+    # an iPad shows the app over the whole screen ("Full Screen Apps"), without the corner that resizes a window
+    xcrun simctl spawn "$dev" defaults write com.apple.springboard SBChamoisWindowingEnabled -bool NO
+    xcrun simctl spawn "$dev" defaults write com.apple.springboard SBMedusaMultitaskingEnabled -bool NO
     xcrun simctl shutdown "$dev"; xcrun simctl boot "$dev"; xcrun simctl bootstatus "$dev" -b >/dev/null
     xcrun simctl status_bar "$dev" override --time "9:41" --batteryState discharging --batteryLevel 100 --wifiBars 3 --cellularMode notSupported
     rb="$work/$lang-$dev.xcresult"
