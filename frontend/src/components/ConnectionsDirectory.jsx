@@ -74,7 +74,8 @@ function sheetRows(e) {
   const folders = e.fields.some((f) => f.kind === 'folder');
   const secrets = e.fields.some((f) => f.kind === 'secret');
   const reach = [folders ? t('Only the folders you choose.') : '',
-    e.network === 'offline' ? t('No internet.') : e.network === 'lan' ? t('Your home network, not the internet.') : t('The internet.'),
+    e.network === 'offline' ? t('No internet.') : e.internet ? t('Your home network, or your own server on the internet (only with https).')
+      : e.network === 'lan' ? t('Your home network, not the internet.') : t('The internet.'),
     e.blockedOnline ? t('Its tools for {services} cannot be turned on.', { services: e.blockedOnline }) : ''].filter(Boolean).join(' ');
   const runs = e.startsProgram ? t('On this computer, with the programs StarkLLM brings along')
     : e.network === 'lan' ? t('On a device in your home network') : e.network === 'cloud' ? t('At the service, over the internet') : t('In another app on this computer');
@@ -217,7 +218,7 @@ export default function ConnectionsDirectory({ onOpenSettings }) {
             <p className={styles.desc}>{e.description}</p>
             {e.needsApp && <p className={styles.needs} title={e.needsApp}>{t('Needs: {app}', { app: e.needsApp })}</p>}
             <div className={styles.tags}>
-              <span className={`${styles.tag} ${styles[`net_${e.network}`] || ''}`}>{(NETWORK_TEXT[e.network] || NETWORK_TEXT.offline)()}</span>
+              <span className={`${styles.tag} ${styles[`net_${e.network}`] || ''}`}>{e.internet ? t('Home network or internet') : (NETWORK_TEXT[e.network] || NETWORK_TEXT.offline)()}</span>
               {(e.fields || []).some((f) => f.kind === 'secret') && <span className={styles.tag}>{t('Key or password needed')}</span>}
             </div>
             <div className={styles.foot}>

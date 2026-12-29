@@ -464,5 +464,6 @@
   "Nothing is downloaded: StarkLLM connects to the address below.": "Tidak ada yang diunduh: StarkLLM terhubung ke alamat di bawah.",
   "Then the models it needs, from {host}": "Lalu model yang diperlukannya, dari {host}",
   "Download about {download}; about {disk} on this computer": "Unduhan sekitar {download}; sekitar {disk} di komputer ini",
-  "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "Tidak ada teks yang ditemukan dalam dokumen ini. Halamannya mungkin hasil pindai atau gambar: tambahkan file langsung ke StarkLLM, yang dapat membacanya."
+  "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "Tidak ada teks yang ditemukan dalam dokumen ini. Halamannya mungkin hasil pindai atau gambar: tambahkan file langsung ke StarkLLM, yang dapat membacanya.",
+  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "Alamat ini ada di internet, bukan di jaringan rumah Anda. Program terhubung ke sana, hanya dengan https."
 }

@@ -3431,5 +3431,10 @@
   "Models": "النماذج",
   "From {host}, only when installing. Then it works without the internet.": "من {host}، عند التثبيت فقط. بعد ذلك يعمل دون إنترنت.",
   "Space needed": "المساحة المطلوبة",
-  "About {disk} on this computer, download about {download}": "نحو {disk} على هذا الحاسوب، والتنزيل نحو {download}"
+  "About {disk} on this computer, download about {download}": "نحو {disk} على هذا الحاسوب، والتنزيل نحو {download}",
+  "An address on the internet must start with https://.": "يجب أن يبدأ العنوان على الإنترنت بـ https://‎.",
+  "Your home network, or your own server on the internet (only with https).": "شبكتك المنزلية، أو خادمك الخاص على الإنترنت (عبر https فقط).",
+  "Home network or internet": "الشبكة المنزلية أو الإنترنت",
+  "on the internet": "على الإنترنت",
+  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "هذا الاتصال يغادر هذا الكمبيوتر: إنه يتواصل مع جهاز على شبكتك المنزلية أو مع خادمك الخاص على الإنترنت. وهو مدرج في الإعدادات › الخصوصية والأذونات."
 }

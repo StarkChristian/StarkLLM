@@ -3431,5 +3431,10 @@
   "Models": "Modelos",
   "From {host}, only when installing. Then it works without the internet.": "De {host}, só ao instalar. Depois funciona sem internet.",
   "Space needed": "Espaço necessário",
-  "About {disk} on this computer, download about {download}": "Cerca de {disk} neste computador, download de cerca de {download}"
+  "About {disk} on this computer, download about {download}": "Cerca de {disk} neste computador, download de cerca de {download}",
+  "An address on the internet must start with https://.": "Um endereço na internet deve começar com https://.",
+  "Your home network, or your own server on the internet (only with https).": "Sua rede doméstica, ou seu próprio servidor na internet (somente com https).",
+  "Home network or internet": "Rede doméstica ou internet",
+  "on the internet": "na internet",
+  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "Esta conexão sai deste computador: ela se comunica com um dispositivo da sua rede doméstica ou com o seu próprio servidor na internet. Ela aparece em Configurações › Privacidade e permissões."
 }

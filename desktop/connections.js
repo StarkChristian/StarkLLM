@@ -37,6 +37,7 @@ const cat = () => {
   return catalog;
 };
 const findEntry = (id) => cat().entries.find((e) => e.id === id);
+const onInternet = (entry, form) => core.onInternet(entry, form.values);
 
 // ends a program together with everything it started; endGroup: of guardGroup (macOS, Linux)
 function endProgram(child, endGroup) {
@@ -169,13 +170,13 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
     if (!confirm || !(await confirm.installAdvanced({ name: core.text(entry.name, lang, cat().texts), publisher: entry.publisher, pkg, args: form.args, env: form.env }))) return { error: 'cancelled' };
   } else if (form.unlocked.length) {
     const folders = (entry.fields || []).filter((f) => f.kind === 'folder' && form.values[f.id]).map((f) => form.values[f.id]);
-    if (!confirm || !(await confirm.installWritable({ name: core.text(entry.name, lang, cat().texts), folders, args: form.args, env: form.env }))) return { error: 'cancelled' };
+    if (!confirm || !(await confirm.installWritable({ name: core.text(entry.name, lang, cat().texts), folders, args: form.args, env: form.env, internet: onInternet(entry, form) }))) return { error: 'cancelled' };
   } else {
     // every other installation asks too: the program comes from another publisher (docs/connections.md)
     const folders = (entry.fields || []).filter((f) => f.kind === 'folder' && form.values[f.id]).map((f) => form.values[f.id]);
     const address = (entry.fields || []).filter((f) => f.kind === 'url' && form.values[f.id]).map((f) => form.values[f.id])[0] || entry.url || '';
     const pkg = entry.package && entry.package.name ? `${entry.package.name} ${entry.package.version}` : '';
-    if (!confirm || !(await confirm.installEntry({ name: core.text(entry.name, lang, cat().texts), publisher: entry.publisher, pkg, source: core.sourceOf(entry), builtin: (entry.package || {}).runtime === 'builtin', address, folders, setupSource: core.setupSourceOf(entry), sizeMb: (entry.package || {}).sizeMb || null }))) return { error: 'cancelled' };
+    if (!confirm || !(await confirm.installEntry({ name: core.text(entry.name, lang, cat().texts), publisher: entry.publisher, pkg, source: core.sourceOf(entry), builtin: (entry.package || {}).runtime === 'builtin', address, folders, setupSource: core.setupSourceOf(entry), sizeMb: (entry.package || {}).sizeMb || null, internet: onInternet(entry, form) }))) return { error: 'cancelled' };
   }
   // the same entry once more (a second folder or repository) while the first one runs: its program is there already, and
   // replacing it would delete the files under the running one. Another version: the running ones stop for the installation.
@@ -226,6 +227,7 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
     secretEnv: form.secretEnv,
     secretHeaders: form.secretHeaders,
     allowLan: Boolean(entry.allowLan),
+    ...(onInternet(entry, form) ? { onInternet: true } : {}),
     tls: entry.tls || '',
     rules: { tiers: entry.tiers, defaultTier: entry.defaultTier, blockedTools: entry.blockedTools, untrustedOutput: entry.untrustedOutput, ...(entry.argRules ? { argRules: entry.argRules } : {}), ...(entry.emptyResult ? { emptyResult: entry.emptyResult } : {}) },
     readOnly: Boolean(entry.readOnlyByDefault) && !form.unlocked.includes('write'),

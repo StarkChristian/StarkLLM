@@ -3431,5 +3431,10 @@
   "Models": "模型",
   "From {host}, only when installing. Then it works without the internet.": "来自 {host}，仅在安装时下载。之后无需联网即可工作。",
   "Space needed": "所需空间",
-  "About {disk} on this computer, download about {download}": "在这台电脑上约占 {disk}，下载约 {download}"
+  "About {disk} on this computer, download about {download}": "在这台电脑上约占 {disk}，下载约 {download}",
+  "An address on the internet must start with https://.": "互联网上的地址必须以 https:// 开头。",
+  "Your home network, or your own server on the internet (only with https).": "您的家庭网络，或您自己在互联网上的服务器（仅限 https）。",
+  "Home network or internet": "家庭网络或互联网",
+  "on the internet": "在互联网上",
+  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "此连接会离开这台电脑：它与您家庭网络中的设备或您自己在互联网上的服务器通信。它会列在“设置 › 隐私和权限”中。"
 }

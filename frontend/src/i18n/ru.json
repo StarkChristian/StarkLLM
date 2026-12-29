@@ -3431,5 +3431,10 @@
   "Models": "Модели",
   "From {host}, only when installing. Then it works without the internet.": "С {host}, только при установке. После этого работает без интернета.",
   "Space needed": "Нужно места",
-  "About {disk} on this computer, download about {download}": "Около {disk} на этом компьютере, загрузка около {download}"
+  "About {disk} on this computer, download about {download}": "Около {disk} на этом компьютере, загрузка около {download}",
+  "An address on the internet must start with https://.": "Адрес в интернете должен начинаться с https://.",
+  "Your home network, or your own server on the internet (only with https).": "Ваша домашняя сеть или ваш собственный сервер в интернете (только по https).",
+  "Home network or internet": "Домашняя сеть или интернет",
+  "on the internet": "в интернете",
+  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "Это подключение выходит за пределы этого компьютера: оно обращается к устройству в вашей домашней сети или к вашему собственному серверу в интернете. Оно указано в разделе «Настройки › Конфиденциальность и разрешения»."
 }

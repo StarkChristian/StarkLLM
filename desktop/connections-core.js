@@ -47,8 +47,10 @@ function isLocalized(value, texts) {
 // ── no connection may listen on every interface (0.0.0.0, ::) ──
 const ALL_INTERFACES = /(^|[^0-9.])0\.0\.0\.0([^0-9.]|$)|^\[?::\]?$|^\[::\](:\d+)?$/;
 
-// the address of an HTTP connection: this PC, or (only where the catalog allows it) the home network
-function checkUrl(url, { allowLan = false } = {}) {
+// the address of a connection: this PC, or (only where the catalog allows it) the home network; an address on the
+// internet only for a program that connects there itself (allowInternet: Nextcloud on the user's own server), and then
+// only with https
+function checkUrl(url, { allowLan = false, allowInternet = false } = {}) {
   let u;
   try {
     u = new URL(String(url || ''));
@@ -62,7 +64,17 @@ function checkUrl(url, { allowLan = false } = {}) {
   const zone = classify(host);
   if (zone === 'this_pc') return null;
   if (zone === 'lan' && allowLan) return null;
+  if (zone === 'internet' && allowInternet) return u.protocol === 'https:' ? null : 'needs-https';
   return zone === 'lan' ? 'lan-not-allowed' : 'not-local';
+}
+
+// true when the answer to an internet field is an address on the internet (said in the install question, shown in the list)
+function onInternet(entry, values = {}) {
+  if (!entry || !entry.allowInternet) return false;
+  return (entry.fields || []).some((f) => {
+    if (!f.internet || !values[f.id]) return false;
+    try { return classify(hostOf(new URL(String(values[f.id])).href)) === 'internet'; } catch { return false; }
+  });
 }
 
 // a configuration that would make a server listen on every interface is refused
@@ -149,6 +161,7 @@ function validateCatalog(cat) {
       if (f.unlocks && (f.kind !== 'checkbox' || !TIERS.includes(f.unlocks))) err(id, `field ${f.id} unlocks`);
       if (f.kind === 'secret' && !f.env && !f.header) err(id, `secret ${f.id} goes nowhere (env or header)`);
       if (f.env && !/^[A-Z_][A-Z0-9_]{0,63}$/.test(f.env)) err(id, `field ${f.id} env name`);
+      if (f.internet && (f.kind !== 'url' || !f.lan || !e.allowInternet)) err(id, `field ${f.id} internet needs a url field with lan and allowInternet`);
     }
     const placeholders = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
     for (const a of e.args || []) {
@@ -171,6 +184,10 @@ function validateCatalog(cat) {
       if (why) err(id, `url ${why}`);
     }
     if (e.allowLan && e.network !== 'lan') err(id, 'allowLan needs network "lan" (a privacy row)');
+    // the internet only for a program of its own that is handed the address, never for an HTTP connection of StarkLLM
+    if (e.allowInternet && (!e.allowLan || e.transport !== 'stdio' || e.url || !(e.fields || []).some((f) => f.internet))) {
+      err(id, 'allowInternet needs allowLan, a program (stdio) and an internet field (a privacy row)');
+    }
     const bind = checkBinding({ args: e.args || [], env: e.env || {} });
     if (bind) err(id, bind);
     // tiers
@@ -195,6 +212,7 @@ function formFor(entry, lang = 'en', texts = {}) {
     if (f.default !== undefined) out.default = f.default;
     if (f.kind === 'url') out.placeholder = String(f.default || 'http://127.0.0.1:8000');
     if (f.lan) out.lan = true;
+    if (f.internet) out.internet = true;
     if (f.unlocks) out.unlocks = f.unlocks;
     return out;
   });
@@ -237,7 +255,7 @@ function applyForm(entry, values = {}, { chosen = () => false } = {}) {
       if (!Number.isInteger(n) || n < 1 || n > 65535) { errors.push({ field: f.id, error: 'number' }); continue; }
     }
     if (f.kind === 'url') {
-      const why = checkUrl(s, { allowLan: Boolean(f.lan && entry.allowLan) });
+      const why = checkUrl(s, { allowLan: Boolean(f.lan && entry.allowLan), allowInternet: Boolean(f.internet && entry.allowInternet) });
       if (why) { errors.push({ field: f.id, error: why }); continue; }
     }
     if (f.kind === 'text' && s.length > 500) { errors.push({ field: f.id, error: 'invalid' }); continue; }
@@ -377,6 +395,7 @@ function catalogView(cat, lang = 'en', platform = process.platform, { all = fals
     lastUpdate: e.lastUpdate || '',
     homepage: e.homepage || '',
     network: e.network,
+    internet: Boolean(e.allowInternet),
     package: e.package && e.package.name ? `${e.package.name}@${e.package.version}` : (e.package && e.package.requires) || '',
     runtime: (e.package && e.package.runtime) || 'none',
     needsApp: e.needsApp ? text(e.needsApp, lang, texts) : '',
@@ -445,7 +464,7 @@ function missingArgsText(tool, missing, roots) {
 
 module.exports = {
   LANGS, TIERS, FIELD_KINDS, TAGS, CATALOG_FILE, EXACT_VERSION,
-  loadCatalog, validateCatalog, text, formFor, applyForm, checkUrl, checkBinding,
+  loadCatalog, validateCatalog, text, formFor, applyForm, checkUrl, checkBinding, onInternet,
   tierOf, guessTier, isUntrustedOutput, hashTool, pinTools, pinned, pinnedTexts, toolText, comparePins, canonical, catalogView, platformMarks, sourceOf, setupSourceOf, onPlatform, startsProgram, glob,
   rootsOf, fillToolArgs, confirmArg, missingArgsText, PATH_ARGS,
 };
