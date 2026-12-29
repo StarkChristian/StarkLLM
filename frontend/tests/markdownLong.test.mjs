@@ -26,3 +26,18 @@ test('very long text with addresses is rendered in a moment, and addresses in no
   assert.match(md.render('See https://example.org/a and [b](https://example.org/b).'), /href="https:\/\/example\.org\/a".*href="https:\/\/example\.org\/b"/s);
   assert.match(md.render('x'.repeat(30000) + ' [b](https://example.org/b)'), /href="https:\/\/example\.org\/b"/);
 });
+
+// newer link finders (linkify-it 6) have no pretest(); older ones do: the limit applies to what exists
+test('the length limit works with a link finder that has no pretest', async () => {
+  const { boundLinkify, LONGEST } = await import('../src/utils/boundLinkify.js');
+  const seen = [];
+  const linkify = { test: (t) => { seen.push('test'); return true; }, match: () => [{}], matchAtStart: () => null };
+  boundLinkify({ linkify });
+  assert.equal('pretest' in linkify, false);
+  assert.equal(linkify.test('a'), true);
+  assert.equal(linkify.test('a'.repeat(LONGEST + 1)), false);
+  assert.equal(linkify.match('a'.repeat(LONGEST + 1)), null);
+  const old = { pretest: () => true, test: () => true, match: () => [{}], matchAtStart: () => null };
+  boundLinkify({ linkify: old });
+  assert.equal(old.pretest('a'.repeat(LONGEST + 1)), false);
+});
