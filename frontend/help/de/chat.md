@@ -23,7 +23,7 @@ Daten und Wochentage in einer Antwort werden geprüft: Nennt das KI-Modell ein f
 
 Liegt ein Vertrag bei Ihren Dokumenten? Dann können Sie fragen: „Bis wann kann ich kündigen?“ Verlangt der Vertrag die Kündigung eine bestimmte Zeit vor seinem Ende, rechnet StarkLLM vom Enddatum im Vertrag zurück, nicht von heute an. Nennt der Vertrag kein eindeutiges Enddatum, rechnet StarkLLM keinen Tag aus: Bitte sehen Sie dann selbst im Vertrag nach.
 
-Steht ein Tag in einer Antwort im persischen und im gregorianischen Kalender und passen beide nicht zusammen, lässt StarkLLM das gregorianische Datum weg, wenn das persische in Ihren Nachrichten oder Dokumenten steht. Das persische Datum ändert es nie.
+Schreibt eine Antwort einen Tag im persischen und im gregorianischen Kalender, ist es derselbe Tag. Stammt der gregorianische Tag aus Ihren Dokumenten, aus Ihrer Nachricht oder aus einem Datum, das StarkLLM für diese Frage berechnet hat, steht daneben der persische Tag, der dazugehört; das gregorianische Datum bleibt, wie es ist. Stammt der persische Tag aus Ihren Nachrichten oder Dokumenten und der gregorianische daneben ist ein anderer Tag, lässt StarkLLM das gregorianische Datum weg.
 
 StarkLLM rechnet Daten selbst aus und überlässt das nicht dem KI-Modell: die Tage zwischen zwei Daten, die Tage bis zu einem Datum, eine Frist wie „innerhalb von 14 Tagen nach Erhalt“, Arbeitstage und Daten im persischen Kalender. Feiertage kennt es nicht, sie zählen deshalb als Arbeitstage. Bitte prüfen Sie ein wichtiges Datum am Brief.
 

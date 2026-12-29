@@ -27,6 +27,25 @@ Masaüstü uygulamasında kurulu modeller, web görevlerine ne kadar uygun olduk
 
 > **Not:** İndirme için gizlilik anahtarının **Bağlı** konumda olması gerekir. Bu bilgisayarda zaten bulunan modeller her modda çalışır. Modelleri yalnızca bu StarkLLM'in yöneticisi kurabilir veya silebilir; diğer hesaplar kurulu olanlar arasından seçim yapar.
 
+## Bulutta çalışan modeller {#cloud}
+
+Bazı modellerin adının yanında **Bulut** işaretini görürsünüz. Okumak için üzerine gelin: “Bu bilgisayarda değil, Ollama'nın sunucularında çalışır”. Böyle bir model yanıtı bilgisayarınızda üretmez: sorduklarınız, yanındaki metinle birlikte Ollama'nın sunucularına gönderilir. İşaretsiz bir model bu bilgisayarda çalışır. İşaret Model Merkezi'nde, ayarlarda, kenar çubuğunda ve sistem durumunda görünür. Ayrıca bkz. [üç gizlilik modu](help:privacy#levels).
+
+## Sansürsüz modeller {#uncensored}
+
+Model Merkezi'nin sonunda kapalı bir giriş vardır, **Sansürsüz modeller**: “Ret yapmayan modeller. Notlar ve modeller ayrı bir sayfada.” Hiçbir şey kendiliğinden açılmaz. **Sansürsüz** sayfasını açmak için girişe tıklayın (“Filtre yok. Sorumluluk sizde.”). Sayfada şu notlar bulunur:
+
+- **Bu nedir**: Bunlar, ret yanıtları başkaları tarafından kaldırılmış modellerdir. Hemen her şeye yanıt verirler; yanlış, zararlı veya yasa dışı şeylere de.
+- **Kim yaptı**: StarkLLM değil. StarkLLM yalnızca bu modellerin çalıştığı programdır. Yapan kişi her kartta yazar. Bu modelleri ne biz ne de asıl üretici denetler.
+- **Yasa**: Bu modeller, örneğin Ollama ve Hugging Face’te, açık bir lisansla herkese açık yayımlanır. Bu, her kullanımı yasal yapmaz. Yanıtlarla ne yapabileceğinize ülkenizin yasaları karar verir.
+- **Sizin sorumluluğunuz**: Ne sorduğunuza ve yanıtlarla ne yaptığınıza siz karar verirsiniz.
+- **Yalnızca yetişkinler için**: Bu modeller yetişkinler içindir. Çocukların bu bilgisayarı kullandığı evler için uygun değildir.
+- **Açık kalanlar**: StarkLLM’in göndermeden, ödemeden ve silmeden önce sorduğu sorular açık kalır. Model sizin bilgisayarınızda çalışır.
+
+Notların altında **Modeller**, bu bilgisayara uyan modelleri üreticisiyle ve bizim testimizle birlikte listeler. Ekran kartı olmayan veya 8 GB'tan az ekran belleği olan bir bilgisayarda sayfa şunu der: “Ekran kartı olmayan veya 8 GB'tan az ekran belleği olan bilgisayarlar için burada böyle bir model yok: denediğimiz küçük model, hayatı tehlikeye atabilecek yanıtlar verdi.”
+
+StarkLLM böyle bir modeli kendiliğinden asla seçmez ve önermez. Bu türden bir modelin yanında **sansürsüz** işareti bulunur. Birini kurmak için **Modeli Kur**'a basın. StarkLLM bir kez daha sorar (“Sansürsüz bir model kurulsun mu?”), “Sağlık, tıp veya araba kullanma soruları için uygun değildir: testimizde böyle bir model tehlikeli öneriler verdi.” uyarısını gösterir ve modeli ancak “Yetişkinim, bunu okudum ve bununla yaptığım her şeyden ben sorumluyum.” kutusunu işaretledikten sonra kurar. Sonrasında modeli kendiniz seçersiniz.
+
 ## Model Ayarları {#settings}
 
 **Ayarlar** > **Yanıtlar ve yapay zekâ modeli** bölümünü açın.

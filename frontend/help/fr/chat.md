@@ -23,7 +23,7 @@ Les dates et les jours de la semaine d'une réponse sont vérifiés : si le mod�
 
 Un contrat se trouve parmi vos documents ? Vous pouvez alors demander : « Jusqu'à quand puis-je résilier ? » Si le contrat exige un préavis avant sa fin, StarkLLM compte à rebours à partir de la date de fin écrite dans le contrat, et non à partir d'aujourd'hui. Si le contrat n'indique pas de date de fin claire, StarkLLM ne calcule aucun jour : veuillez alors consulter vous-même le contrat.
 
-Si une réponse écrit un jour dans le calendrier persan et dans le calendrier grégorien et que les deux ne correspondent pas, StarkLLM omet la date grégorienne lorsque la date persane figure dans vos messages ou vos documents. Il ne modifie jamais la date persane.
+Si une réponse écrit un jour dans le calendrier persan et dans le calendrier grégorien, les deux désignent le même jour. Lorsque le jour grégorien vient de vos documents, de votre message ou d'une date que StarkLLM a calculée pour cette question, le jour persan écrit à côté est celui qui lui correspond ; la date grégorienne reste telle quelle. Lorsque le jour persan vient de vos messages ou de vos documents et que le jour grégorien à côté est un autre jour, StarkLLM omet la date grégorienne.
 
 StarkLLM calcule lui-même les dates et ne laisse pas ce travail au modèle d'IA : les jours entre deux dates, les jours restants jusqu'à une date, un délai comme « dans les 14 jours suivant la réception », les jours ouvrés et les dates du calendrier persan. Il ne connaît pas les jours fériés : ils comptent donc comme des jours ouvrés. Vérifiez une date importante dans le courrier.
 

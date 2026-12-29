@@ -23,7 +23,7 @@ Dates and weekdays in an answer are checked: if the AI model names a wrong deadl
 
 Is a contract among your documents? Then you can ask “Until when can I cancel?”. If the contract asks for notice a certain time before it ends, StarkLLM counts back from the end date in the contract, not from today. If the contract gives no clear end date, StarkLLM does not work out a day: please look at the contract yourself.
 
-If an answer writes a day in the Persian and in the Gregorian calendar and the two do not match, StarkLLM leaves out the Gregorian date when the Persian one stands in your messages or documents. It never changes the Persian date.
+If an answer writes a day in the Persian and in the Gregorian calendar, the two are the same day. When the Gregorian day comes from your documents, from your message or from a date that StarkLLM counted for this question, the Persian day beside it is the one that belongs to it, and the Gregorian date stays as it is. When the Persian day comes from your messages or documents and the Gregorian day beside it is another day, StarkLLM leaves out the Gregorian date.
 
 StarkLLM counts dates itself and does not leave this to the AI model: the days between two dates, the days until a date, a period such as "within 14 days of receipt", working days, and dates in the Persian calendar. It does not know public holidays, so they count as working days. Please check an important date against the letter.
 

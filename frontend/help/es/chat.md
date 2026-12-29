@@ -23,7 +23,7 @@ Las fechas y los días de la semana de una respuesta se comprueban: si el modelo
 
 ¿Hay un contrato entre sus documentos? Entonces puede preguntar: «¿Hasta cuándo puedo cancelar?» Si el contrato exige avisar con cierta antelación a su fin, StarkLLM cuenta hacia atrás desde la fecha de fin que figura en el contrato, no desde hoy. Si el contrato no indica una fecha de fin clara, StarkLLM no calcula ningún día: consulte entonces usted mismo el contrato.
 
-Si una respuesta escribe un día en el calendario persa y en el gregoriano y los dos no coinciden, StarkLLM omite la fecha gregoriana cuando la persa figura en sus mensajes o documentos. La fecha persa no la cambia nunca.
+Si una respuesta escribe un día en el calendario persa y en el gregoriano, los dos son el mismo día. Cuando el día gregoriano procede de sus documentos, de su mensaje o de una fecha que StarkLLM ha calculado para esta pregunta, al lado figura el día persa que le corresponde, y la fecha gregoriana queda como está. Cuando el día persa procede de sus mensajes o documentos y el día gregoriano que lo acompaña es otro, StarkLLM omite la fecha gregoriana.
 
 StarkLLM calcula las fechas por sí mismo y no lo deja al modelo de IA: los días entre dos fechas, los días que faltan hasta una fecha, un plazo como «en un plazo de 14 días desde la recepción», los días laborables y las fechas del calendario persa. No conoce los días festivos, así que cuentan como días laborables. Compruebe una fecha importante en la carta.
 
