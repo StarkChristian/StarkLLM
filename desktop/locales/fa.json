@@ -266,6 +266,8 @@
   "Use the changed tools of {server}?": "از ابزارهای تغییریافتهٔ {server} استفاده شود؟",
   "These tools changed since you last looked at them. They stay off until you turn them on.": "این ابزارها از آخرین باری که دیدید تغییر کرده‌اند. تا خودتان روشنشان نکنید خاموش می‌مانند.",
   "Run this command?": "این فرمان اجرا شود؟",
+  "Characters that cannot be seen are shown as {mark}.": "نویسه‌هایی که دیده نمی‌شوند به شکل {mark} نشان داده می‌شوند.",
+  "This command has {count} parts:": "این فرمان {count} بخش دارد:",
   "The task assistant wants to run this in the folder {folder}. It runs with your rights.": "دستیار کارها می‌خواهد این را در پوشهٔ {folder} اجرا کند. با دسترسی‌های شما اجرا می‌شود.",
   "It uses the internet.": "از اینترنت استفاده می‌کند.",
   "It deletes or throws away work.": "کار انجام‌شده را پاک می‌کند یا دور می‌ریزد.",

@@ -1304,6 +1304,8 @@
   "This command deletes or throws away something.": "Perintah ini menghapus atau membuang sesuatu.",
   "Do not run": "Jangan jalankan",
   "Allow this command for the task": "Izinkan perintah ini untuk tugas ini",
+  "Characters that cannot be seen are shown as {mark}.": "Karakter yang tidak terlihat ditampilkan sebagai {mark}.",
+  "This command has {count} parts:": "Perintah ini memiliki {count} bagian:",
   "Run once": "Jalankan sekali",
   "StarkLLM wants to create the file {file}:": "StarkLLM ingin membuat file {file}:",
   "StarkLLM wants to change the file {file}:": "StarkLLM ingin mengubah file {file}:",

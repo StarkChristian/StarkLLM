@@ -1305,6 +1305,8 @@
   "This command deletes or throws away something.": "Bu komut bir şeyi siler veya atar.",
   "Do not run": "Çalıştırma",
   "Allow this command for the task": "Bu komuta görev boyunca izin ver",
+  "Characters that cannot be seen are shown as {mark}.": "Görünmeyen karakterler {mark} olarak gösterilir.",
+  "This command has {count} parts:": "Bu komutun {count} bölümü var:",
   "Run once": "Bir kez çalıştır",
   "StarkLLM wants to create the file {file}:": "StarkLLM {file} dosyasını oluşturmak istiyor:",
   "StarkLLM wants to change the file {file}:": "StarkLLM {file} dosyasını değiştirmek istiyor:",

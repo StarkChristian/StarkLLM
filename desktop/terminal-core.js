@@ -197,6 +197,63 @@ function classifyCommand(command, { root, platform = process.platform, offline =
   return { blocked: false, network, deletes, readOnly };
 }
 
+// The command as the user sees it in the question: characters that cannot be seen or look like a space (format and
+// direction characters, zero-width ones, odd spaces, tabs) are written as <U+200B>, so nothing in it stays hidden.
+const UNSEEN = /[\p{Cf}\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\t\u115f\u1160\u3164\uffa0]|\u034f/gu;
+const visibleCommand = (command) => String(command).replace(UNSEEN, (c) => `\u27e8U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}\u27e9`);
+// The parts of a chained command (;  &&  ||  |), outside quotes: each one is shown on a line of its own, so a harmless
+// first part cannot hide what comes after it.
+function commandParts(command) {
+  const s = String(command);
+  const parts = [];
+  let cur = '';
+  let quote = '';
+  for (let i = 0; i < s.length; i += 1) {
+    const c = s[i];
+    if (quote) { cur += c; if (c === quote) quote = ''; continue; }
+    if (c === '"' || c === "'") { quote = c; cur += c; continue; }
+    if (c === '`' || c === '^') { cur += c + (s[i + 1] || ''); i += 1; continue; }
+    const two = s.slice(i, i + 2);
+    if (two === '&&' || two === '||') { parts.push(cur); cur = ''; i += 1; continue; }
+    if (c === ';' || c === '|') { parts.push(cur); cur = ''; continue; }
+    cur += c;
+  }
+  parts.push(cur);
+  return parts.map((x) => x.trim()).filter(Boolean).slice(0, 20);
+}
+// "Allow for this task" only for a command that only looks at the project: git status, branch, diff, log or show, each
+// with only the options listed here (an allow-list: any other option, a git option before the subcommand such as -c or
+// -C, quotes, variables or other characters ask every time). A command that uses the internet, runs the project's own
+// scripts or changes anything asks every time.
+const PRETTY = /^--(?:pretty|format)=(?:oneline|short|medium|full|fuller)$/;
+const COUNT = /^(?:-\d{1,4}|-n\d{1,4}|--max-count=\d{1,4})$/;
+const SHAPE = ['--stat', '--shortstat', '--numstat', '--name-only', '--name-status', '--summary', '--no-color', '--no-ext-diff', '--no-textconv'];
+const GIT_LOOK = {
+  status: { flags: ['-s', '--short', '-b', '--branch', '-sb', '--porcelain', '--long', '--no-color'], refs: false },
+  branch: { flags: ['-a', '--all', '-r', '--remotes', '--list', '-v', '-vv', '--verbose', '--show-current', '--no-color'], refs: false },
+  diff: { flags: [...SHAPE, '--cached', '--staged', '--check', '-w', '--ignore-all-space', '--ignore-space-change', '-p', '--patch', '--'], refs: true },
+  log: { flags: [...SHAPE, '--oneline', '--graph', '--decorate', '--no-decorate', '--all', '--reverse', '--first-parent', '--no-merges', '--merges', '-p', '--patch', '--'], refs: true, count: true },
+  show: { flags: [...SHAPE, '--oneline', '--no-patch', '-s', '--'], refs: true },
+};
+// a revision or a path: letters, digits and . / ~ ^ @ { } : + - , never starting with "-"
+const GIT_REF = /^(?!-)[\w./~^@{}:+-]{1,200}$/;
+function lookingGit(command) {
+  const s = String(command).trim();
+  if (!/^[A-Za-z0-9_ ./~^@{}:+=,-]{1,400}$/.test(s)) return false;
+  const [git, sub, ...rest] = s.split(/ +/);
+  const rule = git === 'git' && Object.hasOwn(GIT_LOOK, sub || '') ? GIT_LOOK[sub] : null;
+  if (!rule) return false;
+  for (let i = 0; i < rest.length; i += 1) {
+    const a = rest[i];
+    if (rule.flags.includes(a) || ((sub === 'log' || sub === 'show') && PRETTY.test(a)) || (rule.count && COUNT.test(a))) continue;
+    if (rule.count && a === '-n' && /^\d{1,4}$/.test(rest[i + 1] || '')) { i += 1; continue; }
+    if (rule.refs && GIT_REF.test(a)) continue;
+    return false;
+  }
+  return true;
+}
+const mayRemember = (command, c) => !c.network && !c.deletes && lookingGit(command) && commandParts(command).length === 1;
+
 // A short line diff ("-" removed, "+" added, two lines of context) for the user to see a change before it is made.
 function diffText(before, after, maxChars = 6000) {
   const a = String(before).replace(/\r\n/g, '\n').split('\n');
@@ -464,19 +521,21 @@ function createTerminal({ root, fs, run, platform = process.platform, offline = 
         const wall = wallOf(command);
         const since = allowedCommands.get(command);
         const lostWall = allowedWalled.has(command) && wall.walled !== true;
-        if (!c.readOnly && !(since && !since.size && !c.deletes && !lostWall)) {
+        const canRemember = mayRemember(command, c);
+        if (!c.readOnly && !(since && !since.size && !c.deletes && !lostWall && canRemember)) {
+          const view = { shown: visibleCommand(command), parts: commandParts(command).map(visibleCommand), canRemember };
           const res = refusedCommands.has(command) ? { ok: false, again: true }
-            : await ask({ type: 'command', text: command, extra: { network: c.network, deletes: c.deletes, folder: folderName, offline: offline(), ...wall },
-              native: { command, network: c.network, deletes: c.deletes, since: Boolean(since), changed: since ? [...since] : [...originals.keys()].map(rel), ...wall } });
+            : await ask({ type: 'command', text: command, extra: { network: c.network, deletes: c.deletes, folder: folderName, offline: offline(), ...view, ...wall },
+              native: { command, network: c.network, deletes: c.deletes, since: Boolean(since), changed: since ? [...since] : [...originals.keys()].map(rel), ...view, ...wall } });
           if (signal && signal.stopped) return {};
           if (!res || !res.ok) {
             refusedCommands.add(command);
             return { refused: true, refusedKey: `command ${command}`, again: Boolean(res && res.again), step: { action: 'refused', detail: `the user did not allow the command ${command.slice(0, 80)}` },
               note: `The user did NOT allow the command "${command.slice(0, 80)}". Do not run it again. Do the task another way, or finish and say what is missing.` };
           }
-          if (res.remember && !c.deletes) allowedCommands.set(command, new Set());
+          if (res.remember && canRemember) allowedCommands.set(command, new Set());
           else allowedCommands.delete(command);
-          if (res.remember && wall.walled === true) allowedWalled.add(command);
+          if (res.remember && canRemember && wall.walled === true) allowedWalled.add(command);
           else allowedWalled.delete(command);
         }
         // network: the card said "uses the internet" and the user said yes; a wall around the command (sandbox-core.js)
@@ -484,6 +543,8 @@ function createTerminal({ root, fs, run, platform = process.platform, offline = 
         // walled: what the question showed; a command shown inside the wall never runs outside it (terminal-box.js)
         const r = await run(command, { cwd: realRoot, timeoutMs: commandSeconds * 1000, signal, network: Boolean(c.network), ...(walled === null ? {} : { walled: wall.walled === true }) });
         if (!c.readOnly) state.version++; // a command can change files
+        // what another command did is not seen: a command allowed for this task asks again after it
+        if (!c.readOnly && !canRemember) { allowedCommands.clear(); allowedWalled.clear(); }
         const head = r.timedOut ? `The command was stopped after ${commandSeconds} seconds.` : `Exit code ${r.code}.`;
         const shown = redact(r.output || '');
         // a line of the wall around the command (terminal-box.js): a key for the card, its English text for the assistant
@@ -567,6 +628,10 @@ function commandEnv(folder, { env = process.env, platform = process.platform, of
   out.GIT_PAGER = 'cat';
   out.PAGER = 'cat';
   out.GIT_TERMINAL_PROMPT = '0';
+  // git status and git diff start no program named in the repository's settings (core.fsmonitor); added after the
+  // settings the user's own environment already gives this way
+  const n = /^\d{1,3}$/.test(String(out.GIT_CONFIG_COUNT || '')) ? Number(out.GIT_CONFIG_COUNT) : 0;
+  Object.assign(out, { GIT_CONFIG_COUNT: String(n + 1), [`GIT_CONFIG_KEY_${n}`]: 'core.fsmonitor', [`GIT_CONFIG_VALUE_${n}`]: 'false' });
   out.CI = '1'; // programs do not wait for input and print plain output
   out.NO_COLOR = '1';
   out.FORCE_COLOR = '0';
@@ -578,4 +643,4 @@ function commandEnv(folder, { env = process.env, platform = process.platform, of
   return out;
 }
 
-module.exports = { commandEnv, createTerminal, classifyCommand, kindOfFile, foldName, isSecretFile, oddFileName, diffText, clip, redact, tool, TERMINAL_TOOLS, TERMINAL_TOOL_NAMES, COMMAND_SECONDS };
+module.exports = { commandEnv, createTerminal, classifyCommand, visibleCommand, commandParts, mayRemember, lookingGit, kindOfFile, foldName, isSecretFile, oddFileName, diffText, clip, redact, tool, TERMINAL_TOOLS, TERMINAL_TOOL_NAMES, COMMAND_SECONDS };

@@ -266,6 +266,8 @@
   "Use the changed tools of {server}?": "使用 {server} 已更改的工具吗？",
   "These tools changed since you last looked at them. They stay off until you turn them on.": "自您上次查看后，这些工具发生了更改。在您打开之前，它们保持关闭。",
   "Run this command?": "运行此命令吗？",
+  "Characters that cannot be seen are shown as {mark}.": "看不见的字符显示为 {mark}。",
+  "This command has {count} parts:": "此命令包含 {count} 个部分：",
   "The task assistant wants to run this in the folder {folder}. It runs with your rights.": "任务助手想在文件夹 {folder} 中运行它。它将以您的权限运行。",
   "It uses the internet.": "它会使用互联网。",
   "It deletes or throws away work.": "它会删除或丢弃工作内容。",

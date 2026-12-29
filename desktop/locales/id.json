@@ -266,6 +266,8 @@
   "Use the changed tools of {server}?": "Pakai alat {server} yang sudah berubah?",
   "These tools changed since you last looked at them. They stay off until you turn them on.": "Alat-alat ini berubah sejak terakhir kali Anda melihatnya. Alat-alat ini tetap nonaktif sampai Anda mengaktifkannya.",
   "Run this command?": "Jalankan perintah ini?",
+  "Characters that cannot be seen are shown as {mark}.": "Karakter yang tidak terlihat ditampilkan sebagai {mark}.",
+  "This command has {count} parts:": "Perintah ini memiliki {count} bagian:",
   "The task assistant wants to run this in the folder {folder}. It runs with your rights.": "Asisten tugas ingin menjalankan ini di folder {folder}. Perintah ini berjalan dengan hak Anda.",
   "It uses the internet.": "Perintah ini memakai internet.",
   "It deletes or throws away work.": "Perintah ini menghapus atau membuang hasil kerja.",

@@ -1305,6 +1305,8 @@
   "This command deletes or throws away something.": "此命令会删除或丢弃某些内容。",
   "Do not run": "不运行",
   "Allow this command for the task": "在此任务中允许此命令",
+  "Characters that cannot be seen are shown as {mark}.": "看不见的字符显示为 {mark}。",
+  "This command has {count} parts:": "此命令包含 {count} 个部分：",
   "Run once": "运行一次",
   "StarkLLM wants to create the file {file}:": "StarkLLM 想创建文件 {file}：",
   "StarkLLM wants to change the file {file}:": "StarkLLM 想更改文件 {file}：",

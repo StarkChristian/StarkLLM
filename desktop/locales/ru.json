@@ -266,6 +266,8 @@
   "Use the changed tools of {server}?": "Использовать измененные инструменты сервера {server}?",
   "These tools changed since you last looked at them. They stay off until you turn them on.": "Эти инструменты изменились с тех пор, как вы смотрели их в последний раз. Они останутся выключенными, пока вы их не включите.",
   "Run this command?": "Выполнить эту команду?",
+  "Characters that cannot be seen are shown as {mark}.": "Невидимые символы показаны как {mark}.",
+  "This command has {count} parts:": "Эта команда состоит из {count} частей:",
   "The task assistant wants to run this in the folder {folder}. It runs with your rights.": "Ассистент задач хочет выполнить это в папке {folder}. Команда выполняется с вашими правами.",
   "It uses the internet.": "Она использует интернет.",
   "It deletes or throws away work.": "Она удаляет или отбрасывает результаты работы.",

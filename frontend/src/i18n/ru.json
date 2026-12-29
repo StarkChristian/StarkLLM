@@ -1305,6 +1305,8 @@
   "This command deletes or throws away something.": "Эта команда что-то удаляет или отбрасывает.",
   "Do not run": "Не выполнять",
   "Allow this command for the task": "Разрешить эту команду для задачи",
+  "Characters that cannot be seen are shown as {mark}.": "Невидимые символы показаны как {mark}.",
+  "This command has {count} parts:": "Эта команда состоит из {count} частей:",
   "Run once": "Выполнить один раз",
   "StarkLLM wants to create the file {file}:": "StarkLLM хочет создать файл {file}:",
   "StarkLLM wants to change the file {file}:": "StarkLLM хочет изменить файл {file}:",
