@@ -27,7 +27,7 @@ StarkLLM dapat digunakan tanpa mouse dan dengan pembaca layar. Halaman ini menje
 
 ## Warna, kontras, dan ukuran {#contrast}
 
-- Kolom teks, daftar, dan kotak pencarian memiliki tepi yang menonjol dari halaman di setiap tema, dan kata-kata peringatan berwarna kuning kecokelatan cukup gelap untuk dibaca di setiap permukaan.
+- Kolom teks, daftar, dan kotak pencarian memiliki tepi yang menonjol dari halaman di setiap tema, dan kata-kata peringatan berwarna kuning ambar cukup gelap untuk dibaca di setiap permukaan.
 - Di jendela sempit, panel menyesuaikan dengan lebarnya. Tabel lebar dalam sebuah jawaban digulir di dalam kotaknya sendiri, bukan halamannya.
 - Ukuran teks dan tema dijelaskan di [Tema dan ukuran teks](help:appearance#themes). Baris dalam bahasa Persia atau Arab tetap pada urutannya, juga dengan tanggal.
 - Dalam mode kontras tinggi Windows, sakelar mempertahankan warnanya sendiri, sehingga kenop dan keadaan “aktif” tetap terlihat.
