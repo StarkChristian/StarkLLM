@@ -47,6 +47,7 @@ const connections = require('./connections');
 const openWith = require('./open-with');
 const { macMenuTemplate } = require('./mac-menu');
 const { createConfirm } = require('./native-confirm');
+const { createPairAttention } = require('./pair-attention');
 const { showText } = require('./long-text');
 
 let mainWindow = null;
@@ -213,14 +214,14 @@ function initApp() {
     }
   };
   ipcMain.handle('auth:register', async (event, username, password) => {
-    const r = await askEngine(event, 'A new account on this PC', '/api/v1/auth/register', { username: String(username || ''), password: String(password || '') });
+    const r = await askEngine(event, 'A new account on this computer', '/api/v1/auth/register', { username: String(username || ''), password: String(password || '') });
     return { ok: r.ok, status: r.status, detail: r.detail };
   });
   // with Docker a folder is a path inside the container: it is typed, and the page adds it itself
   ipcMain.handle('watch:chosen-only', (event) => fromApp(event) && runsWithoutDocker());
   ipcMain.handle('watch:add', async (event, session, f) => {
     const folder = String((f && f.folder_path) || '');
-    if (!chosenFolders.has(folder)) return { ok: false, status: 403, detail: 'This can only be done in the StarkLLM window on this PC.' };
+    if (!chosenFolders.has(folder)) return { ok: false, status: 403, detail: 'This can only be done in the StarkLLM window on this computer.' };
     const r = await askEngine(event, 'A folder to watch, chosen in the folder dialog', '/api/v1/watch-folders/', {
       folder_path: folder, workspace_id: Number(f.workspace_id) || 0, import_existing: Boolean(f.import_existing), move_imported: Boolean(f.move_imported)
     }, { authorization: `Bearer ${String(session || '')}` });
@@ -273,6 +274,7 @@ function initApp() {
   };
   webtask.register(ipcMain, { fromApp, log: logLine, confirm, ports: ownPorts });
   require('./answer-notice').register(ipcMain, { app, Notification, fromApp, getWindow: () => mainWindow, openWindow: openMainWindow, log: logLine });
+  require('./hello-lock').register({ ipcMain, app, fromApp: fromAppPage, getWindow: () => mainWindow, log: logLine }); // the app lock with Windows Hello (Settings > Protection)
   require('./n8n').register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), log: logLine, ports: ownPorts, secretStore: () => mcp.secrets() }); // your own n8n via its MCP server (docs/connections.md)
   app.on("will-quit", () => { webtask.stopCommands(); webtask.saveProfile(); }); // web task commands end; its lists are written
   registerProtectionHandlers();
@@ -422,12 +424,7 @@ function createMainWindow() {
     showUntrusted();
   });
 
-  mainWindow.on('close', (_event) => {
-    if (!isQuitting) {
-      // Allow standard close on Windows
-      mainWindow = null;
-    }
-  });
+  mainWindow.on('close', () => { if (!isQuitting) mainWindow = null; }); // the standard close on Windows
 }
 
 // fraction: 0..1 for a download with a known size (the bar then shows it), otherwise the bar is an animation.
@@ -446,17 +443,24 @@ function setSplashStatus(text, fraction) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setProgressBar(f == null ? -1 : f);
 }
 
+// An engine that ends or hangs is started again (engine-watch-core.js); the app page stays and hears it (engine-back.js)
+const engineBack = require('./engine-back').createEngineBack({ window: () => mainWindow, isApp: (url) => sameOrigin(url, APP_URL), keys: () => keyManager(),
+  unlock: () => unlockEngine(), relock: () => { engineUnlocked = false; }, obtain: () => local.obtain(), askPassphrase, log: logLine });
+const engineWatch = require('./engine-watch-core').createEngineWatch({ native: nativeEngine, log: logLine, down: engineBack.down, back: engineBack.back, restart: () => startEngine(APP_URL, () => {}),
+  askAlive: (ms) => localFetch(`${apiUrl()}/alive`, { timeoutMs: ms }), power: () => require('electron').powerMonitor, // a hung engine
+  gaveUp: () => showEngineProblem({ ok: false, native: true, stage: 'engine', warnings: [], detail: t('The StarkLLM engine stopped and could not be started again. Its log is in {log}.', { log: path.join(app.getPath('userData'), 'engine-native.log') }) }) });
+
 // Starts Docker, Ollama and the engine (see engine.js), then shows the app or a page that says what is missing.
 async function startAndLoad() {
-  if (starting) return;
-  starting = true;
+  if (starting || engineWatch.busy()) return; // a restart of the watch under way finishes first
+  starting = true; engineWatch.stop();
   let result;
   try {
     result = await startEngine(APP_URL, setSplashStatus);
   } catch (e) {
     result = { ok: false, stage: 'engine', detail: t('Unexpected error: {error}', { error: e.message }) };
   }
-  starting = false;
+  starting = false; if (result.ok) engineWatch.started({ fresh: true });
   if (!mainWindow || mainWindow.isDestroyed()) return;
   if (result.ok && result.ollama && !result.warnings.length) {
     await showApp();
@@ -496,7 +500,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // The session of the account "local" of this PC (local-session.js)
 const local = createLocalSession({
-  ask: (body) => appRequest({ apiUrl: apiUrl(), secret: engineSecret(), path: '/api/v1/auth/desktop-session', body, fetchImpl: engineFetch('Sign-in of the local user at the engine on this PC') }),
+  ask: (body) => appRequest({ apiUrl: apiUrl(), secret: engineSecret(), path: '/api/v1/auth/desktop-session', body, fetchImpl: engineFetch('Sign-in of the local user at the engine on this computer') }),
   log: logLine
 });
 let questions = null; // native-confirm.js; without it nothing that needs a yes is done
@@ -658,7 +662,7 @@ function engineFetch(purpose) {
 async function deliverMailPasswords(ids, { fresh = [] } = {}) {
   const secrets = mailSecrets();
   const passwords = secrets.passwords(ids);
-  const r = await deliverPasswords({ apiUrl: apiUrl(), secret: engineSecret(), passwords, fresh, fetchImpl: engineFetch('Mail passwords for the engine on this PC') });
+  const r = await deliverPasswords({ apiUrl: apiUrl(), secret: engineSecret(), passwords, fresh, fetchImpl: engineFetch('Mail passwords for the engine on this computer') });
   if (r.ok && r.known.length) mailDelivered = true;
   for (const id of r.unknown || []) secrets.remove(id);       // the account was removed in the engine
   if (!r.ok && Object.keys(passwords).length) logLine(`mail import: the engine refused the passwords (${r.status})`);
@@ -774,23 +778,25 @@ function registerBackupHandlers() {
 // Settings > Phone (phonelink.js): the Android app on the home network. Off until the user turns it on; it starts once
 // the engine runs and stops while the app is fully offline.
 let phoneLink = null;
+const pairAttention = createPairAttention({ getWindow: () => mainWindow, open: () => openMainWindow(), app });   // a phone asking to pair
 function phone() {
   if (!phoneLink) {
     phoneLink = createPhoneLink({
       dir: path.join(app.getPath('userData'), 'phone'),
       guard,
       getApi: () => ({ url: apiUrl(), token: local.current() }),
-      engineReady: () => trust.current(apiUrl()),
+      engineReady: async () => engineWatch.up() && trust.current(apiUrl()), // not while the watch starts it again
+      locked: () => require('./hello-lock').isLocked(), // the app lock: phones wait until StarkLLM is unlocked on the PC
       // tests of phones away from home in the home network: only connections through the relay (127.0.0.1) are taken
       ...(process.env.STARKLLM_PHONE_RELAY_ONLY === '1' ? { remoteAllowed: (address) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(String(address)) } : {}),
       refreshToken: () => local.obtain(),   // as at the start of the app
       sessionFor: (user) => phoneSessions.get(user) || null,
       sessionExpired: (user) => phoneSessions.delete(user),
+      renewSession: (session) => phoneSessionFor(session),   // a phone's own session, renewed while it is used
       // phones away from home (docs/phone-away.md); STARKLLM_RELAY_URL for tests
       relayUrl: process.env.STARKLLM_RELAY_URL || 'wss://relay.starkllm.com',
       createRelay: (opts) => require('./phone-relay').createRelayClient(opts),
-      // the direct way for phones away from home (the relay stays the fallback); the router port only when the user
-      // turns it on in Settings > Phone (docs/phone-away.md)
+      // the direct way for phones away from home, relay as fallback; the router port only if turned on (docs/phone-away.md)
       createDirect: (opts) => require('./phone-direct').createDirect(opts),
       portMapper: require('./port-map').createPortMapper({ guard, log: logLine }),
       seal: (text) => { // the encryption of the computer for the phones' sessions; asked when used
@@ -800,9 +806,7 @@ function phone() {
       unseal: (data) => keychain.openText(Buffer.from(data, 'base64')),
       log: logLine,
       version: app.getVersion(),
-      onChange: () => {
-        if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('phone:changed');
-      },
+      onChange: () => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('phone:changed'); if (phoneLink) pairAttention(phoneLink.status()); },
       // what the phone's "This PC" page shows; no paths, keys or file names
       pcStatus: () => {
         const b = backupScheduler().status();
@@ -871,10 +875,11 @@ function registerPhoneLinkHandlers() {
     if (!user) return { error: 'no-account' };
     if (!(await yes('pair'))) return notDone();
     const session = await phoneSessionFor(String(token));
-    const p = phone().startPairing({ user, session });
+    const p = await phone().preparePairing({ user, session });
     return p.error ? p : { ...p, qr: qrMatrix(p.uri) };
   }));
   ipcMain.handle('phone:cancel-pair', allowed(() => phone().cancelPairing()));
+  ipcMain.handle('phone:answer-pair', allowed((id, allow) => phone().answerPairing(String(id || ''), allow === true)));
   ipcMain.handle('phone:remove', allowed((id) => phone().removeDevice(String(id || ''))));
   ipcMain.handle('phone:set-level', allowed(async (id, level) => {
     const d = (phone().status().devices || []).find((x) => x.id === String(id || ''));
@@ -898,11 +903,7 @@ function startBackupSchedule() {
 async function showApp() {
   if (!(await ours(APP_URL))) { await showUntrusted(); return; }   // before any key, password or session
   if (!engineUnlocked) {
-    if (keyManager().status().passphrase) {
-      await lockEngine({ apiUrl: apiUrl(), secret: engineSecret() });
-      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadFile(UNLOCK_PAGE, { query: { lang: i18n.language(), ...(process.platform === 'darwin' ? { computer: 'Mac' } : {}) } });
-      return;                                     // the passphrase page calls showApp() again once the key is handed over
-    }
+    if (keyManager().status().passphrase) { await askPassphrase(); return; } // its page calls showApp() again once the key is handed over
     // a Mac may be asking for its Keychain: the start waits a short while, then the app opens and takes the key later
     if (!keyManager().status().hasKey || (await keyStart.keyAtStart())) await unlockEngine();
   }
@@ -916,6 +917,8 @@ async function showApp() {
   // the backup passphrase and the phones' sessions are sealed by the key store: after its answer (keychain-start.js)
   keyStart.open(() => { startBackupSchedule(); phone().start().catch((e) => logLine(`phone link: ${e.message}`)); });
 }
+
+async function askPassphrase() { await lockEngine({ apiUrl: apiUrl(), secret: engineSecret() }); if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadFile(UNLOCK_PAGE, { query: { lang: i18n.language(), ...(process.platform === 'darwin' ? { computer: 'Mac' } : {}) } }); }
 
 // The key store of the computer while the app starts (keychain-start.js): a Mac that asks for its Keychain holds nothing up
 const keyStart = createKeychainStart({ keychain, t, log: logLine, dataDir: () => app.getPath('userData'), status: (text) => setSplashStatus(text), unlock: () => unlockEngine(),
@@ -990,7 +993,7 @@ async function switchAppAndEngineLevel(level, from) {
   if (on) webtask.stopForOffline(); // a web task that runs ends with the switch
   if (on) mcp.stopEverything(); // tool servers end with the offline switch (and read tools allowed for the session)
   const setEngine = (value) => setEngineLevel({
-    fetchFn: engineFetch('Fully offline switch of the engine on this PC'),
+    fetchFn: engineFetch('Fully offline switch of the engine on this computer'),
     apiUrl: apiUrl(), secret: engineSecret(), level: value
   });
   const r = await switchLevel({ guard, level, setEngine });
@@ -1074,7 +1077,7 @@ function refreshTrayMenu() {
     },
     { type: 'separator' },
     {
-      label: guard && guard.isConfidential() ? t('Confidential: on (documents never leave this PC)')
+      label: guard && guard.isConfidential() ? t('Confidential: on (StarkLLM sends no documents out of this computer)')
         : guard && guard.isOffline() ? t('Fully offline: on (no connections)') : t('Fully offline: off'),
       type: 'checkbox',
       checked: Boolean(guard && guard.isOffline()),

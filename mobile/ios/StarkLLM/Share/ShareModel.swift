@@ -147,6 +147,7 @@ final class ShareModel {
 
     private static func text(_ error: Error) -> String {
         if case LinkError.fileUnreadable = error { return String(localized: "upload_lost") }
+        if let why = UploadReason.text((error as? APIError)?.reason) { return why }
         return ((error as? APIError)?.problem ?? (error is DecodingError ? .server : .unreachable)).text
     }
 }

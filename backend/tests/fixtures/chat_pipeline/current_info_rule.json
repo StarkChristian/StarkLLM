@@ -3,7 +3,7 @@
  "model_calls": [],
  "responses": [
   {
-   "body": "I run on this PC and have no live news or other current information, such as today's news, the weather, prices or scores. To look it up, turn on web search. Or ask me about your own documents.",
+   "body": "I run on this computer and have no live news or other current information, such as today's news, the weather, prices or scores. To look it up, turn on web search. Or ask me about your own documents.",
    "headers": {
     "access-control-expose-headers": "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources,X-Answer-Language,X-Answer-Kind",
     "content-type": "text/plain; charset=utf-8",
@@ -28,7 +28,7 @@
   {
    "body": {
     "chat_id": "<CHAT-1>",
-    "response": "I run on this PC and have no live news or other current information, such as today's news, the weather, prices or scores. To look it up, turn on web search. Or ask me about your own documents."
+    "response": "I run on this computer and have no live news or other current information, such as today's news, the weather, prices or scores. To look it up, turn on web search. Or ask me about your own documents."
    },
    "headers": {
     "access-control-expose-headers": "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources,X-Answer-Language,X-Answer-Kind",
@@ -60,7 +60,7 @@
     "sources": null
    },
    {
-    "content": "I run on this PC and have no live news or other current information, such as today's news, the weather, prices or scores. To look it up, turn on web search. Or ask me about your own documents.",
+    "content": "I run on this computer and have no live news or other current information, such as today's news, the weather, prices or scores. To look it up, turn on web search. Or ask me about your own documents.",
     "role": "assistant",
     "sources": {
      "cloud": null,
@@ -83,7 +83,7 @@
     "sources": null
    },
    {
-    "content": "I run on this PC and have no live news or other current information, such as today's news, the weather, prices or scores. To look it up, turn on web search. Or ask me about your own documents.",
+    "content": "I run on this computer and have no live news or other current information, such as today's news, the weather, prices or scores. To look it up, turn on web search. Or ask me about your own documents.",
     "role": "assistant",
     "sources": {
      "cloud": null,
