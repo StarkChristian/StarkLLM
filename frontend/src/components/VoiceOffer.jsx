@@ -34,7 +34,7 @@ export default function VoiceOffer({ offer, token, onClose, onReady }) {
     <div ref={box} className={styles.box} role="status">
       <div className={styles.text}>
         {offer.language === UNKNOWN && <p>{t('StarkLLM does not know the language of this text, so it does not read it aloud.')}</p>}
-        {offer.language !== UNKNOWN && pack && <p>{t('There is no voice for {language} on this PC yet.', name)}</p>}
+        {offer.language !== UNKNOWN && pack && <p>{t('There is no voice for {language} on this computer yet.', name)}</p>}
         {offer.language !== UNKNOWN && !pack && (
           <p>{t('StarkLLM has no voice for {language} yet, so it does not read this aloud.', name)}{' '}
             <SystemVoiceHint language={offer.language} /></p>
@@ -42,7 +42,7 @@ export default function VoiceOffer({ offer, token, onClose, onReady }) {
         {percent != null && <p><Loader size={14} className="spinner" aria-hidden="true" /> {t('Downloading... {percent} % of {size}', { percent, size })}</p>}
         {pack && percent == null && <p>{t('The voice is fetched once and then reads aloud without the internet.')}</p>}
         {pack && percent == null && state.offline && <p>{t('StarkLLM is offline, so the voice cannot be fetched now.')}</p>}
-        {pack && !state.can_manage && <p>{t('Ask the PC owner (an administrator account) to download this.')}</p>}
+        {pack && !state.can_manage && <p>{t('Ask the owner of this computer (an administrator account) to download this.')}</p>}
         {error && <p role="alert">{t('The download did not work: {error}', { error })}</p>}
         {percent == null && (pack || offer.system) && (
           <div className={styles.buttons}>
