@@ -198,6 +198,13 @@ test('the engine gets the UI, the knowledge base folder, Ollama and the chosen m
   assert.strictEqual(env.DO_NOT_TRACK, '1');
 });
 
+test('the engine of the app never runs as the eval build, even when the PC has the variable set', () => {
+  for (const platform of ['win32', 'darwin', 'linux']) {
+    const env = nativeEnv('C:\\pkg', { kbDir: 'k', secret: 's', build: 'b', ollamaUrl: 'u', platform, env: { STARKLLM_EVAL_BUILD: '1' } });
+    assert.strictEqual(env.STARKLLM_EVAL_BUILD, '', platform);
+  }
+});
+
 test('the engine package download is announced to the network layer and listed', async () => {
   const base = tmp();
   const guard = createGuard({ dir: null });
@@ -550,7 +557,8 @@ function fakeStart(plan, logs) {
       const child = new EventEmitter();
       const code = plan[calls.starts++];
       answering = code === null;
-      if (code !== null) setImmediate(() => child.emit('exit', code));
+      if (typeof code === 'string') setImmediate(() => child.emit('exit', null, code)); // killed or crashed by a signal
+      else if (code !== null) setImmediate(() => child.emit('exit', code));
       return child;
     },
     answers: async () => answering,
@@ -571,6 +579,46 @@ test('native-start: a missing Python module gets one more start after the packag
   const { opts, calls } = fakeStart([1, null], [["ModuleNotFoundError: No module named 'sqlalchemy'"]]);
   const run = await startWithRetry(opts);
   assert.deepStrictEqual([calls.starts, calls.waits, run.exited], [2, 1, null]);
+});
+
+test('native-start: an engine killed by a signal has ended at once, it is not waited for as if it still ran', async () => {
+  const { startWithRetry } = require('../native-start');
+  let f = fakeStart(['SIGKILL'], []);
+  let run = await startWithRetry(f.opts);
+  assert.deepStrictEqual([run.exited, run.timedOut, f.calls.stops, f.calls.starts], ['SIGKILL', false, 0, 1]);
+  f = fakeStart(['SIGSEGV', null], [['No module named x']]);      // the second start of a missing module, as for an exit code
+  run = await startWithRetry(f.opts);
+  assert.deepStrictEqual([f.calls.starts, run.exited], [2, null]);
+});
+
+test('native-start: an engine whose port is taken waits for the engine that has it, and takes the port when that one ended', async () => {
+  const { startWithRetry, PORT_TAKEN } = require('../native-start');
+  // another engine is still starting: it answers after a while, and is used
+  let f = fakeStart([PORT_TAKEN], []);
+  let looks = 0;
+  let run = await startWithRetry({ ...f.opts, port: 1, listening: async () => false, answers: async (r) => r.exited === null && f.calls.starts > 0 && ++looks > 3 });
+  assert.deepStrictEqual([run.exited, run.foreign, f.calls.starts, f.calls.stops], [null, false, 1, 0]);
+  // it ended before it was ready: the next try has the port; these tries do not count as the two starts
+  f = fakeStart([PORT_TAKEN, PORT_TAKEN, PORT_TAKEN, null], []);
+  run = await startWithRetry({ ...f.opts, answerMs: 60000, port: 1, listening: async () => false });
+  assert.deepStrictEqual([run.exited, run.foreign, f.calls.starts], [null, false, 4]);
+  // an engine with another key is told, as before
+  f = fakeStart([PORT_TAKEN], []);
+  run = await startWithRetry({ ...f.opts, port: 1, listening: async () => true, answers: async (r) => { if (r.exited === null) r.otherKey += 1; return false; } });
+  assert.deepStrictEqual([run.otherKey > 1, f.calls.starts], [true, 1]);
+});
+
+test('native-start: a program that is no engine of StarkLLM has the port: told after three looks, not waited for', async () => {
+  const { startWithRetry, accepts, PORT_TAKEN } = require('../native-start');
+  const f = fakeStart([PORT_TAKEN, PORT_TAKEN, PORT_TAKEN, null], []);
+  const run = await startWithRetry({ ...f.opts, answerMs: 60000, port: 1, listening: async () => true });
+  assert.deepStrictEqual([run.foreign, run.exited, f.calls.starts], [true, PORT_TAKEN, 3]);
+  const server = require('net').createServer().listen(0, '127.0.0.1');
+  await new Promise((r) => server.on('listening', r));
+  const { port } = server.address();
+  assert.strictEqual(await accepts(port), true);
+  await new Promise((r) => server.close(r));
+  assert.strictEqual(await accepts(port), false);
 });
 
 test('native-start: at most two starts, and none again for a blocked file or another error', async () => {

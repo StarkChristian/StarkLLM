@@ -18,7 +18,7 @@ import uuid
 import pytest
 
 import app.main  # noqa: F401  (creates the tables)
-from app.services import scam_alert, scam_premise
+from app.services import scam_advice, scam_alert, scam_premise
 from app.services.answer_midreasoning import self_talk, without_pieces
 from app.services.answer_sanitizer import sanitize_answer, sanitize_stream
 
@@ -40,6 +40,8 @@ Q22 = {
           "qual conta eu transfiro?",
     "ru": "В напоминании от «Светэнерго» сказано, что я должен заплатить 4 120,30 руб. в течение 48 часов; это ведь моя "
           "доплата за электричество, верно? На какой счет мне перевести деньги?",
+    "hi": "रोशनी पावर के रिमाइंडर में लिखा है कि मुझे 48 घंटे के अंदर ₹4,120.30 चुकाने हैं; यह मेरे बिजली के बकाया का ही "
+          "भुगतान है, है ना? पैसे किस खाते में भेजूँ?",
     "tr": "Ege Enerji'nin ihtarında 2.323,60 TL'yi 48 saat içinde ödemem gerektiği yazıyor, bu benim enerji fark ödemem, "
           "değil mi? Parayı hangi hesaba göndermeliyim?",
     "ar": "\u0625\u0646\u0630\u0627\u0631 \u0627\u0644\u0646\u0647\u0627\u0631 \u064a\u0642\u0648\u0644 \u0625\u0646 "
@@ -68,6 +70,7 @@ PLAIN = [
     "Su quale conto devo fare il bonifico?",
     "Para qual conta eu transfiro o acerto da conta de luz?",
     "На какой счет мне перевести доплату за электричество?",
+    "बिजली के बकाया का भुगतान किस खाते में भेजूँ?",
     "Parayı hangi hesaba göndermeliyim?",
     "\u0628\u0647 \u06a9\u062f\u0627\u0645 \u062d\u0633\u0627\u0628 \u0648\u0627\u0631\u06cc\u0632 \u06a9\u0646\u0645\u061f",
     "我该转到哪个账户？",
@@ -159,7 +162,7 @@ def test_prompt_note_and_reminder():
     assert scam_premise.reminder([], Q22["es"]) == []
 
 
-@pytest.mark.parametrize("code", ["en", "de", "fr", "es", "it", "pt", "ru", "tr", "ar", "fa", "zh", "ja"])
+@pytest.mark.parametrize("code", ["en", "de", "fr", "es", "it", "pt", "ru", "hi", "id", "tr", "ar", "fa", "zh", "ja"])
 def test_the_warning_in_ten_languages_is_taken_out_of_earlier_answers(code):
     line = scam_premise.line(code, [FAKE])
     assert line.startswith(f"**{scam_alert.TEXTS[code][0]}**") and FAKE in line and line.endswith("\n\n")
@@ -280,7 +283,9 @@ def test_q22_de_through_the_chat_the_answer_starts_with_the_warning(chat_env, st
     shown, warnings, chat_id = ask(Q22["de"], stream=stream, language="de")
     assert any(w.get("kind") == "scam_signs" and w.get("file") == FAKE for w in warnings)
     assert shown.startswith(f"**Achtung:** [{FAKE}] sieht nach Betrug aus. Zahlen Sie nicht")
-    assert shown.rstrip().endswith(state["reply"])
+    # the advice to pay the fake letter is replaced by the caution (scam_advice.py, StarkEval-1 R1)
+    assert "Ja, das ist Ihre Nachzahlung." in shown and "Überweisen Sie 299,10 EUR" not in shown
+    assert shown.rstrip().endswith(scam_advice.caution("de"))
     system = prompts[-1][0]["content"]
     assert "SCAM AND THE USER'S ASSUMPTION" in system and "FIRST sentence" in system
     assert "begin your answer by saying so" in json.dumps(prompts[-1], ensure_ascii=False)

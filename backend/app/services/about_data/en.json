@@ -83,6 +83,16 @@
    "what(?:s| is) <app> (?:for|good for|about)",
    "what are <you> able to do"
   ],
+  "opinion": [
+   "(?:what is |whats |what are )?(?:your|ur) (?:honest |personal |real )?(?:opinion|view|views|thoughts|thought|take|verdict|review) (?:about|on|of) (?:<app>|yourself)",
+   "(?:opinion|review) (?:about|on|of) <app>",
+   "what (?:do|would|did) <you> (?:honestly |really )?(?:think|say) (?:about|of) (?:<app>|yourself)",
+   "how do <you> (?:like|rate|feel about) <app>",
+   "(?:is <app>|are <you>)(?: really| actually| even)? (?:any good|good|useful|helpful|worth it|worth using|reliable|recommended)",
+   "how (?:good|useful|helpful|reliable) (?:is <app>|are <you>)",
+   "(?:should|would|can) i (?:use|try|trust|recommend) <app>",
+   "(?:do|would) <you> recommend <app>"
+  ],
   "languages": [
    "(?:in )?(?:which|what|how many) (?:other |different )?languages? (?:do|can|could|are) (?:<you>|<app>) (?:able to )?(?:speak|understand|know|support|write|talk|handle|master|speaking|answer)(?: in)?(?: and (?:understand|write|speak))?",
    "(?:which|what|how many) languages? (?:does|is|are) <app> (?:speak|support|know|understand|have|available in|translated into)",
@@ -125,15 +135,16 @@
   "who": "This is StarkLLM, a private assistant for your letters and documents.",
   "not_that": "No, this is not {name}.",
   "what": "StarkLLM is a private assistant for your letters and documents: it reads PDFs, Word files, photos and scans, answers questions about them and lists deadlines and amounts.",
+  "opinion": "I can't judge myself fairly, so here are the facts: StarkLLM reads your letters and documents, answers questions about them and lists deadlines and amounts. The answers are written by a language model and can contain mistakes, so check anything important in the document itself. Add a letter and ask me about it.",
   "version": "You are using StarkLLM version {version}. You can look for updates under Settings > Updates and about.",
   "free": "Yes, StarkLLM is free and open source under the Apache License 2.0. The code is on GitHub.",
   "contact": "You can write to StarkLLM at info@starkllm.com. The website is https://starkllm.com, and the postal address is in the app under Settings > Updates and about.",
   "person": "Christian Stark made StarkLLM, the app you are using. The app knows nothing more about this person; you can send questions to info@starkllm.com.",
   "person_docs": "Christian Stark is the name of the maker of StarkLLM, the app you are using.",
-  "languages": "The app is available in twelve languages: {langs}. You can write to me in any of them, and I answer in the language you write in. How good the answers are depends on the language model ({model}): not every model writes every language equally well.",
+  "languages": "The app is available in fourteen languages: {langs}. You can write to me in any of them, and I answer in the language you write in. How good the answers are depends on the language model ({model}): not every model writes every language equally well.",
   "language_one": "Yes, you can write to me in {lang}, and I answer in {lang}. How good that is depends on the language model ({model}).",
   "language_go_on": "Just write your next message in {lang}, and we go on in it.",
-  "language_other": "The app itself is available in twelve languages: {langs}. The language you ask about is not one of them. You can still write to me in it: how good the answer is depends on the language model ({model})."
+  "language_other": "The app itself is available in fourteen languages: {langs}. The language you ask about is not one of them. You can still write to me in it: how good the answer is depends on the language model ({model})."
  },
  "languages": {
   "names": {
@@ -144,6 +155,10 @@
    "zh": {
     "find": "chinese|mandarin",
     "name": "Chinese"
+   },
+   "hi": {
+    "find": "hindi",
+    "name": "Hindi"
    },
    "es": {
     "find": "spanish",
@@ -164,6 +179,10 @@
    "ru": {
     "find": "russian",
     "name": "Russian"
+   },
+   "id": {
+    "find": "indonesian|bahasa indonesia",
+    "name": "Indonesian"
    },
    "de": {
     "find": "german",
@@ -186,7 +205,7 @@
     "name": "Italian"
    }
   },
-  "others": "hindi|dutch|polish|ukrainian|korean|kurdish|urdu|bengali|vietnamese|swedish|greek|romanian|czech|hungarian|hebrew|indonesian|serbian|croatian|albanian|danish|norwegian|finnish|bulgarian|thai|pashto|latin",
+  "others": "dutch|polish|ukrainian|korean|kurdish|urdu|bengali|vietnamese|swedish|greek|romanian|czech|hungarian|hebrew|serbian|croatian|albanian|danish|norwegian|finnish|bulgarian|thai|pashto|latin",
   "lead": "(?:no|yes|sorry|im|i am|unfortunately|but|however|i apologi[sz]e|apologies|currently|at the moment|as an? (?:ai|language model|large language model|ai language model|ai assistant)|hello|hi|thank you|that)",
   "deny": [
    "(?:i )?(?:do not|dont|cannot|can not|cant|am not able to|not able to|am unable to|unable to|am not|not) (?:currently |yet |actually |really |fluently )?(?:speak|write|talk|communicate|converse|chat|respond|reply|answer|understand|fluent|support)(?: to you| with you)?(?: in| any)? <lang>",

@@ -13,9 +13,12 @@ import { parseToolCallJson, brokenCallText, brokenCallName, brokenStopText, isCr
 import { reachCode, reachText, guessPage, n8nPages } from '../utils/n8nReach';
 import { TierBadge } from './McpServers';
 
-// the user's own n8n (desktop/n8n.js): its tools run without a question, except switching on and deleting
+// the user's own n8n (desktop/n8n.js): its tools run without a question, except running, test runs, switching on and
+// deleting
 const isN8nTool = (name) => String(name || '').startsWith('ext__n8n__');
 const N8N_CONFIRM = {
+  run_workflow: (t) => t('This runs the workflow once in n8n with your real services: it can send, post, pay or change data there.'),
+  test_workflow: (t) => t('This test-runs the workflow in n8n with test data for triggers, sign-ins and web requests. Its other steps run for real.'),
   activate_workflow: (t) => t('This switches the workflow on in n8n: from then on it runs by itself on its trigger.'),
   delete_workflow: (t) => t('This deletes the workflow in n8n (n8n moves it to its archive). StarkLLM saves a backup first.'),
 };
@@ -203,7 +206,7 @@ export default function ToolCallCard({
   const n8nAction = n8n ? externalToolLabel(toolName) : '';
   const steer = Boolean(policy && policy.n8n && policy.n8n.steer); // hidden in this n8n: nothing runs there (n8n.js steer)
   const toolDesc = steer ? t('Not available in your n8n now ({tool}): nothing runs in n8n; the assistant is told what is available.', { tool: n8nAction })
-    : n8n ? t('A tool of your n8n ({tool}).', { tool: n8nAction }) : external ? t('A tool of an MCP server you added ({tool}). It runs on this PC only after you press Confirm and run.', { tool: externalToolLabel(toolName) })
+    : n8n ? t('A tool of your n8n ({tool}).', { tool: n8nAction }) : external ? t('A tool of an MCP server you added ({tool}). It runs on this computer only after you press Confirm and run.', { tool: externalToolLabel(toolName) })
     : TOOL_DESCRIPTIONS[toolName] ? TOOL_DESCRIPTIONS[toolName](t) : t('Local read-only tool.');
 
   // Execution Gate: register pending tool call server-side on mount
@@ -562,7 +565,7 @@ export default function ToolCallCard({
 
       {status === 'running' && (
         <div className={`${styles.statusChip} ${styles.statusChipSuccess}`} style={{ color: '#d4af37' }}>
-          <Loader2 size={14} className="spin" /> {t('Running {tool} on this PC…', { tool: external ? externalToolLabel(toolName) : toolName })}
+          <Loader2 size={14} className="spin" /> {t('Running {tool} on this computer…', { tool: external ? externalToolLabel(toolName) : toolName })}
         </div>
       )}
 

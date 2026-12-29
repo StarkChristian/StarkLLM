@@ -33,7 +33,7 @@ As pastas mantêm os chats de um espaço de trabalho organizados.
 
 ### Pastas da base de conhecimento
 
-Sua base de conhecimento é um conjunto de pastas neste PC que todos os espaços de trabalho podem usar. Você escolhe quais delas um espaço de trabalho pesquisa:
+Sua base de conhecimento é um conjunto de pastas neste computador que todos os espaços de trabalho podem usar. Você escolhe quais delas um espaço de trabalho pesquisa:
 
 1. No chat, ative **Base de conhecimento** na caixa de mensagem.
 2. Clique no botão ao lado, que mostra quais pastas são pesquisadas (por exemplo **Pesquisando em todas as pastas da Base de conhecimento**).
@@ -43,14 +43,14 @@ Veja [Base de conhecimento](help:knowledge-base#kb) para adicionar pastas.
 
 ## Espaços de trabalho compartilhados {#shared}
 
-Um espaço de trabalho compartilhado reúne as cartas de uma casa. Outras contas neste PC veem as cartas, a caixa de entrada, os prazos e os casos dele depois de aceitarem o seu convite. Seus chats continuam privados, assim como seus outros espaços de trabalho, memórias, lembretes e sua base de conhecimento.
+Um espaço de trabalho compartilhado reúne as cartas de uma casa. Outras contas neste computador veem as cartas, a caixa de entrada, os prazos e os casos dele depois de aceitarem o seu convite. Seus chats continuam privados, assim como seus outros espaços de trabalho, memórias, lembretes e sua base de conhecimento.
 
 1. No chat, clique no ícone de pessoas (**Espaços de trabalho compartilhados**) ao lado de **Espaço de trabalho**, na barra lateral.
 2. Digite um nome, por exemplo “Nossa casa”, e clique em **Criar espaço de trabalho compartilhado**.
-3. Abaixo do espaço de trabalho, digite o **Nome da conta** de outra conta neste PC e clique em **Convidar**.
+3. Abaixo do espaço de trabalho, digite o **Nome da conta** de outra conta neste computador e clique em **Convidar**.
 
 A pessoa convidada vê um número no ícone de pessoas. Ela abre **Espaços de trabalho compartilhados** e clica em **Aceitar** ou **Recusar**.
 
 O proprietário pode remover membros, retirar convites e usar **Excluir espaço de trabalho**. Um membro pode clicar em **Sair**. Excluir um espaço de trabalho compartilhado remove todas as cartas dele e os chats de todos os membros nele, e isso não pode ser desfeito. **Quem fez o quê** mostra quem adicionou, excluiu ou marcou qual carta.
 
-> **Observação:** Você só pode convidar contas que existem neste PC. Antes de aceitar, a pessoa não vê nada do espaço de trabalho.
+> **Observação:** Você só pode convidar contas que existem neste computador. Antes de aceitar, a pessoa não vê nada do espaço de trabalho.

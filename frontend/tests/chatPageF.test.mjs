@@ -31,14 +31,17 @@ test('the answer has no bubble and takes the column; the question is a bubble wi
 test('the actions of an answer are a quiet row under it, clear on hover, focus and touch', () => {
   const row = block('.messageWrapper:not(.user):not(.system) .messageActions');
   assert.match(row, /position: static;/);
-  assert.match(row, /opacity: 0\.6;/);
-  assert.match(css, /\.messageWrapper:not\(\.user\):not\(\.system\) \.messageActions:focus-within \{ opacity: 1; \}/);
+  // quiet by the muted text colour (4.5:1), not by opacity: at 0.6 the icons were 2.5:1 over the pattern themes
+  assert.match(row, /opacity: 1;/);
+  assert.match(row, /--action-ink: var\(--text-muted\);/);
+  assert.match(css, /\.messageWrapper:not\(\.user\):not\(\.system\) \.messageActions:focus-within \{ --action-ink: var\(--text-secondary\); \}/);
+  assert.match(css, /\n\.actionBtn \{[^}]*color: var\(--action-ink, var\(--text-secondary\)\);/);
   assert.match(css, /@media \(hover: none\) \{\s*\.messageActions, \.messageWrapper:not\(\.user\):not\(\.system\) \.messageActions \{ opacity: 1;/);
 });
 
 test('the start page is its own component; ChatArea only places it', () => {
   const chat = read('components/ChatArea.jsx');
-  assert.match(chat, /<StartPage notices=\{notices\} newestDocument=\{newestDocument\} onSelectStarter=\{onSelectStarter\} onUpload=\{onUpload\} \/>/);
+  assert.match(chat, /<StartPage notices=\{notices\} newestDocument=\{newestDocument\} onSelectStarter=\{onSelectStarter\} onUpload=\{onUpload\} temporary=\{temporary\} \/>/);
   assert.doesNotMatch(chat, /STARTER_PROMPTS|starterPrompts|welcomeAiNote|<BrandMark/);
   const start = read('components/StartPage.jsx');
   assert.match(start, /<h1 className=\{styles\.welcomeTitle\}>StarkLLM<\/h1>/);

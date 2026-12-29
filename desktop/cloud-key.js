@@ -135,7 +135,7 @@ function createCloudKey({ store, accountOf, apiUrl, engineSecret, engineFetch, l
   async function hand(a) {
     const entry = store.entry(a);
     if (!entry) return false;
-    const r = await ask('set', `The key of ${subject} for the engine on this PC`, { sealed: { user: a.id, name: a.name, address: entry.address, key: entry.key } });
+    const r = await ask('set', `The key of ${subject} for the engine on this computer`, { sealed: { user: a.id, name: a.name, address: entry.address, key: entry.key } });
     handedOver = handedOver || Boolean(r.taken);
     if (r.known === false) store.remove(a.id);
     return Boolean(r.taken);

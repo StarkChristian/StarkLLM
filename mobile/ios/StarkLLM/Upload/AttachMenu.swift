@@ -124,6 +124,7 @@ private struct AttachSheets: ViewModifier {
             switch result {
             case .success(let file): pc.send(file, to: workspace)
             case .failure(let error):
+                pc.upload?.cancel()
                 pc.upload = UploadModel(refused: .of(error), workspace: workspace)
             }
         }
@@ -165,15 +166,22 @@ struct UploadCard: View {
         if let upload = pc.upload {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
-                    if !upload.name.isEmpty { Text(verbatim: L.fileName(upload.name)).appFont(.footnote, weight: .bold).lineLimit(1) }
-                    Text(upload.text).appFont(.footnote).fixedSize(horizontal: false, vertical: true)
-                    switch upload.phase {
-                    case .sending(let part): ProgressView(value: part)
-                    case .reading: ProgressView().controlSize(.small)
-                    default: EmptyView()
+                    VStack(alignment: .leading, spacing: 4) {
+                        if !upload.name.isEmpty { Text(verbatim: L.fileName(upload.name)).appFont(.footnote, weight: .bold).lineLimit(1) }
+                        Text(text(upload)).appFont(.footnote).fixedSize(horizontal: false, vertical: true)
+                        switch upload.phase {
+                        case .sending(let part): ProgressView(value: part)
+                        case .reading: ProgressView().controlSize(.small)
+                        default: EmptyView()
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                    if cut(upload) {
+                        Button("queue_send_again") { upload.sendAgain(pc: pc) }
+                            .appFont(.footnote, weight: .bold)
+                            .frame(minHeight: 44)
                     }
                 }
-                .accessibilityElement(children: .combine)
                 Spacer(minLength: 0)
                 Button {
                     upload.cancel()
@@ -190,5 +198,12 @@ struct UploadCard: View {
         }
     }
 
-    private func failed(_ upload: UploadModel) -> Bool { if case .failed = upload.phase { true } else { false } }
+    /// a PC that is back is not called unreachable any more
+    private func text(_ upload: UploadModel) -> String {
+        cut(upload) && pc.hello?.signedIn == true ? String(localized: "upload_cut") : upload.text
+    }
+
+    private func cut(_ upload: UploadModel) -> Bool { if case .cut = upload.phase { true } else { false } }
+
+    private func failed(_ upload: UploadModel) -> Bool { if case .failed = upload.phase { true } else { cut(upload) } }
 }
