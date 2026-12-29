@@ -14,8 +14,11 @@ const { createGuard } = require('../../desktop/netguard');
 const BIG = Buffer.alloc(2 * 1024 * 1024, 'x');
 const loopback = (a) => ['127.0.0.1', '::1'].includes(String(a || '').replace(/^::ffff:/, ''));
 
-function pairOne(link, name) {
-  const q = new URL(link.startPairing().uri).searchParams;
+// as the app does: with "Phones away from home" on, the QR code names a relay id of its own once the relay keeps it
+async function pairOne(link, name) {
+  const started = await link.preparePairing();
+  if (!started.uri) throw new Error(`pairing did not start (${started.error})`);
+  const q = new URL(started.uri).searchParams;
   return new Promise((resolve, reject) => {
     const req = https.request({ host: '127.0.0.1', port: link.status().port, method: 'POST', path: '/phone/v1/pair', rejectUnauthorized: false }, (res) => {
       let text = '';
@@ -56,9 +59,9 @@ async function startPc({ dir, relayUrl, stun = null, phones = ['Lab phone'], lin
     log, ...linkOpts
   });
   await link.setEnabled(true);
+  link.setAway(true);
   const paired = [];
   for (const name of phones) paired.push(await pairOne(link, name));
-  link.setAway(true);
   for (const p of paired) link.setDeviceAway(p.device_id, true);
   const end = Date.now() + waitMs;
   while (link.status().relay.state !== 'online' && Date.now() < end) await new Promise((r) => setTimeout(r, 100));
