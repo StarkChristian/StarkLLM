@@ -46,7 +46,7 @@ Verwalten Sie sie unter **Einstellungen** > **Datenschutz und Erlaubnisse**, im 
 Schalten Sie zuerst **Das Terminal im +-Menü zeigen** unter **Einstellungen** > **Datenschutz und Erlaubnisse** ein. Öffnen Sie dann im Chat das Menü **+**, wählen Sie unter **Modi** das **Terminal** und wählen Sie einen Projektordner (kein ganzes Laufwerk, nicht Ihren Benutzerordner und keinen Systemordner). StarkLLM kann dann seine Dateien lesen und ändern und dort Befehle ausführen. Das funktioniert auch im Modus Offline, aber nicht im Modus Vertraulich.
 
 - Jede Dateiänderung wird zuerst angezeigt: **Diese Änderung übernehmen**, **Alle Änderungen dieser Aufgabe übernehmen** oder **Nicht ändern**.
-- Jeder Befehl fragt nach: **Einmal ausführen**, **Diesen Befehl für die Aufgabe erlauben** oder **Nicht ausführen**. Einige wenige Befehle, die nur nachschauen, laufen ohne Rückfrage.
+- Jeder Befehl fragt nach: **Einmal ausführen** oder **Nicht ausführen**. Nur bei `git status`, `git diff`, `git log`, `git show` und `git branch` gibt es auch **Diesen Befehl für die Aufgabe erlauben**. Tests, Skripte, Befehle, die das Internet nutzen, und verkettete Befehle (mehrere Befehle in einer Zeile) fragen jedes Mal nach. Die Frage zeigt den Befehl genau so, wie er ausgeführt wird: Unsichtbare Zeichen stehen als `⟨U+200B⟩`, und jeder Teil eines verketteten Befehls steht in einer eigenen Zeile. Einige wenige Befehle, die nur nachschauen, laufen ohne Rückfrage.
 - StarkLLM fragt möglicherweise noch einmal in einem eigenen Fenster. Wenn Sie es nicht sehen, klicken Sie in der Taskleiste auf StarkLLM.
 - Nach der Aufgabe stellt **Dateiänderungen rückgängig machen** die Dateien wieder her. Änderungen durch Befehle, etwa installierte Pakete, werden nicht rückgängig gemacht.
 
