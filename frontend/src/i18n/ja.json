@@ -3358,5 +3358,8 @@
   "n8n automations": "n8n の自動化",
   "On Windows, StarkLLM can do tasks on websites for you in its own browser window. It asks you before important steps.": "Windows では、StarkLLM が専用のブラウザーウィンドウで Web サイト上の作業を代わりに行えます。重要な操作の前には確認します。",
   "Connect your own n8n, and StarkLLM can explain, build and change your workflows. It stays off until you turn it on.": "ご自身の n8n を接続すると、StarkLLM がワークフローの説明、作成、変更を行えます。オンにするまでは無効のままです。",
-  "Pair the StarkLLM app for Android to ask about your documents and send photos of letters from your phone.": "Android 用 StarkLLM アプリをペアリングすると、スマートフォンからドキュメントについて質問したり、手紙の写真を送ったりできます。"
+  "Pair the StarkLLM app for Android to ask about your documents and send photos of letters from your phone.": "Android 用 StarkLLM アプリをペアリングすると、スマートフォンからドキュメントについて質問したり、手紙の写真を送ったりできます。",
+  "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "コンピュータープログラム（AI）と話しています。相手は人ではありません。音声はこのパソコンから出ません。",
+  "Computer voice": "コンピューターの音声",
+  "StarkLLM's AI voice is speaking": "StarkLLM の AI 音声が話しています"
 }

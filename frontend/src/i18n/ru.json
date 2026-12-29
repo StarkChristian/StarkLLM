@@ -3358,5 +3358,8 @@
   "n8n automations": "Автоматизация в n8n",
   "On Windows, StarkLLM can do tasks on websites for you in its own browser window. It asks you before important steps.": "В Windows StarkLLM может выполнять за вас задачи на сайтах в собственном окне браузера. Перед важными шагами он спрашивает вас.",
   "Connect your own n8n, and StarkLLM can explain, build and change your workflows. It stays off until you turn it on.": "Подключите свой n8n, и StarkLLM сможет объяснять, создавать и изменять ваши рабочие процессы. Эта функция выключена, пока вы её не включите.",
-  "Pair the StarkLLM app for Android to ask about your documents and send photos of letters from your phone.": "Привяжите приложение StarkLLM для Android, чтобы спрашивать о своих документах и отправлять фото писем с телефона."
+  "Pair the StarkLLM app for Android to ask about your documents and send photos of letters from your phone.": "Привяжите приложение StarkLLM для Android, чтобы спрашивать о своих документах и отправлять фото писем с телефона.",
+  "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "Вы говорите с компьютерной программой (ИИ), а не с человеком. Ваш голос остаётся на этом компьютере.",
+  "Computer voice": "Компьютерный голос",
+  "StarkLLM's AI voice is speaking": "Говорит голос ИИ StarkLLM"
 }
