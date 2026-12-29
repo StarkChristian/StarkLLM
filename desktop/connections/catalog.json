@@ -829,20 +829,20 @@
       "homepage": "https://github.com/docling-project/docling-mcp",
       "network": "offline",
       "description": {
-        "en": "Reads PDFs, scanned pages and Office files in a folder you choose, with headings and tables, and turns them into text for the assistant. Works on this computer, without the internet.",
-        "de": "Liest PDFs, eingescannte Seiten und Office-Dateien in einem Ordner Ihrer Wahl mit Überschriften und Tabellen und macht daraus Text für den Assistenten. Arbeitet auf diesem Computer, ohne Internet.",
-        "es": "Lee PDF, páginas escaneadas y archivos de Office de una carpeta que usted elija, con títulos y tablas, y los convierte en texto para el asistente. Funciona en este ordenador, sin internet.",
-        "fr": "Lit les PDF, les pages numérisées et les fichiers Office d'un dossier de votre choix, avec titres et tableaux, et en fait du texte pour l'assistant. Fonctionne sur cet ordinateur, sans internet.",
-        "it": "Legge PDF, pagine scansionate e file Office di una cartella da Lei scelta, con titoli e tabelle, e li trasforma in testo per l'assistente. Funziona su questo computer, senza internet.",
-        "pt": "Lê PDFs, páginas digitalizadas e arquivos do Office de uma pasta que você escolher, com títulos e tabelas, e os transforma em texto para o assistente. Funciona neste computador, sem internet.",
-        "ru": "Читает PDF, отсканированные страницы и файлы Office из выбранной вами папки, с заголовками и таблицами, и превращает их в текст для ассистента. Работает на этом компьютере, без интернета.",
-        "hi": "आपके चुने हुए फ़ोल्डर की PDF, स्कैन किए गए पन्ने और Office फ़ाइलें शीर्षकों और तालिकाओं के साथ पढ़ता है और उन्हें सहायक के लिए टेक्स्ट में बदलता है। इसी कंप्यूटर पर, बिना इंटरनेट के काम करता है।",
-        "id": "Membaca PDF, halaman hasil pindai, dan file Office di folder pilihan Anda, lengkap dengan judul dan tabel, lalu mengubahnya menjadi teks untuk asisten. Bekerja di komputer ini, tanpa internet.",
-        "tr": "Seçtiğiniz bir klasördeki PDF'leri, taranmış sayfaları ve Office dosyalarını başlıkları ve tablolarıyla okur ve asistan için metne çevirir. Bu bilgisayarda, internetsiz çalışır.",
-        "zh": "读取您所选文件夹中的 PDF、扫描页面和 Office 文件，包括标题和表格，并把它们变成供助手使用的文本。在这台电脑上运行，无需联网。",
-        "ja": "選んだフォルダー内の PDF、スキャンしたページ、Office ファイルを見出しや表も含めて読み取り、アシスタント用のテキストにします。このコンピューター上で、インターネットなしで動きます。",
-        "ar": "يقرأ ملفات PDF والصفحات الممسوحة ضوئيًا وملفات Office في مجلد تختاره، مع العناوين والجداول، ويحوّلها إلى نص للمساعد. يعمل على هذا الحاسوب دون إنترنت.",
-        "fa": "فایل‌های PDF، صفحه‌های اسکن‌شده و فایل‌های Office پوشه‌ای را که انتخاب می‌کنید همراه با عنوان‌ها و جدول‌ها می‌خواند و برای دستیار به متن تبدیل می‌کند. روی همین رایانه و بدون اینترنت کار می‌کند."
+        "en": "Reads PDFs and Office files in a folder you choose, with headings and tables, and turns them into text for the assistant. Pages that are only a picture, such as scans, are not read. Works on this computer, without the internet.",
+        "de": "Liest PDFs und Office-Dateien in einem Ordner Ihrer Wahl mit Überschriften und Tabellen und macht daraus Text für den Assistenten. Seiten, die nur ein Bild sind, etwa Scans, werden nicht gelesen. Arbeitet auf diesem Computer, ohne Internet.",
+        "es": "Lee PDF y archivos de Office de una carpeta que usted elija, con títulos y tablas, y los convierte en texto para el asistente. Las páginas que son solo una imagen, como los escaneos, no se leen. Funciona en este ordenador, sin internet.",
+        "fr": "Lit les PDF et les fichiers Office d'un dossier de votre choix, avec titres et tableaux, et en fait du texte pour l'assistant. Les pages qui ne sont qu'une image, comme les numérisations, ne sont pas lues. Fonctionne sur cet ordinateur, sans internet.",
+        "it": "Legge PDF e file Office di una cartella da Lei scelta, con titoli e tabelle, e li trasforma in testo per l'assistente. Le pagine che sono solo un'immagine, come le scansioni, non vengono lette. Funziona su questo computer, senza internet.",
+        "pt": "Lê PDFs e arquivos do Office de uma pasta que você escolher, com títulos e tabelas, e os transforma em texto para o assistente. Páginas que são apenas uma imagem, como digitalizações, não são lidas. Funciona neste computador, sem internet.",
+        "ru": "Читает PDF и файлы Office из выбранной вами папки, с заголовками и таблицами, и превращает их в текст для ассистента. Страницы, которые являются только картинкой, например сканы, не читаются. Работает на этом компьютере, без интернета.",
+        "hi": "आपके चुने हुए फ़ोल्डर की PDF और Office फ़ाइलें शीर्षकों और तालिकाओं के साथ पढ़ता है और उन्हें सहायक के लिए टेक्स्ट में बदलता है। जो पन्ने केवल एक तस्वीर हैं, जैसे स्कैन, वे नहीं पढ़े जाते। इसी कंप्यूटर पर, बिना इंटरनेट के काम करता है।",
+        "id": "Membaca PDF dan file Office di folder pilihan Anda, lengkap dengan judul dan tabel, lalu mengubahnya menjadi teks untuk asisten. Halaman yang hanya berupa gambar, seperti hasil pindai, tidak dibaca. Bekerja di komputer ini, tanpa internet.",
+        "tr": "Seçtiğiniz bir klasördeki PDF'leri ve Office dosyalarını başlıkları ve tablolarıyla okur ve asistan için metne çevirir. Yalnızca resimden oluşan sayfalar, örneğin taramalar, okunmaz. Bu bilgisayarda, internetsiz çalışır.",
+        "zh": "读取您所选文件夹中的 PDF 和 Office 文件，包括标题和表格，并把它们变成供助手使用的文本。只是一张图片的页面（例如扫描件）不会被读取。在这台电脑上运行，无需联网。",
+        "ja": "選んだフォルダー内の PDF と Office ファイルを見出しや表も含めて読み取り、アシスタント用のテキストにします。スキャンなど、画像だけのページは読み取りません。このコンピューター上で、インターネットなしで動きます。",
+        "ar": "يقرأ ملفات PDF وملفات Office في مجلد تختاره، مع العناوين والجداول، ويحوّلها إلى نص للمساعد. الصفحات التي هي مجرد صورة، مثل الصفحات الممسوحة ضوئيًا، لا تُقرأ. يعمل على هذا الحاسوب دون إنترنت.",
+        "fa": "فایل‌های PDF و Office پوشه‌ای را که انتخاب می‌کنید همراه با عنوان‌ها و جدول‌ها می‌خواند و برای دستیار به متن تبدیل می‌کند. صفحه‌هایی که فقط یک تصویرند، مانند اسکن‌ها، خوانده نمی‌شوند. روی همین رایانه و بدون اینترنت کار می‌کند."
       },
       "package": {
         "runtime": "uv",
@@ -854,11 +854,12 @@
         "setupPython": true,
         "setupDownloads": "huggingface",
         "setupEnv": { "HF_HUB_OFFLINE": "0", "TRANSFORMERS_OFFLINE": "0", "HF_HUB_DISABLE_XET": "1" },
-        "setup": [["-P", "-c", "from docling.datamodel.base_models import InputFormat\nfrom docling.datamodel.pipeline_options import PdfPipelineOptions\nfrom docling.document_converter import DocumentConverter, PdfFormatOption\nfrom docling.models.factories import get_ocr_factory\noptions = PdfPipelineOptions()\noptions.do_ocr = True\noptions.ocr_options = get_ocr_factory().create_options(kind='auto')\noptions.do_table_structure = True\nconverter = DocumentConverter(format_options=dict([(InputFormat.PDF, PdfFormatOption(pipeline_options=options))]))\nconverter.initialize_pipeline(InputFormat.PDF)\nprint('models ready')"]]
+        "setup": [["-P", "-c", "from docling.datamodel.base_models import InputFormat\nfrom docling.datamodel.pipeline_options import PdfPipelineOptions\nfrom docling.document_converter import DocumentConverter, PdfFormatOption\noptions = PdfPipelineOptions()\noptions.do_ocr = False\noptions.do_table_structure = True\nconverter = DocumentConverter(format_options=dict([(InputFormat.PDF, PdfFormatOption(pipeline_options=options))]))\nconverter.initialize_pipeline(InputFormat.PDF)\nprint('models ready')"]],
+        "sizeMb": { "download": 1800, "disk": 2000 }
       },
       "transport": "stdio",
       "args": ["--transport", "stdio", "conversion", "generation"],
-      "env": { "DOCLING_MCP_CONVERSION_MODE": "local", "DOCLING_MCP_DO_PICTURE_DESCRIPTION": "false", "DOCLING_MCP_KEEP_IMAGES": "false", "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "HF_HUB_DISABLE_TELEMETRY": "1" },
+      "env": { "DOCLING_MCP_CONVERSION_MODE": "local", "DOCLING_MCP_DO_PICTURE_DESCRIPTION": "false", "DOCLING_MCP_KEEP_IMAGES": "false", "DOCLING_MCP_DO_OCR": "false", "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "HF_HUB_DISABLE_TELEMETRY": "1" },
       "fields": [
         { "id": "folder", "kind": "folder", "label": "@folder", "required": true }
       ],
@@ -872,7 +873,7 @@
       "blockedTools": ["convert_directory_files_into_docling_document"],
       "untrustedOutput": ["*"],
       "argRules": [
-        { "tool": "convert_document_into_docling_document", "arg": "source", "allow": "file-in-folders", "as": "path", "onlyTypes": [".pdf", ".docx", ".xlsx", ".pptx", ".html", ".htm", ".md", ".csv", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp"], "sniff": "no-audio-video" }
+        { "tool": "convert_document_into_docling_document", "arg": "source", "allow": "file-in-folders", "as": "path", "onlyTypes": [".pdf", ".docx", ".xlsx", ".pptx", ".html", ".htm", ".md", ".csv"], "sniff": "no-audio-video" }
       ],
       "steps": [
         { "en": "Choose a folder. The assistant can read only the files in this folder.", "de": "Wählen Sie einen Ordner. Der Assistent kann nur die Dateien in diesem Ordner lesen.", "es": "Elija una carpeta. El asistente solo puede leer los archivos de esta carpeta.", "fr": "Choisissez un dossier. L'assistant ne peut lire que les fichiers de ce dossier.", "it": "Scelga una cartella. L'assistente può leggere solo i file di questa cartella.", "pt": "Escolha uma pasta. O assistente só pode ler os arquivos desta pasta.", "ru": "Выберите папку. Ассистент может читать только файлы из этой папки.", "hi": "एक फ़ोल्डर चुनें। सहायक केवल इसी फ़ोल्डर की फ़ाइलें पढ़ सकता है।", "id": "Pilih folder. Asisten hanya dapat membaca file di folder ini.", "tr": "Bir klasör seçin. Asistan yalnızca bu klasördeki dosyaları okuyabilir.", "zh": "选择一个文件夹。助手只能读取这个文件夹中的文件。", "ja": "フォルダーを選んでください。アシスタントが読めるのは、このフォルダー内のファイルだけです。", "ar": "اختر مجلدًا. لا يستطيع المساعد قراءة سوى الملفات الموجودة في هذا المجلد.", "fa": "یک پوشه انتخاب کنید. دستیار فقط می‌تواند فایل‌های همین پوشه را بخواند." },

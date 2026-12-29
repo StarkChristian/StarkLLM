@@ -1,8 +1,10 @@
 // Installs Docling from the catalog through Settings › Connections in Electron (connection-round.js), with the real
 // package from pypi.org and its setup, which downloads the models, and makes one round without the internet:
 //  * the setup: which hosts it looks up (a Python audit hook for this run only), how long it takes, how much space;
-//  * then the program runs behind a proxy that answers nothing: a PDF and a picture with text (made here) become text;
-//  * a web address and a sound file named .pdf are refused before the server sees them; the folder tool stays off;
+//  * then the program runs behind a proxy that answers nothing: a PDF becomes text; a scanned PDF (made here) becomes a
+//    document without its text, since text recognition is off;
+//  * a web address, a sound file named .pdf and a picture are refused before the server sees them; the folder tool
+//    stays off;
 //  * nothing is written to the caches in the user's home folder.
 // From desktop/: RUNTIME_ROOT=build npx electron tools/docling-try.js   (.github/workflows/connections-markitdown.yml)
 const { BrowserWindow } = require('electron');
@@ -150,7 +152,9 @@ run(async ({ h, ev, folder, ok, install, call, audit, mcp, runtimes, paths, pdf,
   for (const t of ['convert_document_into_docling_document', 'export_docling_document_to_markdown']) ok((await h['mcp:set-tool'](ev, s.id, t, true)).ok, `${t} turned on`);
 
   const server = mcp.readServers().find((x) => x.id === s.id);
-  for (const [file, text] of [['Mahnung.pdf', /Mahnung 283 vom Finanzamt/], ['Scan.pdf', /Rechnung\s*4711/i], ['Rechnung.png', /Rechnung\s*4711/i]]) {
+  // text recognition is off (its models would come from another server when first used): a scan becomes a document
+  // without its text, and nothing is downloaded for it
+  for (const [file, text] of [['Mahnung.pdf', /Mahnung 283 vom Finanzamt/], ['Scan.pdf', /^(?![\s\S]*Rechnung)/i]]) {
     const t = Date.now();
     const c = await call(s.id, 'convert_document_into_docling_document', { source: file });
     const key = ((c.result || '').match(/"document_key"\s*:\s*"([^"]+)"/) || [])[1];
@@ -159,7 +163,7 @@ run(async ({ h, ev, folder, ok, install, call, audit, mcp, runtimes, paths, pdf,
     const m = await call(s.id, 'export_docling_document_to_markdown', { document_key: key });
     ok(m.ok && text.test(m.result || ''), `${file} as text -> ${JSON.stringify(m.result || m).slice(0, 220)}`);
   }
-  for (const [asked, why] of [['https://example.com/Mahnung.pdf', 'not-a-file'], [path.join(folder, 'Ansage.pdf'), 'type']]) {
+  for (const [asked, why] of [['https://example.com/Mahnung.pdf', 'not-a-file'], [path.join(folder, 'Ansage.pdf'), 'type'], ['Rechnung.png', 'type']]) {
     const c = await call(s.id, 'convert_document_into_docling_document', { source: asked });
     ok(c.ok && c.invalid && /^Error: convert_document_into_docling_document: "source" .*Nothing was done\.$/.test(c.result || ''), `refused before the server: ${asked}`);
     ok((await audit()).some((a) => a.outcome === 'invalid' && a.error === `argument rule: source ${why}`), `in the call log: argument rule: source ${why}`);

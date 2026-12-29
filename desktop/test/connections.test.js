@@ -786,6 +786,11 @@ test('Docling: models fetched by its setup into its own data folder, and the pro
   assert.equal(core.tierOf(d, 'get_page_thumbnail'), 'write', 'it writes a picture');
   const [rule] = d.argRules;
   assert.deepEqual([rule.tool, rule.arg, rule.as, rule.sniff], ['convert_document_into_docling_document', 'source', 'path', 'no-audio-video']);
+  // text recognition stays off: its models would be downloaded when a scan is first read, not in the setup
+  assert.equal(d.env.DOCLING_MCP_DO_OCR, 'false');
+  assert.match(d.package.setup[0][2], /do_ocr = False/);
+  for (const t of ['.png', '.jpg', '.jpeg', '.tif', '.tiff', '.bmp', '.webp']) assert.ok(!rule.onlyTypes.includes(t), t);
+  assert.deepEqual(d.package.sizeMb, { download: 1800, disk: 2000 });
   // the setup: the python of its environment, from the data folder of the entry, with the setup's own variables
   for (const [platform, ud, py] of [['win32', 'C:\\Users\\A\\AppData\\Roaming\\StarkLLM', ['Scripts', 'python.exe']], ['darwin', '/Users/a/Library/Application Support/StarkLLM', ['bin', 'python']]]) {
     const p = runtimes.runtimePaths({ resourcesPath: '/r', userData: ud, platform });
