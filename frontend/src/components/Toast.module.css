@@ -82,30 +82,30 @@
 
 .dismissBtn:hover { color: var(--text-primary); }
 
-/* Variants */
+/* Variants: a tint over the card colour (a see-through toast let lines of the page run behind its text) */
 .success {
-  background: rgba(16, 185, 129, 0.12);
+  background: linear-gradient(rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.12)), var(--bg-card);
   border-color: rgba(16, 185, 129, 0.3);
   color: #6ee7b7;
 }
 .success .toastIcon { color: #10b981; }
 
 .error {
-  background: rgba(239, 68, 68, 0.12);
+  background: linear-gradient(rgba(239, 68, 68, 0.12), rgba(239, 68, 68, 0.12)), var(--bg-card);
   border-color: rgba(239, 68, 68, 0.3);
   color: #fca5a5;
 }
 .error .toastIcon { color: #ef4444; }
 
 .warning {
-  background: rgba(245, 158, 11, 0.12);
+  background: linear-gradient(rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.12)), var(--bg-card);
   border-color: rgba(245, 158, 11, 0.3);
   color: #fde68a;
 }
 .warning .toastIcon { color: #f59e0b; }
 
 .info {
-  background: rgba(140, 20, 252, 0.12);
+  background: linear-gradient(rgba(140, 20, 252, 0.12), rgba(140, 20, 252, 0.12)), var(--bg-card);
   border-color: rgba(140, 20, 252, 0.3);
   color: #e2d4ff;
 }
