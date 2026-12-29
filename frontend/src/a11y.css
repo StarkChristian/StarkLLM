@@ -160,3 +160,14 @@ input[type="search"]::-webkit-search-cancel-button {
   clip-path: polygon(12% 0, 50% 38%, 88% 0, 100% 12%, 62% 50%, 100% 88%, 88% 100%, 50% 62%, 12% 100%, 0 88%, 38% 50%, 0 12%);
   cursor: pointer;
 }
+
+/* ── Fields and selected code (WCAG 1.4.3, 1.4.11; scripts/theme-contrast.mjs measures them in every theme) ──
+   A field that brings no colours of its own: the edge of the theme (--field-edge, 3:1 on every ground) and a
+   placeholder in the muted text colour (4.5:1); the browser's own grey placeholder was 3.7:1 on the dark grounds.
+   :where() keeps both below every rule of a component. */
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"], [type="submit"], [type="button"]), textarea, select) {
+  border-color: var(--field-edge);
+}
+:where(input, textarea)::placeholder { color: var(--text-muted); opacity: 1; }
+/* code blocks stay dark in every theme: selected code is white on blue, not the dark text of a light theme */
+[data-theme] .code-block-wrapper ::selection { color: #ffffff; background: rgba(56, 139, 253, 0.5); }

@@ -75,7 +75,7 @@
   margin: 0 0 0.5rem;
   font-size: 1.5rem;
   color: var(--text-primary);
-  background: linear-gradient(135deg, #fff 0%, #d4bbff 100%);
+  background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-bright) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
