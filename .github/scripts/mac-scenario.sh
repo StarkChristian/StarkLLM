@@ -29,5 +29,8 @@ PYTHONDONTWRITEBYTECODE=1 "$APP/Contents/Resources/engine-native/runtime/bin/pyt
 mkdir -p out
 node ".github/scripts/mac-$name.mjs" "$APP" "$RUNNER_TEMP/letters" "$PWD/out/$name" | tee "result-$name.txt"
 code=$?
+# the engine's logs of this scenario, before the next one removes the folder (uploaded with out/)
+mkdir -p "out/$name"
+for f in engine.log engine-native.log; do [ -f "$data/$f" ] && cp "$data/$f" "out/$name/$f"; done
 { echo "### $name"; echo; echo '```'; grep '^\[' "result-$name.txt"; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
 exit $code

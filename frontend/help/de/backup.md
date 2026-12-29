@@ -4,7 +4,7 @@ summary: Erstellen Sie eine verschlüsselte Sicherung aller Dokumente, Chats und
 keywords: Sicherung, sichern, Backup, wiederherstellen, Wiederherstellung, verschlüsselte Sicherung, automatische Sicherung, Passphrase, USB-Stick, USB-Laufwerk, NAS, Cloud-Ordner, starkbackup, zip, Kopie, Daten retten
 ---
 
-Eine Sicherung ist eine einzige Datei mit all Ihren Dokumenten, Chats und Einstellungen. Bewahren Sie sie auf einem USB-Laufwerk, einem NAS oder in einem Cloud-Ordner auf, getrennt von diesem PC. Sicherungen erstellen Sie unter **Einstellungen** > **Schutz und Sicherung** > **Sicherung und Wiederherstellung**. Nur der Administrator dieses StarkLLM kann Sicherungen erstellen oder wiederherstellen.
+Eine Sicherung ist eine einzige Datei mit all Ihren Dokumenten, Chats und Einstellungen. Bewahren Sie sie auf einem USB-Laufwerk, einem NAS oder in einem Cloud-Ordner auf, getrennt von diesem Computer. Sicherungen erstellen Sie unter **Einstellungen** > **Schutz und Sicherung** > **Sicherung und Wiederherstellung**. Nur der Administrator dieses StarkLLM kann Sicherungen erstellen oder wiederherstellen.
 
 ## Sicherungen erstellen und wiederherstellen {#backup}
 
@@ -26,7 +26,7 @@ In der Desktop-App erstellt die **Automatische Sicherung** einmal pro Woche eine
 2. Legen Sie unter **Kopien behalten** fest, wie viele Sicherungen aufbewahrt werden. Gibt es mehr, werden die ältesten Sicherungsdateien von StarkLLM ersetzt. Alles andere im Ordner bleibt unberührt.
 3. Geben Sie zweimal eine Passphrase ein und klicken Sie auf **Automatische Sicherung einschalten**.
 
-Die Passphrase wird verschlossen im Windows-Schlüsselspeicher Ihres Kontos aufbewahrt, damit StarkLLM Sicherungen erstellen kann, ohne nachzufragen. Schreiben Sie sie trotzdem auf: Nach einer Neuinstallation von Windows oder auf einem anderen PC brauchen Sie sie, um die Sicherungen zu öffnen. Ein Cloud-Ordner ist in Ordnung, denn die Sicherungsdatei ist verschlüsselt.
+Die Passphrase wird verschlossen im Windows-Schlüsselspeicher Ihres Kontos aufbewahrt, damit StarkLLM Sicherungen erstellen kann, ohne nachzufragen. Schreiben Sie sie trotzdem auf: Nach einer Neuinstallation von Windows oder auf einem anderen Computer brauchen Sie sie, um die Sicherungen zu öffnen. Ein Cloud-Ordner ist in Ordnung, denn die Sicherungsdatei ist verschlüsselt.
 
 Die Seite zeigt die letzte und die nächste Sicherung. **Jetzt sichern** erstellt sofort eine, **Ausschalten** beendet die wöchentlichen Sicherungen. Schlägt eine Sicherung fehl, zum Beispiel weil das USB-Laufwerk nicht angeschlossen ist, nennt die Seite den Grund, und StarkLLM versucht es später erneut.
 
@@ -43,7 +43,7 @@ Wählen Sie unter **Sicherungsdatei prüfen** eine Sicherungsdatei, geben Sie ih
 3. StarkLLM prüft die Datei zuerst. Eine beschädigte oder veränderte Datei oder eine falsche Passphrase wird abgelehnt, und nichts ändert sich.
 4. Wenn StarkLLM Sie darum bittet, schließen Sie es vollständig und öffnen Sie es erneut, um die Wiederherstellung abzuschließen.
 
-Ihre Daten von vor der Wiederherstellung werden auf diesem PC beiseitegelegt. Wenn Sie die wiederhergestellten Daten geprüft haben, klicken Sie auf **Alte Daten löschen**. Ist der Schutz eingeschaltet, zeigt StarkLLM möglicherweise **Neuer Wiederherstellungsschlüssel für diesen PC** an: Schreiben Sie ihn auf, er wird nur einmal angezeigt.
+Ihre Daten von vor der Wiederherstellung werden auf diesem Computer beiseitegelegt. Wenn Sie die wiederhergestellten Daten geprüft haben, klicken Sie auf **Alte Daten löschen**. Ist der Schutz eingeschaltet, zeigt StarkLLM möglicherweise **Neuer Wiederherstellungsschlüssel für diesen Computer** an: Schreiben Sie ihn auf, er wird nur einmal angezeigt.
 
 ### Ältere Sicherungen (.zip)
 

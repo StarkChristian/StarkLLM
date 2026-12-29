@@ -22,10 +22,12 @@ const os = require('os');
 const { engineBase } = require('./native-engine');
 const path = require('path');
 const { spawn, execFile } = require('child_process');
+// runTask stops at paying, buying and moving money: the user's own step, never a click (webtask-userstep.js)
 const { runTask, findingsOf } = require('./webtask-core');
 const { readSettings, writeCookies } = require('./webtask-settings');
 const { taskLanguage } = require('./task-language');
 const { createTerminal, commandEnv } = require('./terminal-core');
+const { boxFor, sweep: sweepBoxes } = require('./terminal-box'); // the wall around the commands: off until its helper is released
 const { namesOtherPlace } = require('./safe-path');
 const schedule = require('./schedule-core');
 const browser = require('./browser-core');
@@ -240,7 +242,7 @@ function onDownload(event, item, wc) {
     dialog.showMessageBox(win, {
       type: 'warning',
       title: t('Save the download'),
-      message: t('{name} can run programs or change your PC.', { name }),
+      message: t('{name} can run programs or change your computer.', { name }),
       detail: t('Only save it if you trust {site}.', { site: hostOf(url) }),
       buttons: [t('Cancel'), t('Save anyway')],
       defaultId: 0,
@@ -617,7 +619,7 @@ function barState() {
     line: frameNow().space && current && current.line ? current.line.data() : null, // what Lucy does, her last steps (webtask-line.js)
     // a tab of a local tool says so, for as long as it is shown
     local: localOfTab(tabs.active) ? { origin: localOfTab(tabs.active), text: t('Local tool allowed: {origin}', { origin: localOfTab(tabs.active) }),
-      hint: t('A tool on this PC that you allowed in Settings. This tab reaches only this address, nothing else.') } : null,
+      hint: t('A tool on this computer that you allowed in Settings. This tab reaches only this address, nothing else.') } : null,
     side: panelSide(),
     start: onStart() && !pageCovered() ? start.startData({ history: p.history('', Infinity), settings: p.start, offline: getShared().isOffline(), allowed: (u) => !isLocalTarget(hostOf(u)) || Boolean(localFor(u)) }) : null,
     lang: language(),
@@ -662,7 +664,7 @@ function messagePage(title, text, url) {
     + `<h2 style="margin:0 0 12px">${esc(title)}</h2><p>${esc(text)}</p><p style="color:#5f574a;word-break:break-all">${esc(url)}</p>`;
 }
 
-const localWords = () => t('Lucy by StarkLLM does not open pages of this PC or your home network (for example your router).');
+const localWords = () => t('Lucy by StarkLLM does not open pages of this computer or your home network (for example your router).');
 
 // An answer from this PC or the home network had already begun when its address showed (a public name that leads
 // there the second time): the page does not stay, whatever part of it asked; the same page as for a local address.
@@ -709,8 +711,8 @@ function setupPage(view, id) {
     wc.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`).catch(() => {});
   });
   // the history of this window: the pages the user and the tasks opened in it (not the hidden scheduled runs)
-  wc.on('did-navigate', (_event, url) => { if (getProfile().visit(url, '', taskWorksIn(id))) touched(); });
-  wc.on('did-navigate-in-page', (_event, url, isMainFrame) => { if (isMainFrame && getProfile().visit(url, wc.getTitle(), taskWorksIn(id))) touched(); });
+  wc.on('did-navigate', (_event, url) => { if (getProfile().visit(url, '', taskWorksIn(id), Boolean(current && current.temporary && current.tabId === id))) touched(); });
+  wc.on('did-navigate-in-page', (_event, url, isMainFrame) => { if (isMainFrame && getProfile().visit(url, wc.getTitle(), taskWorksIn(id), Boolean(current && current.temporary && current.tabId === id))) touched(); });
   icons.watch(wc, () => !localOfTab(id) && !taskWorksIn(id));
   wc.on('page-title-updated', (_event, title) => { getProfile().titleOf(wc.getURL(), title); touched(); });
   // links that would open a new window: a new tab, or the same page while a task works there
@@ -1278,7 +1280,7 @@ function electronBrowser(getWindow = null, signal = null) {
       if (bad || info.focused === false) return { stopped: bad || 'changed' };
       if (stop()) { if (!hidden) hidePointer(); return { stopped: 'taken' }; }
       mayAct();
-      const step = acts.effect ? hold.begin({ wcId: wc.id, host: hostOf(wc.getURL()), level: acts.effectLevel || 'all', pays: acts.pays, decide: acts.effect }) : null;
+      const step = acts.effect ? hold.begin({ wcId: wc.id, host: hostOf(wc.getURL()), level: acts.effectLevel || 'all', pays: acts.pays, wide: acts.wide, decide: acts.effect }) : null;
       try {
         if (pointer && !hidden) sendPointer({ type: 'typing', on: true });
         if (acts.fill) { const f = await inPage(wc, `window.__starkllm.fillValue(${Number(i)}, ${JSON.stringify(String(text))})`); if (!f || !f.ok) throw new Error('the field did not take the value'); } else if (info.spin) await spinTo(wc, i, info.spin, text); else { if (info.chip) sendInput(wc, { type: 'keyDown', keyCode: 'Backspace' }, { type: 'keyUp', keyCode: 'Backspace' }); if (!hidden && VISIBLE_STEPS && win && win.isVisible() && !win.isMinimized()) await frame.typeInParts(text, { insert: (s) => wc.insertText(s), stop, wait: sleep }); else await wc.insertText(String(text)); }
@@ -1459,7 +1461,7 @@ function runCommand(command, { cwd, timeoutMs, signal }) {
 
 function stopCommands() { for (const child of running) killTree(child); }
 
-const ollamaPost = () => getShared().wrapFetch(fetch, 'web_task', 'The local AI model (Ollama on this PC) describes a web page that has no readable text');
+const ollamaPost = () => getShared().wrapFetch(fetch, 'web_task', 'The local AI model (Ollama on this computer) describes a web page that has no readable text');
 
 // What a screenshot of the page shows, in a few sentences, by a local image model (webtask-core.js puts it in the page
 // text for the model of the task, marked as a description). At most 60 s; '' on any problem.
@@ -1490,7 +1492,7 @@ async function describePicture(model, png) {
 let sizer = null;
 function contextSizer() {
   if (!sizer) {
-    const post = getShared().wrapFetch(fetch, 'web_task', 'The local AI model (Ollama on this PC): the context size of a model for a web task');
+    const post = getShared().wrapFetch(fetch, 'web_task', 'The local AI model (Ollama on this computer): the context size of a model for a web task');
     sizer = contextSize.createContextSizer({ post, ollamaUrl: OLLAMA_URL, hardwareFile: contextSize.hardwareFileIn(app.getPath('userData')) });
   }
   return sizer;
@@ -1499,7 +1501,7 @@ function contextSizer() {
 // The local AI model (Ollama on this PC). Recorded by the network layer like every connection of the app.
 // run: the task the call is for: "Stop" and "Take over" end a call that runs (run.abortCall).
 function ollamaChat(model, run, { cloud = false } = {}) {
-  const post = getShared().wrapFetch(fetch, 'web_task', 'The local AI model (Ollama on this PC) chooses the next step of a web task');
+  const post = getShared().wrapFetch(fetch, 'web_task', 'The local AI model (Ollama on this computer) chooses the next step of a web task');
   // call: what webtask-small.js chose for this step: { options: sampling, think, format: the JSON schema of the reply }.
   // A model without tools gets none (Ollama answers 400 to tools it cannot use): its reply is held to the schema instead.
   return async (messages, tools, call = {}) => {
@@ -1523,7 +1525,7 @@ function ollamaChat(model, run, { cloud = false } = {}) {
         throw new Error(`Ollama ${res.status}: ${detail.slice(0, 200)}`);
       }
       const j = await res.json();
-      if (!cloud && remoteOf(j)) throw new Error('The AI model does not run on this PC.');
+      if (!cloud && remoteOf(j)) throw new Error('The AI model does not run on this computer.');
       return require('./webtask-replies').withoutThought(j.message, !call.format && contextSizer().alwaysThinks(model));
     } finally {
       if (run.abort) run.abort.signal.removeEventListener('abort', stop);
@@ -1535,7 +1537,7 @@ function ollamaChat(model, run, { cloud = false } = {}) {
 // '' for a model of this PC; otherwise why a task does not start with it. A cloud model only when the user said yes to it
 // in a question of the main process (confirm), never fully offline and never in a scheduled run.
 async function modelNotAllowed(model, confirm) {
-  const post = getShared().wrapFetch(fetch, 'web_task', 'Ollama on this PC says where the model of a web task runs');
+  const post = getShared().wrapFetch(fetch, 'web_task', 'Ollama on this computer says where the model of a web task runs');
   const m = await modelHost({ model, post, baseUrl: OLLAMA_URL });
   if (m.unknown) return { error: 'model-unknown' };
   if (!m.host) return { error: '', cloud: false };
@@ -1555,7 +1557,7 @@ async function modelNotAllowed(model, confirm) {
 const toldSmallFile = () => path.join(app.getPath('userData'), 'webtask-small-models.json');
 const modelSettingsFile = () => path.join(app.getPath('userData'), 'webtask-model-settings.json');
 async function modelCheck(model, { smallOk = false, scheduled = false, folder = false } = {}) {
-  const post = getShared().wrapFetch(fetch, 'web_task', 'Ollama on this PC says whether the model of a task can use tools and how large it is');
+  const post = getShared().wrapFetch(fetch, 'web_task', 'Ollama on this computer says whether the model of a task can use tools and how large it is');
   const settings = readModelSettings(modelSettingsFile(), fs);
   const fit = await modelProfile({ model, post, baseUrl: OLLAMA_URL, settings });
   // a small model plans its task first (webtask-small.js): by itself, or, when the setting says so, a larger model that
@@ -1618,7 +1620,7 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
       maxSteps: 20, maxMinutes: 8, lookOnly: true, model: fit.profile, contextWindow: () => contextSizer().maxContext(s.model), cookies: readSettings(settingsFile(), fs).cookies,
       planner: fit.profile && fit.profile.planner ? ollamaChat(fit.profile.planner, current) : null,
     });
-    result = { status: r.status, answer: r.answer || r.error || '', url };
+    result = { status: r.status, answer: r.answer || r.error || '', url, userStep: Boolean(r.facts && r.facts.userStep) };
   } catch (e) {
     result = { status: 'error', answer: String(e && e.message), url };
   } finally {
@@ -1692,6 +1694,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
   };
   // a site that asks who the user is gets no certificate of Windows or macOS by itself (Electron would send the first one)
   app.on('select-client-certificate', (event, _wc, _url, _list, callback) => { event.preventDefault(); callback(); });
+  sweepBoxes({ dir: app.getPath('userData'), tempRoot: os.tmpdir(), fs, spawn }).catch(() => {}); // walls left open by a crash
   const allowed = (fn) => async (event, ...args) => {
     if (!fromApp(event)) return { error: 'not-allowed' };
     try {
@@ -1745,10 +1748,12 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     if (getShared().isConfidential()) return { error: 'confidential' };
     // the terminal: only a folder the user chose in the folder dialog
     let terminal = null;
+    let box = null;
     if (opts.folder) {
       const folder = String(opts.folder);
       if (namesOtherPlace(folder) || !fs.existsSync(folder) || !foldersOfThisRun.has(fs.realpathSync(folder))) return { error: 'folder' };
-      terminal = createTerminal({ root: folder, fs, run: runCommand, offline: () => getShared().isOffline() });
+      box = boxFor({ folder, runCommand, tempRoot: os.tmpdir(), dir: app.getPath('userData'), spawn, fs, env: () => commandEnv(folder, { offline: getShared().isOffline() }) });
+      terminal = createTerminal({ root: folder, fs, run: box.run, offline: () => getShared().isOffline(), walled: box.walled, walledFor: box.walledFor });
     }
     // fully offline: without a project folder there is nothing to do; with one, the folder only (no browser)
     const offline = getShared().isOffline();
@@ -1769,7 +1774,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     // a model of this PC, without a project folder. Decided here, once, for the whole task.
     const local = browserOn && !terminal && !where.cloud ? localAllow.taskOrigin(task, localList()) : '';
     const line = createLine({ changed: () => { if (current && current.line === line) sendBar(); } });
-    current = { id, signal, sender, local, line };
+    current = { id, signal, sender, local, line, temporary: opts.temporary === true }; // temporary: a task of a temporary chat, its pages stay out of the history
     userHid = false; // a new task: the window comes forward again
     const send = (e) => {
       if (!sender.isDestroyed()) sender.send('webtask:event', { id, ...e });
@@ -1827,6 +1832,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
           // V1: the task's window goes away 5 s after the end (its last page seen), unless the user brought it up himself
           setTimeout(() => { if (!current && !userShown) { if (win && !win.isDestroyed() && win.isVisible()) win.hide(); chatPlace.restore(); } }, 5000);
         }
+        if (box) box.close().catch(() => {}); // the wall's rights and temp folder go with the task
         send({ type: 'ended' });
         log(`web task ${id} ended`);
       });
@@ -1835,7 +1841,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
 
   // How the installed models suit web tasks (the badge in the model list), and for the chosen model a stronger one
   // that is already on this PC (webtask-model.js). Ollama on this PC is asked; nothing is downloaded.
-  const fitPost = () => getShared().wrapFetch(fetch, 'web_task', 'Ollama on this PC says whether a model can use tools and how large it is');
+  const fitPost = () => getShared().wrapFetch(fetch, 'web_task', 'Ollama on this computer says whether a model can use tools and how large it is');
   ipcMain.handle('webtask:model-fits', allowed(async (_event, models) => {
     if (!featureOn('webTasks') || getShared().isConfidential()) return { fits: {} };
     return { fits: await suitabilityOf({ models, post: fitPost(), baseUrl: OLLAMA_URL }) };
@@ -1858,7 +1864,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
       if (q.asking) return { error: 'asking' }; // its dialog is open: that answer counts, the card keeps waiting
       q.asking = true;
       const wanted = () => pending.get(id) === resolve;
-      const again = Boolean(answer.remember) && !q.deletes;
+      const again = Boolean(answer.remember) && !q.deletes && q.canRemember === true;
       try {
         ok = confirm ? (await confirm[q.type === 'command' ? 'runCommand' : 'changeFile']({ ...q, again }, wanted)) === true : false;
       } catch {
@@ -2002,6 +2008,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     return { url, title: wc.getTitle(), text: String(text || '') };
   }));
 
+  ipcMain.handle('webtask:temporary-closed', allowed(async () => (current && current.temporary && !current.scheduled ? (await stopTask(), { ok: true }) : { ok: false }))); // its chat was closed: the task ends
   ipcMain.handle('webtask:stop', allowed(stopTask = async () => {
     if (current && !current.scheduled && current.stopAsked && Date.now() - current.stopAsked >= STOP_GRACE_MS) {
       // stopped before and still not ended (a step that does not come back): the chat is not held by it any longer;

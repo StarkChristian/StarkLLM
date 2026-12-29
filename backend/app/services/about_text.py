@@ -10,7 +10,7 @@ from app.services.about_facts import DATA
 # a word that gives the sentence to something else of the user: a document, a letter
 QUOTED = re.compile("[\"\u201c\u201d\u201e\u00ab\u00bb\u300c\u300d\u300e\u300f][^\"\u201c\u201d\u201e\u00ab\u00bb\u300c\u300d\u300e\u300f]*"
                      "[\"\u201c\u201d\u201e\u00ab\u00bb\u300c\u300d\u300e\u300f]")
-SENTENCE = re.compile("(?<=[.!?\u061f])\\s+|(?<=[\u3002\uff01\uff1f])\\s*|\\n+")
+SENTENCE = re.compile("(?<=[.!?\u061f\u0964])\\s+|(?<=[\u3002\uff01\uff1f])\\s*|\\n+")
 _FOLD = {0x064a: "\u06cc", 0x0649: "\u06cc", 0x0643: "\u06a9", 0x0623: "\u0627", 0x0625: "\u0627", 0x0622: "\u0627",
          0x0671: "\u0627", 0x0629: "\u0647", 0x06c0: "\u0647", 0x0640: "", 0x200c: "", 0x200d: "", 0x200e: "", 0x200f: "",
          0x0131: "i", 0xdf: "ss", 0x2019: "", 0x2018: "", 0x27: "", 0x60: "", 0xb4: "", 0x2bc: ""}

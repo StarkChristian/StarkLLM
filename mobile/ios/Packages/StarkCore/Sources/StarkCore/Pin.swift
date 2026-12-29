@@ -26,6 +26,34 @@ public enum Pin {
     }
 }
 
+/// The certificates of one paired PC that the phone accepts: the one in use, and the next one once the PC announced it, so
+/// that a planned change needs no new pairing. The rules and cases are those of desktop/test/fixtures/pin-rollover.json.
+public struct LinkPins: Equatable, Sendable {
+    public var pin: String
+    public var nextPin: String?
+
+    public init(pin: String, nextPin: String? = nil) {
+        self.pin = pin
+        self.nextPin = nextPin
+    }
+
+    /// any other certificate is another device's
+    public func accepts(_ fingerprint: String) -> Bool {
+        [pin, nextPin].compactMap { $0 }.contains { Pin.constantTimeEqual(Array($0.utf8), Array(fingerprint.utf8)) }
+    }
+
+    /// What stays after a hello answered 200 with the phone's token, over a connection that showed `fingerprint`. Over the
+    /// next certificate: that one is the only one from now on. Over the current one: what the PC says about the next one
+    /// counts (none: it was withdrawn; one that is no fingerprint, or the current one: nothing changes).
+    public func after(helloOver fingerprint: String, announcing next: String?) -> LinkPins {
+        if fingerprint == pin {
+            guard let next else { return LinkPins(pin: pin) }
+            return Pin.isFingerprint(next) && next != pin ? LinkPins(pin: pin, nextPin: next) : self
+        }
+        return fingerprint == nextPin ? LinkPins(pin: fingerprint) : self
+    }
+}
+
 /// base64url without padding (RFC 4648 section 5), as the PC writes fingerprints and keys
 public enum Base64URL {
     public static func encode(_ data: Data) -> String {

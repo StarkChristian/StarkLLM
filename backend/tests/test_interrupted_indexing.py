@@ -33,7 +33,7 @@ def test_interrupted_documents_are_indexed_again_and_a_missing_file_fails_with_a
     class Col:
         def delete(self, where=None):
             pass
-    monkeypatch.setattr(D.rag_service, "get_or_create_collection", lambda ws_id, user_id: Col())
+    monkeypatch.setattr(D.rag_service, "get_or_create_collection", lambda ws_id, user_id, db=None: Col())
     D.resume_interrupted_indexing()
 
     assert ids[0] in indexed and ids[2] not in indexed and ids[1] not in indexed
