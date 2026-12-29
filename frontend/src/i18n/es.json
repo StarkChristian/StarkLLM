@@ -3425,5 +3425,11 @@
   "Code": "Código",
   "Smart home": "Hogar inteligente",
   "Screen": "Pantalla",
-  "Its tools for {services} cannot be turned on.": "Sus herramientas para {services} no se pueden activar."
+  "Its tools for {services} cannot be turned on.": "Sus herramientas para {services} no se pueden activar.",
+  "not run": "no ejecutada",
+  "not run: only a file in the chosen folders": "no ejecutada: solo un archivo de las carpetas elegidas",
+  "Models": "Modelos",
+  "From {host}, only when installing. Then it works without the internet.": "Desde {host}, solo al instalar. Después funciona sin internet.",
+  "Space needed": "Espacio necesario",
+  "About {disk} on this computer, download about {download}": "Unos {disk} en este ordenador, descarga de unos {download}"
 }

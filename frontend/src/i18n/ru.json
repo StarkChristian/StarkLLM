@@ -3425,5 +3425,11 @@
   "Code": "Код",
   "Smart home": "Умный дом",
   "Screen": "Экран",
-  "Its tools for {services} cannot be turned on.": "Его инструменты для {services} нельзя включить."
+  "Its tools for {services} cannot be turned on.": "Его инструменты для {services} нельзя включить.",
+  "not run": "не выполнен",
+  "not run: only a file in the chosen folders": "не выполнен: только файл из выбранных папок",
+  "Models": "Модели",
+  "From {host}, only when installing. Then it works without the internet.": "С {host}, только при установке. После этого работает без интернета.",
+  "Space needed": "Нужно места",
+  "About {disk} on this computer, download about {download}": "Около {disk} на этом компьютере, загрузка около {download}"
 }

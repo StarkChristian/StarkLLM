@@ -75,7 +75,9 @@ function AuditLog() {
     const r = await mcp.audit(100);
     setRows((r && r.entries) || []);
   };
-  const outcome = (e) => (e.outcome === 'ok' ? t('{size} returned', { size: formatBytes(e.resultBytes, UI_LOCALE) }) : e.outcome === 'refused' ? t('refused') : t('error'));
+  // invalid: the tool did not run (an argument rule, a missing or wrong argument); the server got nothing
+  const notRun = (e) => (String(e.error || '').startsWith('argument rule:') ? t('not run: only a file in the chosen folders') : t('not run'));
+  const outcome = (e) => (e.outcome === 'ok' ? t('{size} returned', { size: formatBytes(e.resultBytes, UI_LOCALE) }) : e.outcome === 'refused' ? t('refused') : e.outcome === 'invalid' ? notRun(e) : t('error'));
   return (
     <div>
       <button type="button" className="btn-secondary" onClick={toggle}><ListChecks size={14} /> {rows ? t('Hide the call log') : t('Show the call log')}</button>
@@ -92,8 +94,8 @@ function AuditLog() {
                   <td style={{ padding: '2px 6px' }}>{e.server}</td>
                   <td style={{ padding: '2px 6px' }}><code>{e.tool}</code></td>
                   <td style={{ padding: '2px 6px' }}><TierBadge tier={e.tier} /></td>
-                  <td style={{ padding: '2px 6px', maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={e.args}><code>{e.args}</code></td>
-                  <td style={{ padding: '2px 6px', whiteSpace: 'nowrap' }}>{outcome(e)}</td>
+                  <td style={{ padding: '2px 6px', maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={e.args} dir="ltr"><code>{e.args}</code></td>
+                  <td style={{ padding: '2px 6px', minWidth: 120 }}>{outcome(e)}</td>
                 </tr>
               ))}
             </tbody>

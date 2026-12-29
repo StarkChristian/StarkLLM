@@ -3425,5 +3425,11 @@
   "Code": "Code",
   "Smart home": "Maison connectée",
   "Screen": "Écran",
-  "Its tools for {services} cannot be turned on.": "Ses outils pour {services} ne peuvent pas être activés."
+  "Its tools for {services} cannot be turned on.": "Ses outils pour {services} ne peuvent pas être activés.",
+  "not run": "non exécuté",
+  "not run: only a file in the chosen folders": "non exécuté : seulement un fichier des dossiers choisis",
+  "Models": "Modèles",
+  "From {host}, only when installing. Then it works without the internet.": "Depuis {host}, seulement lors de l'installation. Ensuite, il fonctionne sans internet.",
+  "Space needed": "Espace nécessaire",
+  "About {disk} on this computer, download about {download}": "Environ {disk} sur cet ordinateur, téléchargement d’environ {download}"
 }

@@ -2,7 +2,8 @@
 // changing connection is installed, changed tools are used again, a tool that can run programs, send or delete is called, a
 // command of the terminal runs. The page shows its own card or form too; what is shown here is what runs, in full, and only
 // this answer counts. One question at a time, the next one waits; no answer means no.
-const { t } = require('./i18n');
+const crypto = require('crypto');
+const i18n = require('./i18n');
 const { visibleCommand } = require('./terminal-core');
 
 const MAX_SHOWN = 1400;
@@ -21,6 +22,23 @@ function plain(text) {
   }
   return out;
 }
+
+// a size in MB as the language writes numbers: 850 MB, 1.2 GB (1,2 GB)
+function sizeText(mb) {
+  const n = Number(mb) || 0;
+  const big = n >= 1000;
+  const value = new Intl.NumberFormat(i18n.language(), { maximumFractionDigits: big ? 1 : 0 }).format(big ? n / 1024 : n);
+  return `${value} ${big ? 'GB' : 'MB'}`;
+}
+
+// Our own texts keep the joiner Persian writes inside words (U+200C, as in the plural "-ha"), but only between two
+// letters of the Arabic script and only in the translation itself, never in a value filled into it. Before the values go
+// in, each such joiner becomes a mark that no other text can contain (random for each start), and the mark becomes U+200C
+// again only after every hidden character of the values was turned into its number.
+const OWN_JOINER = /(?<=[\p{Script=Arabic}&&\p{L}])\u200c(?=[\p{Script=Arabic}&&\p{L}])/gv;
+const JOINER_MARK = `\u27e6${crypto.randomBytes(12).toString('hex')}\u27e7`;
+const t = (text, values) => i18n.format(i18n.t(text).replace(OWN_JOINER, JOINER_MARK), values);
+const ownText = (text) => String(text).split(JOINER_MARK).join('\u200c');
 
 const oneLine = (text, max = 120) => {
   const s = plain(text).replace(/[\n\t]+/g, ' ');
@@ -114,23 +132,23 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
 
   // { message, intro, body, button, warning, checkbox } -> true (yes) or false
   async function show({ message, intro = '', body = '', button, warning = '', checkbox = '' }, wanted = () => true) {
-    const full = plain(body);
+    const full = ownText(plain(body));
     const { shown, rest } = clip(full);
     const more = rest > 0 && showText;
-    const detail = [warning, intro, shown + (rest > 0 ? `\n${t('({n} more characters: choose "Show everything")', { n: rest })}` : '')].filter(Boolean).join('\n\n');
+    const detail = ownText([warning, intro, shown + (rest > 0 ? `\n${t('({n} more characters: choose "Show everything")', { n: rest })}` : '')].filter(Boolean).join('\n\n'));
     for (let i = 0; i < 20; i++) {
       const win = parent();
       const opts = {
-        type: 'warning', title: 'StarkLLM', message, detail, noLink: true,
-        buttons: [button, t('Cancel'), ...(more ? [t('Show everything')] : [])],
+        type: 'warning', title: 'StarkLLM', message: ownText(message), detail, noLink: true,
+        buttons: [button, t('Cancel'), ...(more ? [t('Show everything')] : [])].map(ownText),
         defaultId: 1, cancelId: 1, // Enter and Escape mean no
-        ...(checkbox ? { checkboxLabel: checkbox, checkboxChecked: false } : {})
+        ...(checkbox ? { checkboxLabel: ownText(checkbox), checkboxChecked: false } : {})
       };
       const r = await box(win, opts, wanted);
       if (!wanted()) return false;
       if (r.response === 2 && more) {
-        if (await showText(full, message) === true) continue;
-        const failed = { type: 'error', title: 'StarkLLM', message, detail: t('The text could not be shown in full, so the answer is no.'), buttons: ['OK'], noLink: true };
+        if (await showText(full, ownText(message)) === true) continue;
+        const failed = { type: 'error', title: 'StarkLLM', message: ownText(message), detail: ownText(t('The text could not be shown in full, so the answer is no.')), buttons: ['OK'], noLink: true };
         await (win && !win.isDestroyed() ? dialog.showMessageBox(win, failed) : dialog.showMessageBox(failed));
         return false;
       }
@@ -169,12 +187,15 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       button: t('Install')
     }),
     // every other entry of the Connections page: who made it, what is downloaded from where, what it may see
-    installEntry: ({ name, publisher, pkg, source, builtin, address, folders = [] }) => ask({
+    installEntry: ({ name, publisher, pkg, source, builtin, address, folders = [], setupSource = '', sizeMb = null }) => ask({
       message: t('Install {name}?', { name: oneLine(name) }),
       intro: builtin ? t('{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.', { name: oneLine(name) })
         : t('{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.', { name: oneLine(name), publisher: oneLine(publisher || '?') }),
       body: [pkg && source ? t('Download: {package} from {host}', { package: oneLine(pkg), host: source })
         : builtin ? '' : t('Nothing is downloaded: StarkLLM connects to the address below.'),
+      // a setup that fetches models (Docling), and how much: said before anything is downloaded
+      setupSource ? t('Then the models it needs, from {host}', { host: setupSource }) : '',
+      sizeMb ? t('Download about {download}; about {disk} on this computer', { download: sizeText(sizeMb.download), disk: sizeText(sizeMb.disk) }) : '',
       address ? `${t('Address')}: ${fieldText(address)}` : '',
       folders.length ? `${t('Folders')}:\n${folders.map((f) => fieldText(f)).join('\n')}` : ''].filter(Boolean).join('\n'),
       button: t('Install')
@@ -295,4 +316,4 @@ function argumentsText(args) {
     : `${fieldName(k)}: ${JSON.stringify(v, null, 1).replace(/\n/g, '\n    ')}`)).join('\n');
 }
 
-module.exports = { createConfirm, BusyError, MAX_WAITING, plain, commandLine, argumentsText };
+module.exports = { createConfirm, BusyError, MAX_WAITING, plain, commandLine, argumentsText, sizeText };

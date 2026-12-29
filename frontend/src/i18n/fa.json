@@ -3425,5 +3425,11 @@
   "Code": "کد",
   "Smart home": "خانه هوشمند",
   "Screen": "صفحه نمایش",
-  "Its tools for {services} cannot be turned on.": "ابزارهایش برای {services} را نمی‌توان روشن کرد."
+  "Its tools for {services} cannot be turned on.": "ابزارهایش برای {services} را نمی‌توان روشن کرد.",
+  "not run": "اجرا نشد",
+  "not run: only a file in the chosen folders": "اجرا نشد: فقط فایلی درون پوشه‌های انتخاب‌شده",
+  "Models": "مدل‌ها",
+  "From {host}, only when installing. Then it works without the internet.": "از {host}، فقط هنگام نصب. پس از آن بدون اینترنت کار می‌کند.",
+  "Space needed": "فضای لازم",
+  "About {disk} on this computer, download about {download}": "حدود {disk} روی این رایانه، دانلود حدود {download}"
 }

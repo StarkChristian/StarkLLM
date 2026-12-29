@@ -461,5 +461,8 @@
   "{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} berasal dari {publisher}, bukan dari StarkLLM. Alat-alatnya tetap mati sampai Anda menyalakannya, dan StarkLLM bertanya sebelum alat itu dipakai.",
   "{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} adalah bagian dari StarkLLM. Alat-alatnya tetap mati sampai Anda menyalakannya, dan StarkLLM bertanya sebelum alat itu dipakai.",
   "Download: {package} from {host}": "Unduhan: {package} dari {host}",
-  "Nothing is downloaded: StarkLLM connects to the address below.": "Tidak ada yang diunduh: StarkLLM terhubung ke alamat di bawah."
+  "Nothing is downloaded: StarkLLM connects to the address below.": "Tidak ada yang diunduh: StarkLLM terhubung ke alamat di bawah.",
+  "Then the models it needs, from {host}": "Lalu model yang diperlukannya, dari {host}",
+  "Download about {download}; about {disk} on this computer": "Unduhan sekitar {download}; sekitar {disk} di komputer ini",
+  "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "Tidak ada teks yang ditemukan dalam dokumen ini. Halamannya mungkin hasil pindai atau gambar: tambahkan file langsung ke StarkLLM, yang dapat membacanya."
 }

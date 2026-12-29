@@ -264,6 +264,8 @@ test('every web address in the code is one that docs/privacy-network.md knows', 
   const known = new Set(['127.0.0.1', 'localhost', 'api.github.com', 'github.com', 'ollama.com', 'ghcr.io', 'www.docker.com', 'www.starkllm.com',
     'registry.ollama.ai', 'registry-1.docker.io', 'pypi.org', 'deb.debian.org', 'starkllm.com', 'duckduckgo.com',
     'registry.npmjs.org',
+    // the models of a connection, fetched by its setup (D15b: Docling)
+    'huggingface.co',
     // XML namespaces of SOAP in the router requests (port-map.js): names, never contacted
     'schemas.xmlsoap.org',
     // the reserved example domain in the example calls of n8n-simple.js (texts for the model): never contacted

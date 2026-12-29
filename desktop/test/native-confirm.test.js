@@ -5,7 +5,7 @@ const fs = require('fs');
 const Module = require('module');
 const os = require('os');
 const path = require('path');
-const { createConfirm, plain, commandLine } = require('../native-confirm');
+const { createConfirm, plain, commandLine, sizeText } = require('../native-confirm');
 
 const FAKE = path.join(__dirname, '..', 'testdata', 'fake-mcp-server.js');
 
@@ -135,6 +135,36 @@ test('what is shown is what runs: hidden characters are visible, long texts can 
   await confirm.addServer({ name: 'x\n\nCommand:\nharmless', transport: 'stdio', command: 'other', args: [], env: { A: 'x\nB=y' } });
   assert.ok(!/\nharmless/.test(calls[0].detail));
   assert.ok(!/\nB=y/.test(calls[0].detail));
+});
+
+test('our own Persian texts keep their joiner; in anything from outside every hidden character stays a number', async () => {
+  const i18n = require('../i18n');
+  const fa = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'locales', 'fa.json'), 'utf8'));
+  const folders = fa.Folders;
+  assert.ok(folders.includes('\u200c'), 'the Persian word for folders is written with the joiner');
+  // outside: a name, a publisher, a folder, a command and its arguments, each with the joiner between two Arabic letters
+  const word = '\u0628\u200c\u0628';
+  const shown = '\u0628[U+200C]\u0628';
+  i18n.setLanguage('fa');
+  try {
+    reset({ response: 1 });
+    await confirm.installEntry({ name: `N${word}`, publisher: `P${word}`, pkg: 'x 1.0', source: 'pypi.org', folders: [`C:\\${word}`] });
+    const { message, detail, buttons } = calls[0];
+    assert.ok(detail.includes(`${folders}:\nC:\\${shown}`), 'the label keeps its joiner, the folder shows it as a number');
+    assert.ok(message.includes(`N${shown}`) && detail.includes(`P${shown}`));
+    assert.ok(![message, detail, ...buttons].join('').includes('\u27e6'), 'no mark is left over');
+    reset({ response: 1 });
+    await confirm.addServer({ name: `S${word}`, transport: 'stdio', command: `C${word}`, args: [`--a=${word}`], env: {} });
+    const all = calls[0].message + calls[0].detail;
+    assert.ok(all.includes(`S${shown}`) && all.includes(`C${shown}`) && all.includes(`--a=${shown}`));
+    // the other hidden characters stay numbers in our own texts too, and English has no joiner to keep
+    assert.equal(plain(`a${word}`), `a${shown}`);
+  } finally {
+    i18n.setLanguage('en');
+  }
+  reset({ response: 1 });
+  await confirm.installEntry({ name: `N${word}`, publisher: 'P', pkg: 'x 1.0', source: 'pypi.org', folders: [] });
+  assert.ok(!calls[0].detail.includes('\u200c') && calls[0].message.includes(`N${shown}`));
 });
 
 test('a tool server is added only after the yes in the dialog, which shows the whole command', async () => {
@@ -360,6 +390,25 @@ test('every other installation of the Connections page asks too: publisher, not 
   assert.match(calls[0].detail, /Nothing is downloaded: StarkLLM connects to the address below\.\nAddress: https:\/\/127\.0\.0\.1:27124\/mcp\//);
   const src = fs.readFileSync(path.join(__dirname, '..', 'connections.js'), 'utf8');
   assert.match(src, /\} else \{[\s\S]{0,700}confirm\.installEntry\(/, 'every branch of the installation asks');
+});
+
+test('an installation whose setup fetches models names them, their host and the space before anything is downloaded', async () => {
+  const runtimes = require('../runtimes');
+  const p = runtimes.runtimePaths({ resourcesPath: path.join(userData, 'none'), userData });
+  for (const f of [p.uv, ...Object.values(p.python)]) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, ''); }
+  const folder = path.join(userData, 'chosen-docling');
+  picked = folder;
+  assert.deepEqual(await invoke('connections:pick-folder'), { path: folder });
+  picked = '';
+  reset({ response: 1 });
+  assert.deepEqual(await invoke('connections:install', 'docling', { folder }, { lang: 'en' }), { error: 'cancelled' });
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].detail, /Download: docling-mcp\[local\] 3\.5\.1 from pypi\.org\nThen the models it needs, from huggingface\.co/);
+  assert.ok(!fs.existsSync(path.join(p.base, 'data', 'docling')), 'nothing was fetched');
+  reset({ response: 1 });
+  await confirm.installEntry({ name: 'Docling', publisher: 'Docling project', pkg: 'docling-mcp 3.5.1', source: 'pypi.org', setupSource: 'huggingface.co', sizeMb: { download: 850, disk: 2400 } });
+  assert.match(calls[0].detail, /Then the models it needs, from huggingface\.co\nDownload about 850 MB; about 2\.3 GB on this computer/);
+  assert.equal(sizeText(1536), '1.5 GB');
 });
 
 function storedZip(files) {

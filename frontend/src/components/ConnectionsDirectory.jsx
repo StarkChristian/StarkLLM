@@ -4,7 +4,8 @@ import styles from './ConnectionsDirectory.module.css';
 import McpServers from './McpServers';
 import { InstallForm, errorText } from './ConnectionsInstall';
 import { t, language } from '../i18n';
-import { connectionsBridge, filterEntries, groupsPresent, tileOf, worksHere } from '../utils/connections';
+import { connectionsBridge, filterEntries, formatBytes, groupsPresent, tileOf, worksHere } from '../utils/connections';
+import { UI_LOCALE } from '../utils/locale';
 import { mcpBridge } from '../utils/mcpBridge';
 import { isolate } from '../utils/bidi';
 
@@ -84,12 +85,17 @@ function sheetRows(e) {
     [t('Accounts and keys'), secrets ? t('A key or password that you type in. StarkLLM keeps it in the key store of this computer.') : t('None')],
     [t('Download'), e.source ? t('{package} from {host}, only when installing', { package: isolate(e.package), host: e.source })
       : e.runtime === 'builtin' ? t('Nothing: it is part of StarkLLM.') : t('Nothing is downloaded.')],
+    // a setup that fetches models (Docling): from where, and that it is done before it is used, not while
+    e.setupSource ? [t('Models'), t('From {host}, only when installing. Then it works without the internet.', { host: e.setupSource })] : null,
+    e.sizeMb ? [t('Space needed'), t('About {disk} on this computer, download about {download}', { disk: mb(e.sizeMb.disk), download: mb(e.sizeMb.download) })] : null,
     e.needsApp ? [t('Needs'), e.needsApp] : null,
     [t('Works on'), marks],
     e.source ? [t('Version'), t('Fixed for this version of StarkLLM; it changes only with an update of StarkLLM.')] : null,
     e.license ? [t('Licence'), isolate(e.license)] : null,
   ].filter(Boolean);
 }
+
+const mb = (n) => formatBytes(n * 1048576, UI_LOCALE);
 
 function InstallSheet({ entry, offline, onDone, onClose }) {
   const box = useRef(null);

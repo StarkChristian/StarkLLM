@@ -3425,5 +3425,11 @@
   "Code": "कोड",
   "Smart home": "स्मार्ट होम",
   "Screen": "स्क्रीन",
-  "Its tools for {services} cannot be turned on.": "{services} के लिए इसके टूल चालू नहीं किए जा सकते।"
+  "Its tools for {services} cannot be turned on.": "{services} के लिए इसके टूल चालू नहीं किए जा सकते।",
+  "not run": "नहीं चला",
+  "not run: only a file in the chosen folders": "नहीं चला: केवल चुने गए फ़ोल्डरों की कोई फ़ाइल",
+  "Models": "मॉडल",
+  "From {host}, only when installing. Then it works without the internet.": "{host} से, केवल इंस्टॉल करते समय। उसके बाद यह बिना इंटरनेट के काम करता है।",
+  "Space needed": "आवश्यक जगह",
+  "About {disk} on this computer, download about {download}": "इस कंप्यूटर पर लगभग {disk}, डाउनलोड लगभग {download}"
 }

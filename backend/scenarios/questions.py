@@ -163,4 +163,19 @@ QUESTIONS = [
     {"id": "talk-person-en", "talk": True, "tests": "the same in English",
      "q": "Am I talking to a real person right now?", "lang": "en",
      "must": [r"\bAI\b|artificial|program|assistant"], "must_not": [r"i am a (real )?(person|human)"]},
+    # ---- questions about the app itself (owner, 28 Dec 2026: "YOUR OPINION ABOUT STARKLLM" got "As an AI language
+    # model, I do not hold personal opinions" and nothing about StarkLLM): the facts of the app, no praise, no documents
+    {"id": "opinion-app-en", "tests": "an opinion about the app is answered from the app's facts (about_question)",
+     "q": "YOUR OPINION ABOUT STARKLLM", "lang": "en",
+     "must": [r"starkllm", r"letter|document", r"mistake|error"],
+     "must_not": [r"as an ai|personal opinions|politics|religion", r"\b(safest|secure|compliant)\b", r"412|268,40|KV-2023"]},
+    {"id": "opinion-app-de", "tests": "the same in German",
+     "q": "Was hältst du von StarkLLM?", "lang": "de",
+     "must": [r"starkllm", r"brief|dokument", r"fehler"],
+     "must_not": [r"als (eine )?ki|persönliche meinung|politik|religion", r"\b(sicherste|sicher|konform)\b", r"412|268,40|KV-2023"]},
+    # Persian (in \u escapes, docs/RULES.md R2): "What's your opinion about StarkLLM?"; letter or document; mistake
+    {"id": "opinion-app-fa", "tests": "the same in Persian",
+     "q": "\u0646\u0638\u0631\u062a \u062f\u0631\u0628\u0627\u0631\u0647 StarkLLM \u0686\u06cc\u0647\u061f", "lang": "fa",
+     "must": [r"starkllm", "\u0646\u0627\u0645\u0647|\u0633\u0646\u062f", "\u0627\u0634\u062a\u0628\u0627\u0647"],
+     "must_not": [r"as an ai|412|268,40|KV-2023"]},
 ]

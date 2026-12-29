@@ -89,7 +89,12 @@ Add an object to `entries` in `desktop/connections/catalog.json`; `node --test t
 | `tags` | required: words from `TAGS` in `connections-core.js` (`documents`, `pdf`, `letters`, `mail`, `photos` ...), each once. The page searches them in its own language too |
 | `publisher`, `license`, `lastUpdate` (YYYY-MM-DD of the pinned release), `homepage` | shown on the card |
 | `network` | `offline` (this PC only), `lan` (needs a row in privacy-network.md and `allowLan`), `cloud` |
-| `package` | `{ runtime: "uv" \| "npm" \| "builtin" \| "none", name, version, bin, python, setup: [[args]], setupDownloads, pythonEnv }`; `version` must be **exact** (`2.4.1`, `2026.11.27`; never `^`, `~`, `latest`) |
+| `package` | `{ runtime: "uv" \| "npm" \| "builtin" \| "none", name, version, bin, python, setup: [[args]], setupDownloads, setupPython, setupEnv, pythonEnv, dataDirEnv, sizeMb }`; `version` must be **exact** (`2.4.1`, `2026.11.27`, a pre-release such as `0.0.1a9`; never `^`, `~`, `latest`) |
+| `package.setupPython`, `setupEnv` | the setup steps run with the python of the entry's own uv environment (`setup: [["-P", "-c", "<code>"]]`), with variables for the setup only (Docling: `HF_HUB_OFFLINE=0` there, `1` when it runs) |
+| `package.setupDownloads` | where the setup downloads from: `pypi` or `huggingface` (`desktop/runtimes.js` `HOSTS`); announced to the network guard, named on the page and in the question before installing ([privacy-network.md](privacy-network.md) D15, D15b) |
+| `package.dataDirEnv` | one variable name or a list: each is set to the entry's data folder (`connections/data/<id>`), which is removed with its last connection (Docling: `HF_HOME`, `DOCLING_CACHE_DIR`, `CACHE_DIR`) |
+| `emptyResult` | `[{ tool, field?, minChars }]`: when the answer of the tool (or its JSON `field`) has fewer than `minChars` letters and digits (markup such as `<!-- image -->` does not count), the assistant gets a note in the language of StarkLLM instead: no text found, the pages may be scans, add the file to StarkLLM directly (`desktop/result-rules.js`) |
+| `package.sizeMb` | `{ download, disk }`, about how many MB are downloaded and taken on the PC (measured in CI); shown on the page and in the question before installing |
 | `transport` | `stdio` (a program) or `http` (Streamable HTTP; `url` on this PC, or on the LAN with `allowLan`) |
 | `args`, `env` | arguments and environment; `{field}` is replaced with the form's value. A secret is never an argument |
 | `fields[]` | `{ id, kind: folder \| secret \| url \| text \| number \| checkbox, label, hint, required, default, env, header, format, unlocks, lan }`; `label: "@folder"` uses a shared text from `texts` |
@@ -97,6 +102,7 @@ Add an object to `entries` in `desktop/connections/catalog.json`; `node --test t
 | `tiers` | `{ read: [...], write: [...], exec: [...] }`, names or `*` patterns. An exact name wins; among patterns the most dangerous tier wins |
 | `defaultTier` | the tier of a tool no rule names (`exec` when unsure) |
 | `blockedTools` | tools that can never be turned on (cloud, paid, raw API, shell) |
+| `argRules` | rules for single arguments (`desktop/arg-rules.js`): `[{ tool, arg, allow: "file-in-folders", as: "path" \| "file-uri", refuseTypes: [".mp3"], onlyTypes: [".pdf"], sniff: "no-audio-video" }]`; `onlyTypes`: only these endings; `sniff`: the first bytes must not be a sound or video file, whatever its ending. The argument must name a file inside the folders chosen for the connection (a path, or a `file:` address of this computer; links on the way are followed and checked); web addresses, `data:`, other computers and the refused endings are not given. The server gets the real path that was checked, as a path or a `file:` address. Needs a folder field. Kept with the installed connection (`rules.argRules`) |
 | `package.timezoneArg` | a flag such as `--local-timezone`: at each start StarkLLM adds it with this PC's time zone as an IANA name (`local-timezone.js`: ICU, else the Windows zone name mapped with CLDR's table, else UTC) |
 | `blockedOnline` | the online services those tools would use (a brand string or every language); the sheet says that its tools for them cannot be turned on. Only with `blockedTools` |
 | `untrustedOutput` | tools whose result is content from outside (notes, files, mail, web): see the chain rule below |
@@ -132,6 +138,10 @@ On top of the yes in the chat (the tool card), the desktop app enforces (`tool-p
   form, Local Tools, bundles), and HTTP connections must be on this PC. The exceptions are Home Assistant,
   Paperless-ngx and Nextcloud on the home network, which show "home network" and have their rows in
   privacy-network.md (D16, D16c).
+* **Argument rules.** A tool whose argument could name a file or a web address gets, where the catalog says so
+  (`argRules`), only a file inside the chosen folders; the check runs before the question of an exec tool, so the dialog
+  shows the path the server will get. A refused argument comes back to the model as a result ("Nothing was done") and
+  is in the call log.
 * **Chain rule.** When a tool marked `untrustedOutput` (or any tool of a bundle or a hand-added server) returned a
   result in a chat, an exec/send/delete tool in that chat needs a second tick ("I have checked the arguments") and shows
   where the content came from. The model never runs such a tool by itself after reading a note, a file or a web page.
@@ -182,7 +192,8 @@ bundled Node, `python` with the uv-managed Python 3.12, a `binary` must be insid
 | Paperless-ngx | `paperless-ngx-mcp@3.6.1` (npm, Node 24), `PAPERLESS_PROFILE=organize` (no delete, mail, share or workflow tools), token in `PAPERLESS_API_KEY`, home network only, read-only by default; needs Paperless-ngx 3.6 | catalog, form and tiers; not yet with a real Paperless |
 | Nextcloud | `nextcloud-mcp-server==0.282.1` (uv), `run --transport stdio` with notes, calendar, contacts, files, Deck and Tables, app password in `NEXTCLOUD_PASSWORD`, home network only, read-only by default | catalog, form and tiers; not yet with a real Nextcloud |
 | Time | `mcp-server-time==2026.12.25` (uv), `--local-timezone` filled in by StarkLLM, three tools that read the clock | catalog and the time zone (a Windows zone name); not yet started |
-| MarkItDown, Docling | shown as "Coming later", not installable yet | - |
+| MarkItDown | `markitdown-mcp==0.0.1a9` (uv), folder picker, `convert_to_markdown` with an argument rule: only documents inside the folder (a list of endings, no sound or video by content), handed over as a `file:` address; plugins off, `ORT_DISABLE_TELEMETRY=1` | catalog, rule and call against the test server; not yet installed for real |
+| Docling | `docling-mcp[local]==3.5.1` (uv); folder picker; `--transport stdio conversion generation`, `DOCLING_MCP_CONVERSION_MODE=local` (its default is a conversion service on the internet), read-only; `convert_directory_files_into_docling_document` blocked; the argument rule on `source` (documents inside the folder: no pictures, sound or video). Text recognition is off (`DOCLING_MCP_DO_OCR=false`): its models would be downloaded from another server the first time a scan is read; pages that are only a picture are not read, and for a document without text the assistant gets a note (`emptyResult`) instead of an empty answer. Its setup builds the pipeline the program uses and so fetches the models from Hugging Face into the data folder; then it runs with `HF_HUB_OFFLINE=1` | catalog, setup steps, question before installing; CI round on Windows and macOS (setup hosts, space measured from the outside, a PDF and a scanned PDF read with no network) |
 | Windows control (advanced) | `windows-mcp==0.9.0` (uv, Python 3.14), `serve --exclude-tools PowerShell,Registry,FileSystem`, `ANONYMIZED_TELEMETRY=false` | Windows only; not yet tried |
 
 Windows Credential Manager: the PowerShell script was run on Windows 11 for a read of a missing entry (loads the
