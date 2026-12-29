@@ -3482,13 +3482,13 @@
   "Did not work": "Tidak berhasil",
   "The routines could not be loaded.": "Rutinitas tidak dapat dimuat.",
   "Routines": "Rutinitas",
-  "Routines run only while StarkLLM is open. A time missed while it was closed runs once at the next start.": "Rutinitas hanya berjalan selama StarkLLM terbuka. Waktu yang terlewat saat ditutup dijalankan sekali pada awal berikutnya.",
+  "Routines run only while StarkLLM is open. A time missed while it was closed runs once at the next start.": "Rutinitas hanya berjalan selama StarkLLM terbuka. Jadwal yang terlewat saat StarkLLM ditutup dijalankan sekali saat dibuka berikutnya.",
   "Reads deadlines and new letters on this computer. Prepares nothing, sends nothing, uses no AI model, no memory and no internet.": "Membaca tenggat dan surat baru di komputer ini. Tidak menyiapkan apa pun, tidak mengirim apa pun, tidak memakai model AI, memori, atau internet.",
   "Show the morning brief": "Tampilkan ringkasan pagi",
-  "At the first start of the day": "Saat pertama kali dibuka hari itu",
+  "At the first start of the day": "Saat pertama kali dibuka setiap hari",
   "At a set time": "Pada waktu tertentu",
   "Time of the morning brief": "Waktu ringkasan pagi",
   "Pause all routines": "Jeda semua rutinitas",
-  "Last runs": "Jalannya terakhir",
+  "Last runs": "Terakhir dijalankan",
   "New letter": "Surat baru"
 }
