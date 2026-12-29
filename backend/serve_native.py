@@ -15,6 +15,7 @@ os.environ["ORT_DISABLE_TELEMETRY"] = "1"  # before anything else is imported (a
 
 import argparse
 import errno
+import json
 import logging
 import socket
 import sys
@@ -176,11 +177,38 @@ def configure_logging(stream=None, level=logging.INFO):
     return handler
 
 
+def package_version(package=PACKAGE):
+    """The version of the engine package (engine.json, written by its build), else the engine's own setting."""
+    try:
+        with open(os.path.join(package, "engine.json"), encoding="utf-8") as f:
+            version = json.load(f).get("version")
+        if version:
+            return str(version)
+    except (OSError, ValueError, AttributeError):
+        pass
+    from app.core.config import settings
+    return settings.VERSION
+
+
+def backup_before_upgrade(cfg, engine, version):
+    """A database of an earlier version is copied to ..\\backups before anything of this version is added to it, also
+    when the update was installed without the in-app updater (app/db/upgrade_backup.py)."""
+    from alembic.script import ScriptDirectory
+    from app.db import upgrade_backup
+    from app.db.schema import ADDED_COLUMNS
+    from app.db.session import Base
+
+    db = os.path.abspath(engine.url.database or "")
+    if not engine.url.database or engine.url.get_backend_name() != "sqlite":
+        return None
+    heads = ScriptDirectory.from_config(cfg).get_heads()
+    folder = os.path.join(os.path.dirname(os.path.dirname(db)), "backups")
+    return upgrade_backup.backup_if_older(db, folder, version, Base.metadata.tables, ADDED_COLUMNS, heads)
+
+
 def prepare_database():
     from app.db.session import engine, Base
     import app.db.models  # noqa: F401  (registers the tables)
-
-    Base.metadata.create_all(bind=engine)
 
     from alembic import command
     from alembic.config import Config
@@ -188,7 +216,14 @@ def prepare_database():
     cfg = Config(os.path.join(HERE, "alembic.ini"))
     # alembic.ini names its folder relative to the working directory, which is the data folder here
     cfg.set_main_option("script_location", os.path.join(HERE, "alembic"))
+
+    version = package_version()
+    backup_before_upgrade(cfg, engine, version)   # before create_all: it adds the tables of this version
+    Base.metadata.create_all(bind=engine)
     command.upgrade(cfg, "head")
+
+    from app.db import upgrade_backup
+    upgrade_backup.remember_version(os.path.abspath(engine.url.database or ""), version)
 
     # create_all leaves its connection open for the next use. A restore that waits for this start (app/main.py) has to
     # move the database file, and Windows does not let a file be moved that is open, not even by the engine itself.
