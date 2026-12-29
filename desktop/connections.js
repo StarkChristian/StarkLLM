@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const core = require('./connections-core');
 const runtimes = require('./runtimes');
+const localTimezone = require('./local-timezone');
 const mcpb = require('./mcpb');
 const { guardGroup, groups } = require('./process-group');
 const mcp = require('./mcp');
@@ -118,7 +119,8 @@ function launchFor(server) {
   }
   const entry = findEntry(server.catalogId);
   if (!entry || !paths) return null;
-  const launch = runtimes.launchCommand(entry, paths);
+  // a program that needs the time zone of this PC named (Time): asked at each start, so a changed zone counts
+  const launch = localTimezone.withTimezone(runtimes.launchCommand(entry, paths), entry);
   if (!launch || launch.command !== paths.node) return launch;
   const node = runtimes.nodeCommand(paths, { packaged: app.isPackaged });
   if (!node) return null;
@@ -168,6 +170,12 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
   } else if (form.unlocked.length) {
     const folders = (entry.fields || []).filter((f) => f.kind === 'folder' && form.values[f.id]).map((f) => form.values[f.id]);
     if (!confirm || !(await confirm.installWritable({ name: core.text(entry.name, lang, cat().texts), folders, args: form.args, env: form.env }))) return { error: 'cancelled' };
+  } else {
+    // every other installation asks too: the program comes from another publisher (docs/connections.md)
+    const folders = (entry.fields || []).filter((f) => f.kind === 'folder' && form.values[f.id]).map((f) => form.values[f.id]);
+    const address = (entry.fields || []).filter((f) => f.kind === 'url' && form.values[f.id]).map((f) => form.values[f.id])[0] || entry.url || '';
+    const pkg = entry.package && entry.package.name ? `${entry.package.name} ${entry.package.version}` : '';
+    if (!confirm || !(await confirm.installEntry({ name: core.text(entry.name, lang, cat().texts), publisher: entry.publisher, pkg, source: core.sourceOf(entry), builtin: (entry.package || {}).runtime === 'builtin', address, folders }))) return { error: 'cancelled' };
   }
   // the same entry once more (a second folder or repository) while the first one runs: its program is there already, and
   // replacing it would delete the files under the running one. Another version: the running ones stop for the installation.
@@ -365,7 +373,8 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   const progressTo = (event, id) => (p) => { try { event.sender.send('connections:progress', { id, ...p }); } catch { /* window closed */ } };
   ipcMain.handle('connections:catalog', allowed(async (_e, lang) => {
     const installed = mcp.readServers().filter((s) => s.kind === 'catalog');
-    const entries = core.catalogView(cat(), core.LANGS.includes(lang) ? lang : 'en').map((e) => {
+    // every entry, also those of other systems, with the marks of where it works (the Connections page shows them all)
+    const entries = core.catalogView(cat(), core.LANGS.includes(lang) ? lang : 'en', process.platform, { all: true, macPrograms: featureOn('programConnections', 'darwin') }).map((e) => {
       const full = findEntry(e.id);
       return { ...e, installed: installed.filter((s) => s.catalogId === e.id).map((s) => s.id), runtimeReady: full.status === 'ready' ? runtimeReady(full) : false, offHere: core.startsProgram(full) && !featureOn('programConnections') };
     });

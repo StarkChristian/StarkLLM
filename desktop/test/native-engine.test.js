@@ -198,6 +198,13 @@ test('the engine gets the UI, the knowledge base folder, Ollama and the chosen m
   assert.strictEqual(env.DO_NOT_TRACK, '1');
 });
 
+test('the engine of the app never runs as the eval build, even when the PC has the variable set', () => {
+  for (const platform of ['win32', 'darwin', 'linux']) {
+    const env = nativeEnv('C:\\pkg', { kbDir: 'k', secret: 's', build: 'b', ollamaUrl: 'u', platform, env: { STARKLLM_EVAL_BUILD: '1' } });
+    assert.strictEqual(env.STARKLLM_EVAL_BUILD, '', platform);
+  }
+});
+
 test('the engine package download is announced to the network layer and listed', async () => {
   const base = tmp();
   const guard = createGuard({ dir: null });

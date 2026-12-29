@@ -457,5 +457,9 @@
   "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "此命令只能更改此文件夹中的文件。因为您对此命令表示同意，它可以上网。",
   "With the internet, this command can also read Windows settings and your environment variables.": "使用互联网时，此命令还可以读取 Windows 设置和您的环境变量。",
   "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "此电脑无法隔离命令。就像您自己启动的程序一样，该命令可以访问您的其他文件和互联网。",
-  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "任务助手想在文件夹 {folder} 中运行它。它将在隔离状态下以受限权限运行。"
+  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "任务助手想在文件夹 {folder} 中运行它。它将在隔离状态下以受限权限运行。",
+  "{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} 来自 {publisher}，并非 StarkLLM。其工具在您打开之前保持关闭，使用前 StarkLLM 会先询问。",
+  "{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} 是 StarkLLM 的一部分。其工具在您打开之前保持关闭，使用前 StarkLLM 会先询问。",
+  "Download: {package} from {host}": "下载：{package}，来自 {host}",
+  "Nothing is downloaded: StarkLLM connects to the address below.": "不会下载任何内容：StarkLLM 会连接到下面的地址。"
 }

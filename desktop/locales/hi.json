@@ -457,5 +457,9 @@
   "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "यह कमांड सिर्फ़ इस फ़ोल्डर की फ़ाइलें बदल सकता है। यह इंटरनेट इस्तेमाल कर सकता है, क्योंकि आपने इस कमांड के लिए हाँ कहा।",
   "With the internet, this command can also read Windows settings and your environment variables.": "इंटरनेट के साथ, यह कमांड Windows की सेटिंग्स और आपके एनवायरनमेंट वेरिएबल भी पढ़ सकती है।",
   "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "यह कंप्यूटर कमांड को अलग नहीं रख सकता। यह कमांड आपकी दूसरी फ़ाइलों और इंटरनेट तक पहुँच सकता है, जैसे कोई प्रोग्राम जिसे आप ख़ुद चलाते हैं।",
-  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "टास्क सहायक इसे फ़ोल्डर {folder} में चलाना चाहता है। यह अलग रखकर, सीमित अधिकारों के साथ चलता है।"
+  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "टास्क सहायक इसे फ़ोल्डर {folder} में चलाना चाहता है। यह अलग रखकर, सीमित अधिकारों के साथ चलता है।",
+  "{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} {publisher} का है, StarkLLM का नहीं। इसके टूल तब तक बंद रहते हैं जब तक आप उन्हें चालू न करें, और इस्तेमाल से पहले StarkLLM पूछता है।",
+  "{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} StarkLLM का हिस्सा है। इसके टूल तब तक बंद रहते हैं जब तक आप उन्हें चालू न करें, और इस्तेमाल से पहले StarkLLM पूछता है।",
+  "Download: {package} from {host}": "डाउनलोड: {package}, {host} से",
+  "Nothing is downloaded: StarkLLM connects to the address below.": "कुछ भी डाउनलोड नहीं होता: StarkLLM नीचे दिए पते से जुड़ता है।"
 }

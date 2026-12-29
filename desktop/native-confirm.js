@@ -168,6 +168,17 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       body: `${publisher ? `${publisher}\n` : ''}${pkg || ''}${(args || []).length ? `\n${t('Command')}: ${commandLine('…', args)}` : ''}${variables(env)}`,
       button: t('Install')
     }),
+    // every other entry of the Connections page: who made it, what is downloaded from where, what it may see
+    installEntry: ({ name, publisher, pkg, source, builtin, address, folders = [] }) => ask({
+      message: t('Install {name}?', { name: oneLine(name) }),
+      intro: builtin ? t('{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.', { name: oneLine(name) })
+        : t('{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.', { name: oneLine(name), publisher: oneLine(publisher || '?') }),
+      body: [pkg && source ? t('Download: {package} from {host}', { package: oneLine(pkg), host: source })
+        : builtin ? '' : t('Nothing is downloaded: StarkLLM connects to the address below.'),
+      address ? `${t('Address')}: ${fieldText(address)}` : '',
+      folders.length ? `${t('Folders')}:\n${folders.map((f) => fieldText(f)).join('\n')}` : ''].filter(Boolean).join('\n'),
+      button: t('Install')
+    }),
     installWritable: ({ name, folders, args, env }) => ask({
       message: t('Allow {name} to change things?', { name: oneLine(name) }),
       intro: t('This connection was set to change things, not only to read. Allow it only if you chose this yourself.'),

@@ -457,5 +457,9 @@
   "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "این فرمان فقط می‌تواند فایل‌های همین پوشه را تغییر دهد. می‌تواند از اینترنت استفاده کند، چون برای این فرمان اجازه دادید.",
   "With the internet, this command can also read Windows settings and your environment variables.": "با اینترنت، این فرمان می‌تواند تنظیمات Windows و متغیرهای محیطی شما را هم بخواند.",
   "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "این رایانه نمی‌تواند فرمان‌ها را جدا کند. فرمان مثل برنامه‌ای که خودتان اجرا می‌کنید، به فایل‌های دیگر شما و اینترنت دسترسی دارد.",
-  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "دستیار کارها می‌خواهد این را در پوشهٔ {folder} اجرا کند. جداشده و با دسترسی‌های محدود اجرا می‌شود."
+  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "دستیار کارها می‌خواهد این را در پوشهٔ {folder} اجرا کند. جداشده و با دسترسی‌های محدود اجرا می‌شود.",
+  "{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} از {publisher} است، نه از StarkLLM. ابزارهای آن تا وقتی روشنشان نکنید خاموش می‌مانند و StarkLLM پیش از استفاده از آن‌ها می‌پرسد.",
+  "{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} بخشی از StarkLLM است. ابزارهای آن تا وقتی روشنشان نکنید خاموش می‌مانند و StarkLLM پیش از استفاده از آن‌ها می‌پرسد.",
+  "Download: {package} from {host}": "دانلود: {package} از {host}",
+  "Nothing is downloaded: StarkLLM connects to the address below.": "چیزی دانلود نمی‌شود: StarkLLM به نشانی زیر وصل می‌شود."
 }
