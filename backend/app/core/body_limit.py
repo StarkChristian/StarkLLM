@@ -3,7 +3,8 @@ limit. Uploads have their own rules on top (documents.py, recordings.py ...)."""
 import re
 
 from fastapi.responses import JSONResponse
-from jose import JWTError, jwt
+import jwt
+from jwt import PyJWTError
 
 from app.core.config import settings
 
@@ -28,7 +29,7 @@ def _has_session(authorization: str) -> bool:
     try:
         jwt.decode(token.strip(), settings.SECRET_KEY, algorithms=["HS256"])
         return True
-    except JWTError:
+    except PyJWTError:
         return False
 
 
