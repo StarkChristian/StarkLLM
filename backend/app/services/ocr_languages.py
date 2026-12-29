@@ -1,6 +1,6 @@
 """Which languages the OCR (Tesseract) reads, chosen by the user, and extra language packs.
 
-The engine packages for Windows and macOS (and the Docker image) bring the reading files of the eleven languages of the
+The engine packages for Windows and macOS (and the Docker image) bring the reading files of the fourteen languages of the
 app's interface (BUNDLED): a letter in one of them is read without a download. Pages in the Arabic and the Chinese and
 Japanese scripts are read with their installed languages even when they are not chosen (ocr_service.script_languages).
 A user can pick other languages in Settings and, when a pack is not installed, ask for it: only then it is downloaded
@@ -19,7 +19,10 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 from typing import Callable, Dict, List, Optional
+
+import requests
 
 from app.core import netguard
 from app.core.config import settings
@@ -54,7 +57,7 @@ CATALOG: Dict[str, str] = {
 # delivered with the program, the languages of the app's interface (frontend/src/i18n/locales.js); osd (page orientation)
 # comes with them. Where Tesseract's folder has a file, it counts as installed and is not offered for download
 # (native-engine-package.yml, packaging/macos/build-tesseract.sh, backend/Dockerfile).
-BUNDLED = ("eng", "deu", "fra", "spa", "ita", "por", "tur", "ara", "fas", "chi_sim", "jpn")
+BUNDLED = ("eng", "deu", "fra", "spa", "ita", "por", "rus", "hin", "ind", "tur", "ara", "fas", "chi_sim", "jpn")
 MAX_PACK_BYTES = 80 * 1024 * 1024
 MIN_PACK_BYTES = 50 * 1024
 MAX_LANGUAGES = 4  # more languages at once make reading slow and less sure
@@ -107,7 +110,7 @@ def clean(languages) -> List[str]:
 
 
 # The reading language of each language of the app; all of them come with the program (BUNDLED).
-OF_APP = {"en": "eng", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "pt": "por", "tr": "tur", "ar": "ara", "fa": "fas",
+OF_APP = {"en": "eng", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "pt": "por", "ru": "rus", "hi": "hin", "id": "ind", "tr": "tur", "ar": "ara", "fa": "fas",
           "zh": "chi_sim", "ja": "jpn"}
 
 
@@ -245,7 +248,37 @@ def tessdata_arg(tesseract_cmd: str = "tesseract") -> Optional[str]:
     return folder
 
 
-def fetch(url: str) -> bytes:
+FETCH_TRIES = 4     # as .github/scripts/download.ps1: a busy server (503) or a cut connection is tried again
+FETCH_WAIT = 15.0   # seconds before the second try, doubled before each further one
+
+
+def _worth_another_try(e: Exception) -> bool:
+    """A server error (5xx) or a network failure may pass; a missing file (404) or fully offline mode does not."""
+    if isinstance(e, netguard.OfflineBlocked):
+        return False
+    if isinstance(e, requests.exceptions.HTTPError):
+        return e.response is not None and e.response.status_code >= 500
+    return isinstance(e, (requests.exceptions.ConnectionError, requests.exceptions.Timeout,
+                          requests.exceptions.ChunkedEncodingError))
+
+
+def fetch(url: str, sleep: Callable[[float], None] = time.sleep) -> bytes:
+    """Download one language pack, with a few tries when the server is busy or the connection breaks (the pinned
+    checksum in install() checks the result either way)."""
+    for attempt in range(1, FETCH_TRIES + 1):
+        try:
+            return _fetch_once(url)
+        except Exception as e:
+            if attempt == FETCH_TRIES or not _worth_another_try(e):
+                raise
+            wait = FETCH_WAIT * 2 ** (attempt - 1)
+            logger.warning(f"OCR: language pack download try {attempt} of {FETCH_TRIES} failed ({type(e).__name__}); "
+                           f"next try in {wait:.0f} s")
+            sleep(wait)
+    raise AssertionError("unreachable")
+
+
+def _fetch_once(url: str) -> bytes:
     """Download one language pack (a plain GET through the network layer, which records it and refuses it while the
     app is fully offline; nothing about the user or the documents is sent)."""
     resp = netguard.request("GET", url, feature="ocr_language_pack", timeout=120, stream=True,

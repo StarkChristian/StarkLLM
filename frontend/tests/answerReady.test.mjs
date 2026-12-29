@@ -51,7 +51,7 @@ test('an answer says once that it ended by itself; a stopped one never does', as
 });
 
 test('the app tells it, marks failed answers, and a click opens the chat also in another workspace', () => {
-  const read = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
+  const read = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   const app = read('App.jsx');
   assert.match(app, /onEnd: \(answer\) => tellReady\(answer\)/);
   assert.equal(app.match(/answer\.failed = true;/g).length, 3);   // a question, one about an image, one the engine refused (401)
@@ -111,6 +111,6 @@ test('the weekly backup, switched on, lets a Mac ask at once and only once; a "N
   const fresh = store();
   allowNotices({ bridge, storage: fresh, mac: true });
   assert.equal(tellReady(done(), { bridge, on: noticeOn(fresh), now: 1000 + ASK_MS, mac: true, asked: noticeAsked(fresh) }), true);
-  const page = readFileSync(new URL('../src/components/AutomaticBackupSettings.jsx', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../src/components/AutomaticBackupSettings.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   assert.match(page, /fail\(await api\.configure\([^;]*;\n\s*allowNotices\(\);/);   // only after it was saved
 });

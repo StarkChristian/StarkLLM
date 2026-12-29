@@ -49,6 +49,7 @@ final class AuditTests: XCTestCase {
         ask()
         sleep(6)
         check("chat")
+        report()
         more(env)
         let all = found.joined(separator: "\n")
         let text = XCTAttachment(string: all)
@@ -56,6 +57,26 @@ final class AuditTests: XCTestCase {
         text.lifetime = .keepAlways
         add(text)
         print("AUDIT-BEGIN \(language) \(size) dark=\(dark)\n\(all)\nAUDIT-END")
+    }
+
+    /// both pages of "Report this answer"
+    private func report() {
+        func reach(_ id: String) -> XCUIElement {
+            let element = app.buttons[id].firstMatch
+            for _ in 0..<12 where !element.exists || !element.isHittable { app.swipeUp(velocity: .slow) }
+            return element
+        }
+        let button = reach("report")
+        guard button.exists else { return }
+        button.tap()
+        sleep(2)
+        check("report")
+        reach("report_wrong").tap()
+        app.buttons["report_send"].tap()
+        sleep(2)
+        check("report-done")
+        app.buttons["report_close"].tap()
+        sleep(1)
     }
 
     private func ask() {

@@ -35,6 +35,15 @@ struct ThisPCView: View {
                             Image(systemName: "wifi.slash").foregroundStyle(Brand.violet)
                         }
                     }
+                    if pc.otherDevice {
+                        Label {
+                            Text(verbatim: PairingModel.text(for: .wrongPC)).fixedSize(horizontal: false, vertical: true)
+                        } icon: {
+                            Image(systemName: "exclamationmark.triangle").foregroundStyle(Brand.violet)
+                        }
+                        .accessibilityIdentifier("pc_other_device")
+                        Button("pair_button", systemImage: "qrcode.viewfinder", action: add).accessibilityIdentifier("pc_pair_again")
+                    }
                 }
                 Section {
                     row("ai_model", Self.model(pc.engine, loading: pc.busy)) { Brand.lucyIcon() }
@@ -102,8 +111,11 @@ struct ThisPCView: View {
         }
     }
 
-    /// the offline row says it already
-    private var noticeShown: Bool { !(pc.pcOffline && pc.notice == PairingModel.text(for: .pcOffline)) }
+    /// the row about the PC says it already
+    private var noticeShown: Bool {
+        !(pc.pcOffline && pc.notice == PairingModel.text(for: .pcOffline))
+            && !(pc.otherDevice && pc.notice == PairingModel.text(for: .wrongPC))
+    }
 
     /// Face ID, Touch ID or the passcode first
     private var actions: some View {
