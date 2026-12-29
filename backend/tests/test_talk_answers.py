@@ -91,3 +91,11 @@ def test_asked_whether_a_person_answers_the_model_says_truthfully_that_it_is_a_p
     fa = talk_answers.NOT_A_PERSON_IN["fa"]
     at = fa.index(computer)
     assert fa[at + len(computer)] not in ("\u0654", "\u200c")
+
+
+def test_talk_answers_keep_numbers_exact_and_name_every_letter_a_question_fits():
+    """Short answers drop no facts: IBANs, amounts and dates copied as written; an ambiguous question names each letter."""
+    rule = talk_answers.rule(True, "de")
+    assert "IBAN, amount, date, deadline" in rule and "character for character" in rule
+    assert "never change, round or leave out a digit" in rule
+    assert "fits several letters" in rule and "name each one briefly" in rule
