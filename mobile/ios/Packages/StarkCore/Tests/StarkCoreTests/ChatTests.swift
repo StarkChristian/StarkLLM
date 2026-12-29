@@ -125,10 +125,10 @@ struct ChatTests {
         let chat = try JSONDecoder().decode(ChatSession.self, from: Data(json.utf8))
         #expect(chat.chatID == 42 && chat.title == "Strom")
         #expect(chat.lines == [
-            ChatLine(role: "user", text: "Wann?"),
-            ChatLine(role: "assistant", text: "Am 15.12.", sources: AnswerSources(documents: ["strom.pdf (Page 2)"], unverifiedQuotes: [])),
-            ChatLine(role: "user", text: ""),
-            ChatLine(role: "assistant", text: "?"),
+            ChatLine(role: "user", text: "Wann?", id: 2),
+            ChatLine(role: "assistant", text: "Am 15.12.", sources: AnswerSources(documents: ["strom.pdf (Page 2)"], unverifiedQuotes: []), id: 3),
+            ChatLine(role: "user", text: "", id: 4),
+            ChatLine(role: "assistant", text: "?", id: 5),
         ])
     }
 

@@ -11,6 +11,7 @@ const { spawn: nodeSpawn } = require('child_process');
 const { t, direction } = require('./i18n');
 const { getShared } = require('./netguard');
 const { featureOn } = require('./platform-features');
+const { pinnedVerifier } = require('./signer-pins');
 const macUpdate = require('./mac-update');
 
 const RELEASES_API = 'https://api.github.com/repos/StarkChristian/StarkLLM/releases/latest';
@@ -259,6 +260,10 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
   const selfUpdate = Boolean(autoUpdater && app.isPackaged && !process.env.PORTABLE_EXECUTABLE_DIR && updatesOn);
   if (selfUpdate) {
     autoUpdater.autoDownload = false;
+    // Windows: besides the publisher name, the update must be signed with one of the known keys (signer-pins.js)
+    if (platform === 'win32' && typeof autoUpdater.verifyUpdateCodeSignature === 'function') {
+      autoUpdater.verifyUpdateCodeSignature = pinnedVerifier(autoUpdater.verifyUpdateCodeSignature, { log });
+    }
     // StarkLLM starts the installer itself (installNow, installOnQuit), so a refused start never ends in elevate.exe
     autoUpdater.autoInstallOnAppQuit = false;
     // Only final releases, the same ones our own check offers (decide). electron-updater turns allowPrerelease on by

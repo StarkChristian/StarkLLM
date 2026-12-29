@@ -1,23 +1,23 @@
 ---
 title: Modelos de IA
-summary: Escolha, baixe e remova modelos de IA na Central de modelos, veja quais funcionam bem neste PC e ajuste como as respostas são geradas.
+summary: Escolha, baixe e remova modelos de IA na Central de modelos, veja quais funcionam bem neste computador e ajuste como as respostas são geradas.
 keywords: modelo, modelos, modelo de IA, central de modelos, baixar modelo, instalar, excluir modelo, trocar modelo, ollama, nuvem, chave de API, temperatura, placa de vídeo, GPU, memória, recomendado
 ---
 
-O StarkLLM responde com um modelo de IA que roda neste PC. Na primeira inicialização, o aplicativo para desktop escolhe um modelo adequado ao seu hardware, e o painel explica essa escolha uma vez. Você pode trocar de modelo a qualquer momento.
+O StarkLLM responde com um modelo de IA que roda neste computador. Na primeira inicialização, o aplicativo para desktop escolhe um modelo adequado ao seu hardware, e o painel explica essa escolha uma vez. Você pode trocar de modelo a qualquer momento.
 
 ## A Central de modelos {#hub}
 
 Abra a Central de modelos com o botão **Modelo de IA** perto da parte de baixo da barra lateral (ele mostra o modelo em uso), ou pressione `Ctrl+K` e escolha **Central de modelos e seletor**.
 
-No topo, a central mostra **Este PC** (memória, placa de vídeo, espaço livre em disco) e qual modelo o StarkLLM recomenda para ele, e por quê. Ela também pode indicar um modelo **Para perguntas sobre imagens**.
+No topo, a central mostra **Este computador** (memória, placa de vídeo, espaço livre em disco) e qual modelo o StarkLLM recomenda para ele, e por quê. Ela também pode indicar um modelo **Para perguntas sobre imagens**.
 
-Em um PC com pouca memória, o modelo recomendado depende também do seu idioma, porque alguns modelos pequenos escrevem certos idiomas melhor do que outros.
+Em um computador com pouca memória, o modelo recomendado depende também do seu idioma, porque alguns modelos pequenos escrevem certos idiomas melhor do que outros.
 
 A central tem duas abas:
 
-- **Modelos recomendados**: modelos que você pode baixar. Filtre-os por categoria (por exemplo **Programação**, **Imagens** ou **Compacto**). Cada cartão mostra o tamanho do download e se o modelo cabe neste PC: **Cabe bem**, **No limite (mais lento)** ou **Não cabe**, com o motivo em uma linha. Os melhores levam a indicação **Recomendado para este PC**.
-- **Modelos locais instalados**: os modelos que já estão neste PC. O que está em uso aparece marcado como **Ativo**.
+- **Modelos recomendados**: modelos que você pode baixar. Filtre-os por categoria (por exemplo **Programação**, **Imagens** ou **Compacto**). Cada cartão mostra o tamanho do download e se o modelo cabe neste computador: **Cabe bem**, **No limite (mais lento)** ou **Não cabe**, com o motivo em uma linha. Os melhores levam a indicação **Recomendado para este computador**.
+- **Modelos locais instalados**: os modelos que já estão neste computador. O que está em uso aparece marcado como **Ativo**.
 
 Para baixar um modelo, escolha **Instalar modelo** no cartão dele. Uma barra mostra o progresso e, depois de alguns segundos, o tempo restante. Você também pode digitar o nome de qualquer modelo do Ollama na caixa do topo e escolher **Baixar modelo**.
 
@@ -25,18 +25,18 @@ Para trocar, escolha **Selecionar como ativo** (primeira aba) ou **Usar este mod
 
 No aplicativo para desktop, os modelos instalados também mostram o quanto são adequados para tarefas na web.
 
-> **Observação:** Para baixar, o modo de privacidade precisa estar em **Conectado**. Os modelos que já estão neste PC funcionam em todos os modos. Somente o administrador deste StarkLLM pode instalar ou excluir modelos; as outras contas escolhem entre os modelos instalados.
+> **Observação:** Para baixar, o modo de privacidade precisa estar em **Conectado**. Os modelos que já estão neste computador funcionam em todos os modos. Somente o administrador deste StarkLLM pode instalar ou excluir modelos; as outras contas escolhem entre os modelos instalados.
 
 ## Configurações do modelo {#settings}
 
 Abra **Configurações** > **Respostas e modelo de IA**.
 
-Escolha o modelo em **Modelo de IA**; a lista mostra o quanto cada modelo é adequado para este PC.
+Escolha o modelo em **Modelo de IA**; a lista mostra o quanto cada modelo é adequado para este computador.
 
 Todo o resto fica na parte **Para especialistas**, que começa fechada. Em **Provedor de IA**, escolha:
 
-- **Neste PC**: o modelo roda neste PC.
-- **Online ou outra**: um serviço online ou outro programa que fala a mesma linguagem. Informe o **Endereço**, a **Chave** e o **Modelo**, ou comece por uma das **Predefinições rápidas**. Se o endereço não estiver neste PC, o StarkLLM avisa que suas perguntas e os trechos de documentos encontrados para elas são enviados a esse serviço, e o chat mostra isso enquanto ele estiver ativo. Os serviços online não funcionam enquanto o [modo de privacidade](help:privacy#levels) estiver em Offline ou Confidencial. O aplicativo para desktop guarda a chave no repositório de chaves protegido deste computador e nunca mais a mostra; ela não faz parte de um backup. Nada muda antes de você escolher **Salvar e usar esta IA**.
+- **Neste computador**: o modelo roda neste computador.
+- **Online ou outra**: um serviço online ou outro programa que fala a mesma linguagem. Informe o **Endereço**, a **Chave** e o **Modelo**, ou comece por uma das **Predefinições rápidas**. Se o endereço não estiver neste computador, o StarkLLM avisa que suas perguntas e os trechos de documentos encontrados para elas são enviados a esse serviço, e o chat mostra isso enquanto ele estiver ativo. Os serviços online não funcionam enquanto o [modo de privacidade](help:privacy#levels) estiver em Offline ou Confidencial. O aplicativo para desktop guarda a chave no repositório de chaves protegido deste computador e nunca mais a mostra; ela não faz parte de um backup. Nada muda antes de você escolher **Salvar e usar esta IA**.
 
 Abaixo disso, você pode ajustar as respostas:
 
