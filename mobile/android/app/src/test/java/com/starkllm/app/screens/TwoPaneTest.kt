@@ -86,18 +86,22 @@ class TwoPaneTest : ScreenTest() {
         // as with TalkBack on: Compose builds its accessibility tree only while a screen reader is running
         val manager = screenReaderOn(ApplicationProvider.getApplicationContext<Application>())
         start(SIDEWAYS)
-        val view = generateSequence(listOf(activity.window.decorView)) { level ->
+        val views = generateSequence(listOf(activity.window.decorView)) { level ->
             level.flatMap { v -> if (v is android.view.ViewGroup) (0 until v.childCount).map(v::getChildAt) else emptyList() }.ifEmpty { null }
-        }.flatten().first { it.javaClass.simpleName == "AndroidComposeView" }
+        }.flatten().filter { it.javaClass.simpleName == "AndroidComposeView" }.toList()
         // the window asks its own context, which may hold another manager than the app's: that one is switched on too
-        val own = screenReaderOn(view.context)
-        rebuildTree(view)
+        val own = screenReaderOn(views.first().context)
+        views.forEach(::rebuildTree)
         compose.waitForIdle()
+        // the window that holds the list: its tree has a root
+        val view = views.firstOrNull { androidx.core.view.ViewCompat.getAccessibilityNodeProvider(it)?.createAccessibilityNodeInfo(-1) != null }
+            ?: views.first()
+        val where = "${views.size} Compose windows, ${view.width}x${view.height}, attached ${view.isAttachedToWindow}"
         val provider = androidx.core.view.ViewCompat.getAccessibilityNodeProvider(view)
         assertTrue("the window has an accessibility tree", provider != null)
         val item = compose.onAllNodes(hasTestTag("drawer-new-chat")).fetchSemanticsNodes().single()
         val info = provider!!.createAccessibilityNodeInfo(item.id)
-        assertTrue("New chat in the list is in the accessibility tree; same manager ${own === manager}; ${treeReport(provider, own, item)}", info != null)
+        assertTrue("New chat in the list is in the accessibility tree; same manager ${own === manager}; $where; ${treeReport(provider, own, item)}", info != null)
         val shown = android.graphics.Rect().also { info!!.getBoundsInScreen(it) }
         assertTrue("New chat in the list is ${shown.width()} px wide for TalkBack, not cut by the page: $shown", shown.width() > item.boundsInRoot.width * 0.9f)
     }
