@@ -4,7 +4,7 @@ summary: Ce qui se passe au premier démarrage, comment fonctionne la visite gui
 keywords: démarrer, premier démarrage, installation, configuration, bienvenue, visite, visite guidée, guide, aide, centre d'aide, F1, Lucy, robot, introduction, débutant
 ---
 
-StarkLLM est un assistant privé pour vos courriers et vos documents. Il fonctionne sur ce PC : vos fichiers, vos conversations et les réponses restent ici.
+StarkLLM est un assistant privé pour vos courriers et vos documents. Il fonctionne sur cet ordinateur : vos fichiers, vos conversations et les réponses restent ici.
 
 ## Le premier démarrage {#first-start}
 
@@ -13,7 +13,7 @@ Lorsque StarkLLM s'ouvre pour la première fois, la page **Bienvenue dans StarkL
 - **Revérifier l'état** relance la vérification.
 - **Passer / Continuer quand même** ouvre l'application même si un élément n'est pas encore prêt.
 
-StarkLLM crée ensuite votre premier espace de travail, appelé « Mes documents », pour que vous puissiez ajouter un courrier tout de suite. Une petite carte, **Modèle d'IA choisi pour ce PC**, explique une seule fois quel modèle d'IA a été choisi pour votre ordinateur. Vous pourrez en choisir un autre plus tard dans le Hub de modèles.
+StarkLLM crée ensuite votre premier espace de travail, appelé « Mes documents », pour que vous puissiez ajouter un courrier tout de suite. Une petite carte, **Modèle d'IA choisi pour cet ordinateur**, explique une seule fois quel modèle d'IA a été choisi pour votre ordinateur. Vous pourrez en choisir un autre plus tard dans le Hub de modèles.
 
 ## La visite guidée {#tour}
 

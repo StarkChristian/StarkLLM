@@ -4,7 +4,7 @@ summary: Changez le thème de couleurs et la taille du texte, affichez ou masque
 keywords: thème, thèmes, couleur, couleurs, mode sombre, mode clair, contraste élevé, taille de police, taille du texte, Lucy, langue, langue de l'interface, traduction, calendrier, hégire solaire, date persane, hégire, grégorien, droite à gauche
 ---
 
-Vous pouvez changer l'apparence de StarkLLM et la langue qu'il parle. Vos choix sont conservés sur ce PC.
+Vous pouvez changer l'apparence de StarkLLM et la langue qu'il parle. Vos choix sont conservés sur cet ordinateur.
 
 ## Thèmes et taille du texte {#themes}
 

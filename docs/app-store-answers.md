@@ -67,6 +67,8 @@ This is not legal advice; the owner gives the answer.
 
 - Demo for Apple's reviewer: "Try the demo" on the pairing screen works in Release builds (#490). The review notes must
   say so, because the app needs a paired PC otherwise.
+- With a real PC, the review notes also say: after scanning, click "Allow" on the PC; a new phone may only ask questions
+  until Settings > Phone > "This phone may:" is set to "Ask and send documents" on the PC.
 - Background fetch: used only for the deadline reminders, off by default.
 - Local network: used only to reach the paired PC at home.
 
