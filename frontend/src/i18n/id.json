@@ -3458,5 +3458,9 @@
   "Not sent.": "Tidak dikirim.",
   "Only with “Tap to start and stop”.": "Hanya dengan “Ketuk untuk mulai dan berhenti”.",
   "Shall I read the rest?": "Perlu saya bacakan sisanya?",
-  "Read the rest": "Bacakan sisanya"
+  "Read the rest": "Bacakan sisanya",
+  "Print": "Cetak",
+  "Preparing the pages for printing…": "Halaman sedang disiapkan untuk dicetak…",
+  "The form could not be printed.": "Formulir tidak dapat dicetak.",
+  "Only the first {count} pages are printed.": "Hanya {count} halaman pertama yang dicetak."
 }

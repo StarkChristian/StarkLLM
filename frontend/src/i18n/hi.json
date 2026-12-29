@@ -3458,5 +3458,9 @@
   "Not sent.": "नहीं भेजा गया।",
   "Only with “Tap to start and stop”.": "सिर्फ़ “शुरू और बंद करने के लिए टैप करें” के साथ।",
   "Shall I read the rest?": "क्या मैं बाकी भी पढ़ूँ?",
-  "Read the rest": "बाकी पढ़ें"
+  "Read the rest": "बाकी पढ़ें",
+  "Print": "प्रिंट करें",
+  "Preparing the pages for printing…": "पन्ने प्रिंट के लिए तैयार किए जा रहे हैं…",
+  "The form could not be printed.": "फ़ॉर्म प्रिंट नहीं हो सका।",
+  "Only the first {count} pages are printed.": "केवल पहले {count} पन्ने प्रिंट होंगे।"
 }

@@ -34,6 +34,14 @@ def test_the_preview_shows_the_values_and_writes_nothing(tmp_path):
     assert os.listdir(tmp_path) == ["form.pdf"], "no copy is written to disk"
 
 
+def test_a_page_for_paper_is_sharper_and_also_writes_nothing(tmp_path):
+    path = _file(tmp_path, form())
+    screen = Image.open(io.BytesIO(pdf_form_preview.preview(path, {}, 1)))
+    paper = Image.open(io.BytesIO(pdf_form_preview.preview(path, {}, 1, pdf_form_preview.PRINT_LONGEST)))
+    assert max(screen.size) == pdf_form_preview.LONGEST and max(paper.size) == pdf_form_preview.PRINT_LONGEST
+    assert os.listdir(tmp_path) == ["form.pdf"]
+
+
 def test_a_page_the_form_does_not_have_is_refused(tmp_path):
     path = _file(tmp_path, form())
     with pytest.raises(ValueError):
@@ -83,6 +91,8 @@ def test_the_preview_endpoint_gives_a_picture_and_no_new_document(env):
     finally:
         db.close()
     assert client.post(url, headers=headers, json={"values": {}, "page": 7}).status_code == 422
+    paper = client.post(url, headers=headers, json={"values": {}, "page": 1, "for_print": True})
+    assert paper.status_code == 200 and len(paper.content) > len(r.content), "sharper for paper"
     assert client.post(url, json={"values": {}}).status_code in (401, 403)
 
 
