@@ -3459,5 +3459,9 @@
   "Websites": "वेबसाइटें",
   "Address of the website": "वेबसाइट का पता",
   "Add a website": "वेबसाइट जोड़ें",
-  "No connection is set up.": "कोई कनेक्शन सेट नहीं है।"
+  "No connection is set up.": "कोई कनेक्शन सेट नहीं है।",
+  "The web": "वेब",
+  "Search the web": "वेब पर खोजें",
+  "Read web pages": "वेब पेज पढ़ें",
+  "Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.": "शोध के लिए। कुछ भी भेजने से पहले खोज के शब्द हमेशा आपको दिखाए जाते हैं, और जब तक StarkLLM कनेक्ट न हो, कुछ भी बाहर नहीं जाता।"
 }

@@ -3459,5 +3459,9 @@
   "Websites": "Situs web",
   "Address of the website": "Alamat situs web",
   "Add a website": "Tambahkan situs web",
-  "No connection is set up.": "Belum ada koneksi yang diatur."
+  "No connection is set up.": "Belum ada koneksi yang diatur.",
+  "The web": "Web",
+  "Search the web": "Cari di web",
+  "Read web pages": "Baca halaman web",
+  "Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.": "Dipakai untuk riset. Kata pencarian selalu ditampilkan kepada Anda sebelum apa pun dikirim, dan tidak ada yang keluar selama StarkLLM tidak terhubung."
 }
