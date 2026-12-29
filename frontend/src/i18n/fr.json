@@ -3410,5 +3410,8 @@
   "works now": "fonctionne maintenant",
   "Phone: through your computer, later": "Téléphone : via votre ordinateur, plus tard",
   "Install from a file, and the call log": "Installer depuis un fichier, et le journal des appels",
-  "Find connections": "Trouver des connexions"
+  "Find connections": "Trouver des connexions",
+  "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "Vous parlez à un programme informatique (IA), pas à une personne. Votre voix reste sur cet ordinateur.",
+  "Computer voice": "Voix d'ordinateur",
+  "StarkLLM's AI voice is speaking": "La voix d'IA de StarkLLM parle"
 }

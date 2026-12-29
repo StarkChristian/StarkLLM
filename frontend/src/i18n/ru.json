@@ -3410,5 +3410,8 @@
   "works now": "работает сейчас",
   "Phone: through your computer, later": "Телефон: через ваш компьютер, позже",
   "Install from a file, and the call log": "Установка из файла и журнал вызовов",
-  "Find connections": "Найти подключения"
+  "Find connections": "Найти подключения",
+  "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "Вы говорите с компьютерной программой (ИИ), а не с человеком. Ваш голос остаётся на этом компьютере.",
+  "Computer voice": "Компьютерный голос",
+  "StarkLLM's AI voice is speaking": "Говорит голос ИИ StarkLLM"
 }

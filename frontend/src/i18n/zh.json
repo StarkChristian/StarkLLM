@@ -3410,5 +3410,8 @@
   "works now": "现在可用",
   "Phone: through your computer, later": "手机：通过您的电脑，以后提供",
   "Install from a file, and the call log": "从文件安装，以及调用记录",
-  "Find connections": "查找连接"
+  "Find connections": "查找连接",
+  "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "您正在与一个电脑程序（AI）交谈，而不是与真人交谈。您的声音只留在这台电脑上。",
+  "Computer voice": "电脑语音",
+  "StarkLLM's AI voice is speaking": "StarkLLM 的 AI 语音正在说话"
 }

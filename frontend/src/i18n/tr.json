@@ -3410,5 +3410,8 @@
   "works now": "şimdi çalışır",
   "Phone: through your computer, later": "Telefon: bilgisayarınız üzerinden, daha sonra",
   "Install from a file, and the call log": "Dosyadan kur ve çağrı günlüğü",
-  "Find connections": "Bağlantı bul"
+  "Find connections": "Bağlantı bul",
+  "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "Bir insanla değil, bir bilgisayar programıyla (yapay zekâ) konuşuyorsunuz. Sesiniz bu bilgisayarda kalır.",
+  "Computer voice": "Bilgisayar sesi",
+  "StarkLLM's AI voice is speaking": "StarkLLM'in yapay zekâ sesi konuşuyor"
 }

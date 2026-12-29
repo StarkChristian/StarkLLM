@@ -3410,5 +3410,8 @@
   "works now": "अभी चलता है",
   "Phone: through your computer, later": "फ़ोन: आपके कंप्यूटर के ज़रिए, बाद में",
   "Install from a file, and the call log": "फ़ाइल से इंस्टॉल करें, और कॉल लॉग",
-  "Find connections": "कनेक्शन ढूँढें"
+  "Find connections": "कनेक्शन ढूँढें",
+  "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "आप एक कंप्यूटर प्रोग्राम (AI) से बात कर रहे हैं, किसी इंसान से नहीं। आपकी आवाज़ इसी कंप्यूटर पर रहती है।",
+  "Computer voice": "कंप्यूटर की आवाज़",
+  "StarkLLM's AI voice is speaking": "StarkLLM की AI आवाज़ बोल रही है"
 }

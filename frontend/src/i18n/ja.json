@@ -3410,5 +3410,8 @@
   "works now": "今すぐ使える",
   "Phone: through your computer, later": "スマートフォン：コンピューター経由で、後日",
   "Install from a file, and the call log": "ファイルからインストール、呼び出し履歴",
-  "Find connections": "接続を探す"
+  "Find connections": "接続を探す",
+  "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "コンピュータープログラム（AI）と話しています。相手は人ではありません。音声はこのパソコンから出ません。",
+  "Computer voice": "コンピューターの音声",
+  "StarkLLM's AI voice is speaking": "StarkLLM の AI 音声が話しています"
 }

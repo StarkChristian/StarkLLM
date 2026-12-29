@@ -3410,5 +3410,8 @@
   "works now": "يعمل الآن",
   "Phone: through your computer, later": "الهاتف: عبر حاسوبك، لاحقًا",
   "Install from a file, and the call log": "التثبيت من ملف، وسجل الاستدعاءات",
-  "Find connections": "البحث عن اتصالات"
+  "Find connections": "البحث عن اتصالات",
+  "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "أنت تتحدث مع برنامج كمبيوتر (ذكاء اصطناعي)، وليس مع إنسان. يبقى صوتك على هذا الكمبيوتر.",
+  "Computer voice": "صوت كمبيوتر",
+  "StarkLLM's AI voice is speaking": "يتحدث الآن صوت الذكاء الاصطناعي في StarkLLM"
 }
