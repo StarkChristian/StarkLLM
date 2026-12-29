@@ -60,7 +60,7 @@ test('keyboard and screen reader: the text is said once in the live line, Esc ca
   const t = (key, values = {}) => key.replace(/\{(\w+)\}/g, (_, k) => values[k]);
   assert.equal(checkText('What is due?', false, t), `Sending in a moment: ${isolate('What is due?')}`);
   assert.equal(checkText('What is due?', true, t), `Is this right? ${isolate('What is due?')}`);
-  assert.match(PANEL, /<p aria-live="polite" className=\{styles\.step\} dir="auto">\{checking \? checkText\(heard, settings\.confirm, t\)/);
+  assert.match(PANEL, /<p aria-live=\{micListens \? 'off' : 'polite'\} className=\{styles\.step\} dir="auto">\{checking \? checkText\(heard, settings\.confirm, t\)/);
   assert.match(PANEL, /\{heard && !checking && <p className=\{styles\.heard\}/, 'not a second time below');
   assert.match(PANEL, /if \(step === 'idle'\) onClose\(\); else cancel\(\);/, 'Esc cancels the check (not idle)');
   assert.match(PANEL, /\{settings\.confirm && <button ref=\{sendButton\} type="button" className=\{styles\.checkSend\} onClick=\{\(\) => sendNow\(\)\}>\{t\('Send'\)\}<\/button>\}/);

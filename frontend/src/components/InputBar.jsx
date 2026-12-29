@@ -73,11 +73,19 @@ export default function InputBar({ onSendImage, imageFollowUp = '', imageFollowU
   // Ctrl+Shift+Space opens Talk mode from anywhere on the page; when it is open, the hold button gets the focus again
   // (docs/design/live-voice.md section 10). Not while a dialog is open.
   const [talkFocus, setTalkFocus] = useState(0);
+  // closing Talk gives the focus back to what had it before (the Talk button, or the place of the shortcut)
+  const talkReturn = useRef(null);
+  const closeTalk = () => {
+    setTalking(false);
+    const back = talkReturn.current;
+    setTimeout(() => { if (back && back.isConnected && document.activeElement === document.body) back.focus(); }, 0);
+  };
   useEffect(() => {
     const onKey = (e) => {
       if (!isTalkKey(e) || document.querySelector('[aria-modal="true"]')) return;
       e.preventDefault();
       if (talking) { setTalkFocus((n) => n + 1); return; }
+      talkReturn.current = document.activeElement;
       if (isRecording || isTranscribing) cancelRecording();    // one microphone at a time
       setTalking(true);
     };
@@ -279,7 +287,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', imageFollowU
 
   return (
     <div className={styles.container}>
-      {talking && <TalkPanel talk={talk} focusAsk={talkFocus} onClose={() => setTalking(false)} />}
+      {talking && <TalkPanel talk={talk} focusAsk={talkFocus} onClose={closeTalk} />}
       {cloudHost && (
         <div className={styles.aboveBox}>
           <button
@@ -444,7 +452,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', imageFollowU
           <div className={styles.actions}>
             <HintButton
               className={`${styles.iconBtn} ${talking ? styles.recordingBtn : ''}`}
-              onClick={() => { if (!talking && (isRecording || isTranscribing)) cancelRecording(); setTalking(!talking); }}   // one microphone at a time
+              onClick={(e) => { if (talking) { closeTalk(); return; } if (isRecording || isTranscribing) cancelRecording(); talkReturn.current = e.currentTarget; setTalking(true); }}   // one microphone at a time
               aria-expanded={talking}
               name={t('Talk')}
               shortcut={shortcutText(t('Ctrl+Shift+Space'))}
