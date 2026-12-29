@@ -3,6 +3,7 @@
 // command of the terminal runs. The page shows its own card or form too; what is shown here is what runs, in full, and only
 // this answer counts. One question at a time, the next one waits; no answer means no.
 const { t } = require('./i18n');
+const { visibleCommand } = require('./terminal-core');
 
 const MAX_SHOWN = 1400;
 const MAX_LINES = 22;
@@ -27,6 +28,20 @@ const oneLine = (text, max = 120) => {
 };
 
 // a program and its arguments as one command line; arguments with spaces or quotes are quoted
+// whether the command runs walled off (desktop/terminal-box.js); absent (the wall switched off) adds nothing; outside:
+// this computer has the wall, but this command cannot run in it
+function wallLines(walled, network, outside = false, settings = false) {
+  if (walled === false && outside) return [t('Not walled off: runs with your full rights'), t('This command runs with your full rights, outside the closed box.')];
+  if (walled === false) {
+    return [t('Not walled off on this computer'), t('This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.')];
+  }
+  if (walled !== true) return [];
+  return network
+    ? [t('Runs walled off: only this folder, with internet'), t('This command can change only the files in this folder. It can use the internet, because you said yes for this command.'),
+      ...(settings ? [t('With the internet, this command can also read Windows settings and your environment variables.')] : [])]
+    : [t('Runs walled off: only this folder, no internet'), t('This command can change only the files in this folder. It cannot see your other files or use the internet.')];
+}
+
 function commandLine(command, args = []) {
   return [command, ...args].map((v) => {
     const a = String(v);
@@ -136,7 +151,7 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
     addServer: (entry) => ask({
       message: t('Add this tool server?'),
       intro: entry.transport === 'http'
-        ? t('StarkLLM will connect to this server on this PC and can use its tools. Add it only if you entered it yourself and know it.')
+        ? t('StarkLLM will connect to this server on this computer and can use its tools. Add it only if you entered it yourself and know it.')
         : t('StarkLLM will start this program with your rights, now and each time StarkLLM starts. Add it only if you entered it yourself and know it.'),
       body: entry.transport === 'http' ? `${oneLine(entry.name)}\n${entry.url}` : `${oneLine(entry.name)}\n\n${t('Command')}:\n${commandLine(entry.command, entry.args)}${variables(entry.env)}`,
       button: t('Add')
@@ -149,7 +164,7 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
     }),
     installAdvanced: ({ name, publisher, pkg, args, env }) => ask({
       message: t('Install {name}?', { name: oneLine(name) }),
-      intro: t('This connection is for advanced users: it can run code or change things on this PC.'),
+      intro: t('This connection is for advanced users: it can run code or change things on this computer.'),
       body: `${publisher ? `${publisher}\n` : ''}${pkg || ''}${(args || []).length ? `\n${t('Command')}: ${commandLine('…', args)}` : ''}${variables(env)}`,
       button: t('Install')
     }),
@@ -176,7 +191,7 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
     }),
     useCloudModel: ({ model, host }) => ask({
       message: t('Use this cloud model for tasks?'),
-      intro: t('The AI model {model} does not run on this PC: it runs at {host}. Everything it works with is sent there: the pages it reads, and with a project folder your files and the output of commands.', { model: oneLine(model), host: oneLine(host) }),
+      intro: t('The AI model {model} does not run on this computer: it runs at {host}. Everything it works with is sent there: the pages it reads, and with a project folder your files and the output of commands.', { model: oneLine(model), host: oneLine(host) }),
       body: `${fieldText(model)}\n-> ${fieldText(host)}`,
       button: t('Allow')
     }),
@@ -189,7 +204,7 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
     // a tool on this PC for StarkLLM's browser (local-allow.js): the address as the browser will use it
     allowLocalTool: ({ origin }) => ask({
       message: t('Allow this local tool for Lucy by StarkLLM?'),
-      intro: t('Lucy by StarkLLM will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.'),
+      intro: t('Lucy by StarkLLM will be able to open this address on this computer, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.'),
       body: fieldText(origin),
       button: t('Allow')
     }),
@@ -201,16 +216,16 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       button: t('Allow')
     }),
     forgetKey: () => ask({
-      message: t('Remove the key of the protection from this PC?'),
+      message: t('Remove the key of the protection from this computer?'),
       intro: t('Say yes only if protection was turned off. While it is on, your data could not be opened without this key.'),
       button: t('Remove')
     }),
     phone: ({ what, name = '' }) => ask({
       message: t('Allow this for phones?'),
       intro: {
-        pair: t('A new phone can be paired with this PC. It can then read your chats and documents.'),
+        pair: t('A new phone can be paired with this computer. It can then read your chats and documents.'),
         manage: t('The phone {name} may start a backup and switch StarkLLM to fully offline.', { name: oneLine(name) }),
-        away: t('Phones that are paired can reach this PC away from home, over the internet.'),
+        away: t('Phones that are paired can reach this computer away from home, over the internet.'),
         router: t('StarkLLM opens a port on your home router for paired phones.')
       }[what],
       body: t('Say yes only if you chose this yourself just now in Settings.'),
@@ -234,12 +249,15 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       body: `${fieldText(file)}\n\n${String(diff || '')}`,
       button: t('Allow')
     }, wanted),
-    runCommand: ({ command, folder, again, network, deletes, since, changed = [] }, wanted) => ask({
+    runCommand: ({ command, shown, parts = [], folder, again, network, deletes, since, changed = [], walled, outside, settings }, wanted) => ask({
       message: t('Run this command?'),
-      intro: [t('The task assistant wants to run this in the folder {folder}. It runs with your rights.', { folder: oneLine(folder, 300) }),
-        network ? t('It uses the internet.') : '', deletes ? t('It deletes or throws away work.') : '',
+      // walled off, it does not run with all the user's rights: the mark below says what it can reach
+      intro: [walled === true ? t('The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.', { folder: oneLine(folder, 300) })
+        : t('The task assistant wants to run this in the folder {folder}. It runs with your rights.', { folder: oneLine(folder, 300) }),
+        network ? t('It uses the internet.') : '', deletes ? t('It deletes or throws away work.') : '', ...wallLines(walled, network, outside === true, settings === true),
+        shown && shown !== command ? t('Characters that cannot be seen are shown as {mark}.', { mark: '\u27e8U+\u2026\u27e9' }) : '',
         again ? t('The same command then runs again in this task without asking, until a file is changed with the assistant\'s file tools.') : ''].filter(Boolean).join('\n'),
-      body: `${command}${changed.length ? `\n\n${since ? t('Files changed since your last yes to this command') : t('Files changed in this task')}:\n${changed.map((f) => fieldText(f)).join('\n')}` : ''}`,
+      body: `${shown || command}${parts.length > 1 ? `\n\n${t('This command has {count} parts:', { count: parts.length })}\n${parts.map((p, i) => `${i + 1}. ${visibleCommand(p)}`).join('\n')}` : ''}${changed.length ? `\n\n${since ? t('Files changed since your last yes to this command') : t('Files changed in this task')}:\n${changed.map((f) => fieldText(f)).join('\n')}` : ''}`,
       button: t('Run')
     }, wanted),
     runTool: ({ server, tool, args, taintedBy }) => ask({

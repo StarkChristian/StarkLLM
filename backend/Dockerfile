@@ -32,7 +32,12 @@ ENV ORT_DISABLE_TELEMETRY=1
 
 # Install Python dependencies
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# current pip and setuptools first (the base image brings older ones)
+RUN pip install --no-cache-dir --upgrade "pip>=26.2" "setuptools>=84.1" \
+    && pip install --no-cache-dir -r requirements.txt
+
+# The licence text of the GPL programs inside piper-tts stays in the image (source offer: NOTICE, docs/source-offer.md)
+RUN python -c "import importlib.metadata as md; t = [f for f in md.distribution('piper-tts').files if f.name == 'COPYING' and 'licenses' in f.parts]; assert t and 'GNU GENERAL PUBLIC LICENSE' in t[0].read_text(encoding='utf-8'), 'the GPL text of piper-tts is missing'"
 
 # The search reranker's model ships inside the image: it is not fetched from the internet on the user's PC at first
 # start (no network connection the user did not ask for, and search works offline from the first minute)
@@ -44,6 +49,10 @@ RUN python -c "from flashrank import Ranker; Ranker(model_name='ms-marco-TinyBER
 # Nothing that a library writes for itself is shipped (an identifier, waiting events): every copy of the image would start
 # with the same one
 RUN ! find / -xdev \( -path /proc -o -path /sys \) -prune -o \( -iname deviceid -o -ipath '*/Microsoft/DeveloperTools/*' \) -print | grep .
+
+# The source offer for the GPL and LGPL parts (the same text as the section of NOTICE; backend/tests/test_source_offer.py)
+COPY SOURCE-OFFER.txt /usr/share/doc/starkllm/SOURCE-OFFER.txt
+RUN test -s /usr/share/doc/starkllm/SOURCE-OFFER.txt
 
 # Copy application code
 COPY ./app /app/app

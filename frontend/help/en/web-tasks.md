@@ -30,7 +30,7 @@ When the task is done, the answer stays in the chat. You can **Save this page to
 The large button **Open the browser** above the menu opens the browser window at any time. It also says when Lucy needs you; her question is in the chat.
 
 - Type a web address or a search at the top. Searches go to DuckDuckGo, and only when you press `Enter`.
-- You can open several tabs, keep pages under **Favourites** and find visited pages under **History**. Both are kept encrypted on this PC only.
+- You can open several tabs, keep pages under **Favourites** and find visited pages under **History**. Both are kept encrypted on this computer only.
 - The start page shows **Often used** and **Pick up where you left off**. **Clear history** empties both.
 
 The browser is off in **Offline** and **Confidential** mode.

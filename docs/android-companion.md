@@ -12,7 +12,7 @@ user paired it in Settings > Phone on the PC.
 | Home | A greeting, a large "Photograph a letter" button (the camera app takes the photo into the chosen workspace), the next deadlines, new documents and example questions; a question asked here starts a chat in the chosen workspace. New documents show sender · kind · amount as the PC read them (`dashboard/home`: `sender`, `letter_kind`, `asked_amount`, else the amount of the letter's deadline); the file name only when the PC found neither sender nor kind. The PC's flags are shown as they are: a letter with signs of a scam (`suspicious`) gets a red "Possible scam" tag and no amount; a letter with a hidden note to AI (`ai_note`, ignored by the PC) gets a calm, neutral "Check before paying" tag and keeps its amount. TalkBack reads what each tag means. |
 | Waiting questions | A question asked while the PC cannot be reached (`UNREACHABLE`, `UNREACHABLE_AWAY`, fully offline) waits on the phone, encrypted with its own Android Keystore key (`QuestionQueue`, `KeystoreBox`, at most 20). Home lists them ("Waiting for the PC", Cancel); a chat shows its own. While the app is open it asks the paired PC every 30 seconds (only the hello), then sends them one after the other to the same PC and workspace; answered ones can be opened from home. A question the PC refuses is marked and not tried again. Nothing is sent while the app is closed, and nothing goes anywhere but the paired PC. |
 | Drawer | Home, workspaces, deadlines, This PC, settings, and the latest chats of all workspaces. |
-| Ask about documents | Workspaces, chats, answers that stream in, formatted (headings, lists, bold, code), with the documents used as chips, the page "Sources of this answer" behind them (per document its places and the passages word for word, from the `evidence` the PC saves with the answer; an older PC without it: the names only), the warning for quotations that are not in the documents, the request to check figures that were read from a picture (the `photo_check` of the PC: under the first answer of a chat about that picture, and on the sources page of each), and Copy. Choice of the AI model (the PC's local chat models; Ollama's cloud models are not offered) and of the knowledge base. An answer goes on when the chat or the app is left (a short foreground service while it comes in). |
+| Ask about documents | Workspaces, chats, answers that stream in, formatted (headings, lists, bold, code), with the documents used as chips, the page "Sources of this answer" behind them (per document its places and the passages word for word, from the `evidence` the PC saves with the answer; an older PC without it: the names only), the warning for quotations that are not in the documents, the request to check figures that were read from a picture (the `photo_check` of the PC: under the first answer of a chat about that picture, and on the sources page of each), Copy, and Report: an answer the PC saved can be reported (offensive or harmful, wrong or misleading, something else, an optional note); the report is kept on the PC with the answer (`PUT`/`DELETE /api/v1/chat/message/{id}/report`) and nothing is sent anywhere else. Report is offered only when the PC says it keeps reports (`answer_reports` in the `features` of hello). The report sheet and Settings > About give StarkLLM's contact address (info@starkllm.com, reply within 14 days). Sending a report to StarkLLM as well is prepared as an unticked choice that shows the exact text first (reason, note, answer, app version, and the question only with a second unticked "Include my question"); it stays off until a server receives reports (`AnswerReports.SEND_TO_STARKLLM`). Choice of the AI model (the PC's local chat models; Ollama's cloud models are not offered) and of the knowledge base. An answer goes on when the chat or the app is left (a short foreground service while it comes in). |
 | Add | Camera (photo of a letter), photos, files (PDF, EPUB, Word, PowerPoint, text, images) into a workspace; the PC reads them, also the text in photos. "Share" from other apps does the same (only `content://` files of other apps); shared text goes into the question field. Photos are deleted on the phone after sending. |
 | Dictation | Hold the microphone button; the recording is turned into text by the speech model on the PC (not an online service) and lands in the question field. |
 | Deadlines | Overdue, today, this week, later, done; "Done" marks it on the PC. Colours by urgency from the PC's state (overdue red, today and this week amber, later neutral); the phone never counts days itself. "Add to calendar" opens the phone's calendar app with an all-day event filled in (Android's insert intent; no calendar permission, the app reads no calendar); the user saves it there, and a synced calendar then has it in its account. Reminders (off by default) check the PC every few hours while the phone is at home; no cloud push. A home-screen widget shows the next three. |
@@ -31,7 +31,7 @@ encrypts it (file-based encryption). Nothing is in a cloud backup or goes to a n
 | What | Where | Protection |
 |---|---|---|
 | Device token of each paired PC | `link` (`LinkStore`) | encrypted by the app: AES-256-GCM, key in the Android Keystore; the key is deleted with the last PC |
-| Name, addresses, port, certificate fingerprint, device id and relay of each paired PC | `link` | Android's |
+| Name, addresses, port, certificate fingerprint, device id and relay (its relay id; while it moves to its own, also the shared one) of each paired PC | `link` | Android's |
 | Waiting questions, at most 20, with their workspace and chat | `queue` (`QuestionQueue`) | encrypted by the app: AES-256-GCM, a Keystore key of its own |
 | All open deadlines of the PC in use, as last read (sender, amount and the text quoted from the letter) | `app` (`AppPrefs`, `KeptTexts`) | encrypted by the app: AES-256-GCM, a Keystore key of its own; deleted when the PC is changed or unpaired |
 | Names of the workspaces of each paired PC | `app` (`AppPrefs`, `KeptTexts`) | encrypted by the app with the same key; deleted when the PC is unpaired |
@@ -63,7 +63,10 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
 1. **Off by default.** Settings > Phone > "Turn on" starts it; "Turn off" closes the port. While the app is fully
    offline it is closed too, and it opens again when the user goes back online.
 2. **Its own certificate.** At the first start the app creates an EC P-256 key and a self-signed certificate
-   (`desktop/selfcert.js`, Node's crypto, no package) in the profile folder (`phone/`).
+   (`desktop/selfcert.js`, Node's crypto, no package) in the profile folder (`phone/`). The key is sealed by the key
+   store of the computer (DPAPI on Windows, the Keychain on macOS; `phone-link-key.sealed`, `desktop/phone-keep.js`);
+   a plain key file of an older version is sealed and removed at the next start. Without a key store it stays a file
+   only this user may read.
 3. **Pairing by QR code.** "Show QR code" makes a one-time code (128 bits, valid 5 minutes, works once; closed after
    10 wrong codes). The QR code holds
    `starkllm://pair?v=1&n=<PC name>&a=<addresses>&p=<port>&f=<SHA-256 of the certificate, base64url>&c=<code>`.
@@ -72,16 +75,42 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    pose as the PC. A device with another certificate at one address is skipped (nothing is sent to it) and the next
    address is tried; when none has the pinned certificate the app says that another device answered and keeps the
    pairing. Only the PC's own `not-paired` answer over the pinned connection removes the pairing on the phone.
-5. **Device token.** `POST /phone/v1/pair {code, name}` returns a random 256-bit token. The app keeps it in the
+   **Renewal without pairing again** (`desktop/pin-rollover.js`): a certificate is planned for 2 years. 104 days
+   before that, the PC makes the next one and `hello` over the current certificate names it: `next_pin` (its
+   fingerprint) and `pin_switch` (the latest date, 90 days later). The app keeps it next to its pin, accepts both,
+   and sends it back as `X-StarkLLM-Next-Pin` on `hello` to say it is ready. The PC switches once every phone in use
+   is ready, at the latest on that date; the app takes the new fingerprint as its pin only after the first `hello`
+   answered 200 with its token over the new certificate. A phone that missed the notice is listed in Settings > Phone
+   as needing to pair again. The rules and cases both apps follow: `desktop/test/fixtures/pin-rollover.json`.
+   On Android (`data/PinRollover.kt`) a link keeps an id of its own (older links: their fingerprint), so the token,
+   waiting questions and settings stay put when the pin changes. A phone that missed the change meets a certificate
+   that is neither pin nor next pin and says, as for another device at the computer's address, that nothing was sent
+   and to pair again with a new QR code if StarkLLM was reinstalled or the phone was not used for a long time.
+   Each answer is judged by the certificate of the connection that carried it (read from that connection's TLS
+   session in the network interceptor, `Reached.certificate`), never by whether the connection is new, so a kept
+   or HTTP/2 connection is read correctly. This relies on one thing on the PC: when it switches, it closes every
+   open connection (`onSwitch` in `desktop/phonelink.js` stops and starts the server, which destroys them), so no
+   answer without `next_pin` can still arrive over the old certificate and make the phone drop its next pin.
+5. **Allowed on the PC.** `POST /phone/v1/pair {code, name, nonce}` with the right code waits (up to 2 minutes)
+   until the person at the PC clicks "Allow" in Settings > Phone. Both screens show the same six-digit code, which
+   each side works out on its own from `c`, `f` and the phone's random `nonce` (`pair-confirm.js`; shared cases in
+   `desktop/test/fixtures/pair-match.json`). "Do not allow" answers 403 `pairing-refused`, no click in time 410
+   `pairing-timeout` (both close the code); a second phone meanwhile gets 409 `pairing-busy`. A phone that cancels
+   leaves nothing stored and the code open. An older app without `nonce` is asked about too, without a code.
+6. **Device token.** After "Allow" the pairing returns a random 256-bit token. The app keeps it in the
    Android Keystore; the PC keeps only its SHA-256 hash (`phone/phone-link.json`). Every later request carries it in
    `X-StarkLLM-Device`. Settings > Phone lists the paired phones (at most 10) with "Remove", which takes effect at once.
-6. **Allow-list and levels.** A paired phone reaches only these engine calls (`ALLOWED` in `phonelink.js`), each at a
+   A phone not used for 180 days is no longer let in (`401 pairing-expired`; Settings > Phone says to pair it again;
+   `desktop/phone-keep.js`).
+7. **Allow-list and levels.** A paired phone reaches only these engine calls (`ALLOWED` in `phonelink.js`), each at a
    level; everything else gets 404, also with `..` or encoded slashes in the path. Settings > Phone sets the level of
-   each phone ("This phone may:"); a new pairing gets "work"; a call above the phone's level gets 403.
+   each phone ("This phone may:"); a new pairing gets "ask" (one paired before levels existed keeps "work"); a call above the phone's level gets 403.
+   So a newly paired phone can ask, dictate and read, but it cannot send documents or photos of letters, delete chats or
+   mark deadlines as done until someone at the PC chooses "Ask and send documents" (or more) for it in Settings > Phone.
 
    | Level | Method | Path (`/api/v1/...`) |
    |---|---|---|
-   | ask | GET | `auth/me`, `workspaces/`, `chat/sessions/{ws}`, `chat/session/{id}`, `chat/messages/{id}`, `chat/models`, `documents/{ws}`, `documents/{ws}/documents/{id}/status`, `dashboard/home`, `dashboard/inbox`, `dashboard/inbox/count`, `dashboard/deadlines`, `dashboard/system-status` |
+   | ask | GET | `auth/me`, `workspaces/`, `chat/sessions/{ws}`, `chat/session/{id}`, `chat/messages/{id}`, `chat/models`, `documents/{ws}`, `documents/{ws}/documents/{id}/status`, `dashboard/home`, `dashboard/inbox`, `dashboard/inbox/count`, `dashboard/deadlines`, `dashboard/system-status`, `brief` (the morning brief), `brief/ahead` (the next 30 days of deadlines and the days a hint starts, kept so reminders come while the PC is off; a deadline's `key` and a hint's `deadline_key` are opaque, `d:` and 32 hex digits, with no amount or name in them: the phone keeps them as they are and sends the same `key` to `dashboard/deadlines/done` and for reminders; there is no `id` field), `hints` (hints before deadlines; choosing "Not now" stays on the PC) |
    | ask | POST | `auth/login`, `chat/`, `chat/stop` (the phone's own answers only, see below), `chat/sessions/{ws}`, `voice/transcribe` (dictation with the PC's speech model), `voice/again` and `voice/done` (the same recording in another of the user's languages; the text was sent) |
    | work | POST, PUT, DELETE | `documents/{ws}/upload`, `dashboard/deadlines/done`, `chat/session/{id}`, `chat/save-partial` |
    | manage | POST | `/phone/v1/actions/backup-now`, `/phone/v1/actions/go-offline`: actions of the desktop app, not of the engine; the phone app asks for the fingerprint first (checked on the phone, not on the PC) |
@@ -94,6 +123,14 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    cloud models. The phone app therefore shows no Web switch. A PC whose phone link lets a phone's question search the
    web says so in its hello: `"features": ["web_search"]`; the switch then appears without a new phone app. No PC up to
    2.8.3 sends `features`.
+
+   Why a document was refused or could not be read (2.10): a refused upload answers `{"detail": text, "reason": code}`
+   with `unsupported_type`, `too_large`, `empty_file`, `disk_full` or `save_failed`. The upload and status answers of a
+   document carry `reason` (null unless it failed) and `reindex_helps`: for status `failed` the code is
+   `index_model_mismatch`, `no_text`, `damaged_file`, `password_protected`, `embedding_unavailable`, `disk_full` or
+   `unknown`; for `missing` it is `missing`. `reindex_helps` is true for `index_model_mismatch`: Re-index of the
+   document on the computer moves the workspace's search index to the current embedding model. A PC up to 2.9 sends
+   no `reason`. The codes are listed in `backend/app/services/failure_reason.py`.
    Stop: the phone sends `"request_id"` with its question (`POST chat/`), an id it makes up: 1 to 36 letters, digits and
    dashes, for example a UUID, a new one for every question. `POST chat/stop` with `{"request_id": "<the same id>"}` ends
    that answer; the PC saves what there is with the status `stopped` and ends the stream of the question. The answer is
@@ -110,7 +147,8 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    phone needs no password. With several accounts, a phone belongs to the account that was signed in in StarkLLM's
    window when its QR code was shown (Settings > Phone lists it as "account <name>"). The desktop app then gets a
    session for that phone from the engine (`POST /auth/phone-session`: only with the desktop key and the account's own
-   session; one year; a new password of the account ends it) and keeps it in `phone-link.json`, encrypted by Windows
+   session; 90 days, renewed by the desktop app with the phone's own session once it is 30 days old and the phone is
+   used; a new password of the account ends it) and keeps it in `phone-link.json`, encrypted by Windows
    (safeStorage, DPAPI). So the phone stays paired after restarts and when the window stays closed. Signing out of that
    account in the window removes its phones. Without Windows encryption, and for phones paired before, the phone link
    uses that account's session of the window: the window hands it over when the account signs in, the desktop app checks it with
@@ -118,13 +156,17 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    PC has no session for the phone's account (signed out for more than 7 days, or a phone paired before 2.5.0 on a PC
    with several accounts), the PC answers `signed_in: false` and the app asks to sign in on the PC, or to pair again
    while the own account is signed in (`Problem.NOT_SIGNED_IN`, text `several_accounts`). The app has no login screen.
-8. **Only the home network.** Connections from addresses that are not private (RFC 1918, link-local, this PC) are
-   closed before TLS. Each connection of a phone is recorded in Settings > Privacy and permissions as "Paired phone
+8. **Only the home network.** The port listens on the PC's home addresses only (one listener each, `home-listen.js`;
+   never on all addresses), and on Windows not on adapters of a network that Windows marks as Public
+   (`net-profile.js`; Settings > Phone then says so). The TLS server itself is on 127.0.0.1, where the relay and the
+   direct way hand over their connections. Addresses are read again every 30 seconds; a listener whose network went
+   away or became Public is closed with its connections. Connections from addresses that are not private
+   (RFC 1918, link-local, this PC) are closed before TLS. Each connection of a phone is recorded in Settings > Privacy and permissions as "Paired phone
    (incoming)" (feature `phone_link`, method `IN`); see [privacy-network.md](privacy-network.md), D11.
 9. **Windows Firewall.** Windows may ask once whether StarkLLM may be reached on networks. StarkLLM never changes the
    firewall itself; the settings page tells the user to allow private networks only.
 
-Away from home: since 2.6.0, per phone and only when switched on, through the StarkLLM relay (end-to-end encrypted); with option 15 directly where the networks allow it (IPv6, or a router port the user turned on), and over IPv4 behind NAT by UDP through the routers (`Udp.kt`; the app asks Cloudflare's public STUN server `stun.cloudflare.com` for its public address), the relay as the fallback; see [phone-away.md](phone-away.md).
+Away from home: since 2.6.0, per phone and only when switched on, through the StarkLLM relay (end-to-end encrypted); with option 15 directly where the networks allow it (IPv6, or a router port the user turned on), and over IPv4 behind NAT by UDP through the routers (`Udp.kt`; the app asks Cloudflare's public STUN server `stun.cloudflare.com` for its public address), the relay as the fallback; see [phone-away.md](phone-away.md). A phone paired before 2.10 moves to a relay id of its own when the PC names it in `hello` (`relay_id`): it opens the relay with its own id, and with the PC's shared id once only when the relay does not know its own (404); it forgets the shared id after the PC's first answer on its own id, or when the PC says on the shared id that it already moved the phone (`RelayIds.kt`; the rules and cases are shared with the PC and the iPhone app in `desktop/test/fixtures/relay-id-move.json`). A phone paired without a relay (the pairing code named none) takes the relay the PC names in `hello` (`relay_url` with `relay_id`), only a `wss://` address to a public name; a pairing that has a relay keeps its address.
 
 ## The Android app (`mobile/android`)
 

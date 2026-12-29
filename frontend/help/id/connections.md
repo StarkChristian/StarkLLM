@@ -59,4 +59,4 @@ Di chat, Anda sekarang dapat meminta asisten menampilkan daftar, menjelaskan, me
 - **Koneksi:** saat halaman ini dibuka, StarkLLM memeriksa apakah n8n menjawab; **Hubungkan ulang** memeriksa lagi. Jika n8n tadinya tidak berjalan, koneksi kembali dengan sendirinya dalam beberapa menit. Jika n8n menolak token yang disimpan (ini terjadi setelah n8n dimulai ulang), StarkLLM menghapusnya: buat token baru di n8n dan tempelkan di sini.
 - **Di mana:** hanya alamat di komputer ini atau di jaringan rumah Anda, atau host yang Anda tambahkan di bawah **Host lain** (hanya https). Token disimpan di Windows Credential Manager.
 
-> **Catatan:** n8n adalah program terpisah dari pembuatnya sendiri. StarkLLM tidak menyertakan atau menginstalnya; Anda menjalankan n8n Anda sendiri.
+> **Catatan:** n8n adalah program terpisah dari pembuatnya sendiri. StarkLLM tidak menyertakan atau menginstalnya; Anda menjalankan n8n Anda sendiri. Gunakan versi n8n yang terbaru (2.50.19 atau lebih baru, 3.7.5 atau lebih baru, atau 3.8.1 atau lebih baru) dan selalu perbarui: pembuatnya merilis perbaikan secara berkala.

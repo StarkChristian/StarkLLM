@@ -29,8 +29,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: checks-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:
@@ -133,6 +133,16 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Accessibility check
         run: npm run a11y
+        env:
+          A11Y_SCREENS: screens   # pictures of the dialogs in SCREENS (a11y-check.mjs), English, Persian and Hindi
+      - name: Pictures of the dialogs, for a look before merge
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dialog-screens
+          path: frontend/screens/
+          retention-days: 14
+          if-no-files-found: ignore
 
   languages:
     runs-on: ubuntu-latest
@@ -155,6 +165,10 @@ jobs:
         run: |
           python3 scripts/release/test_versions.py
           python3 scripts/release/versions.py
+      - name: The list of GPL sources a release carries is well formed and follows requirements.txt
+        run: |
+          python3 scripts/release/test_gpl_sources.py
+          python3 scripts/release/gpl_sources.py --check
       - name: The website check after a release (scripts/release/check_site.mjs) works
         run: node --test scripts/release/test_check_site.mjs
 

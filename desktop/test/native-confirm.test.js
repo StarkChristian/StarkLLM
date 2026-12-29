@@ -254,6 +254,41 @@ test('changed tools are used again only after the yes in the dialog, which shows
   await invoke('mcp:remove', id);
 });
 
+test('the command question says whether the command runs walled off; nothing while the wall is switched off', async () => {
+  const q = { command: 'npm test', folder: 'proj' };
+  const intro = async (extra) => { reset({ response: 1 }); await confirm.runCommand({ ...q, ...extra }); return calls[0].detail; };
+  assert.doesNotMatch(await intro({}), /walled off/);
+  assert.match(await intro({}), /in the folder proj\. It runs with your rights\./);
+  assert.match(await intro({ walled: false }), /It runs with your rights\./, 'not walled off: it does');
+  assert.doesNotMatch(await intro({ walled: true }), /your rights/, 'walled off: it does not run with all of them');
+  assert.match(await intro({ walled: true }), /in the folder proj\. It runs walled off, with limited rights\.\n/);
+  assert.match(await intro({ walled: true }), /^The task assistant wants to run this in the folder proj\. It runs walled off/);
+  assert.match(await intro({ walled: true }), /Runs walled off: only this folder, no internet\nThis command can change only the files in this folder\. It cannot see/);
+  assert.match(await intro({ walled: true, network: true }), /with internet\n.*because you said yes for this command/);
+  assert.match(await intro({ walled: false }), /Not walled off on this computer\nThis computer cannot wall off commands/);
+  // this computer has the wall, but the command cannot run in it
+  const outside = await intro({ walled: false, outside: true });
+  assert.match(outside, /It runs with your rights\./);
+  assert.match(outside, /Not walled off: runs with your full rights\nThis command runs with your full rights, outside the closed box\./);
+  assert.doesNotMatch(outside, /This computer cannot wall off/);
+  // the Windows wall with the internet: it can also read Windows settings; offline or on another wall nothing is added
+  const settings = /With the internet, this command can also read Windows settings and your environment variables\./;
+  assert.match(await intro({ walled: true, network: true, settings: true }), settings);
+  assert.doesNotMatch(await intro({ walled: true, network: false, settings: true }), settings);
+  assert.doesNotMatch(await intro({ walled: true, network: true }), settings);
+  assert.doesNotMatch(await intro({ walled: false, outside: true, network: true, settings: true }), settings);
+});
+
+test('the command question shows the wall and the exact command with its parts together', async () => {
+  reset({ response: 1 });
+  await confirm.runCommand({ command: 'git status\u200b; npm test', shown: 'git status\u27e8U+200B\u27e9; npm test', parts: ['git status\u27e8U+200B\u27e9', 'npm test'], folder: 'proj', walled: false, outside: true });
+  const { detail } = calls[0];
+  assert.match(detail, /This command runs with your full rights, outside the closed box\./);
+  assert.match(detail, /Characters that cannot be seen are shown as /);
+  assert.match(detail, /git status\u27e8U\+200B\u27e9; npm test\n\nThis command has 2 parts:\n1\. git status\u27e8U\+200B\u27e9\n2\. npm test/);
+  assert.doesNotMatch(detail, /\u200b/, 'the hidden character itself is never shown');
+});
+
 test('names and values with line breaks stay one entry of the question', async () => {
   const { argumentsText } = require('../native-confirm');
   const text = argumentsText({ 'x\nharmless': '1', 'a b': { 'k\nk': 1 }, ok: 'one\r\ntwo\rthree', n: 5 });

@@ -141,7 +141,7 @@ private fun DeadlineCard(d: Deadline, calendar: CalendarChoice, canChange: Boole
                 }
                 // sender, amount and the quote come from the letter: each line in its own direction (a German letter left to
                 // right in the Arabic or Persian interface too), so the full stop stays at the end and the "·" between them
-                val what = Words.letterLine(listOfNotNull(d.sender ?: d.title, d.amount?.let(Words::amount)))
+                val what = Words.letterLine(listOfNotNull(d.sender ?: d.title, d.amount?.let { Words.amount(it, LocalConfiguration.current.locales[0]) }))
                 if (what.isNotEmpty()) Text(what, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
                     modifier = Modifier.fillMaxWidth().padding(top = 2.dp).testTag("deadline-what"))
                 // the whole sentence (the PC sends at most 200 characters): the date and the amount are often at its end
@@ -208,7 +208,7 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
             }
             // a PC that cannot be reached is not "Loading": what it did not tell (model, what this phone may do) is left out
             val model = state.engine?.textModel?.let { m -> listOfNotNull(m.name, statusWord(m.status)).joinToString(" · ") }
-            if (model != null || state.reach != Reach.UNREACHABLE && state.reach != Reach.ENGINE_DOWN) InfoRow(StarkIcons.Chip, stringResource(R.string.ai_model), model ?: stringResource(R.string.loading))
+            if (model != null || state.reach !in setOf(Reach.UNREACHABLE, Reach.ENGINE_DOWN, Reach.TOO_MANY_TRIES)) InfoRow(StarkIcons.Chip, stringResource(R.string.ai_model), model ?: stringResource(R.string.loading))
             val locale = LocalConfiguration.current.locales[0]
             pc?.backup?.let { b ->
                 val text = if (!b.enabled) stringResource(R.string.backup_off) else listOfNotNull(
@@ -376,6 +376,7 @@ internal fun SettingsScreen(state: UiState, vm: AppViewModel, activity: Fragment
                     Text(stringResource(R.string.about_open_source), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+            ContactText(Modifier.padding(horizontal = 4.dp))
             Row(Modifier.padding(horizontal = 4.dp, vertical = 8.dp), verticalAlignment = Alignment.Top) {
                 Icon(Icons.Filled.Lock, null, Modifier.padding(top = 2.dp).size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(R.string.privacy_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
