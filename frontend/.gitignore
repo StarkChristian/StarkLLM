@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# the report of scripts/theme-contrast.mjs
+contrast-report

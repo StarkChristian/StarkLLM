@@ -15,6 +15,7 @@ struct PairingView: View {
     @Environment(\.dynamicTypeSize) private var size
     var onPaired: () -> Void = {}
     @ScaledMetric(relativeTo: .largeTitle) private var check: CGFloat = 48
+    @ScaledMetric(relativeTo: .largeTitle) private var digits: CGFloat = 44
 
     var body: some View {
         NavigationStack {
@@ -35,11 +36,13 @@ struct PairingView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button(model.isPaired ? "close" : "cancel") { dismiss() }.disabled(model.isPairing)
+                        Button(model.isPaired ? "close" : "cancel") { if model.isPairing { model.cancel() } else { dismiss() } }
                     }
                 }
         }
         .interactiveDismissDisabled(model.isPairing)
+        // the code stays readable, and the connection open, while somebody goes to the PC
+        .onChange(of: model.isPairing) { _, waits in UIApplication.shared.isIdleTimerDisabled = waits }
         // however it was closed (swiped down, too): the app uses the PC that is paired now
         .onDisappear { if model.isPaired { onPaired() } }
         .task { await askForCamera() }
@@ -107,8 +110,20 @@ struct PairingView: View {
                     VStack(alignment: .leading) { confirmButtons }
                 }
             }
-        case .pairing:
-            ProgressView { Text("pairing_progress") }
+        case .pairing(_, let match):
+            VStack(spacing: 16) {
+                Text("pair_allow_title_ios").appFont(.title2, weight: .bold).accessibilityAddTraits(.isHeader)
+                Text("pair_allow_body_ios")
+                Text(verbatim: "\(match.prefix(3)) \(match.suffix(3))")
+                    .font(.system(size: digits, weight: .bold, design: .rounded)).monospacedDigit()
+                    .lineLimit(1).minimumScaleFactor(0.4)
+                    .environment(\.layoutDirection, .leftToRight)
+                    .speechSpellsOutCharacters()
+                    .accessibilityIdentifier("pair_code")
+                ProgressView()
+                Button("cancel", role: .cancel) { model.cancel() }.buttonStyle(.bordered)
+            }
+            .multilineTextAlignment(.center)
         case .paired(let name, let version):
             VStack(spacing: 12) {
                 Image(systemName: "checkmark.circle.fill").font(.system(size: check)).foregroundStyle(.tint)

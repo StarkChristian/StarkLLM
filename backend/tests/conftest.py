@@ -4,12 +4,16 @@ A key of its own for the tests: with the published example key the engine takes 
 app_auth answers nothing. Tests about that key set it themselves."""
 import os
 import sys
+import threading
 
 import pytest
 
 os.environ.setdefault("SECRET_KEY", "tests-" + "0" * 58)
 # the tests run as on a PC with a graphics card, also on a small test machine (services/small_cpu.py)
 os.environ.setdefault("STARKLLM_SMALL_CPU", "0")
+# no test fetches a model from Hugging Face: one that is not on the machine fails at once instead of downloading in a
+# background thread that runs on into later tests (and into their network-guard records)
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
 
 @pytest.fixture(autouse=True)
@@ -49,3 +53,18 @@ def _no_chat_prefix_or_waiting_work_kept(monkeypatch):
     yield
     summary_prefix.forget()
     idle_work.clear()
+
+
+def wait_for_speech_threads(timeout=30.0):
+    """Joins the speech model threads (speech_models.prepare / download) that are still running; returns their names."""
+    left = [t for t in threading.enumerate() if t.name.startswith("speech-") and t is not threading.current_thread()]
+    for t in left:
+        t.join(timeout)
+    return [t.name for t in left]
+
+
+@pytest.fixture(autouse=True)
+def _no_speech_thread_left():
+    """A test that starts loading a speech model in the background waits for it before the next test begins."""
+    yield
+    wait_for_speech_threads()

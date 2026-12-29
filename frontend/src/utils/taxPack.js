@@ -26,7 +26,7 @@ export function bestYear(counts, today = new Date()) {
 export function isSingular(n, lang = 'en') {
   try {
     return new Intl.PluralRules(lang).select(Number(n)) === 'one';
-  } catch (_) {
+  } catch {
     return Number(n) === 1;
   }
 }
@@ -106,7 +106,7 @@ export function counts(rows) {
 export function nameFromDisposition(header, fallback) {
   const m = /filename\*=UTF-8''([^;]+)/i.exec(header || '');
   if (m) {
-    try { return decodeURIComponent(m[1]); } catch (_) { /* fall back */ }
+    try { return decodeURIComponent(m[1]); } catch { /* fall back */ }
   }
   return fallback;
 }
