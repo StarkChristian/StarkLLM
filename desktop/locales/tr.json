@@ -457,5 +457,9 @@
   "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "Bu komut yalnızca bu klasördeki dosyaları değiştirebilir. Bu komut için evet dediğiniz için interneti kullanabilir.",
   "With the internet, this command can also read Windows settings and your environment variables.": "İnternetle bu komut Windows ayarlarını ve ortam değişkenlerinizi de okuyabilir.",
   "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "Bu bilgisayar komutları yalıtamıyor. Komut, kendi başlattığınız bir program gibi diğer dosyalarınıza ve internete ulaşabilir.",
-  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "Görev yardımcısı bunu {folder} klasöründe çalıştırmak istiyor. Yalıtılmış olarak, sınırlı haklarla çalışır."
+  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "Görev yardımcısı bunu {folder} klasöründe çalıştırmak istiyor. Yalıtılmış olarak, sınırlı haklarla çalışır.",
+  "{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name}, StarkLLM’den değil {publisher} tarafından geliyor. Araçları siz açana kadar kapalı kalır ve StarkLLM kullanılmadan önce sorar.",
+  "{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name}, StarkLLM’in bir parçasıdır. Araçları siz açana kadar kapalı kalır ve StarkLLM kullanılmadan önce sorar.",
+  "Download: {package} from {host}": "İndirme: {package}, {host} adresinden",
+  "Nothing is downloaded: StarkLLM connects to the address below.": "Hiçbir şey indirilmez: StarkLLM aşağıdaki adrese bağlanır."
 }

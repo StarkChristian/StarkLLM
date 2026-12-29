@@ -457,5 +457,9 @@
   "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "Эта команда может изменять только файлы в этой папке. Она может пользоваться интернетом, потому что вы разрешили это для этой команды.",
   "With the internet, this command can also read Windows settings and your environment variables.": "С интернетом эта команда также может читать настройки Windows и ваши переменные среды.",
   "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "Этот компьютер не умеет изолировать команды. Команда может добраться до других ваших файлов и до интернета, как программа, которую вы запускаете сами.",
-  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "Помощник по задачам хочет выполнить это в папке {folder}. Команда выполняется в изоляции, с ограниченными правами."
+  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "Помощник по задачам хочет выполнить это в папке {folder}. Команда выполняется в изоляции, с ограниченными правами.",
+  "{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} — от {publisher}, а не от StarkLLM. Его инструменты выключены, пока вы их не включите, и StarkLLM спрашивает перед их использованием.",
+  "{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} — часть StarkLLM. Его инструменты выключены, пока вы их не включите, и StarkLLM спрашивает перед их использованием.",
+  "Download: {package} from {host}": "Загрузка: {package} с {host}",
+  "Nothing is downloaded: StarkLLM connects to the address below.": "Ничего не загружается: StarkLLM подключается к адресу ниже."
 }

@@ -332,6 +332,36 @@ test('a connection gets only folders of the folder dialog, and asks before it ma
   assert.equal((await invoke('connections:install', 'files', { folder: typed, allowWrite: true }, { lang: 'en' })).error, 'invalid');
 });
 
+test('every other installation of the Connections page asks too: publisher, not StarkLLM, what is downloaded from where', async () => {
+  const runtimes = require('../runtimes');
+  const p = runtimes.runtimePaths({ resourcesPath: path.join(userData, 'none'), userData });
+  for (const f of [p.node, p.npmCli]) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, ''); }
+  const folder = path.join(userData, 'chosen-read');
+  picked = folder;
+  assert.deepEqual(await invoke('connections:pick-folder'), { path: folder });
+  picked = '';
+  reset({ response: 1 });
+  const before = mcp.readServers().length;
+  assert.deepEqual(await invoke('connections:install', 'files', { folder, allowWrite: false }, { lang: 'en' }), { error: 'cancelled' });
+  assert.equal(calls.length, 1, 'read-only, and still asked');
+  assert.equal(mcp.readServers().length, before, 'nothing was installed');
+  const { message, detail } = calls[0];
+  assert.match(message, /^Install Files \(chosen folders\)\?$/);
+  assert.match(detail, /comes from Model Context Protocol \(LF Projects\), not from StarkLLM\. Its tools stay off until you turn them on/);
+  assert.match(detail, /Download: @modelcontextprotocol\/server-filesystem \d[\w.]* from npmjs\.com/);
+  assert.ok(detail.includes(folder));
+  // the built-in connector and a connection to an address say what they are, and nothing is downloaded
+  reset({ response: 1 });
+  await confirm.installEntry({ name: 'OBS Studio', publisher: 'StarkLLM (built-in connector)', pkg: '', source: '', builtin: true });
+  assert.match(calls[0].detail, /^OBS Studio is part of StarkLLM\./);
+  assert.doesNotMatch(calls[0].detail, /Download|not from StarkLLM/);
+  reset({ response: 1 });
+  await confirm.installEntry({ name: 'Obsidian', publisher: 'Local REST API plugin', pkg: '', source: '', address: 'https://127.0.0.1:27124/mcp/' });
+  assert.match(calls[0].detail, /Nothing is downloaded: StarkLLM connects to the address below\.\nAddress: https:\/\/127\.0\.0\.1:27124\/mcp\//);
+  const src = fs.readFileSync(path.join(__dirname, '..', 'connections.js'), 'utf8');
+  assert.match(src, /\} else \{[\s\S]{0,700}confirm\.installEntry\(/, 'every branch of the installation asks');
+});
+
 function storedZip(files) {
   const locals = [];
   const centrals = [];

@@ -457,5 +457,9 @@
   "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "このコマンドが変更できるのは、このフォルダー内のファイルだけです。このコマンドを許可したため、インターネットを使えます。",
   "With the internet, this command can also read Windows settings and your environment variables.": "インターネットを使う場合、このコマンドは Windows の設定と環境変数も読み取れます。",
   "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "このパソコンではコマンドを隔離できません。ご自身で起動するプログラムと同じように、このコマンドはほかのファイルやインターネットにアクセスできます。",
-  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "タスクアシスタントがフォルダー {folder} でこれを実行しようとしています。隔離された状態で、限られた権限で実行されます。"
+  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "タスクアシスタントがフォルダー {folder} でこれを実行しようとしています。隔離された状態で、限られた権限で実行されます。",
+  "{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} は {publisher} によるもので、StarkLLM 製ではありません。ツールはオンにするまでオフのままで、使われる前に StarkLLM が確認します。",
+  "{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} は StarkLLM の一部です。ツールはオンにするまでオフのままで、使われる前に StarkLLM が確認します。",
+  "Download: {package} from {host}": "ダウンロード: {package}（{host} から）",
+  "Nothing is downloaded: StarkLLM connects to the address below.": "何もダウンロードされません。StarkLLM は下のアドレスに接続します。"
 }
