@@ -14,7 +14,10 @@ import os
 os.environ["ORT_DISABLE_TELEMETRY"] = "1"  # before anything else is imported (app/core/onnx_quiet.py)
 
 import argparse
+import errno
+import json
 import logging
+import socket
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -76,6 +79,30 @@ def raise_open_files_limit(platform=sys.platform, resource=None, wanted=(10240, 
         except (ValueError, OSError):
             continue
     return soft
+
+
+# the exit code of an engine whose port is taken: the app then waits for the engine that has it (desktop/native-start.js)
+PORT_TAKEN = 98
+IN_USE = {errno.EADDRINUSE, 10048}   # 10048: WSAEADDRINUSE, what Windows says
+
+
+def take_port(host, port):
+    """The first thing an engine does: take its port, before it touches the data. A second engine on the same data (the
+    app crashed while its engine was starting, and was opened again) ends here at once. Before, it found out last: it had
+    already run the migrations and the clean-up of a start, and timers of app/main.py kept it alive, and at work on the
+    same documents, for half a minute more. Bound but not listening: until the engine is ready, connections are refused."""
+    sock = socket.socket(socket.AF_INET6 if ":" in host else socket.AF_INET, socket.SOCK_STREAM)
+    if os.name == "posix":   # a port that was just closed counts as free; on Windows this would let two programs share it
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    try:
+        sock.bind((host, port))
+    except OSError as e:
+        sock.close()
+        taken = e.errno in IN_USE
+        print(f"The engine ends: port {port} is already in use (another engine of StarkLLM, or another program)" if taken
+              else f"The engine ends: port {port} cannot be used: {e}", file=sys.stderr, flush=True)
+        raise SystemExit(PORT_TAKEN if taken else 1)
+    return sock
 
 
 def watch_stop_file(server, path=None, pause=0.2, patience=4.0, leave=os._exit):
@@ -150,11 +177,38 @@ def configure_logging(stream=None, level=logging.INFO):
     return handler
 
 
+def package_version(package=PACKAGE):
+    """The version of the engine package (engine.json, written by its build), else the engine's own setting."""
+    try:
+        with open(os.path.join(package, "engine.json"), encoding="utf-8") as f:
+            version = json.load(f).get("version")
+        if version:
+            return str(version)
+    except (OSError, ValueError, AttributeError):
+        pass
+    from app.core.config import settings
+    return settings.VERSION
+
+
+def backup_before_upgrade(cfg, engine, version):
+    """A database of an earlier version is copied to ..\\backups before anything of this version is added to it, also
+    when the update was installed without the in-app updater (app/db/upgrade_backup.py)."""
+    from alembic.script import ScriptDirectory
+    from app.db import upgrade_backup
+    from app.db.schema import ADDED_COLUMNS
+    from app.db.session import Base
+
+    db = os.path.abspath(engine.url.database or "")
+    if not engine.url.database or engine.url.get_backend_name() != "sqlite":
+        return None
+    heads = ScriptDirectory.from_config(cfg).get_heads()
+    folder = os.path.join(os.path.dirname(os.path.dirname(db)), "backups")
+    return upgrade_backup.backup_if_older(db, folder, version, Base.metadata.tables, ADDED_COLUMNS, heads)
+
+
 def prepare_database():
     from app.db.session import engine, Base
     import app.db.models  # noqa: F401  (registers the tables)
-
-    Base.metadata.create_all(bind=engine)
 
     from alembic import command
     from alembic.config import Config
@@ -162,7 +216,14 @@ def prepare_database():
     cfg = Config(os.path.join(HERE, "alembic.ini"))
     # alembic.ini names its folder relative to the working directory, which is the data folder here
     cfg.set_main_option("script_location", os.path.join(HERE, "alembic"))
+
+    version = package_version()
+    backup_before_upgrade(cfg, engine, version)   # before create_all: it adds the tables of this version
+    Base.metadata.create_all(bind=engine)
     command.upgrade(cfg, "head")
+
+    from app.db import upgrade_backup
+    upgrade_backup.remember_version(os.path.abspath(engine.url.database or ""), version)
 
     # create_all leaves its connection open for the next use. A restore that waits for this start (app/main.py) has to
     # move the database file, and Windows does not let a file be moved that is open, not even by the engine itself.
@@ -174,6 +235,7 @@ def main(argv=None):
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args(argv)
+    sock = take_port(args.host, args.port)
 
     if HERE not in sys.path:
         sys.path.insert(0, HERE)
@@ -192,7 +254,7 @@ def main(argv=None):
 
     server = uvicorn.Server(uvicorn.Config("app.main:app", host=args.host, port=args.port, log_level="info"))
     watch_stop_file(server)
-    server.run()
+    server.run(sockets=[sock])
 
 
 if __name__ == "__main__":

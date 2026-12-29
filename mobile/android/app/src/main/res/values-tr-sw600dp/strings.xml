@@ -12,7 +12,7 @@
     <string name="several_accounts">Bilgisayardaki StarkLLM’de bu cihaz için oturum açmış bir hesap yok. Bilgisayarda StarkLLM’i açıp oturum açın. Bilgisayarda birden çok hesap varsa, hesabınız bilgisayarda açıkken cihazı yeniden eşleyin.</string>
     <string name="unpair">Bu cihazın eşlemesini kaldır</string>
     <string name="unpair_confirm">StarkLLM\'i yeniden kullanmak için bilgisayardan yeni bir QR kodu gerekir. Bu cihazı bilgisayarda Ayarlar &gt; Telefon bölümünden de kaldırın.</string>
-    <string name="error_not_allowed">Bilgisayar bu cihaz için buna izin vermiyor. Bunu bilgisayarda Ayarlar &gt; Telefon bölümünden değiştirebilirsiniz.</string>
+    <string name="error_not_allowed">Bilgisayar bu cihaz için buna izin vermiyor. Bunu bilgisayarda Ayarlar &gt; Telefon bölümünden değiştirebilirsiniz. Orada \"Soru sormak ve belge göndermek\" seçeneğini seçin.</string>
     <string name="share_not_paired">Önce bu cihazı bilgisayarınızla eşleyin.</string>
     <string name="this_phone_may">Bu cihaz şunları yapabilir</string>
     <string name="action_offline_confirm">Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu cihazla olan bağlantıyı keser. Cihazı yeniden kullanmak için bağlantıyı bilgisayarda yeniden açın (Ayarlar &gt; Gizlilik ve izinler).</string>
@@ -41,4 +41,10 @@
     <string name="privacy_switch_note">Cihaz yalnızca daha gizli hâle getirebilir. Geri almak için bilgisayarda değiştirin.</string>
     <string name="language_system">Cihazın dili</string>
     <string name="deadlines_kept">Bu cihazda kayıtlı. Güncel olmayabilir.</string>
+    <string name="error_wrong_pc">Bilgisayarın adresinde eşlenen bilgisayar değil, başka bir cihaz yanıt verdi (sertifikası farklı). Hiçbir şey gönderilmedi ve eşleme korunuyor. StarkLLM bilgisayara yeniden yüklendiyse ya da bu cihaz uzun süredir kullanılmadıysa yeni bir QR koduyla tekrar eşleyin.</string>
+    <string name="pair_allow_title">Bu cihaza bilgisayarda izin verin</string>
+    <string name="pair_allow_body">Bilgisayardaki StarkLLM bu cihazın adını ve bir kod gösterir. Orada yalnızca kod aynıysa \"İzin ver\" düğmesine tıklayın:</string>
+    <string name="error_pair_refused">Bu cihaza bilgisayarda izin verilmedi. Yeniden denemek için orada yeni bir QR kodu gösterin.</string>
+    <string name="error_pair_busy">Bilgisayar şu anda başka bir cihaz için soruyor. Oradaki isteği yanıtlayın, sonra yeniden deneyin.</string>
+    <string name="pc_unreachable_no_internet">Ulaşılamıyor · bu cihazın internet bağlantısı yok</string>
 </resources>

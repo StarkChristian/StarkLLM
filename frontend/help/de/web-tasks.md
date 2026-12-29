@@ -17,7 +17,7 @@ Während die KI arbeitet, umgibt ein violetter Rahmen die Seite, und Ihre Klicks
 StarkLLM fragt, bevor es handelt:
 
 - Vor einem Klick, der etwas buchen, senden oder löschen kann, bittet die Karte Sie, **Diesen Klick erlauben** oder **Nicht erlauben** zu wählen.
-- Bezahlen, Kaufen, Überweisungen und Anmelden sind immer Ihre eigenen Schritte. StarkLLM klickt nie auf eine Schaltfläche, die bezahlt, kauft oder Geld bewegt, auch nicht nach einem Ja: Die Aufgabe hält davor an und sagt Ihnen, welchen Schritt Sie selbst erledigen.
+- Bezahlen, Kaufen, Überweisungen und Anmelden sind immer Ihre eigenen Schritte. StarkLLM klickt nicht auf eine Schaltfläche, die es als Bezahlen, Kaufen oder Geldbewegung erkennt, auch nicht nach einem Ja: Die Aufgabe hält davor an und sagt Ihnen, welchen Schritt Sie selbst erledigen. Ist es unsicher, fragt es Sie vorher.
 - StarkLLM sieht sich auch die Seite selbst an und fragt im Zweifel lieber nach, statt anzuhalten. Kommen mehrere Zeichen für eine Zahlung zusammen (zum Beispiel eine Kassenseite mit einem Feld für eine Karte oder ein Formular für eine Kontonummer und einen Betrag), drückt es keine Schaltfläche, die etwas auslöst, und sendet nichts aus dem Formular ab, egal wie die Schaltfläche beschriftet ist; die Aufgabe hält dort an und sagt Ihnen, welchen Schritt Sie selbst erledigen. Gibt es nur ein Zeichen (zum Beispiel eine gespeicherte Karte oder einen Gesamtbetrag samt Zahlungsmöglichkeit), fragt es Sie zuerst. Wählen Sie **Diesen Klick erlauben** nur, wenn der Klick nichts bezahlt, nichts kauft und Sie nicht anmeldet; sonst wählen Sie **Nicht erlauben** und erledigen das selbst. Eine Schaltfläche, deren ganzer Name ein Zahlungswort ist, etwa „Jetzt kaufen“, hält die Aufgabe weiterhin an.
 - StarkLLM gibt nie Passwörter, Zahlungsdaten oder Codes ein, beantwortet nie eine Prüfung, ob Sie ein Mensch sind, und setzt nie ein Häkchen, mit dem Bedingungen akzeptiert werden. Erledigen Sie diese Schritte selbst im Fenster und drücken Sie dann auf **Weiter** (oder **Überspringen**).
 - Bevor es auf einer Website einer Bank, eines Zahlungsdienstes, des Gesundheitswesens oder einer Behörde arbeitet, fragt es: **Für diese Aufgabe erlauben**, **Diese Website immer erlauben**, **Jetzt nicht** oder **Nie auf dieser Website**. Websites für Erwachsene sind gesperrt.
@@ -30,7 +30,7 @@ Ist die Aufgabe erledigt, bleibt die Antwort im Chat. Mit **Diese Seite im Arbei
 Die große Schaltfläche **Browser öffnen** über dem Menü öffnet das Browserfenster jederzeit. Sie sagt auch, wenn Lucy Sie braucht; ihre Frage steht im Chat.
 
 - Schreiben Sie oben eine Webadresse oder einen Suchbegriff. Gesucht wird mit DuckDuckGo, und erst, wenn Sie `Enter` drücken.
-- Sie können mehrere Tabs öffnen, Seiten unter **Favoriten** aufheben und besuchte Seiten unter **Verlauf** finden. Beides bleibt verschlüsselt und nur auf diesem PC.
+- Sie können mehrere Tabs öffnen, Seiten unter **Favoriten** aufheben und besuchte Seiten unter **Verlauf** finden. Beides bleibt verschlüsselt und nur auf diesem Computer.
 - Die Startseite zeigt **Oft benutzt** und **Dort weitermachen, wo Sie waren**. **Verlauf löschen** leert beides.
 
 Im Modus **Offline** und **Vertraulich** ist der Browser aus.
@@ -46,7 +46,7 @@ Verwalten Sie sie unter **Einstellungen** > **Datenschutz und Erlaubnisse**, im 
 Schalten Sie zuerst **Das Terminal im +-Menü zeigen** unter **Einstellungen** > **Datenschutz und Erlaubnisse** ein. Öffnen Sie dann im Chat das Menü **+**, wählen Sie unter **Modi** das **Terminal** und wählen Sie einen Projektordner (kein ganzes Laufwerk, nicht Ihren Benutzerordner und keinen Systemordner). StarkLLM kann dann seine Dateien lesen und ändern und dort Befehle ausführen. Das funktioniert auch im Modus Offline, aber nicht im Modus Vertraulich.
 
 - Jede Dateiänderung wird zuerst angezeigt: **Diese Änderung übernehmen**, **Alle Änderungen dieser Aufgabe übernehmen** oder **Nicht ändern**.
-- Jeder Befehl fragt nach: **Einmal ausführen**, **Diesen Befehl für die Aufgabe erlauben** oder **Nicht ausführen**. Einige wenige Befehle, die nur nachschauen, laufen ohne Rückfrage.
+- Jeder Befehl fragt nach: **Einmal ausführen** oder **Nicht ausführen**. Nur bei `git status`, `git diff`, `git log`, `git show` und `git branch` gibt es auch **Diesen Befehl für die Aufgabe erlauben**. Tests, Skripte, Befehle, die das Internet nutzen, und verkettete Befehle (mehrere Befehle in einer Zeile) fragen jedes Mal nach. Die Frage zeigt den Befehl genau so, wie er ausgeführt wird: Unsichtbare Zeichen stehen als `⟨U+200B⟩`, und jeder Teil eines verketteten Befehls steht in einer eigenen Zeile. Einige wenige Befehle, die nur nachschauen, laufen ohne Rückfrage.
 - StarkLLM fragt möglicherweise noch einmal in einem eigenen Fenster. Wenn Sie es nicht sehen, klicken Sie in der Taskleiste auf StarkLLM.
 - Nach der Aufgabe stellt **Dateiänderungen rückgängig machen** die Dateien wieder her. Änderungen durch Befehle, etwa installierte Pakete, werden nicht rückgängig gemacht.
 

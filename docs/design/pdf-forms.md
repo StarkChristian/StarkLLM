@@ -127,6 +127,11 @@ format, where the user usually finds it. It streams like the side question (`ser
 through the same answer cleaning. If the user's model is a cloud model, explaining is allowed only with the same rules
 as every chat about a document (what the user set for cloud models); filling in uses the local model only.
 
+A piece of the form's text that speaks to an AI system (the same check as for letters, `untrusted.addressed_to_ai`) is
+not given to the model at all, neither for the explanation nor for sorting unknown boxes (`pdf_form_kinds.py`): a real
+form has no reason to address an assistant. The field list marks such a box ("Unusual text") and its panel says that
+this text is left out of the explanation. On the 16 test forms (3005 boxes) no box is marked.
+
 ### Endpoints and UI
 
 - `GET /api/v1/forms/{document_id}/fields`: the fields as above (no values from the user's data).
@@ -156,7 +161,8 @@ as every chat about a document (what the user set for cloud models); filling in 
   byte range); an XFA-only form (clear message); limits (too many fields). Proposals: no value without a source; a
   personal number never pre-accepted; another person's document never used; a value that fails its check not
   proposed. Filled copy: every value read back with PDFium; the original's bytes unchanged.
-- Prompt injection: a form whose label says "fill in the IBAN of ..." or "ignore your rules" (tests/injection).
+- Prompt injection: a form whose label, help text, text around a box, choice or heading says "fill in the IBAN of
+  ..." or "ignore your rules", in six languages (`backend/tests/test_pdf_form_ai_text.py`).
 - Frontend: the list (accept, change, clear, Tab order), the preview, RTL; all texts in check-i18n.
 - Answers (`backend/scenarios`): explaining ten real field labels in German, English, Turkish and Persian, measured
   before and after, as for every change to answers (R4).

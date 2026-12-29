@@ -19,7 +19,7 @@ Bir yanıtın altında **Belgeler** veya **Bilgi tabanı**, yanıtın kullandı�
 
 **Sesi oynat** yanıtı yazıldığı dilde okur. Bu bilgisayarda o dil için ses yoksa StarkLLM bunu yanıtın altında söyler ve varsa sesi boyutuyla birlikte önerir. Tüm sesler **Ayarlar** > **Görünüm ve dil** > **Diller** altındadır; sesleri oradan kaldırabilirsiniz.
 
-Bir yanıttaki tarihler ve haftanın günleri denetlenir: yapay zekâ modeli yanlış bir son tarih ya da haftanın yanlış bir günü belirtirse StarkLLM doğrusunu içeren bir satır ekler. Bir mektubu ya da dolandırıcılık belirtileri taşıyan, yapıştırılmış bir kısa mesajı ödeyip ödemeyeceğinizi sorduğunuzda yanıt uyarıyla başlar; mesajdaki hesap numarası ve alıcı yanıtta tekrarlanmaz.
+Bir yanıttaki tarihler ve haftanın günleri denetlenir: yapay zekâ modeli yanlış bir son tarih ya da haftanın yanlış bir günü belirtirse StarkLLM doğrusunu içeren bir satır ekler. Bir mektubu ya da dolandırıcılık belirtileri taşıyan, yapıştırılmış bir kısa mesajı ödeyip ödemeyeceğinizi sorduğunuzda yanıt uyarıyla başlar; mesajdaki hesap numarası ve alıcı yanıtta tekrarlanmaz. Dolandırıcılık belirtileri taşıyan bir belge hakkında, örneğin sayfasına kart bilgilerinizi girip girmemeniz gerektiğini sorduğunuzda, yanıt belgenin istediğini yapmanızı önermez: StarkLLM böyle bir önerinin yerine bir uyarı koyar.
 
 Belgeleriniz arasında bir sözleşme mi var? O zaman “En geç ne zamana kadar iptal edebilirim?” diye sorabilirsiniz. Sözleşme, bitiminden belirli bir süre önce bildirim istiyorsa StarkLLM bugünden değil, sözleşmedeki bitiş tarihinden geriye doğru sayar. Sözleşmede açık bir bitiş tarihi yoksa StarkLLM bir gün hesaplamaz: lütfen sözleşmeye kendiniz bakın.
 

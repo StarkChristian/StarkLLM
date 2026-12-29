@@ -51,6 +51,17 @@ def test_signature_read_only_wrong_choices_long_text_and_undrawable_letters_are_
     assert (values["street"], values["fixed"], values["tax_no"]) == ("Hauptstr. 1", "12345", "")
 
 
+@pytest.mark.parametrize("options", ["( ) (single) (married) (widowed)", "[(x) ( )] (single) (married)",
+                                     "(single) (married) (widowed)"])
+def test_the_choice_picked_is_the_one_written_even_after_a_blank_option(tmp_path, options):
+    path = _file(tmp_path, form([f"/FT /Ch /T (status) /Ff 131072 /Opt [{options}] /Rect [200 580 400 598]"]))
+    field = pdf_form.read(path)["fields"][0]
+    assert "married" in field["options"] and "" not in field["options"]
+    data, skipped = pdf_form_write.fill(path, {field["id"]: "married"})
+    assert skipped == []
+    assert _values(_file(tmp_path, data, "copy.pdf"))["status"] == "married"
+
+
 def test_one_choice_of_a_radio_group_is_set_by_its_option(tmp_path):
     path = _file(tmp_path, radio_form())
     first = pdf_form.read(path)["fields"][0]["id"]

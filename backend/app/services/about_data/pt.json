@@ -83,6 +83,16 @@
    "o que (?:<thou> |o <app> |<app> )?(?:pode|podes|sabe|sabes|consegue|consegues|faz|fazes)(?: fazer)?(?: por mim)?",
    "(?:para que|pra que) (?:serve|servem|<thou> serve)(?: (?:o )?<app>)?"
   ],
+  "opinion": [
+   "(?:qual (?:e|a) )?(?:a )?(?:sua|tua) (?:opiniao|avaliacao|visao) (?:sobre|de|a respeito de)(?: o)? (?:<app>|voce mesmo|ti mesmo)",
+   "(?:opiniao|avaliacao) (?:sobre|de|do)(?: o)? <app>",
+   "o que (?:voce acha|achas|voce pensa|pensas|o senhor acha)(?: (?:de|do|da|sobre(?: o)?))? (?:<app>|voce mesmo|ti mesmo)",
+   "(?:o )?<app> e(?: mesmo| realmente)? (?:bom|boa|util|confiavel|recomendavel)",
+   "quao (?:bom|util) e (?:o )?<app>",
+   "(?:devo|deveria|posso) (?:usar|utilizar|recomendar) (?:o )?<app>",
+   "vale a pena(?: usar)?(?: o)? <app>",
+   "(?:voce recomenda|recomendas) (?:o )?<app>"
+  ],
   "languages": [
    "(?:em )?(?:que|quais|quantas|quantos) (?:outr[oa]s )?(?:linguas|idiomas|lingua|idioma) (?:<thou> |o <app> |<app> )?(?:fala|falas|sabe|sabes|entende|entendes|conhece|conheces|suporta|suportas|domina|dominas|consegue falar|sabe falar|pode falar|podes falar|escreve|escreves|responde|respondes)(?: (?:<thou>|o <app>|<app>))?(?: e (?:entende|escreve|entendes|escreves))?",
    "(?:<thou> |o <app> |<app> )?(?:fala|falas|sabe|sabes|entende|entendes|domina|dominas|pode falar|podes falar|consegue falar|sabe falar|consegue escrever|pode escrever|escreve|escreves|suporta)(?: tambem| so| bem| falar| escrever| em)*(?: o)? ?<lang>(?:(?: ou| e)? <lang>)*(?: tambem| bem)?",
@@ -122,6 +132,7 @@
   "who": "Este é o StarkLLM, um assistente privado para suas cartas e documentos.",
   "not_that": "Não, este não é o {name}.",
   "what": "O StarkLLM é um assistente privado para suas cartas e documentos: ele lê PDFs, arquivos do Word, fotos e digitalizações, responde a perguntas sobre eles e lista prazos e valores.",
+  "opinion": "Não consigo avaliar a mim mesmo com imparcialidade, então aqui estão os fatos: o StarkLLM lê suas cartas e documentos, responde a perguntas sobre eles e lista prazos e valores. As respostas são escritas por um modelo de linguagem e podem conter erros, por isso confira o que for importante no próprio documento. Adicione uma carta e me pergunte sobre ela.",
   "version": "Você está usando o StarkLLM versão {version}. Para procurar atualizações, acesse Configurações > Atualizações e informações.",
   "free": "Sim, o StarkLLM é gratuito e de código aberto, sob a Apache License 2.0. O código está no GitHub.",
   "contact": "Você pode escrever para o StarkLLM no e-mail info@starkllm.com. O site é https://starkllm.com, e o endereço postal está no aplicativo, em Configurações > Atualizações e informações.",

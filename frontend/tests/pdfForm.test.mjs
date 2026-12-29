@@ -5,13 +5,23 @@ import fs from 'node:fs';
 // the module with a t() that shows which text was asked for (src/i18n needs the bundler)
 const src = fs.readFileSync(new URL('../src/utils/pdfForm.js', import.meta.url), 'utf8')
   .replace("import { t } from '../i18n';", "const t = (x, v = {}) => '<' + x.replace(/\\{(\\w+)\\}/g, (m, k) => v[k]) + '>';");
-const { explainRequest, fieldLabel, formNote, formUrl, kindText, listedFields } =
+const { aiTextNote, explainRequest, fieldLabel, formNote, formUrl, kindText, listedFields } =
   await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
 
 test('a box whose help text and printed text do not match is marked as uncertain', () => {
   assert.equal(fieldLabel({ label: 'Rent' }), 'Rent');
   assert.equal(fieldLabel({ label: 'Rent', label_unsure: true }), 'Rent <(label uncertain)>');
   assert.equal(fieldLabel(null), '');
+});
+
+test('a box whose text speaks to an AI assistant is explained without it, and the viewer says so', () => {
+  assert.match(aiTextNote({ label: 'IBAN', speaks_to_ai: true }), /^<This box has text meant for an AI assistant\./);
+  assert.equal(aiTextNote({ label: 'IBAN', speaks_to_ai: false }), null);
+  assert.equal(aiTextNote({ label: 'IBAN' }), null);
+  assert.equal(aiTextNote(null), null);
+  const panel = fs.readFileSync(new URL('../src/components/FormFields.jsx', import.meta.url), 'utf8');
+  assert.match(panel, /aiTextNote\(field\) && <p className=\{styles\.note\} role="note">/);
+  assert.match(panel, /f\.speaks_to_ai && <> · \{t\('Unusual text'\)\}/);
 });
 
 test('every kind of box has a plain name; an unknown kind is a box to write in', () => {

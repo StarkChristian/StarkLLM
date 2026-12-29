@@ -167,7 +167,7 @@ def model_text(model: Model, code: str) -> str:
 
 def ready(kind: str, code: str, model: Model, not_name: str = "") -> str:
     """The right answer to a question of this kind, two to four sentences, from the ready texts."""
-    if kind in ("person", "person_docs", "contact", "free"):
+    if kind in ("person", "person_docs", "contact", "free", "opinion"):
         parts = [text(kind, code)]
     elif kind == "version":
         parts = [text("version", code, version=settings.VERSION)]

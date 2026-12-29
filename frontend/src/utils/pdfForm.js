@@ -20,6 +20,12 @@ export function fieldLabel(field) {
   return field?.label_unsure ? `${label} ${t('(label uncertain)')}` : label;
 }
 
+// What the viewer says about a box whose text speaks to an AI system (the engine leaves that text out of the
+// explanation, services/form_explain.py), or null.
+export function aiTextNote(field) {
+  return field?.speaks_to_ai ? t('This box has text meant for an AI assistant. A real form does not need that, so it is left out of the explanation. If in doubt, ask the office that sent the form.') : null;
+}
+
 // The boxes worth listing: a push button (print, reset, send) asks nothing of the user.
 export function listedFields(form) {
   return (form?.fields || []).filter((f) => f && f.kind !== 'button');
