@@ -118,6 +118,13 @@ test('the recording goes only to this PC, is released after use, and the microph
   assert.doesNotMatch(HOOK, /localStorage\.setItem\([^)]*audio/i);
 });
 
+test('opening the panel with answers read aloud loads the voice in advance, and only then', () => {
+  const opening = HOOK.slice(HOOK.indexOf('const opened'), HOOK.indexOf('const voiceFor'));
+  assert.match(opening, /if \(shown\.current\.settings\.voice\) \{\s*fetch\('\/api\/v1\/voice\/speak\/prepare'/);
+  assert.match(opening, /language: language\(\)/);
+  assert.match(opening, /\.catch\(\(\) => \{\}\)/, 'an engine without it changes nothing');
+});
+
 test('the Talk button promises only what is always true: the voice stays on this computer', () => {
   const inputBar = fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8');
   assert.ok(inputBar.includes("t('Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.')"));
@@ -152,6 +159,11 @@ test('closing the panel while the opening sentence plays never opens the microph
   assert.match(cancel, /closings\.current \+= 1;\s*held\.current = false;\s*if \(stepRef\.current === 'idle'\) silence\(\);/);
   const panel = fs.readFileSync(new URL('../src/components/TalkPanel.jsx', import.meta.url), 'utf8');
   assert.match(panel, /return \(\) => cancel\(\);/, 'the panel cancels when it closes');
+});
+
+test('a voice that cannot play shows a plain sentence, not the browser\'s technical message', () => {
+  assert.ok(HOOK.includes("toast?.error(t('The answer could not be read aloud.'));"));
+  assert.doesNotMatch(HOOK, /error\.message/, 'no raw error text is shown in Talk');
 });
 
 test('leaving the window while the opening sentence plays counts as letting go: no microphone afterwards', () => {

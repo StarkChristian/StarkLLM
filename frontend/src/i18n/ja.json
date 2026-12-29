@@ -3439,5 +3439,18 @@
   "Your home network, or your own server on the internet (only with https).": "ホームネットワーク、またはインターネット上のご自身のサーバー（https のみ）。",
   "Home network or internet": "ホームネットワークまたはインターネット",
   "on the internet": "インターネット上",
-  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "この接続はこのパソコンの外に出ます: ホームネットワーク上の機器、またはインターネット上のご自身のサーバーと通信します。「設定 › プライバシーと許可」に表示されます。"
+  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "この接続はこのパソコンの外に出ます: ホームネットワーク上の機器、またはインターネット上のご自身のサーバーと通信します。「設定 › プライバシーと許可」に表示されます。",
+  "Hello, this is StarkLLM. I am an AI voice, not a person. I run on your computer.": "こんにちは、StarkLLM です。私は AI の音声で、人間ではありません。お使いのパソコンで動いています。",
+  "This is still StarkLLM, a computer program.": "引き続き StarkLLM です。コンピュータープログラムです。",
+  "Send when I stop speaking": "話し終えたら送信する",
+  "Listening… It is sent when you stop speaking.": "聞いています… 話し終えると送信されます。",
+  "Hello, this is StarkLLM. I am an AI voice, not a person. My answers come from an online AI service.": "こんにちは、StarkLLM です。私は AI の音声で、人間ではありません。答えはインターネット上の AI サービスから届きます。",
+  "The answer could not be read aloud.": "回答を読み上げられませんでした。",
+  "Your words go to {list} and the answers come from there.": "話した内容は {list} に送られ、回答はそこから届きます。",
+  "a web search service": "Web 検索サービス",
+  "the websites of the web task": "Web タスクの Web サイト",
+  "the tools you connected": "接続したツール",
+  "an AI service that may be online": "オンラインの可能性がある AI サービス",
+  "Ctrl+Shift+Space": "Ctrl+Shift+Space",
+  "Talk with StarkLLM": "StarkLLM と会話する"
 }

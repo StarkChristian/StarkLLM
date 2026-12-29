@@ -8,3 +8,8 @@ export const keyName = (key, mac = isMac()) => (mac && key === 'Ctrl' ? COMMAND 
 
 // a translated text that names a shortcut: "Global Search (Ctrl+K)", "(Strg+K)"
 export const shortcutText = (text, mac = isMac()) => (mac ? text.replace(/(Ctrl|Strg)\+/g, COMMAND) : text);
+
+// Ctrl+Shift+Space, on a Mac the command key: opens Talk mode (components/InputBar.jsx); a held key does not repeat it.
+// e.code is the key's place, so it also works where the space bar types another character.
+export const isTalkKey = (e) => Boolean((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && !e.repeat
+  && (e.code === 'Space' || e.key === ' '));

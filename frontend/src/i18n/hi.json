@@ -3438,5 +3438,18 @@
   "Your home network, or your own server on the internet (only with https).": "आपका घरेलू नेटवर्क, या इंटरनेट पर आपका अपना सर्वर (केवल https के साथ)।",
   "Home network or internet": "घरेलू नेटवर्क या इंटरनेट",
   "on the internet": "इंटरनेट पर",
-  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "यह कनेक्शन इस कंप्यूटर से बाहर जाता है: यह आपके घर के नेटवर्क के एक डिवाइस से या इंटरनेट पर आपके अपने सर्वर से बात करता है। यह सेटिंग्स › गोपनीयता और अनुमतियाँ में दिखता है।"
+  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "यह कनेक्शन इस कंप्यूटर से बाहर जाता है: यह आपके घर के नेटवर्क के एक डिवाइस से या इंटरनेट पर आपके अपने सर्वर से बात करता है। यह सेटिंग्स › गोपनीयता और अनुमतियाँ में दिखता है।",
+  "Hello, this is StarkLLM. I am an AI voice, not a person. I run on your computer.": "नमस्ते, मैं StarkLLM हूँ। मैं एक AI आवाज़ हूँ, कोई इंसान नहीं। मैं आपके कंप्यूटर पर चलता हूँ।",
+  "This is still StarkLLM, a computer program.": "यह अब भी StarkLLM है, एक कंप्यूटर प्रोग्राम।",
+  "Send when I stop speaking": "मेरे बोलना बंद करने पर भेजें",
+  "Listening… It is sent when you stop speaking.": "सुन रहा है… आपके बोलना बंद करने पर यह भेज दिया जाएगा।",
+  "Hello, this is StarkLLM. I am an AI voice, not a person. My answers come from an online AI service.": "नमस्ते, मैं StarkLLM हूँ। मैं एक AI आवाज़ हूँ, कोई इंसान नहीं। मेरे जवाब एक ऑनलाइन AI सेवा से आते हैं।",
+  "The answer could not be read aloud.": "जवाब ज़ोर से नहीं पढ़ा जा सका।",
+  "Your words go to {list} and the answers come from there.": "आपके शब्द {list} तक जाते हैं और जवाब वहीं से आते हैं।",
+  "a web search service": "एक वेब खोज सेवा",
+  "the websites of the web task": "वेब काम की वेबसाइटें",
+  "the tools you connected": "आपके जोड़े हुए टूल",
+  "an AI service that may be online": "एक AI सेवा, जो ऑनलाइन हो सकती है",
+  "Ctrl+Shift+Space": "Ctrl+Shift+Space",
+  "Talk with StarkLLM": "StarkLLM से बात करें"
 }

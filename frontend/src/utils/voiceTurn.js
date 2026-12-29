@@ -106,6 +106,7 @@ export function talkSettings(store = globalThis.localStorage) {
     const saved = JSON.parse(store.getItem(KEY) || '{}');
     const out = { tap: saved.tap === true, voice: saved.voice !== false };
     if (typeof saved.speak === 'boolean') out.speak = saved.speak;
+    if (saved.ends === true) out.ends = true;
     return out;
   } catch {
     return { ...DEFAULT_SETTINGS };
@@ -115,8 +116,19 @@ export function talkSettings(store = globalThis.localStorage) {
 export function saveTalkSettings(settings, store = globalThis.localStorage) {
   const out = { tap: Boolean(settings.tap), voice: settings.voice !== false };
   if (typeof settings.speak === 'boolean') out.speak = settings.speak;
+  if (settings.ends === true) out.ends = true;
   try { store.setItem(KEY, JSON.stringify(out)); } catch { /* private window */ }
 }
+
+/** "Send when I stop speaking": with "Tap to start and stop", the turn ends when the engine hears that the speaker
+ *  is done (backend services/turn_detection.py) instead of a second tap. Holding the button always ends with letting go. */
+/** engine: the engine said it sends those events (GET /voice/live answered {"turns": true}); without that the turn
+ *  ends with a tap, and the option is not offered. */
+export const endsOnPause = (settings, engine) => Boolean(engine && settings && settings.tap && settings.ends);
+export const turnsOffered = (answer) => Boolean(answer && answer.turns === true);
+/** The turn waits for the end of speech only while the engine's live session runs: when it could not start or ended
+ * (no microphone stream for it, no speech model, refused), the second tap ends the turn and the panel says so. */
+export const waitsForPause = (settings, engine, lost) => endsOnPause(settings, engine) && !lost;
 
 /** What GET /voice/engines says about a language, as a note for the panel, or ''. */
 export function engineNote(engines, code, t, languageName = (c) => c) {
