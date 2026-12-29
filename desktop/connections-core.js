@@ -3,20 +3,25 @@
 // listens on every network interface. No Electron here: desktop/test/connections.test.js tests all of it.
 const fs = require('fs');
 const path = require('path');
+const argRules = require('./arg-rules');
+const resultRules = require('./result-rules');
 const crypto = require('crypto');
 const { classify, hostOf } = require('./netguard');
 
 const LANGS = ['en', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'hi', 'id', 'tr', 'zh', 'ja', 'ar', 'fa']; // the UI languages (frontend/src/i18n)
 const TIERS = ['read', 'write', 'exec'];
 const FIELD_KINDS = ['folder', 'secret', 'url', 'text', 'number', 'checkbox'];
-const CATEGORIES = ['files', 'notes', 'research', 'home', '3d', 'images', 'video', 'developer', 'office', 'system', 'bundle'];
+const CATEGORIES = ['files', 'documents', 'notes', 'research', 'mail', 'calendar', 'home', 'automation', '3d', 'images', 'video', 'developer', 'office', 'system', 'bundle'];
+// words of the search on the Connections page (the page has them in every language): what an entry is for
+const TAGS = ['documents', 'pdf', 'letters', 'folders', 'mail', 'calendar', 'notes', 'research', 'photos', 'images', 'video', '3d', 'spreadsheets', 'office', 'code', 'smart-home', 'automation', 'screen'];
 const NETWORK = ['offline', 'lan', 'cloud'];
 const RUNTIMES = ['npm', 'uv', 'builtin', 'none'];
-const PLATFORMS = ['win32', 'darwin', 'linux']; // an entry with "platforms" is offered only there
+const PLATFORMS = ['win32', 'darwin', 'linux']; // every entry names the systems it is offered on
 const CATALOG_FILE = path.join(__dirname, 'connections', 'catalog.json');
 const CONNECTORS_DIR = path.join(__dirname, 'connectors');
 // an exact version: 1.2.3, 2026.11.27, 1.0.0-rc.1 (no ranges, no "latest")
-const EXACT_VERSION = /^\d+(\.\d+){1,3}(-[0-9A-Za-z.]+)?$/;
+// one exact version: 2.4.1, 2026.11.27, a Python pre-release (0.0.1a9, 1.2.0rc1) or an npm one (1.0.0-beta.2); never ^ ~ >= latest
+const EXACT_VERSION = /^\d+(\.\d+){1,3}((a|b|rc)\d+)?(-[0-9A-Za-z.]+)?$/;
 const ID = /^[a-z0-9][a-z0-9-]{1,39}$/;
 
 function loadCatalog(file = CATALOG_FILE) {
@@ -42,8 +47,10 @@ function isLocalized(value, texts) {
 // ── no connection may listen on every interface (0.0.0.0, ::) ──
 const ALL_INTERFACES = /(^|[^0-9.])0\.0\.0\.0([^0-9.]|$)|^\[?::\]?$|^\[::\](:\d+)?$/;
 
-// the address of an HTTP connection: this PC, or (only where the catalog allows it) the home network
-function checkUrl(url, { allowLan = false } = {}) {
+// the address of a connection: this PC, or (only where the catalog allows it) the home network; an address on the
+// internet only for a program that connects there itself (allowInternet: Nextcloud on the user's own server), and then
+// only with https
+function checkUrl(url, { allowLan = false, allowInternet = false } = {}) {
   let u;
   try {
     u = new URL(String(url || ''));
@@ -57,7 +64,17 @@ function checkUrl(url, { allowLan = false } = {}) {
   const zone = classify(host);
   if (zone === 'this_pc') return null;
   if (zone === 'lan' && allowLan) return null;
+  if (zone === 'internet' && allowInternet) return u.protocol === 'https:' ? null : 'needs-https';
   return zone === 'lan' ? 'lan-not-allowed' : 'not-local';
+}
+
+// true when the answer to an internet field is an address on the internet (said in the install question, shown in the list)
+function onInternet(entry, values = {}) {
+  if (!entry || !entry.allowInternet) return false;
+  return (entry.fields || []).some((f) => {
+    if (!f.internet || !values[f.id]) return false;
+    try { return classify(hostOf(new URL(String(values[f.id])).href)) === 'internet'; } catch { return false; }
+  });
 }
 
 // a configuration that would make a server listen on every interface is refused
@@ -101,7 +118,10 @@ function validateCatalog(cat) {
     if (e.lastUpdate && !/^\d{4}-\d{2}-\d{2}$/.test(e.lastUpdate)) err(id, 'lastUpdate is YYYY-MM-DD');
     if (e.needsApp != null && !isLocalized(e.needsApp, texts)) err(id, 'needsApp needs six languages');
     for (const s of e.steps || []) if (!isLocalized(s, texts)) err(id, 'a step needs six languages');
-    if (e.platforms !== undefined && (!Array.isArray(e.platforms) || !e.platforms.length || e.platforms.some((p) => !PLATFORMS.includes(p)))) err(id, 'platforms');
+    if (!Array.isArray(e.platforms) || !e.platforms.length || e.platforms.some((p) => !PLATFORMS.includes(p))) err(id, 'platforms');
+    if (!Array.isArray(e.tags) || !e.tags.length || e.tags.some((t) => !TAGS.includes(t)) || new Set(e.tags).size !== e.tags.length) err(id, 'tags');
+    // the online services that its blocked tools would use: the page says that they cannot be turned on
+    if (e.blockedOnline != null && (!isLocalized(e.blockedOnline, texts) || !(e.blockedTools || []).length)) err(id, 'blockedOnline needs blocked tools and every language');
     if (e.advanced && !isLocalized(e.advancedWarning, texts)) err(id, 'an advanced entry needs a warning in six languages');
     if (e.status === 'planned') continue;
     const p = e.package || {};
@@ -112,7 +132,17 @@ function validateCatalog(cat) {
       if (!p.bin || !/^[\w.-]+$/.test(p.bin)) err(id, 'bin');
       if (p.python && !/^3\.\d{1,2}$/.test(p.python)) err(id, 'python version');
       if (p.runtime === 'uv' && !p.python) err(id, 'uv packages name their Python version');
-      for (const k of ['pythonEnv', 'dataDirEnv']) if (p[k] && !/^[A-Z_][A-Z0-9_]{0,63}$/.test(p[k])) err(id, `${k} must be a variable name`);
+      const NAME = /^[A-Z_][A-Z0-9_]{0,63}$/;
+      if (p.pythonEnv && !NAME.test(p.pythonEnv)) err(id, 'pythonEnv must be a variable name');
+      if (p.dataDirEnv != null && ([].concat(p.dataDirEnv).some((n) => !NAME.test(n)) || ![].concat(p.dataDirEnv).length)) err(id, 'dataDirEnv must be a variable name or a list of them');
+      // a setup run by the python of the environment, with variables of its own, that may download from one host
+      if (p.setupPython != null && (p.setupPython !== true || p.runtime !== 'uv' || !(p.setup || []).length)) err(id, 'setupPython is true, for a uv entry with setup steps');
+      if (p.setupEnv != null && (typeof p.setupEnv !== 'object' || Array.isArray(p.setupEnv) || Object.entries(p.setupEnv).some(([k, v]) => !NAME.test(k) || typeof v !== 'string'))) err(id, 'setupEnv maps variable names to text');
+      if (p.setupDownloads != null && !SETUP_HOSTS.includes(p.setupDownloads)) err(id, `setupDownloads is one of ${SETUP_HOSTS.join(', ')}`);
+      // what the page and the question before installing say: about how much is downloaded and how much space it takes
+      if (p.sizeMb != null && (typeof p.sizeMb !== 'object' || ['download', 'disk'].some((k) => !Number.isInteger(p.sizeMb[k]) || p.sizeMb[k] < 1 || p.sizeMb[k] > 20000))) err(id, 'sizeMb is { download, disk } in MB');
+      // the flag that gets the time zone of this PC at each start (local-timezone.js)
+      if (p.timezoneArg != null && !/^--[a-z][a-z-]{1,40}$/.test(p.timezoneArg)) err(id, 'timezoneArg is a flag such as --local-timezone');
     }
     if (p.runtime === 'builtin' && (!p.script || !/^[\w.-]+\.js$/.test(p.script) || !fs.existsSync(path.join(CONNECTORS_DIR, p.script)))) err(id, 'builtin script missing');
     for (const s of p.setup || []) if (!Array.isArray(s) || s.some((a) => typeof a !== 'string' || /[{}]/.test(a))) err(id, 'setup steps are fixed argument lists');
@@ -131,6 +161,7 @@ function validateCatalog(cat) {
       if (f.unlocks && (f.kind !== 'checkbox' || !TIERS.includes(f.unlocks))) err(id, `field ${f.id} unlocks`);
       if (f.kind === 'secret' && !f.env && !f.header) err(id, `secret ${f.id} goes nowhere (env or header)`);
       if (f.env && !/^[A-Z_][A-Z0-9_]{0,63}$/.test(f.env)) err(id, `field ${f.id} env name`);
+      if (f.internet && (f.kind !== 'url' || !f.lan || !e.allowInternet)) err(id, `field ${f.id} internet needs a url field with lan and allowInternet`);
     }
     const placeholders = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
     for (const a of e.args || []) {
@@ -153,6 +184,10 @@ function validateCatalog(cat) {
       if (why) err(id, `url ${why}`);
     }
     if (e.allowLan && e.network !== 'lan') err(id, 'allowLan needs network "lan" (a privacy row)');
+    // the internet only for a program of its own that is handed the address, never for an HTTP connection of StarkLLM
+    if (e.allowInternet && (!e.allowLan || e.transport !== 'stdio' || e.url || !(e.fields || []).some((f) => f.internet))) {
+      err(id, 'allowInternet needs allowLan, a program (stdio) and an internet field (a privacy row)');
+    }
     const bind = checkBinding({ args: e.args || [], env: e.env || {} });
     if (bind) err(id, bind);
     // tiers
@@ -161,6 +196,9 @@ function validateCatalog(cat) {
     if (!TIERS.includes(e.defaultTier)) err(id, 'defaultTier');
     if (!Array.isArray(e.blockedTools)) err(id, 'blockedTools must be a list');
     if (!Array.isArray(e.untrustedOutput)) err(id, 'untrustedOutput must be a list');
+    // rules for single arguments (arg-rules.js): a file inside the chosen folders, nothing else
+    for (const m of argRules.checkRules(e)) err(id, m);
+    for (const m of resultRules.checkEmptyRules(e)) err(id, m);
   }
   return errors;
 }
@@ -174,6 +212,7 @@ function formFor(entry, lang = 'en', texts = {}) {
     if (f.default !== undefined) out.default = f.default;
     if (f.kind === 'url') out.placeholder = String(f.default || 'http://127.0.0.1:8000');
     if (f.lan) out.lan = true;
+    if (f.internet) out.internet = true;
     if (f.unlocks) out.unlocks = f.unlocks;
     return out;
   });
@@ -216,7 +255,7 @@ function applyForm(entry, values = {}, { chosen = () => false } = {}) {
       if (!Number.isInteger(n) || n < 1 || n > 65535) { errors.push({ field: f.id, error: 'number' }); continue; }
     }
     if (f.kind === 'url') {
-      const why = checkUrl(s, { allowLan: Boolean(f.lan && entry.allowLan) });
+      const why = checkUrl(s, { allowLan: Boolean(f.lan && entry.allowLan), allowInternet: Boolean(f.internet && entry.allowInternet) });
       if (why) { errors.push({ field: f.id, error: why }); continue; }
     }
     if (f.kind === 'text' && s.length > 500) { errors.push({ field: f.id, error: 'invalid' }); continue; }
@@ -311,21 +350,52 @@ const onPlatform = (entry, platform = process.platform) => !entry.platforms || e
 // true for an entry that downloads or starts a program; false for one that only talks to an address
 const startsProgram = (entry) => entry.transport === 'stdio' || ['npm', 'uv', 'builtin'].includes((entry.package || {}).runtime);
 
-// the catalog as the Settings page shows it, in one language
-function catalogView(cat, lang = 'en', platform = process.platform) {
+// Where an entry works, for the marks of the Connections page: 'yes' (now), 'later' or 'no'. A connection that starts a
+// program works on a Mac only once those are switched on there (platform-features.js); the phone uses the connections of
+// the computer later (docs/connections.md, "The iPhone app").
+function platformMarks(entry, { macPrograms = false } = {}) {
+  // a planned entry works nowhere yet: "later" where it is meant to come
+  if (entry.status === 'planned') {
+    const later = (p) => (onPlatform(entry, p) ? 'later' : 'no');
+    return { windows: later('win32'), mac: later('darwin'), phone: 'later' };
+  }
+  const mac = !onPlatform(entry, 'darwin') ? 'no' : startsProgram(entry) && !macPrograms ? 'later' : 'yes';
+  return { windows: onPlatform(entry, 'win32') ? 'yes' : 'no', mac, phone: 'later' };
+}
+
+// where the program of an entry is downloaded from when it is installed ('' when nothing is downloaded)
+const SOURCES = { npm: 'npmjs.com', uv: 'pypi.org' };
+const sourceOf = (entry) => SOURCES[(entry.package || {}).runtime] || '';
+// where the setup of an entry downloads from (runtimes.js HOSTS), named on the page and in the question before installing
+const SETUP_HOSTS = ['pypi', 'huggingface'];
+const SETUP_SOURCES = { pypi: 'pypi.org', huggingface: 'huggingface.co' };
+const setupSourceOf = (entry) => SETUP_SOURCES[(entry.package || {}).setupDownloads] || '';
+
+// the catalog as the Connections page shows it, in one language. all: also the entries of other systems, marked with
+// here: false (they cannot be installed here)
+function catalogView(cat, lang = 'en', platform = process.platform, { all = false, macPrograms = false } = {}) {
   const texts = cat.texts || {};
-  return cat.entries.filter((e) => onPlatform(e, platform)).map((e) => ({
+  return cat.entries.filter((e) => all || onPlatform(e, platform)).map((e) => ({
     id: e.id,
+    here: onPlatform(e, platform),
+    marks: platformMarks(e, { macPrograms }),
+    startsProgram: startsProgram(e),
+    source: sourceOf(e),
+    setupSource: setupSourceOf(e),
+    sizeMb: e.package && e.package.sizeMb ? { ...e.package.sizeMb } : null,
     status: e.status,
     advanced: Boolean(e.advanced),
     name: text(e.name, lang, texts),
     description: text(e.description, lang, texts),
     category: e.category,
+    tags: [...(e.tags || [])],
+    blockedOnline: e.blockedOnline ? text(e.blockedOnline, lang, texts) : '',
     publisher: e.publisher,
     license: e.license,
     lastUpdate: e.lastUpdate || '',
     homepage: e.homepage || '',
     network: e.network,
+    internet: Boolean(e.allowInternet),
     package: e.package && e.package.name ? `${e.package.name}@${e.package.version}` : (e.package && e.package.requires) || '',
     runtime: (e.package && e.package.runtime) || 'none',
     needsApp: e.needsApp ? text(e.needsApp, lang, texts) : '',
@@ -393,8 +463,8 @@ function missingArgsText(tool, missing, roots) {
 }
 
 module.exports = {
-  LANGS, TIERS, FIELD_KINDS, CATALOG_FILE, EXACT_VERSION,
-  loadCatalog, validateCatalog, text, formFor, applyForm, checkUrl, checkBinding,
-  tierOf, guessTier, isUntrustedOutput, hashTool, pinTools, pinned, pinnedTexts, toolText, comparePins, canonical, catalogView, onPlatform, startsProgram, glob,
+  LANGS, TIERS, FIELD_KINDS, TAGS, CATALOG_FILE, EXACT_VERSION,
+  loadCatalog, validateCatalog, text, formFor, applyForm, checkUrl, checkBinding, onInternet,
+  tierOf, guessTier, isUntrustedOutput, hashTool, pinTools, pinned, pinnedTexts, toolText, comparePins, canonical, catalogView, platformMarks, sourceOf, setupSourceOf, onPlatform, startsProgram, glob,
   rootsOf, fillToolArgs, confirmArg, missingArgsText, PATH_ARGS,
 };

@@ -77,6 +77,16 @@
    "wofur ist <app>(?: gut| da)?",
    "wobei (?:kannst|konnen|kann) (?:<youn>|<app>) (?:mir )?helfen"
   ],
+  "opinion": [
+   "(?:(?:was|wie) ist )?(?:deine|ihre|eure) (?:ehrliche |personliche )?(?:meinung|einschatzung|ansicht|bewertung) (?:uber|zu|von) (?:<app>|dich selbst|sich selbst)",
+   "(?:meinung|bewertung) (?:uber|zu|von) <app>",
+   "was (?:haltst du|halten sie|denkst du|denken sie|sagst du|sagen sie) (?:uber|von|zu) (?:<app>|dir selbst|dich selbst|sich selbst)",
+   "(?:ist|taugt) <app>(?: wirklich| eigentlich| denn| uberhaupt)? (?:gut|nutzlich|brauchbar|hilfreich|zuverlassig|empfehlenswert|was)",
+   "wie gut (?:ist <app>|bist du|sind sie)",
+   "(?:soll|sollte|kann) ich <app> (?:nutzen|benutzen|verwenden|empfehlen)",
+   "lohnt sich <app>",
+   "(?:wurdest du|wurden sie) <app> empfehlen"
+  ],
   "languages": [
    "(?:in )?(?:welche[nr]?|wie ?viele|was fur) (?:andere[n]? )?sprachen? (?:sprichst|sprechen|kannst|konnen|verstehst|verstehen|beherrschst|beherrschen|unterstutzt|kennst|schreibst|antwortest|kann|spricht|versteht|hat)(?: (?:du|sie|ihr|<app>))(?: (?:denn|alles|alle|so))?(?: (?:sprechen|verstehen|schreiben|antworten))?",
    "(?:sprichst|sprechen|kannst|konnen|verstehst|verstehen|beherrschst|beherrschen|spricht|versteht|kann|unterstutzt|sprecht) (?:du|sie|ihr|<app>) (?:auch |denn |eigentlich |wirklich |nur |kein |gut )*(?:auf |in )?<lang>(?:(?: oder| und)? <lang>)*(?: auch)?(?: (?:sprechen|verstehen|schreiben|reden|lesen))?",
@@ -117,6 +127,7 @@
   "who": "Hier antwortet StarkLLM, ein privater Assistent für Ihre Briefe und Dokumente.",
   "not_that": "Nein, das hier ist nicht {name}.",
   "what": "StarkLLM ist ein privater Assistent für Ihre Briefe und Dokumente: Es liest PDFs, Word-Dateien, Fotos und Scans, beantwortet Fragen dazu und listet Fristen und Beträge auf.",
+  "opinion": "Mich selbst kann ich nicht fair beurteilen, deshalb nur die Fakten: StarkLLM liest Ihre Briefe und Dokumente, beantwortet Fragen dazu und listet Fristen und Beträge auf. Die Antworten schreibt ein Sprachmodell, und sie können Fehler enthalten; prüfen Sie Wichtiges deshalb im Dokument selbst. Fügen Sie einen Brief hinzu und fragen Sie mich dazu.",
   "version": "Sie benutzen StarkLLM Version {version}. Nach Updates suchen können Sie unter Einstellungen > Updates und Info.",
   "free": "Ja, StarkLLM ist kostenlos und quelloffen unter der Apache License 2.0. Der Code liegt auf GitHub.",
   "contact": "Sie erreichen StarkLLM per E-Mail unter info@starkllm.com. Die Website ist https://starkllm.com, und die Postanschrift steht in der App unter Einstellungen > Updates und Info.",

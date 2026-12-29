@@ -78,7 +78,7 @@ const SECTIONS = [
 const DRAWN = ['look', 'answers'];
 const NAMES = Object.fromEntries([...SECTIONS, ...PAGES].map((x) => [x.id, x.label]));
 
-export default function Settings({ token, onSession, username, activeWorkspace, currentModel, onModel, section, onShown, onLeave, onNavigate }) {
+export default function Settings({ token, onSession, username, activeWorkspace, currentModel, onModel, section, onShown, onLeave, onNavigate, onOpenView }) {
   // The About page showed a fixed "v1.0.0-beta"; the engine reports its real version.
   const [appVersion, setAppVersion] = useState('');
   const [exampleKey, setExampleKey] = useState(false);
@@ -376,7 +376,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
           )}
 
           {/* ───── Connections (desktop app only; docs/connections.md) ───── */}
-          {shown === 'connections' && <ConnectionsPanel />}
+          {shown === 'connections' && <ConnectionsPanel onFind={onOpenView ? () => onOpenView('connections') : undefined} />}
 
           {shown === 'mcp' && <SettingsLocalTools token={token} />}
 

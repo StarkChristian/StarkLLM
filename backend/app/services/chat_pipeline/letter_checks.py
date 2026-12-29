@@ -9,10 +9,11 @@ from app.services.locale_rules import ARITHMETIC, bounded, compiled, normalize_d
 from app.services import pasted_scam, scam_contacts
 from app.services import picture_text
 from app.services import source_quality, whole_question, judged_letter, cjk_question
-from app.services import named_files, search_rank
+from app.services import abbreviations, named_files, search_rank
 from app.services import meant_letter, scam_alert, scam_premise
 from app.services.without_documents import asked_without_documents
 from typing import Optional
+from app.services.chat_pipeline import short_words
 from app.services.chat_pipeline.citations import (
     _citation_filename,
 )
@@ -297,6 +298,10 @@ def _matched(message: str, file: str, text: str, generic: bool, whole: bool = Fa
             found.add(word)
     if not generic:
         found |= {a for a in acronyms if re.search(rf"(?<!{_WORD}){re.escape(a)}(?!{_WORD})", head)}
+        found |= {w for w in short_words.words(message) if short_words.in_text(w, head)}  # Persian/Arabic "gas" (D64)
+        # a short name and its full name: "HMRC" in the question, "HM Revenue and Customs" in the letter (D66)
+        raw = (text or "") if whole else (text or "")[:600]
+        found |= {g[0].lower() for g in abbreviations.groups(message) if abbreviations.in_text(g, raw, file or "")}
     return found
 
 
@@ -379,7 +384,7 @@ def _mentions(message: str, file: str, text: str) -> bool:
     if _numbers(message) & _numbers(text):
         return True
     shared = _matched(message, file, text, generic=False, whole=True)
-    topic = {source_quality.topic_key(w) for w in source_quality.topic_words(message)}
+    topic = {source_quality.topic_key(w) for w in source_quality.topic_words(message) + short_words.words(message)}
     if not topic:
         return bool(shared)
     return any(source_quality.topic_key(w) in topic for w in shared)

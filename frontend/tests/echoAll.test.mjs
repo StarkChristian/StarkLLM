@@ -56,7 +56,7 @@ test('no echo cancellation: "none", and the same rule; a track that cannot tell 
 test('the monitor asks for "all", remembers the result and does not open the microphone when it would hear the system voice', () => {
   assert.match(HOOK, /echoMode\.current = track \? await cancelAllEcho\(track\) : 'none';/);
   assert.match(HOOK, /if \(echoMode\.current && !over\(echoMode\.current\)\) \{ setNotOver\(true\); return; \}/);
-  assert.match(HOOK, /systemVoice\.current = !voice;\s*go\('speaks'\);/);
+  assert.match(HOOK, /systemVoice\.current = !voice;\s*(?:reference\.current = voice \? createReference\(\) : null;\s*)?go\('speaks'\);/);
   assert.match(HOOK, /interruptsNow: speakingInterrupts\(settings\) && !notOver/);
   assert.match(PANEL, /step === 'speaking' && interruptsNow \? t\('Speaking… Speak or press to interrupt\.'\)/, 'the panel does not offer it then');
 });

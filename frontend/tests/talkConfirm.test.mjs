@@ -37,7 +37,7 @@ test('a short moment by default, nothing more for everyone; the setting waits fo
   const send = HOOK.slice(HOOK.indexOf('const sendChecked'), HOOK.indexOf('const stopMonitor'));
   assert.match(send, /if \(!pending \|\| stepRef\.current !== 'checking'\) return;/, 'sent once, and only from the check');
   assert.match(send, /if \(shown\.current\.isGenerating\) \{[^}]*go\('empty'\);/, 'not while an answer is written');
-  assert.match(send, /if \(go\('send'\) !== 'send'\) return;[\s\S]*onSendMessage\(pending\.text, \{ talk: true \}\);[^\n]*\n\s*speakAnswer\(base, pending\.text\);/);
+  assert.match(send, /if \(go\('send'\) !== 'send'\) return;[\s\S]*onSendMessage\(pending\.text\);\s*speakAnswer\(base, pending\.text\);/);
   const store = new Map();
   const fake = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
   assert.equal(talkSettings(fake).confirm, undefined, 'off unless chosen');

@@ -6,6 +6,7 @@ import { partsOf, playParts } from '../utils/playParts';
 import { CHECK_MS, LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, noAnswerYet, questionAt, quietSince, sameConversation, saveTalkSettings, talkSettings, turnsOffered } from '../utils/voiceTurn';
 import { cancelAllEcho, createDetector, createSilence, echoCancels, interruptsVoice, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
 import { PLACE_WAIT_MS, answerMadeOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, toolsOn, wentAway } from '../utils/aiNotice';
+import { createEchoDetector, createReference, wavEnvelope } from '../utils/voiceEcho';
 import { mcpBridge } from '../utils/mcpBridge';
 import { currentCloudHost, currentProvider } from '../utils/cloud';
 import { setAnswerReader } from '../utils/announce';
@@ -49,7 +50,9 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const checked = useRef(null);      // { text, timer } of the text shown before it is sent
   const liveText = useLiveDictation({ token, workspaceId });
   // while the voice plays: the microphone's loudness only, never a recording (utils/voiceLevel.js)
-  const monitor = useRef(null);    // { stream, context, timer, start, detector, silence }
+  const monitor = useRef(null);    // { stream, context, timer, start, detector, echo, silence }
+  // how loud StarkLLM's voice is at each moment, while it reads (utils/voiceEcho.js); null for the computer's voice
+  const reference = useRef(null);
   const [micOn, setMicOn] = useState(false);   // the panel shows "Microphone on" exactly while the monitor holds it open
   const systemVoice = useRef(false);   // the answer is read by the system's voice (speechSynthesis), not StarkLLM's own
   const echoMode = useRef(null);       // the echo cancellation the microphone had last time: 'all', 'page' or 'none'
@@ -88,7 +91,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     }
     if (go('send') !== 'send') return;
     const base = (shown.current.messages || []).length;
-    onSendMessage(pending.text, { talk: true });   // the engine asks the model for short, speakable answers
+    onSendMessage(pending.text);
     speakAnswer(base, pending.text);
   };
 
@@ -132,15 +135,17 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       return;
     }
     const samples = new Float32Array(analyser.fftSize);
-    const m = { stream: media, context, start: performance.now(), detector: createDetector(), silence: null, handedOver: false };
+    const m = { stream: media, context, start: performance.now(), detector: createDetector(), echo: createEchoDetector(),
+      silence: null, handedOver: false };
     m.timer = setInterval(() => {
       analyser.getFloatTimeDomainData(samples);
       const level = rmsOf(samples);
       const at = performance.now() - m.start;
+      const ref = reference.current;
       if (m.silence) {
         if (m.silence.feed(level, at) && go('silence') === 'stop') stopRecording();
-      } else if (m.detector.feed(level, at)) {
-        m.silence = createSilence(m.detector.threshold, undefined, at);
+      } else if (ref ? m.echo.feed(level, ref.levelAt(performance.now()), at) : m.detector.feed(level, at)) {
+        m.silence = createSilence(ref ? m.echo.quiet : m.detector.threshold, undefined, at);
         act(go('voice'));
       }
     }, 20);
@@ -255,6 +260,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       : async (part) => part,
     play: voice
       ? async (blob, signal) => {
+        const levels = wavEnvelope(await blob.arrayBuffer().catch(() => null));
         const url = URL.createObjectURL(blob);
         const sound = new Audio(url);
         audio.current = sound;
@@ -263,9 +269,12 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
             sound.onended = resolve;
             sound.onerror = () => reject(new Error('audio'));
             signal.addEventListener('abort', resolve);
-            sound.play().catch(reject);
+            sound.play().then(() => reference.current?.play(levels, () => sound.currentTime * 1000)).catch(reject);
           });
-        } finally { URL.revokeObjectURL(url); }
+        } finally {
+          URL.revokeObjectURL(url);
+          reference.current?.end(performance.now());
+        }
       }
       : (part, signal) => new Promise((resolve) => {
         const utterance = new SpeechSynthesisUtterance(part);
@@ -306,6 +315,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       if (stopped.signal.aborted) return;
       if (!voice && !own) { setNote(t('There is no voice on this computer for the language of this text.')); return; }
       const { make, play } = players(voice, own, code);
+      reference.current = voice ? createReference() : null;
       await play(await make(text, stopped.signal), stopped.signal);
     } catch {
       /* the sentence stays written in the panel */
@@ -363,6 +373,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
         return;
       }
       systemVoice.current = !voice;
+      reference.current = voice ? createReference() : null;
       go('speaks');
       const { make, play } = players(voice, own, code);
       await playParts(partAt, make, play, stopped.signal);
