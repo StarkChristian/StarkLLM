@@ -30,7 +30,7 @@ Une fois la tâche terminée, la réponse reste dans la conversation. Vous pouve
 Le grand bouton **Ouvrir le navigateur**, au-dessus du menu, ouvre la fenêtre du navigateur à tout moment. Il indique aussi quand Lucy a besoin de vous ; sa question se trouve dans la conversation.
 
 - Écrivez en haut une adresse web ou une recherche. Les recherches vont à DuckDuckGo, et seulement quand vous appuyez sur `Enter`.
-- Vous pouvez ouvrir plusieurs onglets, garder des pages dans **Favoris** et retrouver les pages visitées dans **Historique**. Les deux restent chiffrés, uniquement sur ce PC.
+- Vous pouvez ouvrir plusieurs onglets, garder des pages dans **Favoris** et retrouver les pages visitées dans **Historique**. Les deux restent chiffrés, uniquement sur cet ordinateur.
 - La page de démarrage montre **Souvent utilisés** et **Reprendre où vous en étiez**. **Effacer l’historique** vide les deux.
 
 Le navigateur est désactivé en mode **Hors ligne** et **Confidentiel**.
@@ -46,7 +46,7 @@ Gérez-les dans **Paramètres** > **Confidentialité et autorisations**, sous **
 Activez d'abord **Afficher le terminal dans le menu +** dans **Paramètres** > **Confidentialité et autorisations**. Ouvrez ensuite le menu **+** dans la conversation, choisissez **Terminal** sous **Modes** et choisissez un dossier de projet (pas un lecteur entier, ni votre dossier utilisateur, ni un dossier système). StarkLLM peut alors lire et modifier ses fichiers et y exécuter des commandes. Cela fonctionne aussi en mode Hors ligne, mais pas en mode Confidentiel.
 
 - Chaque modification de fichier est d'abord présentée : **Appliquer cette modification**, **Appliquer toutes les modifications de cette tâche** ou **Ne pas modifier**.
-- Chaque commande demande : **Exécuter une fois**, **Autoriser cette commande pour la tâche** ou **Ne pas exécuter**. Quelques commandes qui se contentent de consulter s'exécutent sans demander.
+- Chaque commande demande : **Exécuter une fois** ou **Ne pas exécuter**. Seules les commandes `git status`, `git diff`, `git log`, `git show` et `git branch` proposent aussi **Autoriser cette commande pour la tâche**. Les tests, les scripts, les commandes qui utilisent internet et les commandes enchaînées (plusieurs commandes sur une ligne) demandent à chaque fois. La question montre la commande exactement comme elle s'exécute : les caractères invisibles sont écrits sous la forme `⟨U+200B⟩`, et chaque partie d'une commande enchaînée est listée sur une ligne à part. Quelques commandes qui se contentent de consulter s'exécutent sans demander.
 - StarkLLM peut redemander une confirmation dans une fenêtre à part. Si vous ne la voyez pas, cliquez sur StarkLLM dans la barre des tâches.
 - Après la tâche, **Annuler les modifications des fichiers** remet les fichiers dans leur état d'origine. Les changements effectués par des commandes, comme des paquets installés, ne sont pas annulés.
 

@@ -8,6 +8,8 @@
 //   A11Y_REPORT_ONLY=1 node scripts/a11y-check.mjs           (print, but exit 0)
 //   A11Y_SKIP_AXE=1 / A11Y_SKIP_KEYBOARD=1                   (only the keyboard, heading and zoom checks / only axe)
 //   A11Y_CONTRAST_PENDING=light,doodle,flowers               (colour contrast of these themes reported, not failing)
+//   A11Y_SCREENS=screens A11Y_SCREEN_LANGS=en,fa,hi           (also save a picture of each dialog in SCREENS, per language,
+//   A11Y_SCREEN_THEMES=doodle-night,paper                      in the default dark and light themes unless given)
 //
 // Needs playwright (with chromium) and axe-core. They are not in package.json, so `npm ci` stays small; CI installs
 // them for this step (.github/workflows/checks.yml). Locally: NODE_PATH=<dir with playwright and axe-core>.
@@ -22,8 +24,13 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.resolve(process.argv[2] || path.join(HERE, '..', 'dist'));
-import { THEME_IDS as ALL_THEMES } from '../src/utils/themeIds.js';
+import { THEME_IDS as ALL_THEMES, DEFAULT_DARK, DEFAULT_LIGHT } from '../src/utils/themeIds.js';
 const THEMES = (process.env.THEMES || ALL_THEMES.join(',')).split(',').filter(Boolean);
+// a text in the given language, for finding a button by its name when the app is not in English
+const translator = (lang) => {
+  const dict = lang === 'en' ? {} : JSON.parse(fs.readFileSync(path.join(HERE, '..', 'src', 'i18n', `${lang}.json`), 'utf8'));
+  return (text) => dict[text] || text;
+};
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
 
@@ -123,7 +130,25 @@ const HELP_VIEWS = [
   ['lucy/welcome', async (page) => { await page.evaluate(() => localStorage.setItem('starkllm_lucy_welcome', 'ready')); await page.reload(); await page.getByRole('button', { name: 'Got it' }).waitFor(); }],
   ['tour/privacy-step', async (page) => { await openHelp(page); await page.getByRole('button', { name: 'Start the tour again' }).click(); for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click(); }],
 ];
+// "Report this answer" (ReportAnswer.jsx): the flag under the saved answer, a reason chosen so the button is enabled
+const openReport = async (page, tr = (text) => text) => {
+  await nav(tr('Chat'))(page); await page.waitForTimeout(800);
+  await page.locator(`button[aria-label="${tr('Report this answer')}"]`).first().click();
+  const dialog = page.getByRole('dialog', { name: tr('Report this answer') });
+  await dialog.waitFor();
+  await dialog.getByRole('radio', { name: tr('Wrong or misleading') }).check();
+};
+// the dialogs saved as pictures with A11Y_SCREENS, for a look before merge (the PR template's screenshot)
+// "What else can I do?" (WhatElse.jsx): the start page of the help centre, opened by the "?" of the sidebar (F1 opens
+// the article of the page on screen instead)
+const openWhatElse = async (page, tr = (text) => text) => {
+  await page.locator('[data-help-open]').click();
+  await page.getByRole('dialog', { name: tr('Help centre') }).getByRole('heading', { name: tr('What else can I do?') }).waitFor();
+};
+const SCREENS = [['report-answer', openReport], ['what-else', openWhatElse]];
 const EXTRA = [
+  ['dialog/report-answer', (page) => openReport(page)],
+  ['help/what-else', (page) => openWhatElse(page)],
   ['inbox/cases', async (page) => { await nav('Inbox')(page); await page.waitForTimeout(500); await page.getByRole('tab', { name: /Cases/ }).click(); await page.getByRole('button', { name: /Stadtwerke/ }).first().click(); }],
   ['inbox/deadlines', async (page) => { await nav('Inbox')(page); await page.waitForTimeout(500); await page.getByRole('tab', { name: /Deadlines/ }).click(); }],
   ['inbox/all', async (page) => { await nav('Inbox')(page); await page.waitForTimeout(500); await page.getByRole('tab', { name: /All documents/ }).click(); }],
@@ -155,17 +180,17 @@ const errors = [];
 
 async function openApp(browser, theme, name, opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', bypassCSP: true, ...opts.context });
-  await ctx.addInitScript(({ th, onboarded }) => {
+  await ctx.addInitScript(({ th, onboarded, lang }) => {
     localStorage.setItem('token', 'mock');
     localStorage.setItem('username', 'tester');
     if (onboarded) localStorage.setItem('starkllm_onboarding_done', 'true');
     localStorage.setItem('ui_theme', th);
     localStorage.setItem('ui_theme_chosen', 'true'); // the theme under test is a deliberate choice, so the one-time move to Doodle Night leaves it alone
-    localStorage.setItem('starkllm_language', 'en');
+    localStorage.setItem('starkllm_language', lang);
     localStorage.setItem('starkllm_market_prices_consent', 'yes');
     localStorage.setItem('default_model', 'qwen3:8b');
     if (onboarded) localStorage.setItem('starkllm_lucy_guide_done', '1');
-  }, { th: theme, onboarded: !opts.onboarding });
+  }, { th: theme, onboarded: !opts.onboarding, lang: opts.language || 'en' });
   await ctx.route('**/*', async (route) => {
     const req = route.request(); const url = req.url(); const p = new URL(url).pathname;
     if (p.startsWith('/api/')) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(api(url, req.method())) });
@@ -362,6 +387,26 @@ if (!process.env.A11Y_SKIP_KEYBOARD) {
       expect((await active(z.page)).text === 'Open menu', `${label}: Escape closes the sidebar and the focus goes back to its button`);
     } catch (e) { kbFailures.push(`${label}: ${e.message.split('\n')[0]}`); }
     await z.ctx.close();
+  }
+}
+// ── pictures of the dialogs (A11Y_SCREENS=<dir>): one per dialog, language and theme ──
+if (process.env.A11Y_SCREENS) {
+  fs.mkdirSync(process.env.A11Y_SCREENS, { recursive: true });
+  for (const lang of (process.env.A11Y_SCREEN_LANGS || 'en,fa,hi').split(',').filter(Boolean)) {
+    for (const [name, go] of SCREENS) for (const theme of (process.env.A11Y_SCREEN_THEMES || `${DEFAULT_DARK},${DEFAULT_LIGHT}`).split(',')) {
+      const { ctx, page } = await openApp(browser, theme, `screen ${name} ${lang}`, { language: lang });
+      try {
+        await go(page, translator(lang)); await page.waitForTimeout(600);
+        // the dialog runs in the app's direction, also over an answer in another language (Persian app, English answer)
+        const dirs = await page.evaluate(() => [document.documentElement.dir || 'ltr',
+          getComputedStyle(document.querySelector('[role="dialog"]')).direction]);
+        expect(dirs[0] === dirs[1], `${name} in ${lang}: the dialog runs ${dirs[1]}, the app ${dirs[0]}`);
+        await page.screenshot({ path: path.join(process.env.A11Y_SCREENS, `${name}-${lang}-${theme}.png`) });
+      } catch (e) {
+        errors.push(`screen ${name} ${lang}: could not open (${e.message.split('\n')[0]})`);
+      }
+      await ctx.close();
+    }
   }
 }
 await browser.close();

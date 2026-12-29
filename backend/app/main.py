@@ -86,13 +86,9 @@ logging.getLogger("uvicorn.access").addFilter(_PathOnly())
 os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
 os.makedirs(settings.CHROMA_PERSIST_DIRECTORY, exist_ok=True)
 
-ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-    "http://localhost:5174",
-    "http://localhost:3000",
-    "http://localhost:8080",
-    "http://localhost",
-]
+# Pages of other ports that may use the engine from a browser: the published ports, and dev servers only in dev mode
+# (app/core/origins.py). The engine's own page needs no CORS.
+from app.core import origins as _origins
 
 CORS_HEADERS = {
     "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS, PATCH",
@@ -154,7 +150,7 @@ async def cors_middleware(request: Request, call_next):
 
     # Handle preflight (OPTIONS) immediately — don't even call the route
     if request.method == "OPTIONS":
-        if origin in ALLOWED_ORIGINS:
+        if _origins.allowed_cors(origin):
             headers = {**CORS_HEADERS, "Access-Control-Allow-Origin": origin}
         else:
             headers = {}
@@ -164,7 +160,7 @@ async def cors_middleware(request: Request, call_next):
     response = await call_next(request)
 
     # Inject CORS headers into every response (including 401/403/500)
-    if origin in ALLOWED_ORIGINS:
+    if _origins.allowed_cors(origin):
         response.headers["Access-Control-Allow-Origin"] = origin
         response.headers["Access-Control-Allow-Credentials"] = "true"
         response.headers["Access-Control-Expose-Headers"] = "X-Chat-ID, X-KB-Used, X-KB-Sources, X-WS-Sources, X-Web-Sources, X-Web-Sources-Urls, X-Cloud-Provider, X-Chat-Renamed, X-Question-ID"
@@ -184,10 +180,10 @@ from app.core.local_hosts import LOCAL_HOSTS, host_name as _host_name, allowed_h
 async def local_only(request: Request, call_next):
     allowed = _allowed_hosts()
     if _host_name(request.headers.get("host", "")) not in allowed:
-        return JSONResponse({"detail": "StarkLLM answers only on this PC (localhost)."}, status_code=403)
+        return JSONResponse({"detail": "StarkLLM answers only on this computer (localhost)."}, status_code=403)
     origin = request.headers.get("origin")
     if origin and request.method not in ("GET", "HEAD", "OPTIONS"):
-        if _host_name(origin) not in allowed:
+        if not _origins.may_use(origin, request.headers.get("host", ""), allowed, request.url.scheme):
             return JSONResponse({"detail": "Requests from other web sites are not allowed."}, status_code=403)
     return await call_next(request)
 
@@ -229,12 +225,15 @@ async def statement_error_handler(request: Request, exc: StatementError):
 async def http_exception_handler(request: Request, exc: HTTPException):
     origin = request.headers.get("origin", "")
     extra_headers = {}
-    if origin in ALLOWED_ORIGINS:
+    if _origins.allowed_cors(origin):
         extra_headers["Access-Control-Allow-Origin"] = origin
         extra_headers["Access-Control-Allow-Credentials"] = "true"
+    content = {"detail": exc.detail}
+    if getattr(exc, "reason", None):  # a code for programs (services/failure_reason.py)
+        content["reason"] = exc.reason
     return JSONResponse(
         status_code=exc.status_code,
-        content={"detail": exc.detail},
+        content=content,
         headers=extra_headers,
     )
 
@@ -243,7 +242,7 @@ async def http_exception_handler(request: Request, exc: HTTPException):
 async def generic_exception_handler(request: Request, exc: Exception):
     origin = request.headers.get("origin", "")
     extra_headers = {}
-    if origin in ALLOWED_ORIGINS:
+    if _origins.allowed_cors(origin):
         extra_headers["Access-Control-Allow-Origin"] = origin
         extra_headers["Access-Control-Allow-Credentials"] = "true"
     return JSONResponse(
@@ -251,6 +250,13 @@ async def generic_exception_handler(request: Request, exc: Exception):
         content={"detail": "Internal server error"},
         headers=extra_headers,
     )
+
+
+@app.get("/alive", include_in_schema=False)
+async def alive():
+    """The desktop app's ping (desktop/engine-watch-core.js): answered by the event loop itself, never by the threads that
+    read documents, so it fails only when the engine cannot answer at all. Nothing else is read or said."""
+    return {"ok": True}
 
 
 @app.get("/health")
@@ -565,7 +571,7 @@ if _STATIC_DIR and os.path.isfile(os.path.join(_STATIC_DIR, "index.html")):
     from fastapi.responses import FileResponse as _FileResponse
 
     _STATIC_ROOT = os.path.realpath(_STATIC_DIR)
-    _NOT_UI = ("api/", "v1/", "launcher/", "health")
+    _NOT_UI = ("api/", "v1/", "launcher/", "health", "alive")
     # the files of the built UI, listed once: no text of a request becomes a path (core/local_paths.py)
     _UI_FILES = {}
     for _dir, _, _names in os.walk(_STATIC_ROOT):

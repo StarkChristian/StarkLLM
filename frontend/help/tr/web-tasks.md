@@ -46,7 +46,7 @@ Bunları **Ayarlar** > **Gizlilik ve izinler** bölümünde, **Zamanlanmış web
 Önce **Ayarlar** > **Gizlilik ve izinler** içinde **Terminali + menüsünde göster** seçeneğini açın. Ardından sohbette **+** menüsünü açın, **Modlar** altında **Terminal** seçeneğini seçin ve bir proje klasörü seçin (bir sürücünün tamamını, kullanıcı klasörünüzü veya bir sistem klasörünü değil). StarkLLM bundan sonra klasörün dosyalarını okuyabilir, değiştirebilir ve orada komut çalıştırabilir. Bu Çevrimdışı modda da çalışır, ancak Gizli modda çalışmaz.
 
 - Bir dosyadaki her değişiklik önce gösterilir: **Bu değişikliği uygula**, **Bu görevdeki tüm değişiklikleri uygula** veya **Değiştirme**.
-- Her komut sorar: **Bir kez çalıştır**, **Bu komuta görev boyunca izin ver** veya **Çalıştırma**. Yalnızca bakan birkaç komut sormadan çalışır.
+- Her komut sorar: **Bir kez çalıştır** veya **Çalıştırma**. **Bu komuta görev boyunca izin ver** seçeneği ek olarak yalnızca `git status`, `git diff`, `git log`, `git show` ve `git branch` komutlarında sunulur. Testler, betikler, interneti kullanan komutlar ve zincirleme komutlar (tek satırda birden çok komut) her seferinde sorar. Soru komutu tam olarak çalışacağı gibi gösterir: görünmeyen karakterler `⟨U+200B⟩` olarak yazılır ve zincirleme bir komutun her bölümü ayrı bir satırda listelenir. Yalnızca bakan birkaç komut sormadan çalışır.
 - StarkLLM kendi penceresinde bir kez daha sorabilir. O pencereyi görmüyorsanız görev çubuğunda StarkLLM'e tıklayın.
 - Görevden sonra **Dosya değişikliklerini geri al** dosyaları eski hâline getirir. Komutların yaptığı değişiklikler, örneğin kurulan paketler, geri alınmaz.
 

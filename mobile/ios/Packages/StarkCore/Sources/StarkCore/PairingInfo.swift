@@ -125,3 +125,29 @@ public enum Relay {
         return URL(string: "\(base)/v1/phone?id=\(id)")
     }
 }
+
+/// The ids a PC is known by at the relay (desktop/test/fixtures/relay-id-move.json): the one it named last and, while the
+/// move to it goes on, the one of before. Until the relay knows the new one, the earlier one still reaches the PC,
+/// without pairing again.
+public struct RelayIDs: Equatable, Sendable {
+    public let current: String
+    /// nil when no move is going on
+    public let earlier: String?
+
+    /// nil when `current` is no relay id
+    public init?(current: String?, earlier: String? = nil) {
+        guard let current, Relay.isValidID(current) else { return nil }
+        self.current = current
+        self.earlier = earlier.flatMap { Relay.isValidID($0) && $0 != current ? $0 : nil }
+    }
+
+    /// what the PC's hello says: the ids from then on, nil when nothing changes (none, no relay id, or one known here).
+    /// Named again during a move, the id of before the move stays the earlier one: the PC still takes this device there.
+    public func learning(_ id: String?) -> RelayIDs? {
+        guard let id, Relay.isValidID(id), id != current, id != earlier else { return nil }
+        return RelayIDs(current: id, earlier: earlier ?? current)
+    }
+
+    /// the PC takes this device on its own id: the move is over
+    public var moved: RelayIDs { RelayIDs(current: current)! }
+}

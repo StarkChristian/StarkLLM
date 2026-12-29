@@ -89,7 +89,7 @@ async function clearRefusedToken() {
 
 // the fetch for this address, through the network guard (the privacy switch, the network log)
 function netFetch(addr) {
-  const purpose = addr.zone === 'this_pc' ? 'n8n on this PC' : addr.zone === 'lan' ? 'n8n on the home network' : 'n8n on a host you added';
+  const purpose = addr.zone === 'this_pc' ? 'n8n on this computer' : addr.zone === 'lan' ? 'n8n on the home network' : 'n8n on a host you added';
   return getShared().wrapFetch(fetch, 'mcp', purpose);
 }
 

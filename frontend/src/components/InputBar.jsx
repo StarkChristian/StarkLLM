@@ -1,10 +1,11 @@
 import React, { useState, useRef, useLayoutEffect } from 'react';
 import styles from './InputBar.module.css';
-import { Mic, Send, Square, Loader, Settings, Cloud, Compass, TerminalSquare, ImagePlus, Columns2, X, Globe, Database } from 'lucide-react';
+import { Mic, Send, Square, Loader, Settings, Cloud, Compass, TerminalSquare, ImagePlus, Columns2, X, Globe, Database, AudioLines } from 'lucide-react';
 import PromptTemplateModal from './PromptTemplateModal';
 import AddMenu from './AddMenu';
 import ModeChips from './ModeChips';
 import DictationNotes from './DictationNotes';
+import LiveTranscript from './LiveTranscript';
 import HintButton from './HoverHint';
 import NoticeQuestion from './NoticeQuestion';
 import { useToast } from './Toast';
@@ -20,9 +21,14 @@ import { useDraft } from '../hooks/useDraft';
 import { draftKey } from '../utils/drafts';
 import { workingText } from '../utils/dictation';
 import useDictation from '../hooks/useDictation';
+import useTalkMode from '../hooks/useTalkMode';
+import TalkPanel from './TalkPanel';
 
-export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, cloudModel = false, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings }) {
+export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, cloudModel = false, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings, messages = [] }) {
   const toast = useToast();
+  // Talk mode: speak and hear the answer (TalkPanel.jsx)
+  const [talking, setTalking] = useState(false);
+  const talk = useTalkMode({ token, workspaceId: activeWorkspace?.id, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast });
   const terminalOff = terminalToggle(privacyLevel, t); // Confidential: the terminal chip is off, with the reason
   // what is typed and the image of the next question, kept per chat until it is sent (utils/drafts.js); the image
   // (docs/roadmap-2026-12.md, R2): { file, url }, pasted or chosen with the image button
@@ -48,7 +54,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   const fileInputRef = useRef(null);
   const imageInputRef = useRef(null);
   const textareaRef = useRef(null);
-  const { isRecording, isTranscribing, duration: recordingDuration, toggleRecording, cancelRecording, dictationSent, lookForModel, notes: dictationNotes } =
+  const { isRecording, isTranscribing, duration: recordingDuration, toggleRecording, cancelRecording, dictationSent, lookForModel, live: liveWords, notes: dictationNotes } =
     useDictation({ token, workspaceId: activeWorkspace?.id, chat: draftKey(activeWorkspace?.id, chatId), textNow, setText, textareaRef });
   // more than one line in the message box: the pill shape softens to rounded corners
   const [multiline, setMultiline] = useState(false);
@@ -223,7 +229,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   }
   if (onSetCompareModel) {
     modes.compare = { icon: <Columns2 size={18} />, label: t('Compare models'), checked: Boolean(compareModel || comparePicking),
-      description: t('Ask a second model on this PC and see both answers.'),
+      description: t('Ask a second model on this computer and see both answers.'),
       action: () => { if (compareModel || comparePicking) { onSetCompareModel(''); setComparePicking(false); } else openComparePicker(); } };
   }
   if (webTaskAvailable && onChooseTerminalFolder && terminalEnabled()) {
@@ -245,6 +251,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
 
   return (
     <div className={styles.container}>
+      {talking && <TalkPanel talk={talk} onClose={() => setTalking(false)} />}
       {cloudHost && (
         <div className={styles.aboveBox}>
           <button
@@ -266,7 +273,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
             type="button"
             className={styles.cloudBadge}
             onClick={onOpenSettings}
-            title={t("Runs on Ollama's servers, not on this PC")}
+            title={t("Runs on Ollama's servers, not on this computer")}
             data-testid="cloud-model-badge"
           >
             <Cloud size={14} />
@@ -278,7 +285,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
       {pendingImage && (
         <div className={styles.imageChip} role="status">
           <img src={pendingImage.url} alt="" />
-          <span>{t('The image goes with your question to a vision model on this PC.')}</span>
+          <span>{t('The image goes with your question to a vision model on this computer.')}</span>
           <button type="button" onClick={clearImage} title={t('Remove the image')} aria-label={t('Remove the image')}><X size={14} /></button>
         </div>
       )}
@@ -292,6 +299,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
         </div>
       )}
       <DictationNotes {...dictationNotes} />
+      <LiveTranscript live={liveWords} />
       <NoticeQuestion chatId={chatId} />
       <div className={`${styles.inputWrapper} ${multiline ? styles.multiline : ''}`}>
         <ModeChips
@@ -406,6 +414,15 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           </HintButton>
           <span className={styles.grow} />
           <div className={styles.actions}>
+            <HintButton
+              className={`${styles.iconBtn} ${talking ? styles.recordingBtn : ''}`}
+              onClick={() => { if (!talking && (isRecording || isTranscribing)) cancelRecording(); setTalking(!talking); }}   // one microphone at a time
+              aria-expanded={talking}
+              name={t('Talk')}
+              text={t('Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.')}
+            >
+              <AudioLines size={22} />
+            </HintButton>
             {(isRecording || isTranscribing) && (
               <HintButton className={styles.iconBtn} onClick={cancelRecording} name={t('Cancel recording')}>
                 <X size={20} />
@@ -416,7 +433,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
             <HintButton
               className={`${styles.iconBtn} ${isRecording ? styles.recordingBtn : ''}`}
               onPointerEnter={lookForModel} onFocus={lookForModel} onClick={toggleRecording}
-              disabled={isTranscribing}
+              disabled={isTranscribing || talking}
               name={isRecording ? t('Stop recording') : t('Record voice message')}
               text={isRecording ? undefined : t('Speak instead of typing. StarkLLM writes your words into the message box.')}
             >

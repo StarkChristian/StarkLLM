@@ -10,6 +10,7 @@ every `STARKLLM_*` name the code reads is on this page.
 |---|---|---|
 | `SECRET_KEY` | example key of `docker-compose.yml` | Signs the sessions; the desktop app and its engine know each other by it. The desktop app gives its engine a random key of the installation. A published example key is never used outside development: the engine makes a key of its own on its first start and keeps it in `data/engine-secret.key` (see "The example key" below). |
 | `STARKLLM_ENV` | (none) | `development`: a published example key is used as it is (a developer's test run). Nothing else changes. |
+| `STARKLLM_DEV` | (none) | `1`: pages of the usual development servers on this PC (ports 5173, 5174, 3000, 8080 and 80) may use the engine, e.g. the app window from `npm run dev`. Without it only the engine's own page and the ports in `STARKLLM_PUBLISHED_PORTS` may (core/origins.py). |
 | `STARKLLM_DATA_KEY` | (none) | The key of protection at rest (base64), for an engine without the desktop app (docs/encryption-design.md). Never written to disk. |
 | `STARKLLM_NATIVE_ENGINE` | (none) | `1`: the engine runs without Docker, started by the desktop app (serve_native.py sets it). Accounts and the code runner follow the rules of the installed app. |
 | `STARKLLM_PUBLISHED_PORTS` | (none) | `API,UI`: the ports of this PC that Docker publishes; part of the proof the desktop app asks for (core/app_auth.py). Set by docker-compose.yml. |
@@ -62,6 +63,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_CONTEXT_MAX` | `32768` | Largest context window a model gets, in tokens. |
 | `STARKLLM_CHAT_TRACE` | (none) | `1`: a local trace of every chat answer for every account (sizes, names and times, never text; data/traces). Also per account in Settings > Chat. |
 | `STARKLLM_CHAT_TRACE_LINES` | `200` | How many answers one trace file holds before it rolls over (at least 10); the newest 200 to 400 answers are kept. A long test session sets it higher. |
+| `STARKLLM_EVAL_BUILD` | (none) | `1`: the eval build, only for the measurement workflows (backend/app/core/eval_build.py): every model call with temperature 0 and a fixed seed, and the chat answer names its passages (ids, places and scores, never text). The desktop app always starts its engine without it. |
 | `STARKLLM_CHAT_REWIND` | `1` | `0`: no "Rewind to here" and no "New chat from here" in chats. |
 | `STARKLLM_RAG_PIECES` | (none) | `1`: the list of passages of each answer is logged at INFO (tests). |
 | `STARKLLM_ANSWER_REPAIR` | (none) | `on`: one second try when a check after the answer finds a concrete mistake (an amount or account number no letter holds, a wrong date or weekday); without it only the note under the answer, as before (eval switch, off until measured). |
@@ -71,6 +73,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_SUMMARY_PACE` | `gentle` | `full`: summaries are made without the pauses for battery and heat (tests, servers). |
 | `STARKLLM_SMALL_CPU` | (none) | `1`: answers about documents always get the shorter document text of a small PC without a graphics card; `0`: never. Without it the PC itself decides (no graphics card of its own and at most 12 GB of memory). |
 | `STARKLLM_RERANK_BUDGET_S` | `1.5` | Most seconds a question waits for the reranker. |
+| `STARKLLM_PHOTO_COACH` | `on` | `off`: no quick look at a photo of a letter before it is read (too dark, blurred, too small ...). |
 | `STARKLLM_RECORDING_MODEL` | `large-v3-turbo` | Model that writes recordings down; `base` keeps the small one. |
 | `STARKLLM_MAIL_IMPORT` | `on` | `off`: no mail import (docs/mail-import.md). |
 | `STARKLLM_WATCH_FOLDERS` | `on` | `off`: watched folders are not looked at. |
@@ -78,6 +81,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_WATCH_STABLE_SECONDS` | `4` | How long a new file must keep its size before it is imported. |
 | `STARKLLM_SUPPORT_URL` | `https://www.starkllm.com/api/support` | Where Help > Support sends a message the user wrote. |
 | `STARKLLM_API_DOCS` | (none) | `1`: the engine's API pages (/docs, /redoc) are on (developers). |
+| `STARKLLM_PROMPT_VARIANT_FILE` | (none) | Answer tests only: the path of a small JSON file (`name`, `replace` pairs, `append`) applied to the finished system prompt of a test copy, to compare a variant with the built-in prompt on the same questions (services/prompt_variant.py). The desktop app never sets it; a missing or broken file changes nothing. |
 | `STARKLLM_ENGINE_BUILD` | (none) | Fingerprint of the engine files, set by the desktop app and shown by /health; another one makes the app rebuild the engine. |
 
 ## Desktop app: updates, engine, phone

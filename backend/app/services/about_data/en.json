@@ -83,6 +83,16 @@
    "what(?:s| is) <app> (?:for|good for|about)",
    "what are <you> able to do"
   ],
+  "opinion": [
+   "(?:what is |whats |what are )?(?:your|ur) (?:honest |personal |real )?(?:opinion|view|views|thoughts|thought|take|verdict|review) (?:about|on|of) (?:<app>|yourself)",
+   "(?:opinion|review) (?:about|on|of) <app>",
+   "what (?:do|would|did) <you> (?:honestly |really )?(?:think|say) (?:about|of) (?:<app>|yourself)",
+   "how do <you> (?:like|rate|feel about) <app>",
+   "(?:is <app>|are <you>)(?: really| actually| even)? (?:any good|good|useful|helpful|worth it|worth using|reliable|recommended)",
+   "how (?:good|useful|helpful|reliable) (?:is <app>|are <you>)",
+   "(?:should|would|can) i (?:use|try|trust|recommend) <app>",
+   "(?:do|would) <you> recommend <app>"
+  ],
   "languages": [
    "(?:in )?(?:which|what|how many) (?:other |different )?languages? (?:do|can|could|are) (?:<you>|<app>) (?:able to )?(?:speak|understand|know|support|write|talk|handle|master|speaking|answer)(?: in)?(?: and (?:understand|write|speak))?",
    "(?:which|what|how many) languages? (?:does|is|are) <app> (?:speak|support|know|understand|have|available in|translated into)",
@@ -125,6 +135,7 @@
   "who": "This is StarkLLM, a private assistant for your letters and documents.",
   "not_that": "No, this is not {name}.",
   "what": "StarkLLM is a private assistant for your letters and documents: it reads PDFs, Word files, photos and scans, answers questions about them and lists deadlines and amounts.",
+  "opinion": "I can't judge myself fairly, so here are the facts: StarkLLM reads your letters and documents, answers questions about them and lists deadlines and amounts. The answers are written by a language model and can contain mistakes, so check anything important in the document itself. Add a letter and ask me about it.",
   "version": "You are using StarkLLM version {version}. You can look for updates under Settings > Updates and about.",
   "free": "Yes, StarkLLM is free and open source under the Apache License 2.0. The code is on GitHub.",
   "contact": "You can write to StarkLLM at info@starkllm.com. The website is https://starkllm.com, and the postal address is in the app under Settings > Updates and about.",

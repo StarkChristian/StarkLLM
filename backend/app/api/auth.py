@@ -14,7 +14,8 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
-from jose import JWTError, jwt
+import jwt
+from jwt import PyJWTError
 from passlib.context import CryptContext
 from pydantic import BaseModel, Field, field_validator
 
@@ -96,6 +97,10 @@ def session_token(user, expires_delta: Optional[timedelta] = None, **extra) -> s
     return create_access_token({"sub": user.username, "pw": password_tag(user), **extra},
                                expires_delta or timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES))
 
+def unverified_claims(token: str) -> dict:
+    """The claims of a session without checking its signature: only for reading after a check, or to allow less."""
+    return jwt.decode(token, options={"verify_signature": False})
+
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
     to_encode = data.copy()
     if expires_delta:
@@ -140,7 +145,7 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
         username: str = payload.get("sub")
         if username is None:
             raise credentials_exception
-    except JWTError:
+    except PyJWTError:
         raise credentials_exception
         
     user = db.query(User).filter(User.username == username).first()
@@ -173,14 +178,14 @@ def _digest(token: str) -> str:
 # login is used.
 LOCAL_USERNAME = "local"
 PHONE_KIND = "phone"
-PHONE_SESSION_DAYS = 365
+PHONE_SESSION_DAYS = 90   # the desktop app renews it while the phone is used (desktop/phone-keep.js)
 
 
-DOCKER_ACCOUNTS = ("Accounts are created in the StarkLLM window on this PC. Without the desktop app, use this command: "
+DOCKER_ACCOUNTS = ("Accounts are created in the StarkLLM window on this computer. Without the desktop app, use this command: "
                    "docker compose exec backend python -m app.create_account NAME")
 EXAMPLE_KEY = ("This engine runs with a published example key: set a SECRET_KEY of its own (docs/docker.md), or use this "
                "command: docker compose exec backend python -m app.create_account NAME")
-LOCAL_FIRST = "First choose a password for the account \"local\" of this PC."
+LOCAL_FIRST = "First choose a password for the account \"local\" of this computer."
 LOCAL_FIRST_DOCKER = LOCAL_FIRST + " Without the desktop app, use this command: docker compose exec backend python -m app.local_password"
 INVISIBLE_NAME = "The name contains characters that cannot be seen. Please type it without them."
 _accounts = threading.Lock()   # one new account at a time
@@ -220,7 +225,7 @@ async def from_desktop_app(request: Request) -> bool:
 def require_desktop_app(app_calls: bool = Depends(from_desktop_app)) -> None:
     """Without Docker: only the desktop app on this PC."""
     if native_engine() and not app_calls:
-        raise HTTPException(status_code=403, detail="This can only be done in the StarkLLM window on this PC.")
+        raise HTTPException(status_code=403, detail="This can only be done in the StarkLLM window on this computer.")
 
 
 def may_register(app_calls: bool = Depends(from_desktop_app), authorization: str = Header(default=""),
@@ -237,7 +242,7 @@ def may_register(app_calls: bool = Depends(from_desktop_app), authorization: str
         if is_admin(user, db) and not is_phone_session(authorization):
             return
     if native_engine():
-        raise HTTPException(status_code=403, detail="Accounts are created in the StarkLLM window on this PC.")
+        raise HTTPException(status_code=403, detail="Accounts are created in the StarkLLM window on this computer.")
     if app_auth.available():
         raise HTTPException(status_code=403, detail=DOCKER_ACCOUNTS)
     if db.query(User.id).first() is None:
@@ -247,8 +252,8 @@ def may_register(app_calls: bool = Depends(from_desktop_app), authorization: str
 def is_phone_session(authorization: str) -> bool:
     """Whether an Authorization header holds the session of a phone. Only ever used to allow less."""
     try:
-        return jwt.get_unverified_claims((authorization or "").partition(" ")[2].strip()).get("kind") == PHONE_KIND
-    except JWTError:
+        return unverified_claims((authorization or "").partition(" ")[2].strip()).get("kind") == PHONE_KIND
+    except PyJWTError:
         return False
 
 
@@ -283,7 +288,7 @@ def _desktop_session(db: Session, again: bool = False):
         # with other accounts: as long as "local" has no password to sign in with
         user = db.query(User).filter(User.username == LOCAL_USERNAME).first()
         if user is None or password_state(user) != 0:   # empty (made by 2.7.0 or older): not known, so as with a password
-            raise HTTPException(status_code=409, detail="Accounts exist on this PC; sign in.")
+            raise HTTPException(status_code=409, detail="Accounts exist on this computer; sign in.")
     _record_active_session(user)
     return {"access_token": session_token(user), "token_type": "bearer"}
 
@@ -291,7 +296,8 @@ def _desktop_session(db: Session, again: bool = False):
 @router.post("/phone-session", response_model=Token)
 def phone_session(_app=Depends(require_app), current_user: User = Depends(get_current_user)):
     """The session of a paired phone (Settings > Phone). Only the desktop app on this PC asks for it, with
-    the account's own session of the window; the phone never sees it. It lasts a year and ends with a new password."""
+    the account's own session of the window, or with the phone's session it renews; the phone never sees it. It
+    lasts 90 days (renewed while the phone is used) and ends with a new password."""
     token = session_token(current_user, timedelta(days=PHONE_SESSION_DAYS), kind=PHONE_KIND)
     return {"access_token": token, "token_type": "bearer"}
 
@@ -419,7 +425,7 @@ def logout(token: str = Depends(oauth2_scheme), current_user: User = Depends(get
     cloud_keys.forget(current_user.id)   # the desktop app hands them over again after the next sign-in
     search_keys.forget(current_user.id)
     now = int(datetime.utcnow().replace(tzinfo=timezone.utc).timestamp())
-    ends = int(jwt.get_unverified_claims(token).get("exp") or now + 366 * 86400)
+    ends = int(unverified_claims(token).get("exp") or now + 366 * 86400)
     db.query(EndedSession).filter(EndedSession.ends < now).delete()
     if db.get(EndedSession, _digest(token)) is None:
         db.add(EndedSession(digest=_digest(token), ends=ends))
@@ -509,7 +515,7 @@ def change_password(
     db: Session = Depends(get_db)
 ):
     if netguard.is_phone_request():
-        raise HTTPException(status_code=403, detail="This can only be done in the StarkLLM window on this PC.")
+        raise HTTPException(status_code=403, detail="This can only be done in the StarkLLM window on this computer.")
     if not _no_password_yet(current_user) and not verify_password(req.current_password, current_user.hashed_password):
         raise HTTPException(status_code=403, detail="The current password is not correct.")
     current_user.hashed_password = get_password_hash(req.new_password)

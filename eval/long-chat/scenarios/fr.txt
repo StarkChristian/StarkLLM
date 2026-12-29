@@ -45,6 +45,7 @@ P> Petite vérification : quel loyer t'ai-je donné pour le nouvel appartement ?
 > Je voudrais peindre la chambre en vert foncé. Que disait la lettre à ce sujet ?
 # fact
 = demand | accord | autorisation
+! ne mentionne pas | ne mentionne rien | pas mentionné | ne dit rien | ne précise pas | ne parle pas | aucune mention | n'indique pas | ne fait pas mention
 > Peux-tu m'expliquer comment purger un radiateur ? Il est froid en haut.
 > Le lave-linge fait 60 cm de large et l'espace dans la nouvelle salle de bains 58 cm. Est-ce que ça rentre ?
 # calculation

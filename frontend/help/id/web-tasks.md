@@ -46,7 +46,7 @@ Kelola tugas-tugas ini di **Pengaturan** > **Privasi dan izin**, di bawah **Tuga
 Pertama, aktifkan **Tampilkan terminal di menu +** di **Pengaturan** > **Privasi dan izin**. Lalu buka menu **+** di chat, pilih **Terminal** di bawah **Mode** dan pilih sebuah folder proyek (bukan seluruh drive, folder pengguna Anda atau folder sistem). StarkLLM lalu dapat membaca dan mengubah file di dalamnya serta menjalankan perintah di sana. Ini juga berfungsi dalam mode Offline, tetapi tidak dalam mode Rahasia.
 
 - Setiap perubahan file menampilkan perubahannya lebih dulu: **Terapkan perubahan ini**, **Terapkan semua perubahan dalam tugas ini** atau **Jangan ubah**.
-- Setiap perintah bertanya: **Jalankan sekali**, **Izinkan perintah ini untuk tugas ini** atau **Jangan jalankan**. Beberapa perintah yang hanya melihat dijalankan tanpa bertanya.
+- Setiap perintah bertanya: **Jalankan sekali** atau **Jangan jalankan**. Hanya untuk `git status`, `git diff`, `git log`, `git show`, dan `git branch` ada juga **Izinkan perintah ini untuk tugas ini**. Tes, skrip, perintah yang memakai internet, dan perintah berantai (beberapa perintah dalam satu baris) bertanya setiap kali. Pertanyaan menampilkan perintah persis seperti yang dijalankan: karakter yang tidak terlihat ditulis sebagai `⟨U+200B⟩`, dan setiap bagian perintah berantai ditampilkan di barisnya sendiri. Beberapa perintah yang hanya melihat dijalankan tanpa bertanya.
 - StarkLLM mungkin bertanya sekali lagi di jendela tersendiri. Jika Anda tidak melihatnya, klik StarkLLM di bilah tugas.
 - Setelah tugas selesai, **Urungkan perubahan file** mengembalikan file seperti semula. Perubahan yang dibuat oleh perintah, seperti paket yang diinstal, tidak diurungkan.
 

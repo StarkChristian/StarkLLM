@@ -74,7 +74,22 @@
    "title": "درخواست معافیت از هزینهٔ رادیو و تلویزیون (Rundfunkbeitrag)",
    "do": "کسی که بعضی کمک‌هزینه‌ها را می‌گیرد (مثلاً Grundsicherungsgeld، کمک اجتماعی یا BAföG) می‌تواند درخواست معافیت از این هزینه بدهد. در rundfunkbeitrag.de ببینید آیا کمک‌هزینه‌ای که می‌گیرید در فهرست هست. معافیت خودکار نیست: فرم را در rundfunkbeitrag.de پر کنید، چاپ کنید، امضا کنید و همراه کپی نامهٔ تصمیم بفرستید. با BAföG یا کمک تحصیلی دیگر، فقط اگر با پدر و مادرتان زندگی نکنید.",
    "why": "معافیت از زمان شروع کمک‌هزینهٔ شما آغاز می‌شود. زمان گذشته حداکثر تا ۳ سال پیش از درخواست حساب می‌شود."
+  },
+  "ru": {
+   "title": "Попросить об освобождении от взноса за радио и телевидение (Rundfunkbeitrag)",
+   "do": "Люди, получающие определённые пособия (например, Grundsicherungsgeld, социальную помощь или BAföG), могут попросить об освобождении от взноса. Проверьте на rundfunkbeitrag.de, есть ли ваше пособие в списке. Освобождение не наступает автоматически: заполните форму на rundfunkbeitrag.de, распечатайте, подпишите и отправьте вместе с копией решения. При BAföG или другой помощи на обучение — только если вы не живёте с родителями.",
+   "why": "Освобождение начинается с начала выплаты вашего пособия. Прошедшее время учитывается не более чем за 3 года до вашего заявления."
+  },
+  "hi": {
+   "title": "प्रसारण शुल्क से छूट माँगें (Rundfunkbeitrag)",
+   "do": "जिन लोगों को कुछ ख़ास सरकारी मदद मिलती है (जैसे Grundsicherungsgeld, सामाजिक सहायता या BAföG), वे शुल्क से छूट माँग सकते हैं। rundfunkbeitrag.de पर देखें कि आपकी मदद सूची में है या नहीं। छूट अपने-आप नहीं मिलती: rundfunkbeitrag.de पर फ़ॉर्म भरें, उसे प्रिंट करें, हस्ताक्षर करें और फ़ैसले की कॉपी के साथ भेजें। BAföG या पढ़ाई-ट्रेनिंग की दूसरी मदद के मामले में, सिर्फ़ तभी जब आप अपने माता-पिता के साथ नहीं रहते।",
+   "why": "छूट तब से शुरू होती है जब से आपकी मदद शुरू होती है। पहले का समय आपके आवेदन से ज़्यादा से ज़्यादा 3 साल पीछे तक गिना जाता है।"
+  },
+  "id": {
+   "title": "Ajukan pembebasan dari iuran penyiaran (Rundfunkbeitrag)",
+   "do": "Orang yang menerima tunjangan tertentu (misalnya Grundsicherungsgeld, bantuan sosial, atau BAföG) dapat mengajukan pembebasan dari iuran ini. Periksa di rundfunkbeitrag.de apakah tunjangan Anda ada dalam daftar. Pembebasan tidak terjadi secara otomatis: isi formulir di rundfunkbeitrag.de, cetak, tanda tangani, lalu kirim bersama salinan surat keputusan. Dengan BAföG atau bantuan pendidikan lain, hanya jika Anda tidak tinggal bersama orang tua.",
+   "why": "Pembebasan dimulai saat tunjangan Anda dimulai. Waktu sebelumnya dihitung paling lama 3 tahun ke belakang sejak permohonan Anda."
   }
  },
- "text_hash": "sha256:91f69757b0e56fbfe6e5079e00dd3421503cb1bc0122985d873c852445355bd4"
+ "text_hash": "sha256:a4bec0f34b22e2fb045767e7ace89a1930523c4b73ef850d7218125fbbc7f3e7"
 }

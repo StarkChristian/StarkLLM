@@ -1,7 +1,11 @@
 # Connections: StarkLLM and other apps through MCP
 
-Settings › **Connections** lets a non-technical user connect StarkLLM to popular apps (Blender, ComfyUI, Obsidian,
-Zotero, Home Assistant ...) with a few clicks. Each connection is an MCP server (Model Context Protocol). StarkLLM
+The **Connections** page (its own item in the sidebar of the desktop app) lets a non-technical user connect StarkLLM to
+popular apps (Blender, ComfyUI, Obsidian, Zotero, Home Assistant ...) with a few clicks. It lists the checked catalog
+that comes with StarkLLM, searched on the PC (nothing is sent), with groups, the marks of where each entry works
+(Windows, Mac, phone: now, later, not on that system) and a switch for only what works on this computer. Entries of
+another system are shown, marked, and cannot be installed there. Settings › Connections keeps `.mcpb` files, the call
+log and the stop for all connections, with a button to the page. Each connection is an MCP server (Model Context Protocol). StarkLLM
 installs it with runtimes it brings itself, so the user installs nothing, and runs it with the same rules as Settings ›
 Local Tools: every tool starts switched off, every call asks the user first.
 
@@ -16,17 +20,23 @@ Local Tools: every tool starts switched off, every call asks the user first.
 | Obsidian's own certificate, pinned | `desktop/pinned-https.js` |
 | StarkLLM's own OBS connector | `desktop/connectors/obs-mcp.js` |
 | Electron glue (IPC, dialogs, installation) | `desktop/connections.js`, `desktop/mcp.js` |
+| The page, its install sheet and form | `frontend/src/components/ConnectionsDirectory.jsx`, `ConnectionsInstall.jsx` |
 | Settings page, tool card | `frontend/src/components/ConnectionsPanel.jsx`, `McpServers.jsx`, `ToolCallCard.jsx` |
 | Tests | `desktop/test/connections.test.js`, `frontend/tests/connections.test.mjs` |
 
 ## What happens on "Install"
 
-1. The page shows the card (what it does, publisher, licence, last update, "works offline" / "home network"), the
-   steps the user does in the other app, and a form generated from the entry's fields (folder picker, secret, address,
-   number, checkbox). An "advanced" entry (Windows control) shows its warning and needs a tick first.
+1. The page opens a sheet (who made it, where it runs, what it can reach, keys, what is downloaded from where, where it
+   works, the fixed version, the licence), the steps the user does in the other app, and a form generated from the
+   entry's fields (folder picker, secret, address, number, checkbox). An "advanced" entry (Windows control) shows its
+   warning and needs a tick first.
 2. The desktop app checks the answers (`applyForm`): required fields, absolute folders, addresses on this PC (or, for
-   Home Assistant only, on the home network), never `0.0.0.0`.
-3. It runs the pinned package through the bundled runtime, every step announced to netguard as `connection_install`
+   Home Assistant, Paperless-ngx and Nextcloud, on the home network; for Nextcloud also on the internet, only with
+   https), never `0.0.0.0`.
+3. The desktop app then asks once more in the system's own window (`native-confirm.js`): an advanced entry and one that
+   may change files with their own questions, every other one with `installEntry` (publisher, not made by StarkLLM, the
+   package and its host, or the address, and the folders). No answer, no installation.
+4. It runs the pinned package through the bundled runtime, every step announced to netguard as `connection_install`
    (refused while "Fully offline" is on):
    * Python servers: `uv tool install --force --python <python.exe> <package>==<version>`, each in
      a folder of its own, `<profile>/connections/uv/t/<id>` (Excel and Word are one package: in a shared folder the second
@@ -38,12 +48,12 @@ Local Tools: every tool starts switched off, every call asks the user first.
    * Node servers: the bundled `node.exe` with npm: `npm install --prefix <profile>/connections/npm/<id> --ignore-scripts
      <package>@<version>`;
    * StarkLLM's own connectors (OBS) need no download: Electron runs them as Node.
-4. Setup commands of the entry run once (Blender: `install-addon`; GIMP: `install-plugin`; DaVinci Resolve:
+5. Setup commands of the entry run once (Blender: `install-addon`; GIMP: `install-plugin`; DaVinci Resolve:
    `setup --clients manual`, which prepares its helper and does not touch other AI apps).
-5. Secrets go to Windows Credential Manager (Web credentials, resource "StarkLLM Connections", user
+6. Secrets go to Windows Credential Manager (Web credentials, resource "StarkLLM Connections", user
    `<connection>/<field>`). `mcp-servers.json` holds only that name. They are read when the server starts and passed in
    its environment (or as an HTTP header); never on a command line, never in a file.
-6. The server starts, its tools are listed, **all switched off**, and their name, description and input schema are pinned
+7. The server starts, its tools are listed, **all switched off**, and their name, description and input schema are pinned
    (SHA-256 of a canonical JSON).
 
 Uninstall (Remove) stops the server, deletes its secrets, its npm, data or bundle folder, and `uv tool uninstall` when
@@ -75,17 +85,28 @@ Add an object to `entries` in `desktop/connections/catalog.json`; `node --test t
 | `status` | `ready` (can be installed) or `planned` (shown, not installable) |
 | `name` | a brand name (string) or `{ en, de, es, fr, it, tr }` |
 | `description`, `needsApp`, `steps[]`, `advancedWarning` | six languages each, formal address (Sie, usted, vous, Lei, siz) |
-| `category` | `files`, `notes`, `research`, `home`, `3d`, `images`, `video`, `developer`, `office`, `system` |
+| `category` | `files`, `documents`, `notes`, `research`, `mail`, `calendar`, `home`, `automation`, `3d`, `images`, `video`, `developer`, `office`, `system`; the page groups them |
+| `platforms` | required: the systems it is offered on, `win32`, `darwin`, `linux`. The page shows the others marked |
+| `tags` | required: words from `TAGS` in `connections-core.js` (`documents`, `pdf`, `letters`, `mail`, `photos` ...), each once. The page searches them in its own language too |
 | `publisher`, `license`, `lastUpdate` (YYYY-MM-DD of the pinned release), `homepage` | shown on the card |
 | `network` | `offline` (this PC only), `lan` (needs a row in privacy-network.md and `allowLan`), `cloud` |
-| `package` | `{ runtime: "uv" \| "npm" \| "builtin" \| "none", name, version, bin, python, setup: [[args]], setupDownloads, pythonEnv }`; `version` must be **exact** (`2.4.1`, `2026.11.27`; never `^`, `~`, `latest`) |
+| `allowInternet` | the address field marked `internet` may also be a host on the internet, only with `https://` (else `needs-https`). Only for a program of its own (`stdio`) that is handed the address, with `allowLan` and a row in privacy-network.md (Nextcloud on the user's own server, D16c). The page shows "Home network or internet", the question before installing says that the address is on the internet, and the list of connections shows "on the internet" |
+| `package` | `{ runtime: "uv" \| "npm" \| "builtin" \| "none", name, version, bin, python, setup: [[args]], setupDownloads, setupPython, setupEnv, pythonEnv, dataDirEnv, sizeMb }`; `version` must be **exact** (`2.4.1`, `2026.11.27`, a pre-release such as `0.0.1a9`; never `^`, `~`, `latest`) |
+| `package.setupPython`, `setupEnv` | the setup steps run with the python of the entry's own uv environment (`setup: [["-P", "-c", "<code>"]]`), with variables for the setup only (Docling: `HF_HUB_OFFLINE=0` there, `1` when it runs) |
+| `package.setupDownloads` | where the setup downloads from: `pypi` or `huggingface` (`desktop/runtimes.js` `HOSTS`); announced to the network guard, named on the page and in the question before installing ([privacy-network.md](privacy-network.md) D15, D15b) |
+| `package.dataDirEnv` | one variable name or a list: each is set to the entry's data folder (`connections/data/<id>`), which is removed with its last connection (Docling: `HF_HOME`, `DOCLING_CACHE_DIR`, `CACHE_DIR`) |
+| `emptyResult` | `[{ tool, field?, minChars }]`: when the answer of the tool (or its JSON `field`) has fewer than `minChars` letters and digits (markup such as `<!-- image -->` does not count), the assistant gets a note in the language of StarkLLM instead: no text found, the pages may be scans, add the file to StarkLLM directly (`desktop/result-rules.js`) |
+| `package.sizeMb` | `{ download, disk }`, about how many MB are downloaded and taken on the PC (measured in CI); shown on the page and in the question before installing |
 | `transport` | `stdio` (a program) or `http` (Streamable HTTP; `url` on this PC, or on the LAN with `allowLan`) |
 | `args`, `env` | arguments and environment; `{field}` is replaced with the form's value. A secret is never an argument |
-| `fields[]` | `{ id, kind: folder \| secret \| url \| text \| number \| checkbox, label, hint, required, default, env, header, format, unlocks, lan }`; `label: "@folder"` uses a shared text from `texts` |
+| `fields[]` | `{ id, kind: folder \| secret \| url \| text \| number \| checkbox, label, hint, required, default, env, header, format, unlocks, lan, internet }`; `label: "@folder"` uses a shared text from `texts` |
 | `readOnlyByDefault` | write and exec tools stay locked until a checkbox with `"unlocks": "write"` is ticked |
 | `tiers` | `{ read: [...], write: [...], exec: [...] }`, names or `*` patterns. An exact name wins; among patterns the most dangerous tier wins |
 | `defaultTier` | the tier of a tool no rule names (`exec` when unsure) |
 | `blockedTools` | tools that can never be turned on (cloud, paid, raw API, shell) |
+| `argRules` | rules for single arguments (`desktop/arg-rules.js`): `[{ tool, arg, allow: "file-in-folders", as: "path" \| "file-uri", refuseTypes: [".mp3"], onlyTypes: [".pdf"], sniff: "no-audio-video" }]`; `onlyTypes`: only these endings; `sniff`: the first bytes must not be a sound or video file, whatever its ending. The argument must name a file inside the folders chosen for the connection (a path, or a `file:` address of this computer; links on the way are followed and checked); web addresses, `data:`, other computers and the refused endings are not given. The server gets the real path that was checked, as a path or a `file:` address. Needs a folder field. Kept with the installed connection (`rules.argRules`) |
+| `package.timezoneArg` | a flag such as `--local-timezone`: at each start StarkLLM adds it with this PC's time zone as an IANA name (`local-timezone.js`: ICU, else the Windows zone name mapped with CLDR's table, else UTC) |
+| `blockedOnline` | the online services those tools would use (a brand string or every language); the sheet says that its tools for them cannot be turned on. Only with `blockedTools` |
 | `untrustedOutput` | tools whose result is content from outside (notes, files, mail, web): see the chain rule below |
 
 Before adding: read the server's code (tools, what it connects to, telemetry and how to switch it off, whether it
@@ -116,8 +137,13 @@ On top of the yes in the chat (the tool card), the desktop app enforces (`tool-p
   off and marked "changed"; it can only be turned on again after "I have reviewed the changes" and
   the yes in a dialog that shows each changed tool's description and inputs, now and before.
 * **No 0.0.0.0.** A configuration with `0.0.0.0` or `::` in an argument, a variable or an address is refused (catalog,
-  form, Local Tools, bundles), and HTTP connections must be on this PC. The only exception is Home Assistant on the
-  home network, which shows "home network" and has its own row in privacy-network.md.
+  form, Local Tools, bundles), and HTTP connections must be on this PC. The exceptions are Home Assistant,
+  Paperless-ngx and Nextcloud on the home network, which show "home network" and have their rows in
+  privacy-network.md (D16, D16c); Nextcloud may also be on the internet, only with https (`allowInternet`).
+* **Argument rules.** A tool whose argument could name a file or a web address gets, where the catalog says so
+  (`argRules`), only a file inside the chosen folders; the check runs before the question of an exec tool, so the dialog
+  shows the path the server will get. A refused argument comes back to the model as a result ("Nothing was done") and
+  is in the call log.
 * **Chain rule.** When a tool marked `untrustedOutput` (or any tool of a bundle or a hand-added server) returned a
   result in a chat, an exec/send/delete tool in that chat needs a second tick ("I have checked the arguments") and shows
   where the content came from. The model never runs such a tool by itself after reading a note, a file or a web page.
@@ -165,6 +191,11 @@ bundled Node, `python` with the uv-managed Python 3.12, a `binary` must be insid
 | GIMP 3.2 | `gimp-mcp-plugin==0.6.0` (uv), `install-plugin`, `call_api` blocked | `install-plugin` needs GIMP's config folder (start GIMP once); not yet with the real app |
 | OBS Studio | StarkLLM's own connector (obs-websocket v5, port 4455, password in Credential Manager), seven tools | against a mock obs-websocket server (password handshake, all tools); started in Electron as Node; not yet with the real app |
 | Excel, Word | `mcp-office[com]==0.7.0` (uv), `excelmcp` / `wordmcp`, read-only unless allowed, `run_macro` blocked, `EXCEL_ENABLE_MACROS=false` | Windows only (COM); not yet tried |
+| Paperless-ngx | `paperless-ngx-mcp@3.6.1` (npm, Node 24), `PAPERLESS_PROFILE=organize` (no delete, mail, share or workflow tools), token in `PAPERLESS_API_KEY`, home network only, read-only by default; needs Paperless-ngx 3.6 | catalog, form and tiers; not yet with a real Paperless |
+| Nextcloud | `nextcloud-mcp-server==0.282.1` (uv), `run --transport stdio` with notes, calendar, contacts, files, Deck and Tables, app password in `NEXTCLOUD_PASSWORD`, home network or (only with https) the internet, read-only by default | catalog, form and tiers; not yet with a real Nextcloud |
+| Time | `mcp-server-time==2026.12.25` (uv), `--local-timezone` filled in by StarkLLM, three tools that read the clock | catalog and the time zone (a Windows zone name); not yet started |
+| MarkItDown | `markitdown-mcp==0.0.1a9` (uv), folder picker, `convert_to_markdown` with an argument rule: only documents inside the folder (a list of endings, no sound or video by content), handed over as a `file:` address; plugins off, `ORT_DISABLE_TELEMETRY=1` | catalog, rule and call against the test server; not yet installed for real |
+| Docling | `docling-mcp[local]==3.5.1` (uv); folder picker; `--transport stdio conversion generation`, `DOCLING_MCP_CONVERSION_MODE=local` (its default is a conversion service on the internet), read-only; `convert_directory_files_into_docling_document` blocked; the argument rule on `source` (documents inside the folder: no pictures, sound or video). Text recognition is off (`DOCLING_MCP_DO_OCR=false`): its models would be downloaded from another server the first time a scan is read; pages that are only a picture are not read, and for a document without text the assistant gets a note (`emptyResult`) instead of an empty answer. Its setup builds the pipeline the program uses and so fetches the models from Hugging Face into the data folder; then it runs with `HF_HUB_OFFLINE=1` | catalog, setup steps, question before installing; CI round on Windows and macOS (setup hosts, space measured from the outside, a PDF and a scanned PDF read with no network) |
 | Windows control (advanced) | `windows-mcp==0.9.0` (uv, Python 3.14), `serve --exclude-tools PowerShell,Registry,FileSystem`, `ANONYMIZED_TELEMETRY=false` | Windows only; not yet tried |
 
 Windows Credential Manager: the PowerShell script was run on Windows 11 for a read of a missing entry (loads the
@@ -207,6 +238,10 @@ Settings › Local Tools › **Your own n8n** (`desktop/n8n.js`, rules in `deskt
 the user's own n8n through n8n's built-in MCP server (`<address>/mcp-server/http`, turned on in n8n under
 Settings › AI › Instance level MCP; "Connect a client" → access token, or paste the mcpServers JSON n8n shows). StarkLLM never clicks n8n's web page for this, and it does not bundle, host or install n8n: the
 user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies no partnership.
+
+**Which n8n.** Use n8n 2.50.19 or newer, 3.7.5 or newer, or 3.8.1 or newer, and keep n8n up to date: older versions miss
+fixes from n8n's makers. The help page says the same (all languages). The versions named below (2.49.9, 3.5) are only
+the ones the tests and measurements were taken with; they are not a recommendation.
 
 - **Setup:** the address (default `http://127.0.0.1:5678`; the MCP address pasted from n8n works too) and one of two
   ways to sign in. `n8n.json` keeps only the address, the added hosts and which way (`auth`: `oauth` or `token`).

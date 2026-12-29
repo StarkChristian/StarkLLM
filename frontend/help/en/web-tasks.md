@@ -30,7 +30,7 @@ When the task is done, the answer stays in the chat. You can **Save this page to
 The large button **Open the browser** above the menu opens the browser window at any time. It also says when Lucy needs you; her question is in the chat.
 
 - Type a web address or a search at the top. Searches go to DuckDuckGo, and only when you press `Enter`.
-- You can open several tabs, keep pages under **Favourites** and find visited pages under **History**. Both are kept encrypted on this PC only.
+- You can open several tabs, keep pages under **Favourites** and find visited pages under **History**. Both are kept encrypted on this computer only.
 - The start page shows **Often used** and **Pick up where you left off**. **Clear history** empties both.
 
 The browser is off in **Offline** and **Confidential** mode.
@@ -46,7 +46,7 @@ Manage them in **Settings** > **Privacy and permissions**, under **Scheduled web
 First turn on **Show the terminal in the + menu** in **Settings** > **Privacy and permissions**. Then open the **+** menu in the chat, choose **Terminal** under **Modes** and choose a project folder (not a whole drive, your user folder or a system folder). StarkLLM can then read and change its files and run commands there. This also works in Offline mode, but not in Confidential mode.
 
 - Each change of a file shows the change first: **Apply this change**, **Apply all changes in this task** or **Do not change**.
-- Each command asks: **Run once**, **Allow this command for the task** or **Do not run**. A few commands that only look run without asking.
+- Each command asks: **Run once** or **Do not run**. Only for `git status`, `git diff`, `git log`, `git show` and `git branch` is there also **Allow this command for the task**. Tests, scripts, commands that use the internet and chained commands (several commands in one line) ask every time. The question shows the command exactly as it runs: characters that cannot be seen are written as `⟨U+200B⟩`, and each part of a chained command is listed on a line of its own. A few commands that only look run without asking.
 - StarkLLM may ask once more in a window of its own. If you do not see it, click StarkLLM in the taskbar.
 - After the task, **Undo the file changes** puts the files back. Changes made by commands, such as installed packages, are not undone.
 

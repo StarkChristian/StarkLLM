@@ -26,8 +26,8 @@ permissions:
   pull-requests: read   # which files a pull request changes (the hour-long scenario)
 
 concurrency:
-  group: desktop-mac-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # the official release of Ollama (github.com/ollama/ollama/releases), pinned
@@ -196,7 +196,7 @@ jobs:
             out/
             first-start.txt
           retention-days: 7
-          if-no-files-found: ignore
+          if-no-files-found: warn
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -279,4 +279,4 @@ jobs:
             out/
             result-*.txt
           retention-days: 7
-          if-no-files-found: ignore
+          if-no-files-found: warn

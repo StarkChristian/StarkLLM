@@ -30,7 +30,7 @@ Quando a tarefa termina, a resposta fica no chat. Você pode usar **Salvar esta 
 O botão grande **Abrir o navegador**, acima do menu, abre a janela do navegador a qualquer momento. Ele também avisa quando a Lucy precisa de você; a pergunta dela está no chat.
 
 - Digite um endereço da web ou uma pesquisa no topo. As pesquisas vão para o DuckDuckGo, e só quando você pressiona `Enter`.
-- Você pode abrir várias abas, guardar páginas em **Favoritos** e encontrar as páginas visitadas em **Histórico**. Os dois ficam guardados de forma criptografada somente neste PC.
+- Você pode abrir várias abas, guardar páginas em **Favoritos** e encontrar as páginas visitadas em **Histórico**. Os dois ficam guardados de forma criptografada somente neste computador.
 - A página inicial mostra **Usados com frequência** e **Continue de onde parou**. **Limpar histórico** esvazia os dois.
 
 O navegador fica desativado nos modos **Offline** e **Confidencial**.
@@ -46,7 +46,7 @@ Gerencie as tarefas em **Configurações** > **Privacidade e permissões**, em *
 Primeiro, ative **Mostrar o terminal no menu +** em **Configurações** > **Privacidade e permissões**. Depois, abra o menu **+** no chat, escolha **Terminal** em **Modos** e escolha uma pasta de projeto (não uma unidade inteira, sua pasta de usuário ou uma pasta do sistema). O StarkLLM pode então ler e alterar os arquivos dela e executar comandos ali. Isso também funciona no modo Offline, mas não no modo Confidencial.
 
 - Cada alteração em um arquivo mostra a alteração antes: **Aplicar esta alteração**, **Aplicar todas as alterações desta tarefa** ou **Não alterar**.
-- Cada comando pergunta: **Executar uma vez**, **Permitir este comando para a tarefa** ou **Não executar**. Alguns comandos que só consultam rodam sem perguntar.
+- Cada comando pergunta: **Executar uma vez** ou **Não executar**. Só para `git status`, `git diff`, `git log`, `git show` e `git branch` aparece também **Permitir este comando para a tarefa**. Testes, scripts, comandos que usam a internet e comandos encadeados (vários comandos em uma linha) perguntam sempre. A pergunta mostra o comando exatamente como ele roda: os caracteres invisíveis aparecem como `⟨U+200B⟩`, e cada parte de um comando encadeado aparece em uma linha própria. Alguns comandos que só consultam rodam sem perguntar.
 - O StarkLLM pode perguntar mais uma vez em uma janela própria. Se você não a vir, clique no StarkLLM na barra de tarefas.
 - Depois da tarefa, **Desfazer as alterações nos arquivos** devolve os arquivos ao estado anterior. Alterações feitas por comandos, como pacotes instalados, não são desfeitas.
 
