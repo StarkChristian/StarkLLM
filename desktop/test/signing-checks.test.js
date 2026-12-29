@@ -99,3 +99,14 @@ test('check-signed: one more allowed file can be named with its reason (SignPath
   const r = checkTree([dir], { inspect, extraUnsigned: [{ pattern: 'Uninstall StarkLLM.exe', reason: 'written during the build' }] });
   assert.strictEqual(r.failures.length, 0);
 });
+
+test('publisherName check: with a key read by signtool, the key must be a known pin', () => {
+  const { KEY_PINS } = require('../signer-pins');
+  const pkg = { build: { win: { signtoolOptions: { publisherName: ['Open Source Developer Christian Stark'] } } } };
+  const signed = (keyPin) => () => ({ state: 'valid', status: 'Valid', subject: 'CN=Open Source Developer Christian Stark, O=Open Source Developer', keyPin });
+  const known = checkPublisher('S.exe', pkg, signed(KEY_PINS[0]));
+  assert.ok(known.ok && /is known/.test(known.message));
+  const unknown = checkPublisher('S.exe', pkg, signed('b'.repeat(64)));
+  assert.ok(!unknown.ok && /not in desktop\/signer-pins\.js/.test(unknown.message) && /Key pins/.test(unknown.message));
+  assert.ok(!checkPublisher('S.exe', pkg, signed(null)).ok);
+});

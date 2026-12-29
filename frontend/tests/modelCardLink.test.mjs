@@ -31,7 +31,7 @@ test('an id is not found inside a longer id, and a sentence without ids stays on
 
 test('in every language each sentence about a model gives a link for every model it names', () => {
   const en = read('../src/utils/modelFitText.js') + read('../src/utils/modelLanguageText.js') + HUB;
-  const KEYS = [...new Set([...en.matchAll(/t\('((?:StarkLLM recommends|Keep your model|No AI model that fits on this PC writes \{language\} well|For web tasks, project folders|For questions about images)[^']*)'/g)].map((m) => m[1]))];
+  const KEYS = [...new Set([...en.matchAll(/t\('((?:StarkLLM recommends|Keep your model|No AI model that fits on this computer writes \{language\} well|For web tasks, project folders|For questions about images)[^']*)'/g)].map((m) => m[1]))];
   assert.equal(KEYS.length, 9, KEYS.join('\n'));
   const values = { model: isolate('qwen3:4b-instruct'), suggestion: isolate('gemma3:4b'), other: isolate('phi3.5:3.8b') };
   const names = ['qwen3:4b-instruct', 'gemma3:4b', 'phi3.5:3.8b', 'qwen3:4b'];

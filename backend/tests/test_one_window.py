@@ -86,7 +86,10 @@ def account(monkeypatch):
     db.commit()
     ws_id = ws.id
     db.close()
-    yield TestClient(app, headers={"Authorization": f"Bearer {create_access_token({'sub': name})}"}), ws_id, asked
+    client = TestClient(app, headers={"Authorization": f"Bearer {create_access_token({'sub': name})}"})
+    # memory is off in a new workspace until the user turns it on; this test needs its requests to the model
+    assert client.put(f"/api/v1/chat/memory/{ws_id}/settings", json={"memory": True}).json()["memory"] is True
+    yield client, ws_id, asked
     [s.clear() for s in stores]
 
 

@@ -31,4 +31,4 @@ Manches muss die KI wörtlich lesen, etwa eine Vertragsklausel oder eine genaue 
 
 - **Wann ein langer Chat zusammengefasst wird**: wie voll das Gedächtnis dafür sein muss (standardmäßig 75 %).
 - **Neueste Fragen, die wörtlich bleiben**: So viele Fragen mit ihren Antworten werden nie zusammengefasst (standardmäßig 3).
-- **Wie viel die KI auf einmal liest**: die Kontextgröße des aktuellen Modells. StarkLLM geht nie über das hinaus, was dieser PC dafür erlaubt. Größer heißt: Die KI liest mehr auf einmal, braucht aber mehr Arbeitsspeicher und antwortet langsamer.
+- **Wie viel die KI auf einmal liest**: die Kontextgröße des aktuellen Modells. StarkLLM geht nie über das hinaus, was dieser Computer dafür erlaubt. Größer heißt: Die KI liest mehr auf einmal, braucht aber mehr Arbeitsspeicher und antwortet langsamer.

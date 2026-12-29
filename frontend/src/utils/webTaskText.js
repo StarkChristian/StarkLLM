@@ -4,11 +4,11 @@ import { list } from './locale';
 // The desktop app reports why a web task or a step did not work in English (webtask-core.js, webtask.js): the known
 // texts are shown in the user's language; others (for example from Ollama) stay as they are.
 // a task wanted an address of this PC that is not allowed for it (webtask-core.js): the card offers the settings page
-const LOCAL_BLOCKED = /^The address (\S+) of this PC is blocked and was not opened\.$/;
+const LOCAL_BLOCKED = /^The address (\S+) of this (?:PC|computer) is blocked and was not opened\.$/;
 export const isLocalBlocked = (text) => LOCAL_BLOCKED.test(String(text || ''));
 
 const KNOWN = [
-  [LOCAL_BLOCKED, (m, tr) => tr('The address {address} is blocked: Lucy by StarkLLM does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.', { address: m[1], page: tr('Privacy and permissions'), section: tr('Local tools on this PC') })],
+  [LOCAL_BLOCKED, (m, tr) => tr('The address {address} is blocked: Lucy by StarkLLM does not open addresses of this computer, and an answer in the chat cannot allow it. You can allow a tool on this computer under Settings › {page} › “{section}”. Then start the task again and name the address.', { address: m[1], page: tr('Privacy and permissions'), section: tr('Local tools on this computer') })],
   [/^The task took longer than (\d+) minutes and was ended\.$/, (m, tr) => tr('The task took longer than {minutes} minutes and was ended.', { minutes: m[1] })],
   [/^The AI model did not choose a step three times in a row\.$/, (m, tr) => tr('The AI model did not choose a step three times in a row.')],
   [/^The AI model repeated the same step without getting further\./, (m, tr) => tr('The AI model repeated the same step without getting further. Try a larger model or describe the task differently.')],
@@ -21,7 +21,7 @@ const KNOWN = [
   [/^The AI model asked more than five times and was stopped\.$/, (m, tr) => tr('The AI model asked more than five times and was stopped.')],
   [/^The task was not finished in (\d+) steps\.$/, (m, tr) => tr('The task was not finished in {steps} steps.', { steps: m[1] })],
   [/^(\S+) was not opened because you did not allow it\.$/, (m, tr) => tr('{site} was not opened because you did not allow it.', { site: m[1] })],
-  [/^The AI model does not run on this PC\.$/, (m, tr) => tr('This AI model does not run on this PC, so it is not used for this task. Choose a local model in the model list.')],
+  [/^The AI model does not run on this (?:PC|computer)\.$/, (m, tr) => tr('This AI model does not run on this computer, so it is not used for this task. Choose a local model in the model list.')],
   [/^the page did not answer$/, (m, tr) => tr('the page did not answer')],
   [/^the click did not reach the page and nothing was pressed; the browser window may be covered or minimised$/,
     (m, tr) => tr('the click did not reach the page and nothing was pressed; the browser window may be covered or minimised')],
@@ -105,7 +105,13 @@ const some = (x) => (Array.isArray(x) ? x.filter((v) => typeof v === 'string' &&
 export function webTaskFactLines(facts, tr = t) {
   if (!facts || typeof facts !== 'object') return [];
   const out = [];
-  // first: the model wrote its answer as text twice instead of finishing the task (desktop/webtask-core.js, #641)
+  // the task stopped at a step that is always the user's (desktop/webtask-userstep.js): paying, buying, money transfers,
+  // card, bank or sign-in data
+  const userStep = facts.userStep && typeof facts.userStep.text === 'string' ? plain(facts.userStep.text) : '';
+  if (userStep) out.push(tr('Lucy stopped before a step you do yourself: {step}. Paying, buying, money transfers and signing in are always your own steps.', { step: quoted([userStep]) }));
+  // a step without a name of its own (Enter in a field, a button without a name): the sentence without it
+  else if (facts.userStep && facts.userStep.kind) out.push(tr('Lucy stopped before a step you do yourself. Paying, buying, money transfers and signing in are always your own steps.'));
+  // then: the model wrote its answer as text twice instead of finishing the task (desktop/webtask-core.js, #641)
   if (facts.answer === 'incomplete') out.push(tr('Incomplete answer: the AI model replied with text instead of finishing the task step by step, so this answer may be missing parts and was not checked. Please check it before you rely on it.'));
   // then: the task was to create or save something, and the page shows no evidence of it (desktop/webtask-evidence.js)
   if (facts.saved === 'unconfirmed') out.push(tr('Not confirmed: StarkLLM read the page again after the last step and found no sign that anything was saved or created (no saved note, not in a list, no new address). Please check it in the browser window.'));
@@ -123,7 +129,7 @@ export function webTaskFactLines(facts, tr = t) {
   // numbers of the answer that no page of the task showed, and when the pages were read, by the app's clock (16 Dec 2026)
   if (some(facts.unverified).length) out.push(tr('Not found on the pages this task read: {items}. These values may be wrong: please check them.', { items: quoted(some(facts.unverified)) }));
   const at = typeof facts.seenAt === 'string' ? new Date(facts.seenAt) : null;
-  if (at && !Number.isNaN(at.getTime())) out.push(tr('Read on the pages at {time} (the clock of this PC).', { time: at.toLocaleString(facts.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' }) }));
+  if (at && !Number.isNaN(at.getTime())) out.push(tr('Read on the pages at {time} (the clock of this computer).', { time: at.toLocaleString(facts.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' }) }));
   return out;
 }
 
@@ -133,7 +139,7 @@ export function webTaskFactLines(facts, tr = t) {
 const ABOVE = ['unconfirmed', 'notsent', 'nosuccess'];
 export function webTaskFactParts(facts, tr = t) {
   const lines = webTaskFactLines(facts, tr);
-  const first = facts ? (facts.answer === 'incomplete' ? 1 : 0) + (ABOVE.includes(facts.saved) ? 1 : 0) + (facts.injection ? 1 : 0) : 0;
+  const first = facts ? (facts.userStep && ((typeof facts.userStep.text === 'string' && plain(facts.userStep.text)) || facts.userStep.kind) ? 1 : 0) + (facts.answer === 'incomplete' ? 1 : 0) + (ABOVE.includes(facts.saved) ? 1 : 0) + (facts.injection ? 1 : 0) : 0;
   return { above: lines.splice(0, first).map((line) => `${line}\n\n`).join(''), lines };
 }
 
@@ -143,7 +149,7 @@ export function webTaskFactParts(facts, tr = t) {
 export function modelNoToolsText(model, installed = []) {
   const text = t('The AI model {model} cannot use tools, so it cannot do this task. Please choose a local model that can use tools, with 14B or more, for example qwen3:14b. StarkLLM does not download a model by itself.', { model: String(model || '') });
   const have = (Array.isArray(installed) ? installed : []).map(String).filter(Boolean).slice(0, 3);
-  return have.length ? `${text} ${t('Already on this PC and suitable: {models}.', { models: list(have) })}` : text;
+  return have.length ? `${text} ${t('Already on this computer and suitable: {models}.', { models: list(have) })}` : text;
 }
 
 // How well an installed model suits web tasks (desktop/webtask-model.js: suitability), for the badge in the model list:
@@ -160,7 +166,7 @@ export function webTaskFitText(fit) {
 export function webTaskModelHint({ model, fit, stronger } = {}) {
   if (!model || (fit !== 'limited' && fit !== 'unsuitable')) return '';
   const first = fit === 'unsuitable' ? t('{model} is not suitable for web tasks.', { model: String(model) }) : t('{model} can do only simple web tasks.', { model: String(model) });
-  return stronger ? `${first} ${t('{model} is already on this PC and suits web tasks better.', { model: String(stronger) })}` : first;
+  return stronger ? `${first} ${t('{model} is already on this computer and suits web tasks better.', { model: String(stronger) })}` : first;
 }
 
 // A model with tools under about 14B: the user is told once that it may go in circles, and decides
