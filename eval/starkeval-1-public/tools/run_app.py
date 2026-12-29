@@ -10,6 +10,7 @@ follows). Rows have the format of run_ollama.py answer, so tools/score.py scores
 config (the label of the engine's switches, given by the caller), warnings and sources of the answer.
 
 Resumable: (lang, id) already in --out is skipped; the workspace ids are kept in <out>.ws.json and reused.
+--part K/N asks only part K of N (tools/parts.py); every row records the part and the CPU model it ran on.
 Only the standard library; the hidden split is never used here (public documents and dev/train questions only).
 The engine's secret is read from an environment variable and never printed.
 """
@@ -29,6 +30,7 @@ import uuid
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import kitlib as K  # noqa: E402
+import parts as P  # noqa: E402
 
 
 class Api:
@@ -141,6 +143,7 @@ def main(argv=None):
     ap.add_argument("--split", choices=["dev", "train", "public"], default="dev")
     ap.add_argument("--config", required=True, help="label of the engine switches of this run, e.g. base or B")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--part", default="", help="K/N: only part K of N of each language's questions (follow-ups stay with their question)")
     ap.add_argument("--pause", type=float, default=0.5)
     ap.add_argument("--settle", type=int, default=0, help="seconds to wait after the documents are read (background cards)")
     ap.add_argument("--ollama", default="http://127.0.0.1:11434",
@@ -148,6 +151,8 @@ def main(argv=None):
     ap.add_argument("--no-model-gate", action="store_true", help="only for a model server without /api/ps")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
+    P.parse_part(a.part)
+    cpu = P.cpu_model()
     secret = os.environ.get(a.secret_env, "")
     if not secret:
         sys.exit("set the engine's secret in %s first" % a.secret_env)
@@ -165,6 +170,7 @@ def main(argv=None):
             files = sorted(fn for fn in K.blueprints(a.kit, lang, ("public",)) if K.doc_text(a.kit, "public", lang, fn))
             _, qs = K.questions(a.kit, lang, ("public",))
             qs = [q for q in qs if a.split == "public" or q.get("split") == a.split]
+            qs = P.pick_part(qs, a.part)
             if not [q for q in qs if (lang, q["id"]) not in done]:
                 continue
             if lang not in wsmap:
@@ -179,7 +185,8 @@ def main(argv=None):
                 if q.get("followup_of") in chats:
                     body["chat_id"] = chats[q["followup_of"]]
                 row = {"lang": lang, "id": q["id"], "set": "bank", "split": q["split"], "model": a.model,
-                       "config": a.config, "question": q["question"], "run_date": run_date, "err": ""}
+                       "config": a.config, "question": q["question"], "run_date": run_date, "err": "",
+                       "part": a.part or "1/1", "cpu": cpu}
                 t0 = time.time()
                 try:
                     r = api.call("POST", "/api/v1/chat/", body)
