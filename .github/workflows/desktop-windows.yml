@@ -6,9 +6,10 @@ name: Desktop app (Windows)
 
 on:
   push:
-    branches: [main, 'ci/**']
+    branches: [main]
     paths: ['desktop/**', 'backend/**', 'frontend/**', 'docker-compose.yml', '.github/workflows/desktop-windows.yml']
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths: ['desktop/**', 'backend/**', 'frontend/**', 'docker-compose.yml', '.github/workflows/desktop-windows.yml']
   workflow_dispatch:
 
@@ -19,6 +20,7 @@ concurrency:
 
 jobs:
   build-and-smoke-test:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft   # drafts: Checks only; runs when ready
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
@@ -139,6 +141,17 @@ jobs:
           if (-not $app.HasExited) { throw 'the running app was not closed by the update' }
           "updated over the failing uninstaller"
 
+      # the engine's logs as they are at the end, also when a step failed (the start step copies engine.log only when it
+      # got that far)
+      - name: Keep the engine logs
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force engine-logs | Out-Null
+          foreach ($f in 'engine.log', 'engine-native.log') { $p = Join-Path $env:APPDATA "StarkLLM\$f"; if (Test-Path $p) { Copy-Item $p engine-logs/ } }
+          Get-ChildItem engine-logs | Format-Table Name, Length | Out-String
+          if ('${{ job.status }}' -ne 'success') { Get-ChildItem engine-logs -File | ForEach-Object { "--- $($_.Name)"; Get-Content $_.FullName -Tail 60 } }
+
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
@@ -150,3 +163,4 @@ jobs:
             smoke.png
             update-stuck.png
             engine.log
+            engine-logs/

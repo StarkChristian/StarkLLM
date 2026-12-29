@@ -100,9 +100,9 @@ struct ReviewTests {
             return url
         }
         func refused(_ url: URL) -> UploadFile.Refused? { do { try UploadFile.from(url).delete(); return nil } catch { return .of(error) } }
-        #expect(refused(try put("empty.pdf", Data())) == .unreadable)
-        #expect(refused(try put("noextension")) == .unreadable)
-        #expect(refused(try put("x.zip")) == .unreadable)
+        #expect(refused(try put("empty.pdf", Data())) == .empty)
+        #expect(refused(try put("noextension")) == .type)
+        #expect(refused(try put("x.zip")) == .type)
         #expect(refused(try put("no-picture.heic")) == .unreadable)
         let large = try put("large.pdf")
         let handle = try FileHandle(forWritingTo: large)

@@ -20,8 +20,8 @@ Do this only after StarkLLM 2.9.0 is published: nothing here changes the app.
 - [ ] The Play Console account is verified and the app `com.starkllm.app` exists (name, default language English).
 - [ ] **The store texts match the app** (checked against the code on the day of the change): home and away from home
       (direct or through the relay, only when switched on per phone, StarkLLM 2.6.0 or later on the PC), 25 themes
-      (`ui/Themes.kt`), eleven languages (`res/xml/locales_config.xml`), "no cloud storage". Read them once more against
-      the app version you upload, and change them in all eleven languages if the app changed since.
+      (`ui/Themes.kt`), twelve languages (`res/xml/locales_config.xml`), "no cloud storage". Read them once more against
+      the app version you upload, and change them in all twelve languages if the app changed since.
 - [ ] Testers need a **Windows PC with StarkLLM 2.4.0 or later** and must be on the same home network as the phone when
       they pair (pairing is never possible through the relay). Choose testers who can do this, or give them the installer
       from `www.starkllm.com`. This is the hardest part of reaching 12.
@@ -92,7 +92,10 @@ Owner decision (24 Dec 2026): the testers are the owner's own acquaintances. No 
 Send this list to testers. Day numbers are suggestions; the point is to use the app on different days.
 
 1. **Day 1, pairing.** On the PC: StarkLLM > Settings > Phone > turn on > "Show QR code". On the phone: scan it. The phone
-   and PC must be on the same home network. Check the top bar says "Connected".
+   and PC must be on the same home network. The PC then asks whether the phone may connect: click "Allow" (if the phone
+   shows a six-digit code, check that the PC shows the same one). Check the top bar says "Connected".
+   A new phone may only ask questions at first. Before step 3, on the PC: Settings > Phone > your phone > "This phone
+   may:" > "Ask and send documents". Without it, sending a letter or marking a deadline as done is refused.
 2. **Ask a question** about a document; watch the answer arrive and open "Sources of this answer".
 3. **Send a letter**: take a photo of a letter (or share a PDF from another app); ask about it.
 4. **Deadlines page**: open it, mark one as done, "Add to calendar".
@@ -155,13 +158,15 @@ the release bundle. Without a paired PC the app shows the "Connect to your PC" s
 provide one of these (**owner to decide**), and write it into **App access > Add instructions** (no password is needed by
 the app itself; there is no login):
 
-1. **A video** (public or unlisted link) of the full flow: PC window with "Show QR code", scanning, a question and its
-   answer, the deadlines page, the widget. Say clearly: "The app is a companion for StarkLLM on a Windows PC and needs a
+1. **A video** (public or unlisted link) of the full flow: PC window with "Show QR code", scanning, "Allow" on the PC,
+   setting "This phone may:" to "Ask and send documents", a question and its answer, sending a letter, the deadlines
+   page, the widget. Say clearly: "The app is a companion for StarkLLM on a Windows PC and needs a
    paired PC; here is a video of it working."
 2. And/or **a PC left running** that a reviewer can use: not possible through the relay, because pairing works only on the
    same home network. So a remote test PC is not an option; the video is.
 3. Text for the form, for example: "The app is the phone companion of a desktop program (StarkLLM, Windows). All features
-   need a PC paired by scanning a QR code on the same Wi-Fi. There is no account or login. Video: <link>. Download of the
+   need a PC paired by scanning a QR code on the same Wi-Fi and allowed on the PC; a new phone may only ask until the PC
+   lets it send documents. There is no account or login. Video: <link>. Download of the
    desktop program: www.starkllm.com."
 
 If Google asks for more, the honest answer is that review needs a Windows PC with StarkLLM on the same network as the

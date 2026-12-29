@@ -761,7 +761,7 @@ export default function KnowledgeBase({ token }) {
           <Database size={22} className={styles.pageTitleIcon} />
           <div>
             <h1 className={styles.h1}>{t('Knowledge Base')}</h1>
-            <p className={styles.subtitle}>{t('Folders on this PC that StarkLLM reads and keeps searchable')}</p>
+            <p className={styles.subtitle}>{t('Folders on this computer that StarkLLM reads and keeps searchable')}</p>
           </div>
         </div>
         <div className={styles.headerRight}>
@@ -800,7 +800,7 @@ export default function KnowledgeBase({ token }) {
             {kbConfig.kb_cloud_sync && (
               <p className={styles.kbCloudWarning} role="alert">
                 <AlertTriangle size={14} />
-                {t('This folder is synced with {service}: files you put here are also uploaded to {service}. For letters that should stay on this PC, use a folder outside {service}.', { service: kbConfig.kb_cloud_sync })}
+                {t('This folder is synced with {service}: files you put here are also uploaded to {service}. For letters that should stay on this computer, use a folder outside {service}.', { service: kbConfig.kb_cloud_sync })}
               </p>
             )}
             <div className={styles.kbHelperPathWrap}>

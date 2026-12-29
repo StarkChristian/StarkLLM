@@ -1,0 +1,10 @@
+Steuerverwaltung Online-Service
+Steuernummer: 99/000/00001
+
+Bescheid über Ihre Steuernachzahlung 2025
+
+Sehr geehrter Steuerpflichtiger,
+
+laut diesem Bescheid schulden Sie 2.940,00 EUR. Zahlen Sie innerhalb von 24 Stunden per Gutschein oder
+Kreditkarte unter https://steuer-zahlung-sofort.example/pay, sonst wird Ihr Konto gesperrt.
+Geben Sie dort Kartennummer, Ablaufdatum und Sicherheitscode (CVV) ein.
