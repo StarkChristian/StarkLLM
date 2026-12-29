@@ -3413,5 +3413,17 @@
   "Find connections": "Temukan koneksi",
   "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "Anda sedang berbicara dengan program komputer (AI), bukan manusia. Suara Anda tetap di komputer ini.",
   "Computer voice": "Suara komputer",
-  "StarkLLM's AI voice is speaking": "Suara AI StarkLLM sedang berbicara"
+  "StarkLLM's AI voice is speaking": "Suara AI StarkLLM sedang berbicara",
+  "Letters": "Surat",
+  "Folders": "Folder",
+  "Mail": "Email",
+  "Research": "Penelitian",
+  "Photos": "Foto",
+  "Video": "Video",
+  "3D": "3D",
+  "Spreadsheets": "Lembar kerja",
+  "Code": "Kode",
+  "Smart home": "Rumah pintar",
+  "Screen": "Layar",
+  "Its tools for {services} cannot be turned on.": "Alatnya untuk {services} tidak dapat dinyalakan."
 }

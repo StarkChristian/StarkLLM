@@ -683,6 +683,29 @@ test('the Connections page gets every entry with where it works; one of another 
   assert.match(src, /if \(!entry \|\| entry\.status !== 'ready' \|\| !core\.onPlatform\(entry\)\) return \{ error: 'unknown' \};/, 'one of another system cannot be installed here');
 });
 
+test('every entry names its systems and its tags; blocked online services are named in every language', () => {
+  for (const e of catalog.entries) {
+    assert.ok(Array.isArray(e.platforms) && e.platforms.length, `${e.id}: platforms`);
+    assert.ok(e.tags.length && e.tags.every((t) => core.TAGS.includes(t)), `${e.id}: tags`);
+  }
+  const bad = (change) => { const c = JSON.parse(JSON.stringify(catalog)); change(c.entries.find((e) => e.id === 'zotero')); return core.validateCatalog(c); };
+  assert.ok(bad((e) => { delete e.platforms; }).some((m) => /zotero: platforms/.test(m)), 'no platforms: an error');
+  assert.ok(bad((e) => { e.tags = []; }).some((m) => /zotero: tags/.test(m)));
+  assert.ok(bad((e) => { e.tags = ['pdf', 'pdf']; }).some((m) => /zotero: tags/.test(m)), 'twice');
+  assert.ok(bad((e) => { e.tags = ['letters-and-more']; }).some((m) => /zotero: tags/.test(m)), 'a word that is not in the list');
+  assert.ok(bad((e) => { e.blockedTools = []; }).some((m) => /zotero: blockedOnline/.test(m)), 'blocked services need blocked tools');
+  assert.ok(bad((e) => { e.blockedOnline = { en: 'x', de: 'y' }; }).some((m) => /zotero: blockedOnline/.test(m)), 'every language');
+  // the page gets the tags and the blocked services in its language
+  const fa = core.catalogView(catalog, 'fa', 'win32', { all: true });
+  const blender = fa.find((e) => e.id === 'blender');
+  assert.deepEqual(blender.tags, ['3d', 'images']);
+  assert.equal(blender.blockedOnline, catalog.entries.find((e) => e.id === 'blender').blockedOnline.fa);
+  assert.equal(fa.find((e) => e.id === 'zotero').blockedOnline, 'scite');
+  assert.equal(fa.find((e) => e.id === 'obsidian').blockedOnline, '', 'nothing blocked online: nothing said');
+  // only entries that block online tools name them
+  for (const e of catalog.entries.filter((x) => x.blockedOnline)) assert.ok(e.blockedTools.length, e.id);
+});
+
 test('entries for Windows programs are offered on Windows only', () => {
   const ids = (platform) => core.catalogView(catalog, 'en', platform).map((e) => e.id);
   assert.deepEqual(ids('win32'), catalog.entries.map((e) => e.id), 'Windows shows everything');

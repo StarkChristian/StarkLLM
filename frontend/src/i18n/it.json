@@ -3413,5 +3413,17 @@
   "Find connections": "Trova connessioni",
   "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "Sta parlando con un programma per computer (IA), non con una persona. La Sua voce resta su questo computer.",
   "Computer voice": "Voce computerizzata",
-  "StarkLLM's AI voice is speaking": "Sta parlando la voce di IA di StarkLLM"
+  "StarkLLM's AI voice is speaking": "Sta parlando la voce di IA di StarkLLM",
+  "Letters": "Lettere",
+  "Folders": "Cartelle",
+  "Mail": "Posta",
+  "Research": "Ricerca",
+  "Photos": "Foto",
+  "Video": "Video",
+  "3D": "3D",
+  "Spreadsheets": "Fogli di calcolo",
+  "Code": "Codice",
+  "Smart home": "Casa intelligente",
+  "Screen": "Schermo",
+  "Its tools for {services} cannot be turned on.": "I suoi strumenti per {services} non si possono accendere."
 }

@@ -84,7 +84,9 @@ Add an object to `entries` in `desktop/connections/catalog.json`; `node --test t
 | `status` | `ready` (can be installed) or `planned` (shown, not installable) |
 | `name` | a brand name (string) or `{ en, de, es, fr, it, tr }` |
 | `description`, `needsApp`, `steps[]`, `advancedWarning` | six languages each, formal address (Sie, usted, vous, Lei, siz) |
-| `category` | `files`, `notes`, `research`, `home`, `3d`, `images`, `video`, `developer`, `office`, `system` |
+| `category` | `files`, `documents`, `notes`, `research`, `mail`, `calendar`, `home`, `automation`, `3d`, `images`, `video`, `developer`, `office`, `system`; the page groups them |
+| `platforms` | required: the systems it is offered on, `win32`, `darwin`, `linux`. The page shows the others marked |
+| `tags` | required: words from `TAGS` in `connections-core.js` (`documents`, `pdf`, `letters`, `mail`, `photos` ...), each once. The page searches them in its own language too |
 | `publisher`, `license`, `lastUpdate` (YYYY-MM-DD of the pinned release), `homepage` | shown on the card |
 | `network` | `offline` (this PC only), `lan` (needs a row in privacy-network.md and `allowLan`), `cloud` |
 | `package` | `{ runtime: "uv" \| "npm" \| "builtin" \| "none", name, version, bin, python, setup: [[args]], setupDownloads, pythonEnv }`; `version` must be **exact** (`2.4.1`, `2026.11.27`; never `^`, `~`, `latest`) |
@@ -95,6 +97,7 @@ Add an object to `entries` in `desktop/connections/catalog.json`; `node --test t
 | `tiers` | `{ read: [...], write: [...], exec: [...] }`, names or `*` patterns. An exact name wins; among patterns the most dangerous tier wins |
 | `defaultTier` | the tier of a tool no rule names (`exec` when unsure) |
 | `blockedTools` | tools that can never be turned on (cloud, paid, raw API, shell) |
+| `blockedOnline` | the online services those tools would use (a brand string or every language); the sheet says that its tools for them cannot be turned on. Only with `blockedTools` |
 | `untrustedOutput` | tools whose result is content from outside (notes, files, mail, web): see the chain rule below |
 
 Before adding: read the server's code (tools, what it connects to, telemetry and how to switch it off, whether it

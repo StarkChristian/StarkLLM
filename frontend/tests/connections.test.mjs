@@ -90,6 +90,41 @@ test('the search finds names, publishers and descriptions, without accents and c
   assert.deepEqual(ids({ hereOnly: true }), ['files', 'x']);
   assert.deepEqual(ids({ query: 'word', hereOnly: true }), []);
 });
+test('the tags are found in the words of the page language too', () => {
+  const tagged = [{ id: 'z', name: 'Zotero', publisher: 'p', description: 'library', category: 'research', status: 'ready', tags: ['pdf', 'research'] },
+    { id: 'w', name: 'Word', publisher: 'p', description: 'documents', category: 'office', status: 'ready', tags: ['letters'] }];
+  const german = { pdf: 'PDF', research: 'Forschung', letters: 'Briefe' };
+  const ids = (query) => filterEntries(tagged, { query, tagText: (tag) => german[tag] || '' }).map((e) => e.id);
+  assert.deepEqual(ids('forschung'), ['z']);
+  assert.deepEqual(ids('Brief'), ['w']);
+  assert.deepEqual(ids('pdf'), ['z'], 'the tag itself still counts');
+  assert.deepEqual(filterEntries(tagged, { query: 'letters' }).map((e) => e.id), ['w'], 'without words of the page: the tags');
+});
+test('the search finds a word where a word starts; in Chinese and Japanese anywhere', () => {
+  // Persian: "letter" (nama) is inside "program" (barnama) and must not find it; "letters" with ZWNJ does
+  const letter = '\u0646\u0627\u0645\u0647';
+  const list = [{ id: 'p', name: 'P', description: `\u0628\u0631${letter} ok`, category: 'x', status: 'ready' },
+    { id: 'l', name: 'L', description: `${letter}\u200c\u0647\u0627`, category: 'x', status: 'ready' },
+    { id: 'c', name: 'C', description: '\u90ae\u4ef6\u548c\u65e5\u5386', category: 'x', status: 'ready' },
+    { id: 'g', name: 'G', description: 'Briefe, Outlook-Kalender', category: 'x', status: 'ready' }];
+  const ids = (query) => filterEntries(list, { query }).map((e) => e.id);
+  assert.deepEqual(ids(letter), ['l']);
+  assert.deepEqual(ids('\u65e5\u5386'), ['c'], 'Chinese: inside the text');
+  assert.deepEqual(ids('kalender'), ['g'], 'after a hyphen');
+  assert.deepEqual(ids('riefe'), [], 'not inside a word');
+  assert.deepEqual(ids('a.b'), [], 'a dot is a dot');
+});
+test('the sheet names blocked online services and uses the comma of Persian and Arabic in its lists', () => {
+  const page = readFileSync(new URL('../src/components/ConnectionsDirectory.jsx', import.meta.url), 'utf8');
+  assert.match(page, /e\.blockedOnline \? t\('Its tools for \{services\} cannot be turned on\.'/);
+  assert.match(page, /\['fa', 'ar'\]\.includes\(language\(\)\) \? '\\u060c ' : ' · '/);
+  assert.match(page, /filterEntries\(all, \{ query, group, hereOnly, tagText \}\)/);
+  for (const code of ['fa', 'ar']) {
+    const dict = JSON.parse(readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
+    assert.doesNotMatch(dict['From {publisher} · not made by StarkLLM'], /·/, code);
+  }
+});
+
 test('every entry gets a tile with letters and a colour that stays the same', () => {
   const a = tileOf('files', 'Files (chosen folders)');
   assert.deepEqual(a, tileOf('files', 'Files (chosen folders)'));

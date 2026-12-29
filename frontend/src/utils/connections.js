@@ -49,13 +49,18 @@ export const groupsPresent = (entries) => GROUPS.filter((g) => (entries || []).s
 // an entry that can be installed and used on this computer (the "Only what works on this computer" switch)
 export const worksHere = (e) => e.here !== false && !e.offHere && e.status === 'ready';
 
-// search: every word must appear in the name, description, publisher, needed app, category or tags; case and accents
-// do not count
+// search: every word must appear in the name, description, publisher, needed app, category or tags (also in the
+// words of the page's language: tagText); case and accents do not count
 const fold = (s) => String(s || '').toLocaleLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
-export function filterEntries(entries, { query = '', group = 'all', hereOnly = false } = {}) {
+// a word is found where a word of the text starts ("letter" is not inside "program" in Persian); Chinese and Japanese
+// have no spaces between words: found anywhere
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+const escape = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const finds = (text, w) => (CJK.test(w) ? text.includes(w) : new RegExp(`(^|[\\s\\p{P}\\p{S}\\u200c])${escape(w)}`, 'u').test(text));
+export function filterEntries(entries, { query = '', group = 'all', hereOnly = false, tagText = () => '' } = {}) {
   const words = fold(query).split(/\s+/).filter(Boolean);
   return (entries || []).filter((e) => (group === 'all' || groupOf(e.category) === group) && (!hereOnly || worksHere(e))
-    && words.every((w) => fold([e.name, e.description, e.publisher, e.needsApp, e.category, ...(e.tags || [])].join(' ')).includes(w)));
+    && words.every((w) => finds(fold([e.name, e.description, e.publisher, e.needsApp, e.category, ...(e.tags || []), ...(e.tags || []).map(tagText)].join(' ')), w)));
 }
 
 // a small colour tile with the first letters of the name instead of a logo of another company: the same entry always
