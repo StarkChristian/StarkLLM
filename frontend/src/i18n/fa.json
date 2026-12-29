@@ -3393,7 +3393,7 @@
   "Fixed for this version of StarkLLM; it changes only with an update of StarkLLM.": "برای این نسخه StarkLLM ثابت است و فقط با به‌روزرسانی StarkLLM تغییر می‌کند.",
   "Licence": "مجوز",
   "Part of StarkLLM": "بخشی از StarkLLM",
-  "From {publisher} · not made by StarkLLM": "از {publisher} · ساخت StarkLLM نیست",
+  "From {publisher} · not made by StarkLLM": "از {publisher}، ساخت StarkLLM نیست",
   "After installing, every tool is off until you turn it on. StarkLLM asks before a tool is used. You can remove the connection at any time, together with its files and keys.": "پس از نصب، همه ابزارها خاموش‌اند تا خودتان روشنشان کنید. StarkLLM پیش از استفاده از هر ابزار می‌پرسد. هر وقت بخواهید می‌توانید اتصال را همراه با فایل‌ها و کلیدهایش حذف کنید.",
   "Already installed. You can add it once more, for example for another folder.": "قبلاً نصب شده است. می‌توانید آن را یک بار دیگر اضافه کنید، مثلاً برای پوشه‌ای دیگر.",
   "Runs and builds workflows in the n8n you run yourself.": "گردش‌کارها را در n8n که خودتان اجرا می‌کنید می‌سازد و اجرا می‌کند.",
@@ -3413,5 +3413,17 @@
   "Find connections": "یافتن اتصال‌ها",
   "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "شما با یک برنامهٔ هوش مصنوعی صحبت می‌کنید، نه با یک انسان. صدای شما روی همین رایانه می‌ماند.",
   "Computer voice": "صدای رایانه",
-  "StarkLLM's AI voice is speaking": "صدای هوش مصنوعی StarkLLM در حال صحبت است"
+  "StarkLLM's AI voice is speaking": "صدای هوش مصنوعی StarkLLM در حال صحبت است",
+  "Letters": "نامه‌ها",
+  "Folders": "پوشه‌ها",
+  "Mail": "ایمیل",
+  "Research": "پژوهش",
+  "Photos": "عکس‌ها",
+  "Video": "ویدیو",
+  "3D": "سه‌بعدی",
+  "Spreadsheets": "صفحه‌گسترده‌ها",
+  "Code": "کد",
+  "Smart home": "خانه هوشمند",
+  "Screen": "صفحه نمایش",
+  "Its tools for {services} cannot be turned on.": "ابزارهایش برای {services} را نمی‌توان روشن کرد."
 }

@@ -3413,5 +3413,17 @@
   "Find connections": "Bağlantı bul",
   "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "Bir insanla değil, bir bilgisayar programıyla (yapay zekâ) konuşuyorsunuz. Sesiniz bu bilgisayarda kalır.",
   "Computer voice": "Bilgisayar sesi",
-  "StarkLLM's AI voice is speaking": "StarkLLM'in yapay zekâ sesi konuşuyor"
+  "StarkLLM's AI voice is speaking": "StarkLLM'in yapay zekâ sesi konuşuyor",
+  "Letters": "Mektuplar",
+  "Folders": "Klasörler",
+  "Mail": "Posta",
+  "Research": "Araştırma",
+  "Photos": "Fotoğraflar",
+  "Video": "Video",
+  "3D": "3D",
+  "Spreadsheets": "Elektronik tablolar",
+  "Code": "Kod",
+  "Smart home": "Akıllı ev",
+  "Screen": "Ekran",
+  "Its tools for {services} cannot be turned on.": "{services} için araçları açılamaz."
 }

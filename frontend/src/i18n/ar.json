@@ -3393,7 +3393,7 @@
   "Fixed for this version of StarkLLM; it changes only with an update of StarkLLM.": "ثابت لهذا الإصدار من StarkLLM؛ ولا يتغير إلا بتحديث StarkLLM.",
   "Licence": "الترخيص",
   "Part of StarkLLM": "جزء من StarkLLM",
-  "From {publisher} · not made by StarkLLM": "من {publisher} · ليس من صنع StarkLLM",
+  "From {publisher} · not made by StarkLLM": "من {publisher}، ليس من صنع StarkLLM",
   "After installing, every tool is off until you turn it on. StarkLLM asks before a tool is used. You can remove the connection at any time, together with its files and keys.": "بعد التثبيت تبقى كل أداة متوقفة حتى تشغّلها. يسأل StarkLLM قبل استخدام أي أداة. يمكنك إزالة الاتصال في أي وقت مع ملفاته ومفاتيحه.",
   "Already installed. You can add it once more, for example for another folder.": "مثبّت بالفعل. يمكنك إضافته مرة أخرى، مثلًا لمجلد آخر.",
   "Runs and builds workflows in the n8n you run yourself.": "يشغّل سير العمل ويبنيه في n8n الذي تشغّله بنفسك.",
@@ -3413,5 +3413,17 @@
   "Find connections": "البحث عن اتصالات",
   "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "أنت تتحدث مع برنامج كمبيوتر (ذكاء اصطناعي)، وليس مع إنسان. يبقى صوتك على هذا الكمبيوتر.",
   "Computer voice": "صوت كمبيوتر",
-  "StarkLLM's AI voice is speaking": "يتحدث الآن صوت الذكاء الاصطناعي في StarkLLM"
+  "StarkLLM's AI voice is speaking": "يتحدث الآن صوت الذكاء الاصطناعي في StarkLLM",
+  "Letters": "الرسائل",
+  "Folders": "المجلدات",
+  "Mail": "البريد",
+  "Research": "البحث العلمي",
+  "Photos": "الصور الفوتوغرافية",
+  "Video": "الفيديو",
+  "3D": "ثلاثي الأبعاد",
+  "Spreadsheets": "جداول البيانات",
+  "Code": "الشيفرة البرمجية",
+  "Smart home": "المنزل الذكي",
+  "Screen": "الشاشة",
+  "Its tools for {services} cannot be turned on.": "لا يمكن تشغيل أدواته الخاصة بـ{services}."
 }

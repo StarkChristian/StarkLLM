@@ -22,13 +22,24 @@ const GROUP_TEXT = {
   creative: () => t('Creative'),
   more: () => t('More'),
 };
+// the words of the catalog's tags (connections-core.js, TAGS): only for the search
+const TAG_TEXT = {
+  documents: () => t('Documents'), pdf: () => t('PDF'), letters: () => t('Letters'), folders: () => t('Folders'),
+  mail: () => t('Mail'), calendar: () => t('Calendar'), notes: () => t('Notes'), research: () => t('Research'),
+  photos: () => t('Photos'), images: () => t('Images'), video: () => t('Video'), '3d': () => t('3D'),
+  spreadsheets: () => t('Spreadsheets'), office: () => t('Office'), code: () => t('Code'), 'smart-home': () => t('Smart home'),
+  automation: () => t('Automation'), screen: () => t('Screen'),
+};
+const tagText = (tag) => (TAG_TEXT[tag] ? TAG_TEXT[tag]() : '');
+// a list in a line: the comma of Persian and Arabic there, a middle dot elsewhere
+const listSep = () => (['fa', 'ar'].includes(language()) ? '\u060c ' : ' · ');
 const NETWORK_TEXT = { offline: () => t('On this computer'), lan: () => t('Home network'), cloud: () => t('Internet') };
 const MARK_TEXT = { yes: () => t('now'), later: () => t('later'), no: () => t('not on this system') };
 const SYSTEMS = [['windows', () => t('Windows')], ['mac', () => t('Mac')], ['phone', () => t('Phone')]];
 
 // n8n is not installed from the list: it is the user's own n8n, set up in Settings › Apps and tools › Local Tools
 const N8N = {
-  id: 'n8n', own: true, status: 'ready', here: true, name: 'n8n', category: 'automation', network: 'lan', installed: [],
+  id: 'n8n', own: true, status: 'ready', here: true, name: 'n8n', category: 'automation', tags: ['automation'], network: 'lan', installed: [],
   publisher: 'n8n', marks: { windows: 'yes', mac: 'yes', phone: 'later' },
 };
 
@@ -62,10 +73,11 @@ function sheetRows(e) {
   const folders = e.fields.some((f) => f.kind === 'folder');
   const secrets = e.fields.some((f) => f.kind === 'secret');
   const reach = [folders ? t('Only the folders you choose.') : '',
-    e.network === 'offline' ? t('No internet.') : e.network === 'lan' ? t('Your home network, not the internet.') : t('The internet.')].filter(Boolean).join(' ');
+    e.network === 'offline' ? t('No internet.') : e.network === 'lan' ? t('Your home network, not the internet.') : t('The internet.'),
+    e.blockedOnline ? t('Its tools for {services} cannot be turned on.', { services: e.blockedOnline }) : ''].filter(Boolean).join(' ');
   const runs = e.startsProgram ? t('On this computer, with the programs StarkLLM brings along')
     : e.network === 'lan' ? t('On a device in your home network') : e.network === 'cloud' ? t('At the service, over the internet') : t('In another app on this computer');
-  const marks = SYSTEMS.map(([k, label]) => `${label()}: ${(MARK_TEXT[e.marks[k]] || MARK_TEXT.later)()}`).join(' · ');
+  const marks = SYSTEMS.map(([k, label]) => `${label()}: ${(MARK_TEXT[e.marks[k]] || MARK_TEXT.later)()}`).join(listSep());
   return [
     [t('Runs'), runs],
     [t('Can reach'), reach],
@@ -139,7 +151,7 @@ export default function ConnectionsDirectory({ onOpenSettings }) {
   const n8n = { ...N8N, description: t('Runs and builds workflows in the n8n you run yourself.'), publisher: t('n8n, the one you run yourself') };
   const all = [...entries, n8n];
   const chips = ['all', ...groupsPresent(all)];
-  const shown = filterEntries(all, { query, group, hereOnly });
+  const shown = filterEntries(all, { query, group, hereOnly, tagText });
   const sheet = entries.find((e) => e.id === open);
   const installed = (r) => {
     setOpen('');

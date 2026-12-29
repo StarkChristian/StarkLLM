@@ -9,10 +9,12 @@ const { classify, hostOf } = require('./netguard');
 const LANGS = ['en', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'hi', 'id', 'tr', 'zh', 'ja', 'ar', 'fa']; // the UI languages (frontend/src/i18n)
 const TIERS = ['read', 'write', 'exec'];
 const FIELD_KINDS = ['folder', 'secret', 'url', 'text', 'number', 'checkbox'];
-const CATEGORIES = ['files', 'notes', 'research', 'home', '3d', 'images', 'video', 'developer', 'office', 'system', 'bundle'];
+const CATEGORIES = ['files', 'documents', 'notes', 'research', 'mail', 'calendar', 'home', 'automation', '3d', 'images', 'video', 'developer', 'office', 'system', 'bundle'];
+// words of the search on the Connections page (the page has them in every language): what an entry is for
+const TAGS = ['documents', 'pdf', 'letters', 'folders', 'mail', 'calendar', 'notes', 'research', 'photos', 'images', 'video', '3d', 'spreadsheets', 'office', 'code', 'smart-home', 'automation', 'screen'];
 const NETWORK = ['offline', 'lan', 'cloud'];
 const RUNTIMES = ['npm', 'uv', 'builtin', 'none'];
-const PLATFORMS = ['win32', 'darwin', 'linux']; // an entry with "platforms" is offered only there
+const PLATFORMS = ['win32', 'darwin', 'linux']; // every entry names the systems it is offered on
 const CATALOG_FILE = path.join(__dirname, 'connections', 'catalog.json');
 const CONNECTORS_DIR = path.join(__dirname, 'connectors');
 // an exact version: 1.2.3, 2026.11.27, 1.0.0-rc.1 (no ranges, no "latest")
@@ -101,7 +103,10 @@ function validateCatalog(cat) {
     if (e.lastUpdate && !/^\d{4}-\d{2}-\d{2}$/.test(e.lastUpdate)) err(id, 'lastUpdate is YYYY-MM-DD');
     if (e.needsApp != null && !isLocalized(e.needsApp, texts)) err(id, 'needsApp needs six languages');
     for (const s of e.steps || []) if (!isLocalized(s, texts)) err(id, 'a step needs six languages');
-    if (e.platforms !== undefined && (!Array.isArray(e.platforms) || !e.platforms.length || e.platforms.some((p) => !PLATFORMS.includes(p)))) err(id, 'platforms');
+    if (!Array.isArray(e.platforms) || !e.platforms.length || e.platforms.some((p) => !PLATFORMS.includes(p))) err(id, 'platforms');
+    if (!Array.isArray(e.tags) || !e.tags.length || e.tags.some((t) => !TAGS.includes(t)) || new Set(e.tags).size !== e.tags.length) err(id, 'tags');
+    // the online services that its blocked tools would use: the page says that they cannot be turned on
+    if (e.blockedOnline != null && (!isLocalized(e.blockedOnline, texts) || !(e.blockedTools || []).length)) err(id, 'blockedOnline needs blocked tools and every language');
     if (e.advanced && !isLocalized(e.advancedWarning, texts)) err(id, 'an advanced entry needs a warning in six languages');
     if (e.status === 'planned') continue;
     const p = e.package || {};
@@ -338,6 +343,8 @@ function catalogView(cat, lang = 'en', platform = process.platform, { all = fals
     name: text(e.name, lang, texts),
     description: text(e.description, lang, texts),
     category: e.category,
+    tags: [...(e.tags || [])],
+    blockedOnline: e.blockedOnline ? text(e.blockedOnline, lang, texts) : '',
     publisher: e.publisher,
     license: e.license,
     lastUpdate: e.lastUpdate || '',
@@ -410,7 +417,7 @@ function missingArgsText(tool, missing, roots) {
 }
 
 module.exports = {
-  LANGS, TIERS, FIELD_KINDS, CATALOG_FILE, EXACT_VERSION,
+  LANGS, TIERS, FIELD_KINDS, TAGS, CATALOG_FILE, EXACT_VERSION,
   loadCatalog, validateCatalog, text, formFor, applyForm, checkUrl, checkBinding,
   tierOf, guessTier, isUntrustedOutput, hashTool, pinTools, pinned, pinnedTexts, toolText, comparePins, canonical, catalogView, platformMarks, sourceOf, onPlatform, startsProgram, glob,
   rootsOf, fillToolArgs, confirmArg, missingArgsText, PATH_ARGS,

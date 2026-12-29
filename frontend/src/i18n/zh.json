@@ -3413,5 +3413,17 @@
   "Find connections": "查找连接",
   "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": "您正在与一个电脑程序（AI）交谈，而不是与真人交谈。您的声音只留在这台电脑上。",
   "Computer voice": "电脑语音",
-  "StarkLLM's AI voice is speaking": "StarkLLM 的 AI 语音正在说话"
+  "StarkLLM's AI voice is speaking": "StarkLLM 的 AI 语音正在说话",
+  "Letters": "信件",
+  "Folders": "文件夹",
+  "Mail": "邮件",
+  "Research": "研究",
+  "Photos": "照片",
+  "Video": "视频",
+  "3D": "3D",
+  "Spreadsheets": "电子表格",
+  "Code": "代码",
+  "Smart home": "智能家居",
+  "Screen": "屏幕",
+  "Its tools for {services} cannot be turned on.": "它用于{services}的工具无法打开。"
 }
