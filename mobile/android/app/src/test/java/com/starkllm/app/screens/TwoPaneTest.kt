@@ -91,6 +91,7 @@ class TwoPaneTest : ScreenTest() {
         }.flatten().first { it.javaClass.simpleName == "AndroidComposeView" }
         // the window asks its own context, which may hold another manager than the app's: that one is switched on too
         val own = screenReaderOn(view.context)
+        rebuildTree(view)
         compose.waitForIdle()
         val provider = androidx.core.view.ViewCompat.getAccessibilityNodeProvider(view)
         assertTrue("the window has an accessibility tree", provider != null)
@@ -111,6 +112,21 @@ class TwoPaneTest : ScreenTest() {
             setEnabled(true)
         }
         return manager
+    }
+
+    /**
+     * Compose keeps the nodes TalkBack may see (the uncovered ones) in a list it builds once and rebuilds after changes;
+     * under Robolectric it can stay the empty first list. Its own test switch marks the list as old, so it is built anew
+     * from the window as drawn.
+     */
+    private fun rebuildTree(view: android.view.View) {
+        val delegate = generateSequence<Class<*>>(view.javaClass) { it.superclass }.flatMap { it.declaredFields.asSequence() }
+            .map { f -> f.isAccessible = true; f.get(view) }
+            .firstOrNull { it?.javaClass?.simpleName == "AndroidComposeViewAccessibilityDelegateCompat" }
+            ?: error("no accessibility delegate in ${view.javaClass.name}")
+        val switch = delegate.javaClass.methods.firstOrNull { it.name.startsWith("setAccessibilityForceEnabledForTesting") }
+            ?: error("no test switch in ${delegate.javaClass.name}")
+        switch.invoke(delegate, true)
     }
 
     /** what TalkBack would get: how many nodes are in the tree, and every node at the item's place (in drawing order) */
