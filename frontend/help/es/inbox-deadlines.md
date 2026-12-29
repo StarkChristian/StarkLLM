@@ -4,7 +4,7 @@ summary: Vea lo que StarkLLM ha leído en sus cartas, márquelas como resueltas,
 keywords: bandeja de entrada, cartas, correo, plazos, fecha de vencimiento, vencimiento, pago, recordatorio, calendario, ics, expedientes, estafa, carta de respuesta, asesor fiscal, gestor, exportar, zip
 ---
 
-La **Bandeja de entrada** muestra lo que StarkLLM ha leído en cada carta o documento nuevo: remitente, tipo, fecha, números de referencia, importes y fechas. Todo se lee en este PC con reglas fijas, literalmente a partir de sus documentos. Compruebe la carta antes de actuar.
+La **Bandeja de entrada** muestra lo que StarkLLM ha leído en cada carta o documento nuevo: remitente, tipo, fecha, números de referencia, importes y fechas. Todo se lee en este ordenador con reglas fijas, literalmente a partir de sus documentos. Compruebe la carta antes de actuar.
 
 ## Revisar su bandeja de entrada {#inbox}
 
@@ -36,4 +36,4 @@ La pestaña **Plazos** muestra todos los plazos, fechas de pago, fechas de preav
 
 También puede preguntar en el chat hasta cuándo puede dar de baja un contrato. Si el contrato indica un fin claro y un plazo de preaviso claro, la respuesta muestra el fin, el plazo y el último día, para que usted pueda comprobarlos. Si el contrato deja lugar a dudas, StarkLLM no indica ningún día y remite a la cláusula del contrato. La lista de plazos no muestra el fin de un contrato como último día para avisar. La respuesta puede ser errónea, así que compruebe un plazo importante en el contrato.
 
-Los recordatorios y los archivos de calendario se quedan en este PC hasta que usted mismo los abra o los comparta.
+Los recordatorios y los archivos de calendario se quedan en este ordenador hasta que usted mismo los abra o los comparta.

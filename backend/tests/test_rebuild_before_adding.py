@@ -609,3 +609,21 @@ def test_protection_waits_for_a_rebuild(monkeypatch):
     monkeypatch.setattr(migration, "RUN_WAIT", 0.1)
     with migration._RUN_LOCK:
         assert migration.busy() is True
+
+
+def test_the_index_of_earlier_chats_is_rebuilt_too(service, monkeypatch):
+    """The pieces of earlier chats (chat_recall) come and go with the chats: added, replaced, deleted. That collection
+    came after this step and wrote to ChromaDB directly, so a mostly deleted one was added to without a rebuild."""
+    from app.services import chat_recall, memory_service
+    monkeypatch.setattr(memory_service.memory_service, "chroma_client", service.chroma_client)
+    monkeypatch.setattr(chat_recall, "_test_collection", None)
+    assert "chat_recall" in collection_names.ALSO_REBUILT
+    coll = chat_recall._collection()
+    meta = [{"kind": "message", "chat_id": 1, "message_id": i, "workspace_id": 1, "user_id": 1} for i in range(45)]
+    coll.upsert(ids=[f"m{i}-0" for i in range(45)], embeddings=_vectors(45, 1), metadatas=meta)
+    coll.delete(ids=[f"m{i}-0" for i in range(5, 45)])          # the chat was deleted
+    chat_recall._collection().upsert(ids=["m99-0"], embeddings=_vectors(1, 2), metadatas=[{**meta[0], "message_id": 99}])
+    assert service.rebuilt == ["chat_recall"]
+    again = chat_recall._collection()
+    assert again.count() == 6 and again.metadata.get("hnsw:space") == "cosine"
+    assert sorted(again.get(include=[])["ids"]) == sorted([f"m{i}-0" for i in range(5)] + ["m99-0"])

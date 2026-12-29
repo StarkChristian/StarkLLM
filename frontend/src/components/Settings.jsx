@@ -7,6 +7,7 @@ import WatchedFolders from './WatchedFolders';
 import LetterProfileSettings from './LetterProfileSettings';
 import MailImportSettings from './MailImportSettings';
 import ProtectionSettings from './ProtectionSettings';
+import AppLockSettings from './AppLockSettings';
 import EncryptedBackupSettings from './EncryptedBackupSettings';
 import AutomaticBackupSettings from './AutomaticBackupSettings';
 import { UPLOAD_EXTENSIONS } from '../utils/uploadTypes';
@@ -43,10 +44,10 @@ const PAGES = [
   { id: 'look', label: t('Look and language'), desc: t('How StarkLLM looks and which language it speaks'), icon: Palette },
   { id: 'answers', label: t('Answers and AI model'), desc: t('Which AI answers, and how'), icon: BrainCircuit },
   { id: 'documents', label: t('Documents and letters'), desc: t('What StarkLLM reads and where letters come from'), icon: FileText },
-  { id: 'privacy', label: t('Privacy and permissions'), desc: t('What may leave this PC, what StarkLLM may do, and what it did'), icon: ShieldCheck },
+  { id: 'privacy', label: t('Privacy and permissions'), desc: t('What may leave this computer, what StarkLLM may do, and what it did'), icon: ShieldCheck },
   { id: 'safety', label: t('Protection and backup'), desc: t('How your data is locked and kept safe'), icon: Lock },
   { id: 'apps', label: t('Apps and tools'), desc: t('Other programs that work with StarkLLM'), icon: Plug },
-  { id: 'phone', label: t('Phone'), desc: t('Use StarkLLM on this PC from your phone'), icon: Smartphone },
+  { id: 'phone', label: t('Phone'), desc: t('Use StarkLLM on this computer from your phone'), icon: Smartphone },
   { id: 'account', label: t('Account'), desc: t('Your user name and your password'), icon: User },
   { id: 'about', label: t('Updates and about'), desc: t('Version, updates, licence and contact'), icon: Info },
 ];
@@ -64,10 +65,10 @@ const SECTIONS = [
   { id: 'letters', label: t('Your details for letters'), desc: t('Your name and address, as the sender of reply letters') },
   { id: 'rag', label: t('Document search'), desc: t('How passages are found in your documents') },
   { id: 'privacy', label: t('Privacy & network') },
-  { id: 'protection', label: t('Protection'), desc: t('Locks your documents and chats on this PC') },
+  { id: 'protection', label: t('Protection'), desc: t('Locks your documents and chats on this computer') },
   { id: 'system', label: t('Backup & Restore'), desc: t('Make, test and restore a backup') },
   { id: 'connections', label: t('Connections'), desc: t('Programs StarkLLM may use, for example your files') },
-  { id: 'mcp', label: t('Local Tools'), desc: t('Your own n8n, and tools of the AI on this PC') },
+  { id: 'mcp', label: t('Local Tools'), desc: t('Your own n8n, and tools of the AI on this computer') },
   { id: 'dev-api', label: t('Other apps'), desc: t('Programs that may use StarkLLM, for example VS Code') },
   { id: 'phone', label: t('Phone') },
   { id: 'account', label: t('Account') },
@@ -77,7 +78,7 @@ const SECTIONS = [
 const DRAWN = ['look', 'answers'];
 const NAMES = Object.fromEntries([...SECTIONS, ...PAGES].map((x) => [x.id, x.label]));
 
-export default function Settings({ token, onSession, username, activeWorkspace, currentModel, onModel, section, onShown, onLeave, onNavigate }) {
+export default function Settings({ token, onSession, username, activeWorkspace, currentModel, onModel, section, onShown, onLeave, onNavigate, onOpenView }) {
   // The About page showed a fixed "v1.0.0-beta"; the engine reports its real version.
   const [appVersion, setAppVersion] = useState('');
   const [exampleKey, setExampleKey] = useState(false);
@@ -375,7 +376,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
           )}
 
           {/* ───── Connections (desktop app only; docs/connections.md) ───── */}
-          {shown === 'connections' && <ConnectionsPanel />}
+          {shown === 'connections' && <ConnectionsPanel onFind={onOpenView ? () => onOpenView('connections') : undefined} />}
 
           {shown === 'mcp' && <SettingsLocalTools token={token} />}
 
@@ -403,7 +404,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
           {shown === 'mail' && <MailImportSettings token={token} />}
 
           {/* ───── System ───── */}
-          {shown === 'protection' && <ProtectionSettings token={token} />}
+          {shown === 'protection' && <><AppLockSettings /><ProtectionSettings token={token} /></>}
 
           {shown === 'system' && isAdmin === false && (
             <div className={styles.panel}>
@@ -448,11 +449,11 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
 
                 <p className={styles.aboutText}>
                   {t('StarkLLM is')} <strong>{t('free')}</strong> {t('and')} <strong>{t('open source')}</strong> {t('under the')} <strong>{t('Apache License 2.0')}</strong>. 
-                  {' '}{t('It is built local-first: your data stays on your PC.')}
+                  {' '}{t('StarkLLM sends nothing unless you turn on an online feature. Your documents and chats stay on your computer.')}
                 </p>
 
                 <p className={styles.aboutText}>
-                  {t('Because the code is open, you can check what the app sends over the network. It connects to the internet only for what you turn on or ask for yourself: downloads (the engine, AI models, speech and OCR files), an online AI model, web search, imports from the web (web pages, YouTube, GitHub), the live prices widget and, if you agree, the update check. Only an online AI model receives your questions and passages from your documents; web search receives your question. Settings > Privacy and permissions lists every connection.')}
+                  {t('Because the code is open, you can check what the app sends over the network. StarkLLM sends nothing unless you turn on an online feature or ask for it yourself: the downloads at the first start (the engine and AI models) and later ones (speech and OCR files), an online AI model, web search, web tasks, imports from the web (web pages, YouTube, GitHub), the live prices widget, the phone link away from home through the StarkLLM relay and, if you agree, the update check. Only an online AI model receives your questions and passages from your documents; web search receives your question. Settings > Privacy and permissions lists every connection.')}
                 </p>
 
                 <div className={styles.aboutGrid}>

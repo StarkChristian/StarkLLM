@@ -10,6 +10,7 @@ every `STARKLLM_*` name the code reads is on this page.
 |---|---|---|
 | `SECRET_KEY` | example key of `docker-compose.yml` | Signs the sessions; the desktop app and its engine know each other by it. The desktop app gives its engine a random key of the installation. A published example key is never used outside development: the engine makes a key of its own on its first start and keeps it in `data/engine-secret.key` (see "The example key" below). |
 | `STARKLLM_ENV` | (none) | `development`: a published example key is used as it is (a developer's test run). Nothing else changes. |
+| `STARKLLM_DEV` | (none) | `1`: pages of the usual development servers on this PC (ports 5173, 5174, 3000, 8080 and 80) may use the engine, e.g. the app window from `npm run dev`. Without it only the engine's own page and the ports in `STARKLLM_PUBLISHED_PORTS` may (core/origins.py). |
 | `STARKLLM_DATA_KEY` | (none) | The key of protection at rest (base64), for an engine without the desktop app (docs/encryption-design.md). Never written to disk. |
 | `STARKLLM_NATIVE_ENGINE` | (none) | `1`: the engine runs without Docker, started by the desktop app (serve_native.py sets it). Accounts and the code runner follow the rules of the installed app. |
 | `STARKLLM_PUBLISHED_PORTS` | (none) | `API,UI`: the ports of this PC that Docker publishes; part of the proof the desktop app asks for (core/app_auth.py). Set by docker-compose.yml. |
@@ -46,6 +47,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_OFF_HERE` | (none) | Features that are off on this computer, comma-separated (desktop/platform-features.js); the app names them as not there yet when asked about itself. Set by the desktop app on a Mac. |
 | `STARKLLM_OLLAMA_URL` | `http://127.0.0.1:11434` | Desktop app: where Ollama answers (only addresses of this PC). |
 | `STARKLLM_OLLAMA_START` | `on` | `off`: the engine never starts Ollama again when a chat answer cannot reach it (it does so only for the local Ollama it runs itself). |
+| `STARKLLM_ACTION_CARDS` | (none) | `on`: action cards for official letters in the inbox (what to do, by when, legal source, draft). Off until a lawyer has reviewed the cards (backend/app/services/action_cards). |
 | `STARKLLM_TESSERACT` | (found on the PC) | Path of the Tesseract program for photos and scans. |
 | `STARKLLM_VOICES_DIR` | (none) | Folder with more voices for reading aloud (docs/adding-a-language.md). |
 | `STARKLLM_RERANKER_DIR` | `data/models/...` | Folder of the small reranker model that came with the installer or the Docker image. The engine never downloads it; without it, search works without re-ranking. When you run the engine from the source, put it into `backend/data/models` once: `cd backend && python -c "from flashrank import Ranker; Ranker(model_name='ms-marco-TinyBERT-L-2-v2', cache_dir='data/models')"`. |
@@ -56,15 +58,23 @@ cannot be written, the engine does not start and says so.
 | Variable | Default | What it does |
 |---|---|---|
 | `STARKLLM_OFFLINE` | (none) | `1`: the "fully offline" switch is on; nothing leaves this PC (docs/privacy-network.md). |
+| `STARKLLM_TEMPORARY_CHAT` | `on` | `off`: no new temporary chats (a chat that is removed when it is closed); the switch on the start page is hidden. |
+| `STARKLLM_PDF_FORMS` | `on` | `off`: the boxes of a PDF form, "What do I put here?" and "Fill in" are not offered in the document viewer (docs/design/pdf-forms.md). |
 | `STARKLLM_CODE_RUNNER` | `off` | `on`: the chat's "Run" button for Python works in the Docker engine. The code runs in the engine's container: not a sandbox. |
 | `STARKLLM_CONTEXT_MAX` | `32768` | Largest context window a model gets, in tokens. |
 | `STARKLLM_CHAT_TRACE` | (none) | `1`: a local trace of every chat answer for every account (sizes, names and times, never text; data/traces). Also per account in Settings > Chat. |
 | `STARKLLM_CHAT_TRACE_LINES` | `200` | How many answers one trace file holds before it rolls over (at least 10); the newest 200 to 400 answers are kept. A long test session sets it higher. |
+| `STARKLLM_EVAL_BUILD` | (none) | `1`: the eval build, only for the measurement workflows (backend/app/core/eval_build.py): every model call with temperature 0 and a fixed seed, and the chat answer names its passages (ids, places and scores, never text). The desktop app always starts its engine without it. |
+| `STARKLLM_CHAT_REWIND` | `1` | `0`: no "Rewind to here" and no "New chat from here" in chats. |
 | `STARKLLM_RAG_PIECES` | (none) | `1`: the list of passages of each answer is logged at INFO (tests). |
+| `STARKLLM_ANSWER_REPAIR` | (none) | `on`: one second try when a check after the answer finds a concrete mistake (an amount or account number no letter holds, a wrong date or weekday); without it only the note under the answer, as before (eval switch, off until measured). |
+| `STARKLLM_REPAIR_SECONDS` | `45` | How long that one second try may take (at least 5); after that the first answer stays. |
+| `STARKLLM_ANSWER_TEMPLATES` | (none) | `on`: questions about letters (deadline, amount, summary, what to do, scam check) get a short guide to the points of the answer (eval switch, off until measured). |
 | `STARKLLM_SUMMARIES` | `on` | `off`: no layered summaries of large documents in the background. |
 | `STARKLLM_SUMMARY_PACE` | `gentle` | `full`: summaries are made without the pauses for battery and heat (tests, servers). |
 | `STARKLLM_SMALL_CPU` | (none) | `1`: answers about documents always get the shorter document text of a small PC without a graphics card; `0`: never. Without it the PC itself decides (no graphics card of its own and at most 12 GB of memory). |
 | `STARKLLM_RERANK_BUDGET_S` | `1.5` | Most seconds a question waits for the reranker. |
+| `STARKLLM_PHOTO_COACH` | `on` | `off`: no quick look at a photo of a letter before it is read (too dark, blurred, too small ...). |
 | `STARKLLM_RECORDING_MODEL` | `large-v3-turbo` | Model that writes recordings down; `base` keeps the small one. |
 | `STARKLLM_MAIL_IMPORT` | `on` | `off`: no mail import (docs/mail-import.md). |
 | `STARKLLM_WATCH_FOLDERS` | `on` | `off`: watched folders are not looked at. |
@@ -72,6 +82,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_WATCH_STABLE_SECONDS` | `4` | How long a new file must keep its size before it is imported. |
 | `STARKLLM_SUPPORT_URL` | `https://www.starkllm.com/api/support` | Where Help > Support sends a message the user wrote. |
 | `STARKLLM_API_DOCS` | (none) | `1`: the engine's API pages (/docs, /redoc) are on (developers). |
+| `STARKLLM_PROMPT_VARIANT_FILE` | (none) | Answer tests only: the path of a small JSON file (`name`, `replace` pairs, `append`) applied to the finished system prompt of a test copy, to compare a variant with the built-in prompt on the same questions (services/prompt_variant.py). The desktop app never sets it; a missing or broken file changes nothing. |
 | `STARKLLM_ENGINE_BUILD` | (none) | Fingerprint of the engine files, set by the desktop app and shown by /health; another one makes the app rebuild the engine. |
 
 ## Desktop app: updates, engine, phone
@@ -128,7 +139,8 @@ of the repository.
 ## Passed between the app's own processes (not settings)
 
 `STARKLLM_APP`, `STARKLLM_SETUP_PID`, `STARKLLM_UPDATE_TITLE`, `STARKLLM_UPDATE_TEXT`, `STARKLLM_RTL` (the window shown
-while an update installs), `STARKLLM_SIGNED_FILE` (the signature check of the Ollama installer) and `STARKLLM_PORT`
+while an update installs), `STARKLLM_SIGNED_FILE` (the signature check of the Ollama installer), `STARKLLM_PIN_FILE` (the file whose signing
+key the update check compares), `STARKLLM_HELLO_MSG` (the text of the Windows Hello question) and `STARKLLM_PORT`
 (which program listens on the engine's port) are set by the desktop app for a script it runs. `STARKLLM_AUTH` is a
 placeholder in the setup text for other apps (Settings > Other apps). `STARKLLM_BUSY`, `STARKLLM_ENGINE_MISSING` and
 `STARKLLM_USER` are error codes inside the desktop app.

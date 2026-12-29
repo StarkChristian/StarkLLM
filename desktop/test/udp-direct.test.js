@@ -289,3 +289,60 @@ const SKEY_HEX = WIRE.sessionKey;
 const DATA_HEX = WIRE.data.hex;
 const STUN_REQ_HEX = WIRE.stun.request;
 const STUN_ANS_HEX = WIRE.stun.answer;
+
+test('stopping one side tells the other at once: its streams end with a reset instead of waiting until the path is dead', async () => {
+  const pc = u.createUdpEndpoint({ role: 'pc', stun: [], peerAllowed: loopback, bindAddress: '127.0.0.1', interfaces: () => ({}) });
+  const phone = u.createUdpEndpoint({ role: 'phone', stun: [], peerAllowed: loopback, bindAddress: '127.0.0.1', interfaces: () => ({}) });
+  try {
+    const pcC = [{ host: '127.0.0.1', port: await pc.ensure() }];
+    const phoneC = [{ host: '127.0.0.1', port: await phone.ensure() }];
+    const session = crypto.randomBytes(8).toString('hex');
+    const pcSide = pc.expect(session, { key: KEY, candidates: phoneC });
+    const ps = await phone.connect(session, { key: KEY, candidates: pcC });
+    const ours = await pcSide;
+    assert.ok(ps && ours);
+    const t0 = Date.now();
+    const closed = new Promise((resolve) => { ours.once('error', (e) => resolve(e.code)); ours.once('close', () => resolve('close')); });
+    phone.stop();
+    const timeout = new Promise((resolve) => setTimeout(() => resolve('no word from the phone'), 2000).unref());
+    assert.strictEqual(await Promise.race([closed, timeout]), 'ECONNRESET');
+    assert.ok(Date.now() - t0 < 2000);
+  } finally {
+    pc.stop();
+    phone.stop();
+  }
+});
+
+test('the socket closes only once the packets already handed to it are sent (or after a short while)', async () => {
+  const events = require('events');
+  const made = [];
+  const createSocket = () => {
+    const s = new events.EventEmitter();
+    s.pending = [];
+    s.closed = false;
+    s.bind = (port, host, cb) => setImmediate(cb);
+    s.address = () => ({ address: '127.0.0.1', port: 50555 });
+    s.send = (buf, port, host, cb) => { s.pending.push(cb); };
+    s.close = () => { s.closed = true; };
+    made.push(s);
+    return s;
+  };
+  const ep = u.createUdpEndpoint({ role: 'phone', stun: [], peerAllowed: loopback, bindAddress: '127.0.0.1', interfaces: () => ({}), createSocket });
+  await ep.ensure();
+  ep.connect(crypto.randomBytes(8).toString('hex'), { key: KEY, candidates: [{ host: '127.0.0.1', port: 40000 }] });
+  const sock = made[0];
+  assert.ok(sock.pending.length > 0, 'a probe is on its way');
+  ep.stop();
+  assert.strictEqual(sock.closed, false, 'not closed while a packet is still queued (Windows would drop it)');
+  for (const cb of sock.pending.splice(0)) cb(null);
+  assert.strictEqual(sock.closed, true, 'closed once it is out');
+
+  // a socket that never confirms is closed anyway, a moment later
+  const ep2 = u.createUdpEndpoint({ role: 'phone', stun: [], peerAllowed: loopback, bindAddress: '127.0.0.1', interfaces: () => ({}), createSocket });
+  await ep2.ensure();
+  ep2.connect(crypto.randomBytes(8).toString('hex'), { key: KEY, candidates: [{ host: '127.0.0.1', port: 40000 }] });
+  ep2.stop();
+  assert.strictEqual(made[1].closed, false);
+  await new Promise((r) => setTimeout(r, 1200));
+  assert.strictEqual(made[1].closed, true);
+});
