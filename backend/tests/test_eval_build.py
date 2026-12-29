@@ -46,8 +46,8 @@ def test_on_the_header_lists_the_passages_in_their_order(on):
     results = [{"id": "c1", "metadata": {"source": "b.txt", "locator": "Page 2"}, "score": 0.81234},
                {"id": "c0", "metadata": {"source": "a.txt"}, "distance": 0.2}]
     shown = json.loads(urllib.parse.unquote(eval_build.headers(results)[eval_build.HEADER]))
-    assert shown == [{"source": "b.txt", "id": "c1", "locator": "Page 2", "score": 0.8123},
-                     {"source": "a.txt", "id": "c0", "locator": "", "score": 0.2}]
+    assert shown == [{"source": "b.txt", "id": "c1", "locator": "Page 2", "score": 0.8123, "rerank": None, "vector": None},
+                     {"source": "a.txt", "id": "c0", "locator": "", "score": 0.2, "rerank": None, "vector": None}]
     assert eval_build.headers([object()]) == {eval_build.HEADER: "%5B%5D"}  # never raises
 
 
@@ -102,4 +102,14 @@ def test_the_header_never_carries_the_text_of_a_passage(on):
                 "score": 0.5}]
     raw = urllib.parse.unquote(eval_build.headers(results)[eval_build.HEADER])
     assert secret_words not in raw and "Kontonummer" not in raw
-    assert [set(p) for p in json.loads(raw)] == [{"source", "id", "locator", "score"}]
+    assert [set(p) for p in json.loads(raw)] == [{"source", "id", "locator", "score", "rerank", "vector"}]
+
+
+def test_the_header_carries_the_scores_the_search_left_on_a_passage(on):
+    """The search keeps its scores in _rerank_score and _vector_sim (rag_service.py); the header had none of them."""
+    results = [{"id": "c1", "metadata": {"source": "b.txt"}, "_rerank_score": 0.91234, "_vector_sim": 0.61},
+               {"id": "c2", "metadata": {"source": "a.txt"}, "_vector_sim": 0.55},  # not reranked (time budget)
+               {"id": "c3", "metadata": {"source": "c.txt"}, "_rerank_score": 0.1}]  # found by its words only
+    shown = json.loads(urllib.parse.unquote(eval_build.headers(results)[eval_build.HEADER]))
+    assert [(p["score"], p["rerank"], p["vector"]) for p in shown] == [
+        (0.9123, 0.9123, 0.61), (0.55, None, 0.55), (0.1, 0.1, None)]
