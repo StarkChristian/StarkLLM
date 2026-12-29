@@ -157,8 +157,14 @@ async function sweep({ dir, tempRoot, fs, spawn, helper = '', env = () => ({}) }
   const file = path.join(dir, RECORD);
   const list = readRecord(fs, file);
   if (!list.length) return { closed: 0, left: 0 };
-  // only a temp folder of ours, directly in the temp folder of this computer, is ever deleted
-  const ours = (t) => typeof t === 'string' && Boolean(tempRoot) && path.dirname(t).toLowerCase() === path.resolve(tempRoot).toLowerCase()
+  // only a temp folder of ours, directly in the temp folder of this computer, is ever deleted. The wall was opened
+  // under the real path of that folder (boxFor), which on Windows can differ from the short form TEMP gives (RUNNER~1)
+  const roots = new Set();
+  if (tempRoot) {
+    roots.add(path.resolve(tempRoot).toLowerCase());
+    try { if (fs.realpathSync) roots.add(path.resolve((fs.realpathSync.native || fs.realpathSync)(tempRoot)).toLowerCase()); } catch { /* not there */ }
+  }
+  const ours = (t) => typeof t === 'string' && roots.has(path.dirname(t).toLowerCase())
     && /^starkllm-box-T[a-z0-9]+$/i.test(path.basename(t));
   const left = [];
   let closed = 0;

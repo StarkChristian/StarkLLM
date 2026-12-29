@@ -202,6 +202,28 @@ test('the record of open walls: written at open, emptied at close, swept at the 
   fs.rmSync(root, { recursive: true, force: true });
 });
 
+test('the sweep also finds the temp folder when TEMP is given in its short form (C:\\Users\\RUNNER~1)', async () => {
+  if (process.platform !== 'win32') return;
+  const long = 'C:\\Users\\runneradmin\\AppData\\Local\\Temp';
+  const short = 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp';
+  const temp = `${long}\\starkllm-box-Tabc123`;
+  const removed = [];
+  const stub = {
+    readFileSync: () => JSON.stringify([{ runner: 'linux', task: 'Tabc123', folder: 'C:\\p', temp }]),
+    writeFileSync() {},
+    rmSync: (p) => removed.push(p),
+    realpathSync: Object.assign((p) => p, { native: (p) => (p === short ? long : p) }),
+  };
+  const r = await sweep({ dir: 'C:\\data', tempRoot: short, fs: stub, spawn: () => { throw new Error('nothing runs'); } });
+  assert.deepEqual(r, { closed: 1, left: 0 });
+  assert.ok(removed.includes(temp), 'the temp folder made under the real path is deleted');
+  // and still only ours: the same name under another folder stays
+  removed.length = 0;
+  stub.readFileSync = () => JSON.stringify([{ runner: 'linux', task: 'Tabc123', folder: 'C:\\p', temp: 'C:\\Other\\starkllm-box-Tabc123' }]);
+  await sweep({ dir: 'C:\\data', tempRoot: short, fs: stub, spawn: () => { throw new Error('nothing runs'); } });
+  assert.ok(!removed.includes('C:\\Other\\starkllm-box-Tabc123'));
+});
+
 test('the sweep deletes only temp folders of ours and drops records that are not ours', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-boxt-'));
   const keep = path.join(root, 'keep-me');
