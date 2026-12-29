@@ -59,6 +59,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -254,6 +258,8 @@ private fun ConfirmPair(state: UiState, vm: AppViewModel, pcName: String, addres
                 if (state.busy) {
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                     Text(stringResource(R.string.pairing_progress), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    // the computer may wait up to 2 minutes for "Allow": the phone can stop it; nothing is stored then
+                    TextButton(onClick = vm::cancelPairing, modifier = Modifier.fillMaxWidth().testTag("pair-cancel")) { Text(stringResource(R.string.cancel)) }
                 } else {
                     Button(onClick = vm::confirmPairing, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(14.dp)) {
                         Text(stringResource(R.string.pair_button), style = MaterialTheme.typography.labelLarge)
@@ -267,11 +273,24 @@ private fun ConfirmPair(state: UiState, vm: AppViewModel, pcName: String, addres
             Spacer(Modifier.height(20.dp))
             GlowingMark(56.dp)
             Spacer(Modifier.height(10.dp))
-            Text(stringResource(R.string.confirm_pair_title, bidi(pcName)), style = MaterialTheme.typography.headlineSmall)
-            Text(stringResource(R.string.confirm_pair_body, addresses), style = MaterialTheme.typography.bodyMedium,
+            val match = state.pairMatch.takeIf { state.busy }
+            Text(if (match != null) stringResource(R.string.pair_allow_title) else stringResource(R.string.confirm_pair_title, bidi(pcName)),
+                style = MaterialTheme.typography.headlineSmall)
+            if (match != null) PairMatchCode(match)
+            else Text(stringResource(R.string.confirm_pair_body, addresses), style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+            NoticeCard(state, vm, Modifier.padding(top = 12.dp))
         }
     }
+}
+
+/** The six digits the computer shows too (as "123 456", left to right in every language) and what to do there */
+@Composable
+private fun PairMatchCode(match: String) {
+    Text(stringResource(R.string.pair_allow_body), style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+    Text(match.chunked(3).joinToString(" "), style = MaterialTheme.typography.displaySmall.copy(textDirection = TextDirection.Ltr, fontWeight = FontWeight.Bold),
+        modifier = Modifier.padding(top = 16.dp).testTag("pair-match").semantics { contentDescription = match.toList().joinToString(" ") })
 }
 
 /** App lock (Settings): the app's content stays hidden until the phone confirmed the person */

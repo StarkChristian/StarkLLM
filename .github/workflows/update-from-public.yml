@@ -18,12 +18,17 @@ on:
         description: 'The newer version is still a draft release: its signed files come from a stand-in for GitHub'
         type: boolean
         default: false
+      wrong-key:
+        description: 'Instead: an update signed with a throw-away key under the right publisher name must be refused (this commit)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   update:
+    if: ${{ !inputs.wrong-key }}
     runs-on: windows-latest
     timeout-minutes: 40
     permissions:
@@ -56,3 +61,77 @@ jobs:
         with:
           name: update-${{ matrix.pc }}
           path: shots/
+
+  # The app of this commit is installed (an unsigned build: only the update's signature is checked). The update is the
+  # same app one version higher, signed at run time with a throw-away certificate that carries the real publisher name
+  # and is trusted on this runner only, so the name check passes and only the known-key check (signer-pins.js) can stop
+  # it. No real key is used or needed; nothing is published.
+  wrong-key:
+    if: inputs.wrong-key
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Install
+        working-directory: desktop
+        run: npm ci --no-audit --no-fund
+      - name: The installed version (unsigned build of this commit)
+        working-directory: desktop
+        run: |
+          npx electron-builder --win nsis --x64 --publish never
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\from" | Out-Null
+          Move-Item dist\*-Setup.exe "$env:RUNNER_TEMP\from\"
+          Remove-Item dist -Recurse -Force
+      - name: The update (one version higher, throw-away key, real publisher name)
+        working-directory: desktop
+        run: |
+          $c = node -e "const {makeTestCert}=require('./build/make-test-cert');const p=require('./package.json');process.stdout.write(JSON.stringify(makeTestCert(process.env.RUNNER_TEMP+'/fixture-cert',p.build.win.signtoolOptions.publisherName[0],{days:7})))" | ConvertFrom-Json
+          "::add-mask::$($c.password)"   # the key's password never shows in the log
+          Import-Certificate -FilePath $c.cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+          Import-Certificate -FilePath $c.cer -CertStoreLocation Cert:\LocalMachine\TrustedPublisher | Out-Null
+          $from = (Get-Content package.json -Raw | ConvertFrom-Json).version -replace '-.*$', ''
+          $v = [version]$from; $to = "$($v.Major).$($v.Minor).$($v.Build + 1)"
+          npm version $to --no-git-tag-version --allow-same-version | Out-Null
+          $env:STARKLLM_SIGN = 'test'; $env:STARKLLM_SIGN_PFX = $c.pfx; $env:STARKLLM_SIGN_PFX_PASSWORD = $c.password
+          npx electron-builder --win nsis --x64 --publish never
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\fixture" | Out-Null
+          Copy-Item dist\*-Setup.exe, dist\*.blockmap, dist\latest.yml "$env:RUNNER_TEMP\fixture\"
+          $sig = Get-AuthenticodeSignature (Get-ChildItem "$env:RUNNER_TEMP\fixture\*-Setup.exe")
+          "fixture: $to, signature $($sig.Status), $($sig.SignerCertificate.Subject)"
+          if ($sig.Status -ne 'Valid') { throw 'the fixture is not validly signed on this runner: the test would not reach the key check' }
+          # the test moves the clock two days ahead: the certificate must still be valid then
+          if ($sig.SignerCertificate.NotAfter -lt (Get-Date).AddDays(4)) { throw "the fixture certificate ends too early: $($sig.SignerCertificate.NotAfter)" }
+          "FROM=$from" >> $env:GITHUB_ENV; "TO=$to" >> $env:GITHUB_ENV
+      - name: The app refuses the update
+        run: ./scripts/release/update-from-public.ps1 -From $env:FROM -To $env:TO -FromSetup (Get-ChildItem "$env:RUNNER_TEMP\from\*-Setup.exe").FullName -Files "$env:RUNNER_TEMP\fixture" -ExpectRefusal
+      # only screenshots and logs leave the runner: never an installer signed under the publisher name, never the key
+      - name: Nothing signed in the upload
+        if: always()
+        run: |
+          $bad = Get-ChildItem shots -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -notin '.png', '.log', '.txt' }
+          if ($bad) { $bad | Remove-Item -Force; "removed from the upload: $($bad.Name -join ', ')" }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: update-wrong-key
+          path: |
+            shots/*.png
+            shots/*.log
+            shots/*.txt
+      - name: The throw-away key and the signed files are deleted
+        if: always()
+        run: |
+          Remove-Item "$env:RUNNER_TEMP\fixture-cert", "$env:RUNNER_TEMP\fixture", "$env:RUNNER_TEMP\from", desktop\dist -Recurse -Force -ErrorAction SilentlyContinue
+          # the imported certificates (public part only: the key was only in the deleted .pfx file)
+          $name = (Get-Content desktop\package.json -Raw | ConvertFrom-Json).build.win.signtoolOptions.publisherName[0]
+          foreach ($store in 'Cert:\LocalMachine\Root', 'Cert:\LocalMachine\TrustedPublisher', 'Cert:\CurrentUser\My') {
+            Get-ChildItem $store | Where-Object { $_.Subject -eq "CN=$name" -or $_.Subject -eq "CN=`"$name`"" } | Remove-Item -ErrorAction SilentlyContinue
+          }
+          if (Test-Path "$env:RUNNER_TEMP\fixture-cert") { throw 'the throw-away key is still on the runner' }
+          'key and signed files deleted'

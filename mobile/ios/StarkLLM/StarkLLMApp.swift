@@ -24,6 +24,9 @@ struct StarkLLMApp: App {
                 .themed(AppTheme.named(themeID))
                 // the text size and the font of Settings > Text
                 .textLook()
+                #if DEBUG
+                .task { await reminders.rehearse() }
+                #endif
         }
         .backgroundTask(.appRefresh(Reminders.taskID)) { await reminders.run() }
     }

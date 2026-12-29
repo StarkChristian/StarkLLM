@@ -95,3 +95,13 @@ test('Offline and Confidential win at the three places of the web: the buttons, 
   assert.match(app, /if \(useWebSearch && !offline && !page\) await deliverSearchKey\(token\);/); // a page was read: no search, no key
   assert.match(app, /use_web_search: useWebSearch && !offline, page/);
 });
+
+test('the search card under an answer holds the button and its note only: the reason is the answer\'s own line', () => {
+  // owner, 28 Dec 2026: an English question got the engine's English line on the human check, then the same advice
+  // again in the interface language (German) from this card. The engine's line, in the language of the question, says
+  // why; the card keeps only what belongs to the button, in the interface language.
+  const card = read('../src/components/SiteOffer.jsx');
+  const notes = [...card.matchAll(/\{search && <p className=\{styles\.(\w+)\}>\{t\('([^']+)'\)\}<\/p>\}/g)].map((m) => m[2]);
+  assert.deepEqual(notes, ['The button opens DuckDuckGo with your question.']);
+  assert.doesNotMatch(card, /search in the browser yourself|whether you are a human/);
+});

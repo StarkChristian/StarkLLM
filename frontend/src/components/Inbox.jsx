@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Inbox as InboxIcon, FileText, Image, Check, RotateCcw, Pencil, X, FolderOpen, CalendarClock, ShieldAlert, Copy, ChevronDown, ChevronRight, Briefcase, PenLine, ScanText, Trash2 } from 'lucide-react';
 import DocumentViewerModal from './DocumentViewerModal';
 import ReplyLetterModal from './ReplyLetterModal';
+import DeadlineHints from './DeadlineHints';
 import ActionCards, { useActionCards } from './ActionCards';
 import { dueAmounts, replyActionFor, replyModalKey } from '../utils/replyLetter';
 import EmptyState from './EmptyState';
@@ -9,7 +10,7 @@ import IndexProblem from './IndexProblem';
 import Deadlines from './Deadlines';
 import TaxPackDialog from './TaxPackDialog';
 import MeetingTasks from './MeetingTasks';
-import { UI_LOCALE, count, gregorian } from '../utils/locale';
+import { UI_LOCALE, count, gregorian, letterAmount } from '../utils/locale';
 import { KIND_LABEL } from '../utils/letterKinds';
 import { serverDate, localDay } from '../utils/time';
 import { isolate } from '../utils/bidi';
@@ -247,7 +248,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
           {(f.references || []).slice(0, 4).map((r, i) => (
             <React.Fragment key={`r${i}`}><dt>{REFERENCE_LABEL[r.kind] || t('Reference')}</dt><dd>{factLink(doc, r, r.value)}</dd></React.Fragment>
           ))}
-          {due.length > 0 && (<><dt>{t('Amounts')}</dt><dd className={styles.factList}>{due.map((a, i) => factLink(doc, a, a.value, i))}</dd></>)}
+          {due.length > 0 && (<><dt>{t('Amounts')}</dt><dd className={styles.factList}>{due.map((a, i) => factLink(doc, a, letterAmount(a.value), i))}</dd></>)}
           {(f.accounts || []).length > 0 && (<><dt>{t('Bank account')}</dt><dd className={styles.factList}>{f.accounts.map((a, i) => factLink(doc, a, <span className={styles.mono}>{accountLabel(a.kind) ? `${accountLabel(a.kind)} ${a.value}` : a.value}</span>, i))}</dd></>)}
         </dl>
 
@@ -263,7 +264,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
                     <strong title={gregorian(d.value)}>{fmtDate(d.value)}</strong>
                     {gregorian(d.value) && <span className={styles.gregorian}>(<bdi>{gregorian(d.value)}</bdi>)</span>}
                     <span className={styles.dateWhen}>{whenText(d.value)}{d.time ? ` · ${t('at {time}', { time: d.time })}` : ''}{d.notice ? ` · ${t('counted back from the end of the contract on {date}', { date: fmtDate(d.notice.base) })}` : ''}</span>
-                    {d.amount && <span><bdi>{d.amount}</bdi></span>}
+                    {d.amount && <span><bdi>{letterAmount(d.amount)}</bdi></span>}
                   </>
                 ))}
                 {d.chosen && <ChosenDate date={d} onUndo={() => chooseDate(doc, d, null)} />}
@@ -309,6 +310,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
 
       {tab === 'deadlines' ? (
         <>
+          <DeadlineHints token={token} onOpen={openDeadline} workspaceId={workspace?.id ?? null} includeKb={includeKb} withSwitch />
           <MeetingTasks token={token} onOpen={openDeadline} />
           <Deadlines token={token} onOpen={openDeadline} workspaceId={workspace?.id ?? null} workspaceName={workspace?.name || ''} includeKb={includeKb} />
         </>
@@ -337,7 +339,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
                     {c.suspicious > 0 && <span className={styles.badgeDanger}><ShieldAlert size={13} /> {t('{count} suspicious', { count: c.suspicious })}</span>}
                     {c.next && (
                       <span className={styles.caseNext}>
-                        <CalendarClock size={14} /> {c.next.incoming ? t('You receive') : DATE_LABEL[c.next.kind]} <span title={gregorian(c.next.value)}>{fmtDate(c.next.value)}</span>{c.next.amount ? <> · <bdi>{c.next.amount}</bdi></> : ''}
+                        <CalendarClock size={14} /> {c.next.incoming ? t('You receive') : DATE_LABEL[c.next.kind]} <span title={gregorian(c.next.value)}>{fmtDate(c.next.value)}</span>{c.next.amount ? <> · <bdi>{letterAmount(c.next.amount)}</bdi></> : ''}
                       </span>
                     )}
                   </button>
@@ -360,7 +362,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
             hint={tab === 'new' ? t('New letters and documents show up here with what StarkLLM read in them.') : t('Add a letter, a scan or a photo, or put files into your knowledge base folder.')}
           />
           <LucyHelper
-            text={tab === 'new' ? t('Nothing new here. When a new letter comes in, I will tell you what is in it.') : t('No documents yet. Add a letter or a photo, and I will read it here on your PC.')}
+            text={tab === 'new' ? t('Nothing new here. When a new letter comes in, I will tell you what is in it.') : t('No documents yet. Add a letter or a photo, and I will read it here on your computer.')}
             state={tab === 'new' ? 'talk' : 'point'}
           />
         </>

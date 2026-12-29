@@ -52,7 +52,7 @@ jobs:
       - name: OCR reads the app's languages in the image
         run: |
           langs=$(docker run --rm starkllm-backend:test tesseract --list-langs)
-          for l in eng deu fra spa ita tur ara fas chi_sim jpn osd; do echo "$langs" | grep -qx "$l" || { echo "missing: $l"; exit 1; }; done
+          for l in eng deu fra spa ita por rus tur ara fas chi_sim jpn osd; do echo "$langs" | grep -qx "$l" || { echo "missing: $l"; exit 1; }; done
 
       # pytest lists every test it finds in backend/tests; each must be in a part, and the parts must not overlap
       - name: Every test is in exactly one part
@@ -63,10 +63,12 @@ jobs:
             || { tail -n 40 collected.txt; exit 1; }
           python3 scripts/ci/backend_test_parts.py check "$PARTS" collected.txt
 
+      # PYTHONFAULTHANDLER: if the process aborts after the last test (exit 134, "terminate called without an active
+      # exception"), Python prints every thread's stack, so the thread still running at the end is named
       - name: Tests
         if: matrix.network == 'online'
         run: |
-          docker run --rm -e STARKLLM_REQUIRE_OCR=1 -v "$PWD:/repo" -w /repo/backend starkllm-backend:test \
+          docker run --rm -e STARKLLM_REQUIRE_OCR=1 -e PYTHONFAULTHANDLER=1 -v "$PWD:/repo" -w /repo/backend starkllm-backend:test \
             sh -c "pip install -q pytest && python -m pytest -q -rs \$(python ../scripts/ci/backend_test_parts.py list ${{ matrix.part }} $PARTS) -p no:cacheprovider --junitxml=.test-times.xml"
 
       # Exit test of roadmap phase 3 (provable privacy): the same tests in a container with no network device at all.
@@ -76,7 +78,7 @@ jobs:
         if: matrix.network == 'offline'
         run: |
           docker run --rm -v "$PWD/.pytest-lib:/pt" starkllm-backend:test pip install -q --target /pt pytest
-          docker run --rm --network none -v "$PWD/.pytest-lib:/pt" -e PYTHONPATH=/pt -e STARKLLM_REQUIRE_OCR=1 -v "$PWD:/repo" -w /repo/backend starkllm-backend:test \
+          docker run --rm --network none -v "$PWD/.pytest-lib:/pt" -e PYTHONPATH=/pt -e STARKLLM_REQUIRE_OCR=1 -e PYTHONFAULTHANDLER=1 -v "$PWD:/repo" -w /repo/backend starkllm-backend:test \
             sh -c "python -m pytest -q -rs \$(python ../scripts/ci/backend_test_parts.py list ${{ matrix.part }} $PARTS) -p no:cacheprovider --junitxml=.test-times.xml"
 
       # the measurement scripts/ci/backend-test-seconds.json is refreshed from (the split weighs the files with it)

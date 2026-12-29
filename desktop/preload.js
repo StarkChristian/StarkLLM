@@ -143,6 +143,12 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   setOffline: (on) => ipcRenderer.invoke('privacy:set-offline', Boolean(on)),
   // the privacy switch of the top bar: 'connected', 'offline' (the fully offline switch) or 'confidential'
   setPrivacyLevel: (level) => ipcRenderer.invoke('privacy:set-level', String(level)),
+  // the engine watch (engine-watch-core.js): 'restarting' while the engine is started again, then 'running'
+  onEngineState: (cb) => {
+    const handler = (_event, state) => cb(state === 'restarting' ? 'restarting' : 'running');
+    ipcRenderer.on('engine:state', handler);
+    return () => ipcRenderer.removeListener('engine:state', handler);
+  },
   onPrivacyLevel: (cb) => {
     const handler = (_event, level) => cb(level);
     ipcRenderer.on('privacy:level', handler);
@@ -200,6 +206,7 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     setUserSession: (session) => ipcRenderer.invoke('phone:user-session', String(session || '')),
     signedOut: (session) => ipcRenderer.invoke('phone:signed-out', String(session || '')),
     cancelPairing: () => ipcRenderer.invoke('phone:cancel-pair'),
+    answerPairing: (id, allow) => ipcRenderer.invoke('phone:answer-pair', String(id || ''), allow === true),
     removeDevice: (id) => ipcRenderer.invoke('phone:remove', String(id || '')),
     setLevel: (id, level) => ipcRenderer.invoke('phone:set-level', String(id || ''), String(level || '')),
     setAway: (on) => ipcRenderer.invoke('phone:set-away', Boolean(on)),
@@ -244,7 +251,11 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
       browser: Boolean(opts && opts.browser),
       // the user was told that the model is small and goes on with it
       smallOk: Boolean(opts && opts.smallOk),
+      // a task of a temporary chat: its pages are not kept in the history of the window
+      temporary: Boolean(opts && opts.temporary),
     }),
+    // the temporary chat was closed: its running task ends
+    temporaryClosed: () => ipcRenderer.invoke('webtask:temporary-closed'),
     // how the installed models suit web tasks ({ fits: { name: 'good' | 'limited' | 'unsuitable' | '' } }), and for one
     // model a stronger one that is already on this PC ({ fit, stronger }); nothing is downloaded
     modelFits: (models) => ipcRenderer.invoke('webtask:model-fits', (Array.isArray(models) ? models : []).slice(0, 40).map((m) => String(m || '').slice(0, 200))),
