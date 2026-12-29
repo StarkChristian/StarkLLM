@@ -36,17 +36,17 @@ function pinnedFetch({ pin = '', onPin = () => {}, connect } = {}) {
   let pinned = norm(pin);
   return async (url, opts = {}) => {
     const href = localUrl(url);
-    if (!href) throw new Error('only servers on this PC (127.0.0.1 or localhost)');
+    if (!href) throw new Error('only servers on this computer (127.0.0.1 or localhost)');
     const u = new URL(href);
     if (u.protocol !== 'https:') throw new Error('a pinned connection needs https');
     const host = u.hostname.replace(/^\[|\]$/g, '');
     const port = Number(u.port) || 443;
     const socket = await connectChecked({
       host, port, pinned, connect,
-      onFirst: (fp) => { pinned = fp; try { onPin(fp); } catch (e) { /* saved next time */ } },
+      onFirst: (fp) => { pinned = fp; try { onPin(fp); } catch { /* saved next time */ } },
     });
     const body = opts.body == null ? null : Buffer.from(String(opts.body), 'utf8');
-    const headers = { ...(opts.headers || {}), Host: u.host };
+    const headers = { ...opts.headers, Host: u.host };
     if (body) headers['Content-Length'] = String(body.length);
     return new Promise((resolve, reject) => {
       // no agent: the request goes over the socket that was checked above, not over a new connection

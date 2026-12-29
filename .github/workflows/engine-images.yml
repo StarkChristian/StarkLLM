@@ -15,7 +15,7 @@ on:
         required: true
 
 permissions:
-  contents: read
+  contents: write   # the package lists are attached to the release
   packages: write
 
 jobs:
@@ -73,3 +73,21 @@ jobs:
             org.opencontainers.image.licenses=Apache-2.0
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
+
+      # The packages of the images, with their versions and the source package they come from, for the source offer
+      # (docs/source-offer.md): attached to the release next to the files of source-offer.yml
+      - name: Package lists of the images
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+          TAG: ${{ steps.v.outputs.tag }}
+        run: |
+          back="ghcr.io/starkchristian/starkllm-backend:$VERSION"
+          front="ghcr.io/starkchristian/starkllm-frontend:$VERSION"
+          docker pull "$back"
+          docker pull "$front"
+          docker run --rm --entrypoint dpkg-query "$back" -W -f='${binary:Package} ${Version} source: ${source:Package} ${source:Version}\n' | sort > "starkllm-backend-$VERSION-packages.txt"
+          docker run --rm --entrypoint apk "$front" list -I | sort > "starkllm-frontend-$VERSION-packages.txt"
+          test -s "starkllm-backend-$VERSION-packages.txt" && test -s "starkllm-frontend-$VERSION-packages.txt"
+          gh release upload "$TAG" "starkllm-backend-$VERSION-packages.txt" "starkllm-frontend-$VERSION-packages.txt" --clobber

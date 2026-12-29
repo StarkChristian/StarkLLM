@@ -36,6 +36,37 @@ NODE_PATH=<folder with playwright and axe-core> node scripts/a11y-check.mjs
 Playwright and axe-core are not in `package.json` (so `npm ci` and the app stay as small as before); CI installs
 `playwright@1.64.1` and `axe-core@4.14.0` for this step only.
 
+### Contrast of every theme as it is drawn
+
+axe-core gives up on text over half-transparent layers, gradients and background pictures, and it does not look at
+the states under the mouse. `frontend/scripts/theme-contrast.mjs` (CI job `contrast`) measures the drawn page
+instead: it notes the colour, size and place of every visible text, takes a picture of the page with all text and
+small icons made transparent, and measures each text against the pixels really behind it (the ratio that 90 % of
+its background reaches). Then it does the same with `:hover` forced on every button, link, tab and menu item.
+
+- text 4.5:1, large text (24 px, or 18.66 px bold) 3:1; placeholders and the values of fields count as text;
+- the icon of a button without text 3:1, and the edge (or the ground) of a field 3:1 against what is around it;
+- selected text (`::selection`) 4.5:1;
+- disabled controls are listed but do not fail (WCAG 1.4.3 leaves them out); a surface of 160 × 60 px or more that
+  is near white in a dark theme or near black in a light one is listed as a brightness jump.
+
+Locally it checks every theme, the main views in English (chat with a code block, a table and a link, the empty
+states, Settings, help, the tour, the dialogs, the four kinds of note, Connections with a stand-in of the desktop
+bridge) and the core views in every other language; CI checks every theme with twelve views in English and three
+in Persian and Chinese. The colour rules that come from it are also tests of the tokens themselves
+(`frontend/tests/themeRules.test.mjs`): `--field-edge` 3:1 on every ground, the text on the accent 4.5:1 under the
+mouse (`--accent-hover`), inline code 4.5:1.
+
+```
+cd frontend
+npx vite build
+NODE_PATH=<folder with playwright> node scripts/theme-contrast.mjs
+#   THEMES=paper,ember LANGS=en,fa VIEWS=chat,settings …   only these (VIEWS: beginnings of the view names)
+#   CONTRAST_SET=ci …                                      what CI checks
+#   CONTRAST_OUT=<folder> …                                results.json, report.md and a picture of each failure
+#   CONTRAST_REPORT_ONLY=1 …                               print and write, but exit 0
+```
+
 ## Audit before the changes (main at 65b5cc5, axe-core 4.14.0)
 
 115 views checked (5 pages × 13 themes, 25 sections and dialogs × 2 themes).

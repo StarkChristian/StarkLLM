@@ -17,6 +17,8 @@ StarkLLM bu bilgisayardaki diğer programlarla birlikte çalışabilir. Bunun i�
 
 Yapay zekâ sohbette bir araç kullanmak istediğinde önce size sorar. Yalnızca okuyan araçlara bir oturum boyunca izin verilebilir. Değiştiren, çalıştıran, gönderen veya silen araçlar her seferinde sorar ve gönderecekleri her şeyi gösterir. Şifreler ve anahtarlar Windows Kimlik Bilgileri Yöneticisi'nde saklanır.
 
+Bir sohbetteki bir yanıt belgelerinizi, bir web sayfasını veya bir web aramasını kullandıysa, StarkLLM o sohbette daha dikkatli sorar: bir şeyi değiştiren, çalıştıran, gönderen veya silen araç ayrıca **Bağımsız değişkenleri kontrol ettim ve bunun çalışmasını istiyorum.** kutusunu işaretlemenizi ister; yalnızca okuyan araç ise oturum için izin vermiş olsanız bile yeniden sorar. 2.9.1 sürümünden beri bu, yeni aldığınız bir yanıt için de geçerlidir; yalnızca sonradan yeniden açtığınız sohbetler için değil.
+
 Paketlenmiş bir bağlantıyı (.mcpb dosyası) **.mcpb dosyası seç…** ile veya sayfaya bırakarak da yükleyebilirsiniz. StarkLLM önce paketin içeriğini gösterir; yalnızca kaynağına güveniyorsanız yükleyin.
 
 **Çağrı günlüğünü göster** her araç çağrısını listeler. **Tüm bağlantıları durdur** çalışan tüm bağlantıları bir kerede sonlandırır ve bu oturum için izin verdiğiniz araçları unutur.
@@ -57,4 +59,4 @@ Artık sohbette asistandan iş akışlarını listelemesini, açıklamasını, o
 - **Bağlantı:** Bu sayfa açıldığında StarkLLM n8n'in yanıt verip vermediğini kontrol eder; **Yeniden bağlan** tekrar kontrol eder. n8n çalışmıyorsa bağlantı birkaç dakika içinde kendiliğinden geri gelir. n8n kayıtlı belirteci reddederse (n8n yeniden başladığında olur) StarkLLM onu kaldırır: n8n'de yeni bir belirteç oluşturun ve buraya yapıştırın.
 - **Nerede:** Yalnızca bu bilgisayarda veya ev ağınızda bir adres ya da **Diğer ana bilgisayarlar** altında eklediğiniz bir ana bilgisayar (yalnızca https). Belirteç Windows Kimlik Bilgileri Yöneticisi'nde saklanır.
 
-> **Not:** n8n, kendi geliştiricilerinin ayrı bir programıdır. StarkLLM onu içermez ve kurmaz; kendi n8n'inizi siz çalıştırırsınız.
+> **Not:** n8n, kendi geliştiricilerinin ayrı bir programıdır. StarkLLM onu içermez ve kurmaz; kendi n8n'inizi siz çalıştırırsınız. n8n'in güncel bir sürümünü kullanın (2.50.19 veya daha yeni, 3.7.5 veya daha yeni ya da 3.8.1 veya daha yeni) ve onu güncel tutun: geliştiricileri düzenli olarak düzeltmeler yayımlar.

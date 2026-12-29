@@ -106,10 +106,11 @@ const BLOCKED_COMMANDS = [
   [/[\r\n\u0000-\u0008\u000b\u000c\u000e-\u001f]/, 'it has more than one line: run one command at a time'],
   [/\bcmd(\.exe)?\s+\/[ck]\b|\b(start-job|start-threadjob|invoke-command|icm|saps|register-objectevent|register-wmievent|invoke-cimmethod|invoke-wmimethod|wmic)\b|win32_process|\[scriptblock\]::create|\bnew-pssession\b/i, 'it starts other programs or commands in a way StarkLLM cannot check'],
   [/\b(powershell|pwsh)(\.exe)?\b[^\n]*(^|\s)[-/\u2013\u2014](e|ec|en|enc|enco|encod|encode|encoded|encodedc\w*|encodeda\w*)([\s:]|$)/i, 'it runs hidden or encoded code'],
-  [/registry::|\bhk(lm|cu|cr|u|cc):/i, 'it changes Windows settings'],
+  // the registry, read or changed: drive names (HKCU:), full key names, a registry drive, reg.exe and the editors
+  [/registry::|\bhk(lm|cu|cr|u|cc):|\bhkey_(current_user|local_machine|users|classes_root|current_config)\b|-psprovider\s*:?\s*registry\b|\bnew-psdrive\b[^\n]*\bregistry\b|\bmicrosoft\.win32\.registry|\b(regedit|regedt32|regini)\b/i, 'it reads or changes Windows settings'],
   [/(downloadstring|downloadfile|downloaddata)\s*\(/i, 'it downloads code and runs it'],
   [/(?<![\w.\\/-])format(\.com)?(?![\w.\\/-])|\b(format-volume|diskpart|bcdedit|shutdown|restart-computer|stop-computer|vssadmin|wbadmin|cipher\s+\/w|clear-disk|initialize-disk|mkfs(\.\w+)?|dd\s+if=)\b/i, 'it changes Windows or the disks'],
-  [/\b(reg(\.exe)?\s+(add|delete|import|load)|(set|new|remove)-itemproperty\b[^\n]*\bhk(lm|cu|cr|u)\b|setx)\b/i, 'it changes Windows settings'],
+  [/\b(reg(\.exe)?\s+(add|delete|import|load|unload|restore|query|export|save|copy|compare|flags)|(set|new|remove)-itemproperty\b[^\n]*\bhk(lm|cu|cr|u)\b|setx)\b/i, 'it reads or changes Windows settings'],
   [/\b(set-executionpolicy|set-mppreference|add-mppreference|remove-mppreference|netsh|new-netfirewallrule|set-netfirewall\w*|disable-netfirewall\w*|takeown|icacls|cacls|net\s+(user|localgroup|share)|runas|sudo|doas|chmod\s+[0-7]*7[0-7]*\s+\/|chown|set-acl|uac)\b|-verb\s+runas/i, 'it changes security settings or permissions'],
   [/\b(invoke-expression|iex)\b|\s-e(nc|ncodedcommand)?\s+[a-z0-9+/=]{16,}|frombase64string|\bbase64\s+(-d|--decode)\b/i, 'it runs hidden or encoded code'],
   [/\b(curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod)\b[^\n]*\|\s*(sh|bash|zsh|iex|invoke-expression|powershell|pwsh|python3?|node|cmd)\b/i, 'it downloads code and runs it'],
@@ -196,6 +197,63 @@ function classifyCommand(command, { root, platform = process.platform, offline =
   return { blocked: false, network, deletes, readOnly };
 }
 
+// The command as the user sees it in the question: characters that cannot be seen or look like a space (format and
+// direction characters, zero-width ones, odd spaces, tabs) are written as <U+200B>, so nothing in it stays hidden.
+const UNSEEN = /[\p{Cf}\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\t\u115f\u1160\u3164\uffa0]|\u034f/gu;
+const visibleCommand = (command) => String(command).replace(UNSEEN, (c) => `\u27e8U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}\u27e9`);
+// The parts of a chained command (;  &&  ||  |), outside quotes: each one is shown on a line of its own, so a harmless
+// first part cannot hide what comes after it.
+function commandParts(command) {
+  const s = String(command);
+  const parts = [];
+  let cur = '';
+  let quote = '';
+  for (let i = 0; i < s.length; i += 1) {
+    const c = s[i];
+    if (quote) { cur += c; if (c === quote) quote = ''; continue; }
+    if (c === '"' || c === "'") { quote = c; cur += c; continue; }
+    if (c === '`' || c === '^') { cur += c + (s[i + 1] || ''); i += 1; continue; }
+    const two = s.slice(i, i + 2);
+    if (two === '&&' || two === '||') { parts.push(cur); cur = ''; i += 1; continue; }
+    if (c === ';' || c === '|') { parts.push(cur); cur = ''; continue; }
+    cur += c;
+  }
+  parts.push(cur);
+  return parts.map((x) => x.trim()).filter(Boolean).slice(0, 20);
+}
+// "Allow for this task" only for a command that only looks at the project: git status, branch, diff, log or show, each
+// with only the options listed here (an allow-list: any other option, a git option before the subcommand such as -c or
+// -C, quotes, variables or other characters ask every time). A command that uses the internet, runs the project's own
+// scripts or changes anything asks every time.
+const PRETTY = /^--(?:pretty|format)=(?:oneline|short|medium|full|fuller)$/;
+const COUNT = /^(?:-\d{1,4}|-n\d{1,4}|--max-count=\d{1,4})$/;
+const SHAPE = ['--stat', '--shortstat', '--numstat', '--name-only', '--name-status', '--summary', '--no-color', '--no-ext-diff', '--no-textconv'];
+const GIT_LOOK = {
+  status: { flags: ['-s', '--short', '-b', '--branch', '-sb', '--porcelain', '--long', '--no-color'], refs: false },
+  branch: { flags: ['-a', '--all', '-r', '--remotes', '--list', '-v', '-vv', '--verbose', '--show-current', '--no-color'], refs: false },
+  diff: { flags: [...SHAPE, '--cached', '--staged', '--check', '-w', '--ignore-all-space', '--ignore-space-change', '-p', '--patch', '--'], refs: true },
+  log: { flags: [...SHAPE, '--oneline', '--graph', '--decorate', '--no-decorate', '--all', '--reverse', '--first-parent', '--no-merges', '--merges', '-p', '--patch', '--'], refs: true, count: true },
+  show: { flags: [...SHAPE, '--oneline', '--no-patch', '-s', '--'], refs: true },
+};
+// a revision or a path: letters, digits and . / ~ ^ @ { } : + - , never starting with "-"
+const GIT_REF = /^(?!-)[\w./~^@{}:+-]{1,200}$/;
+function lookingGit(command) {
+  const s = String(command).trim();
+  if (!/^[A-Za-z0-9_ ./~^@{}:+=,-]{1,400}$/.test(s)) return false;
+  const [git, sub, ...rest] = s.split(/ +/);
+  const rule = git === 'git' && Object.hasOwn(GIT_LOOK, sub || '') ? GIT_LOOK[sub] : null;
+  if (!rule) return false;
+  for (let i = 0; i < rest.length; i += 1) {
+    const a = rest[i];
+    if (rule.flags.includes(a) || ((sub === 'log' || sub === 'show') && PRETTY.test(a)) || (rule.count && COUNT.test(a))) continue;
+    if (rule.count && a === '-n' && /^\d{1,4}$/.test(rest[i + 1] || '')) { i += 1; continue; }
+    if (rule.refs && GIT_REF.test(a)) continue;
+    return false;
+  }
+  return true;
+}
+const mayRemember = (command, c) => !c.network && !c.deletes && lookingGit(command) && commandParts(command).length === 1;
+
 // A short line diff ("-" removed, "+" added, two lines of context) for the user to see a change before it is made.
 function diffText(before, after, maxChars = 6000) {
   const a = String(before).replace(/\r\n/g, '\n').split('\n');
@@ -253,12 +311,23 @@ function clip(text, max = MAX_OUTPUT) {
 
 // fs: node's fs (sync calls); run(command, { cwd, timeoutMs, signal }) -> Promise<{ code, output, timedOut }>
 // ask(question) -> Promise<{ ok, remember }> (the same as for the web part); offline() -> boolean
-function createTerminal({ root, fs, run, platform = process.platform, offline = () => false, commandSeconds = COMMAND_SECONDS }) {
+// walled (terminal-box.js): null says nothing, false marks every command as not walled off (no wall on this computer),
+// true says the computer has one; walledFor(command) whether this command runs inside it (outside: it runs with the
+// user's rights, and its question says so before the yes). settings: the Windows wall, where a command with the
+// internet can also read Windows settings and the user's environment variables (its question says so)
+function createTerminal({ root, fs, run, platform = process.platform, offline = () => false, commandSeconds = COMMAND_SECONDS, walled = null, walledFor = null }) {
+  const wallOf = (command) => {
+    if (walled === null) return {};
+    if (walled !== true) return { walled: false };
+    if (walledFor && walledFor(command) !== true) return { walled: false, outside: true };
+    return platform === 'win32' ? { walled: true, settings: true } : { walled: true };
+  };
   const p = platform === 'win32' ? path.win32 : path.posix;
   const realRoot = fs.realpathSync(root);
   const folderName = p.basename(realRoot) || realRoot;
   const originals = new Map(); // absolute path -> content before the task (null: the task created the file)
   const allowedCommands = new Map(); // command -> the files changed since it was allowed for this task
+  const allowedWalled = new Set(); // allowed while it ran inside the wall: outside it, it asks again
   const refusedCommands = new Set();
   let editsAllowed = false;
   let sourceAllowed = false; // changing source files of the folder, in this task
@@ -447,27 +516,41 @@ function createTerminal({ root, fs, run, platform = process.platform, offline = 
           return { step: { action: 'cmdblocked', detail: command, extra: { reason: c.reason } },
             note: `StarkLLM does not run "${command.slice(0, 80)}": ${c.reason}. Do the task another way, or finish and tell the user what they could do themselves.` };
         }
-        // a command that was allowed for this task asks again when files were changed since
+        // a command that was allowed for this task asks again when files were changed since, or when it was allowed
+        // inside the wall and would now run outside it
+        const wall = wallOf(command);
         const since = allowedCommands.get(command);
-        if (!c.readOnly && !(since && !since.size && !c.deletes)) {
+        const lostWall = allowedWalled.has(command) && wall.walled !== true;
+        const canRemember = mayRemember(command, c);
+        if (!c.readOnly && !(since && !since.size && !c.deletes && !lostWall && canRemember)) {
+          const view = { shown: visibleCommand(command), parts: commandParts(command).map(visibleCommand), canRemember };
           const res = refusedCommands.has(command) ? { ok: false, again: true }
-            : await ask({ type: 'command', text: command, extra: { network: c.network, deletes: c.deletes, folder: folderName, offline: offline() },
-              native: { command, network: c.network, deletes: c.deletes, since: Boolean(since), changed: since ? [...since] : [...originals.keys()].map(rel) } });
+            : await ask({ type: 'command', text: command, extra: { network: c.network, deletes: c.deletes, folder: folderName, offline: offline(), ...view, ...wall },
+              native: { command, network: c.network, deletes: c.deletes, since: Boolean(since), changed: since ? [...since] : [...originals.keys()].map(rel), ...view, ...wall } });
           if (signal && signal.stopped) return {};
           if (!res || !res.ok) {
             refusedCommands.add(command);
             return { refused: true, refusedKey: `command ${command}`, again: Boolean(res && res.again), step: { action: 'refused', detail: `the user did not allow the command ${command.slice(0, 80)}` },
               note: `The user did NOT allow the command "${command.slice(0, 80)}". Do not run it again. Do the task another way, or finish and say what is missing.` };
           }
-          if (res.remember && !c.deletes) allowedCommands.set(command, new Set());
+          if (res.remember && canRemember) allowedCommands.set(command, new Set());
           else allowedCommands.delete(command);
+          if (res.remember && canRemember && wall.walled === true) allowedWalled.add(command);
+          else allowedWalled.delete(command);
         }
-        const r = await run(command, { cwd: realRoot, timeoutMs: commandSeconds * 1000, signal });
+        // network: the card said "uses the internet" and the user said yes; a wall around the command (sandbox-core.js)
+        // opens the internet only then
+        // walled: what the question showed; a command shown inside the wall never runs outside it (terminal-box.js)
+        const r = await run(command, { cwd: realRoot, timeoutMs: commandSeconds * 1000, signal, network: Boolean(c.network), ...(walled === null ? {} : { walled: wall.walled === true }) });
         if (!c.readOnly) state.version++; // a command can change files
+        // what another command did is not seen: a command allowed for this task asks again after it
+        if (!c.readOnly && !canRemember) { allowedCommands.clear(); allowedWalled.clear(); }
         const head = r.timedOut ? `The command was stopped after ${commandSeconds} seconds.` : `Exit code ${r.code}.`;
         const shown = redact(r.output || '');
-        const output = clip(shown || '(no output)');
-        return { history: `run_command: ${command} -> ${r.timedOut ? 'stopped after the time limit' : 'exit code ' + r.code}`, step: { action: 'command', detail: command, extra: { code: r.code, timedOut: Boolean(r.timedOut), output: clip(shown, 3000) } },
+        // a line of the wall around the command (terminal-box.js): a key for the card, its English text for the assistant
+        const note = r.note === 'timeout' || r.note === 'box' ? { note: r.note } : {};
+        const output = clip([shown, r.noteText ? String(r.noteText) : ''].filter(Boolean).join('\n') || '(no output)');
+        return { history: `run_command: ${command} -> ${r.timedOut ? 'stopped after the time limit' : 'exit code ' + r.code}`, step: { action: 'command', detail: command, extra: { code: r.code, timedOut: Boolean(r.timedOut), output: clip(shown, 3000), ...wall, ...note, ...(walled === null ? {} : { network: Boolean(c.network) }) } },
           output: `Command: ${command}\n${head}\n${output}` };
       }
       default:
@@ -545,6 +628,10 @@ function commandEnv(folder, { env = process.env, platform = process.platform, of
   out.GIT_PAGER = 'cat';
   out.PAGER = 'cat';
   out.GIT_TERMINAL_PROMPT = '0';
+  // git status and git diff start no program named in the repository's settings (core.fsmonitor); added after the
+  // settings the user's own environment already gives this way
+  const n = /^\d{1,3}$/.test(String(out.GIT_CONFIG_COUNT || '')) ? Number(out.GIT_CONFIG_COUNT) : 0;
+  Object.assign(out, { GIT_CONFIG_COUNT: String(n + 1), [`GIT_CONFIG_KEY_${n}`]: 'core.fsmonitor', [`GIT_CONFIG_VALUE_${n}`]: 'false' });
   out.CI = '1'; // programs do not wait for input and print plain output
   out.NO_COLOR = '1';
   out.FORCE_COLOR = '0';
@@ -556,4 +643,4 @@ function commandEnv(folder, { env = process.env, platform = process.platform, of
   return out;
 }
 
-module.exports = { commandEnv, createTerminal, classifyCommand, kindOfFile, foldName, isSecretFile, oddFileName, diffText, clip, redact, tool, TERMINAL_TOOLS, TERMINAL_TOOL_NAMES, COMMAND_SECONDS };
+module.exports = { commandEnv, createTerminal, classifyCommand, visibleCommand, commandParts, mayRemember, lookingGit, kindOfFile, foldName, isSecretFile, oddFileName, diffText, clip, redact, tool, TERMINAL_TOOLS, TERMINAL_TOOL_NAMES, COMMAND_SECONDS };
