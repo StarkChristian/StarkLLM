@@ -1,0 +1,84 @@
+name: A/A of the scenario run with a trace (CPU)
+
+# Why two engine starts of the same commit give other scenario answers. The same main (MAIN_REF, eval build) three times
+# in one job: s1 and s2 as the scenario run does it (all letters uploaded at once), seq one letter at a time, each read
+# before the next. eval/tools/scenario_trace.py keeps the index pieces (hashes of text and vector), the dates of the
+# document home (after reading, after a pause, after the questions, after a restart of the engine) and the passages of
+# every answer. Nothing is secret: the engine key is made in the job and thrown away. Only on this eval branch.
+
+on:
+  push:
+    branches: ['eval/lineb-scenarios-aa']
+    paths: ['.github/workflows/eval-aa-scenarios-cpu.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  MAIN_REF: a91f67d6fbf7c165f4c13d83e523d2805e5de1db
+  ARMS: s1 s2 seq
+
+jobs:
+  scenarios:
+    name: scenarios ${{ matrix.model }} part ${{ matrix.part }} A/A s1 s2 seq
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        model: ['qwen2.5:1.5b', 'gemma3:4b']
+        part: ['1/2']
+    env:
+      MODEL: ${{ matrix.model }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - name: Scenario kit of main, the letters and the questions of this part
+        run: |
+          git fetch --no-tags origin "$MAIN_REF"
+          mkdir -p kit
+          git archive "$MAIN_REF" backend/scenarios backend/tools | tar -x -C kit
+          pip install --quiet Pillow==13.0.0
+          (cd kit/backend && python -m scenarios.make_documents "$GITHUB_WORKSPACE/scenario-docs")
+          echo "ONLY=$(python3 -I eval/starkeval-1-public/tools/parts.py scenarios kit/backend '${{ matrix.part }}')" >> "$GITHUB_ENV"
+          echo "PART_TAG=$(echo "$MODEL" | tr ':.' '--')-p$(echo '${{ matrix.part }}' | cut -d/ -f1)" >> "$GITHUB_ENV"
+
+      - name: Ollama with the model (CPU)
+        run: |
+          docker run -d --name ollama --network host -e OLLAMA_KEEP_ALIVE=30m \
+            ollama/ollama@sha256:0e59999e0e8f9fd4e704bd788a89b7e4cad399367fb1365f8c102ac662288761
+          for i in $(seq 60); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          docker exec ollama ollama pull "$MODEL"
+          docker exec ollama ollama pull nomic-embed-text
+
+      - name: Arms of part ${{ matrix.part }}, one after the other
+        env:
+          ARM_OUT: scenario-runs
+          ARM_PATCH: 'true'
+          ARM_RUN: >-
+            cd kit/backend &&
+            python3 "$GITHUB_WORKSPACE/eval/tools/scenario_trace.py" --api "$API" --secret "$STARKLLM_EVAL_SECRET" --model "$MODEL"
+            --docs "$GITHUB_WORKSPACE/scenario-docs" --only "$ONLY" $([ "$ARM" = seq ] && echo --sequential)
+            --out "$GITHUB_WORKSPACE/scenario-runs/$PART_TAG-arm$ARM.json" 2>&1 | tee "$GITHUB_WORKSPACE/scenario-runs/$PART_TAG-arm$ARM.log";
+            exit "${PIPESTATUS[0]}"
+        run: bash eval/tools/arm_loop.sh "$ARMS"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: aa-scenarios-${{ env.PART_TAG }}
+          path: scenario-runs/
+          if-no-files-found: ignore
+          retention-days: 14
