@@ -3465,9 +3465,9 @@
   "Read web pages": "Читать веб-страницы",
   "Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.": "Для исследований. Слова для поиска всегда показываются вам до отправки, и ничего не уходит, пока StarkLLM не подключён к интернету.",
   "Morning brief": "Утренняя сводка",
-  "Routines": "Рутины",
+  "Routines": "Регулярные задачи",
   "deadlines": "сроки",
   "new letters of the workspace": "новые письма рабочей области",
   "Nothing": "Ничего",
-  "A routine never sends, pays or deletes.": "Рутина никогда не отправляет, не платит и не удаляет."
+  "A routine never sends, pays or deletes.": "Регулярная задача никогда не отправляет, не платит и не удаляет."
 }
