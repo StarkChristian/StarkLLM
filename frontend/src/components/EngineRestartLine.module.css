@@ -1,0 +1,12 @@
+.line {
+  padding: 6px 16px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.quiet {
+  display: contents;
+}

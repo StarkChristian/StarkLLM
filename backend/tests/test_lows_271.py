@@ -88,7 +88,7 @@ def test_a_page_of_the_internet_does_not_lead_to_this_pc_or_the_home_network(sta
     if ok:
         assert netguard.fetch(start, feature="web_import", **kw).content == b"page" and len(asked) == 2
     else:
-        with pytest.raises(netguard.FetchLimit, match="this PC or the home network"):
+        with pytest.raises(netguard.FetchLimit, match="this computer or the home network"):
             netguard.fetch(start, feature="web_import", **kw)
         assert asked == [start]
 

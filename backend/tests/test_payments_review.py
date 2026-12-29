@@ -420,8 +420,9 @@ def test_the_calendar_files_accept_every_language(lang):
         assert client.get(f"/api/v1/dashboard/{path}?lang={lang}", headers=headers).status_code == 200, path
         assert client.get(f"/api/v1/dashboard/{path}?lang=xx", headers=headers).status_code == 422
     d = dict(key="ws:1:2026-12-20:objection", kind="objection", date="2026-12-20", filename="f.pdf", reminders=[])
-    assert f"SUMMARY:{LABELS[lang]['objection']}: f.pdf" in deadlines_calendar([d], "20261130T000000Z", lang)
-    assert f"SUMMARY:{LABELS[lang]['objection']}: f.pdf" in dates_calendar(TODAY, [{**d, "text": ""}], "20261130T000000Z", lang)
+    unfolded = lambda ics: ics.replace("\r\n ", "")  # a line of more than 75 bytes goes on in the next one (Hindi: three bytes a letter)
+    assert f"SUMMARY:{LABELS[lang]['objection']}: f.pdf" in unfolded(deadlines_calendar([d], "20261130T000000Z", lang))
+    assert f"SUMMARY:{LABELS[lang]['objection']}: f.pdf" in unfolded(dates_calendar(TODAY, [{**d, "text": ""}], "20261130T000000Z", lang))
 
 
 # ---------------------------------------------------------------- A30: the day a document was added

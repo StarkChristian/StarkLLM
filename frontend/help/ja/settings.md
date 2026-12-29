@@ -12,7 +12,7 @@ keywords: 設定, オプション, ページ, 設定を検索, 設定を探す, 
 - **外観と言語**: [テーマ、文字の大きさ、Lucy](help:appearance#themes)、[言語と暦](help:appearance#language)、キーボードショートカット。
 - **回答と AI モデル**: [どの AI モデルが回答するか](help:models#settings)、[StarkLLM に知っておいてほしいこと](help:instructions#instructions)、[長いチャット](help:chat-memory#settings)。
 - **文書と手紙**: [写真とスキャンの読み取り](help:letters-in#ocr)、フォルダーやメールからの手紙、手紙に使うあなたの情報、ドキュメントの検索。
-- **プライバシーと許可**: [この PC の外に出てよいもの](help:privacy#levels)、StarkLLM がしてよいこと、したこと。
+- **プライバシーと許可**: [このパソコンの外に出てよいもの](help:privacy#levels)、StarkLLM がしてよいこと、したこと。
 - **保護とバックアップ**: [データをロックする](help:account-protection#protection)、[バックアップを作成する](help:backup#backup)。
 - **アプリとツール**: [StarkLLM と連携するほかのプログラム](help:connections#connections)。
 - **スマートフォン**: [スマートフォンから StarkLLM を使う](help:phone#phone)。

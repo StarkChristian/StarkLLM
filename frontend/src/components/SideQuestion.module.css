@@ -39,7 +39,8 @@
   border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
   background: var(--bg-card, #121622);
   color: var(--text-primary, #fff);
-  box-shadow: var(--shadow-lg, 0 12px 40px rgba(0, 0, 0, 0.8));
+  /* the smaller shadow: the large one darkened the send button of the chat below the panel */
+  box-shadow: var(--shadow-md, 0 6px 24px rgba(0, 0, 0, 0.6));
   overflow: hidden;
 }
 
@@ -191,7 +192,7 @@
   resize: none;
   padding: 8px 10px;
   border-radius: var(--radius-md, 10px);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.07));
+  border: 1px solid var(--field-edge);
   background: var(--bg-secondary, #0a0d14);
   color: var(--text-primary, #fff);
   font: inherit;

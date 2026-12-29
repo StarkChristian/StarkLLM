@@ -9,6 +9,7 @@ import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngin
 import { markN8nClaim } from './utils/n8nClaim';
 import { freeWorkspaceName } from './utils/workspaceNames';
 import { searchChats, shownWorkspaceName, withShownNames } from './utils/givenNames';
+import { CHAT_LIST_MS, keepIfSame } from './utils/chatListPoll';
 
 import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastPlace';
 import Sidebar from './components/Sidebar';
@@ -20,6 +21,7 @@ import LoginSignup from './components/LoginSignup';
 import { renewSession } from './utils/renewSession';
 import { createSessionEnd } from './utils/sessionEnd';
 import KnowledgeBase from './components/KnowledgeBase';
+import ConnectionsDirectory from './components/ConnectionsDirectory';
 import Dashboard from './components/Dashboard';
 import Inbox from './components/Inbox';
 import Settings from './components/Settings';
@@ -36,6 +38,7 @@ import HouseholdModal from './components/HouseholdModal';
 import Trash from './components/Trash';
 import HealthBanner from './components/HealthBanner';
 import OfflineBanner from './components/OfflineBanner';
+import EngineRestartLine from './components/EngineRestartLine';
 import { PrivacyBar, usePrivacyLevel } from './components/PrivacySwitch';
 import { installClipboardGuard } from './utils/privacyLevel';
 import WebTaskBanner from './components/WebTaskBanner';
@@ -54,11 +57,15 @@ import { startWelcome, tourEndedForLucy } from './utils/lucy';
 import ModelHubModal from './components/ModelHubModal';
 import StudioModal from './components/StudioModal';
 import { useToast } from './components/Toast';
+import { usePhotoCoach } from './components/PhotoCoach';
 import { useChatFolders } from './hooks/useChatFolders';
 import { useInstalledModel } from './hooks/useInstalledModel';
+import { saveChatModel } from './utils/accountModel';
 import { useDraftKeeper } from './hooks/useDraft';
+import { useTemporaryChat } from './hooks/useTemporaryChat';
 import { draftKey, drafts } from './utils/drafts';
 import { useChatSummary } from './hooks/useChatSummary';
+import { useChatRewind } from './hooks/useChatRewind';
 import { chatExportActions } from './utils/chatExportActions';
 import { useSiteOffers } from './hooks/useSiteOffers';
 import { searchProblem } from './utils/openSite';
@@ -67,6 +74,7 @@ import { webSourcesOf } from './utils/citedSources';
 import { deliverSearchKey, forgetSearchSession, webServiceOf } from './utils/searchKey';
 import { engineSpeed, estimatedSpeed } from './utils/speedStats';
 import { streamAnswer } from './utils/streamStatus';
+import { streamPace } from './utils/streamPace';
 import { endedTooSlow, slowNote } from './utils/slowAnswer';
 import { UI_LOCALE, list } from './utils/locale';
 import { sizeText } from './utils/modelFit';
@@ -448,7 +456,7 @@ export default function App() {
     token, model: currentModel, hubOpen: showModelHub, getHeaders, onPlace: setModelPlace,
     onReplace: (wanted, model) => {
       setCurrentModel(model);
-      toast.info(t('The AI model {wanted} is not installed. {model} is used instead, the best installed model for this PC.', { wanted: isolate(wanted), model: isolate(model) }), 12000);
+      toast.info(t('The AI model {wanted} is not installed. {model} is used instead, the best installed model for this computer.', { wanted: isolate(wanted), model: isolate(model) }), 12000);
     },
   });
 
@@ -539,11 +547,18 @@ export default function App() {
         if (res.status === 401) sessionEnded();
         return res.ok ? res.json() : null;
       });
-      if (data) setChats(data);
+      if (data) setChats((shown) => keepIfSame(shown, data));
     } catch (err) {
       console.error('Error refreshing chat list:', err);
     }
   };
+
+  // a chat started on the phone shows up without a reload (utils/chatListPoll.js)
+  useEffect(() => {
+    if (!activeWorkspace || !token) return undefined;
+    const timer = setInterval(() => { if (!document.hidden) refreshChatList(activeWorkspace.id); }, CHAT_LIST_MS);
+    return () => clearInterval(timer);
+  }, [activeWorkspace?.id, token]);
 
   // Debounce search query changes
   useEffect(() => {
@@ -762,6 +777,11 @@ export default function App() {
     }
   };
 
+  // a temporary chat (hooks/useTemporaryChat.js): the switch of the start page; leaving the chat removes it for good
+  const temporary = useTemporaryChat({ token, getHeaders, workspaceId: activeWorkspace?.id, activeChatId, onUnauthorized: sessionEnded,
+    onListChanged: () => { if (activeWorkspace) refreshChatList(activeWorkspace.id); },
+    onOpened: (chat) => { leaveChat(); activeChatIdRef.current = chat.id; setActiveChatId(chat.id); setImageFollowUp(null); setMessages([]); } });
+
   // a chat or a document went into the trash, was deleted for good, or came back (components/Trash.jsx)
   const openBeforeTrash = useRef(null);
   useTrashChanged(({ kind, id, workspaceId, gone, forever }) => {
@@ -857,10 +877,12 @@ export default function App() {
     setMessages(prev => prev.map(m => (m.liveId === live.id ? { ...m, content } : m)));
   };
 
-  // the model of the chat from now on (the model list, and "Use {model}" for web tasks)
-  const chooseModel = (modelName) => {
+  // the model of the chat from now on (the Model Hub, Settings, and "Use {model}" in the hints and for web tasks). It is
+  // saved to the account too, so help, letters and the other parts follow it. Settings saves it itself (saved: true).
+  const chooseModel = (modelName, { saved = false } = {}) => {
     setCurrentModel(modelName);
     localStorage.setItem('default_model', modelName);
+    if (!saved && token) saveChatModel(token, modelName).then((ok) => { if (!ok) toast.error(t('The setting could not be saved.')); });
   };
 
   const handleWebTaskReply = async (qid, answer) => {
@@ -1001,7 +1023,7 @@ export default function App() {
       liveWebTaskRef.current = null;
     };
     if ((localStorage.getItem('llm_provider') || 'ollama') !== 'ollama' || !taskModel) {
-      fail(t('Web tasks use a local AI model on this PC. Choose a local model (Ollama) in the model list.'));
+      fail(t('Web tasks use a local AI model on this computer. Choose a local model (Ollama) in the model list.'));
       return;
     }
     // the terminal and web tasks share one runner in the desktop app: the bar and "already running" name the kind (§53)
@@ -1038,7 +1060,7 @@ export default function App() {
       });
     });
     try {
-      const startWith = { task: text, model: taskModel, language: language(), previous, folder: !retry && useTerminal && terminalFolder ? terminalFolder.folder : '', browser: (Boolean(retry) || useWebTask) && !offline };
+      const startWith = { task: text, model: taskModel, language: language(), previous, folder: !retry && useTerminal && terminalFolder ? terminalFolder.folder : '', browser: (Boolean(retry) || useWebTask) && !offline, temporary: temporary.isTemporary };
       let r = await bridge.start(startWith);
       // a small model that can use tools: told once, and the user decides whether to go on with it
       if (r && r.error === 'model-small') {
@@ -1055,8 +1077,8 @@ export default function App() {
           : r && r.error === 'offline' ? t('StarkLLM is fully offline: web tasks are off.')
           : r && r.error === 'confidential' ? t('Confidential: web tasks and tasks in a project folder are off.')
           : r && r.error === 'busy' ? t('A web task is already running. Wait for it or stop it.')
-          : r && r.error === 'cloud-model' ? t('This AI model does not run on this PC, so it is not used for this task. Choose a local model in the model list.')
-          : r && r.error === 'model-unknown' ? t('Ollama did not say whether this AI model runs on this PC. Please check that Ollama is running, then try again.')
+          : r && r.error === 'cloud-model' ? t('This AI model does not run on this computer, so it is not used for this task. Choose a local model in the model list.')
+          : r && r.error === 'model-unknown' ? t('Ollama did not say whether this AI model runs on this computer. Please check that Ollama is running, then try again.')
           : r && r.error === 'model-no-tools' ? modelNoToolsText(taskModel, r.installed)
             : t('The web task could not start.');
         fail(why);
@@ -1124,7 +1146,7 @@ export default function App() {
       { role: 'assistant', content: '', timestamp: new Date(), turnId }]);
     const setAnswer = (content, extra = {}) => setMessages(prev => patchTurn(prev, turnId, { content, ...extra }));
     if ((localStorage.getItem('llm_provider') || 'ollama') !== 'ollama') {
-      setAnswer(t('Questions about images use a local AI model on this PC. Choose a local model (Ollama) in the model list.'));
+      setAnswer(t('Questions about images use a local AI model on this computer. Choose a local model (Ollama) in the model list.'));
       return;
     }
     const answer = answers.begin({ turnId, chatId: activeChatId, view: viewRef.current });
@@ -1294,6 +1316,7 @@ export default function App() {
 
     // 180 seconds without a word (not while another chat's answer is written: the model works on one after the other)
     let timeoutId = null;
+    let shown = null; // the words on the page (streamPace)
     const resetTimeout = () => {
       clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
@@ -1385,6 +1408,8 @@ export default function App() {
       const ruleAnswer = response.headers.get('X-Answer-Kind') === 'rule'; // a fixed notice: no speed line
       let firstPieceAt = null; // the speed counts from the first piece of the answer: loading the model is not in it
       let lastPieceAt = null, fullText = '', streamStatus = null; const addPiece = streamAnswer(); // without status notes
+      // the newest text at most every 50 ms, not with every word (utils/streamPace.js); nothing after Stop
+      shown = streamPace((fields) => { if (!answer.stopped) setMessages(prev => patchTurn(prev, answer.turnId, fields)); });
 
       while (true) {
         const { done, value } = await reader.read();
@@ -1407,8 +1432,9 @@ export default function App() {
           answerLanguage: response.headers.get('X-Answer-Language') || null,
           webProblem: searchProblem(response.headers, useWebSearch && !offline && !page) ? { question: text } : null
         };
-        setMessages(prev => patchTurn(prev, answer.turnId, { ...answer.fields, content: fullText, streamStatus }));
+        shown.push({ ...answer.fields, content: fullText, streamStatus });
       }
+      shown.flush();
       if (answer.stopped) return;
 
       if (!fullText.trim()) {
@@ -1447,6 +1473,7 @@ export default function App() {
       }
 
     } catch (err) {
+      if (shown) shown.flush(); // the last words before the error (a cut answer keeps them)
       // a stopped answer (Stop, a timeout, another chat) is stored and shown by answers.stop()
       if (!answer.stopped) {
         console.error('Error sending message:', err);
@@ -1465,6 +1492,7 @@ export default function App() {
       }
     } finally {
       clearTimeout(timeoutId);
+      if (shown) shown.cancel();
       answers.end(answer);
     }
   };
@@ -1557,6 +1585,11 @@ export default function App() {
     }
   };
 
+  // "Rewind to here" / "New chat from here" under a message; the removed messages wait in the trash (hooks/useChatRewind.js)
+  const openChat = (id) => { if (activeWorkspace) refreshChatList(activeWorkspace.id).catch(() => {}); return loadChat(id); };
+  const branch = useChatRewind({ getHeaders, messagesRef, setMessages, activeChatIdRef, workspaceId: activeWorkspace?.id, titleOf: (id) => (chats.find((c) => c.id === id) || {}).title || '',
+    stopAnswer, settle: () => answers.settled(place()), loadChat, openChat, toast, sessionEnded: () => sessionEnded() });
+
   const handleRegenerateMessage = async (index) => {
     if (index <= 0) return;
     const userMsgIndex = index - 1;
@@ -1585,8 +1618,10 @@ export default function App() {
 
   const { handleExportChat, handleExportAnswer } = chatExportActions({ messages, chats, activeChatId, getHeaders, toast });
 
+  const photoCoach = usePhotoCoach(getHeaders);
   const handleFileUpload = async (file) => {
     if (!activeWorkspace) { toast.warning(t('Please create or select a workspace before uploading files.')); return; }
+    if (!(await photoCoach.ok(file, handleFileUpload))) return; // a dark or blurred photo: "Check the photo" first
     // a new document or recording: the next question is about it, not about the image of the last answer (MSI 42 C)
     setImageFollowUp(null);
     const formData = new FormData();
@@ -1596,7 +1631,7 @@ export default function App() {
     setMessages(prev => [...prev, { role: 'system', turnId: lineId, content: t('Uploading {name}…', { name: isolate(file.name) }) }]);
     if (isRecording(file.name)) {
       // the speech model writes the recording down on this PC: that takes a while
-      setMessages(prev => [...prev, { role: 'system', content: t('Recordings (meetings, voice memos) are written down with times on this PC by a large speech model. The first recording downloads it once (about 1.6 GB). Writing down takes about as long as the recording, or less.') }]);
+      setMessages(prev => [...prev, { role: 'system', content: t('Recordings (meetings, voice memos) are written down with times on this computer by a large speech model. The first recording downloads it once (about 1.6 GB). Writing down takes about as long as the recording, or less.') }]);
     }
 
     let response;
@@ -1759,7 +1794,7 @@ export default function App() {
   useEffect(() => { setNavOpen(false); }, [activeChatId, activeWorkspace?.id, showWsModal, showHousehold, showDocManager, showMemoryManager, showModelHub, showStudio, showGlobalSearch]);
 
   // ── Help of the page on screen: the "?" of the top bar and F1 (frontend/help/features.json) ──
-  const PAGE_HELP = { dashboard: ['dashboard#overview', t('Dashboard')], inbox: ['inbox-deadlines#inbox', t('Inbox')], chat: ['chat#ask', t('Chat')], 'knowledge-base': ['knowledge-base#kb', t('Knowledge Base')] };
+  const PAGE_HELP = { dashboard: ['dashboard#overview', t('Dashboard')], inbox: ['inbox-deadlines#inbox', t('Inbox')], chat: ['chat#ask', t('Chat')], 'knowledge-base': ['knowledge-base#kb', t('Knowledge Base')], connections: ['connections#connections', t('Connections')] };
   const [pageHelp, pageHelpLabel] = activeView === 'settings'
     ? [settingsShown ? helpTopicOf(`settings.${settingsShown}`) : '', t('Settings')]
     : PAGE_HELP[activeView] || ['', ''];
@@ -1865,6 +1900,8 @@ export default function App() {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
       <PrivacyBar token={token} level={privacyLevel} helpTopic={pageHelp} helpLabel={pageHelpLabel} />
       <RoutineRunner token={token} workspaceId={activeWorkspace?.id} onOpenDocument={activeWorkspace ? () => setShowDocManager(true) : null} />
+      <EngineRestartLine />
+      {photoCoach.dialog}
       <div style={{ flex: 1, display: 'flex', minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
       <ErrorBoundary>
         {activeView === 'dashboard' && (
@@ -1886,8 +1923,12 @@ export default function App() {
           <KnowledgeBase token={token} />
         )}
 
+        {activeView === 'connections' && (
+          <ConnectionsDirectory onOpenSettings={(section) => { setSettingsSection(section); setSettingsKey((k) => k + 1); setActiveView('settings'); }} />
+        )}
+
         {activeView === 'settings' && (
-          <Settings key={settingsKey} section={settingsSection} onShown={setSettingsShown} onNavigate={() => setNavOpen(false)} onLeave={() => { setNavOpen(false); setActiveView(viewBeforeSettings.current); }} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} onModel={chooseModel} />
+          <Settings key={settingsKey} section={settingsSection} onOpenView={setActiveView} onShown={setSettingsShown} onNavigate={() => setNavOpen(false)} onLeave={() => { setNavOpen(false); setActiveView(viewBeforeSettings.current); }} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} onModel={(m) => chooseModel(m, { saved: true })} />
         )}
 
         {activeView === 'chat' && (
@@ -1920,7 +1961,9 @@ export default function App() {
               onSelectStarter={handleSendMessage}
               workspaceId={activeWorkspace?.id}
               chatId={activeChatId}
-              onOpenChat={(id) => { if (activeWorkspace) refreshChatList(activeWorkspace.id).catch(() => {}); return loadChat(id); }}
+              temporary={temporary}
+              onOpenChat={openChat}
+              onRewind={activeChatId && branch.offered ? branch.rewind : null} onFork={branch.fork} onUndoRewind={branch.undo} rewound={branch.undoable(activeChatId, messages)}
               onOpenMemory={() => setShowMemoryManager(true)}
               onOpenModelHub={() => setShowModelHub(true)}
               onUpload={handleFileUpload}
@@ -1937,7 +1980,7 @@ export default function App() {
                 onUndo: handleUndoTerminal,
                 onRunAsTask: busy || offline ? null : (text) => handleWebTask(text, { model: currentModel }),
                 onRetryWith: busy || offline ? null : (task, model) => { chooseModel(model); handleWebTask(task.fullTask || task.task, { model }); },
-                // Settings > Privacy and permissions, at "Local tools on this PC" (PrivacyPanel.jsx): it opens the page, no more
+                // Settings > Privacy and permissions, at "Local tools on this computer" (PrivacyPanel.jsx): it opens the page, no more
                 onOpenLocalTools: () => {
                   try { sessionStorage.setItem('starkllm_privacy_focus', 'local-tools'); } catch { /* the page opens at its top */ }
                   setSettingsSection('privacy'); setSettingsKey((k) => k + 1); setActiveView('settings');
@@ -1984,6 +2027,7 @@ export default function App() {
               activeWorkspace={activeWorkspace}
               chatId={activeChatId}
               onOpenKbSettings={() => setShowKbModal(true)}
+              messages={messages}
             />
           </div>
         )}
@@ -2046,6 +2090,7 @@ export default function App() {
           token={token}
           onClose={() => setShowMemoryManager(false)}
           onOpenChat={(id) => { setShowMemoryManager(false); loadChat(id); }}
+          onOpenSettings={(section) => { setShowMemoryManager(false); setSettingsSection(section); setSettingsKey((k) => k + 1); setActiveView('settings'); }}
         />
       )}
 
