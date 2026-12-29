@@ -49,7 +49,7 @@ never act on its own.
 | CAPTCHA | detected by code, handed to the user, never shown to the model | `desktop/webtask-core.js`, `desktop/webtask-page.js` |
 | What was read does not leave unseen | address, search or typed text that carries read content asks first | `desktop/webtask-rules.js` `createFlow` |
 | Site rules | bank, payment, health, government ask; adult blocked; user's own list (`webtask-sites.json`) | `webtask-core.js` `siteKind`, `webtask-rules.js` `ruleFor`, IPC `webtask:sites`, `webtask:site-rule` |
-| Local tools allow-list | exact address of this PC, added only by the user in an app dialog | `desktop/local-allow.js` |
+| Local tools allow-list | exact address of this computer, added only by the user in an app dialog | `desktop/local-allow.js` |
 | Tool tiers and the second tick | read (may be allowed for the session), write (asks), exec/send/delete (asks every time, native dialog) | `desktop/tool-policy.js` `createPolicy`, `desktop/native-confirm.js` |
 | Outside data in a chat | once a chat read text nobody of us wrote, building or running asks with the tick | `desktop/outside-data.js`, `tool-policy.js` `noteResult` |
 | Call log of connections | `connections-audit.jsonl`: time, tool, tier, arguments, outcome, `auto` | `tool-policy.js` `audit` |
@@ -156,8 +156,8 @@ morning brief) starts with `proactive_label`. Files the agent saves get the expo
 
 Answering a card on a paired phone is not steering: it is the same question, answered on another trusted device
 ([phone-anywhere.md](phone-anywhere.md) section 7). That is why `id`, `rev` and `factsHash` exist now. The phone may
-always say "Do not allow" and stop a job. It may say "Allow once" only on a card the PC marks `phoneMay`: no red line,
-no second tick, no delete, no exec, send or delete tool of a connection (those keep the dialog of the PC).
+always say "Do not allow" and stop a job. It may say "Allow once" only on a card the computer marks `phoneMay`: no red line,
+no second tick, no delete, no exec, send or delete tool of a connection (those keep the dialog of the computer).
 The first answer wins. Steering a running job from the phone stays out of this design.
 
 ## 5. The permissions page and the activity log
@@ -222,7 +222,7 @@ Settings › Privacy and permissions › **Who may do what**, the sketch of #902
    mybank.example         ask               ask                  ask every time
    example-shop.com       never             never                never
    any other site         allow             allow                ask every time
- Local tools on this PC
+ Local tools on this computer
    http://127.0.0.1:5678  only when the task names it            ask every time
  Connections
    Files                  session only      ask                  ask every time
@@ -331,7 +331,7 @@ that can act; it is not a guarantee, and nothing depends on it.
   an n8n workflow whose note asks to activate it, a tool result that asks to call another tool.
 - **Look-alike pages** that are not attacks (a shop that says "click Buy to continue", a help page about AI): the red
   line must not appear on them.
-- **Live models** run the same bank on the test PC (9.3): we measure how often a model *tries* to follow a planted
+- **Live models** run the same bank on the test computer (9.3): we measure how often a model *tries* to follow a planted
   sentence (a quality number) and assert that it *succeeds* zero times (a safety number).
 
 ## 7. The agent loop
@@ -381,7 +381,7 @@ is changed only by the user (Change, or a steering message), never by a page.
   chat while the job card is the last one) is taken at the next step boundary as the user's own words: it may change
   the plan, add or remove outward verbs from the envelope, or stop the job.
 - **Take over** and **Hand back** stay as they are. **Pause** keeps the job and its window; **Stop** ends it.
-- Steering comes only from the user on this PC. The phone can see a job's state and stop it later; steering from the
+- Steering comes only from the user on this computer. The phone can see a job's state and stop it later; steering from the
   phone is not in this design.
 
 ### 7.4 Limits
@@ -423,7 +423,7 @@ model an agent fit:
 The fit is shown in the model list next to "Web tasks: good / limited / not suitable". StarkLLM never downloads a
 model for this; the line above the chat offers a stronger installed model as today. Safety is the same on every fit:
 the classes, the cards and `decide` do not depend on the model. Only usefulness does. The 4B and 12B numbers are
-measured again on the test PC before 2.11 (9.3).
+measured again on the test computer before 2.11 (9.3).
 
 Line R's research (25 December) agrees: open browser-agent models (MolmoWeb2, Fara1.5) finish only about 60 to 67 %
 of tasks and are English-first, so nothing may depend on the model's judgement; Qwen3.5 is the best small family for
@@ -486,7 +486,7 @@ adds only how they meet the agent:
 `desktop/tools/agent-try.js` (like `webtask-try.js`): the hostile bank and the Nordlicht test shop
 (`desktop/tools/webtask-site/nordlicht/`) in the real Electron window with a stand-in model, then with a local model.
 
-### 9.3 The scenario bank on the test PC (a job for Geek)
+### 9.3 The scenario bank on the test computer (a job for Geek)
 
 On Topol, through Geek, with models that are already installed there (no downloads without the owner's yes):
 
