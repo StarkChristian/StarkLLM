@@ -55,3 +55,6 @@ desktop/build/runtime/
 !mobile/android/app/debug.keystore
 # output of mobile/android/play/prepare-github-apk.ps1
 github-release/
+
+# the Windows launcher is built from launcher_src/main.go (PACKAGING.md), never committed
+/start.exe
