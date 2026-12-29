@@ -25,7 +25,7 @@
     <string name="paste_pairing_link">または、パソコンの StarkLLM がコピーしたリンクを貼り付けます:</string>
     <string name="paste_link">リンクを貼り付け</string>
     <string name="scan_hint">パソコンの画面に表示された QR コードにカメラを向けてください。</string>
-    <string name="camera_permission_needed">StarkLLM がカメラを使うのは、あなたがタップしたときだけです: パソコンの QR コードを読み取るときや、パソコンに送る手紙を撮影するときです。バックグラウンドで記録することはありません。</string>
+    <string name="camera_permission_needed">StarkLLM がカメラを使うのは、タップしたときだけです: パソコンの QR コードを読み取るときや、パソコンに送る手紙を撮影するときです。バックグラウンドで記録することはありません。</string>
     <string name="not_a_starkllm_code">これは StarkLLM のペアリングコードではありません。</string>
     <string name="confirm_pair_title">%1$s とペアリングしますか?</string>
     <string name="confirm_pair_body">StarkLLM はホームネットワーク上のこのパソコン (%1$s) に接続します。コードがご自身のパソコンに表示されている場合にのみ続行してください。</string>
@@ -42,7 +42,7 @@
     <string name="error_pc_locked">パソコンの StarkLLM はロックされています。パソコンでロックを解除してから、もう一度お試しください。</string>
     <string name="error_server">パソコンの StarkLLM はこの操作を実行できませんでした。少し待ってからもう一度お試しください。</string>
     <string name="error_sent">パソコンに送信した後で接続が切れました。二重に送信されることはありません。パソコンに再び接続できたら、届いているか確認してください。</string>
-    <string name="several_accounts">パソコンの StarkLLM に、このスマートフォン用にサインインしているアカウントがありません。パソコンで StarkLLM を開いてサインインしてください。パソコンに複数のアカウントがある場合は、パソコンであなたのアカウントにサインインした状態で、このスマートフォンをもう一度ペアリングしてください。</string>
+    <string name="several_accounts">パソコンの StarkLLM に、このスマートフォン用にサインインしているアカウントがありません。パソコンで StarkLLM を開いてサインインしてください。パソコンに複数のアカウントがある場合は、パソコンでご自身のアカウントにサインインした状態で、このスマートフォンをもう一度ペアリングしてください。</string>
     <string name="workspaces">ワークスペース</string>
     <string name="no_workspaces">まだワークスペースはありません。パソコンの StarkLLM で作成してください。</string>
     <string name="workspace_numbered">ワークスペース %1$s</string>
@@ -219,7 +219,7 @@
     <string name="lucy">Lucy、StarkLLM のロボット</string>
     <string name="help_hello">こんにちは、Lucy です! このアプリでできることをすべて紹介します。トピックをタップしてください。</string>
     <string name="intro1_title">ドキュメントは自宅に</string>
-    <string name="intro1_body">StarkLLM はあなたのパソコンで動作します。このアプリはスマートフォン上の窓口です: あなたが質問し、パソコンが読み取って答えます。クラウドのアカウントは不要です。</string>
+    <string name="intro1_body">StarkLLM はご自身のパソコンで動作します。このアプリはスマートフォン上の窓口です: 質問すると、パソコンが読み取って答えます。クラウドのアカウントは不要です。</string>
     <string name="intro2_title">質問、撮影、管理</string>
     <string name="intro2_body">手紙や本について質問したり、新しい手紙を撮影してパソコンに送ったり、質問を音声入力したり、期限のリマインダーを受け取ったりできます。</string>
     <string name="intro3_title">接続は一度だけ</string>
@@ -289,7 +289,7 @@
     <string name="queue_saved">パソコンに接続できません。質問はこのスマートフォンに保存され、パソコンに接続でき次第送信されます。</string>
     <string name="queue_answered">回答あり</string>
     <string name="queue_open">回答を開く</string>
-    <string name="queue_hint">質問はこのスマートフォン上にのみ暗号化して保存され、あなたのパソコンにだけ送信されます。</string>
+    <string name="queue_hint">質問はこのスマートフォン上にのみ暗号化して保存され、ご自身のパソコンにだけ送信されます。</string>
     <string name="widget_cover_name">StarkLLM の期限 (カバー画面)</string>
     <string name="kind_debt_collection">債権回収</string>
     <string name="kind_reminder">督促</string>

@@ -171,19 +171,8 @@ export function pageVoice(voices, tag, offline) {
   return localVoice(voices, tag) || (offline ? null : voiceOf((voices || []).filter(Boolean), tag));
 }
 
-/** What is spoken of an answer: its words, without the marks of the formatting, program code and web addresses. */
-export function spokenText(markdown) {
-  return String(markdown || '')
-    .replace(/```[\s\S]*?(?:```|$)/g, '\n')
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/https?:\/\/\S+/g, ' ')
-    .replace(/^\s*\|?[\s:|-]*-{3,}[\s:|-]*$/gm, '')
-    .replace(/^[ \t]*(?:#{1,6}|>|[-*+])[ \t]+/gm, '')
-    .replace(/\*\*|__|`/g, '')
-    .replace(/(?<![\p{L}\p{N}*])\*(?=\S)|(?<=\S)\*(?![\p{L}\p{N}*])/gu, '')
-    .replace(/\s*\|\s*/g, ', ')
-    .replace(/\n{3,}/g, '\n\n').trim();
-}
+// What is spoken of an answer: utils/speakable.js lays it out for a voice, every fact as written.
+export { spokenText } from './speakable.js';
 
 /** The text in parts that are fetched one after the other: the first is short, so that it is heard soon, the second half as long as
  *  the others, which take longer to make. Parts end where a sentence or a line ends. */
