@@ -183,20 +183,21 @@
   position: static;
   margin-top: 8px;
   gap: 2px;
-  opacity: 0.6;
+  opacity: 1;
   transform: none;
+  --action-ink: var(--text-muted); /* quiet, still 3:1 on the pattern (a lower opacity was not) */
 }
 .messageWrapper:not(.user):not(.system):hover .messageActions,
-.messageWrapper:not(.user):not(.system) .messageActions:focus-within { opacity: 1; }
+.messageWrapper:not(.user):not(.system) .messageActions:focus-within { --action-ink: var(--text-secondary); }
 @media (hover: none) {
   .messageActions, .messageWrapper:not(.user):not(.system) .messageActions { opacity: 1; transform: none; }
 }
 .messageWrapper:not(.user):not(.system) .actionBtn {
-  background: transparent;
+  background: var(--action-bg, transparent);  /* Matrix: the ground of the page, its letters were bright behind the icons */
   border-color: transparent;
   border-radius: 8px;
 }
-.messageWrapper:not(.user):not(.system) .actionBtn:hover { background: var(--bg-hover); }
+.messageWrapper:not(.user):not(.system) .actionBtn:hover { background: linear-gradient(var(--bg-hover), var(--bg-hover)), var(--action-bg, transparent); }
 
 .actionBtn {
   background: var(--bg-secondary);
@@ -207,7 +208,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-secondary);
+  color: var(--action-ink, var(--text-secondary));
   cursor: pointer;
   transition: var(--transition-fast);
 }
@@ -624,7 +625,7 @@ button.sourceGroup:focus-visible {
 }
 
 .exportBtn:hover {
-  background: var(--bg-hover);
+  background: var(--bg-tertiary); /* solid: the buttons float over the code and the pattern */
   color: var(--text-primary);
   border-color: var(--accent-color);
   transform: translateY(-2px);

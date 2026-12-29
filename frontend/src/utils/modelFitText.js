@@ -29,8 +29,8 @@ export function fitReason(fit) {
     case 'disk': return t('Needs {size} of free disk space; only {free} are free.', { size: sizeText(fit.size_bytes, UI_LOCALE), free: sizeText(fit.disk_free, UI_LOCALE) });
     default:
       return fit.vram_bytes
-        ? t('Needs about {need}; this PC has {ram} of memory and {vram} of video memory, which is not enough.', { need, ram, vram })
-        : t('Needs about {need}; this PC has {ram} of memory, which is not enough.', { need, ram });
+        ? t('Needs about {need}; this computer has {ram} of memory and {vram} of video memory, which is not enough.', { need, ram, vram })
+        : t('Needs about {need}; this computer has {ram} of memory, which is not enough.', { need, ram });
   }
 }
 
@@ -49,7 +49,7 @@ export function recommendationSentence(recommendation, hardware, current) {
   if (!recommendation?.text?.name) return '';
   const model = recommendation.text.name;
   const keep = largerFittingCurrent(recommendation, current);
-  if (keep) return t('Keep your model {model}: it fits well on this PC and is larger than the general suggestion {suggestion}, and larger models give more careful answers.', { model: isolate(keep), suggestion: isolate(model) });
+  if (keep) return t('Keep your model {model}: it fits well on this computer and is larger than the general suggestion {suggestion}, and larger models give more careful answers.', { model: isolate(keep), suggestion: isolate(model) });
   const aboutLanguage = languageSentence(recommendation.text, recommendation.language);
   if (aboutLanguage) return aboutLanguage;
   return reason(recommendation, hardware, isolate(model));
@@ -62,7 +62,7 @@ function reason(recommendation, hardware, model) {
   if (tier === 'gpu_24') return t('StarkLLM recommends {model} because your graphics card with {vram} holds a larger model, which gives more careful answers.', { model, vram });
   if (tier.startsWith('gpu')) return t('StarkLLM recommends {model} because it fits completely in the {vram} of your graphics card and answers quickly.', { model, vram });
   if (tier.startsWith('unified')) return t('StarkLLM recommends {model} because it fits in the memory this Mac shares between processor and graphics ({ram}).', { model, ram: memoryText(hardware?.ram_total, UI_LOCALE) });
-  return t('StarkLLM recommends {model}, a small model that answers quickly on the processor, because this PC has no graphics card of its own for AI.', { model });
+  return t('StarkLLM recommends {model}, a small model that answers quickly on the processor, because this computer has no graphics card of its own for AI.', { model });
 }
 
 /** "32 GB of memory, NVIDIA GeForce RTX 4070 with 12 GB, 120.4 GB free disk space" */
