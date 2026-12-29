@@ -1,0 +1,16 @@
+[package]
+name = "starkllm-box"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Runs one terminal command of StarkLLM's task assistant walled off (AppContainer and job object). Spike: not built into the app."
+license = "Apache-2.0"
+
+# No dependencies: the Windows calls are declared in src/windows.rs, so the platform-independent part builds and is
+# tested anywhere without fetching anything.
+[dependencies]
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"

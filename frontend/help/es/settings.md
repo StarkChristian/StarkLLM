@@ -12,7 +12,7 @@ Elija **Ajustes** en la barra lateral. La lista de páginas ocupa entonces el lu
 - **Apariencia e idioma**: [tema, tamaño del texto, Lucy](help:appearance#themes), [idiomas y calendario](help:appearance#language), atajos de teclado.
 - **Respuestas y modelo de IA**: [qué modelo de IA responde](help:models#settings), [qué debe saber StarkLLM sobre usted](help:instructions#instructions), [conversaciones largas](help:chat-memory#settings).
 - **Documentos y cartas**: [lectura de fotos y escaneos](help:letters-in#ocr), cartas desde una carpeta o por correo electrónico, sus datos para las cartas, búsqueda en documentos.
-- **Privacidad y permisos**: [qué puede salir de este PC](help:privacy#levels), qué puede hacer StarkLLM y qué ha hecho.
+- **Privacidad y permisos**: [qué puede salir de este ordenador](help:privacy#levels), qué puede hacer StarkLLM y qué ha hecho.
 - **Protección y copia de seguridad**: [bloquear sus datos](help:account-protection#protection) y [hacer una copia de seguridad](help:backup#backup).
 - **Aplicaciones y herramientas**: [otros programas que trabajan con StarkLLM](help:connections#connections).
 - **Teléfono**: [usar StarkLLM desde su teléfono](help:phone#phone).

@@ -18,6 +18,26 @@ final class FakePC: @unchecked Sendable {
     private var _closed: [String] = []
     private var held: Channel?
 
+    /// more fields of the hello, e.g. `,"relay_id":"..."`
+    private var _helloExtra = ""
+    var helloExtra: String {
+        get { lock.withLock { _helloExtra } }
+        set { lock.withLock { _helloExtra = newValue } }
+    }
+    /// 200, another status, or nil: hello is not answered
+    private var _helloStatus: Int? = 200
+    var helloStatus: Int? {
+        get { lock.withLock { _helloStatus } }
+        set { lock.withLock { _helloStatus = newValue } }
+    }
+
+    /// the hello is refused: the PC takes this device on another id at the relay
+    private var _wrongDevice = false
+    var wrongDevice: Bool {
+        get { lock.withLock { _wrongDevice } }
+        set { lock.withLock { _wrongDevice = newValue } }
+    }
+
     var port: Int { channel.localAddress!.port! }
     var pin: String { Pin.fingerprint(ofCertificateDER: certificate.der) }
     var requests: [HTTPRequestHead] { lock.withLock { _requests } }
@@ -29,8 +49,8 @@ final class FakePC: @unchecked Sendable {
     var bodies: [String: String] { lock.withLock { _bodies } }
     func body(_ uri: String, _ text: String) { lock.withLock { _bodies[uri] = text } }
 
-    init(directKey: (id: [UInt8], secret: [UInt8])? = nil, group: EventLoopGroup = MultiThreadedEventLoopGroup.singleton) async throws {
-        let cert = try TestCertificate()
+    init(certificate cert: TestCertificate? = nil, directKey: (id: [UInt8], secret: [UInt8])? = nil, group: EventLoopGroup = MultiThreadedEventLoopGroup.singleton) async throws {
+        let cert = try cert ?? TestCertificate()
         certificate = cert
         var config = TLSConfiguration.makeServerConfiguration(certificateChain: [.certificate(cert.certificate)],
                                                               privateKey: .privateKey(cert.key))
@@ -141,10 +161,10 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
             record(h)
         case .body(let buffer):
             received += buffer.readableBytes
-            if head?.uri.hasPrefix("/api/v1/voice/") == true, bytes.count < 100_000 { bytes += buffer.readableBytesView }
+            if let uri = head?.uri, uri.hasPrefix("/api/v1/voice/") || uri.hasSuffix("/report"), bytes.count < 100_000 { bytes += buffer.readableBytesView }
             if head?.uri == "/api/v1/documents/9/upload", !refused, let head {
                 refused = true
-                send(context, .payloadTooLarge, #"{"error":"too-large"}"#)
+                send(context, .payloadTooLarge, #"{"detail":"File too large","reason":"too_large"}"#)
                 _ = head
             }
         case .end:
@@ -157,8 +177,12 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
 
     private func respond(_ context: ChannelHandlerContext, _ head: HTTPRequestHead) {
         switch head.uri {
+        case "/phone/v1/hello" where pc()?.wrongDevice == true:
+            send(context, .forbidden, #"{"error":"wrong-device"}"#)
         case "/phone/v1/hello":
-            send(context, .ok, #"{"pc_name":"Demo-PC","version":"2.7.0","device_id":"d1","signed_in":true,"level":"work","via":"home"}"#)
+            guard let status = pc()?.helloStatus else { return }
+            guard status == 200 else { return send(context, .init(statusCode: status), #"{"error":"no"}"#) }
+            send(context, .ok, #"{"pc_name":"Demo-PC","version":"2.7.0","device_id":"d1","signed_in":true,"level":"work","via":"home"\#(pc()?.helloExtra ?? "")}"#)
         case "/api/v1/chat/sessions/78", "/api/v1/chat/sessions/79":
             // an answer in eight pieces, 150 ms between them; 79 stops after the third
             let body = Array(#"[{"id":42,"title":"Strom","created_at":"2026"}]"#.utf8), size = (body.count + 7) / 8
@@ -179,8 +203,22 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
             send(context, .forbidden, #"{"error":"not-paired"}"#)
         case "/api/v1/dashboard/inbox/count":
             send(context, .ok, #"{"new_count":3}"#)
+        case "/api/v1/brief/ahead":
+            // an older PC does not have this for phones
+            if head.headers.first(name: deviceHeader) == "OLDER" { return send(context, .notFound, #"{"error":"not-available-on-phone"}"#) }
+            send(context, .ok, #"{"deadlines":[{"key":"a","date":"2027-01-21","done":false,"remind_on":["2027-01-18"]}],"hints":[]}"#)
         case "/api/v1/dashboard/home":
             send(context, .ok, #"{"today":"t","recent":[{"id":7,"filename":"m.pdf","suspicious":true,"asked_amount":"148.90 GBP"}],"dates":[]}"#)
+        case "/api/v1/chat/message/7/report":
+            send(context, .ok, head.method == .PUT ? #"{"report":{"reason":"wrong","note":null,"at":"t"}}"# : #"{"report":null}"#)
+        case "/api/v1/chat/message/8/report":       // a PC before 2.9: the phone link does not know the route
+            send(context, .notFound, #"{"error":"not-available-on-phone"}"#)
+        case "/api/v1/chat/message/9/report":       // an engine that does not
+            send(context, .methodNotAllowed, #"{"detail":"Method Not Allowed"}"#)
+        case "/api/v1/chat/message/10/report":
+            send(context, .notFound, #"{"detail":"Message not found"}"#)
+        case "/api/v1/chat/message/11/report":
+            send(context, .forbidden, #"{"error":"not-allowed"}"#)
         case "/api/v1/chat/stop":
             send(context, .ok, #"{"stopped":true,"message_id":41,"generating":false,"answer_status":"stopped"}"#)
         case "/phone/v1/status":
@@ -215,6 +253,10 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
             h.headers.add(name: "X-Chat-ID", value: "42")
             h.headers.add(name: "Transfer-Encoding", value: "chunked")
             context.write(wrapOutboundOut(.head(h)), promise: nil)
+            // it begins to answer, then its network is gone: nothing more comes and nothing is closed
+            if head.headers.contains(name: "X-Test-Half") {
+                return context.writeAndFlush(wrapOutboundOut(.body(.byteBuffer(context.channel.allocator.buffer(string: "Half")))), promise: nil)
+            }
             for piece: [UInt8] in [Array("Gr".utf8) + [0xC3], [0xBC] + Array("ße aus ".utf8), Array("Köln".utf8)] {
                 context.writeAndFlush(wrapOutboundOut(.body(.byteBuffer(context.channel.allocator.buffer(bytes: piece)))), promise: nil)
             }

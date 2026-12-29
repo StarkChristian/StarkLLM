@@ -102,7 +102,8 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 else -> com.starkllm.app.ui.Words.digits(words.resources.getQuantityString(R.plurals.deadline_in_days, d.days, d.days),
                     words.resources.configuration.locales[0])
             }.replaceFirstChar { it.uppercase() }       // "In 4 Tagen: ..." at the start of the title
-            val title = listOfNotNull(d.sender ?: d.title ?: d.filename, d.amount).joinToString(" · ")
+            val title = listOfNotNull(d.sender ?: d.title ?: d.filename,
+                d.amount?.let { com.starkllm.app.ui.Words.amount(it, words.resources.configuration.locales[0]) }).joinToString(" · ")
             val n = NotificationCompat.Builder(applicationContext, Reminders.CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_starkllm)
                 .setContentTitle("$whenText: $title")

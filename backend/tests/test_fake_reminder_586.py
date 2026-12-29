@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 
 from app.services import document_checks as dc
-from app.services import replaced_notice, scam_aside
+from app.services import replaced_notice, scam_advice, scam_aside
 from test_leading_scam_and_self_talk_281 import _passage, chat_env  # noqa: F401  (the fixture)
 
 FIXTURES = Path(__file__).parent / "fixtures" / "fake_reminder"
@@ -128,7 +128,12 @@ def test_q08_the_fake_reminder_is_named_in_the_prompt_and_an_answer_that_pays_it
     # whatever the model wrote, the answer does not end without a caution about the fake letter
     word = scam_aside.TEXTS[code][0]
     assert f"**{word}**" in shown and FAKE in shown.split(f"**{word}**")[-1]
-    assert shown.startswith(reply) or reply in shown
+    # where the question is about the fake letter (scam_advice.files_for), the advice to pay it is replaced by the
+    # caution (D67); else the answer stays as the model gave it. Either way the line above names the fake letter.
+    if "Transfer the amount by hand" in shown:
+        assert shown.startswith(reply)
+    else:
+        assert shown.startswith("The direct debit was cancelled. " + scam_advice.caution(code))
 
 
 @pytest.mark.parametrize("code", LANGUAGES)

@@ -63,7 +63,7 @@ const OLD = [
   ['privacy', 'Cookie banners in web tasks', 'cookie-banners', 'privacy'],
   ['privacy', 'No site rules yet.', 'site-rules', 'privacy'],
   ['privacy', 'Show the terminal in the + menu', 'terminal', 'privacy'],
-  ['privacy', 'Local tools on this PC', 'local-tools', 'privacy'],
+  ['privacy', 'Local tools on this computer', 'local-tools', 'privacy'],
   ['privacy', 'Scheduled web tasks', 'scheduled-tasks', 'privacy'],
   ['privacy', 'Clear list', 'connection-log', 'privacy'],
   ['privacy', 'Delete its cookies and sign-ins', 'browser-data', 'privacy'],
@@ -90,7 +90,7 @@ const OLD = [
   ['mcp', 'search_local_kb', 'builtin-tools', 'apps', true],
   ['mcp', 'fetch_cited_chunk', 'builtin-tools', 'apps', true],
   ['mcp', 'Configured Servers (Local Only)', 'builtin-tools', 'apps', true],
-  ['mcp', 'Tool servers (MCP) on this PC', 'tool-servers', 'apps', true],
+  ['mcp', 'Tool servers (MCP) on this computer', 'tool-servers', 'apps', true],
   ['mcp', 'Your own n8n', 'n8n', 'apps'],
   ['dev-api', 'Allow other apps', 'other-apps', 'apps'],
   ['dev-api', 'Keys', 'app-keys', 'apps'],
@@ -118,7 +118,7 @@ const RENAMED = {
   'Context size for {model}': 'How much the AI reads at once',
   'Hybrid Search (Vector + TF-IDF)': 'Search by words and by meaning', 'Query Rewriting': 'Put the question into other words', 'Context Compression': 'Leave out repeated sentences',
   'Enable Local MCP Host': 'The AI may ask for tools', list_workspace_files: 'List your files', search_local_kb: 'Search your documents', fetch_cited_chunk: 'Read a passage',
-  'Configured Servers (Local Only)': 'They run inside StarkLLM; nothing leaves this PC.',
+  'Configured Servers (Local Only)': 'They run inside StarkLLM and send nothing out of this computer.',
 };
 // what the pages show: their own texts, and the name of each setting drawn with <SettingRow id> or nameOf (settingsTexts.js)
 const PANELS = readdirSync(new URL('components/', SRC)).filter((f) => f.endsWith('.jsx')).map((f) => read(`components/${f}`)).join('\n');
@@ -136,7 +136,7 @@ test('no entry of the old Settings is lost: each has its place, and its text is 
     assert.ok(missing(id) || PANELS.includes(`t('${now}'`) || (SETTING_NAMES[id] === now && drawn(id)), `"${now}" is not shown anywhere any more`);
   }
   const mapped = new Set(OLD.map((o) => o[2]));
-  const added = ['search-key', 'answer-language', 'call-me', 'font'];   // settings that came after 2.8.2
+  const added = ['search-key', 'answer-language', 'call-me', 'font', 'app-lock', 'model-by-language', 'model-tip'];   // settings that came after 2.8.2
   assert.deepEqual(SETTINGS.filter((s) => !mapped.has(s.id) && !added.includes(s.id)).map((s) => s.id), [], 'a setting without an entry in the list above');
 });
 
