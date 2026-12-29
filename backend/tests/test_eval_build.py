@@ -93,3 +93,13 @@ def test_the_eval_build_answer_names_its_passages(env, on):  # noqa: F811
     ask("Wann ist die Rechnung f\u00e4llig?", tools=(), headers_out=seen)
     trace = next(v for k, v in seen.items() if k.lower() == eval_build.HEADER.lower())
     assert [p["source"] for p in json.loads(urllib.parse.unquote(trace))] == ["Rechnung.txt"]
+
+
+def test_the_header_never_carries_the_text_of_a_passage(on):
+    secret_words = "Kontonummer DE00 1234 and the whole letter"
+    results = [{"id": "c7", "document": secret_words, "text": secret_words, "content": secret_words,
+                "metadata": {"source": "a.txt", "locator": "Page 1", "text": secret_words, "chunk": secret_words},
+                "score": 0.5}]
+    raw = urllib.parse.unquote(eval_build.headers(results)[eval_build.HEADER])
+    assert secret_words not in raw and "Kontonummer" not in raw
+    assert [set(p) for p in json.loads(raw)] == [{"source", "id", "locator", "score"}]
