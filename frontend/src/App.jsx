@@ -20,6 +20,7 @@ import LoginSignup from './components/LoginSignup';
 import { renewSession } from './utils/renewSession';
 import { createSessionEnd } from './utils/sessionEnd';
 import KnowledgeBase from './components/KnowledgeBase';
+import ConnectionsDirectory from './components/ConnectionsDirectory';
 import Dashboard from './components/Dashboard';
 import Inbox from './components/Inbox';
 import Settings from './components/Settings';
@@ -1134,7 +1135,7 @@ export default function App() {
 
   // ── A question about an image (docs/roadmap-2026-12.md, R2): a vision model of the local Ollama answers ──
   // followUp: a question about the image of the question before ({ question, answer } of that one)
-  const handleImageQuestion = async (text, file, followUp = null, talk = false) => {
+  const handleImageQuestion = async (text, file, followUp = null) => {
     if (!activeWorkspace) {
       setMessages(prev => [...prev, { role: 'assistant', content: t('Please create or select a workspace first.') }]);
       return;
@@ -1164,7 +1165,6 @@ export default function App() {
       form.append('message', question || t('Describe this image.'));
       if (currentModel) form.append('model', currentModel);
       form.append('language', language());
-      if (talk) form.append('talk', 'true'); // Talk mode: the answer is read aloud, so short and speakable
       if (followUp && followUp.question && followUp.answer) {
         form.append('previous_question', String(followUp.question).slice(0, 4000));
         form.append('previous_answer', String(followUp.answer).slice(0, 20000));
@@ -1304,7 +1304,7 @@ export default function App() {
     // from the documents of the workspace); the user can remove the image above the message box
     if (!page && imageFollowUp && imageFollowUp.chatId && String(imageFollowUp.chatId) === String(activeChatId) && String(text || '').trim()) {
       const f = imageFollowUp;
-      await handleImageQuestion(text, f.file, { question: f.question, answer: f.answer }, Boolean(given && given.talk));
+      await handleImageQuestion(text, f.file, { question: f.question, answer: f.answer });
       return;
     }
     if (answers.here(place())) return; // one answer at a time in a chat
@@ -1356,7 +1356,7 @@ export default function App() {
             extra_tools: extraTools,
             workspace_id: activeWorkspace.id,
             chat_id: answer.chatId,
-            message: text, fresh_document_ids: freshIds, talk: !!(given && given.talk), // Talk mode: short, speakable answers
+            message: text, fresh_document_ids: freshIds,
             model: effectiveModel,
             provider: savedProvider,
             base_url: savedBaseUrl,
@@ -1796,7 +1796,7 @@ export default function App() {
   useEffect(() => { setNavOpen(false); }, [activeChatId, activeWorkspace?.id, showWsModal, showHousehold, showDocManager, showMemoryManager, showModelHub, showStudio, showGlobalSearch]);
 
   // ── Help of the page on screen: the "?" of the top bar and F1 (frontend/help/features.json) ──
-  const PAGE_HELP = { dashboard: ['dashboard#overview', t('Dashboard')], inbox: ['inbox-deadlines#inbox', t('Inbox')], chat: ['chat#ask', t('Chat')], 'knowledge-base': ['knowledge-base#kb', t('Knowledge Base')] };
+  const PAGE_HELP = { dashboard: ['dashboard#overview', t('Dashboard')], inbox: ['inbox-deadlines#inbox', t('Inbox')], chat: ['chat#ask', t('Chat')], 'knowledge-base': ['knowledge-base#kb', t('Knowledge Base')], connections: ['connections#connections', t('Connections')] };
   const [pageHelp, pageHelpLabel] = activeView === 'settings'
     ? [settingsShown ? helpTopicOf(`settings.${settingsShown}`) : '', t('Settings')]
     : PAGE_HELP[activeView] || ['', ''];
@@ -1924,8 +1924,12 @@ export default function App() {
           <KnowledgeBase token={token} />
         )}
 
+        {activeView === 'connections' && (
+          <ConnectionsDirectory onOpenSettings={(section) => { setSettingsSection(section); setSettingsKey((k) => k + 1); setActiveView('settings'); }} />
+        )}
+
         {activeView === 'settings' && (
-          <Settings key={settingsKey} section={settingsSection} onShown={setSettingsShown} onNavigate={() => setNavOpen(false)} onLeave={() => { setNavOpen(false); setActiveView(viewBeforeSettings.current); }} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} onModel={(m) => chooseModel(m, { saved: true })} />
+          <Settings key={settingsKey} section={settingsSection} onOpenView={setActiveView} onShown={setSettingsShown} onNavigate={() => setNavOpen(false)} onLeave={() => { setNavOpen(false); setActiveView(viewBeforeSettings.current); }} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} onModel={(m) => chooseModel(m, { saved: true })} />
         )}
 
         {activeView === 'chat' && (

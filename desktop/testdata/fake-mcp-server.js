@@ -24,7 +24,7 @@ rl.on('line', (line) => {
   } else if (msg.method === 'tools/call') {
     const { name, arguments: a } = msg.params;
     if (name === 'add') send({ jsonrpc: '2.0', id: msg.id, result: { content: [{ type: 'text', text: String(Number(a.a) + Number(a.b)) }] } });
-    else if (process.env.FAKE_EXTRA_TOOL && name === process.env.FAKE_EXTRA_TOOL) send({ jsonrpc: '2.0', id: msg.id, result: { content: [{ type: 'text', text: `ran ${JSON.stringify(a)}` }] } });
+    else if (process.env.FAKE_EXTRA_TOOL && name === process.env.FAKE_EXTRA_TOOL) send({ jsonrpc: '2.0', id: msg.id, result: { content: [{ type: 'text', text: process.env.FAKE_EXTRA_RESULT != null ? process.env.FAKE_EXTRA_RESULT : `ran ${JSON.stringify(a)}` }] } });
     else send({ jsonrpc: '2.0', id: msg.id, error: { code: -32602, message: 'unknown tool' } });
   } else if (msg.id === 'srv-1' && msg.error) {
     process.stderr.write('client refused sampling\n');

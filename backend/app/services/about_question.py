@@ -29,7 +29,7 @@ MAX_MESSAGE = 300   # a longer message is a text or a task, not this question
 HOLD = 1500         # characters of an answer that are held back and checked
 MAXSENTENCES = 6   # more than this is no short answer (2 to 4 sentences are asked for)
 CJK = ("zh", "ja")
-KINDS = ("person", "other", "maker", "model", "version", "free", "contact", "who", "what", "languages")
+KINDS = ("person", "other", "maker", "model", "version", "free", "contact", "opinion", "who", "what", "languages")
 _NAME = about_facts.MAKER.lower()
 _COMPANY = ("openai|open ai|alibaba(?: cloud)?|google(?: deepmind)?|deepmind|meta(?: ai)?|facebook|microsoft|mistral ai|"
             "mistralai|deepseek|anthropic|nvidia|ibm|cohere|baidu|xai|amazon|apple|tongyi lab|eric hartford|"
@@ -298,8 +298,10 @@ class Turn(NamedTuple):
             pure = self.found.pure and not self.docs
             if pure and ("```tool_call" in answer or "<tool_call>" in answer or "ABOUT THIS APP" in answer):
                 return self.ready()
-            if pure and self.found.kinds in (("person",), ("languages",)):
-                return self.ready()  # the app knows one thing about the maker, and its languages: nothing can be invented
+            if pure and self.found.kinds in (("person",), ("languages",), ("opinion",)):
+                # the app knows one thing about the maker, and its languages: nothing can be invented. "Your opinion
+                # about StarkLLM?": the facts, with no praise of its own and no "As an AI I have no opinions"
+                return self.ready()
             parts = SENTENCE.split(answer)
             gaps = [m.group(0) for m in SENTENCE.finditer(answer)] + [""]
             kept = [(p, g) for p, g in zip(parts, gaps) if not (p.strip() and self._wrong(p))]

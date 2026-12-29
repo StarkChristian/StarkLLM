@@ -1,155 +1,19 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Plug, Download, FolderOpen, AlertTriangle, CheckCircle, Loader, OctagonX, Package, ListChecks } from 'lucide-react';
+import { Plug, Compass, AlertTriangle, CheckCircle, Loader, OctagonX, Package, ListChecks } from 'lucide-react';
 import styles from './Settings.module.css';
 import parts from './SettingsParts.module.css';
 import { Experts } from './SettingsParts';
 import McpServers, { TierBadge } from './McpServers';
 import { t, language, locale } from '../i18n';
 import { connectionsBridge, initialValues, missingRequired, formatBytes } from '../utils/connections';
+import { Field, errorText } from './ConnectionsInstall';
 import { mcpBridge } from '../utils/mcpBridge';
-import { day, UI_LOCALE } from '../utils/locale';
+import { UI_LOCALE } from '../utils/locale';
 import { isolate } from '../utils/bidi';
 
 // Settings › Connections (docs/connections.md): popular apps through MCP with a few clicks. The desktop app installs
 // the pinned package with its own runtimes, keeps secrets in Windows Credential Manager and starts the server with all
 // its tools switched off.
-
-const networkText = (n) => ({ offline: t('Works offline'), lan: t('Home network'), cloud: t('Cloud') }[n] || n);
-
-const fieldErrorText = (code) => ({
-  required: t('Required'),
-  folder: t('Please choose a full folder path.'),
-  'folder-plain': t('Please choose a folder on this computer whose path has no comma or semicolon.'),
-  number: t('Please enter a number from 1 to 65535.'),
-  'not-local': t('Only addresses on this computer are allowed here.'),
-  'lan-not-allowed': t('Only addresses on this computer are allowed here.'),
-  'binds-all': t('Refused: this would listen on every network interface (0.0.0.0).'),
-  'invalid-url': t('Please enter an address such as http://127.0.0.1:8188.'),
-}[code] || t('This value is not valid.'));
-
-function errorText(r) {
-  const code = r && r.error;
-  return ({
-    offline: t('StarkLLM is fully offline: connections cannot be installed or started.'),
-    'runtime-missing': t('The runtime for this connection is missing from this StarkLLM installation. Please install the current StarkLLM version.'),
-    'needs-acknowledgement': t('Please confirm first that you understand the risk.'),
-    'too-many': t('There are too many connections. Please remove one first.'),
-    expired: t('The preview of the bundle expired. Please open the file again.'),
-    'not-on-mac': t('Connections that start a program are not available on the Mac yet.'),
-    'not-a-bundle': t('This is not a .mcpb file.'),
-    'binds-all': t('Refused: this would listen on every network interface (0.0.0.0).'),
-    invalid: t('Please check the marked fields.'),
-  }[code]) || t('That did not work: {message}', { message: (r && (r.message || r.error)) || '?' });
-}
-
-function Field({ field, value, error, onChange, onPick }) {
-  const id = `conn-field-${field.id}`;
-  const common = { id, 'aria-invalid': error ? 'true' : undefined };
-  let input;
-  if (field.kind === 'checkbox') {
-    input = (
-      <label htmlFor={id} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-        <input {...common} type="checkbox" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)} /> {field.label}
-      </label>
-    );
-  } else if (field.kind === 'folder') {
-    input = (
-      <div style={{ display: 'flex', gap: 6 }}>
-        <input {...common} value={value} readOnly placeholder={t('No folder chosen')} style={{ flex: 1 }} />
-        <button type="button" className="btn-secondary" onClick={onPick}><FolderOpen size={14} /> {t('Choose folder…')}</button>
-      </div>
-    );
-  } else {
-    input = (
-      <input
-        {...common}
-        type={field.kind === 'secret' ? 'password' : field.kind === 'number' ? 'number' : 'text'}
-        autoComplete="off"
-        value={value}
-        placeholder={field.placeholder || ''}
-        onChange={(e) => onChange(e.target.value)}
-      />
-    );
-  }
-  return (
-    <div className={styles.formGroup} style={{ marginBottom: '0.6rem' }}>
-      {field.kind !== 'checkbox' && <label className={styles.label} htmlFor={id}>{field.label}{field.required ? ' *' : ''}</label>}
-      {input}
-      {field.hint && <span style={{ display: 'block', color: 'var(--text-secondary)', fontSize: '0.8rem', marginTop: 2 }}>{field.hint}</span>}
-      {error && <span style={{ display: 'block', color: 'var(--danger-text)', fontSize: '0.82rem' }}>{fieldErrorText(error)}</span>}
-    </div>
-  );
-}
-
-function InstallForm({ entry, onDone, onCancel }) {
-  const bridge = connectionsBridge();
-  const [values, setValues] = useState(() => initialValues(entry.fields));
-  const [ack, setAck] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [progress, setProgress] = useState(null);
-  const [errors, setErrors] = useState({});
-  const [error, setError] = useState('');
-  useEffect(() => bridge.onProgress((p) => { if (p && p.id === entry.id) setProgress(p); }), [bridge, entry.id]);
-
-  const install = async () => {
-    const missing = missingRequired(entry.fields, values);
-    if (missing.length) { setErrors(Object.fromEntries(missing.map((id) => [id, 'required']))); return; }
-    setBusy(true);
-    setError('');
-    setErrors({});
-    const r = await bridge.install(entry.id, values, { acknowledged: ack, lang: language() });
-    setBusy(false);
-    setProgress(null);
-    if (r && r.ok) { onDone(r); return; }
-    if (r && (r.error === 'cancelled' || r.error === 'busy')) return; // the user said no in the desktop app's own question
-    if (r && r.errors) setErrors(Object.fromEntries(r.errors.map((e) => [e.field || '', e.error])));
-    setError(errorText(r));
-  };
-
-  return (
-    <div style={{ border: '1px solid var(--border-color)', borderRadius: 8, padding: '0.8rem', marginTop: '0.6rem' }}>
-      {entry.steps.length > 0 && (
-        <>
-          <strong>{t('Before you start')}</strong>
-          <ol style={{ margin: '0.3rem 0 0.8rem 1.2rem', padding: 0, fontSize: '0.88rem' }}>
-            {entry.steps.map((s) => <li key={s}>{s}</li>)}
-          </ol>
-        </>
-      )}
-      {entry.readOnlyByDefault && <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{t('Read-only until you allow changes.')}</p>}
-      {entry.network === 'lan' && (
-        <div className={styles.infoBox} style={{ marginBottom: '0.6rem' }}>
-          <AlertTriangle size={14} /> {t('This connection leaves this computer: it talks to a device on your home network. It is listed in Settings › Privacy and permissions.')}
-        </div>
-      )}
-      {entry.fields.map((f) => (
-        <Field
-          key={f.id}
-          field={f}
-          value={values[f.id]}
-          error={errors[f.id] || (f.kind === 'url' && errors.url)}
-          onChange={(v) => setValues({ ...values, [f.id]: v })}
-          onPick={async () => { const r = await bridge.pickFolder(); if (r && r.path) setValues({ ...values, [f.id]: r.path }); }}
-        />
-      ))}
-      {entry.advanced && (
-        <div className={styles.infoBox} style={{ margin: '0.6rem 0', borderColor: 'var(--danger-text)' }}>
-          <AlertTriangle size={14} color="var(--danger)" /> {entry.advancedWarning}
-          <label style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6 }}>
-            <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} /> {t('I understand the risk and want to turn this on.')}
-          </label>
-        </div>
-      )}
-      {progress && <p style={{ fontSize: '0.85rem' }}><Loader size={13} className="spin" /> {t('Installing… step {step} of {total}', { step: progress.step, total: progress.total })}</p>}
-      {busy && !progress && <p style={{ fontSize: '0.85rem' }}><Loader size={13} className="spin" /> {t('Installing…')}</p>}
-      {error && <p style={{ color: 'var(--danger-text)', fontSize: '0.85rem' }}>{error}</p>}
-      <div style={{ display: 'flex', gap: 8 }}>
-        <button type="button" className="btn-primary" disabled={busy || (entry.advanced && !ack)} onClick={install}><Download size={14} /> {t('Install and connect')}</button>
-        <button type="button" className="btn-secondary" disabled={busy} onClick={onCancel}>{t('Cancel')}</button>
-      </div>
-    </div>
-  );
-}
 
 function BundlePreview({ preview, onDone, onCancel }) {
   const bridge = connectionsBridge();
@@ -211,7 +75,9 @@ function AuditLog() {
     const r = await mcp.audit(100);
     setRows((r && r.entries) || []);
   };
-  const outcome = (e) => (e.outcome === 'ok' ? t('{size} returned', { size: formatBytes(e.resultBytes, UI_LOCALE) }) : e.outcome === 'refused' ? t('refused') : t('error'));
+  // invalid: the tool did not run (an argument rule, a missing or wrong argument); the server got nothing
+  const notRun = (e) => (String(e.error || '').startsWith('argument rule:') ? t('not run: only a file in the chosen folders') : t('not run'));
+  const outcome = (e) => (e.outcome === 'ok' ? t('{size} returned', { size: formatBytes(e.resultBytes, UI_LOCALE) }) : e.outcome === 'refused' ? t('refused') : e.outcome === 'invalid' ? notRun(e) : t('error'));
   return (
     <div>
       <button type="button" className="btn-secondary" onClick={toggle}><ListChecks size={14} /> {rows ? t('Hide the call log') : t('Show the call log')}</button>
@@ -228,8 +94,8 @@ function AuditLog() {
                   <td style={{ padding: '2px 6px' }}>{e.server}</td>
                   <td style={{ padding: '2px 6px' }}><code>{e.tool}</code></td>
                   <td style={{ padding: '2px 6px' }}><TierBadge tier={e.tier} /></td>
-                  <td style={{ padding: '2px 6px', maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={e.args}><code>{e.args}</code></td>
-                  <td style={{ padding: '2px 6px', whiteSpace: 'nowrap' }}>{outcome(e)}</td>
+                  <td style={{ padding: '2px 6px', maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={e.args} dir="ltr"><code>{e.args}</code></td>
+                  <td style={{ padding: '2px 6px', minWidth: 120 }}>{outcome(e)}</td>
                 </tr>
               ))}
             </tbody>
@@ -240,12 +106,10 @@ function AuditLog() {
   );
 }
 
-export default function ConnectionsPanel() {
+export default function ConnectionsPanel({ onFind }) {
   const bridge = connectionsBridge();
   const mcp = mcpBridge();
-  const [entries, setEntries] = useState([]);
   const [meta, setMeta] = useState({});
-  const [open, setOpen] = useState('');
   const [notice, setNotice] = useState('');
   const [bundle, setBundle] = useState(null);
   const [bundleError, setBundleError] = useState('');
@@ -255,7 +119,7 @@ export default function ConnectionsPanel() {
   const load = useCallback(() => {
     if (!bridge) return;
     bridge.catalog(language()).then((r) => {
-      if (r && r.entries) { setEntries(r.entries); setMeta({ secretStore: r.secretStore, offline: r.offline }); }
+      if (r && r.entries) setMeta({ secretStore: r.secretStore, offline: r.offline });
     }).catch(() => {});
   }, [bridge]);
   useEffect(() => { load(); }, [load, refresh]);
@@ -269,7 +133,6 @@ export default function ConnectionsPanel() {
   if (!bridge || !mcp) return null;
 
   const installed = (r) => {
-    setOpen('');
     setBundle(null);
     setNotice(r.startError ? t('Installed, but it did not start yet: {message}', { message: r.startError }) : t('Installed. All its tools are switched off: turn on the ones you want below.'));
     setRefresh((n) => n + 1);
@@ -306,34 +169,12 @@ export default function ConnectionsPanel() {
       {meta.secretStore === 'none' && <div className={styles.infoBox}><AlertTriangle size={14} /> {t('Secrets cannot be stored safely on this system, so connections with a password or key cannot be installed.')}</div>}
       {notice && <div className={styles.infoBox} style={{ marginTop: '0.6rem' }}><CheckCircle size={14} /> {notice}</div>}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '0.8rem', marginTop: '1rem' }}>
-        {entries.map((e) => (
-          <div key={e.id} style={{ border: '1px solid var(--border-color)', borderRadius: 8, padding: '0.7rem 0.8rem', display: 'flex', flexDirection: 'column', gap: 4, gridColumn: open === e.id ? '1 / -1' : undefined }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6, alignItems: 'baseline' }}>
-              <strong>{e.name}</strong>
-              <span style={{ fontSize: '0.72rem', border: '1px solid var(--border-color)', borderRadius: 4, padding: '0 5px', whiteSpace: 'nowrap' }}>{networkText(e.network)}</span>
-            </div>
-            <span style={{ fontSize: '0.86rem' }}>{e.description}</span>
-            <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-              {t('Publisher: {name}', { name: isolate(e.publisher) })} · {t('Licence: {license}', { license: isolate(e.license) })}
-              {e.lastUpdate ? ` · ${t('Last update: {date}', { date: day(e.lastUpdate) || e.lastUpdate })}` : ''}
-            </span>
-            {e.needsApp && <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{t('Needs: {app}', { app: e.needsApp })}</span>}
-            <div style={{ marginTop: 'auto', paddingTop: 6, display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-              {e.status !== 'ready' ? <span style={{ fontSize: '0.82rem' }}>{t('Coming later')}</span>
-                : e.offHere ? <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{errorText({ error: 'not-on-mac' })}</span>
-                : !e.runtimeReady ? <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{errorText({ error: 'runtime-missing' })}</span>
-                  : open !== e.id && (
-                    <button type="button" className={e.installed.length ? 'btn-secondary' : 'btn-primary'} disabled={meta.offline} onClick={() => { setOpen(e.id); setNotice(''); }}>
-                      <Download size={14} /> {e.installed.length ? t('Add another') : t('Install')}
-                    </button>
-                  )}
-              {e.installed.length > 0 && <span style={{ fontSize: '0.8rem', color: 'var(--success, #10b981)' }}><CheckCircle size={12} /> {t('Installed')}</span>}
-            </div>
-            {open === e.id && <InstallForm entry={e} onDone={installed} onCancel={() => setOpen('')} />}
-          </div>
-        ))}
-      </div>
+      {/* the catalog is on the Connections page of the sidebar (ConnectionsDirectory.jsx); here what is installed */}
+      {onFind && (
+        <p style={{ marginTop: '1rem' }}>
+          <button type="button" className="btn-primary" onClick={onFind}><Compass size={14} /> {t('Find connections')}</button>
+        </p>
+      )}
 
       <div className={styles.divider} />
       <h3 className={styles.h3}>{t('Your connections')}</h3>
