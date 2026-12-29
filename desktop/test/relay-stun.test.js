@@ -46,6 +46,22 @@ test('the relay client keeps the STUN port of the latest hello or config, and on
   c.stop();
 });
 
+test('the pool of relay clients (one per phone) names the port that any of its clients heard', () => {
+  const { createRelayPool } = require('../phone-relay-ids');
+  const ports = {};
+  const pool = createRelayPool({ opts: {},
+    createRelay: (o) => ({ start() {}, stop() {}, stunPort: () => ports[o.id] || null }) });
+  const id = (c) => ({ id: c.repeat(22), key: 'k'.repeat(43) });
+  assert.strictEqual(pool.stunPort(), null, 'no client');
+  pool.sync([id('a'), id('b')]);
+  assert.strictEqual(pool.stunPort(), null, 'no hello named one');
+  ports['b'.repeat(22)] = 3478;
+  assert.strictEqual(pool.stunPort(), 3478);
+  pool.sync([id('a')]);
+  assert.strictEqual(pool.stunPort(), null, 'the client that heard it ended');
+  pool.stop();
+});
+
 // ---------- phone-direct.js: the list, the offer, the network list ----------
 
 function directWith(opts) {

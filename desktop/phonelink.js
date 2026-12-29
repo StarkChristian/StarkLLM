@@ -226,7 +226,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
   function syncDirect() {
     const wanted = directWanted();
     if (wanted && !direct) {
-      direct = createDirect({ guard, log, now, allowed: () => relayAllowsDirect, relayStun: () => (relay && relay.stunPort && relay.stunPort() ? { url: relayUrl, port: relay.stunPort() } : null),
+      direct = createDirect({ guard, log, now, allowed: () => relayAllowsDirect, relayStun: () => (relays.stunPort() ? { url: relayUrl, port: relays.stunPort() } : null),
         onSocket: (raw, info) => {
           if (!server) { raw.destroy(); return; }
           if (info.kind === 'udp') { bridgeUdp(raw, info); return; }
