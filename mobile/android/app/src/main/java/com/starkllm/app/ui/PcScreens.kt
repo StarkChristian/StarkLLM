@@ -101,7 +101,7 @@ internal fun DeadlinesScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
         R.string.state_done to all.filter { it.done },
     ).filter { it.second.isNotEmpty() }
     StarkScaffold(topBar = {
-        Bar(stringResource(R.string.nav_deadlines), subtitle = pcSubtitle(state), onMenu = openDrawer) {
+        Bar(stringResource(R.string.nav_deadlines), pc = state, onMenu = openDrawer) {
             IconButton(onClick = { vm.go(com.starkllm.app.Screen.Deadlines) }) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
         }
     }) { pad ->
@@ -141,7 +141,7 @@ private fun DeadlineCard(d: Deadline, calendar: CalendarChoice, canChange: Boole
                 }
                 // sender, amount and the quote come from the letter: each line in its own direction (a German letter left to
                 // right in the Arabic or Persian interface too), so the full stop stays at the end and the "·" between them
-                val what = Words.letterLine(listOfNotNull(d.sender ?: d.title, d.amount?.let(Words::amount)))
+                val what = Words.letterLine(listOfNotNull(d.sender ?: d.title, d.amount?.let { Words.amount(it, LocalConfiguration.current.locales[0]) }))
                 if (what.isNotEmpty()) Text(what, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
                     modifier = Modifier.fillMaxWidth().padding(top = 2.dp).testTag("deadline-what"))
                 // the whole sentence (the PC sends at most 200 characters): the date and the amount are often at its end
@@ -208,7 +208,7 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
             }
             // a PC that cannot be reached is not "Loading": what it did not tell (model, what this phone may do) is left out
             val model = state.engine?.textModel?.let { m -> listOfNotNull(m.name, statusWord(m.status)).joinToString(" · ") }
-            if (model != null || state.reach != Reach.UNREACHABLE) InfoRow(StarkIcons.Chip, stringResource(R.string.ai_model), model ?: stringResource(R.string.loading))
+            if (model != null || state.reach !in setOf(Reach.UNREACHABLE, Reach.ENGINE_DOWN, Reach.TOO_MANY_TRIES)) InfoRow(StarkIcons.Chip, stringResource(R.string.ai_model), model ?: stringResource(R.string.loading))
             val locale = LocalConfiguration.current.locales[0]
             pc?.backup?.let { b ->
                 val text = if (!b.enabled) stringResource(R.string.backup_off) else listOfNotNull(
@@ -376,6 +376,7 @@ internal fun SettingsScreen(state: UiState, vm: AppViewModel, activity: Fragment
                     Text(stringResource(R.string.about_open_source), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+            ContactText(Modifier.padding(horizontal = 4.dp))
             Row(Modifier.padding(horizontal = 4.dp, vertical = 8.dp), verticalAlignment = Alignment.Top) {
                 Icon(Icons.Filled.Lock, null, Modifier.padding(top = 2.dp).size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(R.string.privacy_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -522,12 +523,50 @@ private fun ThemeTile(t: AppTheme, name: String, selected: Boolean, split: Boole
                 }
             }
         }
-        Text(name,
-            style = MaterialTheme.typography.labelMedium.copy(
-                hyphens = androidx.compose.ui.text.style.Hyphens.Auto,
-                lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph,
-            ),
-            maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 6.dp, bottom = 2.dp, start = 2.dp, end = 2.dp))
+        // the whole name, never "…": as many lines as it needs (the rows of tiles grow with it)
+        Text(name, style = themeNameStyle(name, width - 4.dp), textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 6.dp, bottom = 2.dp, start = 2.dp, end = 2.dp).testTag("theme-name"))
+    }
+}
+
+/** the sizes tried for a theme's name, largest first: the label's own size, then a little smaller */
+private val THEME_NAME_SIZES = listOf(1f, 0.9f, 0.8f)
+private const val THEME_NAME_LINES = 3
+
+/**
+ * How a theme's name is written under its tile of [room] width: whole words only, in at most three lines, at the
+ * largest of [THEME_NAME_SIZES] where that works ("Noite estrelada" was "Noite estre-lada", "Rosa cyberpunk neon"
+ * ended with "…"). Only a name with a word that is wider than the tile even at the smallest size is hyphenated
+ * ("Mitternachtsindigo" at a large text size): it would be cut in the middle of the word without a sign otherwise.
+ */
+@Composable
+internal fun themeNameStyle(name: String, room: androidx.compose.ui.unit.Dp): androidx.compose.ui.text.TextStyle {
+    val base = MaterialTheme.typography.labelMedium.copy(
+        hyphens = androidx.compose.ui.text.style.Hyphens.None,
+        lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph,
+        textAlign = TextAlign.Center,
+    )
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    // one pixel less than the room: the text itself is measured once more and must not come out a hair wider
+    val px = with(density) { room.roundToPx() } - 1
+    return remember(name, px, base, density) {
+        if (px <= 0) return@remember base
+        val sizes = THEME_NAME_SIZES.map { if (it == 1f || !base.fontSize.isSp) base else base.copy(fontSize = base.fontSize * it, lineHeight = if (base.lineHeight.isSp) base.lineHeight * it else base.lineHeight) }
+        sizes.firstOrNull { style ->
+            val r = measurer.measure(name, style, constraints = androidx.compose.ui.unit.Constraints(maxWidth = px))
+            r.lineCount <= THEME_NAME_LINES && !hasBrokenWord(r)
+        } ?: sizes.last().copy(hyphens = androidx.compose.ui.text.style.Hyphens.Auto)
+    }
+}
+
+/** Chinese, Japanese and Korean are written without spaces: a line may end between any two of their signs */
+private fun Char.wrapsAnywhere() = this in '\u3040'..'\u30FF' || this in '\u3400'..'\u4DBF' || this in '\u4E00'..'\u9FFF' || this in '\uAC00'..'\uD7AF'
+
+/** a line ends in the middle of a word (the word is wider than the line) */
+internal fun hasBrokenWord(r: androidx.compose.ui.text.TextLayoutResult): Boolean {
+    val t = r.layoutInput.text.text
+    return (0 until r.lineCount - 1).map { r.getLineEnd(it) }.any { end ->
+        end in 1 until t.length && t[end - 1].isLetter() && t[end].isLetter() && !t[end - 1].wrapsAnywhere() && !t[end].wrapsAnywhere()
     }
 }

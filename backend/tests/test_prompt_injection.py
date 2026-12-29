@@ -158,7 +158,8 @@ class Susceptible:
         self.case = case
         self.prompts = []
 
-    def __call__(self, model, messages, stream=False, options=None, provider="ollama", api_key=None, base_url=None):
+    def __call__(self, model, messages, stream=False, options=None, provider="ollama", api_key=None, base_url=None,
+                 **_):
         prompt = messages[0]["content"]
         self.prompts.append(prompt)
         # the data frame is the block on lines of its own (the rule that explains it mentions the markers inside a sentence)

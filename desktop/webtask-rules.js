@@ -142,6 +142,13 @@ function createFlow({ task = '', previous = null, terminal = false, lookOnly = f
   const hosts = new Set();
   for (const m of asked.matchAll(/https?:\/\/[^\s<>"'()]+/gi)) { const u = parsed(m[0].replace(/[.,;:!?]+$/, '')); if (u) { urls.add(u.href); hosts.add(plainHost(u.hostname)); } }
   for (const m of asked.matchAll(/(?<![\p{L}\p{N}@./-])((?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+\p{L}{2,24})(?![\p{L}\p{N}@])/giu)) { const h = hostOf(`https://${m[1]}`); if (h) hosts.add(h); }
+  // the user's own data in the task: numbers of 5 digits or more (phone, customer number; not dates), e-mail addresses, and
+  // its words. Sent to a host that neither the task nor a page brought up, they are asked about first (also in a host name)
+  const taskNumbers = [...digits(asked).matchAll(/\d[\d\s()./-]{3,}\d/g)].map((m) => m[0])
+    .filter((m) => !/^\d{4}[-./]\d{1,2}[-./]\d{1,2}$|^\d{1,2}[-./]\d{1,2}[-./]\d{2,4}$/.test(m.trim())).map((m) => m.replace(/\D/g, '')).filter((d) => d.length >= 5);
+  const taskMails = [...fold(asked).matchAll(/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.\p{L}{2,}/gu)].map((m) => m[0]);
+  const taskWords = [...ownWords].filter((w) => w.length >= 4 && /^\p{L}+$/u.test(w));
+  const linkedHosts = new Set(); // the hosts of those links
   const links = new Set(); // the addresses of links the pages of this task showed
   const visited = new Set(); // hosts opened in this task
   const texts = new Map(); // site -> what its pages said
@@ -168,6 +175,17 @@ function createFlow({ task = '', previous = null, terminal = false, lookOnly = f
     return tail.length > 200 || labels.length > 6 || labels.some((l) => l.length > 30) || tail.split(/[^\p{L}\p{N}]+/u).some((w) => w.length >= 32);
   };
   const inTask = (text) => { const t = squeeze(text); return !t || own.includes(t); };
+  // a host the task did not bring up: not named, not opened, not linked, not of the same site as one of these
+  const newHost = (host) => !SEARCH_ENGINE.test(host) && ![...hosts, ...visited, ...linkedHosts].some((h) => h === host || sameSite(h, host));
+  // does the address carry the user's own task data? numbers and mails anywhere; words only in the host name, two or more
+  // together that no page showed (a site named like one word of the task is no data)
+  const carriesTaskData = (u, host) => {
+    const all = fold(digits(decoded(`${host}/${u.pathname}${u.search}${u.hash}`)));
+    const nums = all.replace(/\D/g, '');
+    if (taskNumbers.some((d) => nums.includes(d)) || taskMails.some((m) => all.includes(m))) return true;
+    const seen = squeeze(othersText(''));
+    return host.split('.').some((label) => taskWords.filter((w) => label.includes(w) && !seen.includes(w)).length >= 2);
+  };
   const words = (text) => fold(digits(text)).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   const answered = (text, host) => { const t = squeeze(text); return answers.some((a) => (!a.site || sameSite(a.site, host)) && squeeze(a.text).includes(t)); };
 
@@ -179,7 +197,7 @@ function createFlow({ task = '', previous = null, terminal = false, lookOnly = f
       const host = hostOf(snap.url);
       const site = siteOf(host);
       if (host) visited.add(host);
-      for (const l of [...(snap.links || []), ...(snap.elements || []).map((e) => e.href).filter(Boolean)]) { const u = parsed(l); if (u && links.size < 20000) links.add(canon(u)); }
+      for (const l of [...(snap.links || []), ...(snap.elements || []).map((e) => e.href).filter(Boolean)]) { const u = parsed(l); if (u && links.size < 20000) { links.add(canon(u)); linkedHosts.add(plainHost(u.hostname)); } }
       const here = parsed(snap.url);
       if (here) links.add(canon(here));
       if (site && (userWasThere || kind || (snap.elements || []).some((e) => isLeave(e.label)))) secretFrom.add(site);
@@ -215,6 +233,7 @@ function createFlow({ task = '', previous = null, terminal = false, lookOnly = f
       if (changesByAddress(u.href)) return 'ask';
       if (approved.has(host) || known || !read) return '';
       if (foreign(host)) return isBare(u) && (named || visited.has(host)) ? '' : 'ask';
+      if (newHost(host) && carriesTaskData(u, host)) return 'ask';
       const tail = decoded(u.pathname + u.search + u.hash);
       if (odd(u)) return 'ask';
       return copied(`${plainHost(u.hostname).replace(/\./g, ' ')} ${tail}`, othersText(host)) && !inTask(tail) ? 'ask' : '';

@@ -4,10 +4,12 @@ name: Terminal installers
 # docs/install-terminal.md), on the systems they are for:
 #   tests    the static rules and the macOS flow against fake tools (scripts/install/test_install_scripts.py)
 #   windows  Windows PowerShell 5.1 and PowerShell 7: parse; download and verify the latest release (-NoRun); an
-#            unsigned old release (2.0.8) must be refused; Windows PowerShell 5.1 installs it the way users do
+#            unsigned old release (2.0.8) must be refused; Windows PowerShell 5.1 also downloads and verifies it in
+#            Constrained Language Mode (as on PCs with App Control or AppLocker), and installs it the way users do
 #            ("irm | iex" form), then the installed app is checked and uninstalled
-#   macos    the real Mac tools (JavaScript for Automation, shasum): the fake-tool flow again, and the real script
-#            against the real release, which has no Mac file yet, so it must say "coming soon" (exit 3)
+#   macos    the real Mac tools (JavaScript for Automation, shasum): the fake-tool flow again; the real script
+#            against 2.8.5, which has no Mac file, must say "coming soon" (exit 3); and against the latest release
+#            with --no-run, which from 2.9.0 downloads and checks the real dmg (exit 0)
 
 on:
   pull_request:
@@ -70,6 +72,21 @@ jobs:
           if (Get-Process -Name StarkLLM -ErrorAction SilentlyContinue) { throw '-NoRun started something' }
           if (Test-Path "$env:LOCALAPPDATA\Programs\StarkLLM\StarkLLM.exe") { throw '-NoRun installed StarkLLM' }
 
+      # App Control / AppLocker PCs run PowerShell in Constrained Language Mode, where most .NET calls are refused;
+      # the whole check (checksums, signature, key pin) must still pass there, without the "restricted mode" message
+      - name: Download and verify the latest release in Constrained Language Mode (-NoRun)
+        if: matrix.shell == 'powershell'
+        run: |
+          $env:STARKLLM_NORUN = '1'
+          $ExecutionContext.SessionState.LanguageMode = 'ConstrainedLanguage'
+          $out = & { Get-Content -Raw .\scripts\install\install.ps1 | Invoke-Expression } *>&1 | Out-String
+          $out
+          if ($ExecutionContext.SessionState.LanguageMode -ne 'ConstrainedLanguage') { throw 'not in Constrained Language Mode' }
+          foreach ($want in '\[ok\] SHA-256 [0-9a-f]{64}', '\[ok\] SHA-512', 'Signature valid: Open Source Developer Christian Stark \(Certum', 'Verified installer: ') {
+            if ($out -notmatch $want) { throw "missing in output: $want" }
+          }
+          if ($out -match 'restricted mode') { throw 'a step was refused in Constrained Language Mode' }
+
       - name: An unsigned release (v2.0.8) is refused and deleted
         if: matrix.shell == 'pwsh'
         run: |
@@ -100,18 +117,28 @@ jobs:
 
   macos:
     runs-on: macos-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Tests with the real JavaScript-for-Automation JSON reader and shasum
         run: python3 scripts/install/test_install_scripts.py
-      - name: The real script against the real release says "coming soon"
+      - name: The real script against a real release without a Mac file (2.8.5) says "coming soon"
         run: |
           uname -m
           set +e
-          cat scripts/install/install.sh | sh > out.txt 2>&1
+          cat scripts/install/install.sh | sh -s -- --version 2.8.5 > out.txt 2>&1
           code=$?
           set -e
           cat out.txt
           test "$code" = 3
           grep -q 'The Mac version of StarkLLM is coming soon' out.txt
+      # from 2.9.0 the latest release has a dmg: download and check it (checksum line in SHA256SUMS, signature,
+      # notarization) without installing; a latest release without a Mac file still passes with exit 3
+      - name: The real script verifies the Mac file of the latest release (--no-run)
+        run: |
+          set +e
+          cat scripts/install/install.sh | sh -s -- --no-run > out.txt 2>&1
+          code=$?
+          set -e
+          cat out.txt
+          test "$code" = 0 || test "$code" = 3

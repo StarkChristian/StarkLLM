@@ -22,7 +22,7 @@ const sign = require('./sign');
 const { makeTestCert } = require('./make-test-cert');
 const { refreshUpdateInfo } = require('./refresh-update-info');
 const { checkTree } = require('./check-signed');
-const { checkPublisher } = require('./check-publisher');
+const { checkPublisher, pinsForRun } = require('./check-publisher');
 const { pendingTexts } = require('./check-texts');
 
 const root = path.join(__dirname, '..');
@@ -69,6 +69,7 @@ async function main() {
     sig.signtoolPath();
   }
   let expectedNames = names;
+  let testCertFile = null;
   if (mode === 'test') {
     if (!process.env.STARKLLM_SIGN_PFX) {
       const c = makeTestCert(path.join(o.work, 'test-cert'));
@@ -76,6 +77,7 @@ async function main() {
       process.env.STARKLLM_SIGN_PFX_PASSWORD = c.password;
       if (c.pem) process.env.STARKLLM_TEST_CA = c.pem;
       if (c.cer && process.env.CI) trustOnThisPc(c.cer);
+      testCertFile = c.cer;
       console.log(`test certificate made: ${c.cn}`);
     }
     if (!expectedNames.length) expectedNames = [require('./make-test-cert').TEST_CN];
@@ -141,7 +143,7 @@ async function main() {
 
   step(7, 'Check: publisherName matches the signature');
   if (names.length) {
-    const p = checkPublisher(installer, pkg);
+    const p = checkPublisher(installer, pkg, undefined, pinsForRun(mode, testCertFile));
     console.log(p.message);
     if (!p.ok) throw new Error('publisherName check failed');
   } else {
@@ -172,6 +174,7 @@ async function main() {
     console.log(`${sha256(f)}  ${path.basename(f)}  (${fs.statSync(f).size} bytes)`);
   }
   console.log(`\nUpload these four files from ${outDir} to the draft GitHub release: the three above and SHA256SUMS.`);
+  console.log('With a Mac dmg in the release, first: node build/join-sums.js <this SHA256SUMS> <SHA256SUMS-mac>');
 }
 
 main().catch((e) => { console.error(`\nFAILED: ${e.message}`); process.exit(1); });

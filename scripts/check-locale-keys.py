@@ -56,7 +56,8 @@ def android_gaps(res):
         if not english.is_file():
             continue
         wanted = android_names(english)
-        pattern = re.compile(rf"^values-([a-z]{{2,3}}(?:-r[A-Z]{{2}})?){re.escape(size)}$")
+        # A region folder (values-pt-rPT) holds only what differs and falls back to its language folder.
+        pattern = re.compile(rf"^values-([a-z]{{2,3}}){re.escape(size)}$")
         for folder in sorted(res.iterdir()):
             m = pattern.match(folder.name)
             if not m or not (folder / "strings.xml").is_file() or (not size and folder.name.endswith("-sw600dp")):

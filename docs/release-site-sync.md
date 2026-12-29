@@ -55,7 +55,8 @@ which every deploy replaces, so the workflow can only work after `main` is the d
    only after the owner's approval and has `contents: write` on the website repository only (its own
    `GITHUB_TOKEN`); it keeps `CNAME` and `.nojekyll` from the build.
 3. **Ten-language check:** `scripts/release/check_site.mjs` (tests: `scripts/release/test_check_site.mjs`, run in
-   `checks.yml`). Numbers only from the GitHub release API. For each of the ten languages:
+   `checks.yml`). Numbers only from the GitHub release API. For each language of the site (ten; eleven from 2.9.0,
+   when Portuguese came: `SINCE` in the script):
    - download page: the version and installer name; the SHA-256 equals the asset `digest` (64 hex characters, not all
      zeros) and no other SHA-256 is shown; the size in bytes (any digit set and grouping); the publish date written as
      the site writes it; the installer link is the asset's `browser_download_url`, and that URL answers 200;

@@ -49,6 +49,15 @@
       {"name": "qwen3.5:cloud", "size": 4e-07, "family": "qwen35", "parameterSize": "397B", "capabilities": ["completion"]}]},
     {"case": "never a copy without its safety training", "ram": 32, "vram": 0, "desktop": "dolphin3:8b", "engine": "dolphin3:8b", "installed": [
       {"name": "huihui_ai/qwen3.5-abliterated:9b", "size": 6.1, "family": "qwen35", "parameterSize": "9.7B", "capabilities": ["completion"]},
-      {"name": "dolphin3:8b", "size": 4.6, "family": "llama", "parameterSize": "8.0B", "capabilities": ["completion"]}]}
+      {"name": "dolphin3:8b", "size": 4.6, "family": "llama", "parameterSize": "8.0B", "capabilities": ["completion"]}]},
+    {"case": "a model the user made (ollama create), the newest of the list, does not take the place of the one it was made from", "ram": 16, "vram": 0, "desktop": "qwen3:4b-instruct", "engine": "qwen3:4b-instruct", "installed": [
+      {"name": "starkllm-letters:v2", "size": 2.5, "family": "qwen3", "parameterSize": "4.0B", "capabilities": ["completion", "tools"]},
+      {"name": "qwen3:4b-instruct", "size": 2.5, "family": "qwen3", "parameterSize": "4.0B", "capabilities": ["completion", "tools"]}]},
+    {"case": "a model the user made is not taken even when it is on the graphics card and the other one is not", "ram": 32, "vram": 8, "desktop": "qwen3:14b", "engine": "qwen3:14b", "installed": [
+      {"name": "starkllm-letters:v2", "size": 2.5, "family": "qwen3", "parameterSize": "4.0B", "capabilities": ["completion", "tools"]},
+      {"name": "qwen3:14b", "size": 9.3, "family": "qwen3", "parameterSize": "14.8B", "capabilities": ["completion", "tools"]}]},
+    {"case": "a model the user made is taken when it is the only chat model", "ram": 16, "vram": 0, "desktop": "starkllm-letters:v2", "engine": "starkllm-letters:v2", "installed": [
+      {"name": "starkllm-letters:v2", "size": 2.5, "family": "qwen3", "parameterSize": "4.0B", "capabilities": ["completion", "tools"]},
+      {"name": "nomic-embed-text:latest", "size": 0.3, "family": "nomic-bert", "parameterSize": "137M", "capabilities": ["embedding"]}]}
   ]
 }

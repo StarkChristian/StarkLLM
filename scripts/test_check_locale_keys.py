@@ -37,6 +37,7 @@ def test_all():
         write(res / "values-sw600dp" / "strings.xml", '<resources><string name="pc">device</string></resources>')
         write(res / "values-pt" / "strings.xml", '<resources><string name="ok">OK</string></resources>')
         write(res / "values-pt-sw600dp" / "strings.xml", '<resources></resources>')
+        write(res / "values-pt-rPT" / "strings.xml", '<resources><string name="ok">OK</string></resources>')
         assert check.android_gaps(res) == [("res/values-pt/strings.xml", "lacks days"), ("res/values-pt-sw600dp/strings.xml", "lacks pc")]
         # help: an article missing, an article with fewer lines
         write(root / "help" / "en" / "chat.md", "a\nb\nc\n")

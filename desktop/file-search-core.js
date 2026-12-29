@@ -6,6 +6,7 @@
 // everything could be looked at, the result says so: "not found" must not sound more certain than it is.
 // No Electron here: desktop/test/file-search.test.js tests it.
 const fsp = require('fs/promises');
+const safePath = require('./safe-path');
 const path = require('path');
 
 const NAME = 'search_file_contents';
@@ -100,9 +101,9 @@ async function search(roots, args, { limits = {}, now = Date.now } = {}) {
   let start = real;
   const asked = String((args && args.path) || '').trim();
   if (asked) {
-    let folder = '';
-    const tries = path.isAbsolute(asked) ? [asked] : real.map((r) => path.join(r, asked));
-    for (const p of tries) { try { folder = await fsp.realpath(p); break; } catch { /* next */ } }
+    // checked as text first: a network path is never touched, and nothing outside the folders is looked at (safe-path.js)
+    const found = await safePath.resolveInside(asked, real);
+    const folder = found.path || '';
     if (!folder || !real.some((r) => inside(folder, r))) {
       return { isError: true, text: `The path is not inside the folders this tool may read: ${roots.join('; ')}. Nothing was searched.` };
     }

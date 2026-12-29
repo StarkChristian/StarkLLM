@@ -130,7 +130,8 @@ def test_large_passages_never_crowd_the_chat_out():
     head, history, _ = cb.split_prompt(out)
     assert cb.estimate_messages(history) >= int(window * cb.HISTORY_SHARE) - 200   # the chat kept its share
     assert history[-1]["content"] == "Wie viel ist das zusammen?" and "Turn 15" in history[-3]["content"]
-    assert "letter-0.pdf" in head[0]["content"] and "letter-15.pdf" not in head[0]["content"]  # the last passages went
+    # the last passages went (the note after the documents names them)
+    assert "[Document: letter-0.pdf" in head[0]["content"] and "[Document: letter-15.pdf" not in head[0]["content"]
     assert head[0]["content"].startswith("RULES") and head[0]["content"].endswith("END")
 
 

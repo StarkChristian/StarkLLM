@@ -8,7 +8,6 @@ import email.utils
 import imaplib
 import json
 import logging
-import os
 import re
 import ssl
 import uuid
@@ -591,3 +590,43 @@ def test_mail_import_is_a_listed_network_use():
     doc = (DOCS / "privacy-network.md").read_text(encoding="utf-8")
     assert "`mail_import`" in doc
     assert "imaplib" not in (APP / "services" / "mail_import.py").read_text(encoding="utf-8")
+
+
+def _nested(depth):
+    body = "From: a@b.example\r\nSubject: x\r\nMIME-Version: 1.0\r\n"
+    for i in range(depth):
+        body += f'Content-Type: multipart/mixed; boundary="b{i}"\r\n\r\n--b{i}\r\n'
+    body += "Content-Type: text/plain\r\n\r\nhi\r\n"
+    for i in reversed(range(depth)):
+        body += f"--b{i}--\r\n"
+    return body.encode()
+
+
+@pytest.mark.parametrize("depth", [60, 1500])
+def test_a_mail_that_cannot_be_read_is_skipped_and_the_next_mails_still_come(env, depth):
+    acc = env.add_account()
+    env.server.add("INBOX", _nested(depth), now() - timedelta(minutes=10))
+    env.server.add("INBOX", make_mail(subject="Danach", attachments=[("danach.pdf", "application/pdf", pdf("d"))]),
+                   now() - timedelta(minutes=5))
+    result = env.mail_import.run_check(acc)
+    assert result["ok"] and result["imported"] == 1 and result["skipped"] == 1, result
+    assert [d.filename for d in env.documents()] == ["danach.pdf"]
+    assert [i["detail"] for i in env.history(acc) if i["outcome"] == "skipped"] == ["unreadable"]
+    env.server.log.clear()
+    assert env.mail_import.run_check(acc)["ok"] and not [c for c in env.server.log if c[0] == "FETCH"], "never again"
+
+
+def test_one_mail_makes_only_a_limited_number_of_documents(env, monkeypatch):
+    monkeypatch.setattr(env.mail_import, "MAX_FILES_PER_MAIL", 3)
+    monkeypatch.setattr(env.mail_import, "MAX_FILES_PER_CHECK", 4)
+    acc = env.add_account()
+    for k in range(3):
+        many = [(f"f{k}-{i}.pdf", "application/pdf", pdf(f"many {k} {i}")) for i in range(6)]
+        env.server.add("INBOX", make_mail(subject=f"Viele {k}", attachments=many), now() - timedelta(minutes=9 - k))
+    first = env.mail_import.run_check(acc)
+    assert first["ok"] and first["imported"] == 6, first        # two mails of three each; the third waits
+    skipped = [i for i in env.history(acc) if i["outcome"] == "skipped"]
+    assert [i["detail"] for i in skipped] == ["too_many", "too_many"] and skipped[0]["filename"] == "+3"
+    second = env.mail_import.run_check(acc)
+    assert second["imported"] == 3, second   # the third mail comes with the next check
+    assert len(env.documents()) == 3 * 3

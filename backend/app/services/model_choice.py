@@ -4,8 +4,8 @@ The best installed model is taken, by the list of core/model_ranking.json and th
 as desktop/models.js chooseModels, which chooses at the start of the app (both are tested with
 tests/model_choice_cases.json). A chosen model that is installed is never replaced. Never chosen: search (embedding)
 models, models that only describe images, Ollama's cloud models, and community copies whose safety training was removed.
-A model too large for this computer comes last; one that is poor
-in the user's language (model_languages.py) comes after the others that fit. Nothing is saved: the choice of the user counts again as soon as that
+A model the user made from another one (`ollama create`) is taken only when no other chat model fits. A model too large
+for this computer comes last; one that is poor in the user's language (model_languages.py) comes after the others that fit. Nothing is saved: the choice of the user counts again as soon as that
 model is installed, and the user is told (the toast of the web UI, notice() in front of an answer).
 
 The texts in fr, es, it, tr, ar, fa, zh and ja are drafts. Arabic script in escapes (docs/RULES.md, R2).
@@ -21,6 +21,9 @@ from app.services import model_fit, model_languages, model_list
 GIB = 1024 ** 3
 POOR_IN_LANGUAGE = 2000  # more than the graphics card counts (1000); the same number in desktop/models.js
 TINY_B = 3  # models below 3 billion parameters answer too poorly from documents
+# a model the user made from another one (`ollama create`): the list knows its family, not its name. Never taken by the
+# app while another chat model fits (2.9.0-beta.1: such a model, the newest one, became the chat model). As in models.js.
+OWN_MODEL = 5000
 _RULES = json.loads((Path(__file__).resolve().parent.parent / "core" / "model_ranking.json").read_text(encoding="utf-8"))
 _RANK = [(re.compile(pattern), score) for pattern, score in _RULES["text_rank"]]
 _VISION_ONLY = re.compile(_RULES["vision_only"], re.I)
@@ -55,6 +58,12 @@ def _can_chat(m: dict) -> bool:
     return not (netguard.is_cloud_model(name) or is_modified(name) or _VISION_ONLY.search(name)
                 or _EMBEDDING.search(f"{name} {details(m).get('family') or ''}")
                 or (capabilities and ("completion" not in capabilities or "embedding" in capabilities)))
+
+
+def own_model(m: dict) -> bool:
+    """A model made by the user from another one: its family is in the ranking, its name is not."""
+    known = lambda text: any(pattern.search(text) for pattern, _score in _RANK)
+    return not known(m["name"].lower()) and known(str(details(m).get("family") or "").lower())
 
 
 def params_b(m: dict) -> float:
@@ -100,7 +109,8 @@ def best_chat_model(installed: List[dict], hw: dict, language: Optional[str] = N
         params = params_b(m)
         score = (next((s for pattern, s in _RANK if pattern.search(key)), 10) * 10 + min(params, 40) * 3
                  + (1000 if card else 0) - (400 if params < TINY_B else 0) - (30 if _SEES.search(m["name"]) else 0)
-                 - (POOR_IN_LANGUAGE if model_languages.grade(m["name"], language) == "poor" else 0))
+                 - (POOR_IN_LANGUAGE if model_languages.grade(m["name"], language) == "poor" else 0)
+                 - (OWN_MODEL if own_model(m) else 0))
         # too large for this computer: after all others, the smallest of them first
         ranked.append(((1, score) if fits else (0, -size), m["name"]))
     return max(ranked, key=lambda r: r[0])[1] if ranked else None
@@ -117,17 +127,20 @@ def for_request(wanted: str, installed: List[dict], hw: Optional[dict] = None, l
 # ------------------------------------------------------------------------------------------------ the notice
 
 TEXTS = {
-    "en": "The AI model {wanted} is not installed. This answer is by {model}, the best installed model for this PC.",
-    "de": "Das KI-Modell {wanted} ist nicht installiert. Diese Antwort kommt von {model}, dem besten installierten Modell für diesen PC.",
-    "fr": "Le modèle d'IA {wanted} n'est pas installé. Cette réponse vient de {model}, le meilleur modèle installé pour ce PC.",
-    "es": "El modelo de IA {wanted} no está instalado. Esta respuesta es de {model}, el mejor modelo instalado para este PC.",
-    "it": "Il modello di IA {wanted} non è installato. Questa risposta è di {model}, il miglior modello installato per questo PC.",
-    "pt": "O modelo de IA {wanted} não está instalado. Esta resposta é do {model}, o melhor modelo instalado para este PC.",
+    "en": "The AI model {wanted} is not installed. This answer is by {model}, the best installed model for this computer.",
+    "de": "Das KI-Modell {wanted} ist nicht installiert. Diese Antwort kommt von {model}, dem besten installierten Modell für diesen Computer.",
+    "fr": "Le modèle d'IA {wanted} n'est pas installé. Cette réponse vient de {model}, le meilleur modèle installé pour cet ordinateur.",
+    "es": "El modelo de IA {wanted} no está instalado. Esta respuesta es de {model}, el mejor modelo instalado para este ordenador.",
+    "it": "Il modello di IA {wanted} non è installato. Questa risposta è di {model}, il miglior modello installato per questo computer.",
+    "pt": "O modelo de IA {wanted} não está instalado. Esta resposta é do {model}, o melhor modelo instalado para este computador.",
+    "ru": "Модель ИИ {wanted} не установлена. Этот ответ написала {model} — лучшая из установленных моделей для этого компьютера.",
+    "hi": "AI मॉडल {wanted} इंस्टॉल नहीं है। यह जवाब {model} ने लिखा है, जो इस कंप्यूटर के लिए इंस्टॉल किए गए मॉडलों में सबसे अच्छा है।",
+    "id": "Model AI {wanted} tidak terinstal. Jawaban ini ditulis oleh {model}, model terinstal terbaik untuk komputer ini.",
     "tr": "{wanted} yapay zekâ modeli kurulu değil. Bu yanıtı, bu bilgisayar için kurulu en iyi model olan {model} verdi.",
     "ar": "\u0646\u0645\u0648\u0630\u062c \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064a {wanted} \u063a\u064a\u0631 \u0645\u062b\u0628\u0651\u062a. \u0647\u0630\u0647 \u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0645\u0646 {model}\u060c \u0648\u0647\u0648 \u0623\u0641\u0636\u0644 \u0646\u0645\u0648\u0630\u062c \u0645\u062b\u0628\u0651\u062a \u0644\u0647\u0630\u0627 \u0627\u0644\u0643\u0645\u0628\u064a\u0648\u062a\u0631.",
     "fa": "\u0645\u062f\u0644 \u0647\u0648\u0634 \u0645\u0635\u0646\u0648\u0639\u06cc {wanted} \u0646\u0635\u0628 \u0646\u06cc\u0633\u062a. \u0627\u06cc\u0646 \u067e\u0627\u0633\u062e \u0627\u0632 {model} \u0627\u0633\u062a \u06a9\u0647 \u0628\u0647\u062a\u0631\u06cc\u0646 \u0645\u062f\u0644 \u0646\u0635\u0628\u200c\u0634\u062f\u0647 \u0628\u0631\u0627\u06cc \u0627\u06cc\u0646 \u0631\u0627\u06cc\u0627\u0646\u0647 \u0627\u0633\u062a.",
     "zh": "未安装 AI 模型 {wanted}。此回答由 {model} 生成，它是最适合这台电脑的已安装模型。",
-    "ja": "AI モデル {wanted} はインストールされていません。この回答は、この PC に最適なインストール済みモデル {model} によるものです。",
+    "ja": "AI モデル {wanted} はインストールされていません。この回答は、このパソコンに最適なインストール済みモデル {model} によるものです。",
 }
 _LRI, _PDI = "⁦", "⁩"
 
