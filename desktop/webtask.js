@@ -27,6 +27,7 @@ const { runTask, findingsOf } = require('./webtask-core');
 const { readSettings, writeCookies } = require('./webtask-settings');
 const { taskLanguage } = require('./task-language');
 const { createTerminal, commandEnv } = require('./terminal-core');
+const { boxFor, sweep: sweepBoxes } = require('./terminal-box'); // the wall around the commands: off until its helper is released
 const { namesOtherPlace } = require('./safe-path');
 const schedule = require('./schedule-core');
 const browser = require('./browser-core');
@@ -1692,6 +1693,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
   };
   // a site that asks who the user is gets no certificate of Windows or macOS by itself (Electron would send the first one)
   app.on('select-client-certificate', (event, _wc, _url, _list, callback) => { event.preventDefault(); callback(); });
+  sweepBoxes({ dir: app.getPath('userData'), tempRoot: os.tmpdir(), fs, spawn }).catch(() => {}); // walls left open by a crash
   const allowed = (fn) => async (event, ...args) => {
     if (!fromApp(event)) return { error: 'not-allowed' };
     try {
@@ -1745,10 +1747,12 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     if (getShared().isConfidential()) return { error: 'confidential' };
     // the terminal: only a folder the user chose in the folder dialog
     let terminal = null;
+    let box = null;
     if (opts.folder) {
       const folder = String(opts.folder);
       if (namesOtherPlace(folder) || !fs.existsSync(folder) || !foldersOfThisRun.has(fs.realpathSync(folder))) return { error: 'folder' };
-      terminal = createTerminal({ root: folder, fs, run: runCommand, offline: () => getShared().isOffline() });
+      box = boxFor({ folder, runCommand, tempRoot: os.tmpdir(), dir: app.getPath('userData'), spawn, fs, env: () => commandEnv(folder, { offline: getShared().isOffline() }) });
+      terminal = createTerminal({ root: folder, fs, run: box.run, offline: () => getShared().isOffline(), walled: box.walled, walledFor: box.walledFor });
     }
     // fully offline: without a project folder there is nothing to do; with one, the folder only (no browser)
     const offline = getShared().isOffline();
@@ -1828,6 +1832,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
           // V1: the task's window goes away 5 s after the end (its last page seen), unless the user brought it up himself
           setTimeout(() => { if (!current && !userShown) { if (win && !win.isDestroyed() && win.isVisible()) win.hide(); chatPlace.restore(); } }, 5000);
         }
+        if (box) box.close().catch(() => {}); // the wall's rights and temp folder go with the task
         send({ type: 'ended' });
         log(`web task ${id} ended`);
       });
@@ -1859,7 +1864,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
       if (q.asking) return { error: 'asking' }; // its dialog is open: that answer counts, the card keeps waiting
       q.asking = true;
       const wanted = () => pending.get(id) === resolve;
-      const again = Boolean(answer.remember) && !q.deletes;
+      const again = Boolean(answer.remember) && !q.deletes && q.canRemember === true;
       try {
         ok = confirm ? (await confirm[q.type === 'command' ? 'runCommand' : 'changeFile']({ ...q, again }, wanted)) === true : false;
       } catch {

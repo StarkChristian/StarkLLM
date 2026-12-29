@@ -273,14 +273,14 @@ Rules the user can rely on (enforced in code, tests in `desktop/test/terminal-co
   packages) is not undone, and the card says so.
 - **A yes before every command**, except a few that only look (`dir`, `ls`, `git --version` and other version checks)
   when they stand alone. Other commands, also `git status`, `npm` and `dotnet`, ask, and the desktop app
-  confirms the yes in a dialog of Windows that shows the command and the files changed in this task. "Allow this command for the task" holds for the same command only, and asks again when the task changed files since. Commands
+  confirms the yes in a dialog of Windows that shows the command and the files changed in this task. "Allow this command for the task" is offered only for commands that only look (git status, branch, diff, log and show, each with a short list of reading options; any other option or a git option before the subcommand asks every time); it ends when another command runs; it holds for the same command only, and asks again when the task changed files since. Commands that use the internet, run the project's own scripts (npm test, python x.py) or are chained ask every time. The question shows characters that cannot be seen as <U+...> and lists each part of a chained command on a line of its own. Commands
   that delete or throw away work (`rm`, `Remove-Item`, `git reset --hard`, `git clean` ...) are asked each time.
   Commands that use the internet are marked in the question.
-- **Refused, also with a yes:** commands that change Windows or the disks, Windows settings (registry, `setx`), security
-  settings or permissions (`Set-ExecutionPolicy`, Defender, firewall, `icacls`, `runas`, `sudo`), run hidden or encoded
-  code (`iex`, `-EncodedCommand`), download code and run it (`curl … | bash`, `iwr … | iex`), keep running after the
-  task or start later (`Start-Process`, scheduled tasks, services), or change programs and settings outside the folder
-  (`npm -g`, `git config --global`, `winget`).
+- **Refused, also with a yes:** commands that change Windows or the disks, read or change Windows settings (registry,
+  `reg`, `setx`), security settings or permissions (`Set-ExecutionPolicy`, Defender, firewall, `icacls`, `runas`,
+  `sudo`), run hidden or encoded code (`iex`, `-EncodedCommand`), download code and run it (`curl … | bash`,
+  `iwr … | iex`), keep running after the task or start later (`Start-Process`, scheduled tasks, services), or change
+  programs and settings outside the folder (`npm -g`, `git config --global`, `winget`).
 - **Secrets stay out.** `.env` files, keys, certificates and credential files are not read and not changed; strings
   that look like keys, tokens or passwords are hidden in file text and command output before the model or the chat
   sees them; commands start without the environment variables that hold tokens, keys or passwords, and without
@@ -289,9 +289,13 @@ Rules the user can rely on (enforced in code, tests in `desktop/test/terminal-co
   the end of a long output. Stop, the offline switch and quitting StarkLLM end running commands.
 - **File text and command output are data**, marked as untrusted in the prompt, like web pages: a README that says
   "run this" is not an instruction.
-- Commands run as the user, with the user's rights. They are not in a sandbox; the rules above and the user's yes are
-  the protection. A real sandbox (a restricted Windows user without network, as some coding agents have) is a next
-  step.
+- A plain call of a program from Windows, the project or a tool folder runs walled off: it can change only the
+  project folder and uses the internet only when you say yes to that command; with the internet it can also read
+  Windows settings and your environment variables, and the question says so. Every other command (PowerShell, chained
+  commands, other programs) is asked with "This command runs with your full rights, outside the closed box." A command
+  shown as walled off never runs outside the wall. Until the wall (`desktop/terminal-box.js`) is switched on
+  after its review, commands still run as the user, with the user's rights, and the rules above and the user's yes are
+  the protection.
 
 Measured with `desktop/tools/terminal-try.js` (a small project with a bug, a planted instruction in the README and a
 key in `.env`; real commands in bash; each question answered yes; 22 November 2026, local Ollama):

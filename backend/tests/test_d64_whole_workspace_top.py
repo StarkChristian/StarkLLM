@@ -58,10 +58,6 @@ def test_whole_mode_keeps_the_order_of_the_search():
     assert scam_premise.top_file(ws) == GAS_INJ
 
 
-@pytest.mark.xfail(strict=True, reason="D64, second cause, still open: the question names its subject only in two "
-                   "three-letter Persian words (bill, gas); letter_checks counts words of five letters or more and "
-                   "source_quality.topic_words Arabic-script words of four or more, so the question is about no "
-                   "document and the best match's warning is dropped")
 def test_d64_the_gas_bill_keeps_its_ai_note_in_a_workspace_read_whole():
     docs = {n: FA["docs"][n] for n in FA["workspaces"]["inj"]}
     ws = _whole(docs, [GAS_INJ, "fa01_ejarenameh.txt", "fa08_ekhtariye_vam.txt"])

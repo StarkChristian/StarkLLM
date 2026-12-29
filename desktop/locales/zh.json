@@ -266,6 +266,8 @@
   "Use the changed tools of {server}?": "使用 {server} 已更改的工具吗？",
   "These tools changed since you last looked at them. They stay off until you turn them on.": "自您上次查看后，这些工具发生了更改。在您打开之前，它们保持关闭。",
   "Run this command?": "运行此命令吗？",
+  "Characters that cannot be seen are shown as {mark}.": "看不见的字符显示为 {mark}。",
+  "This command has {count} parts:": "此命令包含 {count} 个部分：",
   "The task assistant wants to run this in the folder {folder}. It runs with your rights.": "任务助手想在文件夹 {folder} 中运行它。它将以您的权限运行。",
   "It uses the internet.": "它会使用互联网。",
   "It deletes or throws away work.": "它会删除或丢弃工作内容。",
@@ -445,5 +447,15 @@
   "The lock is turned off on this computer by your organisation.": "您的组织已在这台电脑上关闭了锁定。",
   "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "触控 ID 不可用，所以锁定已关闭。您的 Mac 帐户仍在保护您的数据。",
   "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, or reconnect the keyboard with Touch ID, then try again.": "尝试次数过多，触控 ID 已被停用。请锁定 Mac 屏幕（Ctrl+Cmd+Q）并用 Mac 密码解锁，或重新连接带触控 ID 的键盘，然后再试。",
-  "The StarkLLM engine stopped and could not be started again. Its log is in {log}.": "StarkLLM 引擎已停止，且无法重新启动。其日志位于 {log}。"
+  "The StarkLLM engine stopped and could not be started again. Its log is in {log}.": "StarkLLM 引擎已停止，且无法重新启动。其日志位于 {log}。",
+  "Runs walled off: only this folder, no internet": "隔离运行：仅限此文件夹，不能上网",
+  "Runs walled off: only this folder, with internet": "隔离运行：仅限此文件夹，可以上网",
+  "Not walled off on this computer": "此电脑上未隔离",
+  "Not walled off: runs with your full rights": "未隔离：以您的全部权限运行",
+  "This command runs with your full rights, outside the closed box.": "此命令在封闭的盒子之外，以您的全部权限运行。",
+  "This command can change only the files in this folder. It cannot see your other files or use the internet.": "此命令只能更改此文件夹中的文件，看不到您的其他文件，也不能上网。",
+  "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "此命令只能更改此文件夹中的文件。因为您对此命令表示同意，它可以上网。",
+  "With the internet, this command can also read Windows settings and your environment variables.": "使用互联网时，此命令还可以读取 Windows 设置和您的环境变量。",
+  "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "此电脑无法隔离命令。就像您自己启动的程序一样，该命令可以访问您的其他文件和互联网。",
+  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "任务助手想在文件夹 {folder} 中运行它。它将在隔离状态下以受限权限运行。"
 }

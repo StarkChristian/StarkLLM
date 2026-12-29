@@ -3,6 +3,7 @@
 // command of the terminal runs. The page shows its own card or form too; what is shown here is what runs, in full, and only
 // this answer counts. One question at a time, the next one waits; no answer means no.
 const { t } = require('./i18n');
+const { visibleCommand } = require('./terminal-core');
 
 const MAX_SHOWN = 1400;
 const MAX_LINES = 22;
@@ -27,6 +28,20 @@ const oneLine = (text, max = 120) => {
 };
 
 // a program and its arguments as one command line; arguments with spaces or quotes are quoted
+// whether the command runs walled off (desktop/terminal-box.js); absent (the wall switched off) adds nothing; outside:
+// this computer has the wall, but this command cannot run in it
+function wallLines(walled, network, outside = false, settings = false) {
+  if (walled === false && outside) return [t('Not walled off: runs with your full rights'), t('This command runs with your full rights, outside the closed box.')];
+  if (walled === false) {
+    return [t('Not walled off on this computer'), t('This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.')];
+  }
+  if (walled !== true) return [];
+  return network
+    ? [t('Runs walled off: only this folder, with internet'), t('This command can change only the files in this folder. It can use the internet, because you said yes for this command.'),
+      ...(settings ? [t('With the internet, this command can also read Windows settings and your environment variables.')] : [])]
+    : [t('Runs walled off: only this folder, no internet'), t('This command can change only the files in this folder. It cannot see your other files or use the internet.')];
+}
+
 function commandLine(command, args = []) {
   return [command, ...args].map((v) => {
     const a = String(v);
@@ -234,12 +249,15 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       body: `${fieldText(file)}\n\n${String(diff || '')}`,
       button: t('Allow')
     }, wanted),
-    runCommand: ({ command, folder, again, network, deletes, since, changed = [] }, wanted) => ask({
+    runCommand: ({ command, shown, parts = [], folder, again, network, deletes, since, changed = [], walled, outside, settings }, wanted) => ask({
       message: t('Run this command?'),
-      intro: [t('The task assistant wants to run this in the folder {folder}. It runs with your rights.', { folder: oneLine(folder, 300) }),
-        network ? t('It uses the internet.') : '', deletes ? t('It deletes or throws away work.') : '',
+      // walled off, it does not run with all the user's rights: the mark below says what it can reach
+      intro: [walled === true ? t('The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.', { folder: oneLine(folder, 300) })
+        : t('The task assistant wants to run this in the folder {folder}. It runs with your rights.', { folder: oneLine(folder, 300) }),
+        network ? t('It uses the internet.') : '', deletes ? t('It deletes or throws away work.') : '', ...wallLines(walled, network, outside === true, settings === true),
+        shown && shown !== command ? t('Characters that cannot be seen are shown as {mark}.', { mark: '\u27e8U+\u2026\u27e9' }) : '',
         again ? t('The same command then runs again in this task without asking, until a file is changed with the assistant\'s file tools.') : ''].filter(Boolean).join('\n'),
-      body: `${command}${changed.length ? `\n\n${since ? t('Files changed since your last yes to this command') : t('Files changed in this task')}:\n${changed.map((f) => fieldText(f)).join('\n')}` : ''}`,
+      body: `${shown || command}${parts.length > 1 ? `\n\n${t('This command has {count} parts:', { count: parts.length })}\n${parts.map((p, i) => `${i + 1}. ${visibleCommand(p)}`).join('\n')}` : ''}${changed.length ? `\n\n${since ? t('Files changed since your last yes to this command') : t('Files changed in this task')}:\n${changed.map((f) => fieldText(f)).join('\n')}` : ''}`,
       button: t('Run')
     }, wanted),
     runTool: ({ server, tool, args, taintedBy }) => ask({
