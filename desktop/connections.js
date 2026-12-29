@@ -192,10 +192,10 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
   const env = { ...form.env };
   if (entry.package.pythonEnv && captured.python) env[entry.package.pythonEnv] = captured.python;
   // a program that keeps its own files (DaVinci Resolve's helper): inside StarkLLM's folder, not in the user's profile
-  if (entry.package.dataDirEnv) env[entry.package.dataDirEnv] = path.join(paths.base, 'data', entry.id);
+  Object.assign(env, runtimes.dataDirEnv(entry, paths));
   // the setup of the entry (the Blender add-on, the GIMP plug-in ...), with the program that was just installed
   const launch = launchFor({ kind: 'catalog', catalogId: entry.id });
-  const setup = runtimes.setupSteps(entry, paths, env).map((s) => ({ ...s, command: launch.command, args: [...launch.args, ...s.setupArgs], env: { ...s.env, ...launch.env } }));
+  const setup = runtimes.setupSteps(entry, paths, env).map((s) => (s.python ? s : { ...s, command: launch.command, args: [...launch.args, ...s.setupArgs], env: { ...s.env, ...launch.env } }));
   // DaVinci Resolve's setup ends with a check that needs Resolve itself: without it the helper is still in place, and the
   // server says what is missing when it is used
   let setupWarning = '';

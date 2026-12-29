@@ -726,11 +726,9 @@ test('Time, Paperless-ngx and Nextcloud: what each may do; MarkItDown and Doclin
   for (const t of ['nc_notes_delete_note', 'nc_webdav_delete_resource', 'nc_share_create_public_link', 'nc_calendar_create_meeting', 'deck_assign_user_to_card']) {
     assert.equal(tier('nextcloud', t), 'exec', t);
   }
-  // planned: on the page, without an install button
-  for (const id of ['docling']) {
-    assert.equal(entry(id).status, 'planned', id);
-    assert.deepEqual(core.platformMarks(entry(id), { macPrograms: true }), { windows: 'later', mac: 'later', phone: 'later' }, id);
-  }
+  // a planned entry: on the page, without an install button
+  const planned = { ...entry('docling'), status: 'planned' };
+  assert.deepEqual(core.platformMarks(planned, { macPrograms: true }), { windows: 'later', mac: 'later', phone: 'later' });
   const view = core.catalogView(catalog, 'de', 'win32', { all: true });
   assert.ok(['time', 'paperless-ngx', 'nextcloud', 'markitdown', 'docling'].every((id) => view.some((e) => e.id === id)));
   assert.equal(view.find((e) => e.id === 'time').name, 'Uhrzeit und Zeitzonen');
@@ -772,6 +770,50 @@ test('MarkItDown: one tool that reads, and its argument only a document inside t
 test('an exact version may be a pre-release, never a range', () => {
   for (const v of ['2.4.1', '2026.11.27', '0.0.1a9', '1.2.0b3', '1.2.0rc1', '1.0.0-beta.2']) assert.match(v, core.EXACT_VERSION, v);
   for (const v of ['0.0.1a', '^0.0.1a9', '~1.2', '>=1.0', 'latest', '1', '1.2.0a9*', '1.2.0.dev1']) assert.doesNotMatch(v, core.EXACT_VERSION, v);
+});
+
+test('Docling: models fetched by its setup into its own data folder, and the program then runs offline and reads only', () => {
+  const d = entry('docling');
+  assert.equal(d.status, 'ready');
+  assert.equal(d.package.name, 'docling-mcp[local]');
+  assert.deepEqual(d.args, ['--transport', 'stdio', 'conversion', 'generation'], 'local tool groups only');
+  assert.equal(d.env.DOCLING_MCP_CONVERSION_MODE, 'local', 'its default is a conversion service on the internet');
+  assert.equal(d.env.HF_HUB_OFFLINE, '1');
+  assert.equal(d.package.setupEnv.HF_HUB_OFFLINE, '0', 'only the setup may download');
+  assert.ok(d.readOnlyByDefault);
+  assert.equal(core.tierOf(d, 'convert_directory_files_into_docling_document'), 'blocked', 'a whole folder: the file rule cannot check it');
+  assert.equal(core.tierOf(d, 'convert_document_into_docling_document'), 'read');
+  assert.equal(core.tierOf(d, 'get_page_thumbnail'), 'write', 'it writes a picture');
+  const [rule] = d.argRules;
+  assert.deepEqual([rule.tool, rule.arg, rule.as, rule.sniff], ['convert_document_into_docling_document', 'source', 'path', 'no-audio-video']);
+  // the setup: the python of its environment, from the data folder of the entry, with the setup's own variables
+  for (const [platform, ud, py] of [['win32', 'C:\\Users\\A\\AppData\\Roaming\\StarkLLM', ['Scripts', 'python.exe']], ['darwin', '/Users/a/Library/Application Support/StarkLLM', ['bin', 'python']]]) {
+    const p = runtimes.runtimePaths({ resourcesPath: '/r', userData: ud, platform });
+    const env = runtimes.dataDirEnv(d, p);
+    const data = path.join(p.base, 'data', 'docling');
+    assert.deepEqual(env, { HF_HOME: data, DOCLING_CACHE_DIR: data, CACHE_DIR: data });
+    const [s] = runtimes.setupSteps(d, p, { ...d.env, ...env });
+    assert.equal(s.command, path.join(p.base, 'uv', 't', 'docling', 'docling-mcp', ...py));
+    assert.equal(s.python, true);
+    assert.deepEqual(s.args.slice(0, 2), ['-P', '-c']);
+    assert.match(s.args[2], /initialize_pipeline/);
+    assert.equal(s.host, runtimes.HOSTS.huggingface);
+    assert.equal(s.env.HF_HUB_OFFLINE, '0');
+    assert.equal(s.env.HF_HOME, data);
+    assert.ok(runtimes.installedFolders(d, p).includes(data), 'the models go with the connection');
+  }
+  const view = core.catalogView(catalog, 'en', 'win32').find((e) => e.id === 'docling');
+  assert.equal(view.setupSource, 'huggingface.co');
+});
+
+test('the setup fields of a package are checked', () => {
+  const bad = (change) => { const c = JSON.parse(JSON.stringify(catalog)); change(c.entries.find((e) => e.id === 'docling').package); return core.validateCatalog(c).join(' '); };
+  assert.match(bad((p) => { p.setupDownloads = 'example.com'; }), /setupDownloads/);
+  assert.match(bad((p) => { p.setupEnv = { 'A B': '1' }; }), /setupEnv/);
+  assert.match(bad((p) => { p.setupPython = 'yes'; }), /setupPython/);
+  assert.match(bad((p) => { p.dataDirEnv = ['HF_HOME', 'bad name']; }), /dataDirEnv/);
+  assert.match(bad((p) => { p.sizeMb = { download: 0, disk: 10 }; }), /sizeMb/);
+  assert.equal(bad((p) => { p.sizeMb = { download: 900, disk: 2400 }; }), '');
 });
 
 test('every entry names its systems and its tags; blocked online services are named in every language', () => {

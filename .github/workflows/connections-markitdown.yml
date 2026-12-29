@@ -1,8 +1,9 @@
-name: Connections MarkItDown (Windows, macOS)
+name: Connections MarkItDown and Docling (Windows, macOS)
 
-# Installs MarkItDown from the catalog with the real package and the app's own Settings › Connections code in Electron,
-# and makes one round in a chosen folder (desktop/tools/markitdown-try.js): a PDF becomes text, a web address and a
-# sound file named .pdf are refused, the call log says so. Needs the network: run by hand, and when this code changes.
+# Installs MarkItDown and Docling from the catalog with the real packages and the app's own Settings › Connections code
+# in Electron, and makes one round each in a chosen folder (desktop/tools/markitdown-try.js, docling-try.js): documents
+# become text, a web address and a sound file named .pdf are refused, the call log says so; Docling's models are
+# downloaded by its setup, and then it runs without the network. Needs the network: run by hand, and when this changes.
 
 on:
   workflow_dispatch:
@@ -18,6 +19,8 @@ on:
       - desktop/build/fetch-runtimes.js
       - desktop/connections/catalog.json
       - desktop/tools/markitdown-try.js
+      - desktop/tools/docling-try.js
+      - desktop/tools/connection-round.js
       - .github/workflows/connections-markitdown.yml
 
 # a newer push to the same pull request stops the run of the older one; runs by hand all finish
@@ -31,11 +34,12 @@ permissions:
 jobs:
   round:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, macos-15]
+        entry: [markitdown, docling]
     defaults:
       run:
         working-directory: desktop
@@ -47,7 +51,8 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: node build/fetch-runtimes.js
-      - name: Install MarkItDown and make one round
+      - name: Install ${{ matrix.entry }} and make one round
         env:
           RUNTIME_ROOT: build
-        run: npx electron tools/markitdown-try.js
+          ENTRY: ${{ matrix.entry }}
+        run: npx electron "tools/$ENTRY-try.js"
