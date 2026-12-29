@@ -18,8 +18,6 @@ Before it is sent, StarkLLM shows you what it wrote down: “Sending in a moment
 
 One turn can be up to two minutes long. With **Show the words while I speak** you see your words while you speak; when you stop, the whole recording is written down once more, and that text is sent. After 120 seconds the turn ends by itself, as if you had let go (or tapped), and what you said is sent. If the writing is slower than your speaking, the panel says “Writing slower than you speak…”.
 
-In Talk, answers are short and plain: a few sentences, without tables or lists, because a voice cannot read them. If you ask for a letter or an e-mail to keep, StarkLLM writes it in full, as in a typed chat.
-
 ## Choose how it works {#options}
 
 The panel has these options under the button:
@@ -35,8 +33,8 @@ The panel has these options under the button:
 
 The voice of StarkLLM is a computer voice, and Talk says so:
 
-- When a Talk session starts, the voice says: "Hello, this is StarkLLM. I am a computer voice, not a person. I run on your computer."
-- The panel writes "You are talking to a computer program (AI). Your voice stays on this computer." for the whole session. If an AI service on the internet may make the answers (the one you chose in Settings, a cloud model, or a model of which StarkLLM cannot tell where it runs), the voice says when it starts that the answers come from an online AI service. Whenever your words can reach a place on the internet, the panel adds “Your words go to … and the answers come from there.” and lists every such place: the online service, “a web search service” when **Web Search** is on, “the websites of the web task”, “the tools you connected”, or “an AI service that may be online” where StarkLLM cannot tell.
+- When a Talk session starts, the voice says: "Hello, this is StarkLLM. I am an AI voice, not a person. I run on your computer."
+- The panel writes "You are talking to a computer program (AI), not a person. Your voice stays on this computer." for the whole session. If an AI service on the internet may make the answers (the one you chose in Settings, a cloud model, or a model of which StarkLLM cannot tell where it runs), the voice says when it starts that the answers come from an online AI service. Whenever your words can reach a place on the internet, the panel adds “Your words go to … and the answers come from there.” and lists every such place: the online service, “a web search service” when **Web Search** is on, “the websites of the web task”, “the tools you connected”, or “an AI service that may be online” where StarkLLM cannot tell.
 - **Computer voice** is shown whenever StarkLLM's voice speaks.
 - After a pause of about ten minutes, or after the window was in the background, StarkLLM says and writes "This is still StarkLLM, a computer program." before it talks again.
 - If you ask whether you are talking to a person, StarkLLM is set to answer truthfully: it is a computer program.

@@ -18,8 +18,6 @@ Bevor es gesendet wird, zeigt StarkLLM Ihnen, was es aufgeschrieben hat: „Wird
 
 Ein Beitrag kann bis zu zwei Minuten lang sein. Mit **Worte beim Sprechen anzeigen** sehen Sie Ihre Worte schon beim Sprechen; wenn Sie aufhören, wird die ganze Aufnahme noch einmal aufgeschrieben, und dieser Text wird gesendet. Nach 120 Sekunden endet der Beitrag von selbst, als hätten Sie losgelassen (oder getippt), und das Gesagte wird gesendet. Ist das Aufschreiben langsamer als Ihr Sprechen, steht im Feld „Das Aufschreiben ist langsamer als Ihr Sprechen…“.
 
-Beim Sprechen sind die Antworten kurz und einfach: ein paar Sätze, ohne Tabellen oder Listen, weil eine Stimme sie nicht vorlesen kann. Wenn Sie einen Brief oder eine E-Mail zum Aufbewahren möchten, schreibt StarkLLM ihn vollständig, wie in einem getippten Chat.
-
 ## Festlegen, wie es funktioniert {#options}
 
 Das Feld hat unter der Taste diese Optionen:
@@ -35,8 +33,8 @@ Das Feld hat unter der Taste diese Optionen:
 
 Die Stimme von StarkLLM ist eine Computerstimme, und Sprechen sagt das auch:
 
-- Wenn ein Gespräch beginnt, sagt die Stimme: „Hallo, hier spricht StarkLLM. Ich bin eine Computerstimme, kein Mensch. Ich arbeite auf Ihrem Computer.“
-- Das Feld schreibt während des ganzen Gesprächs: „Sie sprechen mit einem Computerprogramm (KI). Ihre Stimme bleibt auf diesem Computer.“ Kann ein KI-Dienst im Internet die Antworten erzeugen (der in den Einstellungen gewählte, ein Cloud-Modell oder ein Modell, bei dem StarkLLM nicht erkennen kann, wo es läuft), sagt die Stimme beim Start, dass die Antworten von einem KI-Dienst im Internet kommen. Können Ihre Worte einen Ort im Internet erreichen, ergänzt das Feld „Ihre Worte gehen an …, und die Antworten kommen von dort.“ und nennt jeden dieser Orte: den Online-Dienst, „einen Websuchdienst“, wenn die **Websuche** an ist, „die Websites der Web-Aufgabe“, „die von Ihnen verbundenen Werkzeuge“ oder „einen KI-Dienst, der online sein kann“, wo StarkLLM es nicht erkennen kann.
+- Wenn ein Gespräch beginnt, sagt die Stimme: „Hallo, hier spricht StarkLLM. Ich bin eine KI-Stimme, kein Mensch. Ich arbeite auf Ihrem Computer.“
+- Das Feld schreibt während des ganzen Gesprächs: „Sie sprechen mit einem Computerprogramm (KI), nicht mit einem Menschen. Ihre Stimme bleibt auf diesem Computer.“ Kann ein KI-Dienst im Internet die Antworten erzeugen (der in den Einstellungen gewählte, ein Cloud-Modell oder ein Modell, bei dem StarkLLM nicht erkennen kann, wo es läuft), sagt die Stimme beim Start, dass die Antworten von einem KI-Dienst im Internet kommen. Können Ihre Worte einen Ort im Internet erreichen, ergänzt das Feld „Ihre Worte gehen an …, und die Antworten kommen von dort.“ und nennt jeden dieser Orte: den Online-Dienst, „einen Websuchdienst“, wenn die **Websuche** an ist, „die Websites der Web-Aufgabe“, „die von Ihnen verbundenen Werkzeuge“ oder „einen KI-Dienst, der online sein kann“, wo StarkLLM es nicht erkennen kann.
 - **Computerstimme** wird angezeigt, sobald die Stimme von StarkLLM spricht.
 - Nach einer Pause von etwa zehn Minuten oder nachdem das Fenster im Hintergrund war, sagt und schreibt StarkLLM „Hier spricht weiterhin StarkLLM, ein Computerprogramm.“, bevor es wieder spricht.
 - Wenn Sie fragen, ob Sie mit einem Menschen sprechen, soll StarkLLM wahrheitsgemäß antworten: Es ist ein Computerprogramm.

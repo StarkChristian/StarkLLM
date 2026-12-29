@@ -18,8 +18,6 @@ Antes de enviar, o StarkLLM mostra o que escreveu: “Será enviado em instantes
 
 Cada fala pode durar até dois minutos. Com **Mostrar as palavras enquanto falo** você vê suas palavras enquanto fala; quando você para, toda a gravação é escrita mais uma vez, e esse texto é enviado. Depois de 120 segundos a fala termina sozinha, como se você tivesse soltado (ou tocado), e o que você disse é enviado. Se a escrita for mais lenta que a sua fala, o painel diz “A escrita está mais lenta do que a sua fala…”.
 
-No Falar, as respostas são curtas e simples: poucas frases, sem tabelas nem listas, porque uma voz não consegue lê-las. Se você pedir uma carta ou um e-mail para guardar, o StarkLLM escreve por inteiro, como em um chat digitado.
-
 ## Escolher como funciona {#options}
 
 O painel tem estas opções abaixo do botão:
@@ -35,8 +33,8 @@ O painel tem estas opções abaixo do botão:
 
 A voz do StarkLLM é uma voz de computador, e o Falar diz isso:
 
-- Quando uma sessão começa, a voz diz: "Olá, aqui é o StarkLLM. Sou uma voz de computador, não uma pessoa. Funciono no seu computador."
-- O painel escreve durante toda a sessão: "Você está falando com um programa de computador (IA). Sua voz fica neste computador." Se um serviço de IA na internet pode produzir as respostas (o que você escolheu nas Configurações, um modelo na nuvem ou um modelo cujo local de execução o StarkLLM não consegue saber), a voz diz ao começar que as respostas vêm de um serviço de IA online. Sempre que suas palavras puderem chegar a um lugar na internet, o painel acrescenta “Suas palavras vão para … e as respostas vêm de lá.” e cita cada um desses lugares: o serviço online, “um serviço de pesquisa na web” quando a **Pesquisa na web** está ligada, “os sites da tarefa na web”, “as ferramentas que você conectou” ou “um serviço de IA que pode estar online” onde o StarkLLM não consegue saber.
+- Quando uma sessão começa, a voz diz: "Olá, aqui é o StarkLLM. Sou uma voz de IA, não uma pessoa. Funciono no seu computador."
+- O painel escreve durante toda a sessão: "Você está falando com um programa de computador (IA), não com uma pessoa. Sua voz fica neste computador." Se um serviço de IA na internet pode produzir as respostas (o que você escolheu nas Configurações, um modelo na nuvem ou um modelo cujo local de execução o StarkLLM não consegue saber), a voz diz ao começar que as respostas vêm de um serviço de IA online. Sempre que suas palavras puderem chegar a um lugar na internet, o painel acrescenta “Suas palavras vão para … e as respostas vêm de lá.” e cita cada um desses lugares: o serviço online, “um serviço de pesquisa na web” quando a **Pesquisa na web** está ligada, “os sites da tarefa na web”, “as ferramentas que você conectou” ou “um serviço de IA que pode estar online” onde o StarkLLM não consegue saber.
 - **Voz de computador** aparece sempre que a voz do StarkLLM fala.
 - Depois de uma pausa de cerca de dez minutos, ou depois de a janela ter ficado em segundo plano, o StarkLLM diz e escreve "Quem fala ainda é o StarkLLM, um programa de computador." antes de falar de novo.
 - Se você perguntar se está falando com uma pessoa, o StarkLLM está configurado para responder com a verdade: é um programa de computador.

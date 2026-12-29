@@ -18,8 +18,6 @@ Göndermeden önce StarkLLM yazdığı metni size gösterir: “Birazdan gönder
 
 Bir konuşma en çok iki dakika sürebilir. **Konuşurken kelimeleri göster** ile konuşurken sözlerinizi görürsünüz; durunca kaydın tamamı bir kez daha yazıya dökülür ve gönderilen metin odur. 120 saniye sonra konuşma, siz bırakmış (veya dokunmuş) gibi kendiliğinden biter ve söyledikleriniz gönderilir. Yazı konuşmanızdan yavaşsa panel "Yazma, konuşmanızdan daha yavaş ilerliyor…" der.
 
-Sesli sohbette yanıtlar kısa ve sadedir: birkaç cümle, tablo ve liste olmadan, çünkü bir ses bunları okuyamaz. Saklamak üzere bir mektup veya e-posta isterseniz, StarkLLM yazılmış bir sohbette olduğu gibi onu tam olarak yazar.
-
 ## Nasıl çalışacağını seçin {#options}
 
 Panelde düğmenin altında şu seçenekler vardır:
@@ -35,8 +33,8 @@ Panelde düğmenin altında şu seçenekler vardır:
 
 StarkLLM'nin sesi bir bilgisayar sesidir ve Sesli sohbet bunu söyler:
 
-- Bir oturum başladığında ses şunu söyler: "Merhaba, ben StarkLLM. Bir bilgisayar sesiyim, insan değilim. Bilgisayarınızda çalışıyorum."
-- Panel oturum boyunca şunu yazar: "Bir bilgisayar programıyla (yapay zekâ) konuşuyorsunuz. Sesiniz bu bilgisayarda kalır." İnternetteki bir yapay zekâ hizmeti yanıtları üretebiliyorsa (Ayarlar'da seçtiğiniz hizmet, bir bulut modeli ya da StarkLLM'in nerede çalıştığını bilemediği bir model), ses başlarken yanıtların çevrimiçi bir yapay zekâ hizmetinden geldiğini söyler. Sözleriniz internette bir yere ulaşabildiği her seferde panel "Sözleriniz şuraya gider: …. Yanıtlar oradan gelir." ekler ve bu yerlerin her birini sayar: çevrimiçi hizmet, **Web Araması** açıksa "bir web arama hizmeti", "web görevinin web siteleri", "bağladığınız araçlar" ya da StarkLLM'in bilemediği yerde "çevrimiçi olabilecek bir yapay zekâ hizmeti".
+- Bir oturum başladığında ses şunu söyler: "Merhaba, ben StarkLLM. Bir yapay zekâ sesiyim, insan değilim. Bilgisayarınızda çalışıyorum."
+- Panel oturum boyunca şunu yazar: "Bir insanla değil, bir bilgisayar programıyla (yapay zekâ) konuşuyorsunuz. Sesiniz bu bilgisayarda kalır." İnternetteki bir yapay zekâ hizmeti yanıtları üretebiliyorsa (Ayarlar'da seçtiğiniz hizmet, bir bulut modeli ya da StarkLLM'in nerede çalıştığını bilemediği bir model), ses başlarken yanıtların çevrimiçi bir yapay zekâ hizmetinden geldiğini söyler. Sözleriniz internette bir yere ulaşabildiği her seferde panel "Sözleriniz şuraya gider: …. Yanıtlar oradan gelir." ekler ve bu yerlerin her birini sayar: çevrimiçi hizmet, **Web Araması** açıksa "bir web arama hizmeti", "web görevinin web siteleri", "bağladığınız araçlar" ya da StarkLLM'in bilemediği yerde "çevrimiçi olabilecek bir yapay zekâ hizmeti".
 - StarkLLM'nin sesi konuştuğu her an **Bilgisayar sesi** görünür.
 - Yaklaşık on dakikalık bir aradan sonra veya pencere arka plandayken, StarkLLM yeniden konuşmadan önce "Konuşan hâlâ StarkLLM, bir bilgisayar programı." diye söyler ve yazar.
 - Bir insanla konuşup konuşmadığınızı sorarsanız, StarkLLM doğruyu söylemek üzere ayarlıdır: bir bilgisayar programıdır.

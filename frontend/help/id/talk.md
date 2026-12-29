@@ -18,8 +18,6 @@ Sebelum dikirim, StarkLLM menunjukkan apa yang ditulisnya: “Akan segera dikiri
 
 Satu giliran bisa berlangsung sampai dua menit. Dengan **Tampilkan kata-kata saat saya berbicara**, Anda melihat kata-kata Anda saat berbicara; saat Anda berhenti, seluruh rekaman dituliskan sekali lagi, dan teks itulah yang dikirim. Setelah 120 detik, giliran berakhir sendiri, seolah-olah Anda melepaskan (atau mengetuk), dan apa yang Anda katakan dikirim. Jika penulisan lebih lambat daripada ucapan Anda, panel menyatakan “Penulisan lebih lambat daripada ucapan Anda…”.
 
-Di Bicara, jawaban pendek dan sederhana: beberapa kalimat, tanpa tabel atau daftar, karena suara tidak dapat membacakannya. Jika Anda meminta surat atau email untuk disimpan, StarkLLM menulisnya secara lengkap, seperti dalam chat yang diketik.
-
 ## Pilih cara kerjanya {#options}
 
 Panel memiliki pilihan berikut di bawah tombol:
@@ -35,8 +33,8 @@ Panel memiliki pilihan berikut di bawah tombol:
 
 Suara StarkLLM adalah suara komputer, dan Bicara menyatakannya:
 
-- Saat sesi Bicara dimulai, suara itu mengatakan: “Halo, ini StarkLLM. Saya suara komputer, bukan manusia. Saya berjalan di komputer Anda.”
-- Panel menulis “Anda sedang berbicara dengan program komputer (AI). Suara Anda tetap di komputer ini.” selama seluruh sesi. Jika layanan AI di internet mungkin membuat jawabannya (yang Anda pilih di Pengaturan, model cloud, atau model yang tidak dapat dipastikan StarkLLM di mana berjalannya), suara itu mengatakan saat dimulai bahwa jawaban berasal dari layanan AI online. Setiap kali kata-kata Anda bisa sampai ke suatu tempat di internet, panel menambahkan “Kata-kata Anda dikirim ke … dan jawabannya berasal dari sana.” dan mencantumkan setiap tempat itu: layanan online, “layanan pencarian web” saat **Pencarian web** aktif, “situs web dari tugas web”, “alat yang Anda hubungkan”, atau “layanan AI yang mungkin online” bila StarkLLM tidak dapat memastikannya.
+- Saat sesi Bicara dimulai, suara itu mengatakan: “Halo, ini StarkLLM. Saya suara AI, bukan manusia. Saya berjalan di komputer Anda.”
+- Panel menulis “Anda sedang berbicara dengan program komputer (AI), bukan manusia. Suara Anda tetap di komputer ini.” selama seluruh sesi. Jika layanan AI di internet mungkin membuat jawabannya (yang Anda pilih di Pengaturan, model cloud, atau model yang tidak dapat dipastikan StarkLLM di mana berjalannya), suara itu mengatakan saat dimulai bahwa jawaban berasal dari layanan AI online. Setiap kali kata-kata Anda bisa sampai ke suatu tempat di internet, panel menambahkan “Kata-kata Anda dikirim ke … dan jawabannya berasal dari sana.” dan mencantumkan setiap tempat itu: layanan online, “layanan pencarian web” saat **Pencarian web** aktif, “situs web dari tugas web”, “alat yang Anda hubungkan”, atau “layanan AI yang mungkin online” bila StarkLLM tidak dapat memastikannya.
 - **Suara komputer** ditampilkan setiap kali suara StarkLLM berbicara.
 - Setelah jeda sekitar sepuluh menit, atau setelah jendela berada di latar belakang, StarkLLM mengatakan dan menulis “Ini masih StarkLLM, sebuah program komputer.” sebelum berbicara lagi.
 - Jika Anda bertanya apakah Anda sedang berbicara dengan manusia, StarkLLM diatur untuk menjawab dengan jujur: ini program komputer.
