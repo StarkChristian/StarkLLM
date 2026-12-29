@@ -461,5 +461,8 @@
   "{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} از {publisher} است، نه از StarkLLM. ابزارهای آن تا وقتی روشنشان نکنید خاموش می‌مانند و StarkLLM پیش از استفاده از آن‌ها می‌پرسد.",
   "{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} بخشی از StarkLLM است. ابزارهای آن تا وقتی روشنشان نکنید خاموش می‌مانند و StarkLLM پیش از استفاده از آن‌ها می‌پرسد.",
   "Download: {package} from {host}": "دانلود: {package} از {host}",
-  "Nothing is downloaded: StarkLLM connects to the address below.": "چیزی دانلود نمی‌شود: StarkLLM به نشانی زیر وصل می‌شود."
+  "Nothing is downloaded: StarkLLM connects to the address below.": "چیزی دانلود نمی‌شود: StarkLLM به نشانی زیر وصل می‌شود.",
+  "Then the models it needs, from {host}": "سپس مدل‌هایی که لازم دارد، از {host}",
+  "Download about {download}; about {disk} on this computer": "دانلود حدود {download}؛ حدود {disk} روی این رایانه",
+  "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "در این سند هیچ متنی پیدا نشد. شاید صفحه‌های آن اسکن یا تصویر باشند: فایل را مستقیماً به StarkLLM اضافه کنید که می‌تواند آن‌ها را بخواند."
 }

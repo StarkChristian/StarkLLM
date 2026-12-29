@@ -149,3 +149,9 @@ test('the call log says when a call was not run, and why for an argument rule', 
   assert.match(panel, /startsWith\('argument rule:'\) \? t\('not run: only a file in the chosen folders'\) : t\('not run'\)/);
   assert.match(panel, /e\.outcome === 'invalid' \? notRun\(e\)/);
 });
+
+test('the install sheet names the models of a setup and the space a connection needs', () => {
+  const dir = readFileSync(new URL('../src/components/ConnectionsDirectory.jsx', import.meta.url), 'utf8');
+  assert.match(dir, /e\.setupSource \? \[t\('Models'\), t\('From \{host\}, only when installing\. Then it works without the internet\.', \{ host: e\.setupSource \}\)\]/);
+  assert.match(dir, /e\.sizeMb \? \[t\('Space needed'\), t\('About \{disk\} on this computer, download about \{download\}'/);
+});

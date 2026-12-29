@@ -461,5 +461,8 @@
   "{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} es de {publisher}, no de StarkLLM. Sus herramientas permanecen desactivadas hasta que usted las active, y StarkLLM pregunta antes de usarlas.",
   "{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} forma parte de StarkLLM. Sus herramientas permanecen desactivadas hasta que usted las active, y StarkLLM pregunta antes de usarlas.",
   "Download: {package} from {host}": "Descarga: {package} desde {host}",
-  "Nothing is downloaded: StarkLLM connects to the address below.": "No se descarga nada: StarkLLM se conecta a la dirección de abajo."
+  "Nothing is downloaded: StarkLLM connects to the address below.": "No se descarga nada: StarkLLM se conecta a la dirección de abajo.",
+  "Then the models it needs, from {host}": "Después, los modelos que necesita, desde {host}",
+  "Download about {download}; about {disk} on this computer": "Descarga de unos {download}; unos {disk} en este ordenador",
+  "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "No se encontró texto en este documento. Puede que sus páginas sean escaneos o imágenes: añada el archivo directamente a StarkLLM, que puede leerlas."
 }

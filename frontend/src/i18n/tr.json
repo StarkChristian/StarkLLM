@@ -3427,5 +3427,9 @@
   "Screen": "Ekran",
   "Its tools for {services} cannot be turned on.": "{services} için araçları açılamaz.",
   "not run": "çalıştırılmadı",
-  "not run: only a file in the chosen folders": "çalıştırılmadı: yalnızca seçilen klasörlerdeki bir dosya"
+  "not run: only a file in the chosen folders": "çalıştırılmadı: yalnızca seçilen klasörlerdeki bir dosya",
+  "Models": "Modeller",
+  "From {host}, only when installing. Then it works without the internet.": "{host} adresinden, yalnızca kurulumda. Ardından internetsiz çalışır.",
+  "Space needed": "Gereken alan",
+  "About {disk} on this computer, download about {download}": "Bu bilgisayarda yaklaşık {disk}, indirme yaklaşık {download}"
 }

@@ -461,5 +461,8 @@
   "{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name}, StarkLLM’den değil {publisher} tarafından geliyor. Araçları siz açana kadar kapalı kalır ve StarkLLM kullanılmadan önce sorar.",
   "{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name}, StarkLLM’in bir parçasıdır. Araçları siz açana kadar kapalı kalır ve StarkLLM kullanılmadan önce sorar.",
   "Download: {package} from {host}": "İndirme: {package}, {host} adresinden",
-  "Nothing is downloaded: StarkLLM connects to the address below.": "Hiçbir şey indirilmez: StarkLLM aşağıdaki adrese bağlanır."
+  "Nothing is downloaded: StarkLLM connects to the address below.": "Hiçbir şey indirilmez: StarkLLM aşağıdaki adrese bağlanır.",
+  "Then the models it needs, from {host}": "Ardından ihtiyaç duyduğu modeller, {host} adresinden",
+  "Download about {download}; about {disk} on this computer": "İndirme yaklaşık {download}; bu bilgisayarda yaklaşık {disk}",
+  "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "Bu belgede metin bulunamadı. Sayfaları tarama veya resim olabilir: Dosyayı doğrudan StarkLLM'e ekleyin, StarkLLM bunları okuyabilir."
 }

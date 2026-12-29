@@ -3427,5 +3427,9 @@
   "Screen": "Bildschirm",
   "Its tools for {services} cannot be turned on.": "Seine Werkzeuge für {services} lassen sich nicht einschalten.",
   "not run": "nicht ausgeführt",
-  "not run: only a file in the chosen folders": "nicht ausgeführt: nur eine Datei in den gewählten Ordnern"
+  "not run: only a file in the chosen folders": "nicht ausgeführt: nur eine Datei in den gewählten Ordnern",
+  "Models": "Modelle",
+  "From {host}, only when installing. Then it works without the internet.": "Von {host}, nur bei der Installation. Danach arbeitet es ohne Internet.",
+  "Space needed": "Benötigter Platz",
+  "About {disk} on this computer, download about {download}": "Etwa {disk} auf diesem Computer, Download etwa {download}"
 }

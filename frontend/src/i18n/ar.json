@@ -3427,5 +3427,9 @@
   "Screen": "الشاشة",
   "Its tools for {services} cannot be turned on.": "لا يمكن تشغيل أدواته الخاصة بـ{services}.",
   "not run": "لم يُشغَّل",
-  "not run: only a file in the chosen folders": "لم يُشغَّل: ملف داخل المجلدات المختارة فقط"
+  "not run: only a file in the chosen folders": "لم يُشغَّل: ملف داخل المجلدات المختارة فقط",
+  "Models": "النماذج",
+  "From {host}, only when installing. Then it works without the internet.": "من {host}، عند التثبيت فقط. بعد ذلك يعمل دون إنترنت.",
+  "Space needed": "المساحة المطلوبة",
+  "About {disk} on this computer, download about {download}": "نحو {disk} على هذا الحاسوب، والتنزيل نحو {download}"
 }

@@ -461,5 +461,8 @@
   "{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} من {publisher}، وليس من StarkLLM. تبقى أدواته متوقفة حتى تشغّلها، ويسأل StarkLLM قبل استخدامها.",
   "{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} جزء من StarkLLM. تبقى أدواته متوقفة حتى تشغّلها، ويسأل StarkLLM قبل استخدامها.",
   "Download: {package} from {host}": "التنزيل: {package} من {host}",
-  "Nothing is downloaded: StarkLLM connects to the address below.": "لا يُنزَّل شيء: يتصل StarkLLM بالعنوان أدناه."
+  "Nothing is downloaded: StarkLLM connects to the address below.": "لا يُنزَّل شيء: يتصل StarkLLM بالعنوان أدناه.",
+  "Then the models it needs, from {host}": "ثم النماذج التي يحتاجها، من {host}",
+  "Download about {download}; about {disk} on this computer": "التنزيل نحو {download}؛ ونحو {disk} على هذا الحاسوب",
+  "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "لم يُعثر على نص في هذا المستند. قد تكون صفحاته صورًا أو صفحات ممسوحة ضوئيًا: أضف الملف إلى StarkLLM مباشرة، فهو يستطيع قراءتها."
 }

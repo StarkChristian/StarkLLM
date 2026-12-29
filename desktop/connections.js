@@ -175,7 +175,7 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
     const folders = (entry.fields || []).filter((f) => f.kind === 'folder' && form.values[f.id]).map((f) => form.values[f.id]);
     const address = (entry.fields || []).filter((f) => f.kind === 'url' && form.values[f.id]).map((f) => form.values[f.id])[0] || entry.url || '';
     const pkg = entry.package && entry.package.name ? `${entry.package.name} ${entry.package.version}` : '';
-    if (!confirm || !(await confirm.installEntry({ name: core.text(entry.name, lang, cat().texts), publisher: entry.publisher, pkg, source: core.sourceOf(entry), builtin: (entry.package || {}).runtime === 'builtin', address, folders }))) return { error: 'cancelled' };
+    if (!confirm || !(await confirm.installEntry({ name: core.text(entry.name, lang, cat().texts), publisher: entry.publisher, pkg, source: core.sourceOf(entry), builtin: (entry.package || {}).runtime === 'builtin', address, folders, setupSource: core.setupSourceOf(entry), sizeMb: (entry.package || {}).sizeMb || null }))) return { error: 'cancelled' };
   }
   // the same entry once more (a second folder or repository) while the first one runs: its program is there already, and
   // replacing it would delete the files under the running one. Another version: the running ones stop for the installation.
@@ -192,10 +192,10 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
   const env = { ...form.env };
   if (entry.package.pythonEnv && captured.python) env[entry.package.pythonEnv] = captured.python;
   // a program that keeps its own files (DaVinci Resolve's helper): inside StarkLLM's folder, not in the user's profile
-  if (entry.package.dataDirEnv) env[entry.package.dataDirEnv] = path.join(paths.base, 'data', entry.id);
+  Object.assign(env, runtimes.dataDirEnv(entry, paths));
   // the setup of the entry (the Blender add-on, the GIMP plug-in ...), with the program that was just installed
   const launch = launchFor({ kind: 'catalog', catalogId: entry.id });
-  const setup = runtimes.setupSteps(entry, paths, env).map((s) => ({ ...s, command: launch.command, args: [...launch.args, ...s.setupArgs], env: { ...s.env, ...launch.env } }));
+  const setup = runtimes.setupSteps(entry, paths, env).map((s) => (s.python ? s : { ...s, command: launch.command, args: [...launch.args, ...s.setupArgs], env: { ...s.env, ...launch.env } }));
   // DaVinci Resolve's setup ends with a check that needs Resolve itself: without it the helper is still in place, and the
   // server says what is missing when it is used
   let setupWarning = '';
@@ -227,7 +227,7 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
     secretHeaders: form.secretHeaders,
     allowLan: Boolean(entry.allowLan),
     tls: entry.tls || '',
-    rules: { tiers: entry.tiers, defaultTier: entry.defaultTier, blockedTools: entry.blockedTools, untrustedOutput: entry.untrustedOutput, ...(entry.argRules ? { argRules: entry.argRules } : {}) },
+    rules: { tiers: entry.tiers, defaultTier: entry.defaultTier, blockedTools: entry.blockedTools, untrustedOutput: entry.untrustedOutput, ...(entry.argRules ? { argRules: entry.argRules } : {}), ...(entry.emptyResult ? { emptyResult: entry.emptyResult } : {}) },
     readOnly: Boolean(entry.readOnlyByDefault) && !form.unlocked.includes('write'),
     enabledTools: [],
     pins: null,

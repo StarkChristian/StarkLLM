@@ -23,6 +23,14 @@ function plain(text) {
   return out;
 }
 
+// a size in MB as the language writes numbers: 850 MB, 1.2 GB (1,2 GB)
+function sizeText(mb) {
+  const n = Number(mb) || 0;
+  const big = n >= 1000;
+  const value = new Intl.NumberFormat(i18n.language(), { maximumFractionDigits: big ? 1 : 0 }).format(big ? n / 1024 : n);
+  return `${value} ${big ? 'GB' : 'MB'}`;
+}
+
 // Our own texts keep the joiner Persian writes inside words (U+200C, as in the plural "-ha"), but only between two
 // letters of the Arabic script and only in the translation itself, never in a value filled into it. Before the values go
 // in, each such joiner becomes a mark that no other text can contain (random for each start), and the mark becomes U+200C
@@ -179,12 +187,15 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       button: t('Install')
     }),
     // every other entry of the Connections page: who made it, what is downloaded from where, what it may see
-    installEntry: ({ name, publisher, pkg, source, builtin, address, folders = [] }) => ask({
+    installEntry: ({ name, publisher, pkg, source, builtin, address, folders = [], setupSource = '', sizeMb = null }) => ask({
       message: t('Install {name}?', { name: oneLine(name) }),
       intro: builtin ? t('{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.', { name: oneLine(name) })
         : t('{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.', { name: oneLine(name), publisher: oneLine(publisher || '?') }),
       body: [pkg && source ? t('Download: {package} from {host}', { package: oneLine(pkg), host: source })
         : builtin ? '' : t('Nothing is downloaded: StarkLLM connects to the address below.'),
+      // a setup that fetches models (Docling), and how much: said before anything is downloaded
+      setupSource ? t('Then the models it needs, from {host}', { host: setupSource }) : '',
+      sizeMb ? t('Download about {download}; about {disk} on this computer', { download: sizeText(sizeMb.download), disk: sizeText(sizeMb.disk) }) : '',
       address ? `${t('Address')}: ${fieldText(address)}` : '',
       folders.length ? `${t('Folders')}:\n${folders.map((f) => fieldText(f)).join('\n')}` : ''].filter(Boolean).join('\n'),
       button: t('Install')
@@ -305,4 +316,4 @@ function argumentsText(args) {
     : `${fieldName(k)}: ${JSON.stringify(v, null, 1).replace(/\n/g, '\n    ')}`)).join('\n');
 }
 
-module.exports = { createConfirm, BusyError, MAX_WAITING, plain, commandLine, argumentsText };
+module.exports = { createConfirm, BusyError, MAX_WAITING, plain, commandLine, argumentsText, sizeText };

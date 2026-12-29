@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const argRules = require('./arg-rules');
+const resultRules = require('./result-rules');
 const crypto = require('crypto');
 const { classify, hostOf } = require('./netguard');
 
@@ -119,7 +120,15 @@ function validateCatalog(cat) {
       if (!p.bin || !/^[\w.-]+$/.test(p.bin)) err(id, 'bin');
       if (p.python && !/^3\.\d{1,2}$/.test(p.python)) err(id, 'python version');
       if (p.runtime === 'uv' && !p.python) err(id, 'uv packages name their Python version');
-      for (const k of ['pythonEnv', 'dataDirEnv']) if (p[k] && !/^[A-Z_][A-Z0-9_]{0,63}$/.test(p[k])) err(id, `${k} must be a variable name`);
+      const NAME = /^[A-Z_][A-Z0-9_]{0,63}$/;
+      if (p.pythonEnv && !NAME.test(p.pythonEnv)) err(id, 'pythonEnv must be a variable name');
+      if (p.dataDirEnv != null && ([].concat(p.dataDirEnv).some((n) => !NAME.test(n)) || ![].concat(p.dataDirEnv).length)) err(id, 'dataDirEnv must be a variable name or a list of them');
+      // a setup run by the python of the environment, with variables of its own, that may download from one host
+      if (p.setupPython != null && (p.setupPython !== true || p.runtime !== 'uv' || !(p.setup || []).length)) err(id, 'setupPython is true, for a uv entry with setup steps');
+      if (p.setupEnv != null && (typeof p.setupEnv !== 'object' || Array.isArray(p.setupEnv) || Object.entries(p.setupEnv).some(([k, v]) => !NAME.test(k) || typeof v !== 'string'))) err(id, 'setupEnv maps variable names to text');
+      if (p.setupDownloads != null && !SETUP_HOSTS.includes(p.setupDownloads)) err(id, `setupDownloads is one of ${SETUP_HOSTS.join(', ')}`);
+      // what the page and the question before installing say: about how much is downloaded and how much space it takes
+      if (p.sizeMb != null && (typeof p.sizeMb !== 'object' || ['download', 'disk'].some((k) => !Number.isInteger(p.sizeMb[k]) || p.sizeMb[k] < 1 || p.sizeMb[k] > 20000))) err(id, 'sizeMb is { download, disk } in MB');
       // the flag that gets the time zone of this PC at each start (local-timezone.js)
       if (p.timezoneArg != null && !/^--[a-z][a-z-]{1,40}$/.test(p.timezoneArg)) err(id, 'timezoneArg is a flag such as --local-timezone');
     }
@@ -172,6 +181,7 @@ function validateCatalog(cat) {
     if (!Array.isArray(e.untrustedOutput)) err(id, 'untrustedOutput must be a list');
     // rules for single arguments (arg-rules.js): a file inside the chosen folders, nothing else
     for (const m of argRules.checkRules(e)) err(id, m);
+    for (const m of resultRules.checkEmptyRules(e)) err(id, m);
   }
   return errors;
 }
@@ -338,6 +348,10 @@ function platformMarks(entry, { macPrograms = false } = {}) {
 // where the program of an entry is downloaded from when it is installed ('' when nothing is downloaded)
 const SOURCES = { npm: 'npmjs.com', uv: 'pypi.org' };
 const sourceOf = (entry) => SOURCES[(entry.package || {}).runtime] || '';
+// where the setup of an entry downloads from (runtimes.js HOSTS), named on the page and in the question before installing
+const SETUP_HOSTS = ['pypi', 'huggingface'];
+const SETUP_SOURCES = { pypi: 'pypi.org', huggingface: 'huggingface.co' };
+const setupSourceOf = (entry) => SETUP_SOURCES[(entry.package || {}).setupDownloads] || '';
 
 // the catalog as the Connections page shows it, in one language. all: also the entries of other systems, marked with
 // here: false (they cannot be installed here)
@@ -349,6 +363,8 @@ function catalogView(cat, lang = 'en', platform = process.platform, { all = fals
     marks: platformMarks(e, { macPrograms }),
     startsProgram: startsProgram(e),
     source: sourceOf(e),
+    setupSource: setupSourceOf(e),
+    sizeMb: e.package && e.package.sizeMb ? { ...e.package.sizeMb } : null,
     status: e.status,
     advanced: Boolean(e.advanced),
     name: text(e.name, lang, texts),
@@ -430,6 +446,6 @@ function missingArgsText(tool, missing, roots) {
 module.exports = {
   LANGS, TIERS, FIELD_KINDS, TAGS, CATALOG_FILE, EXACT_VERSION,
   loadCatalog, validateCatalog, text, formFor, applyForm, checkUrl, checkBinding,
-  tierOf, guessTier, isUntrustedOutput, hashTool, pinTools, pinned, pinnedTexts, toolText, comparePins, canonical, catalogView, platformMarks, sourceOf, onPlatform, startsProgram, glob,
+  tierOf, guessTier, isUntrustedOutput, hashTool, pinTools, pinned, pinnedTexts, toolText, comparePins, canonical, catalogView, platformMarks, sourceOf, setupSourceOf, onPlatform, startsProgram, glob,
   rootsOf, fillToolArgs, confirmArg, missingArgsText, PATH_ARGS,
 };

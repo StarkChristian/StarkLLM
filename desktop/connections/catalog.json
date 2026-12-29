@@ -818,32 +818,71 @@
     },
     {
       "id": "docling",
-      "status": "planned",
+      "status": "ready",
       "name": "Docling",
       "category": "documents",
       "platforms": ["win32", "darwin", "linux"],
       "tags": ["documents", "pdf", "office"],
       "publisher": "Docling project, LF AI & Data (docling-mcp)",
       "license": "MIT",
-      "lastUpdate": "",
+      "lastUpdate": "2026-11-23",
       "homepage": "https://github.com/docling-project/docling-mcp",
       "network": "offline",
       "description": {
-        "en": "Reads the layout of PDFs and scans, with headings and tables, on this PC. Coming in a later update.",
-        "de": "Liest den Aufbau von PDFs und Scans mit Überschriften und Tabellen auf diesem PC. Kommt mit einem späteren Update.",
-        "es": "Lee la estructura de PDF y escaneos, con títulos y tablas, en este PC. Llegará con una actualización posterior.",
-        "fr": "Lit la mise en page des PDF et des numérisations, avec titres et tableaux, sur ce PC. Arrive avec une mise à jour ultérieure.",
-        "it": "Legge la struttura di PDF e scansioni, con titoli e tabelle, su questo PC. Arriverà con un aggiornamento successivo.",
-        "pt": "Lê a estrutura de PDFs e digitalizações, com títulos e tabelas, neste PC. Chega numa atualização posterior.",
-        "ru": "Читает структуру PDF и сканов, с заголовками и таблицами, на этом ПК. Появится в одном из следующих обновлений.",
-        "hi": "इस पीसी पर PDF और स्कैन की बनावट, शीर्षकों और तालिकाओं सहित, पढ़ता है। किसी बाद के अपडेट में आएगा।",
-        "id": "Membaca tata letak PDF dan hasil pindaian, dengan judul dan tabel, di PC ini. Hadir di pembaruan berikutnya.",
-        "tr": "PDF'lerin ve taramaların düzenini, başlık ve tablolarıyla bu bilgisayarda okur. Sonraki bir güncellemeyle gelecek.",
-        "zh": "在这台电脑上读取 PDF 和扫描件的版面，包括标题和表格。将在以后的更新中推出。",
-        "ja": "この PC 上で、見出しや表を含む PDF とスキャンのレイアウトを読み取ります。今後のアップデートで提供予定です。",
-        "ar": "يقرأ تخطيط ملفات PDF والمستندات الممسوحة ضوئيًا، مع العناوين والجداول، على هذا الحاسوب. سيأتي في تحديث لاحق.",
-        "fa": "ساختار PDFها و اسکن‌ها را با عنوان‌ها و جدول‌ها روی این رایانه می‌خواند. در به‌روزرسانی بعدی می‌آید."
-      }
+        "en": "Reads PDFs and Office files in a folder you choose, with headings and tables, and turns them into text for the assistant. Pages that are only a picture, such as scans, are not read here: add those to StarkLLM directly. Works on this computer, without the internet.",
+        "de": "Liest PDFs und Office-Dateien in einem Ordner Ihrer Wahl mit Überschriften und Tabellen und macht daraus Text für den Assistenten. Seiten, die nur ein Bild sind, etwa Scans, werden hier nicht gelesen: Fügen Sie diese direkt in StarkLLM hinzu. Arbeitet auf diesem Computer, ohne Internet.",
+        "es": "Lee PDF y archivos de Office de una carpeta que usted elija, con títulos y tablas, y los convierte en texto para el asistente. Las páginas que son solo una imagen, como los escaneos, no se leen aquí: añádalas directamente a StarkLLM. Funciona en este ordenador, sin internet.",
+        "fr": "Lit les PDF et les fichiers Office d'un dossier de votre choix, avec titres et tableaux, et en fait du texte pour l'assistant. Les pages qui ne sont qu'une image, comme les numérisations, ne sont pas lues ici : ajoutez-les directement à StarkLLM. Fonctionne sur cet ordinateur, sans internet.",
+        "it": "Legge PDF e file Office di una cartella da Lei scelta, con titoli e tabelle, e li trasforma in testo per l'assistente. Le pagine che sono solo un'immagine, come le scansioni, qui non vengono lette: le aggiunga direttamente a StarkLLM. Funziona su questo computer, senza internet.",
+        "pt": "Lê PDFs e arquivos do Office de uma pasta que você escolher, com títulos e tabelas, e os transforma em texto para o assistente. Páginas que são apenas uma imagem, como digitalizações, não são lidas aqui: adicione-as diretamente ao StarkLLM. Funciona neste computador, sem internet.",
+        "ru": "Читает PDF и файлы Office из выбранной вами папки, с заголовками и таблицами, и превращает их в текст для ассистента. Страницы, которые являются только картинкой, например сканы, здесь не читаются: добавьте их прямо в StarkLLM. Работает на этом компьютере, без интернета.",
+        "hi": "आपके चुने हुए फ़ोल्डर की PDF और Office फ़ाइलें शीर्षकों और तालिकाओं के साथ पढ़ता है और उन्हें सहायक के लिए टेक्स्ट में बदलता है। जो पन्ने केवल एक तस्वीर हैं, जैसे स्कैन, वे यहाँ नहीं पढ़े जाते: उन्हें सीधे StarkLLM में जोड़ें। इसी कंप्यूटर पर, बिना इंटरनेट के काम करता है।",
+        "id": "Membaca PDF dan file Office di folder pilihan Anda, lengkap dengan judul dan tabel, lalu mengubahnya menjadi teks untuk asisten. Halaman yang hanya berupa gambar, seperti hasil pindai, tidak dibaca di sini: tambahkan langsung ke StarkLLM. Bekerja di komputer ini, tanpa internet.",
+        "tr": "Seçtiğiniz bir klasördeki PDF'leri ve Office dosyalarını başlıkları ve tablolarıyla okur ve asistan için metne çevirir. Yalnızca resimden oluşan sayfalar, örneğin taramalar, burada okunmaz: bunları doğrudan StarkLLM'e ekleyin. Bu bilgisayarda, internetsiz çalışır.",
+        "zh": "读取您所选文件夹中的 PDF 和 Office 文件，包括标题和表格，并把它们变成供助手使用的文本。只是一张图片的页面（例如扫描件）在这里不会被读取：请直接把它们添加到 StarkLLM。在这台电脑上运行，无需联网。",
+        "ja": "選んだフォルダー内の PDF と Office ファイルを見出しや表も含めて読み取り、アシスタント用のテキストにします。スキャンなど、画像だけのページはここでは読み取りません。StarkLLM に直接追加してください。このコンピューター上で、インターネットなしで動きます。",
+        "ar": "يقرأ ملفات PDF وملفات Office في مجلد تختاره، مع العناوين والجداول، ويحوّلها إلى نص للمساعد. الصفحات التي هي مجرد صورة، مثل الصفحات الممسوحة ضوئيًا، لا تُقرأ هنا: أضفها إلى StarkLLM مباشرة. يعمل على هذا الحاسوب دون إنترنت.",
+        "fa": "فایل‌های PDF و Office پوشه‌ای را که انتخاب می‌کنید همراه با عنوان‌ها و جدول‌ها می‌خواند و برای دستیار به متن تبدیل می‌کند. صفحه‌هایی که فقط یک تصویرند، مانند اسکن‌ها، اینجا خوانده نمی‌شوند: آن‌ها را مستقیماً به StarkLLM اضافه کنید. روی همین رایانه و بدون اینترنت کار می‌کند."
+      },
+      "package": {
+        "runtime": "uv",
+        "name": "docling-mcp[local]",
+        "version": "3.5.1",
+        "bin": "docling-mcp-server",
+        "python": "3.12",
+        "dataDirEnv": ["HF_HOME", "DOCLING_CACHE_DIR", "CACHE_DIR"],
+        "setupPython": true,
+        "setupDownloads": "huggingface",
+        "setupEnv": { "HF_HUB_OFFLINE": "0", "TRANSFORMERS_OFFLINE": "0", "HF_HUB_DISABLE_XET": "1" },
+        "setup": [["-P", "-c", "from docling.datamodel.base_models import InputFormat\nfrom docling.datamodel.pipeline_options import PdfPipelineOptions\nfrom docling.document_converter import DocumentConverter, PdfFormatOption\noptions = PdfPipelineOptions()\noptions.do_ocr = False\noptions.do_table_structure = True\nconverter = DocumentConverter(format_options=dict([(InputFormat.PDF, PdfFormatOption(pipeline_options=options))]))\nconverter.initialize_pipeline(InputFormat.PDF)\nprint('models ready')"]],
+        "sizeMb": { "download": 1800, "disk": 2000 }
+      },
+      "transport": "stdio",
+      "args": ["--transport", "stdio", "conversion", "generation"],
+      "env": { "DOCLING_MCP_CONVERSION_MODE": "local", "DOCLING_MCP_DO_PICTURE_DESCRIPTION": "false", "DOCLING_MCP_KEEP_IMAGES": "false", "DOCLING_MCP_DO_OCR": "false", "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "HF_HUB_DISABLE_TELEMETRY": "1" },
+      "fields": [
+        { "id": "folder", "kind": "folder", "label": "@folder", "required": true }
+      ],
+      "readOnlyByDefault": true,
+      "tiers": {
+        "read": ["convert_document_into_docling_document", "export_docling_document_to_markdown", "check_document_in_local_cache", "list_cached_documents"],
+        "write": ["save_*", "get_page_thumbnail", "remove_*", "create_*", "add_*", "open_*", "close_*"],
+        "exec": []
+      },
+      "defaultTier": "exec",
+      "blockedTools": ["convert_directory_files_into_docling_document"],
+      "untrustedOutput": ["*"],
+      "argRules": [
+        { "tool": "convert_document_into_docling_document", "arg": "source", "allow": "file-in-folders", "as": "path", "onlyTypes": [".pdf", ".docx", ".xlsx", ".pptx", ".html", ".htm", ".md", ".csv"], "sniff": "no-audio-video" }
+      ],
+      "emptyResult": [
+        { "tool": "export_docling_document_to_markdown", "field": "markdown", "minChars": 20 }
+      ],
+      "steps": [
+        { "en": "Choose a folder. The assistant can read only the files in this folder.", "de": "Wählen Sie einen Ordner. Der Assistent kann nur die Dateien in diesem Ordner lesen.", "es": "Elija una carpeta. El asistente solo puede leer los archivos de esta carpeta.", "fr": "Choisissez un dossier. L'assistant ne peut lire que les fichiers de ce dossier.", "it": "Scelga una cartella. L'assistente può leggere solo i file di questa cartella.", "pt": "Escolha uma pasta. O assistente só pode ler os arquivos desta pasta.", "ru": "Выберите папку. Ассистент может читать только файлы из этой папки.", "hi": "एक फ़ोल्डर चुनें। सहायक केवल इसी फ़ोल्डर की फ़ाइलें पढ़ सकता है।", "id": "Pilih folder. Asisten hanya dapat membaca file di folder ini.", "tr": "Bir klasör seçin. Asistan yalnızca bu klasördeki dosyaları okuyabilir.", "zh": "选择一个文件夹。助手只能读取这个文件夹中的文件。", "ja": "フォルダーを選んでください。アシスタントが読めるのは、このフォルダー内のファイルだけです。", "ar": "اختر مجلدًا. لا يستطيع المساعد قراءة سوى الملفات الموجودة في هذا المجلد.", "fa": "یک پوشه انتخاب کنید. دستیار فقط می‌تواند فایل‌های همین پوشه را بخواند." },
+        { "en": "While installing, StarkLLM also downloads the models that read pages and tables. After that, Docling works without the internet.", "de": "Bei der Installation lädt StarkLLM auch die Modelle herunter, die Seiten und Tabellen lesen. Danach arbeitet Docling ohne Internet.", "es": "Durante la instalación, StarkLLM también descarga los modelos que leen páginas y tablas. Después, Docling funciona sin internet.", "fr": "Pendant l'installation, StarkLLM télécharge aussi les modèles qui lisent les pages et les tableaux. Ensuite, Docling fonctionne sans internet.", "it": "Durante l'installazione StarkLLM scarica anche i modelli che leggono pagine e tabelle. Poi Docling funziona senza internet.", "pt": "Durante a instalação, o StarkLLM também baixa os modelos que leem páginas e tabelas. Depois disso, o Docling funciona sem internet.", "ru": "При установке StarkLLM также загружает модели, которые читают страницы и таблицы. После этого Docling работает без интернета.", "hi": "इंस्टॉल करते समय StarkLLM वे मॉडल भी डाउनलोड करता है जो पन्ने और तालिकाएँ पढ़ते हैं। उसके बाद Docling बिना इंटरनेट के काम करता है।", "id": "Saat memasang, StarkLLM juga mengunduh model yang membaca halaman dan tabel. Setelah itu, Docling bekerja tanpa internet.", "tr": "Kurulum sırasında StarkLLM sayfaları ve tabloları okuyan modelleri de indirir. Ardından Docling internetsiz çalışır.", "zh": "安装时，StarkLLM 还会下载读取页面和表格的模型。之后，Docling 无需联网即可工作。", "ja": "インストール時に、StarkLLM はページと表を読み取るモデルもダウンロードします。その後、Docling はインターネットなしで動きます。", "ar": "أثناء التثبيت ينزّل StarkLLM أيضًا النماذج التي تقرأ الصفحات والجداول. بعد ذلك يعمل Docling دون إنترنت.", "fa": "هنگام نصب، StarkLLM مدل‌هایی را هم که صفحه‌ها و جدول‌ها را می‌خوانند دانلود می‌کند. پس از آن Docling بدون اینترنت کار می‌کند." },
+        { "en": "Web addresses, sound and video files are not used.", "de": "Webadressen, Ton- und Videodateien werden nicht verwendet.", "es": "No se usan direcciones web ni archivos de sonido o vídeo.", "fr": "Les adresses web et les fichiers son ou vidéo ne sont pas utilisés.", "it": "Indirizzi web e file audio o video non vengono usati.", "pt": "Endereços da web e arquivos de som ou vídeo não são usados.", "ru": "Веб-адреса, звуковые и видеофайлы не используются.", "hi": "वेब पते, ध्वनि और वीडियो फ़ाइलें उपयोग नहीं होतीं।", "id": "Alamat web serta file suara dan video tidak dipakai.", "tr": "Web adresleri, ses ve video dosyaları kullanılmaz.", "zh": "不使用网址以及声音和视频文件。", "ja": "Web アドレスや音声・動画ファイルは使いません。", "ar": "لا تُستخدم عناوين الويب ولا ملفات الصوت والفيديو.", "fa": "نشانی‌های وب و فایل‌های صوتی و ویدیویی به کار نمی‌روند." }
+      ]
     }
   ]
 }
