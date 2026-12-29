@@ -27,7 +27,7 @@ export function renderer(ui) {
 }
 
 function directionRules() {
-  const css = fs.readFileSync(path.join(HERE, '..', 'src', 'index.css'), 'utf8');
+  const css = fs.readFileSync(path.join(HERE, '..', 'src', 'index.css'), 'utf8').replace(/\r\n/g, '\n');  // the same page from a Windows checkout with CRLF line ends
   const m = /\/\* answer-direction:start[^\n]*\n([\s\S]*?)\/\* answer-direction:end \*\//.exec(css);
   if (!m) throw new Error('src/index.css: the rules between answer-direction:start and answer-direction:end are missing');
   return m[1].trim();

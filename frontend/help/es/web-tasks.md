@@ -17,7 +17,7 @@ Mientras la IA trabaja, un marco violeta rodea la página y sus clics no llegan 
 StarkLLM pregunta antes de actuar:
 
 - Antes de un clic que pueda reservar, enviar o eliminar, la tarjeta le pide que elija **Permitir este clic** o **No permitir**.
-- Pagar, comprar, hacer transferencias e iniciar sesión son siempre pasos que hace usted. StarkLLM nunca pulsa un botón que pague, compre o mueva dinero, ni siquiera después de un sí: la tarea se detiene antes y le dice qué paso le queda por hacer.
+- Pagar, comprar, hacer transferencias e iniciar sesión son siempre pasos que hace usted. StarkLLM no pulsa un botón que reconoce como pagar, comprar o mover dinero, ni siquiera después de un sí: la tarea se detiene antes y le dice qué paso le queda por hacer. Si no está seguro, primero le pregunta.
 - StarkLLM también mira la propia página y, en caso de duda, pregunta en lugar de detenerse. Cuando se juntan varias señales de pago (por ejemplo, una página de pago con un campo para una tarjeta, o un formulario con un número de cuenta y un importe), no pulsa ningún botón que actúe ni envía nada del formulario, diga lo que diga el botón; la tarea se detiene ahí y le dice qué paso le queda por hacer a usted. Cuando hay una sola señal (por ejemplo, una tarjeta guardada o un total con una forma de pagar), le pregunta primero. Elija **Permitir este clic** solo si el clic no paga, no compra y no inicia sesión; si no, elija **No permitir** y hágalo usted mismo. Un botón cuyo nombre entero es una palabra de pago, como «Comprar ahora», sigue deteniendo la tarea.
 - StarkLLM nunca escribe contraseñas, datos de pago ni códigos, nunca responde a una comprobación de que es una persona y nunca marca una casilla que acepte condiciones. Haga usted esos pasos en la ventana y luego pulse **Continuar** (u **Omitir**).
 - Antes de trabajar en un sitio de un banco, de pagos, de salud o de la Administración, pregunta: **Permitir para esta tarea**, **Permitir siempre este sitio**, **Ahora no** o **Nunca en este sitio**. Los sitios para adultos están bloqueados.
@@ -30,7 +30,7 @@ Cuando la tarea termina, la respuesta se queda en la conversación. Puede usar *
 El botón grande **Abrir el navegador**, encima del menú, abre la ventana del navegador en cualquier momento. También avisa cuando Lucy le necesita; su pregunta está en la conversación.
 
 - Escriba arriba una dirección web o una búsqueda. Las búsquedas van a DuckDuckGo, y solo cuando pulsa `Enter`.
-- Puede abrir varias pestañas, guardar páginas en **Favoritos** y encontrar las páginas visitadas en **Historial**. Ambos se guardan cifrados y solo en este PC.
+- Puede abrir varias pestañas, guardar páginas en **Favoritos** y encontrar las páginas visitadas en **Historial**. Ambos se guardan cifrados y solo en este ordenador.
 - La página de inicio muestra **Más usados** y **Siga donde lo dejó**. **Borrar el historial** vacía ambos.
 
 El navegador está apagado en el modo **Sin conexión** y **Confidencial**.
@@ -46,7 +46,7 @@ Gestiónelas en **Ajustes** > **Privacidad y permisos**, en **Tareas web program
 Primero active **Mostrar el terminal en el menú +** en **Ajustes** > **Privacidad y permisos**. Luego abra el menú **+** en la conversación, elija **Terminal** en **Modos** y elija una carpeta de proyecto (no una unidad entera, su carpeta de usuario ni una carpeta del sistema). Entonces StarkLLM puede leer y cambiar sus archivos y ejecutar comandos en ella. Esto también funciona en el modo Sin conexión, pero no en el modo Confidencial.
 
 - Cada cambio en un archivo se muestra primero: **Aplicar este cambio**, **Aplicar todos los cambios de esta tarea** o **No cambiar**.
-- Cada comando pregunta: **Ejecutar una vez**, **Permitir este comando para la tarea** o **No ejecutar**. Algunos comandos que solo consultan se ejecutan sin preguntar.
+- Cada comando pregunta: **Ejecutar una vez** o **No ejecutar**. Solo con `git status`, `git diff`, `git log`, `git show` y `git branch` aparece también **Permitir este comando para la tarea**. Las pruebas, los scripts, los comandos que usan internet y los comandos encadenados (varios comandos en una línea) preguntan siempre. La pregunta muestra el comando exactamente como se ejecuta: los caracteres que no se ven aparecen como `⟨U+200B⟩` y cada parte de un comando encadenado se muestra en una línea aparte. Algunos comandos que solo consultan se ejecutan sin preguntar.
 - Puede que StarkLLM vuelva a preguntar en una ventana propia. Si no la ve, haga clic en StarkLLM en la barra de tareas.
 - Después de la tarea, **Deshacer los cambios de archivos** deja los archivos como estaban. Los cambios hechos por comandos, como los paquetes instalados, no se deshacen.
 

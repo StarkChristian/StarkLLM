@@ -21,6 +21,8 @@ An item may be skipped only with the owner's explicit OK, written into the relea
       real Windows PC.
 - [ ] `RELEASE_NOTES.md`: what changed for users, in plain words.
 - [ ] Dependencies changed: `THIRD-PARTY.md` written again (`scripts/third-party.py`).
+- [ ] `piper-tts` changed: versions, commits and hashes in `NOTICE` and `docs/source-offer.md` follow it
+      (`backend/tests/test_source_offer.py`).
 - [ ] Version set with `python3 scripts/release/versions.py --set X.Y.Z` (source `desktop/package.json`; it also writes
       `desktop/package-lock.json`, `backend/app/core/config.py` and `frontend/package.json`; CI fails on a mismatch).
 - [ ] `RELEASE_NOTES.md` has a section for **every** published version up to this one (none missing).

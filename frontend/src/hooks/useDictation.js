@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { t, language } from '../i18n';
 import { useToast } from '../components/Toast';
+import useLiveDictation from './useLiveDictation';
 import { MAX_RECORDING_SECONDS, nextStep, recordingFile, microphoneProblem, outcome, addDictated, replaceDictated, keptIn, offersOtherLanguage, offerDeclined, declineOffer, beforeDictation, poorKey } from '../utils/dictation';
 
 // Dictation in the message box (InputBar.jsx). The steps of the record button are in utils/dictation.js (nextStep); the
 // engine chooses the language among the user's languages (Settings, Language) and keeps the recording in memory for
 // two minutes. A dictation belongs to the chat it was spoken in (`chat`; utils/drafts.js).
-// What is shown beside the box is in components/DictationNotes.jsx.
+// What is shown beside the box is in components/DictationNotes.jsx; the words while speaking, if the user turned them
+// on, in hooks/useLiveDictation.js and components/LiveTranscript.jsx.
 export default function useDictation({ token, workspaceId, chat, textNow, setText, textareaRef }) {
   const toast = useToast();
+  const liveText = useLiveDictation({ token, workspaceId });
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [duration, setDuration] = useState(0);
@@ -46,7 +49,7 @@ export default function useDictation({ token, workspaceId, chat, textNow, setTex
     unclear: t('The recording could not be understood. Please try again.'),
     too_large: t('The recording is too long. Please dictate in shorter parts.'),
     unreadable: t('The recording could not be read. Please try again.'),
-    no_model: t('The speech model is not on this PC yet. It is downloaded once, the first time you dictate while StarkLLM may go online.'),
+    no_model: t('The speech model is not on this computer yet. It is downloaded once, the first time you dictate while StarkLLM may go online.'),
     gone: t('The recording is no longer in memory. Please dictate again.'),
     failed: t('The text could not be written down. Please try again.'),
   });
@@ -65,6 +68,9 @@ export default function useDictation({ token, workspaceId, chat, textNow, setTex
       stepRef.current = step;
       setIsRecording(step === 'recording');
       setIsTranscribing(step === 'writing');
+      // live text runs while recording; its words stay shown while the recording is written down
+      if (step !== 'recording') liveText.stop();
+      if (step === 'idle') liveText.clear();
     }
     return action;
   };
@@ -319,6 +325,7 @@ export default function useDictation({ token, workspaceId, chat, textNow, setTex
       }, 1000);
       mediaRecorder.start();
       dictationEvent('ready');
+      liveText.start(stream);
     } catch (error) {
       releaseMicrophone();
       dictationEvent('failed');
@@ -329,6 +336,6 @@ export default function useDictation({ token, workspaceId, chat, textNow, setTex
   };
 
   const keepText = () => setDictation(d => (d ? { ...d, settled: true } : d));
-  return { isRecording, isTranscribing, duration, toggleRecording, cancelRecording, dictationSent, lookForModel,
+  return { isRecording, isTranscribing, duration, toggleRecording, cancelRecording, dictationSent, lookForModel, live: liveText.live,
     notes: { dictation: dictation?.chat === chat ? dictation : null, rewriting, writeAgain, keepText, proposal, answerProposal, offer, answerOffer, question, answerQuestion, progress, isTranscribing } };
 }
