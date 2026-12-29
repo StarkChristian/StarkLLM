@@ -29,6 +29,8 @@ class AppLanguageTest {
         // Indonesian since 2.12.0 (Android's own code is still "in")
         assertEquals("id", AppLanguage.match(Locale.forLanguageTag("id-ID")))
         assertEquals("id", AppLanguage.match(Locale("in", "ID")))
+        // Ukrainian since 2.10.0 (prepared)
+        assertEquals("uk", AppLanguage.match(Locale.forLanguageTag("uk-UA")))
         assertEquals("", AppLanguage.match(Locale.forLanguageTag("ko-KR")))
     }
 
@@ -55,7 +57,10 @@ class AppLanguageTest {
     @Test
     fun theAppHasThePcsLanguagesInTheOrderOfSpeakers() {
         val figures = Regex("TOTAL_SPEAKERS_MILLIONS = \\{([^}]*)\\}").find(File("../../../frontend/src/i18n/locales.js").readText())!!.groupValues[1]
-        val pc = Regex("(\\w+): (\\d+)").findAll(figures).map { it.groupValues[1] to it.groupValues[2].toInt() }.sortedByDescending { it.second }.map { it.first }.toList()
+        val figured = Regex("(\\w+): (\\d+)").findAll(figures).map { it.groupValues[1] to it.groupValues[2].toInt() }.sortedByDescending { it.second }.map { it.first }.toList()
+        // a language of the PC app without a figure yet (Ukrainian) comes after them, by its English name, as in locales.js
+        val files = File("../../../frontend/src/i18n").list()!!.filter { it.matches(Regex("[a-z]{2}\\.json")) }.map { it.removeSuffix(".json") }
+        val pc = figured + files.filter { it !in figured }.sortedBy { Locale.forLanguageTag(it).getDisplayLanguage(Locale.ENGLISH) }
         assertEquals(pc, AppLanguage.TAGS.map { Locale.forLanguageTag(it).language })
         assertEquals(AppLanguage.TAGS.toSet(), AppLanguage.NAMES.keys)
         val config = Regex("<locale android:name=\"([\\w-]+)\"").findAll(File("src/main/res/xml/locales_config.xml").readText()).map { it.groupValues[1] }.toList()

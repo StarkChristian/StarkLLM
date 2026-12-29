@@ -30,7 +30,7 @@ class PhoneLanguagesTest {
 
     @Test
     fun theGuideSaysWhatIsSentInEveryLanguage() {
-        for (dir in listOf("", "-de", "-es", "-fr", "-it", "-tr", "-ar", "-fa", "-zh", "-ja", "-pt", "-ru", "-hi", "-in").flatMap { listOf(it, "$it-sw600dp") }) {
+        for (dir in listOf("", "-de", "-es", "-fr", "-it", "-tr", "-ar", "-fa", "-zh", "-ja", "-pt", "-ru", "-hi", "-in", "-uk").flatMap { listOf(it, "$it-sw600dp") }) {
             val xml = File("src/main/res/values$dir/strings.xml").readText()
             val said = listOf("help_dictate" to 4, "help_privacy" to 5).map { (name, points) ->
                 val text = Regex("<string name=\"$name\">(.*?)</string>").find(xml)!!.groupValues[1]
@@ -50,7 +50,8 @@ class PhoneLanguagesTest {
             "-zh" to "\u6b64\u8bbe\u5907\u8fd8\u4f1a", "-ja" to "\u3053\u306e\u7aef\u672b\u306b\u306f",
             "-ru" to "\u042d\u0442\u043e \u0443\u0441\u0442\u0440\u043e\u0439\u0441\u0442\u0432\u043e \u0442\u0430\u043a\u0436\u0435 \u0445\u0440\u0430\u043d\u0438\u0442",
             "-hi" to "\u092f\u0939 \u0921\u093f\u0935\u093e\u0907\u0938 \u0906\u092a\u0915\u0947",
-            "-in" to "Perangkat ini juga")
+            "-in" to "Perangkat ini juga",
+            "-uk" to "\u0426\u0435\u0439 \u043f\u0440\u0438\u0441\u0442\u0440\u0456\u0439 \u0442\u0430\u043a\u043e\u0436 \u0437\u0431\u0435\u0440\u0456\u0433\u0430\u0454")
         for ((language, start) in kept) {
             val said = listOf(language, "$language-sw600dp").flatMap { dir ->
                 val xml = File("src/main/res/values$dir/strings.xml").readText()
