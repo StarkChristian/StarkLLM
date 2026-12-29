@@ -19,7 +19,7 @@ Bir yanıtın altında **Belgeler** veya **Bilgi tabanı**, yanıtın kullandı�
 
 **Sesi oynat** yanıtı yazıldığı dilde okur. Bu bilgisayarda o dil için ses yoksa StarkLLM bunu yanıtın altında söyler ve varsa sesi boyutuyla birlikte önerir. Tüm sesler **Ayarlar** > **Görünüm ve dil** > **Diller** altındadır; sesleri oradan kaldırabilirsiniz.
 
-Bir yanıttaki tarihler ve haftanın günleri denetlenir: yapay zekâ modeli yanlış bir son tarih ya da haftanın yanlış bir günü belirtirse StarkLLM doğrusunu içeren bir satır ekler. Bir mektubu ya da dolandırıcılık belirtileri taşıyan, yapıştırılmış bir kısa mesajı ödeyip ödemeyeceğinizi sorduğunuzda yanıt uyarıyla başlar; mesajdaki hesap numarası ve alıcı yanıtta tekrarlanmaz.
+Bir yanıttaki tarihler ve haftanın günleri denetlenir: yapay zekâ modeli yanlış bir son tarih ya da haftanın yanlış bir günü belirtirse StarkLLM doğrusunu içeren bir satır ekler. Bir mektubu ya da dolandırıcılık belirtileri taşıyan, yapıştırılmış bir kısa mesajı ödeyip ödemeyeceğinizi sorduğunuzda yanıt uyarıyla başlar; mesajdaki hesap numarası ve alıcı yanıtta tekrarlanmaz. Dolandırıcılık belirtileri taşıyan bir belge hakkında, örneğin sayfasına kart bilgilerinizi girip girmemeniz gerektiğini sorduğunuzda, yanıt belgenin istediğini yapmanızı önermez: StarkLLM böyle bir önerinin yerine bir uyarı koyar.
 
 Belgeleriniz arasında bir sözleşme mi var? O zaman “En geç ne zamana kadar iptal edebilirim?” diye sorabilirsiniz. Sözleşme, bitiminden belirli bir süre önce bildirim istiyorsa StarkLLM bugünden değil, sözleşmedeki bitiş tarihinden geriye doğru sayar. Sözleşmede açık bir bitiş tarihi yoksa StarkLLM bir gün hesaplamaz: lütfen sözleşmeye kendiniz bakın.
 
@@ -63,7 +63,7 @@ Mesaj kutusundaki iki küçük anahtar, yanıtın nereden geleceğini seçer:
 
 **+** menüsü **Modlar** altında çalışma biçimleri de sunar. Açık olan bir mod, mesaj kutusunda renkli bir etiket olarak görünür; etiketin **x** düğmesi onu kapatır:
 
-- **Web görevi** ve **Terminal**: Windows'taki masaüstü uygulamasında StarkLLM, web sitelerinde kendi tarayıcısıyla ya da seçtiğiniz bir proje klasöründe çalışır. Herhangi bir şey satın almadan, rezervasyon yapmadan veya göndermeden önce ve her komuttan ya da dosya değişikliğinden önce size sorar. **Terminal**, menüde ancak **Ayarlar** > **Gizlilik ve izinler** içinde **Terminali + menüsünde göster** seçeneğini açtıktan sonra görünür. Bkz. [Web görevleri](help:web-tasks#start).
+- **Web görevi** ve **Terminal**: Windows'taki masaüstü uygulamasında StarkLLM, web sitelerinde kendi tarayıcısıyla ya da seçtiğiniz bir proje klasöründe çalışır. Rezervasyon yapmadan veya bir şey göndermeden önce ve her komuttan ya da dosya değişikliğinden önce size sorar. Ödeme, satın alma, para transferi ve oturum açma her zaman sizin adımlarınızdır. **Terminal**, menüde ancak **Ayarlar** > **Gizlilik ve izinler** içinde **Terminali + menüsünde göster** seçeneğini açtıktan sonra görünür. Bkz. [Web görevleri](help:web-tasks#start).
 - **Modelleri karşılaştır**: aynı soruyu bu bilgisayardaki ikinci bir modele sorun. Ardından **İlk yanıtı tut** veya **İkinci yanıtı tut** seçeneğini seçersiniz.
 
 Ayarlar'da bir bulut sağlayıcısı seçiliyse bir bildirim, sorunuzu hangi hizmetin aldığını söyler.

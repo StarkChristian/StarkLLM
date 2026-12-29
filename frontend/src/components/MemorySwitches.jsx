@@ -5,8 +5,8 @@ import { t } from '../i18n';
 import { memorySwitches } from '../utils/memory';
 import ConfirmDialog from './ConfirmDialog';
 
-// The two memory switches of a workspace (memory step 2): "Use memory" (on unless the user turns it off) and "Look into
-// earlier chats" (off unless the user turns it on). Shown at the top of the memory panel and on the settings page of the
+// The two memory switches of a workspace (memory step 2): "Use memory" (off in a new workspace until the user turns it
+// on; on in a workspace of before that rule) and "Look into earlier chats" (off unless the user turns it on). Shown at the top of the memory panel and on the settings page of the
 // workspace. Turning the second off stops it at once and asks whether its search index should go too.
 export default function MemorySwitches({ workspaceId, token, onChanged }) {
   const toast = useToast();
@@ -64,6 +64,7 @@ export default function MemorySwitches({ workspaceId, token, onChanged }) {
   return (
     <div className={styles.switches} data-testid="memory-switches">
       {row('memory', t('Use memory'), t('The saved facts of this workspace go with your questions.'))}
+      {!state.memory && <p className={styles.off} role="note">{t('Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.')}</p>}
       {row('recall', t('Look into earlier chats'), t('StarkLLM searches your own earlier chats in this workspace and adds up to three short passages to an answer, with the chat and its date. Nothing is saved to memory by this.'))}
       {askDelete && (
         <ConfirmDialog

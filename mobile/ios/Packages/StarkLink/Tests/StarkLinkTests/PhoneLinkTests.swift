@@ -82,6 +82,38 @@ struct PhoneLinkTests {
         #expect(pc.requests.last?.method == .DELETE && pc.requests.last?.uri == "/api/v1/chat/session/42")
     }
 
+    @Test func anAnswerIsReportedAndTheReportTakenBack() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        let path = "/api/v1/chat/message/7/report"
+        #expect(try await link.reportAnswer(messageID: 7, report: AnswerReport(reason: "wrong", note: " ")) == .done)
+        #expect(pc.requests.last?.method == .PUT && pc.requests.last?.uri == path)
+        #expect(pc.bodies[path] == #"{"reason":"wrong"}"#, "an empty note is not sent")
+        #expect(try await link.reportAnswer(messageID: 7, report: AnswerReport(reason: "other", note: "late")) == .done)
+        let sent = try JSONDecoder().decode([String: String].self, from: Data((pc.bodies[path] ?? "").utf8))
+        #expect(sent == ["reason": "other", "note": "late"])
+        #expect(try await link.reportAnswer(messageID: 7, report: nil) == .done)
+        #expect(pc.requests.last?.method == .DELETE && pc.requests.last?.uri == path && pc.requests.count == 3)
+        // a PC that is too old, and an answer that is not there any more
+        #expect(try await link.reportAnswer(messageID: 8, report: AnswerReport(reason: "wrong")) == .pcCannot)
+        #expect(try await link.reportAnswer(messageID: 9, report: AnswerReport(reason: "wrong")) == .pcCannot)
+        #expect(try await link.reportAnswer(messageID: 10, report: AnswerReport(reason: "wrong")) == .gone)
+        await #expect {
+            _ = try await link.reportAnswer(messageID: 11, report: AnswerReport(reason: "wrong"))
+        } throws: { ($0 as? APIError)?.problem == .notAllowed }
+    }
+
+    @Test func theReminderDaysAheadAndAnOlderPCWithoutThem() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        #expect(try await link.deadlinesAhead() == DeadlinesAhead([.init(key: "a", date: "2027-01-21", remindOn: ["2027-01-18"])]))
+        #expect(pc.requests.last?.method == .GET && pc.requests.last?.uri == "/api/v1/brief/ahead")
+        let older = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "OLDER")
+        #expect(try await older.deadlinesAhead() == nil)
+    }
+
     @Test func aQuestionThatWentOutIsNeverSentTwice() async throws {
         let pc = try await FakePC()
         defer { Task { await pc.stop() } }
@@ -153,6 +185,36 @@ struct PhoneLinkTests {
         #expect(over.values.isEmpty && pc.requests.count == 1)
         task.cancel()
         _ = try? await task.value
+    }
+
+    /// the PC lost its power, or the network is gone, while the answer came in: it does not stay "being written" for ever
+    @Test func anAnswerThatFallsSilentEnds() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN", moreHeaders: { [("X-Test-Half", "1")] })
+        await link.setReadTimeout(.milliseconds(200))
+        await link.setAnswerTimeout(.milliseconds(1200))
+        let texts = Recorder(), start = ContinuousClock.now
+        do {
+            _ = try await link.ask(ChatRequest(workspaceID: 1, message: "Hallo"), onText: { texts.add($0) })
+            Issue.record("must not succeed")
+        } catch let error as APIError {
+            #expect(error.problem == .noAnswer && error.sent)
+        }
+        #expect(ContinuousClock.now - start > .milliseconds(1100), "a model may pause longer than a read")
+        #expect(texts.values.last == "Half" && pc.requests.count == 1, "what came stays, and the question is not sent twice")
+    }
+
+    /// the system itself asks whether the other end is still there: a dead connection ends after about 30 s
+    @Test func connectionsNoticeADeadPeer() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let channel = try await HomeTransport(host: "127.0.0.1", port: pc.port).connect(group: MultiThreadedEventLoopGroup.singleton, timeout: .seconds(4))
+        defer { channel.close(promise: nil) }
+        #expect(try await channel.getOption(.socketOption(.so_keepalive)).get() != 0)
+        #expect(try await channel.getOption(.tcpOption(.init(rawValue: TCP_KEEPALIVE))).get() == 10)
+        #expect(try await channel.getOption(.tcpOption(.init(rawValue: TCP_KEEPINTVL))).get() == 5)
+        #expect(try await channel.getOption(.tcpOption(.init(rawValue: TCP_KEEPCNT))).get() == 4)
     }
 
     /// takes the connection and never speaks TLS: not the PC, as far as the app knows
@@ -288,7 +350,7 @@ struct PhoneLinkTests {
         defer { try? FileManager.default.removeItem(at: file) }
         await #expect {
             _ = try await link.upload(workspaceID: 9, file: file, fileName: "a.pdf", mimeType: "application/pdf") { _ in }
-        } throws: { ($0 as? APIError)?.problem == .server }
+        } throws: { ($0 as? APIError)?.problem == .server && ($0 as? APIError)?.reason == "too_large" }
         #expect(pc.requests.count == 1)
     }
 

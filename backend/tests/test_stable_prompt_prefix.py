@@ -20,11 +20,11 @@ def _record_lasting_parts(monkeypatch):
     seen = []
     real = prompt_cache.arrange
 
-    def arrange(messages, chat_key=None):
+    def arrange(messages, chat_key=None, small=False):
         first = str((messages or [{}])[0].get("content") or "")
         assert prompt_cache.TURN_PART in first, "the system prompt has no turn part"
         seen.append(first.partition(prompt_cache.TURN_PART)[0])
-        return real(messages, chat_key)
+        return real(messages, chat_key, small)
 
     monkeypatch.setattr(prompt_cache, "arrange", arrange)
     return seen

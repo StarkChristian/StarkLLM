@@ -35,7 +35,7 @@ const ACTION_TEXT = {
 };
 
 const ERRORS = {
-  no_account: t('There is no account with this name on this PC.'),
+  no_account: t('There is no account with this name on this computer.'),
   already: t('This account is already a member or invited.'),
   self: t('You are already in this workspace.'),
   owner_only: t('Only the owner of the workspace can do this.'),
@@ -104,7 +104,7 @@ export default function HouseholdModal({ isOpen, onClose, token, onChanged }) {
           <Users size={20} className={styles.iconAccent} /> {t('Shared workspaces')}
         </h3>
         <p className={styles.modalDesc}>
-          {t('A shared workspace holds the letters of your household. Other accounts on this PC see its letters, inbox, deadlines and cases once they accept your invitation. Your chats stay private, and so do your other workspaces.')}
+          {t('A shared workspace holds the letters of your household. Other accounts on this computer see its letters, inbox, deadlines and cases once they accept your invitation. Your chats stay private, and so do your other workspaces.')}
         </p>
         {error && <div className={styles.error} role="alert">{error}</div>}
         {loading && !data && <div style={{ padding: '20px', textAlign: 'center' }}><Loader size={20} className={styles.spin} /></div>}

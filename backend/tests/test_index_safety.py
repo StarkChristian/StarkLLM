@@ -38,7 +38,7 @@ def index(tmp_path, monkeypatch):
     monkeypatch.setattr(llm_service, "generate_embeddings", lambda model, p, timeout=None: batch(model, [p])[0])
     monkeypatch.setattr(rag_service, "chroma_client", open_chroma(str(tmp_path / "chroma")))
     monkeypatch.setattr(protection, "vector_mode", lambda: "chroma")
-    monkeypatch.setattr("app.services.household.storage_owner", lambda ws, user: user)
+    monkeypatch.setattr("app.services.household.storage_owner", lambda ws, user, db=None: user)
     state.client = rag_service.chroma_client
     yield state
 
@@ -407,7 +407,7 @@ def home(monkeypatch):
     class Empty:
         def get(self, **k):
             return {"documents": [], "metadatas": []}
-    monkeypatch.setattr(rag_service, "get_or_create_collection", lambda ws_id, user_id: Col())
+    monkeypatch.setattr(rag_service, "get_or_create_collection", lambda ws_id, user_id, db=None: Col())
     monkeypatch.setattr(rag_service, "get_or_create_kb_collection", lambda user_id: Empty())
     user_id, ws_id = user.id, ws.id
     db.close()
