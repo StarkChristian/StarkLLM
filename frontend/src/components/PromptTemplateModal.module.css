@@ -122,8 +122,8 @@
 }
 
 .createBtn {
-  background: var(--accent-bright);
-  color: white;
+  background: var(--accent);
+  color: var(--on-accent, #fff);
   border: none;
 }
 .createBtn:hover { background: var(--accent-hover); }
@@ -317,9 +317,9 @@
 .cancelBtn:hover:not(:disabled) { background: rgba(255,255,255,0.05); color: var(--text-primary); }
 
 .saveBtn {
-  background: var(--accent-bright);
+  background: var(--accent);
   border: none;
-  color: white;
+  color: var(--on-accent, #fff);
 }
 .saveBtn:hover:not(:disabled) { background: var(--accent-hover); }
 .saveBtn:disabled { opacity: 0.5; cursor: not-allowed; }

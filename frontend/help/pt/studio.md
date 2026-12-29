@@ -4,7 +4,7 @@ summary: Transforme os documentos de um espaço de trabalho em um podcast falado
 keywords: studio, AI studio, podcast, resumo em áudio, resumo executivo, resumo, guia de estudo, quiz, flashcards, comparação, comparar documentos, markdown, estúdio de IA
 ---
 
-O Estúdio de IA cria algo novo a partir de todos os documentos do espaço de trabalho aberto: um podcast para ouvir, um resumo executivo, um guia de estudo com quiz ou uma comparação dos documentos. Tudo é feito pelo modelo de IA neste PC.
+O Estúdio de IA cria algo novo a partir de todos os documentos do espaço de trabalho aberto: um podcast para ouvir, um resumo executivo, um guia de estudo com quiz ou uma comparação dos documentos. Tudo é feito pelo modelo de IA neste computador.
 
 ## Usar o Estúdio de IA {#studio}
 
@@ -16,13 +16,13 @@ O Estúdio de IA cria algo novo a partir de todos os documentos do espaço de tr
    - **Guia de estudo e quiz**: as ideias principais com explicações, e perguntas de quiz.
    - **Análise comparativa**: onde os documentos diferem, se contradizem ou se apoiam.
 4. Se quiser, digite uma pergunta ou um enfoque na caixa do topo, por exemplo “só o contrato de aluguel” ou “o que preciso pagar este ano”.
-5. Clique no botão ao lado da caixa, por exemplo **Gerar podcast**. Isso pode levar algum tempo, dependendo da quantidade de documentos e da velocidade do seu PC.
+5. Clique no botão ao lado da caixa, por exemplo **Gerar podcast**. Isso pode levar algum tempo, dependendo da quantidade de documentos e da velocidade do seu computador.
 
 O espaço de trabalho precisa ter pelo menos um documento. O StarkLLM usa o texto de todos os documentos do espaço de trabalho. Quando há muitos documentos, ele usa uma parte de cada um, para que todos sejam incluídos.
 
 ### Ouvir o podcast
 
-Clique no botão de reprodução para ouvir o podcast. Ele é lido em voz alta por uma voz de computador no idioma do texto. Quando o modo de privacidade está em **Offline** ou **Confidencial**, só são usadas vozes instaladas neste PC; se nenhuma servir para o idioma, o StarkLLM avisa, e você ainda pode ler a conversa. Escolha a velocidade na lista ao lado do botão de reprodução. Clique em qualquer linha da conversa para começar a partir dela.
+Clique no botão de reprodução para ouvir o podcast. Ele é lido em voz alta por uma voz de computador no idioma do texto. Quando o modo de privacidade está em **Offline** ou **Confidencial**, só são usadas vozes instaladas neste computador; se nenhuma servir para o idioma, o StarkLLM avisa, e você ainda pode ler a conversa. Escolha a velocidade na lista ao lado do botão de reprodução. Clique em qualquer linha da conversa para começar a partir dela.
 
 ### Guia de estudo e quiz
 

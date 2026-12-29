@@ -4,7 +4,7 @@ summary: Faites une sauvegarde chiffrée de tous vos documents, conversations et
 keywords: sauvegarde, sauvegarder, restaurer, restauration, sauvegarde chiffrée, sauvegarde automatique, phrase secrète, clé USB, NAS, dossier cloud, starkbackup, zip, copie, récupérer des données
 ---
 
-Une sauvegarde est un fichier unique qui contient tous vos documents, conversations et paramètres. Conservez-la sur une clé USB, un NAS ou dans un dossier cloud, ailleurs que sur ce PC. Les sauvegardes se font dans **Paramètres** > **Protection et sauvegarde** > **Sauvegarde et restauration**. Seul l'administrateur de ce StarkLLM peut créer ou restaurer des sauvegardes.
+Une sauvegarde est un fichier unique qui contient tous vos documents, conversations et paramètres. Conservez-la sur une clé USB, un NAS ou dans un dossier cloud, ailleurs que sur cet ordinateur. Les sauvegardes se font dans **Paramètres** > **Protection et sauvegarde** > **Sauvegarde et restauration**. Seul l'administrateur de ce StarkLLM peut créer ou restaurer des sauvegardes.
 
 ## Créer et restaurer des sauvegardes {#backup}
 
@@ -26,7 +26,7 @@ Dans l'application de bureau, la **Sauvegarde automatique** crée une sauvegarde
 2. Choisissez le nombre de **Copies à conserver**. S'il y en a davantage, les plus anciens fichiers de sauvegarde de StarkLLM sont remplacés. Rien d'autre dans le dossier n'est touché.
 3. Saisissez deux fois une phrase secrète et cliquez sur **Activer la sauvegarde automatique**.
 
-La phrase secrète est conservée verrouillée dans le magasin de clés Windows de votre compte : StarkLLM peut ainsi faire les sauvegardes sans vous la demander. Notez-la quand même : après une réinstallation de Windows ou sur un autre PC, vous en aurez besoin pour ouvrir les sauvegardes. Un dossier cloud convient, car le fichier de sauvegarde est chiffré.
+La phrase secrète est conservée verrouillée dans le magasin de clés Windows de votre compte : StarkLLM peut ainsi faire les sauvegardes sans vous la demander. Notez-la quand même : après une réinstallation de Windows ou sur un autre ordinateur, vous en aurez besoin pour ouvrir les sauvegardes. Un dossier cloud convient, car le fichier de sauvegarde est chiffré.
 
 La page indique la dernière et la prochaine sauvegarde. **Sauvegarder maintenant** en crée une immédiatement, **Désactiver** arrête les sauvegardes hebdomadaires. Si une sauvegarde échoue, par exemple parce que la clé USB n'est pas branchée, la page en indique la raison et StarkLLM réessaie plus tard.
 
@@ -43,7 +43,7 @@ Sous **Tester un fichier de sauvegarde**, choisissez un fichier de sauvegarde, s
 3. StarkLLM teste d'abord le fichier. Un fichier endommagé ou modifié, ou une phrase secrète erronée, est refusé, et rien ne change.
 4. Si StarkLLM vous le demande, fermez-le complètement et rouvrez-le pour terminer la restauration.
 
-Vos données d'avant la restauration sont mises de côté sur ce PC. Une fois les données restaurées vérifiées, cliquez sur **Supprimer les anciennes données**. Si la protection est activée, StarkLLM peut afficher une **Nouvelle clé de récupération pour ce PC** : notez-la, elle ne s'affiche qu'une seule fois.
+Vos données d'avant la restauration sont mises de côté sur cet ordinateur. Une fois les données restaurées vérifiées, cliquez sur **Supprimer les anciennes données**. Si la protection est activée, StarkLLM peut afficher une **Nouvelle clé de récupération pour cet ordinateur** : notez-la, elle ne s'affiche qu'une seule fois.
 
 ### Anciennes sauvegardes (.zip)
 

@@ -18,7 +18,15 @@ def test_a_foreign_host_name_is_refused():
     assert client.get("/health", headers={"host": "127.0.0.1:18000"}).status_code == 200
     assert client.get("/health", headers={"host": "localhost:5173"}).status_code == 200
     r = client.get("/health", headers={"host": "rebind.attacker.example"})
-    assert r.status_code == 403 and "this PC" in r.json()["detail"]
+    assert r.status_code == 403 and "this computer" in r.json()["detail"]
+
+
+def test_the_docker_proxy_name_only_in_docker(monkeypatch):
+    monkeypatch.delenv("STARKLLM_NATIVE_ENGINE", raising=False)
+    assert client.get("/health", headers={"host": "backend:8000"}).status_code == 200
+    monkeypatch.setenv("STARKLLM_NATIVE_ENGINE", "1")
+    assert client.get("/health", headers={"host": "backend:8000"}).status_code == 403
+    assert client.get("/health", headers={"host": "127.0.0.1:18000"}).status_code == 200
 
 
 def test_changes_from_another_web_site_are_refused_but_reading_and_local_pages_work():
@@ -26,6 +34,8 @@ def test_changes_from_another_web_site_are_refused_but_reading_and_local_pages_w
         return r.status_code == 403 and "other web sites" in r.json().get("detail", "")
     evil = {"origin": "https://attacker.example"}
     assert blocked(client.post("/api/v1/auth/desktop-session", headers=evil))
-    assert not blocked(client.post("/api/v1/auth/desktop-session", headers={"origin": "http://127.0.0.1:15173"}))
+    own = {"origin": "http://127.0.0.1:15173", "host": "127.0.0.1:15173"}       # the engine's own page (same origin)
+    assert not blocked(client.post("/api/v1/auth/desktop-session", headers=own))
+    assert blocked(client.post("/api/v1/auth/desktop-session", headers={**own, "origin": "http://127.0.0.1:15174"}))
     assert not blocked(client.post("/api/v1/auth/desktop-session"))  # programs on the PC send no Origin
     assert client.get("/health", headers=evil).status_code == 200  # reading is answered; CORS keeps it from the page

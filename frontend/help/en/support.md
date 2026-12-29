@@ -1,20 +1,20 @@
 ---
 title: Ask Lucy and contact support
-summary: Ask Lucy "How do I…?" and get the answer from this help on your PC, or send a question or a suggestion to the StarkLLM team.
+summary: Ask Lucy "How do I…?" and get the answer from this help on your computer, or send a question or a suggestion to the StarkLLM team.
 keywords: ask, Lucy, question, how do I, support, contact, help, suggestion, idea, improvement, feedback, e-mail, technical details
 ---
 
-When you do not know how something works, ask Lucy first. She answers from this help, on this PC. If the help has no answer, you can send your question to the StarkLLM support team, or tell us how StarkLLM could be better.
+When you do not know how something works, ask Lucy first. She answers from this help, on this computer. If the help has no answer, you can send your question to the StarkLLM support team, or tell us how StarkLLM could be better.
 
 ## Ask Lucy {#ask-lucy}
 
 Open the **Help centre** with the **?** button or `F1`. While no article is open, type your question under **Ask Lucy**, for example "How do I make a backup?", and press **Ask**.
 
 - Lucy looks for the parts of the help that answer your question and lists them under **From the help:**. Click one to open the article at that place.
-- When your AI model runs on this PC, she also writes a short answer from those parts. She uses only the help and what the app knows about itself (for example who made it): when the help does not answer the question, she shows the help text itself.
+- When your AI model runs on this computer, she also writes a short answer from those parts. She uses only the help and what the app knows about itself (for example who made it): when the help does not answer the question, she shows the help text itself.
 - When the help has nothing about it, she says **I found nothing about this in the help.** and offers **Ask support** and **Suggest an improvement**.
 
-Your question never leaves this PC. Lucy works in every privacy mode, also in Offline and Confidential, and never uses an online AI provider or a cloud model.
+StarkLLM never sends your question out of this computer. Lucy works in every privacy mode, also in Offline and Confidential, and never uses an online AI provider or a cloud model.
 
 ## Send a question or a suggestion {#support}
 
