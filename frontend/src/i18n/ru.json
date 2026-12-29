@@ -3438,5 +3438,8 @@
   "Your home network, or your own server on the internet (only with https).": "Ваша домашняя сеть или ваш собственный сервер в интернете (только по https).",
   "Home network or internet": "Домашняя сеть или интернет",
   "on the internet": "в интернете",
-  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "Это подключение выходит за пределы этого компьютера: оно обращается к устройству в вашей домашней сети или к вашему собственному серверу в интернете. Оно указано в разделе «Настройки › Конфиденциальность и разрешения»."
+  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "Это подключение выходит за пределы этого компьютера: оно обращается к устройству в вашей домашней сети или к вашему собственному серверу в интернете. Оно указано в разделе «Настройки › Конфиденциальность и разрешения».",
+  "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "Проверьте или сократите текст. Он сохраняется в памяти этой рабочей области, и вы в любой момент сможете изменить или удалить его там.",
+  "Memory is off in this workspace: no answer uses this fact until you turn it on.": "Память в этой рабочей области выключена: ни один ответ не использует этот факт, пока вы её не включите.",
+  "Also turn on memory in this workspace": "Также включить память в этой рабочей области"
 }

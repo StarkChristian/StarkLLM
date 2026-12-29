@@ -3438,5 +3438,8 @@
   "Your home network, or your own server on the internet (only with https).": "आपका घरेलू नेटवर्क, या इंटरनेट पर आपका अपना सर्वर (केवल https के साथ)।",
   "Home network or internet": "घरेलू नेटवर्क या इंटरनेट",
   "on the internet": "इंटरनेट पर",
-  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "यह कनेक्शन इस कंप्यूटर से बाहर जाता है: यह आपके घर के नेटवर्क के एक डिवाइस से या इंटरनेट पर आपके अपने सर्वर से बात करता है। यह सेटिंग्स › गोपनीयता और अनुमतियाँ में दिखता है।"
+  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "यह कनेक्शन इस कंप्यूटर से बाहर जाता है: यह आपके घर के नेटवर्क के एक डिवाइस से या इंटरनेट पर आपके अपने सर्वर से बात करता है। यह सेटिंग्स › गोपनीयता और अनुमतियाँ में दिखता है।",
+  "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "टेक्स्ट जाँच लें या छोटा करें। यह इस वर्कस्पेस की याद रखी गई बातों में सहेजा जाता है, और आप इसे वहाँ कभी भी बदल या हटा सकते हैं।",
+  "Memory is off in this workspace: no answer uses this fact until you turn it on.": "इस वर्कस्पेस में याद रखी गई बातें बंद हैं: जब तक आप इसे चालू नहीं करते, कोई जवाब इस बात का इस्तेमाल नहीं करता।",
+  "Also turn on memory in this workspace": "इस वर्कस्पेस में याद रखी गई बातें भी चालू करें"
 }

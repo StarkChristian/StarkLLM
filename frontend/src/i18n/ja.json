@@ -3439,5 +3439,8 @@
   "Your home network, or your own server on the internet (only with https).": "ホームネットワーク、またはインターネット上のご自身のサーバー（https のみ）。",
   "Home network or internet": "ホームネットワークまたはインターネット",
   "on the internet": "インターネット上",
-  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "この接続はこのパソコンの外に出ます: ホームネットワーク上の機器、またはインターネット上のご自身のサーバーと通信します。「設定 › プライバシーと許可」に表示されます。"
+  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "この接続はこのパソコンの外に出ます: ホームネットワーク上の機器、またはインターネット上のご自身のサーバーと通信します。「設定 › プライバシーと許可」に表示されます。",
+  "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "テキストを確認するか短くしてください。このワークスペースの記憶に保存され、いつでもそこで変更・削除できます。",
+  "Memory is off in this workspace: no answer uses this fact until you turn it on.": "このワークスペースでは記憶がオフです。オンにするまで、この事実はどの回答にも使われません。",
+  "Also turn on memory in this workspace": "このワークスペースの記憶もオンにする"
 }

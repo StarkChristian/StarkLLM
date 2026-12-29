@@ -3439,5 +3439,8 @@
   "Your home network, or your own server on the internet (only with https).": "شبكتك المنزلية، أو خادمك الخاص على الإنترنت (عبر https فقط).",
   "Home network or internet": "الشبكة المنزلية أو الإنترنت",
   "on the internet": "على الإنترنت",
-  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "هذا الاتصال يغادر هذا الكمبيوتر: إنه يتواصل مع جهاز على شبكتك المنزلية أو مع خادمك الخاص على الإنترنت. وهو مدرج في الإعدادات › الخصوصية والأذونات."
+  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "هذا الاتصال يغادر هذا الكمبيوتر: إنه يتواصل مع جهاز على شبكتك المنزلية أو مع خادمك الخاص على الإنترنت. وهو مدرج في الإعدادات › الخصوصية والأذونات.",
+  "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "راجع النص أو اختصره. يُحفظ في ذاكرة مساحة العمل هذه، ويمكنك تغييره أو حذفه هناك في أي وقت.",
+  "Memory is off in this workspace: no answer uses this fact until you turn it on.": "الذاكرة متوقفة في مساحة العمل هذه: لا تستخدم أي إجابة هذه الحقيقة حتى تشغّلها.",
+  "Also turn on memory in this workspace": "تشغيل الذاكرة أيضًا في مساحة العمل هذه"
 }

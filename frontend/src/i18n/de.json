@@ -3439,5 +3439,8 @@
   "Your home network, or your own server on the internet (only with https).": "Ihr Heimnetz oder Ihr eigener Server im Internet (nur mit https).",
   "Home network or internet": "Heimnetz oder Internet",
   "on the internet": "im Internet",
-  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "Diese Verbindung verlässt diesen Computer: Sie spricht mit einem Gerät in Ihrem Heimnetz oder mit Ihrem eigenen Server im Internet. Sie ist unter Einstellungen › Datenschutz und Erlaubnisse aufgeführt."
+  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "Diese Verbindung verlässt diesen Computer: Sie spricht mit einem Gerät in Ihrem Heimnetz oder mit Ihrem eigenen Server im Internet. Sie ist unter Einstellungen › Datenschutz und Erlaubnisse aufgeführt.",
+  "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "Prüfen oder kürzen Sie den Text. Er wird im Gedächtnis dieses Arbeitsbereichs gespeichert; Sie können ihn dort jederzeit ändern oder löschen.",
+  "Memory is off in this workspace: no answer uses this fact until you turn it on.": "Das Gedächtnis ist in diesem Arbeitsbereich aus: Keine Antwort nutzt diesen Fakt, bis Sie es einschalten.",
+  "Also turn on memory in this workspace": "Gedächtnis in diesem Arbeitsbereich auch einschalten"
 }

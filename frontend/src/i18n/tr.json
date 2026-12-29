@@ -3439,5 +3439,8 @@
   "Your home network, or your own server on the internet (only with https).": "Ev ağınız veya internetteki kendi sunucunuz (yalnızca https ile).",
   "Home network or internet": "Ev ağı veya internet",
   "on the internet": "internette",
-  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "Bu bağlantı bu bilgisayarın dışına çıkar: ev ağınızdaki bir cihazla veya internetteki kendi sunucunuzla konuşur. Ayarlar › Gizlilik ve izinler bölümünde listelenir."
+  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "Bu bağlantı bu bilgisayarın dışına çıkar: ev ağınızdaki bir cihazla veya internetteki kendi sunucunuzla konuşur. Ayarlar › Gizlilik ve izinler bölümünde listelenir.",
+  "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "Metni kontrol edin veya kısaltın. Bu çalışma alanının belleğinde saklanır; istediğiniz zaman orada değiştirebilir veya silebilirsiniz.",
+  "Memory is off in this workspace: no answer uses this fact until you turn it on.": "Bu çalışma alanında hafıza kapalı: siz açana kadar hiçbir yanıt bu bilgiyi kullanmaz.",
+  "Also turn on memory in this workspace": "Bu çalışma alanında belleği de aç"
 }
