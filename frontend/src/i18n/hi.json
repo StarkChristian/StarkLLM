@@ -3463,5 +3463,11 @@
   "The web": "वेब",
   "Search the web": "वेब पर खोजें",
   "Read web pages": "वेब पेज पढ़ें",
-  "Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.": "शोध के लिए। कुछ भी भेजने से पहले खोज के शब्द हमेशा आपको दिखाए जाते हैं, और जब तक StarkLLM कनेक्ट न हो, कुछ भी बाहर नहीं जाता।"
+  "Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.": "शोध के लिए। कुछ भी भेजने से पहले खोज के शब्द हमेशा आपको दिखाए जाते हैं, और जब तक StarkLLM कनेक्ट न हो, कुछ भी बाहर नहीं जाता।",
+  "Morning brief": "सुबह का सारांश",
+  "Routines": "रूटीन",
+  "deadlines": "अंतिम तारीख़ें",
+  "new letters of the workspace": "वर्कस्पेस के नए पत्र",
+  "Nothing": "कुछ नहीं",
+  "A routine never sends, pays or deletes.": "कोई रूटीन कभी कुछ भेजता, भुगतान करता या हटाता नहीं।"
 }
