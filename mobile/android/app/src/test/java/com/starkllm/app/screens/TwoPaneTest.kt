@@ -84,24 +84,33 @@ class TwoPaneTest : ScreenTest() {
     @Test
     fun talkBackSeesTheListBesideThePage() {
         // as with TalkBack on: Compose builds its accessibility tree only while a screen reader is running
-        val manager = ApplicationProvider.getApplicationContext<Application>()
-            .getSystemService(android.content.Context.ACCESSIBILITY_SERVICE) as android.view.accessibility.AccessibilityManager
-        org.robolectric.Shadows.shadowOf(manager).apply {
-            setEnabled(true)
-            setTouchExplorationEnabled(true)
-            setEnabledAccessibilityServiceList(listOf(android.accessibilityservice.AccessibilityServiceInfo()))
-        }
+        val manager = screenReaderOn(ApplicationProvider.getApplicationContext<Application>())
         start(SIDEWAYS)
         val view = generateSequence(listOf(activity.window.decorView)) { level ->
             level.flatMap { v -> if (v is android.view.ViewGroup) (0 until v.childCount).map(v::getChildAt) else emptyList() }.ifEmpty { null }
         }.flatten().first { it.javaClass.simpleName == "AndroidComposeView" }
+        // the window asks its own context, which may hold another manager than the app's: that one is switched on too
+        val own = screenReaderOn(view.context)
+        compose.waitForIdle()
         val provider = androidx.core.view.ViewCompat.getAccessibilityNodeProvider(view)
         assertTrue("the window has an accessibility tree", provider != null)
         val item = compose.onAllNodes(hasTestTag("drawer-new-chat")).fetchSemanticsNodes().single()
         val info = provider!!.createAccessibilityNodeInfo(item.id)
-        assertTrue("New chat in the list is in the accessibility tree; ${treeReport(provider, manager, item)}", info != null)
+        assertTrue("New chat in the list is in the accessibility tree; same manager ${own === manager}; ${treeReport(provider, own, item)}", info != null)
         val shown = android.graphics.Rect().also { info!!.getBoundsInScreen(it) }
         assertTrue("New chat in the list is ${shown.width()} px wide for TalkBack, not cut by the page: $shown", shown.width() > item.boundsInRoot.width * 0.9f)
+    }
+
+    /** a screen reader as TalkBack: on, touch exploration on, one service; off and on again, so that listeners hear it */
+    private fun screenReaderOn(context: android.content.Context): android.view.accessibility.AccessibilityManager {
+        val manager = context.getSystemService(android.content.Context.ACCESSIBILITY_SERVICE) as android.view.accessibility.AccessibilityManager
+        org.robolectric.Shadows.shadowOf(manager).apply {
+            setEnabledAccessibilityServiceList(listOf(android.accessibilityservice.AccessibilityServiceInfo()))
+            setTouchExplorationEnabled(true)
+            setEnabled(false)
+            setEnabled(true)
+        }
+        return manager
     }
 
     /** what TalkBack would get: how many nodes are in the tree, and every node at the item's place (in drawing order) */
