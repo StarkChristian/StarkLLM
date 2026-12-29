@@ -15,8 +15,16 @@ const BULLET = /^\s*[-*+•]\s+/;
 const NUMBERED = /^\s*\d{1,3}[.)]\s+/;
 const HEADING = /^\s*#{1,6}\s+/;
 const QUOTE = /^\s*>\s?/;
-const ENDS = /[.!?\u2026:;\u3002\uff01\uff1f\u061f]\s*$/u;
+const ENDS = /[.!?\u2026:;\u3002\uff01\uff1f\uff1a\uff1b\u061f\u06d4\u0964\u0965]\s*$/u;
 const CJK = /[\u3040-\u30ff\u3400-\u9fff]/u;
+const ARABIC_SCRIPT = /[\u0600-\u06ff]/u;
+
+/** The comma and the colon of a row's own writing: the full-width ones in Chinese and Japanese, the Arabic comma in Arabic script. */
+function marksOf(text) {
+  if (CJK.test(text)) return { comma: '\uff0c', colon: '\uff1a' };
+  if (ARABIC_SCRIPT.test(text)) return { comma: '\u060c ', colon: ': ' };
+  return { comma: ', ', colon: ': ' };
+}
 
 /** The cells of a table row, without the pipes at its ends. */
 function cellsOf(line) {
@@ -36,8 +44,9 @@ function rowSentence(names, cells) {
   const values = rest
     .map((cell, i) => (cell ? [names[i + 1], cell].filter(Boolean).join(' ') : ''))
     .filter(Boolean);
-  if (!label) return sentence(values.join(', '));
-  return sentence(values.length ? `${label}: ${values.join(', ')}` : label);
+  const { comma, colon } = marksOf(cells.join(' '));
+  if (!label) return sentence(values.join(comma));
+  return sentence(values.length ? `${label}${colon}${values.join(comma)}` : label);
 }
 
 /** The lines of a text, with tables, lists, headings and quotes as sentences. */

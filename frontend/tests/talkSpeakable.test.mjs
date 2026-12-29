@@ -2,9 +2,13 @@
 // The model is never asked for a shorter answer: every number, amount, date and IBAN must reach the voice as written.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { spokenText, spelledIban } from '../src/utils/speakable.js';
 import { speechParts } from '../src/utils/speech.js';
 import { partsOf } from '../src/utils/playParts.js';
+
+// answers in every UI language: tables (also right to left), lists, native digits, solar, Hijri and Japanese era dates
+const LANGUAGES = JSON.parse(fs.readFileSync(new URL('./fixtures/speakable-languages.json', import.meta.url), 'utf8'));
 
 const IBAN = /(?<![\p{L}\p{N}])[A-Z]{2}\d{2}(?:[ \u00a0]?[A-Z0-9]{4}){2,7}(?:[ \u00a0]?[A-Z0-9]{1,3})?(?![\p{L}\p{N}])/gu;
 const NUMBER = /\p{Nd}(?:[\p{Nd}.,:/'’\u066b\u066c-]*\p{Nd})?/gu;
@@ -76,7 +80,7 @@ test('a table row is one sentence with the names of its columns', () => {
   assert.match(said, /^Steuerbescheid 2025: Betrag 412,00 EUR, Fällig am 15\.12\.2026\.$/m);
   assert.match(said, /^Kontoführung: Betrag 6,90 EUR, Fällig am ab 01\.02\.2027\.$/m);
   assert.doesNotMatch(said, /Was, Betrag/, 'the first row names the columns and is not read on its own');
-  assert.equal(spokenText('| 項目 | 金額 |\n|---|---|\n| 税金 | 412ユーロ |'), '税金: 金額 412ユーロ。');
+  assert.equal(spokenText('| 項目 | 金額 |\n|---|---|\n| 税金 | 412ユーロ |'), '税金\uff1a金額 412ユーロ。', 'the colon of the writing');
   assert.equal(spokenText('| a | | c |\n|---|---|---|\n| x |  | 3 |'), 'x: c 3.', 'an empty cell is left out');
 });
 
@@ -97,7 +101,8 @@ test('an IBAN is spelled in its groups of four', () => {
 });
 
 test('while the answer is written, the parts already read never change', async () => {
-  for (const [name, answer] of Object.entries(ANSWERS)) {
+  const all = [...Object.entries(ANSWERS), ...Object.entries(LANGUAGES).flatMap(([l, list]) => list.map((a, i) => [`${l} ${i}`, a]))];
+  for (const [name, answer] of all) {
     const final = speechParts(spokenText(answer), 20, 60);
     for (let end = 1; end < answer.length; end += 1) {
       const now = speechParts(spokenText(answer.slice(0, end)), 20, 60);
@@ -109,4 +114,18 @@ test('while the answer is written, the parts already read never change', async (
   // the reader in Talk mode takes a part only when the next one has begun, or the answer is finished
   const parts = partsOf(() => ({ content: ANSWERS.table, writing: false }), new AbortController().signal);
   assert.equal(await parts(0), speechParts(spokenText(ANSWERS.table))[0]);
+});
+
+test('in every UI language every fact is said as written, and no sentence gets a second end mark', () => {
+  assert.deepEqual(Object.keys(LANGUAGES).sort(), ['ar', 'de', 'en', 'es', 'fa', 'fr', 'hi', 'id', 'it', 'ja', 'pt', 'ru', 'tr', 'zh']);
+  for (const [language, answers] of Object.entries(LANGUAGES)) {
+    for (const answer of answers) {
+      const said = assertFactsKept(answer);
+      assert.doesNotMatch(said, /[!?\u2026:;\u3002\uff01\uff1f\uff1a\u061f\u0964]\.$/mu, `${language}: ${said}`);
+      assert.doesNotMatch(said, /\*\*|\|/, `${language}: no marks of the formatting`);
+    }
+  }
+  const persian = spokenText(LANGUAGES.fa[0]).split('\n')[0];
+  assert.ok(persian.includes('\u060c '), 'a Persian row is joined with the Persian comma');
+  assert.match(spokenText(LANGUAGES.hi[1]), /\u0964$/m, 'a Hindi sentence keeps its own full stop');
 });
