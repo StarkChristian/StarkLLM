@@ -48,6 +48,7 @@
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.85em;
   background: var(--bg-primary, rgba(127, 127, 127, 0.08)); border: 1px solid var(--border-color, rgba(127, 127, 127, 0.3));
 }
+.commandParts { margin: 2px 0 4px; padding-left: 1.4em; font-size: 0.85em; overflow-wrap: anywhere; }
 .diff .add { color: #15803d; }
 .diff .del { color: #b91c1c; }
 .warn { color: #b45309; font-weight: 600; }

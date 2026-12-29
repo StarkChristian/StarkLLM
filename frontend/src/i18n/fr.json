@@ -1305,6 +1305,8 @@
   "This command deletes or throws away something.": "Cette commande supprime ou abandonne quelque chose.",
   "Do not run": "Ne pas exécuter",
   "Allow this command for the task": "Autoriser cette commande pour la tâche",
+  "Characters that cannot be seen are shown as {mark}.": "Les caractères invisibles sont affichés sous la forme {mark}.",
+  "This command has {count} parts:": "Cette commande comporte {count} parties :",
   "Run once": "Exécuter une fois",
   "StarkLLM wants to create the file {file}:": "StarkLLM veut créer le fichier {file} :",
   "StarkLLM wants to change the file {file}:": "StarkLLM veut modifier le fichier {file} :",

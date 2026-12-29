@@ -1304,6 +1304,8 @@
   "This command deletes or throws away something.": "यह कमांड कुछ हटाता या फेंकता है।",
   "Do not run": "न चलाएँ",
   "Allow this command for the task": "इस टास्क के लिए इस कमांड को अनुमति दें",
+  "Characters that cannot be seen are shown as {mark}.": "अदृश्य अक्षर {mark} के रूप में दिखाए जाते हैं।",
+  "This command has {count} parts:": "इस कमांड के {count} हिस्से हैं:",
   "Run once": "एक बार चलाएँ",
   "StarkLLM wants to create the file {file}:": "StarkLLM फ़ाइल {file} बनाना चाहता है:",
   "StarkLLM wants to change the file {file}:": "StarkLLM फ़ाइल {file} बदलना चाहता है:",

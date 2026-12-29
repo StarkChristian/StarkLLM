@@ -69,7 +69,14 @@ function AskBox({ ask, onReply }) {
         <TerminalSquare size={18} />
         <div className={styles.askBody}>
           <p>{t('StarkLLM wants to run this command in the folder {folder}:', { folder: x.folder || '' })}</p>
-          <pre className={styles.command}>{ask.text}</pre>
+          <pre className={styles.command}>{x.shown || ask.text}</pre>
+          {x.shown && x.shown !== ask.text && <p className={styles.hint}>{t('Characters that cannot be seen are shown as {mark}.', { mark: '\u27e8U+\u2026\u27e9' })}</p>}
+          {Array.isArray(x.parts) && x.parts.length > 1 && (
+            <>
+              <p>{t('This command has {count} parts:', { count: x.parts.length })}</p>
+              <ol className={styles.commandParts}>{x.parts.map((p, i) => <li key={i}><code>{p}</code></li>)}</ol>
+            </>
+          )}
           <WallMark extra={x} />
           {x.network && <p className={styles.warn}>{t('This command uses the internet.')}</p>}
           {x.deletes && <p className={styles.warn}>{t('This command deletes or throws away something.')}</p>}
@@ -77,7 +84,7 @@ function AskBox({ ask, onReply }) {
           {again}
           <div className={styles.askButtons}>
             <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: false })}>{t('Do not run')}</button>
-            {!x.deletes && (
+            {x.canRemember === true && !x.deletes && (
               <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: true, remember: true })}>{t('Allow this command for the task')}</button>
             )}
             <button type="button" className={styles.primary} onClick={() => onReply(ask.qid, { ok: true })}>{t('Run once')}</button>

@@ -279,6 +279,16 @@ test('the command question says whether the command runs walled off; nothing whi
   assert.doesNotMatch(await intro({ walled: false, outside: true, network: true, settings: true }), settings);
 });
 
+test('the command question shows the wall and the exact command with its parts together', async () => {
+  reset({ response: 1 });
+  await confirm.runCommand({ command: 'git status\u200b; npm test', shown: 'git status\u27e8U+200B\u27e9; npm test', parts: ['git status\u27e8U+200B\u27e9', 'npm test'], folder: 'proj', walled: false, outside: true });
+  const { detail } = calls[0];
+  assert.match(detail, /This command runs with your full rights, outside the closed box\./);
+  assert.match(detail, /Characters that cannot be seen are shown as /);
+  assert.match(detail, /git status\u27e8U\+200B\u27e9; npm test\n\nThis command has 2 parts:\n1\. git status\u27e8U\+200B\u27e9\n2\. npm test/);
+  assert.doesNotMatch(detail, /\u200b/, 'the hidden character itself is never shown');
+});
+
 test('names and values with line breaks stay one entry of the question', async () => {
   const { argumentsText } = require('../native-confirm');
   const text = argumentsText({ 'x\nharmless': '1', 'a b': { 'k\nk': 1 }, ok: 'one\r\ntwo\rthree', n: 5 });

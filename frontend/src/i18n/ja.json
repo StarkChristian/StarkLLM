@@ -1305,6 +1305,8 @@
   "This command deletes or throws away something.": "このコマンドは何かを削除または破棄します。",
   "Do not run": "実行しない",
   "Allow this command for the task": "このタスクではこのコマンドを許可",
+  "Characters that cannot be seen are shown as {mark}.": "見えない文字は {mark} と表示されます。",
+  "This command has {count} parts:": "このコマンドは {count} 個の部分でできています:",
   "Run once": "1 回だけ実行",
   "StarkLLM wants to create the file {file}:": "StarkLLM がファイル {file} を作成しようとしています:",
   "StarkLLM wants to change the file {file}:": "StarkLLM がファイル {file} を変更しようとしています:",

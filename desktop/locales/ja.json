@@ -266,6 +266,8 @@
   "Use the changed tools of {server}?": "{server} の変更されたツールを使いますか？",
   "These tools changed since you last looked at them. They stay off until you turn them on.": "これらのツールは前回ご覧になった後に変更されました。オンにするまではオフのままです。",
   "Run this command?": "このコマンドを実行しますか？",
+  "Characters that cannot be seen are shown as {mark}.": "見えない文字は {mark} と表示されます。",
+  "This command has {count} parts:": "このコマンドは {count} 個の部分でできています:",
   "The task assistant wants to run this in the folder {folder}. It runs with your rights.": "タスクアシスタントがフォルダー {folder} でこれを実行しようとしています。ご自身の権限で実行されます。",
   "It uses the internet.": "インターネットを使用します。",
   "It deletes or throws away work.": "作業内容を削除または破棄します。",

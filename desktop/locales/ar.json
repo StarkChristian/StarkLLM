@@ -266,6 +266,8 @@
   "Use the changed tools of {server}?": "هل تريد استخدام أدوات {server} التي تغيّرت؟",
   "These tools changed since you last looked at them. They stay off until you turn them on.": "تغيّرت هذه الأدوات منذ آخر مرة اطّلعت عليها. تبقى متوقفة حتى تشغّلها.",
   "Run this command?": "هل تريد تشغيل هذا الأمر؟",
+  "Characters that cannot be seen are shown as {mark}.": "تُعرض الأحرف غير المرئية على شكل {mark}.",
+  "This command has {count} parts:": "يتكون هذا الأمر من {count} أجزاء:",
   "The task assistant wants to run this in the folder {folder}. It runs with your rights.": "يريد مساعد المهام تشغيل هذا في المجلد {folder}. يعمل بصلاحياتك.",
   "It uses the internet.": "يستخدم الإنترنت.",
   "It deletes or throws away work.": "يحذف عملًا أو يتخلّص منه.",
