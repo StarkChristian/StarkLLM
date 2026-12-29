@@ -38,7 +38,8 @@ test('the catalog is valid: pinned versions, every UI language, tiers, no 0.0.0.
       assert.ok(core.text(e.description, lang, catalog.texts), `${e.id} description ${lang}`);
       for (const f of core.formFor(e, lang, catalog.texts)) assert.ok(f.label, `${e.id}.${f.id} label ${lang}`);
     }
-    if (['npm', 'uv'].includes(e.package.runtime)) assert.match(e.package.version, core.EXACT_VERSION, e.id);
+    // a planned entry (shown, not installable) has no package yet
+    if (['npm', 'uv'].includes((e.package || {}).runtime)) assert.match(e.package.version, core.EXACT_VERSION, e.id);
   }
 });
 
@@ -662,6 +663,121 @@ test('the desktop app fills the path before the call and names the folders to th
 });
 
 // ── other systems than Windows ──
+test('the Connections page gets every entry with where it works; one of another system is marked, not hidden', () => {
+  const onMac = core.catalogView(catalog, 'en', 'darwin', { all: true });
+  assert.equal(onMac.length, catalog.entries.length, 'all entries, also those for Windows only');
+  const word = onMac.find((e) => e.id === 'word');
+  assert.equal(word.here, false);
+  assert.deepEqual(word.marks, { windows: 'yes', mac: 'no', phone: 'later' });
+  const files = onMac.find((e) => e.id === 'files');
+  assert.equal(files.here, true);
+  assert.deepEqual(files.marks, { windows: 'yes', mac: 'later', phone: 'later' }, 'a program connection: later on the Mac');
+  assert.equal(files.source, 'npmjs.com');
+  assert.equal(onMac.find((e) => e.id === 'zotero').source, 'pypi.org');
+  assert.equal(onMac.find((e) => e.id === 'obs').source, '', 'built in: nothing is downloaded');
+  const obsidian = onMac.find((e) => e.id === 'obsidian');
+  assert.deepEqual([obsidian.startsProgram, obsidian.marks.mac, obsidian.source], [false, 'yes', ''], 'a connection to an address works on the Mac now');
+  assert.equal(core.catalogView(catalog, 'en', 'darwin', { all: true, macPrograms: true }).find((e) => e.id === 'files').marks.mac, 'yes');
+  assert.ok(core.catalogView(catalog, 'en', 'darwin').every((e) => e.here), 'without all: only what works here, as before');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'connections.js'), 'utf8');
+  assert.match(src, /core\.catalogView\(cat\(\), .{0,80}\{ all: true, macPrograms: featureOn\('programConnections', 'darwin'\) \}\)/);
+  assert.match(src, /if \(!entry \|\| entry\.status !== 'ready' \|\| !core\.onPlatform\(entry\)\) return \{ error: 'unknown' \};/, 'one of another system cannot be installed here');
+});
+
+test('Time, Paperless-ngx and Nextcloud: what each may do; MarkItDown and Docling are shown, not installable', () => {
+  const tier = (id, tool) => core.tierOf(entry(id), tool);
+  // Time: three tools that read the clock; StarkLLM names the zone at each start
+  assert.equal(entry('time').package.timezoneArg, '--local-timezone');
+  for (const t of ['get_current_time', 'convert_time', 'get_time_ago']) assert.equal(tier('time', t), 'read');
+  assert.equal(tier('time', 'set_time'), 'exec', 'a tool it does not have yet: asked');
+  assert.equal(entry('time').network, 'offline');
+  // Paperless-ngx: the "organize" set of its tools only; changes locked until ticked, deleting, mail and sharing ask
+  const pl = entry('paperless-ngx');
+  assert.equal(pl.env.PAPERLESS_PROFILE, 'organize');
+  assert.ok(pl.readOnlyByDefault);
+  assert.equal(tier('paperless-ngx', 'search_documents'), 'read');
+  assert.equal(tier('paperless-ngx', 'get_document_content'), 'read');
+  assert.equal(tier('paperless-ngx', 'post_document'), 'write');
+  assert.equal(tier('paperless-ngx', 'update_document'), 'write');
+  for (const t of ['delete_document', 'empty_trash', 'email_document', 'create_share_link', 'update_mail_account', 'update_workflow', 'edit_tags_bulk']) {
+    assert.equal(tier('paperless-ngx', t), 'exec', t);
+  }
+  assert.equal(tier('paperless-ngx', 'get_document_ai_suggestions'), 'blocked', 'its text would go to the AI of Paperless');
+  // the token goes to the environment; the address must be on the home network
+  const ok = core.applyForm(pl, { url: 'http://192.168.1.30:8000', token: 'pl-token' });
+  assert.ok(ok.ok, JSON.stringify(ok.errors));
+  assert.equal(ok.env.PAPERLESS_URL, 'http://192.168.1.30:8000');
+  assert.deepEqual(ok.secretEnv, { PAPERLESS_API_KEY: 'token' });
+  assert.ok(!JSON.stringify(ok.args).includes('pl-token') && !JSON.stringify(ok.env).includes('pl-token'));
+  assert.equal(core.applyForm(pl, { url: 'https://paperless.example.com', token: 'x' }).errors[0].error, 'not-local');
+  // Nextcloud: stdio and the six apps; the app password goes to the environment
+  const nc = entry('nextcloud');
+  assert.deepEqual(nc.args.slice(0, 3), ['run', '--transport', 'stdio']);
+  assert.deepEqual(nc.args.filter((a, i) => nc.args[i - 1] === '--enable-app'), ['notes', 'calendar', 'contacts', 'webdav', 'deck', 'tables']);
+  const nf = core.applyForm(nc, { url: 'http://nextcloud.local', user: 'anna', password: 'app-pass' });
+  assert.ok(nf.ok, JSON.stringify(nf.errors));
+  assert.deepEqual(nf.secretEnv, { NEXTCLOUD_PASSWORD: 'password' });
+  assert.equal(nf.env.NEXTCLOUD_USERNAME, 'anna');
+  assert.equal(tier('nextcloud', 'nc_webdav_read_file'), 'read');
+  assert.equal(tier('nextcloud', 'nc_calendar_get_upcoming_events'), 'read');
+  assert.equal(tier('nextcloud', 'deck_get_board_overview'), 'read');
+  assert.equal(tier('nextcloud', 'nc_notes_create_note'), 'write');
+  assert.equal(tier('nextcloud', 'deck_undo_delete_board'), 'write', 'its exact name wins over *delete*');
+  for (const t of ['nc_notes_delete_note', 'nc_webdav_delete_resource', 'nc_share_create_public_link', 'nc_calendar_create_meeting', 'deck_assign_user_to_card']) {
+    assert.equal(tier('nextcloud', t), 'exec', t);
+  }
+  // planned: on the page, without an install button
+  for (const id of ['markitdown', 'docling']) {
+    assert.equal(entry(id).status, 'planned', id);
+    assert.deepEqual(core.platformMarks(entry(id), { macPrograms: true }), { windows: 'later', mac: 'later', phone: 'later' }, id);
+  }
+  const view = core.catalogView(catalog, 'de', 'win32', { all: true });
+  assert.ok(['time', 'paperless-ngx', 'nextcloud', 'markitdown', 'docling'].every((id) => view.some((e) => e.id === id)));
+  assert.equal(view.find((e) => e.id === 'time').name, 'Uhrzeit und Zeitzonen');
+});
+
+test('the time zone flag of an entry is a plain flag', () => {
+  const bad = (value) => { const c = JSON.parse(JSON.stringify(catalog)); c.entries.find((e) => e.id === 'time').package.timezoneArg = value; return core.validateCatalog(c); };
+  assert.deepEqual(bad('--local-timezone'), []);
+  for (const v of ['--tz=Europe/Berlin', '-t', '--local-timezone; calc', '']) assert.ok(bad(v).some((m) => /time: timezoneArg/.test(m)), v);
+  // the launch gets the zone at each start (connections.js)
+  const src = fs.readFileSync(path.join(__dirname, '..', 'connections.js'), 'utf8');
+  assert.match(src, /localTimezone\.withTimezone\(runtimes\.launchCommand\(entry, paths\), entry\)/);
+});
+
+test('argument rules are checked with the catalog and kept with an installed connection', () => {
+  const rule = [{ tool: 'read_*', arg: 'path', allow: 'file-in-folders', as: 'path' }];
+  const withRule = (id, r) => { const c = JSON.parse(JSON.stringify(catalog)); c.entries.find((e) => e.id === id).argRules = r; return core.validateCatalog(c); };
+  assert.deepEqual(withRule('files', rule), [], 'Files has a folder field');
+  assert.ok(withRule('time', rule).some((m) => /time: argRules read_\*\.path: file-in-folders needs a folder field/.test(m)));
+  assert.ok(withRule('files', [{ ...rule[0], allow: 'web' }]).some((m) => /files: argRules/.test(m)));
+  const src = fs.readFileSync(path.join(__dirname, '..', 'connections.js'), 'utf8');
+  assert.match(src, /\.\.\.\(entry\.argRules \? \{ argRules: entry\.argRules \} : \{\}\)/);
+});
+
+test('every entry names its systems and its tags; blocked online services are named in every language', () => {
+  for (const e of catalog.entries) {
+    assert.ok(Array.isArray(e.platforms) && e.platforms.length, `${e.id}: platforms`);
+    assert.ok(e.tags.length && e.tags.every((t) => core.TAGS.includes(t)), `${e.id}: tags`);
+  }
+  const bad = (change) => { const c = JSON.parse(JSON.stringify(catalog)); change(c.entries.find((e) => e.id === 'zotero')); return core.validateCatalog(c); };
+  assert.ok(bad((e) => { delete e.platforms; }).some((m) => /zotero: platforms/.test(m)), 'no platforms: an error');
+  assert.ok(bad((e) => { e.tags = []; }).some((m) => /zotero: tags/.test(m)));
+  assert.ok(bad((e) => { e.tags = ['pdf', 'pdf']; }).some((m) => /zotero: tags/.test(m)), 'twice');
+  assert.ok(bad((e) => { e.tags = ['letters-and-more']; }).some((m) => /zotero: tags/.test(m)), 'a word that is not in the list');
+  assert.ok(bad((e) => { e.blockedTools = []; }).some((m) => /zotero: blockedOnline/.test(m)), 'blocked services need blocked tools');
+  assert.ok(bad((e) => { e.blockedOnline = { en: 'x', de: 'y' }; }).some((m) => /zotero: blockedOnline/.test(m)), 'every language');
+  // the page gets the tags and the blocked services in its language
+  const fa = core.catalogView(catalog, 'fa', 'win32', { all: true });
+  const blender = fa.find((e) => e.id === 'blender');
+  assert.deepEqual(blender.tags, ['3d', 'images']);
+  assert.equal(blender.blockedOnline, catalog.entries.find((e) => e.id === 'blender').blockedOnline.fa);
+  assert.equal(fa.find((e) => e.id === 'zotero').blockedOnline, 'scite');
+  assert.equal(fa.find((e) => e.id === 'obsidian').blockedOnline, '', 'nothing blocked online: nothing said');
+  // only entries that block online tools name them
+  for (const e of catalog.entries.filter((x) => x.blockedOnline)) assert.ok(e.blockedTools.length, e.id);
+});
+
 test('entries for Windows programs are offered on Windows only', () => {
   const ids = (platform) => core.catalogView(catalog, 'en', platform).map((e) => e.id);
   assert.deepEqual(ids('win32'), catalog.entries.map((e) => e.id), 'Windows shows everything');

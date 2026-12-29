@@ -254,6 +254,41 @@ test('changed tools are used again only after the yes in the dialog, which shows
   await invoke('mcp:remove', id);
 });
 
+test('the command question says whether the command runs walled off; nothing while the wall is switched off', async () => {
+  const q = { command: 'npm test', folder: 'proj' };
+  const intro = async (extra) => { reset({ response: 1 }); await confirm.runCommand({ ...q, ...extra }); return calls[0].detail; };
+  assert.doesNotMatch(await intro({}), /walled off/);
+  assert.match(await intro({}), /in the folder proj\. It runs with your rights\./);
+  assert.match(await intro({ walled: false }), /It runs with your rights\./, 'not walled off: it does');
+  assert.doesNotMatch(await intro({ walled: true }), /your rights/, 'walled off: it does not run with all of them');
+  assert.match(await intro({ walled: true }), /in the folder proj\. It runs walled off, with limited rights\.\n/);
+  assert.match(await intro({ walled: true }), /^The task assistant wants to run this in the folder proj\. It runs walled off/);
+  assert.match(await intro({ walled: true }), /Runs walled off: only this folder, no internet\nThis command can change only the files in this folder\. It cannot see/);
+  assert.match(await intro({ walled: true, network: true }), /with internet\n.*because you said yes for this command/);
+  assert.match(await intro({ walled: false }), /Not walled off on this computer\nThis computer cannot wall off commands/);
+  // this computer has the wall, but the command cannot run in it
+  const outside = await intro({ walled: false, outside: true });
+  assert.match(outside, /It runs with your rights\./);
+  assert.match(outside, /Not walled off: runs with your full rights\nThis command runs with your full rights, outside the closed box\./);
+  assert.doesNotMatch(outside, /This computer cannot wall off/);
+  // the Windows wall with the internet: it can also read Windows settings; offline or on another wall nothing is added
+  const settings = /With the internet, this command can also read Windows settings and your environment variables\./;
+  assert.match(await intro({ walled: true, network: true, settings: true }), settings);
+  assert.doesNotMatch(await intro({ walled: true, network: false, settings: true }), settings);
+  assert.doesNotMatch(await intro({ walled: true, network: true }), settings);
+  assert.doesNotMatch(await intro({ walled: false, outside: true, network: true, settings: true }), settings);
+});
+
+test('the command question shows the wall and the exact command with its parts together', async () => {
+  reset({ response: 1 });
+  await confirm.runCommand({ command: 'git status\u200b; npm test', shown: 'git status\u27e8U+200B\u27e9; npm test', parts: ['git status\u27e8U+200B\u27e9', 'npm test'], folder: 'proj', walled: false, outside: true });
+  const { detail } = calls[0];
+  assert.match(detail, /This command runs with your full rights, outside the closed box\./);
+  assert.match(detail, /Characters that cannot be seen are shown as /);
+  assert.match(detail, /git status\u27e8U\+200B\u27e9; npm test\n\nThis command has 2 parts:\n1\. git status\u27e8U\+200B\u27e9\n2\. npm test/);
+  assert.doesNotMatch(detail, /\u200b/, 'the hidden character itself is never shown');
+});
+
 test('names and values with line breaks stay one entry of the question', async () => {
   const { argumentsText } = require('../native-confirm');
   const text = argumentsText({ 'x\nharmless': '1', 'a b': { 'k\nk': 1 }, ok: 'one\r\ntwo\rthree', n: 5 });
@@ -295,6 +330,36 @@ test('a connection gets only folders of the folder dialog, and asks before it ma
   assert.equal(calls.length, 1);
   assert.ok(calls[0].detail.includes(folder));
   assert.equal((await invoke('connections:install', 'files', { folder: typed, allowWrite: true }, { lang: 'en' })).error, 'invalid');
+});
+
+test('every other installation of the Connections page asks too: publisher, not StarkLLM, what is downloaded from where', async () => {
+  const runtimes = require('../runtimes');
+  const p = runtimes.runtimePaths({ resourcesPath: path.join(userData, 'none'), userData });
+  for (const f of [p.node, p.npmCli]) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, ''); }
+  const folder = path.join(userData, 'chosen-read');
+  picked = folder;
+  assert.deepEqual(await invoke('connections:pick-folder'), { path: folder });
+  picked = '';
+  reset({ response: 1 });
+  const before = mcp.readServers().length;
+  assert.deepEqual(await invoke('connections:install', 'files', { folder, allowWrite: false }, { lang: 'en' }), { error: 'cancelled' });
+  assert.equal(calls.length, 1, 'read-only, and still asked');
+  assert.equal(mcp.readServers().length, before, 'nothing was installed');
+  const { message, detail } = calls[0];
+  assert.match(message, /^Install Files \(chosen folders\)\?$/);
+  assert.match(detail, /comes from Model Context Protocol \(LF Projects\), not from StarkLLM\. Its tools stay off until you turn them on/);
+  assert.match(detail, /Download: @modelcontextprotocol\/server-filesystem \d[\w.]* from npmjs\.com/);
+  assert.ok(detail.includes(folder));
+  // the built-in connector and a connection to an address say what they are, and nothing is downloaded
+  reset({ response: 1 });
+  await confirm.installEntry({ name: 'OBS Studio', publisher: 'StarkLLM (built-in connector)', pkg: '', source: '', builtin: true });
+  assert.match(calls[0].detail, /^OBS Studio is part of StarkLLM\./);
+  assert.doesNotMatch(calls[0].detail, /Download|not from StarkLLM/);
+  reset({ response: 1 });
+  await confirm.installEntry({ name: 'Obsidian', publisher: 'Local REST API plugin', pkg: '', source: '', address: 'https://127.0.0.1:27124/mcp/' });
+  assert.match(calls[0].detail, /Nothing is downloaded: StarkLLM connects to the address below\.\nAddress: https:\/\/127\.0\.0\.1:27124\/mcp\//);
+  const src = fs.readFileSync(path.join(__dirname, '..', 'connections.js'), 'utf8');
+  assert.match(src, /\} else \{[\s\S]{0,700}confirm\.installEntry\(/, 'every branch of the installation asks');
 });
 
 function storedZip(files) {

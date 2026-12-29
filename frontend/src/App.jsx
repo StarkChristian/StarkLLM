@@ -20,6 +20,7 @@ import LoginSignup from './components/LoginSignup';
 import { renewSession } from './utils/renewSession';
 import { createSessionEnd } from './utils/sessionEnd';
 import KnowledgeBase from './components/KnowledgeBase';
+import ConnectionsDirectory from './components/ConnectionsDirectory';
 import Dashboard from './components/Dashboard';
 import Inbox from './components/Inbox';
 import Settings from './components/Settings';
@@ -1792,7 +1793,7 @@ export default function App() {
   useEffect(() => { setNavOpen(false); }, [activeChatId, activeWorkspace?.id, showWsModal, showHousehold, showDocManager, showMemoryManager, showModelHub, showStudio, showGlobalSearch]);
 
   // ── Help of the page on screen: the "?" of the top bar and F1 (frontend/help/features.json) ──
-  const PAGE_HELP = { dashboard: ['dashboard#overview', t('Dashboard')], inbox: ['inbox-deadlines#inbox', t('Inbox')], chat: ['chat#ask', t('Chat')], 'knowledge-base': ['knowledge-base#kb', t('Knowledge Base')] };
+  const PAGE_HELP = { dashboard: ['dashboard#overview', t('Dashboard')], inbox: ['inbox-deadlines#inbox', t('Inbox')], chat: ['chat#ask', t('Chat')], 'knowledge-base': ['knowledge-base#kb', t('Knowledge Base')], connections: ['connections#connections', t('Connections')] };
   const [pageHelp, pageHelpLabel] = activeView === 'settings'
     ? [settingsShown ? helpTopicOf(`settings.${settingsShown}`) : '', t('Settings')]
     : PAGE_HELP[activeView] || ['', ''];
@@ -1920,8 +1921,12 @@ export default function App() {
           <KnowledgeBase token={token} />
         )}
 
+        {activeView === 'connections' && (
+          <ConnectionsDirectory onOpenSettings={(section) => { setSettingsSection(section); setSettingsKey((k) => k + 1); setActiveView('settings'); }} />
+        )}
+
         {activeView === 'settings' && (
-          <Settings key={settingsKey} section={settingsSection} onShown={setSettingsShown} onNavigate={() => setNavOpen(false)} onLeave={() => { setNavOpen(false); setActiveView(viewBeforeSettings.current); }} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} onModel={(m) => chooseModel(m, { saved: true })} />
+          <Settings key={settingsKey} section={settingsSection} onOpenView={setActiveView} onShown={setSettingsShown} onNavigate={() => setNavOpen(false)} onLeave={() => { setNavOpen(false); setActiveView(viewBeforeSettings.current); }} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} onModel={(m) => chooseModel(m, { saved: true })} />
         )}
 
         {activeView === 'chat' && (

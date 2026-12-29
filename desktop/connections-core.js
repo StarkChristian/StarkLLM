@@ -3,16 +3,19 @@
 // listens on every network interface. No Electron here: desktop/test/connections.test.js tests all of it.
 const fs = require('fs');
 const path = require('path');
+const argRules = require('./arg-rules');
 const crypto = require('crypto');
 const { classify, hostOf } = require('./netguard');
 
 const LANGS = ['en', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'hi', 'id', 'tr', 'zh', 'ja', 'ar', 'fa']; // the UI languages (frontend/src/i18n)
 const TIERS = ['read', 'write', 'exec'];
 const FIELD_KINDS = ['folder', 'secret', 'url', 'text', 'number', 'checkbox'];
-const CATEGORIES = ['files', 'notes', 'research', 'home', '3d', 'images', 'video', 'developer', 'office', 'system', 'bundle'];
+const CATEGORIES = ['files', 'documents', 'notes', 'research', 'mail', 'calendar', 'home', 'automation', '3d', 'images', 'video', 'developer', 'office', 'system', 'bundle'];
+// words of the search on the Connections page (the page has them in every language): what an entry is for
+const TAGS = ['documents', 'pdf', 'letters', 'folders', 'mail', 'calendar', 'notes', 'research', 'photos', 'images', 'video', '3d', 'spreadsheets', 'office', 'code', 'smart-home', 'automation', 'screen'];
 const NETWORK = ['offline', 'lan', 'cloud'];
 const RUNTIMES = ['npm', 'uv', 'builtin', 'none'];
-const PLATFORMS = ['win32', 'darwin', 'linux']; // an entry with "platforms" is offered only there
+const PLATFORMS = ['win32', 'darwin', 'linux']; // every entry names the systems it is offered on
 const CATALOG_FILE = path.join(__dirname, 'connections', 'catalog.json');
 const CONNECTORS_DIR = path.join(__dirname, 'connectors');
 // an exact version: 1.2.3, 2026.11.27, 1.0.0-rc.1 (no ranges, no "latest")
@@ -101,7 +104,10 @@ function validateCatalog(cat) {
     if (e.lastUpdate && !/^\d{4}-\d{2}-\d{2}$/.test(e.lastUpdate)) err(id, 'lastUpdate is YYYY-MM-DD');
     if (e.needsApp != null && !isLocalized(e.needsApp, texts)) err(id, 'needsApp needs six languages');
     for (const s of e.steps || []) if (!isLocalized(s, texts)) err(id, 'a step needs six languages');
-    if (e.platforms !== undefined && (!Array.isArray(e.platforms) || !e.platforms.length || e.platforms.some((p) => !PLATFORMS.includes(p)))) err(id, 'platforms');
+    if (!Array.isArray(e.platforms) || !e.platforms.length || e.platforms.some((p) => !PLATFORMS.includes(p))) err(id, 'platforms');
+    if (!Array.isArray(e.tags) || !e.tags.length || e.tags.some((t) => !TAGS.includes(t)) || new Set(e.tags).size !== e.tags.length) err(id, 'tags');
+    // the online services that its blocked tools would use: the page says that they cannot be turned on
+    if (e.blockedOnline != null && (!isLocalized(e.blockedOnline, texts) || !(e.blockedTools || []).length)) err(id, 'blockedOnline needs blocked tools and every language');
     if (e.advanced && !isLocalized(e.advancedWarning, texts)) err(id, 'an advanced entry needs a warning in six languages');
     if (e.status === 'planned') continue;
     const p = e.package || {};
@@ -113,6 +119,8 @@ function validateCatalog(cat) {
       if (p.python && !/^3\.\d{1,2}$/.test(p.python)) err(id, 'python version');
       if (p.runtime === 'uv' && !p.python) err(id, 'uv packages name their Python version');
       for (const k of ['pythonEnv', 'dataDirEnv']) if (p[k] && !/^[A-Z_][A-Z0-9_]{0,63}$/.test(p[k])) err(id, `${k} must be a variable name`);
+      // the flag that gets the time zone of this PC at each start (local-timezone.js)
+      if (p.timezoneArg != null && !/^--[a-z][a-z-]{1,40}$/.test(p.timezoneArg)) err(id, 'timezoneArg is a flag such as --local-timezone');
     }
     if (p.runtime === 'builtin' && (!p.script || !/^[\w.-]+\.js$/.test(p.script) || !fs.existsSync(path.join(CONNECTORS_DIR, p.script)))) err(id, 'builtin script missing');
     for (const s of p.setup || []) if (!Array.isArray(s) || s.some((a) => typeof a !== 'string' || /[{}]/.test(a))) err(id, 'setup steps are fixed argument lists');
@@ -161,6 +169,8 @@ function validateCatalog(cat) {
     if (!TIERS.includes(e.defaultTier)) err(id, 'defaultTier');
     if (!Array.isArray(e.blockedTools)) err(id, 'blockedTools must be a list');
     if (!Array.isArray(e.untrustedOutput)) err(id, 'untrustedOutput must be a list');
+    // rules for single arguments (arg-rules.js): a file inside the chosen folders, nothing else
+    for (const m of argRules.checkRules(e)) err(id, m);
   }
   return errors;
 }
@@ -311,16 +321,40 @@ const onPlatform = (entry, platform = process.platform) => !entry.platforms || e
 // true for an entry that downloads or starts a program; false for one that only talks to an address
 const startsProgram = (entry) => entry.transport === 'stdio' || ['npm', 'uv', 'builtin'].includes((entry.package || {}).runtime);
 
-// the catalog as the Settings page shows it, in one language
-function catalogView(cat, lang = 'en', platform = process.platform) {
+// Where an entry works, for the marks of the Connections page: 'yes' (now), 'later' or 'no'. A connection that starts a
+// program works on a Mac only once those are switched on there (platform-features.js); the phone uses the connections of
+// the computer later (docs/connections.md, "The iPhone app").
+function platformMarks(entry, { macPrograms = false } = {}) {
+  // a planned entry works nowhere yet: "later" where it is meant to come
+  if (entry.status === 'planned') {
+    const later = (p) => (onPlatform(entry, p) ? 'later' : 'no');
+    return { windows: later('win32'), mac: later('darwin'), phone: 'later' };
+  }
+  const mac = !onPlatform(entry, 'darwin') ? 'no' : startsProgram(entry) && !macPrograms ? 'later' : 'yes';
+  return { windows: onPlatform(entry, 'win32') ? 'yes' : 'no', mac, phone: 'later' };
+}
+
+// where the program of an entry is downloaded from when it is installed ('' when nothing is downloaded)
+const SOURCES = { npm: 'npmjs.com', uv: 'pypi.org' };
+const sourceOf = (entry) => SOURCES[(entry.package || {}).runtime] || '';
+
+// the catalog as the Connections page shows it, in one language. all: also the entries of other systems, marked with
+// here: false (they cannot be installed here)
+function catalogView(cat, lang = 'en', platform = process.platform, { all = false, macPrograms = false } = {}) {
   const texts = cat.texts || {};
-  return cat.entries.filter((e) => onPlatform(e, platform)).map((e) => ({
+  return cat.entries.filter((e) => all || onPlatform(e, platform)).map((e) => ({
     id: e.id,
+    here: onPlatform(e, platform),
+    marks: platformMarks(e, { macPrograms }),
+    startsProgram: startsProgram(e),
+    source: sourceOf(e),
     status: e.status,
     advanced: Boolean(e.advanced),
     name: text(e.name, lang, texts),
     description: text(e.description, lang, texts),
     category: e.category,
+    tags: [...(e.tags || [])],
+    blockedOnline: e.blockedOnline ? text(e.blockedOnline, lang, texts) : '',
     publisher: e.publisher,
     license: e.license,
     lastUpdate: e.lastUpdate || '',
@@ -393,8 +427,8 @@ function missingArgsText(tool, missing, roots) {
 }
 
 module.exports = {
-  LANGS, TIERS, FIELD_KINDS, CATALOG_FILE, EXACT_VERSION,
+  LANGS, TIERS, FIELD_KINDS, TAGS, CATALOG_FILE, EXACT_VERSION,
   loadCatalog, validateCatalog, text, formFor, applyForm, checkUrl, checkBinding,
-  tierOf, guessTier, isUntrustedOutput, hashTool, pinTools, pinned, pinnedTexts, toolText, comparePins, canonical, catalogView, onPlatform, startsProgram, glob,
+  tierOf, guessTier, isUntrustedOutput, hashTool, pinTools, pinned, pinnedTexts, toolText, comparePins, canonical, catalogView, platformMarks, sourceOf, onPlatform, startsProgram, glob,
   rootsOf, fillToolArgs, confirmArg, missingArgsText, PATH_ARGS,
 };
