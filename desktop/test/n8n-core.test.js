@@ -56,7 +56,8 @@ test('the tools the assistant gets fit the engine (description < 600, schema < 3
     assert.match(`ext__n8n__${t.name}`, /^ext__[a-z0-9-]{1,40}__[A-Za-z0-9_.-]{1,64}$/);
   }
   const confirm = all.filter((t) => t.mode === 'confirm').map((t) => t.name).sort();
-  assert.deepStrictEqual(confirm, ['activate_workflow', 'delete_workflow'], 'only activate and delete ask (restore is the undo; owner, 12 Dec 2026)');
+  // restore is the undo (owner, 12 Dec 2026); runs and test runs ask every time (owner, 26 Dec 2026, for 2.9.2)
+  assert.deepStrictEqual(confirm, ['activate_workflow', 'delete_workflow', 'run_workflow', 'test_workflow']);
   // an older n8n with the first MCP tools only
   const old = core.toolsFor(['search_workflows', 'get_workflow_details', 'execute_workflow'].map((name) => ({ name }))).map((t) => t.name);
   assert.deepStrictEqual(old, ['list_workflows', 'get_workflow', 'list_backups']);
@@ -190,6 +191,18 @@ test('test run and manual run: read back until they ended; a manual run never ru
   assert.strictEqual(need.needsInput, true);
   assert.match(need.text, /needs sample data for: Fetch/);
   assert.ok(!s.fake.calls.slice(n).some((x) => x.name === 'test_workflow'));
+  // the call's test data never takes the place of StarkLLM's: an empty pinData still gets n8n's list, and the nodes it
+  // names get StarkLLM's data on top of the call's
+  for (const pinData of [{}, { Start: [{ json: { real: true } }] }]) {
+    const k = s.fake.calls.length;
+    const again = await c.run('test_workflow', { workflowId: 'wf0001', pinData });
+    assert.strictEqual(again.needsInput, true, JSON.stringify(pinData));
+    assert.ok(s.fake.calls.slice(k).some((x) => x.name === 'prepare_workflow_pin_data'));
+    assert.ok(!s.fake.calls.slice(k).some((x) => x.name === 'test_workflow'));
+  }
+  const given = await c.run('test_workflow', { workflowId: 'wf0001', pinData: { Fetch: [{ json: { body: 'x' } }], Start: [{ json: { real: true } }], Hello: [{ json: { a: 1 } }] } });
+  assert.strictEqual(given.verified, true);
+  assert.deepStrictEqual(lastCall(s.fake, 'test_workflow').args.pinData, { Fetch: [{ json: { body: 'x' } }], Start: [{ json: {} }], Hello: [{ json: { a: 1 } }] });
 });
 
 test('activate and deactivate are read back; a refused activation is reported as not on', async (t) => {

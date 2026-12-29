@@ -4,7 +4,7 @@ summary: Cambie el tema de color y el tamaño del texto, muestre u oculte a Lucy
 keywords: tema, temas, color, colores, modo oscuro, modo claro, alto contraste, tamaño de fuente, tamaño del texto, letra grande, Lucy, idioma, idioma de la interfaz, traducción, calendario, hégira solar, fecha persa, hégira, gregoriano, de derecha a izquierda
 ---
 
-Puede cambiar el aspecto de StarkLLM y el idioma en que le habla. Sus preferencias se guardan en este PC.
+Puede cambiar el aspecto de StarkLLM y el idioma en que le habla. Sus preferencias se guardan en este ordenador.
 
 ## Temas y tamaño del texto {#themes}
 

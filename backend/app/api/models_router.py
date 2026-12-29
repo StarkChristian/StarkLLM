@@ -25,7 +25,7 @@ from app.services import model_choice, model_fit, model_languages, model_list, o
 # Every route here lists, downloads or deletes models on the PC's Ollama, so a logged-in user is required.
 router = APIRouter(dependencies=[Depends(get_current_user)])
 # they belong to the PC (other programs use them too), so one account must not remove or fill up what all use
-MODELS_ADMIN_ONLY = "Only the administrator of this PC may download or delete models."
+MODELS_ADMIN_ONLY = "Only the administrator of this computer may download or delete models."
 logger = logging.getLogger(__name__)
 
 
@@ -165,7 +165,7 @@ def pull_model(req: PullModelRequest):
     if model_list.is_uncensored(req.model_name) and not model_list.offered(
             req.model_name, model_list.gpu_class(model_fit.detect_hardware())):
         raise HTTPException(status_code=400, detail={"code": "uncensored_needs_card",
-                                                     "message": "This model is only offered to PCs with at least 8 GB of graphics memory."})
+                                                     "message": "This model is only offered to computers with at least 8 GB of graphics memory."})
     too_old = ollama_version.refusal(req.model_name)
     if too_old:  # nothing is downloaded: the line says which Ollama is needed
         return StreamingResponse(iter([too_old]), media_type="application/x-ndjson")

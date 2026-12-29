@@ -49,7 +49,7 @@ def test_a_name_that_resolves_to_this_pc_is_not_read(inside):
     with pytest.raises(web_page.PageProblem) as e:
         web_page.read(url)
     assert e.value.code == "address"
-    with pytest.raises(netguard.FetchLimit, match="this PC or the home network"):
+    with pytest.raises(netguard.FetchLimit, match="this computer or the home network"):
         netguard.fetch(url, feature="web_import")
     assert seen == [], "nothing reached the page"
 
@@ -90,7 +90,7 @@ def test_only_numbers_of_the_internet_count(ip, internet):
 @pytest.mark.parametrize("spelled", ["127.1", "0x7f.0.0.1", "0177.0.0.1", "2130706433", "127.0.0.1.", "[::ffff:7f00:1]"])
 def test_other_spellings_of_this_pc_are_refused(inside, spelled):
     port, seen = inside
-    with pytest.raises(netguard.FetchLimit, match="this PC or the home network"):
+    with pytest.raises(netguard.FetchLimit, match="this computer or the home network"):
         netguard.fetch(f"http://{spelled}:{port}/", feature="web_import")
     assert seen == []
 
@@ -132,7 +132,7 @@ def test_a_redirect_to_a_name_of_this_pc_is_refused(inside, monkeypatch):
         asked.append(url)
         return Hop() if len(asked) == 1 else real(method, url, **k)   # the first page is "on the internet"
     monkeypatch.setattr(netguard, "request", request)
-    with pytest.raises(netguard.FetchLimit, match="this PC or the home network"):
+    with pytest.raises(netguard.FetchLimit, match="this computer or the home network"):
         netguard.fetch("https://start.invented.invalid/", feature="web_import")
     assert len(asked) == 2 and seen == []
 
@@ -180,8 +180,8 @@ def test_a_page_is_read_through_the_users_own_proxy(users_proxy):
 
 
 def test_the_users_proxy_is_not_a_way_into_the_home_network(users_proxy):
-    with pytest.raises(netguard.FetchLimit, match="this PC or the home network"):
+    with pytest.raises(netguard.FetchLimit, match="this computer or the home network"):
         netguard.fetch("http://printer.example/admin", feature="web_import")
-    with pytest.raises(netguard.FetchLimit, match="this PC or the home network"):
+    with pytest.raises(netguard.FetchLimit, match="this computer or the home network"):
         netguard.fetch("http://192.168.1.1/", feature="web_import")
     assert users_proxy == [], "nothing was asked of the proxy"

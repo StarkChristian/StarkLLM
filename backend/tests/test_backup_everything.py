@@ -9,6 +9,7 @@ from sqlalchemy.orm import sessionmaker
 from app.core import crypto
 from app.core.protection import protection
 from app.db import models
+from app.services import backup_report, summaries
 from app.services import backup_service as bk
 from app.services import protection_migration as mig
 from app.services import secure_index as si
@@ -111,3 +112,25 @@ def test_documents_counted_are_documents_not_trash_notes_or_recording_parts(env)
     assert report["documents"] == 2                           # the letter and the trashed file; not the note, not the recording
     assert report["manifest"]["documents"] == 2
     assert report["files"] >= 4
+
+
+def test_the_summaries_of_a_long_document_are_not_counted_as_documents(env):
+    """A long document gets its summaries in a file beside it; the report named one document as two."""
+    fill_chroma(env)
+    paths = make_world(env)                                   # one document: 1_letter.txt
+    letter = os.path.join(paths.uploads, "1_letter.txt")
+    vault.write_text(summaries.summary_path(letter), '{"parts": []}')
+    vault.write_text(summaries.summary_path(letter) + ".part", '{"parts": []}')     # being written right now
+    out = str(env.tmp / "s.starkbackup")
+    report = bk.create_and_test(out, PASS, paths=paths, chroma_client=env.chroma, secure_client=env.secure, kdf=LIGHT)
+    assert report["documents"] == 1 and report["manifest"]["documents"] == 1
+    assert report["files"] >= 3                               # the summaries are still in the backup
+
+
+def test_every_note_beside_a_document_is_known_to_the_report():
+    """The names come from the code that writes the notes: a renamed note would be counted as a document again."""
+    from app.services import trash
+    for note in (trash.kept_path("uploads/1_a.pdf"), summaries.summary_path("uploads/1_a.pdf")):
+        assert backup_report.counts_as_document(note) == 0 and backup_report.counts_as_document(note + ".part") == 0
+    assert backup_report.counts_as_document("uploads/1_a.pdf") == 1
+    assert backup_report.counts_as_document("uploads/2_notes.part") == 1          # a document of that name is one
