@@ -29,7 +29,7 @@ export default function RoutineRunner({ token, workspaceId, onOpenDocument }) {
         method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
         body: JSON.stringify(runReport(forced ? 'run_now' : routine.due, shown)),
       });
-    } catch (_) {
+    } catch {
       // the engine is not ready yet: the next check
     } finally {
       busy.current = false;

@@ -1899,9 +1899,9 @@ export default function App() {
       {/* the top bar with the privacy switch, above every page */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
       <PrivacyBar token={token} level={privacyLevel} helpTopic={pageHelp} helpLabel={pageHelpLabel} />
-      <RoutineRunner token={token} workspaceId={activeWorkspace?.id} onOpenDocument={activeWorkspace ? () => setShowDocManager(true) : null} />
       <EngineRestartLine />
       {photoCoach.dialog}
+      <RoutineRunner token={token} workspaceId={activeWorkspace?.id} onOpenDocument={activeWorkspace ? () => setShowDocManager(true) : null} />
       <div style={{ flex: 1, display: 'flex', minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
       <ErrorBoundary>
         {activeView === 'dashboard' && (
