@@ -22,7 +22,7 @@ Module._load = function (r, ...a) {
   if (r === 'qrcode-generator') return any();
   const m = load.call(this, r, ...a);
   if (r === './backup-schedule') return { ...m, BackupScheduler: class { constructor(o) { backup = o; } status() { return { folder: '/of/now', hasPassphrase: true }; } configure(x) { done.push(['backup', x.folder, x.passphrase || '']); return {}; } } };
-  if (r === './phonelink') return { ...m, createPhoneLink: (o) => { phone = o; return { status: () => ({ away: false, devices: [{ id: 'd1', name: 'Phone One', level: 'work' }] }), removeDevicesOf() {}, startPairing() { done.push(['pair']); return { uri: 'x' }; }, setLevel(i, l) { done.push(['level', l]); return {}; }, setAway(o) { done.push(['away', o]); return {}; }, setPortMap(o) { done.push(['router', o]); return {}; }, setEnabled() {}, stop() {} }; } };
+  if (r === './phonelink') return { ...m, createPhoneLink: (o) => { phone = o; return { status: () => ({ away: false, devices: [{ id: 'd1', name: 'Phone One', level: 'work' }] }), removeDevicesOf() {}, startPairing() { done.push(['pair']); return { uri: 'x' }; }, async preparePairing() { return this.startPairing(); }, setLevel(i, l) { done.push(['level', l]); return {}; }, setAway(o) { done.push(['away', o]); return {}; }, setPortMap(o) { done.push(['router', o]); return {}; }, setEnabled() {}, stop() {} }; } };
   return m;
 };
 

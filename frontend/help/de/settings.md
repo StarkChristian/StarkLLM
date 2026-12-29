@@ -12,7 +12,7 @@ Wählen Sie **Einstellungen** in der Seitenleiste. Die Liste der Seiten steht da
 - **Aussehen und Sprache**: [Farben, Schriftgröße, Lucy](help:appearance#themes), [Sprachen und Kalender](help:appearance#language), Tastenkürzel.
 - **Antworten und KI-Modell**: [welches KI-Modell antwortet](help:models#settings), [was StarkLLM über Sie wissen soll](help:instructions#instructions), [lange Chats](help:chat-memory#settings).
 - **Dokumente und Briefe**: [Fotos und Scans lesen](help:letters-in#ocr), Briefe aus einem Ordner oder aus E-Mails, Ihre Angaben für Briefe, Dokumentsuche.
-- **Datenschutz und Erlaubnisse**: [was diesen PC verlassen darf](help:privacy#levels), was StarkLLM tun darf und was es getan hat.
+- **Datenschutz und Erlaubnisse**: [was diesen Computer verlassen darf](help:privacy#levels), was StarkLLM tun darf und was es getan hat.
 - **Schutz und Sicherung**: [Ihre Daten sperren](help:account-protection#protection) und [eine Sicherung anlegen](help:backup#backup).
 - **Apps und Werkzeuge**: [andere Programme, die mit StarkLLM arbeiten](help:connections#connections).
 - **Telefon**: [StarkLLM vom Telefon aus benutzen](help:phone#phone).

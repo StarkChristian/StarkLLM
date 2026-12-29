@@ -1,10 +1,10 @@
 ---
 title: Documents
-summary: Ajoutez des courriers, des scans, des photos et des enregistrements à un espace de travail, gérez-les et enregistrez une réunion sur ce PC.
+summary: Ajoutez des courriers, des scans, des photos et des enregistrements à un espace de travail, gérez-les et enregistrez une réunion sur cet ordinateur.
 keywords: documents, envoyer, importer, ajouter un fichier, courrier, lettre, scan, photo, PDF, Word, enregistrement, audio, réunion, transcription, réindexer, état du document, supprimer, page web, YouTube, note
 ---
 
-Les documents sont les courriers, scans, photos et fichiers que StarkLLM lit pour vous. Chaque document appartient à un espace de travail. StarkLLM le lit sur ce PC et peut ensuite répondre à des questions à son sujet.
+Les documents sont les courriers, scans, photos et fichiers que StarkLLM lit pour vous. Chaque document appartient à un espace de travail. StarkLLM le lit sur cet ordinateur et peut ensuite répondre à des questions à son sujet.
 
 ## Ajouter un document {#add}
 
@@ -22,7 +22,7 @@ StarkLLM lit les fichiers PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), 
 
 Un e-mail enregistré (fichier .eml) s'ajoute comme n'importe quel autre fichier. Ses pièces jointes sont lues aussi et apparaissent comme des documents à part.
 
-Les enregistrements comme MP3, M4A, WAV, OGG, FLAC, MP4, MOV ou WebM sont transcrits sur ce PC, avec les horodatages. Un enregistrement peut faire jusqu'à 500 Mo et durer jusqu'à quatre heures.
+Les enregistrements comme MP3, M4A, WAV, OGG, FLAC, MP4, MOV ou WebM sont transcrits sur cet ordinateur, avec les horodatages. Un enregistrement peut faire jusqu'à 500 Mo et durer jusqu'à quatre heures.
 
 Pendant la lecture d'un fichier, vous pouvez continuer à converser.
 
@@ -60,27 +60,27 @@ Pour un PDF ajouté avant la version 2.9.0, appuyez une fois sur **Réindexer** 
 Dans l'application de bureau sous Windows, vous pouvez ouvrir un fichier directement depuis son dossier : faites un clic droit dessus, choisissez **Ouvrir avec** puis **StarkLLM**. Cela marche pour les fichiers PDF, Word (.docx), texte, Markdown et les images jusqu'à 100 Mo. StarkLLM montre le nom du fichier et vous demande quoi faire ; avant cela, rien n'est lu ni ajouté.
 
 - **Ajouter et demander** : une copie va dans l'espace de travail que vous choisissez. Vous la retrouvez là et dans les réponses suivantes.
-- **Demander seulement** : vous posez vos questions sur le fichier dans cette fenêtre. Ni le fichier ni les réponses ne sont conservés, et il est lu uniquement sur ce PC. D'un long fichier, StarkLLM utilise le début et les parties qui correspondent à votre question ; pour chercher dans tout le fichier, ajoutez-le.
+- **Demander seulement** : vous posez vos questions sur le fichier dans cette fenêtre. Ni le fichier ni les réponses ne sont conservés, et il est lu uniquement sur cet ordinateur. D'un long fichier, StarkLLM utilise le début et les parties qui correspondent à votre question ; pour chercher dans tout le fichier, ajoutez-le.
 
-Copiez d'abord sur ce PC un fichier qui se trouve sur un autre ordinateur ou sur le réseau.
+Copiez d'abord sur cet ordinateur un fichier qui se trouve sur un autre ordinateur ou sur le réseau.
 
 ## Corbeille {#trash}
 
 Les conversations et les documents que vous supprimez vont d'abord dans la corbeille. Vous supprimez un document dans **Gérer les documents**, sur sa ligne dans la boîte de réception ou dans son aperçu, et une conversation dans la barre latérale. En cas d'erreur, appuyez tout de suite sur **Annuler**.
 
-Le bouton **Corbeille**, en bas de la barre latérale, montre ce qui s'y trouve et depuis quand. Ce qui est dans la corbeille est encore sur ce PC, mais StarkLLM ne l'utilise pas : ni dans les listes, la recherche ou les réponses, ni pour les échéances, ni sur votre téléphone.
+Le bouton **Corbeille**, en bas de la barre latérale, montre ce qui s'y trouve et depuis quand. Ce qui est dans la corbeille est encore sur cet ordinateur, mais StarkLLM ne l'utilise pas : ni dans les listes, la recherche ou les réponses, ni pour les échéances, ni sur votre téléphone.
 
 - **Restaurer** ramène une conversation ou un document avec tout ce que vous avez décidé à son sujet.
-- **Supprimer définitivement** et **Vider la corbeille** le retirent de ce PC. StarkLLM demande d'abord ; cette action est définitive. Vos sauvegardes précédentes peuvent encore le contenir.
+- **Supprimer définitivement** et **Vider la corbeille** le retirent de cet ordinateur. StarkLLM demande d'abord ; cette action est définitive. Vos sauvegardes précédentes peuvent encore le contenir.
 - Rien n'est supprimé tout seul de la corbeille : vous seul la videz.
 
-Si vous avez enregistré des informations d'une conversation dans la mémoire à long terme, StarkLLM demande avant de la supprimer définitivement : **Les garder dans la mémoire** ou **Les oublier aussi**. Chaque compte ne voit que sa propre corbeille. Une conversation supprimée sur le téléphone va dans la corbeille du PC.
+Si vous avez enregistré des informations d'une conversation dans la mémoire à long terme, StarkLLM demande avant de la supprimer définitivement : **Les garder dans la mémoire** ou **Les oublier aussi**. Chaque compte ne voit que sa propre corbeille. Une conversation supprimée sur le téléphone va dans la corbeille de l'ordinateur.
 
 ## Enregistrer une réunion {#meeting}
 
 1. Dans **Gérer les documents**, appuyez sur **Enregistrer une réunion**.
 2. Choisissez l'**Espace de travail pour le document**.
-3. Dans l'application de bureau sous Windows, vous pouvez cocher **Enregistrer aussi le son de ce PC (un appel en ligne sur ce PC)**.
+3. Dans l'application de bureau sous Windows, vous pouvez cocher **Enregistrer aussi le son de cet ordinateur (un appel en ligne sur cet ordinateur)**.
 4. Prévenez tout le monde que vous enregistrez, puis cochez **Je confirme que toutes les personnes présentes à cette réunion ont accepté d'être enregistrées.**
 5. Appuyez sur **Démarrer l'enregistrement**. Utilisez **Mettre en pause** et **Continuer** selon vos besoins, puis **Arrêter et transcrire**.
 
@@ -88,4 +88,4 @@ L'enregistrement est sauvegardé toutes les 15 secondes. S'il a été interrompu
 
 Sélectionnez la réunion dans **Gérer les documents** et appuyez sur **Résumer la réunion** pour obtenir les **Décisions**, les **Points en suspens** et les **Tâches**. Vérifiez chaque tâche et appuyez sur **Ajouter à la liste** pour l'ajouter à la liste des échéances de la boîte de réception, ou sur **Passer**. **Supprimer l'audio, garder le texte** supprime l'enregistrement mais conserve le texte.
 
-> **Note :** Tout reste sur ce PC : l'enregistrement, le texte et le résumé.
+> **Note :** Tout reste sur cet ordinateur : l'enregistrement, le texte et le résumé.

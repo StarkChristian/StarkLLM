@@ -10,6 +10,7 @@ import { searchArticles, splitTopic } from '../utils/help';
 import { loadHelpArticles } from '../utils/helpArticles';
 import { helpMarkdown } from './helpMarkdown';
 import HelpAsk from './HelpAsk';
+import WhatElse from './WhatElse';
 import SupportForm from './SupportForm';
 
 // Ask Lucy (HelpAsk.jsx) answers from these articles on this PC; the support form (SupportForm.jsx) is the one part
@@ -109,6 +110,7 @@ export default function HelpCentre({ topic = '', onClose, onStartTour, token = '
               <div className={styles.welcome}>
                 <HelpAsk articles={articles} token={token} onOpen={(next) => { const n = splitTopic(next); open(n.id, n.anchor); }}
                   onSupport={(kind, message) => setSupport({ kind, message })} />
+                <WhatElse onOpen={(next) => { const n = splitTopic(next); open(n.id, n.anchor); }} />
                 <p>{t('The help is part of the app and works without the internet.')}</p>
               </div>
             )}

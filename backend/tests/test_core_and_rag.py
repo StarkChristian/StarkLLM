@@ -1,7 +1,6 @@
 import os
 import sys
 from datetime import timedelta
-import pytest
 
 # Ensure backend root is on python path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -9,7 +8,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from app.api.auth import create_access_token, get_password_hash, verify_password
 from app.core.config import settings
 from app.services.rag_service import rag_service, HTMLTextExtractor
-from jose import jwt
+import jwt
 
 
 def test_password_hashing():

@@ -19,7 +19,7 @@
   align-items: stretch;
   /* theme colours: a fixed dark glass stayed dark on the light themes */
   background-color: var(--input-bg, var(--glass-bg));
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--field-edge);
   border-radius: var(--chat-box-radius, 20px);
   padding: 10px 10px 8px;
   box-shadow: var(--shadow-lg), var(--glass-highlight, inset 0 1px 0 rgba(255,255,255,0.1));
@@ -124,6 +124,7 @@
 
 .sendBtn:hover {
   background-color: var(--accent-hover);
+  color: var(--on-accent, #fff); /* not the text colour of .iconBtn:hover */
 }
 
 .stopBtn {
@@ -248,7 +249,7 @@
   padding-block: 2px;
   padding-inline: 10px 3px;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--tone) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone) 65%, transparent);  /* 3:1 in every theme (55 % was 2.9:1 in Pink) */
   background: color-mix(in srgb, var(--tone) 16%, transparent);
   color: var(--text-primary);
   font-size: 0.8rem;
@@ -294,7 +295,7 @@
   min-width: 0;
   text-overflow: ellipsis;
   padding: 2px 6px;
-  border: 1px solid transparent;
+  border: 1px solid var(--text-muted);  /* a list to choose from: an edge of 3:1 also on the tinted chip */
   border-radius: 8px;
   background: var(--input-bg, transparent);
   color: var(--text-primary);
@@ -552,4 +553,4 @@
 }
 
 /* Light themes (Daylight, Doodle, Flowers): the faded AI note was 4.1:1 in Doodle (WCAG 1.4.3, 4.5:1 for text). Dark themes unchanged. */
-:global([data-scheme="light"]) .aiNote { opacity: 1; }
+:global([data-scheme="light"]) .aiNote { opacity: 1; color: var(--text-secondary); }  /* muted was 4.2:1 on the grey of Daylight */
