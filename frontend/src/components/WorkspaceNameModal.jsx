@@ -46,7 +46,7 @@ export default function WorkspaceNameModal({ workspaces, value, onChange, onConf
           style={{
             padding: '0.65rem 1rem',
             background: 'var(--bg-primary)',
-            border: '1px solid var(--border-color)',
+            border: '1px solid var(--field-edge)',
             borderRadius: 8,
             color: 'var(--text-primary)',
             fontSize: '0.9rem',

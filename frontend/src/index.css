@@ -31,7 +31,7 @@
 
   /* --- Borders --- */
   --border-color:  rgba(255,255,255,0.07);
-  --border-subtle: rgba(255,255,255,0.04);
+  --border-subtle: rgba(255,255,255,0.04); --field-edge: #5e6775;  /* --field-edge: the edge of fields, 3:1 on every ground (WCAG 1.4.11) */
 
   /* --- Text --- */
   --text-primary:  #ffffff;
@@ -123,7 +123,7 @@
   --glass-border:  rgba(0,0,0,0.08);
 
   --border-color:  rgba(0,0,0,0.10);
-  --border-subtle: rgba(0,0,0,0.06);
+  --border-subtle: rgba(0,0,0,0.06); --field-edge: #777d87;
 
   --text-primary:  #111827;
   --text-secondary:#4b5563;
@@ -173,7 +173,7 @@
   --table-head-bg:    var(--bg-tertiary);
   --table-row-hover:  var(--bg-hover);
   --code-inline-bg:   rgba(0, 0, 0, 0.06);
-  --code-inline-text: #b45309;
+  --code-inline-text: #92400e;  /* #b45309 was 3.9:1 on the grey of the code */
   /* dashboard widgets (System Status, Live Market Indicators) */
   --widget-bg:           var(--bg-card);
   --widget-card-bg:      var(--bg-card);
@@ -206,7 +206,7 @@
   --glass-highlight: inset 0 1px 0 rgba(255, 180, 200, 0.2);
 
   --border-color:  rgba(244, 63, 94, 0.18);
-  --border-subtle: rgba(244, 63, 94, 0.09);
+  --border-subtle: rgba(244, 63, 94, 0.09); --field-edge: #8b5769;
 
   --text-primary:  #fff1f2;
   --text-secondary:#fecdd3;
@@ -215,7 +215,7 @@
 
   --accent:        #f43f5e;
   --accent-bright: #fb7185;
-  --accent-hover:  #e11d48;
+  --accent-hover:  #fb7185;  /* lighter, not darker: the dark text on the button keeps 4.5:1 */
   --accent-glow:   rgba(244, 63, 94, 0.45);
 
   --grad-accent:   linear-gradient(135deg, #ec4899 0%, #f43f5e 50%, #fb7185 100%);
@@ -239,7 +239,7 @@
   --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.25);
 
   --border-color:  rgba(255, 255, 255, 0.14);
-  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-subtle: rgba(255, 255, 255, 0.07); --field-edge: #5e6269;
 
   --text-primary:  #ffffff;
   --text-secondary:#e5e7eb;
@@ -248,7 +248,7 @@
 
   --accent:        #0284c7;
   --accent-bright: #38bdf8;
-  --accent-hover:  #0369a1;
+  --accent-hover:  #0ea5e9;  /* lighter, not darker: the dark text on the button keeps 4.5:1 */
   --accent-glow:   rgba(56, 189, 248, 0.35);
 
   --grad-accent:   linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
@@ -275,7 +275,7 @@
   --glass-highlight: inset 0 1px 0 rgba(110, 231, 183, 0.22);
 
   --border-color:  rgba(16, 185, 129, 0.18);
-  --border-subtle: rgba(16, 185, 129, 0.09);
+  --border-subtle: rgba(16, 185, 129, 0.09); --field-edge: #387c61;
 
   --text-primary:  #ecfdf5;
   --text-secondary:#a7f3d0;
@@ -310,7 +310,7 @@
   --glass-highlight: inset 0 1px 0 rgba(253, 230, 138, 0.22);
 
   --border-color:  rgba(245, 158, 11, 0.18);
-  --border-subtle: rgba(245, 158, 11, 0.09);
+  --border-subtle: rgba(245, 158, 11, 0.09); --field-edge: #806727;
 
   --text-primary:  #fffbeb;
   --text-secondary:#fde68a;
@@ -343,7 +343,7 @@
   --glass-highlight: inset 0 1px 0 rgba(103, 232, 249, 0.22);
 
   --border-color:  rgba(6, 182, 212, 0.18);
-  --border-subtle: rgba(6, 182, 212, 0.09);
+  --border-subtle: rgba(6, 182, 212, 0.09); --field-edge: #4f7c8d; --code-inline-text: #f59e5b;  /* inline code: #f0883e was 4.4:1 on the cards */
 
   --text-primary:  #ecfeff;
   --text-secondary:#cffafe;
@@ -352,7 +352,7 @@
 
   --accent:        #0891b2;
   --accent-bright: #22d3ee;
-  --accent-hover:  #0e7490;
+  --accent-hover:  #06b6d4;  /* lighter, not darker: the dark text on the button keeps 4.5:1 */
   --accent-glow:   rgba(6, 182, 212, 0.42);
 
   --grad-accent:   linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
@@ -383,7 +383,7 @@
   --glass-highlight: inset 0 1px 0 rgba(255,255,255,0.6);
 
   --border-color:  rgba(91,74,58,0.16);
-  --border-subtle: rgba(0,0,0,0.06);
+  --border-subtle: rgba(0,0,0,0.06); --field-edge: #867869;
 
   --text-primary:  #2b2118;
   --text-secondary:#5b4a3a;
@@ -432,7 +432,7 @@
   --table-head-bg:    var(--bg-tertiary);
   --table-row-hover:  var(--bg-hover);
   --code-inline-bg:   rgba(0, 0, 0, 0.06);
-  --code-inline-text: #9a3412;
+  --code-inline-text: #7c2d12;  /* #9a3412 was 4.0:1 over the pattern */
   /* dashboard widgets (System Status, Live Market Indicators) */
   --widget-bg:           var(--bg-card);
   --widget-card-bg:      var(--bg-card);
@@ -468,7 +468,7 @@
   --glass-highlight: inset 0 1px 0 rgba(255,255,255,0.08);
 
   --border-color:  rgba(134,150,160,0.18);
-  --border-subtle: rgba(255,255,255,0.05);
+  --border-subtle: rgba(255,255,255,0.05); --field-edge: #6a777f; --code-inline-text: #f59e5b;  /* inline code: #f0883e was 4.4:1 on the cards */
 
   --text-primary:  #e9edef;
   --text-secondary:#aebac1;
@@ -477,7 +477,7 @@
 
   --accent:        #14b8a6;
   --accent-bright: #2dd4bf;
-  --accent-hover:  #0f766e;
+  --accent-hover:  #2dd4bf;  /* lighter, not darker: the dark text on the button keeps 4.5:1 */
   --accent-glow:   #14b8a655;
 
   --grad-accent:   linear-gradient(135deg, #14b8a6 0%, #06b6d4 100%);
@@ -507,12 +507,12 @@
   --glass-highlight: inset 0 1px 0 rgba(255,255,255,0.6);
 
   --border-color:  rgba(219,39,119,0.16);
-  --border-subtle: rgba(0,0,0,0.06);
+  --border-subtle: rgba(0,0,0,0.06); --field-edge: #94697d;
 
   --text-primary:  #3b1d2a;
   --text-secondary:#6b3a50;
-  --text-muted:    #7f4862;  /* #a07188 was 2.5-4:1 on the light surfaces; WCAG AA needs 4.5 */
-  --text-accent:   #db2777;
+  --text-muted:    #6e3a53;  /* #a07188 was 2.5-4:1 on the light surfaces, #7f4862 3.9:1 over the flowers of the pattern */
+  --text-accent:   #be185d;  /* links: #db2777 was 4.4:1 on the pink grounds */
 
   --accent:        #db2777;
   --accent-bright: #9d174d;  /* #ec4899: active items and card labels were below 4.5:1 */
@@ -556,7 +556,7 @@
   --table-head-bg:    var(--bg-tertiary);
   --table-row-hover:  var(--bg-hover);
   --code-inline-bg:   rgba(0, 0, 0, 0.06);
-  --code-inline-text: #9a3412;
+  --code-inline-text: #7c2d12;  /* #9a3412 was 4.0:1 over the pattern */
   /* dashboard widgets (System Status, Live Market Indicators) */
   --widget-bg:           var(--bg-card);
   --widget-card-bg:      var(--bg-card);
@@ -592,7 +592,7 @@
   --glass-highlight: inset 0 1px 0 rgba(255,255,255,0.08);
 
   --border-color:  rgba(34,197,94,0.22);
-  --border-subtle: rgba(255,255,255,0.05);
+  --border-subtle: rgba(255,255,255,0.05); --field-edge: #237140;
 
   --text-primary:  #dcfce7;
   --text-secondary:#86efac;
@@ -601,7 +601,7 @@
 
   --accent:        #16a34a;
   --accent-bright: #22c55e;
-  --accent-hover:  #15803d;
+  --accent-hover:  #22c55e;  /* lighter, not darker: the dark text on the button keeps 4.5:1 */
   --accent-glow:   #16a34a55;
 
   --grad-accent:   linear-gradient(135deg, #16a34a 0%, #4ade80 100%);
@@ -632,7 +632,7 @@
   --glass-highlight: inset 0 1px 0 rgba(255,255,255,0.08);
 
   --border-color:  rgba(199,210,254,0.16);
-  --border-subtle: rgba(255,255,255,0.05);
+  --border-subtle: rgba(255,255,255,0.05); --field-edge: #646b96;
 
   --text-primary:  #eef2ff;
   --text-secondary:#c7d2fe;
@@ -762,7 +762,7 @@ button { font-family: var(--font-main); }
   width: 100%;
   padding: 11px 14px;
   background: var(--bg-tertiary);
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--field-edge);
   border-radius: var(--radius-md);
   color: var(--text-primary);
   font-size: var(--text-sm);

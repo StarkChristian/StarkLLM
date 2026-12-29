@@ -737,7 +737,7 @@ export default function DocumentManager({
                     width: '100%',
                     paddingBlock: '6px', paddingInline: '30px', // both sides: the search icon and the clear button, also when a typed text has the other direction (dir)
                     background: 'var(--bg-primary)',
-                    border: '1px solid var(--border-color)',
+                    border: '1px solid var(--field-edge)',
                     borderRadius: '6px',
                     color: 'var(--text-primary)',
                     fontSize: '0.78rem'

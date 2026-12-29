@@ -188,9 +188,9 @@
   transition: var(--transition-fast);
 }
 .addBtnSmall:hover {
-  background: var(--accent-bright);
-  border-color: var(--accent-bright);
-  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent, #fff);
 }
 
 .emptyHint {
@@ -322,7 +322,7 @@
   align-items: center;
   gap: 7px;
   background: var(--field-bg, rgba(255, 255, 255, 0.04));
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--field-edge);
   border-radius: var(--radius-md);
   padding: 6px 10px;
   margin: 6px 0 6px;
@@ -979,7 +979,7 @@
   backdrop-filter: blur(24px);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+  box-shadow: var(--menu-shadow, 0 12px 36px rgba(0, 0, 0, 0.65));  /* light themes: their own soft shadow (the black one greyed the buttons under it) */
   padding: 8px;
   z-index: 100;
   display: flex;

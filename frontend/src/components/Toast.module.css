@@ -53,9 +53,9 @@
   align-self: flex-start;
   padding: 4px 10px;
   border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 22%, transparent);
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  color: var(--text-primary);
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
@@ -63,8 +63,8 @@
 }
 
 .toastAction:hover {
-  background: rgba(255, 255, 255, 0.2);
-  border-color: rgba(255, 255, 255, 0.25);
+  background: color-mix(in srgb, var(--text-primary) 16%, transparent);
+  border-color: color-mix(in srgb, var(--text-primary) 35%, transparent);
 }
 
 .dismissBtn {
@@ -72,8 +72,7 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  opacity: 0.5;
-  color: inherit;
+  color: var(--text-secondary);  /* 4.5:1 in every theme; the colour of the kind is light, for dark grounds */
   padding: 0;
   display: flex;
   align-items: center;
@@ -81,7 +80,7 @@
   margin-top: 1px;
 }
 
-.dismissBtn:hover { opacity: 1; }
+.dismissBtn:hover { color: var(--text-primary); }
 
 /* Variants */
 .success {
