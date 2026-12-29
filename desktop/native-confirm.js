@@ -40,6 +40,9 @@ const JOINER_MARK = `\u27e6${crypto.randomBytes(12).toString('hex')}\u27e7`;
 const t = (text, values) => i18n.format(i18n.t(text).replace(OWN_JOINER, JOINER_MARK), values);
 const ownText = (text) => String(text).split(JOINER_MARK).join('\u200c');
 
+// an address on the internet (Nextcloud on the user's own server): said in so many words before the install
+const INTERNET_LINE = () => t('This address is on the internet, not in your home network. The program connects to it there, only with https.');
+
 const oneLine = (text, max = 120) => {
   const s = plain(text).replace(/[\n\t]+/g, ' ');
   return s.length > max ? `${s.slice(0, max)}…` : s;
@@ -187,7 +190,7 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       button: t('Install')
     }),
     // every other entry of the Connections page: who made it, what is downloaded from where, what it may see
-    installEntry: ({ name, publisher, pkg, source, builtin, address, folders = [], setupSource = '', sizeMb = null }) => ask({
+    installEntry: ({ name, publisher, pkg, source, builtin, address, folders = [], setupSource = '', sizeMb = null, internet = false }) => ask({
       message: t('Install {name}?', { name: oneLine(name) }),
       intro: builtin ? t('{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.', { name: oneLine(name) })
         : t('{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.', { name: oneLine(name), publisher: oneLine(publisher || '?') }),
@@ -197,13 +200,14 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       setupSource ? t('Then the models it needs, from {host}', { host: setupSource }) : '',
       sizeMb ? t('Download about {download}; about {disk} on this computer', { download: sizeText(sizeMb.download), disk: sizeText(sizeMb.disk) }) : '',
       address ? `${t('Address')}: ${fieldText(address)}` : '',
+      internet ? INTERNET_LINE() : '',
       folders.length ? `${t('Folders')}:\n${folders.map((f) => fieldText(f)).join('\n')}` : ''].filter(Boolean).join('\n'),
       button: t('Install')
     }),
-    installWritable: ({ name, folders, args, env }) => ask({
+    installWritable: ({ name, folders, args, env, internet = false }) => ask({
       message: t('Allow {name} to change things?', { name: oneLine(name) }),
       intro: t('This connection was set to change things, not only to read. Allow it only if you chose this yourself.'),
-      body: `${folders.length ? `${t('Folders')}:\n${folders.map((f) => fieldText(f)).join('\n')}` : ''}${(args || []).length ? `\n${t('Command')}: ${commandLine('…', args)}` : ''}${variables(env)}`,
+      body: `${internet ? `${INTERNET_LINE()}\n` : ''}${folders.length ? `${t('Folders')}:\n${folders.map((f) => fieldText(f)).join('\n')}` : ''}${(args || []).length ? `\n${t('Command')}: ${commandLine('…', args)}` : ''}${variables(env)}`,
       button: t('Allow')
     }),
     // a connection of an older version, which did not ask for its folder (connection-folder.js)

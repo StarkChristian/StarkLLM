@@ -15,6 +15,7 @@ export const fieldErrorText = (code) => ({
   'not-local': t('Only addresses on this computer are allowed here.'),
   'lan-not-allowed': t('Only addresses on this computer are allowed here.'),
   'binds-all': t('Refused: this would listen on every network interface (0.0.0.0).'),
+  'needs-https': t('An address on the internet must start with https://.'),
   'invalid-url': t('Please enter an address such as http://127.0.0.1:8188.'),
 }[code] || t('This value is not valid.'));
 
@@ -110,7 +111,9 @@ export function InstallForm({ entry, onDone, onCancel }) {
       {entry.readOnlyByDefault && <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{t('Read-only until you allow changes.')}</p>}
       {entry.network === 'lan' && (
         <div className={styles.infoBox} style={{ marginBottom: '0.6rem' }}>
-          <AlertTriangle size={14} /> {t('This connection leaves this computer: it talks to a device on your home network. It is listed in Settings › Privacy and permissions.')}
+          <AlertTriangle size={14} /> {entry.internet
+            ? t('This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.')
+            : t('This connection leaves this computer: it talks to a device on your home network. It is listed in Settings › Privacy and permissions.')}
         </div>
       )}
       {entry.fields.map((f) => (

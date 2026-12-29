@@ -226,7 +226,7 @@ function view() {
     const tools = ((c && c.tools) || []).map((t) => ({ ...t, tier: toolTier(s, t.name), locked: toolLocked(s, t.name) }));
     return {
       id: s.id, name: s.name, transport: s.transport, kind: s.kind || 'manual', catalogId: s.catalogId || '', command: s.command || '', args: s.args || [], url: s.url || '',
-      envNames: Object.keys(s.env || {}), enabledTools: fileSearch.enabledNames(s), readOnly: Boolean(s.readOnly), allowLan: Boolean(s.allowLan),
+      envNames: Object.keys(s.env || {}), enabledTools: fileSearch.enabledNames(s), readOnly: Boolean(s.readOnly), allowLan: Boolean(s.allowLan), onInternet: Boolean(s.onInternet),
       changedTools: s.changedTools || [], secretNames: Object.keys(s.secretRefs || {}),
       needsFolder: Boolean(folders && folders.missing(s)),
       running: Boolean(c && c.conn), error: (c && c.error) || '', tools, server: (c && c.server) || null,

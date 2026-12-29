@@ -464,5 +464,6 @@
   "Nothing is downloaded: StarkLLM connects to the address below.": "لا يُنزَّل شيء: يتصل StarkLLM بالعنوان أدناه.",
   "Then the models it needs, from {host}": "ثم النماذج التي يحتاجها، من {host}",
   "Download about {download}; about {disk} on this computer": "التنزيل نحو {download}؛ ونحو {disk} على هذا الحاسوب",
-  "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "لم يُعثر على نص في هذا المستند. قد تكون صفحاته صورًا أو صفحات ممسوحة ضوئيًا: أضف الملف إلى StarkLLM مباشرة، فهو يستطيع قراءتها."
+  "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "لم يُعثر على نص في هذا المستند. قد تكون صفحاته صورًا أو صفحات ممسوحة ضوئيًا: أضف الملف إلى StarkLLM مباشرة، فهو يستطيع قراءتها.",
+  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "هذا العنوان على الإنترنت، وليس في شبكتك المنزلية. يتصل البرنامج به هناك، عبر https فقط."
 }

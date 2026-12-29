@@ -464,5 +464,6 @@
   "Nothing is downloaded: StarkLLM connects to the address below.": "不会下载任何内容：StarkLLM 会连接到下面的地址。",
   "Then the models it needs, from {host}": "然后是它需要的模型，来自 {host}",
   "Download about {download}; about {disk} on this computer": "下载约 {download}；在这台电脑上约占 {disk}",
-  "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "在此文档中没有找到文本。它的页面可能是扫描件或图片：请直接把文件添加到 StarkLLM，它可以读取这些页面。"
+  "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "在此文档中没有找到文本。它的页面可能是扫描件或图片：请直接把文件添加到 StarkLLM，它可以读取这些页面。",
+  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "此地址在互联网上，不在您的家庭网络中。程序仅通过 https 连接到那里。"
 }

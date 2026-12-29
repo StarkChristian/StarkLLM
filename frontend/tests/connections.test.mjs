@@ -155,3 +155,13 @@ test('the install sheet names the models of a setup and the space a connection n
   assert.match(dir, /e\.setupSource \? \[t\('Models'\), t\('From \{host\}, only when installing\. Then it works without the internet\.', \{ host: e\.setupSource \}\)\]/);
   assert.match(dir, /e\.sizeMb \? \[t\('Space needed'\), t\('About \{disk\} on this computer, download about \{download\}'/);
 });
+
+test('a connection that may be on the internet says so: tag, sheet, form error and the list', () => {
+  const read = (f) => readFileSync(new URL(`../src/components/${f}`, import.meta.url), 'utf8');
+  const dir = read('ConnectionsDirectory.jsx');
+  assert.match(dir, /e\.internet \? t\('Home network or internet'\)/);
+  assert.match(dir, /e\.internet \? t\('Your home network, or your own server on the internet \(only with https\)\.'\)/);
+  assert.match(read('ConnectionsInstall.jsx'), /'needs-https': t\('An address on the internet must start with https:\/\/\.'\)/);
+  assert.match(read('ConnectionsInstall.jsx'), /entry\.internet\s+\? t\('This connection leaves this computer: it talks to a device on your home network or to your own server on the internet\./);
+  assert.match(read('McpServers.jsx'), /s\.onInternet \? ` · \$\{t\('on the internet'\)\}` : s\.allowLan/);
+});
