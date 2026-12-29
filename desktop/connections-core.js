@@ -8,7 +8,7 @@ const resultRules = require('./result-rules');
 const crypto = require('crypto');
 const { classify, hostOf } = require('./netguard');
 
-const LANGS = ['en', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'hi', 'id', 'tr', 'zh', 'ja', 'ar', 'fa']; // the UI languages (frontend/src/i18n)
+const LANGS = ['en', 'de', 'es', 'fr', 'it', 'pt', 'ru', 'hi', 'id', 'uk', 'tr', 'zh', 'ja', 'ar', 'fa']; // the UI languages (frontend/src/i18n)
 const TIERS = ['read', 'write', 'exec'];
 const FIELD_KINDS = ['folder', 'secret', 'url', 'text', 'number', 'checkbox'];
 const CATEGORIES = ['files', 'documents', 'notes', 'research', 'mail', 'calendar', 'home', 'automation', '3d', 'images', 'video', 'developer', 'office', 'system', 'bundle'];

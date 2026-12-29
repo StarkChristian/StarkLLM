@@ -44,6 +44,8 @@ TEXTS = {
            CUT: "Jawaban terlalu lama di komputer ini dan berhenti di sini. Jawaban ini belum lengkap. Silakan ajukan pertanyaan yang lebih pendek atau lebih sederhana, atau pilih model yang lebih cepat di Pusat Model."},
     "ru": {NONE: "Ответ на этом компьютере занял слишком много времени. Задайте вопрос короче или проще либо выберите более быструю модель в каталоге моделей.",
            CUT: "Ответ на этом компьютере занял слишком много времени и на этом обрывается. Он неполный. Задайте вопрос короче или проще либо выберите более быструю модель в каталоге моделей."},
+    "uk": {NONE: "Відповідь на цьому комп’ютері тривала надто довго. Поставте коротше чи простіше запитання або виберіть швидшу модель у Центрі моделей.",
+           CUT: "Відповідь на цьому комп’ютері тривала надто довго й тут обривається. Вона неповна. Поставте коротше чи простіше запитання або виберіть швидшу модель у Центрі моделей."},
     "tr": {NONE: "Yanıt bu bilgisayarda çok uzun sürdü. Lütfen daha kısa veya daha basit bir soru sorun ya da Model Merkezi'nde daha hızlı bir model seçin.",
            CUT: "Yanıt bu bilgisayarda çok uzun sürdü ve burada bitiyor. Tam değil. Lütfen daha kısa veya daha basit bir soru sorun ya da Model Merkezi'nde daha hızlı bir model seçin."},
     "zh": {NONE: "在这台电脑上，回答用的时间太长了。 请问一个更短或更简单的问题，或在模型中心选择一个更快的模型。",

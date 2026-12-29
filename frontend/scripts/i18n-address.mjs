@@ -12,6 +12,7 @@ const FAMILIAR = {
   it: word('tu|ti|te|tuo|tua|tuoi|tue|puoi|vuoi|hai|devi|voi|vostr[oaie]'), // not "sei", which is also "six"
   pt: word('tu|te|ti|contigo|teu|tua|teus|tuas|podes|queres|tens|deves'), // the app says "voc\u00EA" (no pronoun)
   ru: word('\u0442\u044B|\u0442\u0435\u0431\u044F|\u0442\u0435\u0431\u0435|\u0442\u043E\u0431\u043E\u0439|\u0442\u0432\u043E[\u0439\u044F\u0435\u0438\u044E]|\u0442\u0432\u043E(?:\u0435\u0433\u043E|\u0435\u0439|\u0438\u0445|\u0438\u043C|\u0435\u043C)'), // ty, tebya, tvoy ...: the app says "vy"
+  uk: word('\u0442\u0438|\u0442\u0435\u0431\u0435|\u0442\u043E\u0431\u0456|\u0442\u043E\u0431\u043E\u044E|\u0442\u0432\u0456\u0439|\u0442\u0432\u043E(?:\u044F|\u0454|\u0457|\u0433\u043E|\u0454\u0457|\u0457\u043C|\u0457\u0445|\u0454\u043C\u0443|\u044E)'), // ty, tebe, tvii ...: the app says "vy"
   hi: word('\u0924\u0942|\u0924\u0941\u092E|\u0924\u0941\u091D\u0947|\u0924\u0941\u092E\u094D\u0939\u0947\u0902|\u0924\u0947\u0930[\u093E\u0947\u0940]|\u0924\u0941\u092E\u094D\u0939\u093E\u0930[\u093E\u0947\u0940]'), // tu, tum, tujhe, tumhen, tera, tumhara: the app says "aap"
   id: word('kamu|kau|engkau|dikau|lo|lu|elu|kalian|(?:milik|data|surat|dokumen|file|akun|nama|untuk|kepada|pada|dari|dengan|bagi)mu'), // the app says "Anda"; "-mu" is the familiar "your"
   tr: word('sen|seni|sana|senin|kendin'),

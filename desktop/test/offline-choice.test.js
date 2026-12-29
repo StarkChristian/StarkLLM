@@ -55,8 +55,8 @@ test('a user who turned the switch on before is not asked again after an update'
   assert.deepStrictEqual(seen, []);
 });
 
-test('the question is in every language of the interface (all fourteen), else English', async () => {
-  assert.deepStrictEqual([...i18n.LANGUAGES].sort(), ['ar', 'de', 'en', 'es', 'fa', 'fr', 'hi', 'id', 'it', 'ja', 'pt', 'ru', 'tr', 'zh']);
+test('the question is in every language of the interface (all fifteen), else English', async () => {
+  assert.deepStrictEqual([...i18n.LANGUAGES].sort(), ['ar', 'de', 'en', 'es', 'fa', 'fr', 'hi', 'id', 'it', 'ja', 'pt', 'ru', 'tr', 'uk', 'zh']);
   i18n.setLanguage('en');
   const en = question();
   try {
