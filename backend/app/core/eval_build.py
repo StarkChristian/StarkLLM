@@ -35,11 +35,19 @@ def model_options(options: Optional[dict]) -> Optional[dict]:
     return {**(options or {}), "temperature": 0, "seed": SEED}
 
 
+def _number(v) -> Optional[float]:
+    return round(float(v), 4) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
 def _passage(r: dict) -> dict:
+    """source, id, locator and the scores of one passage: rerank (the cross-encoder, 0..1) and vector (cosine
+    similarity to the question; none for a passage found by its words only), as the search left them on the passage;
+    score is the first of rerank, vector and a plain score or distance that the passage has."""
     meta = r.get("metadata") or {}
-    score = r.get("score", r.get("distance"))
+    rerank, vector = _number(r.get("_rerank_score")), _number(r.get("_vector_sim"))
+    score = next((v for v in (rerank, vector, _number(r.get("score")), _number(r.get("distance"))) if v is not None), None)
     return {"source": meta.get("source") or meta.get("filename") or "", "id": r.get("id") or "",
-            "locator": meta.get("locator") or "", "score": round(float(score), 4) if isinstance(score, (int, float)) else None}
+            "locator": meta.get("locator") or "", "score": score, "rerank": rerank, "vector": vector}
 
 
 def headers(results: Iterable[dict]) -> Dict[str, str]:
