@@ -445,5 +445,15 @@
   "The lock is turned off on this computer by your organisation.": "سازمان شما قفل را روی این رایانه خاموش کرده است.",
   "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID در دسترس نیست، برای همین قفل خاموش شد. حساب Mac شما همچنان از داده‌هایتان محافظت می‌کند.",
   "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, or reconnect the keyboard with Touch ID, then try again.": "Touch ID پس از تلاش‌های بیش از حد مسدود شده است. صفحهٔ Mac را قفل کنید (Ctrl+Cmd+Q) و با گذرواژهٔ Mac باز کنید، یا صفحه‌کلید دارای Touch ID را دوباره وصل کنید، سپس دوباره امتحان کنید.",
-  "The StarkLLM engine stopped and could not be started again. Its log is in {log}.": "موتور StarkLLM متوقف شد و دوباره اجرا نشد. گزارش آن در {log} است."
+  "The StarkLLM engine stopped and could not be started again. Its log is in {log}.": "موتور StarkLLM متوقف شد و دوباره اجرا نشد. گزارش آن در {log} است.",
+  "Runs walled off: only this folder, no internet": "اجرای جداشده: فقط همین پوشه، بدون اینترنت",
+  "Runs walled off: only this folder, with internet": "اجرای جداشده: فقط همین پوشه، با اینترنت",
+  "Not walled off on this computer": "روی این رایانه جدا نمی‌شود",
+  "Not walled off: runs with your full rights": "جدا نمی‌شود: با همهٔ دسترسی‌های شما اجرا می‌شود",
+  "This command runs with your full rights, outside the closed box.": "این فرمان با همهٔ دسترسی‌های شما، بیرون از جعبهٔ بسته، اجرا می‌شود.",
+  "This command can change only the files in this folder. It cannot see your other files or use the internet.": "این فرمان فقط می‌تواند فایل‌های همین پوشه را تغییر دهد. فایل‌های دیگر شما را نمی‌بیند و نمی‌تواند از اینترنت استفاده کند.",
+  "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "این فرمان فقط می‌تواند فایل‌های همین پوشه را تغییر دهد. می‌تواند از اینترنت استفاده کند، چون برای این فرمان اجازه دادید.",
+  "With the internet, this command can also read Windows settings and your environment variables.": "با اینترنت، این فرمان می‌تواند تنظیمات Windows و متغیرهای محیطی شما را هم بخواند.",
+  "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "این رایانه نمی‌تواند فرمان‌ها را جدا کند. فرمان مثل برنامه‌ای که خودتان اجرا می‌کنید، به فایل‌های دیگر شما و اینترنت دسترسی دارد.",
+  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "دستیار کارها می‌خواهد این را در پوشهٔ {folder} اجرا کند. جداشده و با دسترسی‌های محدود اجرا می‌شود."
 }

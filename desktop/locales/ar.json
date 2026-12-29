@@ -445,5 +445,15 @@
   "The lock is turned off on this computer by your organisation.": "أوقفت مؤسستك القفل على هذا الكمبيوتر.",
   "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID غير متاح، لذلك أُوقف القفل. ما زال حسابك على Mac يحمي بياناتك.",
   "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, or reconnect the keyboard with Touch ID, then try again.": "تم حظر Touch ID بعد محاولات كثيرة جدًا. اقفل شاشة Mac (Ctrl+Cmd+Q) وافتحها بكلمة سر Mac، أو أعد توصيل لوحة المفاتيح التي فيها Touch ID، ثم حاول مرة أخرى.",
-  "The StarkLLM engine stopped and could not be started again. Its log is in {log}.": "توقف محرك StarkLLM وتعذّر تشغيله مرة أخرى. سجله موجود في {log}."
+  "The StarkLLM engine stopped and could not be started again. Its log is in {log}.": "توقف محرك StarkLLM وتعذّر تشغيله مرة أخرى. سجله موجود في {log}.",
+  "Runs walled off: only this folder, no internet": "يعمل معزولًا: هذا المجلد فقط، بلا إنترنت",
+  "Runs walled off: only this folder, with internet": "يعمل معزولًا: هذا المجلد فقط، مع الإنترنت",
+  "Not walled off on this computer": "غير معزول على هذا الكمبيوتر",
+  "Not walled off: runs with your full rights": "غير معزول: يعمل بكامل صلاحياتك",
+  "This command runs with your full rights, outside the closed box.": "يعمل هذا الأمر بكامل صلاحياتك، خارج الصندوق المغلق.",
+  "This command can change only the files in this folder. It cannot see your other files or use the internet.": "يستطيع هذا الأمر تغيير الملفات في هذا المجلد فقط. لا يرى ملفاتك الأخرى ولا يستطيع استخدام الإنترنت.",
+  "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "يستطيع هذا الأمر تغيير الملفات في هذا المجلد فقط. ويستطيع استخدام الإنترنت لأنك وافقت على ذلك لهذا الأمر.",
+  "With the internet, this command can also read Windows settings and your environment variables.": "مع الإنترنت، يمكن لهذا الأمر أيضًا قراءة إعدادات Windows ومتغيرات البيئة الخاصة بك.",
+  "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "لا يستطيع هذا الكمبيوتر عزل الأوامر. يمكن للأمر الوصول إلى ملفاتك الأخرى وإلى الإنترنت، مثل برنامج تشغّله بنفسك.",
+  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "يريد مساعد المهام تشغيل هذا في المجلد {folder}. يعمل معزولًا وبصلاحيات محدودة."
 }
