@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Staying signed in: the flow</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1400px;height:580px;padding:36px 44px;background:#fff;color:#1c2733;font:20px/1.35 "Segoe UI",system-ui,sans-serif}
+h1{font-size:30px;font-weight:600}
+.sub{color:#52606d;margin:4px 0 26px}
+.flow{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr 40px 1fr 40px 1fr;align-items:stretch}
+.box{border:2px solid #b9c6d3;border-radius:14px;padding:18px 16px;min-height:260px}
+.box b{display:block;font-size:22px;margin:10px 0 8px}
+.who{display:inline-block;font-size:16px;font-weight:600;border-radius:20px;padding:3px 12px;color:#fff}
+.ai .who{background:#1f5fbf}.app .who{background:#52606d}.you .who{background:#1c7a4b}
+.ai{border-color:#1f5fbf}.you{border-color:#1c7a4b;background:#f0f9f4}
+.arrow{align-self:center;text-align:center;font-size:30px;color:#52606d}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px}
+.note{background:#f3f6f9;border-radius:14px;padding:18px 20px}
+.note b{display:block;margin-bottom:4px}
+</style></head><body>
+<h1>You sign in. StarkLLM keeps the sign-in. The task goes on.</h1>
+<p class="sub">Design for release 2.9, not built yet</p>
+<div class="flow">
+<div class="box ai"><span class="who">AI model</span><b>1. Works</b>The task opens a page that asks for a sign-in.</div><div class="arrow">→</div>
+<div class="box app"><span class="who">StarkLLM</span><b>2. Stops</b>The AI waits. A card shows the real address and asks: stay signed in here?</div><div class="arrow">→</div>
+<div class="box you"><span class="who">You</span><b>3. Sign in</b>You type the password, or use a passkey with Windows Hello. The AI does not look.</div><div class="arrow">→</div>
+<div class="box app"><span class="who">StarkLLM</span><b>4. Keeps it</b>The sign-in stays on this PC, for your account only. The password is not stored.</div><div class="arrow">→</div>
+<div class="box ai"><span class="who">AI model</span><b>5. Goes on</b>It reads the page. It still needs your yes to buy, send or delete.</div>
+</div>
+<div class="notes">
+<div class="note"><b>You see it and can end it</b>Settings lists the sites you are signed in to: sign out of one, or of all.</div>
+<div class="note"><b>Never</b>No password in the chat, in a log or a picture for the AI. No sign-ins in the backup or on the phone.</div>
+</div>
+</body></html>
