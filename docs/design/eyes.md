@@ -17,7 +17,7 @@ Status: design. Nothing here is built yet except where a section says "exists".
 | Vision model | `services/vision_service.py`, `picture_model.py`, `core/model_ranking.json` `vision_rank` | best installed model by measured rank; `llava` is used only as the last choice |
 | Text read by a model | `services/picture_text.py`, `photo_check.py` | marked as "read by a model", no dates or amounts taken from it by the rules, figures in answers ask to be checked |
 | Phone photo | Android "Photograph a letter" (`docs/android-companion.md`) | the camera app takes one photo, sent with `POST /api/v1/documents/{ws}/upload` over the paired phone link (`desktop/phonelink.js`, level "work") |
-| Photo check before reading | draft PR #946 (`services/photo_quality.py`, `POST /api/v1/photo-quality/check`) | too dark, pale, blurry, small or tilted: one line with "Use anyway" / "Choose another" or "Take again" |
+| Photo check before reading | exists, #1116 (`services/photo_quality.py`, `POST /api/v1/photo-quality/check`) | too dark, pale, blurry, small, tilted, cut off or in shadow: one line with "Use anyway" / "Choose another" or "Take again" |
 | Test bank | `eval/poor-scans/` (#838) | drawn letters in de, en, tr, fa, ar, made poor (blur, noise, tilt, handwriting), questions and scoring |
 
 The scan guide and the scan button build on these; nothing is read twice or in a second way.
@@ -132,7 +132,7 @@ phone parallel to the page, the page on a dark table.
 |---|---|---|
 | 1 Scanner | saved scanner, else "Searching ..." with the found ones, "Type an address" | no scanner found: link to the help page and "Letters from a folder" |
 | 2 Place the letter | a drawing for flatbed (face down, top edge to the corner mark) or feeder (as the scanner's icon shows); choice "one-sided / two-sided" only when the feeder can | status lines from the scanner in plain words: "The feeder is empty", "Paper jam", "The lid is open" |
-| 3 Pages | small previews, "Scan next page", per page: turn, scan again, remove, drag to reorder; the photo check of #946 under a page with a problem | "Too dark" etc. never block |
+| 3 Pages | small previews, "Scan next page", per page: turn, scan again, remove, drag to reorder; the photo check (#1116) under a page with a problem | "Too dark" etc. never block |
 | 4 Add | workspace (the current one preselected), "Add to inbox" | the letter then appears in the inbox and is read as usual |
 
 Keyboard: every step works without a mouse; previews have text alternatives ("Page 2 of 3"); right-to-left in fa and
@@ -250,7 +250,7 @@ Small draft PRs, one topic each, each with its tests:
 |---|---|---|
 | E0 | this design | - |
 | E1 | eSCL client and discovery in the engine, mock scanner, routes for devices and status; privacy table | - |
-| E2 | scan sessions: pages, one PDF, into the inbox; Scan dialog in the app (eleven languages, a11y) | E1; the photo check of #946 when merged |
+| E2 | scan sessions: pages, one PDF, into the inbox; Scan dialog in the app (eleven languages, a11y) | E1; the photo check (#1116, merged) |
 | E3 | help page "Scanning letters" (app and website text) | - (can go first) |
 | E4 | `upload-pages` for the phone, phone link allow-list | E2 (PDF making) |
 | E5 | straightening of photographed pages, measured with the test bank: rejected by the owner (25 Dec 2026) | E4 |
