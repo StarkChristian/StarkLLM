@@ -22,6 +22,7 @@ import os
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 
@@ -58,6 +59,7 @@ class Api:
         req = urllib.request.Request(self.base + path, data=data, method=method, headers=h)
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
+                self.last_headers = dict(r.headers)
                 t = r.read().decode()
                 return json.loads(t) if t else None
         except urllib.error.HTTPError as e:
@@ -89,6 +91,17 @@ def make_workspace(api, kit, lang, files, label):
     bad += list(pending)
     print("%s: workspace with %d documents, not read: %s" % (lang, len(files), bad or "none"), flush=True)
     return ws
+
+
+def retrieved(api):
+    """The passages the answer was given (eval build of the engine, header X-Eval-Retrieved), or None."""
+    h = {k.lower(): v for k, v in (getattr(api, "last_headers", None) or {}).items()}
+    if "x-eval-retrieved" not in h:
+        return None
+    try:
+        return json.loads(urllib.parse.unquote(h["x-eval-retrieved"]))
+    except ValueError:
+        return None
 
 
 def answer_meta(api, chat_id):
@@ -170,10 +183,11 @@ def main(argv=None):
                 t0 = time.time()
                 try:
                     r = api.call("POST", "/api/v1/chat/", body)
+                    given = retrieved(api)  # before answer_meta makes its own call
                     chats[q["id"]] = r.get("chat_id")
                     sources, warnings = answer_meta(api, r["chat_id"]) if r.get("chat_id") else ([], [])
                     row.update(answer=r.get("response", ""), total=round(time.time() - t0, 1),
-                               sources="|".join(map(str, sources)), warnings=warnings)
+                               sources="|".join(map(str, sources)), warnings=warnings, retrieved=given)
                 except (RuntimeError, urllib.error.URLError, TimeoutError, OSError) as e:
                     row.update(answer="", total=round(time.time() - t0, 1), err=str(e)[:200])
                 if not row["err"] and not a.no_model_gate:

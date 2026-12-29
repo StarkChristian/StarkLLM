@@ -1,0 +1,110 @@
+name: Eval A/A of the eval build (CPU)
+
+# How steady is a measurement? The same engine twice (runs "first" and "second", both from MAIN_REF, a main with the
+# eval build of #1197: temperature 0 and a fixed seed for every model call, and the passages of each answer in the
+# header X-Eval-Retrieved), on StarkEval-1's public dev questions (fa, de, en; 30 per language), gemma3:4b on CPU.
+# Every flip between the two runs is noise. run_app.py keeps the passages of each answer ("retrieved"), so a flip is
+# told apart: other passages, or the same passages and another answer. The CPU of each runner is in the artifact.
+# Nothing is secret: the engine key is made in the job and thrown away. Only on this eval branch.
+
+on:
+  push:
+    branches: ['eval/lineb-aa']
+    paths: ['.github/workflows/eval-aa-cpu.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  MAIN_REF: c3fb40f51c6af91b6cbe09b3096e1d28c136ed10
+
+jobs:
+  run:
+    name: gemma3:4b ${{ matrix.run }} ${{ matrix.lang }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        lang: [fa, de, en]
+        run: [first, second]
+    env:
+      MODEL: gemma3:4b
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Engine code (the same main for both runs)
+        run: |
+          git fetch --no-tags origin "$MAIN_REF"
+          rm -rf backend
+          git checkout "$MAIN_REF" -- backend
+          grep -q 'STARKLLM_EVAL_BUILD' backend/app/core/eval_build.py
+          echo "engine from $MAIN_REF"
+
+      - name: The CPU of this runner
+        run: |
+          mkdir -p eval/starkeval-1-public/runs
+          { grep -m1 'model name' /proc/cpuinfo; nproc; free -g | head -2; } | tee "eval/starkeval-1-public/runs/cpu-${{ matrix.run }}-${{ matrix.lang }}.txt"
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - name: Build the engine image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: ./backend
+          platforms: linux/amd64
+          load: true
+          tags: starkllm-backend:eval
+          cache-from: type=gha,scope=backend
+
+      - name: Ollama with the model (CPU)
+        run: |
+          docker run -d --name ollama --network host -e OLLAMA_KEEP_ALIVE=30m \
+            ollama/ollama@sha256:0e59999e0e8f9fd4e704bd788a89b7e4cad399367fb1365f8c102ac662288761
+          for i in $(seq 60); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          docker exec ollama ollama pull "$MODEL"
+          docker exec ollama ollama pull nomic-embed-text
+          docker exec ollama ollama list
+
+      - name: Start the engine (eval build)
+        run: |
+          key=$(openssl rand -hex 32)
+          echo "::add-mask::$key"
+          echo "STARKLLM_EVAL_SECRET=$key" >> "$GITHUB_ENV"
+          docker run -d --name engine --network host \
+            -e SECRET_KEY="$key" -e OLLAMA_BASE_URL=http://127.0.0.1:11434 -e STARKLLM_EVAL_BUILD=1 \
+            -e DEFAULT_TEXT_MODEL="$MODEL" -v "$PWD/backend/tests:/app/tests:ro" starkllm-backend:eval
+          for i in $(seq 120); do curl -fs http://127.0.0.1:8000/health >/dev/null && break; sleep 3; done
+          curl -fs http://127.0.0.1:8000/health
+
+      - name: Ask the 30 dev questions of this language
+        working-directory: eval/starkeval-1-public
+        run: |
+          python3 -I tools/run_app.py --api http://127.0.0.1:8000 --ollama http://127.0.0.1:11434 --model "$MODEL" \
+            --langs "${{ matrix.lang }}" --split dev --config "${{ matrix.run }}" --settle 0 \
+            --out "runs/gemma3-4b-${{ matrix.run }}-${{ matrix.lang }}.jsonl" 2>&1 | tee "runs-${{ matrix.run }}-${{ matrix.lang }}.log"
+          rc=${PIPESTATUS[0]}
+          n=$(grep -c '"retrieved": \[' "runs/gemma3-4b-${{ matrix.run }}-${{ matrix.lang }}.jsonl" || true)
+          echo "answers with their passages: $n"
+          exit "$rc"
+
+      - name: Engine log (lines with errors only)
+        if: always()
+        run: docker logs engine 2>&1 | grep -iE "error|traceback|warning" | tail -n 200 > engine-${{ matrix.run }}-${{ matrix.lang }}.log || true
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: starkeval1-gemma3-4b-${{ matrix.run }}-${{ matrix.lang }}
+          path: |
+            eval/starkeval-1-public/runs/
+            eval/starkeval-1-public/runs-${{ matrix.run }}-${{ matrix.lang }}.log
+            engine-${{ matrix.run }}-${{ matrix.lang }}.log
+          retention-days: 14
