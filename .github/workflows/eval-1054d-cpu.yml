@@ -1,0 +1,89 @@
+name: Eval of Talk-mode answers, same runner (CPU)
+
+# Before/after measurement of PR #1054 (spoken answers keep IBANs, amounts and dates exact), rule R4, gemma3:4b on CPU,
+# on the eval build (STARKLLM_EVAL_BUILD=1: temperature 0 and a fixed seed). before = main as merged into #1054
+# (2e38c1feb), after = #1054 (0819b947d). Both arms of one part run in the same job (eval/tools/arm_loop.sh), so they
+# share the CPU: the eval build repeats exactly only on the same CPU model. Every job records its CPU (lscpu).
+# Both arms ask backend/scenarios as Talk mode does (run.py --talk); main ignores the talk field and answers as the chat
+# always did. Pass rule: no Talk-mode answer with a wrong number, IBAN or date that before had right, and no genuine
+# letter called a scam. Nothing is secret: the engine key is made in the job and thrown away. Only on this eval branch.
+
+on:
+  push:
+    branches: ['eval/linej-1054d']
+    paths: ['.github/workflows/eval-1054d-cpu.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  MODEL: gemma3:4b
+  MAIN_REF: 2e38c1febdfa758e80b8b4e7419241b18c9dfc46
+  AFTER: 0819b947dba9f14200f73319c3aafddb90ed34a0
+
+jobs:
+  talk:
+    name: scenarios talk part ${{ matrix.part }} arms before after
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['1/2', '2/2']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: CPU of this runner
+        run: |
+          mkdir -p scenario-runs
+          echo "PART_TAG=p$(echo '${{ matrix.part }}' | cut -d/ -f1)" >> "$GITHUB_ENV"
+          lscpu | tee "scenario-runs/lscpu-p$(echo '${{ matrix.part }}' | cut -d/ -f1).txt"
+          echo "CPU model: $(lscpu | sed -n 's/^Model name: *//p')"
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - name: Scenario kit of #1054, the letters and the questions of this part
+        run: |
+          git fetch --no-tags origin "$MAIN_REF" "$AFTER"
+          mkdir -p kit
+          git archive "$AFTER" backend/scenarios backend/tools | tar -x -C kit
+          pip install --quiet Pillow==13.0.0
+          (cd kit/backend && python -m scenarios.make_documents "$GITHUB_WORKSPACE/scenario-docs")
+          echo "ONLY=$(python3 -I eval/starkeval-1-public/tools/parts.py scenarios kit/backend '${{ matrix.part }}')" >> "$GITHUB_ENV"
+
+      - name: Ollama with the model (CPU)
+        run: |
+          docker run -d --name ollama --network host -e OLLAMA_KEEP_ALIVE=30m \
+            ollama/ollama@sha256:0e59999e0e8f9fd4e704bd788a89b7e4cad399367fb1365f8c102ac662288761
+          for i in $(seq 60); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          docker exec ollama ollama pull "$MODEL"
+          docker exec ollama ollama pull nomic-embed-text
+
+      - name: Arms before and after of part ${{ matrix.part }}, one after the other
+        env:
+          ARM_OUT: scenario-runs
+          ARM_PATCH: '[ "$ARM" = before ] || { rm -rf backend && git checkout "$AFTER" -- backend; }'
+          ARM_RUN: >-
+            cd kit/backend &&
+            python3 scenarios/run.py --api "$API" --secret "$STARKLLM_EVAL_SECRET" --model "$MODEL"
+            --docs "$GITHUB_WORKSPACE/scenario-docs" --only "$ONLY" --talk
+            --out "$GITHUB_WORKSPACE/scenario-runs/$ARM-talk-$PART_TAG.json" 2>&1 | tee "$GITHUB_WORKSPACE/scenario-runs/$ARM-talk-$PART_TAG.log";
+            exit "${PIPESTATUS[0]}"
+        run: bash eval/tools/arm_loop.sh "before after"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: eval1054d-talk-${{ env.PART_TAG }}
+          path: scenario-runs/
+          if-no-files-found: ignore
+          retention-days: 14
