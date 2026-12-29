@@ -349,6 +349,7 @@ function nativeEnv(dir, { kbDir, secret, build, models = {}, ollamaUrl, offline 
     ...base,
     ...extra,
     STARKLLM_CODE_RUNNER: 'off',
+    STARKLLM_EVAL_BUILD: '', // the eval build is for the measurement workflows only (backend/app/core/eval_build.py)
     STARKLLM_STATIC_DIR: path.join(dir, 'ui'),
     KB_DATA_DIR: kbDir,
     HOST_KB_PATH: kbDir,

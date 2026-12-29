@@ -75,6 +75,16 @@
    "(?:cosa|che cosa) (?:puo|puoi|sa|sai|fa|fai)(?: fare)?(?: <app>)?(?: fare)?(?: per me)?",
    "a cosa serv[ei](?: <app>)?"
   ],
+  "opinion": [
+   "(?:qual e )?(?:la tua|la sua|il tuo|il suo) (?:opinione|parere|giudizio) (?:su|di|riguardo a) (?:<app>|te stesso|te stessa|se stesso)",
+   "(?:opinione|parere) (?:su|di) <app>",
+   "(?:cosa|che cosa|che) (?:ne )?(?:pensi|pensa|dici|dice) (?:di|su) (?:<app>|te stesso|te stessa)",
+   "<app> e(?: davvero)? (?:buono|buona|utile|affidabile|valido|valida)",
+   "quanto e (?:buono|buona|utile) <app>",
+   "(?:dovrei|devo|posso) (?:usare|utilizzare|consigliare) <app>",
+   "vale la pena(?: usare)? <app>",
+   "(?:consigli|consiglia) <app>"
+  ],
   "languages": [
    "(?:in )?(?:che|quali|quante) (?:altre )?lingue? (?:parli|parla|sai|sa|conosci|conosce|capisci|capisce|supporta|supporti|sai parlare|sa parlare|puoi parlare|puo parlare|scrivi|rispondi)(?: (?:tu|lei|<app>))?(?: e capisci)?",
    "(?:tu |lei |<app> )?(?:parli|parla|sai|sa|capisci|capisce|conosci|conosce|puoi|puo)(?: anche| solo| bene| parlare| scrivere| <app>)*(?: in| il)? ?<lang>(?:(?: o| e)? <lang>)*(?: anche| bene)?",
@@ -114,6 +124,7 @@
   "who": "Questo è StarkLLM, un assistente privato per le Sue lettere e i Suoi documenti.",
   "not_that": "No, questo non è {name}.",
   "what": "StarkLLM è un assistente privato per le Sue lettere e i Suoi documenti: legge PDF, file Word, foto e scansioni, risponde alle domande ed elenca scadenze e importi.",
+  "opinion": "Non posso giudicare me stesso in modo imparziale, quindi ecco i fatti: StarkLLM legge le Sue lettere e i Suoi documenti, risponde alle domande su di essi ed elenca scadenze e importi. Le risposte sono scritte da un modello linguistico e possono contenere errori, quindi verifichi le cose importanti nel documento stesso. Aggiunga una lettera e mi faccia una domanda su di essa.",
   "version": "Sta usando StarkLLM versione {version}. Può verificare gli aggiornamenti in Impostazioni > Aggiornamenti e informazioni.",
   "free": "Sì, StarkLLM è gratuito e open source, con licenza Apache License 2.0. Il codice è su GitHub.",
   "contact": "Può scrivere a StarkLLM all'indirizzo info@starkllm.com. Il sito è https://starkllm.com, e l'indirizzo postale è nell'app, in Impostazioni > Aggiornamenti e informazioni.",

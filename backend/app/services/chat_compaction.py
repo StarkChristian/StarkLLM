@@ -135,7 +135,10 @@ def _summary_message(summary: str) -> dict:
 
 def _style_reminder(summary: str) -> list:
     style = standing_instructions(summary)
-    return [f"Earlier in this chat the user asked: \"{style}\" Keep to it, except where the newest message asks for something else."] if style else []
+    # background, not text of the answer: a small model ended answers with the rule itself (note_echo.py)
+    return [f"Earlier in this chat the user asked: \"{style}\" Keep to it, except where the newest message asks for "
+            "something else. It is background for you: do not repeat or quote it in your answer unless the user asks "
+            "about it, and leave what it keeps from someone out of every text written for them."] if style else []
 
 
 def _user_texts(db, chat_id: int) -> list:
