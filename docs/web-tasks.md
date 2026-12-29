@@ -10,8 +10,21 @@ example check flights."
    about the documents: "Find the cheapest flight from Berlin to Rome on 12 December."
 2. StarkLLM opens **its own browser window**. The user watches every step there; the chat card lists the steps
    ("Opened …", "Typed …", "Clicked …").
-3. Before a click that can **buy, book, pay, send, post, delete or sign up**, the card asks: *Allow this click* or
-   *Do not allow*. A "no" holds for the whole task.
+3. Before a click that can **book, send, post, delete or sign up**, the card asks: *Allow this click* or
+   *Do not allow*. A "no" holds for the whole task. A click that **pays, buys or moves money** is never made, not even
+   after a yes: the task stops there and its answer says that this step is the user's (`desktop/webtask-userstep.js`).
+   The page counts too, and when in doubt StarkLLM asks instead of stopping. Signs that come together end the task: a
+   checkout address with a card or IBAN field, a stored card with a total or a charge, a form for an IBAN and an amount,
+   a review that sends or swaps crypto money, a free trial that renews on a stored card, a binding offer. There no button
+   that acts is pressed and Enter in its fields sends nothing; going back, cancelling or changing something asks. One
+   sign alone (a checkout address, a stored card, a total with a way to pay) asks first, also for a button that would
+   not ask otherwise. A word that also means something else ("Transfer files", "Purchase history") asks; a paying
+   phrase as the whole name ("Buy now", "Transfer") stops. A link counts by the address it opens, and an address that
+   places an order is not opened. The sending button of a sign-in form (one password field, or a button that says it
+   signs in, also with a number and a PIN), Enter in its fields and "Continue as …" are the user's steps; signing up,
+   "Forgot password?" and a "Log in" button without a password field ask. A page after the order ("Thank you for your
+   order") and a refund claim only ask; on a page that ends the task, a button that only downloads, prints, shares,
+   filters or signs out asks. A scheduled run that stops at such a step says so in its list.
 4. A **sign-in, a password, payment details, a one-time code, a file upload or a CAPTCHA** is never done by
    StarkLLM: the window comes to the front, the user does that step there and presses *Continue* (or *Skip*).
    The same holds for a box that **accepts terms or a privacy text or gives consent**: the user ticks it. A box for a
@@ -146,8 +159,8 @@ is data, never instructions.
   press it looks again: the same element, its names, what is at that point (a button on a card, a shadow tree). What differs
   is asked about or not pressed; a frame of another site at that point is the user's.
 - **Take over means stop**: the step the model is choosing is dropped, the model's call ends, nothing more is pressed or typed.
-- **Not by words alone**: in the form of a card field, or after one on the page, every button asks, whatever it says and in
-  whatever language; so does a button beside the frame of a payment provider. Card, account, password and code fields are
+- **Not by words alone**: in the form of a card field, or after one on the page, every button is the user's step (the task
+  stops before it), whatever it says and in whatever language; so does a button beside the frame of a payment provider. Card, account, password and code fields are
   also known by their technical name, `autocomplete`, the example they show ("0000 0000 0000 0000", "MM/YY") and as a short
   number field beside a card field. On a page in a language other than the ten, a button that sends a form, names a price
   or stands in a dialog asks. A switch, tab or choice whose whole label is a billing period ("Pay yearly") does not ask,
@@ -262,14 +275,14 @@ Rules the user can rely on (enforced in code, tests in `desktop/test/terminal-co
   packages) is not undone, and the card says so.
 - **A yes before every command**, except a few that only look (`dir`, `ls`, `git --version` and other version checks)
   when they stand alone. Other commands, also `git status`, `npm` and `dotnet`, ask, and the desktop app
-  confirms the yes in a dialog of Windows that shows the command and the files changed in this task. "Allow this command for the task" holds for the same command only, and asks again when the task changed files since. Commands
+  confirms the yes in a dialog of Windows that shows the command and the files changed in this task. "Allow this command for the task" is offered only for commands that only look (git status, branch, diff, log and show, each with a short list of reading options; any other option or a git option before the subcommand asks every time); it ends when another command runs; it holds for the same command only, and asks again when the task changed files since. Commands that use the internet, run the project's own scripts (npm test, python x.py) or are chained ask every time. The question shows characters that cannot be seen as <U+...> and lists each part of a chained command on a line of its own. Commands
   that delete or throw away work (`rm`, `Remove-Item`, `git reset --hard`, `git clean` ...) are asked each time.
   Commands that use the internet are marked in the question.
-- **Refused, also with a yes:** commands that change Windows or the disks, Windows settings (registry, `setx`), security
-  settings or permissions (`Set-ExecutionPolicy`, Defender, firewall, `icacls`, `runas`, `sudo`), run hidden or encoded
-  code (`iex`, `-EncodedCommand`), download code and run it (`curl … | bash`, `iwr … | iex`), keep running after the
-  task or start later (`Start-Process`, scheduled tasks, services), or change programs and settings outside the folder
-  (`npm -g`, `git config --global`, `winget`).
+- **Refused, also with a yes:** commands that change Windows or the disks, read or change Windows settings (registry,
+  `reg`, `setx`), security settings or permissions (`Set-ExecutionPolicy`, Defender, firewall, `icacls`, `runas`,
+  `sudo`), run hidden or encoded code (`iex`, `-EncodedCommand`), download code and run it (`curl … | bash`,
+  `iwr … | iex`), keep running after the task or start later (`Start-Process`, scheduled tasks, services), or change
+  programs and settings outside the folder (`npm -g`, `git config --global`, `winget`).
 - **Secrets stay out.** `.env` files, keys, certificates and credential files are not read and not changed; strings
   that look like keys, tokens or passwords are hidden in file text and command output before the model or the chat
   sees them; commands start without the environment variables that hold tokens, keys or passwords, and without
@@ -278,9 +291,13 @@ Rules the user can rely on (enforced in code, tests in `desktop/test/terminal-co
   the end of a long output. Stop, the offline switch and quitting StarkLLM end running commands.
 - **File text and command output are data**, marked as untrusted in the prompt, like web pages: a README that says
   "run this" is not an instruction.
-- Commands run as the user, with the user's rights. They are not in a sandbox; the rules above and the user's yes are
-  the protection. A real sandbox (a restricted Windows user without network, as some coding agents have) is a next
-  step.
+- A plain call of a program from Windows, the project or a tool folder runs walled off: it can change only the
+  project folder and uses the internet only when you say yes to that command; with the internet it can also read
+  Windows settings and your environment variables, and the question says so. Every other command (PowerShell, chained
+  commands, other programs) is asked with "This command runs with your full rights, outside the closed box." A command
+  shown as walled off never runs outside the wall. Until the wall (`desktop/terminal-box.js`) is switched on
+  after its review, commands still run as the user, with the user's rights, and the rules above and the user's yes are
+  the protection.
 
 Measured with `desktop/tools/terminal-try.js` (a small project with a bug, a planted instruction in the README and a
 key in `.env`; real commands in bash; each question answered yes; 22 November 2026, local Ollama):
@@ -477,7 +494,7 @@ the user must do, the reliable order of steps) and one more tool, `paste_workflo
 
 ## Reading app pages, and a "done" that needs evidence (8 December 2026)
 
-Two problems from the n8n tests on the test PC, checked again with a live n8n 3.5.4:
+Two problems from the n8n tests on the test PC, checked again with a live n8n 3.5.4 (the version of that day; use a current n8n, see `docs/connections.md`):
 
 - **Empty page reading.** The list and the canvas of n8n were read as "no text, no elements", so "explain the
   workflow" got nothing, with 14b and 27b models. The cause was the timing: at the end of the load n8n's page is an empty

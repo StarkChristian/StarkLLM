@@ -43,7 +43,7 @@ Sayfa son ve sonraki yedeği gösterir. **Şimdi yedekle** hemen bir yedek alır
 3. StarkLLM önce dosyayı test eder. Hasarlı veya değiştirilmiş bir dosya ya da yanlış parola reddedilir ve hiçbir şey değişmez.
 4. StarkLLM isterse, geri yüklemeyi tamamlamak için onu tamamen kapatıp yeniden açın.
 
-Geri yüklemeden önceki verileriniz bu bilgisayarda ayrı bir yerde saklanır. Geri yüklenen verileri kontrol ettikten sonra **Eski verileri sil** düğmesine tıklayın. Koruma açıksa StarkLLM bir **Bu PC için yeni kurtarma anahtarı** gösterebilir: bunu yazın, yalnızca bir kez gösterilir.
+Geri yüklemeden önceki verileriniz bu bilgisayarda ayrı bir yerde saklanır. Geri yüklenen verileri kontrol ettikten sonra **Eski verileri sil** düğmesine tıklayın. Koruma açıksa StarkLLM bir **Bu bilgisayar için yeni kurtarma anahtarı** gösterebilir: bunu yazın, yalnızca bir kez gösterilir.
 
 ### Eski yedekler (.zip)
 

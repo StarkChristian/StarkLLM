@@ -1,5 +1,6 @@
 import Foundation
 import StarkCore
+import StarkLink
 
 /// A PC that is not there: sample letters, chats and deadlines in the app's language, for trying the app without a PC
 /// ("Try the demo" on the pairing screen; App Review) and for the screenshots (`-StarkDemo YES`). No connection is made
@@ -19,6 +20,7 @@ struct DemoChatService: ChatService {
 
     /// the demo ends: back to the pairing screen, or to the PC paired meanwhile
     static func end() {
+        memory.forget()
         UserDefaults.standard.set(false, forKey: key)
         AppGroup.defaults?.set(false, forKey: key)
     }
@@ -35,7 +37,19 @@ struct DemoChatService: ChatService {
 
         Please transfer the amount within 14 days.
         """
-    let answer = latin ? latinAnswer : String(localized: "demo_answer")
+    /// the sample answer about the electricity bill, with the due date of its deadline (`billDays`) written as the
+    /// deadlines page writes it
+    let answer = latin ? latinAnswer : L.format("demo_answer", Dates.deadline(day(billDays)))
+    /// the 52.40 of the electricity bill are due in this many days, the 14 days that its letter gives
+    static let billDays = 14
+    /// the version the demo's PC shows
+    static let pcVersion = "2.9.0"
+    /// an amount in euros as the app's language writes it ("52,40 \u{20AC}")
+    static func euros(_ amount: Decimal, locale: Locale = .current) -> String {
+        amount.formatted(.currency(code: "EUR").locale(locale))
+    }
+    /// `-StarkDemoHour 9`: the greeting of this hour, whatever the clock says (the store pictures' status bar shows 9:41)
+    static var hour: Int? { isOn ? UserDefaults.standard.string(forKey: "StarkDemoHour").flatMap(Int.init) : nil }
     private var full: String { UserDefaults.standard.bool(forKey: "StarkDemoTable") ? answer + table : answer }
 
     /// `-StarkDemoTable YES`: the answer ends with a table, one row in Persian (escaped: only the catalogs hold Arabic script)
@@ -43,7 +57,7 @@ struct DemoChatService: ChatService {
 
         | Item | Amount | Due |
         |:-----|-------:|:---:|
-        | Additional payment | 52.40 EUR | 15.12.2026 |
+        | Additional payment | 52.40 EUR | \(Dates.show(day(billDays))) |
         | New monthly amount | 81.00 EUR | from January |
         | \u{067E}\u{0631}\u{062F}\u{0627}\u{062E}\u{062A} \u{0627}\u{0636}\u{0627}\u{0641}\u{0647} | 52.40 EUR | \u{0628}\u{0647} \u{0632}\u{0648}\u{062F}\u{06CC} |
         """
@@ -75,8 +89,8 @@ struct DemoChatService: ChatService {
         }
         return answered
     }
-    private var answered: Hello { Hello(pcName: Self.pc.pcName, version: "2.8.1", signedIn: true, level: level, via: "home",
-                                          features: UserDefaults.standard.bool(forKey: "StarkDemoWebSearch") ? ["web_search"] : []) }
+    private var answered: Hello { Hello(pcName: Self.pc.pcName, version: Self.pcVersion, signedIn: true, level: level, via: "home",
+                                          features: ["answer_reports"] + (UserDefaults.standard.bool(forKey: "StarkDemoWebSearch") ? ["web_search"] : [])) }
     func workspaces() async throws -> [Workspace] { sampleWorkspaces }
     var sampleWorkspaces: [Workspace] {
         [Workspace(id: 1, name: Self.mixed ? Self.letters : String(localized: "demo_ws_letters")),
@@ -84,7 +98,7 @@ struct DemoChatService: ChatService {
     }
     func models() async throws -> [String] { ["llama3.2:3b", "qwen3:8b"] }
     func chats(workspaceID: Int) async throws -> [ChatSummary] {
-        workspaceID == 1 ? [ChatSummary(id: 42, title: title, createdAt: day(-1))] : []
+        workspaceID == 1 ? [ChatSummary(id: 42, title: title, createdAt: Self.day(-1))] : []
     }
     func session(chatID: Int) async throws -> ChatSession {
         // `-StarkDemoWriting YES`: the answer is still being written
@@ -94,14 +108,43 @@ struct DemoChatService: ChatService {
                 SessionMessage(role: "assistant", content: String(answer.prefix(60)), status: "generating"),
             ], generating: true, answerStatus: "generating")
         }
-        return ChatSession(chatID: 42, title: title, messages: [
+        return ChatSession(chatID: 42, title: title, messages: Self.memory.chat([
             SessionMessage(role: "user", content: question),
             SessionMessage(role: "assistant", content: full, sources: Self.photo ? Self.photoSources : AnswerSources(
                 documents: Self.latin ? ["07_rechnung_de.txt", "electricity.pdf"] : ["electricity.pdf", "contract.pdf"],
                 unverifiedQuotes: Self.unverified ? [String(localized: "demo_quote")] + (Self.mixed ? [Self.quote] : []) : [],
                 // the first document with a passage, the other as an older PC sends it: its name only
                 passages: [Self.latin ? "07_rechnung_de.txt" : "electricity.pdf": [Self.passage(of: answer)]])),
-        ])
+        ]))
+    }
+
+    /// what the user did in the demo, until the app or the demo ends: the reports of answers and further questions, so
+    /// that every answer can be reported as on a PC. Nothing is written down.
+    private static let memory = Memory()
+    private final class Memory: @unchecked Sendable {
+        private let lock = NSLock()
+        private var reports: [Int: AnswerReport] = [:]
+        private var asked: [(question: String, answer: String)] = []
+
+        func chat(_ sample: [SessionMessage]) -> [SessionMessage] {
+            lock.withLock {
+                let more = asked.flatMap { [SessionMessage(role: "user", content: $0.question), SessionMessage(role: "assistant", content: $0.answer)] }
+                return (sample + more).enumerated().map { i, message in
+                    var message = message
+                    message.id = i + 1
+                    message.report = reports[i + 1]
+                    return message
+                }
+            }
+        }
+        func report(_ id: Int, _ report: AnswerReport?) { lock.withLock { reports[id] = report } }
+        func ask(_ question: String, answer: String) { lock.withLock { asked.append((question, answer)) } }
+        /// a new chat shows the sample chat again
+        func forget() { lock.withLock { reports = [:]; asked = [] } }
+    }
+    func reportAnswer(messageID: Int, report: AnswerReport?) async throws -> Reported {
+        Self.memory.report(messageID, report)
+        return .done
     }
     /// `-StarkDemoPhoto YES`: the answer was written from a photographed letter, and from the summary of another document
     private static var photo: Bool { UserDefaults.standard.bool(forKey: "StarkDemoPhoto") }
@@ -119,10 +162,10 @@ struct DemoChatService: ChatService {
 
     func home() async throws -> Home {
         try JSONDecoder().decode(Home.self, from: Data(#"""
-        {"today":"\#(day(0))","recent":[
+        {"today":"\#(Self.day(0))","recent":[
         {"id":1,"filename":"reminder.pdf","sender":"Global Debt Recovery Services","letter_kind":"reminder","asked_amount":"148.90 GBP","suspicious":true},
-        {"id":2,"filename":"water.png","sender":"\#(Self.mixed ? Self.city : Self.json("demo_sender_water"))","letter_kind":"invoice","letter_amount":"63.40 EUR","ai_note":true},
-        {"id":3,"filename":"rent.pdf","sender":"\#(Self.json("demo_sender_housing"))","letter_kind":"rent_increase","letter_amount":"812.40 EUR"}]}
+        {"id":2,"filename":"water.png","sender":"\#(Self.mixed ? Self.city : Self.json("demo_sender_water"))","letter_kind":"invoice","letter_amount":"\#(Self.euros(63.40))","ai_note":true},
+        {"id":3,"filename":"rent.pdf","sender":"\#(Self.json("demo_sender_housing"))","letter_kind":"rent_increase","letter_amount":"\#(Self.euros(812.40))"}]}
         """#.utf8))
     }
     func inboxCount() async throws -> Int { 3 }
@@ -131,7 +174,7 @@ struct DemoChatService: ChatService {
         if UserDefaults.standard.bool(forKey: "StarkDemoPCOffline") { throw APIError(.pcOffline) }
         let now = Date().timeIntervalSince1970 * 1000
         return try JSONDecoder().decode(PCStatus.self, from: Data(#"""
-        {"version":"2.8.1","level":"\#(level)","backup":{"enabled":true,"lastSuccess":\#(now - 7_200_000),"nextDue":\#(now + 79_200_000)},"protection":{"enabled":true}}
+        {"version":"\#(Self.pcVersion)","level":"\#(level)","backup":{"enabled":true,"lastSuccess":\#(now - 7_200_000),"nextDue":\#(now + 79_200_000)},"protection":{"enabled":true}}
         """#.utf8))
     }
     func engineStatus() async throws -> EngineStatus {
@@ -147,7 +190,7 @@ struct DemoChatService: ChatService {
     }
 
     /// a day counted from today, as the PC writes it (yyyy-MM-dd): the demo's deadlines are always near
-    private func day(_ offset: Int) -> String {
+    static func day(_ offset: Int) -> String {
         let date = Calendar(identifier: .gregorian).date(byAdding: .day, value: offset, to: Date()) ?? Date()
         let f = DateFormatter()
         f.calendar = Calendar(identifier: .gregorian)
@@ -160,14 +203,16 @@ struct DemoChatService: ChatService {
         if Self.coldStart { throw APIError(.unreachable) }
         return try sampleDeadlines()
     }
+    /// the demo plans nothing: its letters are samples
+    func deadlinesAhead() async throws -> DeadlinesAhead? { nil }
     func sampleDeadlines() throws -> Deadlines {
         try JSONDecoder().decode(Deadlines.self, from: Data(#"""
-        {"today":"\#(day(0))","deadlines":[
-        {"key":"a","date":"\#(day(-10))","state":"overdue","days":-10,"sender":"\#(Self.mixed ? Self.city : Self.json("demo_sender_city"))","amount":"35.00 EUR","text":"\#(Self.json("demo_deadline_fine"))","filename":"fine.pdf"},
-        {"key":"b","date":"\#(day(0))","state":"today","days":0,"title":"\#(Self.json("demo_deadline_contract_title"))","text":"\#(Self.json("demo_deadline_contract"))"},
-        {"key":"c","date":"\#(day(3))","state":"soon","days":3,"sender":"\#(Self.json("demo_sender_tax"))","text":"\#(Self.json("demo_deadline_tax"))","filename":"tax.pdf"},
-        {"key":"d","date":"\#(day(15))","state":"upcoming","days":15,"sender":"\#(Self.json("demo_sender_power"))","amount":"52.40 EUR","text":"\#(Self.json("demo_deadline_power"))","filename":"electricity.pdf"},
-        {"key":"e","date":"\#(day(-29))","state":"overdue","days":-29,"sender":"\#(Self.json("demo_sender_library"))","text":"\#(Self.json("demo_deadline_library"))","done":true}]}
+        {"today":"\#(Self.day(0))","deadlines":[
+        {"key":"a","date":"\#(Self.day(-10))","state":"overdue","days":-10,"sender":"\#(Self.mixed ? Self.city : Self.json("demo_sender_city"))","amount":"\#(Self.euros(35.00))","text":"\#(Self.json("demo_deadline_fine"))","filename":"fine.pdf"},
+        {"key":"b","date":"\#(Self.day(0))","state":"today","days":0,"title":"\#(Self.json("demo_deadline_contract_title"))","text":"\#(Self.json("demo_deadline_contract"))"},
+        {"key":"c","date":"\#(Self.day(3))","state":"soon","days":3,"sender":"\#(Self.json("demo_sender_tax"))","text":"\#(Self.json("demo_deadline_tax"))","filename":"tax.pdf"},
+        {"key":"d","date":"\#(Self.day(Self.billDays))","state":"upcoming","days":\#(Self.billDays),"sender":"\#(Self.json("demo_sender_power"))","amount":"\#(Self.euros(52.40))","text":"\#(Self.json("demo_deadline_power"))","filename":"electricity.pdf"},
+        {"key":"e","date":"\#(Self.day(-29))","state":"overdue","days":-29,"sender":"\#(Self.json("demo_sender_library"))","text":"\#(Self.json("demo_deadline_library"))","done":true}]}
         """#.utf8))
     }
     func upload(workspaceID: Int, file: URL, fileName: String, mimeType: String,
@@ -203,6 +248,7 @@ struct DemoChatService: ChatService {
             try await Task.sleep(for: .milliseconds(80))
         }
         onText(full)
+        if request.chatID == nil { Self.memory.forget() } else { Self.memory.ask(request.message, answer: full) }
         return 42
     }
 }

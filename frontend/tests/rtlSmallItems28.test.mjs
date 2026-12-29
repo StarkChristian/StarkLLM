@@ -35,7 +35,7 @@ test('3. a web address with Persian words keeps the order of its parts', () => {
   const url = `fa.wikipedia.org/wiki/${FA_WORD}/${FA_WEB}?q=${FA_WORD}`;
   assert.equal(isolateUrlParts(url), `fa.wikipedia.org/wiki/${iso(FA_WORD)}/${iso(FA_WEB)}?q=${iso(FA_WORD)}`);
   assert.equal(isolateUrlParts('example.org/a/b?x=1'), 'example.org/a/b?x=1');
-  assert.match(read('src/components/WebTaskCard.jsx'), /isolateUrlParts\(shown\(ask\.url\)\)/);
+  assert.match(read('src/components/AgentConfirmCard.jsx'), /isolateUrlParts\(shown\(ask\.url\)\)/);
 });
 
 test('4. a numbered list in Persian counts in Persian digits', () => {

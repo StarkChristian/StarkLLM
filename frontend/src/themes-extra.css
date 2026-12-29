@@ -12,6 +12,7 @@
   --glass-border: rgba(255, 255, 255, 0.09);
   --border-color: rgba(255, 255, 255, 0.08);
   --border-subtle: rgba(255, 255, 255, 0.05);
+  --field-edge: #616979;
   --text-primary: #f1f4f9;
   --text-secondary: #c3cbd8;
   --text-muted: #939db0;
@@ -58,6 +59,7 @@
   --glass-border: rgba(255, 255, 255, 0.14);
   --border-color: rgba(255, 255, 255, 0.13);
   --border-subtle: rgba(255, 255, 255, 0.07);
+  --field-edge: #616166;
   --text-primary: #ffffff;
   --text-secondary: #d4d4d8;
   --text-muted: #a1a1aa;
@@ -104,6 +106,7 @@
   --glass-border: rgba(255, 220, 190, 0.11);
   --border-color: rgba(255, 220, 190, 0.10);
   --border-subtle: rgba(255, 220, 190, 0.05);
+  --field-edge: #756658;
   --text-primary: #fbf3ea;
   --text-secondary: #dccbb8;
   --text-muted: #ad9a86;
@@ -150,6 +153,7 @@
   --glass-border: rgba(148, 180, 210, 0.14);
   --border-color: rgba(148, 180, 210, 0.14);
   --border-subtle: rgba(148, 180, 210, 0.07);
+  --field-edge: #617283;
   --text-primary: #e8f0f7;
   --text-secondary: #b9c8d6;
   --text-muted: #8fa3b6;
@@ -196,6 +200,7 @@
   --glass-border: rgba(180, 230, 200, 0.11);
   --border-color: rgba(180, 230, 200, 0.10);
   --border-subtle: rgba(180, 230, 200, 0.05);
+  --field-edge: #5d7066;
   --text-primary: #ecf5f0;
   --text-secondary: #bfd3c8;
   --text-muted: #93ab9e;
@@ -242,6 +247,7 @@
   --glass-border: rgba(60, 45, 30, 0.13);
   --border-color: rgba(60, 45, 30, 0.14);
   --border-subtle: rgba(60, 45, 30, 0.07);
+  --field-edge: #897f73;
   --text-primary: #2b241d;
   --text-secondary: #4f453a;
   --text-muted: #6b5f52;
@@ -256,7 +262,7 @@
   --grad-glow: none;
   --hero-glow: rgba(214, 170, 110, 0.16);
   --brand-glow: rgba(214, 170, 110, 0.20);
-  --success: #2f6b3a;
+  --success: #285c32;
   --warning: #a15c00;
   --danger: #9f1239;
   --danger-text: #9f1239;
@@ -293,7 +299,7 @@
   --table-head-bg: var(--bg-tertiary);
   --table-row-hover: var(--bg-hover);
   --code-inline-bg: rgba(0, 0, 0, 0.06);
-  --code-inline-text: #9a3412;
+  --code-inline-text: #7c2d12;
   --widget-bg: var(--bg-card);
   --widget-card-bg: var(--bg-card);
   --widget-backdrop: none;
@@ -333,6 +339,7 @@
   --glass-border: rgba(255, 255, 255, 0.6);
   --border-color: rgba(255, 255, 255, 0.55);
   --border-subtle: rgba(255, 255, 255, 0.32);
+  --field-edge: var(--border-color);
   --text-primary: #ffffff;
   --text-secondary: #f0f0f0;
   --text-muted: #d0d0d0;
@@ -382,6 +389,7 @@
   --glass-border: rgba(0, 0, 0, 0.6);
   --border-color: rgba(0, 0, 0, 0.6);
   --border-subtle: rgba(0, 0, 0, 0.35);
+  --field-edge: var(--border-color);
   --text-primary: #000000;
   --text-secondary: #1a1a1a;
   --text-muted: #3a3a3a;
@@ -434,7 +442,7 @@
   --table-head-bg: var(--bg-tertiary);
   --table-row-hover: var(--bg-hover);
   --code-inline-bg: rgba(0, 0, 0, 0.06);
-  --code-inline-text: #9a3412;
+  --code-inline-text: #7c2d12;
   --widget-bg: var(--bg-card);
   --widget-card-bg: var(--bg-card);
   --widget-backdrop: none;
@@ -476,6 +484,7 @@
   --glass-border: rgba(255, 200, 225, 0.11);
   --border-color: rgba(255, 200, 225, 0.10);
   --border-subtle: rgba(255, 200, 225, 0.05);
+  --field-edge: #79626f;
   --text-primary: #fbf0f5;
   --text-secondary: #e2c9d5;
   --text-muted: #b597a6;
@@ -522,6 +531,7 @@
   --glass-border: rgba(15, 40, 60, 0.11);
   --border-color: rgba(15, 40, 60, 0.12);
   --border-subtle: rgba(15, 40, 60, 0.06);
+  --field-edge: #788491;
   --text-primary: #0f1d2a;
   --text-secondary: #364657;
   --text-muted: #526172;
@@ -573,7 +583,7 @@
   --table-head-bg: var(--bg-tertiary);
   --table-row-hover: var(--bg-hover);
   --code-inline-bg: rgba(0, 0, 0, 0.06);
-  --code-inline-text: #9a3412;
+  --code-inline-text: #7c2d12;
   --widget-bg: var(--bg-card);
   --widget-card-bg: var(--bg-card);
   --widget-backdrop: none;
@@ -613,6 +623,7 @@
   --glass-border: rgba(91, 74, 58, 0.15);
   --border-color: rgba(91, 74, 58, 0.15);
   --border-subtle: rgba(91, 74, 58, 0.07);
+  --field-edge: #897b6f;
   --text-primary: #2b2118;
   --text-secondary: #54443a;
   --text-muted: #665446;
@@ -664,7 +675,7 @@
   --table-head-bg: var(--bg-tertiary);
   --table-row-hover: var(--bg-hover);
   --code-inline-bg: rgba(0, 0, 0, 0.06);
-  --code-inline-text: #9a3412;
+  --code-inline-text: #7c2d12;
   --widget-bg: var(--bg-card);
   --widget-card-bg: var(--bg-card);
   --widget-backdrop: none;

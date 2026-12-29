@@ -361,10 +361,12 @@ class Hub(Server):
 
 
 @pytest.mark.parametrize("level", CLOSED)
-def test_the_download_of_a_speech_model_ends_and_works_again(outside, tmp_path, level):
+def test_the_download_of_a_speech_model_ends_and_works_again(outside, tmp_path, level, monkeypatch):
     hub = pytest.importorskip("huggingface_hub")
     from huggingface_hub import constants
     assert constants.HF_HUB_DISABLE_XET, "hf-xet connects past the network layer (app/core/config.py)"
+    # the tests keep the Hub offline (conftest.py); this one downloads from its own server on this PC
+    monkeypatch.setattr(constants, "HF_HUB_OFFLINE", False)
     data = os.urandom(30_000_000)
     s = Hub({"model.bin": data})
 

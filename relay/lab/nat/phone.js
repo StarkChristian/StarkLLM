@@ -28,7 +28,7 @@ function overTls(sock, opts) {
         res.on('end', () => {
           const body = Buffer.concat(parts);
           let json = null;
-          try { json = JSON.parse(body); } catch (e) { /* binary */ }
+          try { json = JSON.parse(body); } catch { /* binary */ }
           resolve({ status: res.statusCode, json, bytes: body.length });
         });
       });

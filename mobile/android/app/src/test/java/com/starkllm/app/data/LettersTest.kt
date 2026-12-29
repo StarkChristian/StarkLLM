@@ -4,12 +4,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class LettersTest {
-    private fun summary(doc: RecentDocument, kind: String?, deadlines: List<Deadline>) = documentSummary(doc, kind, deadlines)
+    private fun summary(doc: RecentDocument, kind: String?, deadlines: List<Deadline>) = documentSummary(doc, kind, deadlines, java.util.Locale.GERMAN)
 
     @Test
     fun inPersianEachPartIsIsolatedSoItKeepsItsOrder() {
         val doc = RecentDocument(1, "Rechnung.pdf", workspaceId = 1, sender = "Stadtwerke", askedAmount = "10,00 EUR")
-        assertEquals("\u2068Stadtwerke\u2069\u060C \u2068K\u2069\u060C \u206810,00\u00A0EUR\u2069", documentSummary(doc, "K", emptyList(), java.util.Locale("fa")))
+        assertEquals("\u2068Stadtwerke\u2069\u060C \u2068K\u2069\u060C \u2068" + com.starkllm.app.ui.Words.amount("10,00 EUR", java.util.Locale("fa")) + "\u2069",
+            documentSummary(doc, "K", emptyList(), java.util.Locale("fa")))
         assertEquals("Stadtwerke · K · 10,00\u00A0EUR", documentSummary(doc, "K", emptyList(), java.util.Locale.GERMAN))
     }
 
