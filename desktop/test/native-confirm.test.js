@@ -137,6 +137,36 @@ test('what is shown is what runs: hidden characters are visible, long texts can 
   assert.ok(!/\nB=y/.test(calls[0].detail));
 });
 
+test('our own Persian texts keep their joiner; in anything from outside every hidden character stays a number', async () => {
+  const i18n = require('../i18n');
+  const fa = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'locales', 'fa.json'), 'utf8'));
+  const folders = fa.Folders;
+  assert.ok(folders.includes('\u200c'), 'the Persian word for folders is written with the joiner');
+  // outside: a name, a publisher, a folder, a command and its arguments, each with the joiner between two Arabic letters
+  const word = '\u0628\u200c\u0628';
+  const shown = '\u0628[U+200C]\u0628';
+  i18n.setLanguage('fa');
+  try {
+    reset({ response: 1 });
+    await confirm.installEntry({ name: `N${word}`, publisher: `P${word}`, pkg: 'x 1.0', source: 'pypi.org', folders: [`C:\\${word}`] });
+    const { message, detail, buttons } = calls[0];
+    assert.ok(detail.includes(`${folders}:\nC:\\${shown}`), 'the label keeps its joiner, the folder shows it as a number');
+    assert.ok(message.includes(`N${shown}`) && detail.includes(`P${shown}`));
+    assert.ok(![message, detail, ...buttons].join('').includes('\u27e6'), 'no mark is left over');
+    reset({ response: 1 });
+    await confirm.addServer({ name: `S${word}`, transport: 'stdio', command: `C${word}`, args: [`--a=${word}`], env: {} });
+    const all = calls[0].message + calls[0].detail;
+    assert.ok(all.includes(`S${shown}`) && all.includes(`C${shown}`) && all.includes(`--a=${shown}`));
+    // the other hidden characters stay numbers in our own texts too, and English has no joiner to keep
+    assert.equal(plain(`a${word}`), `a${shown}`);
+  } finally {
+    i18n.setLanguage('en');
+  }
+  reset({ response: 1 });
+  await confirm.installEntry({ name: `N${word}`, publisher: 'P', pkg: 'x 1.0', source: 'pypi.org', folders: [] });
+  assert.ok(!calls[0].detail.includes('\u200c') && calls[0].message.includes(`N${shown}`));
+});
+
 test('a tool server is added only after the yes in the dialog, which shows the whole command', async () => {
   const marker = path.join(userData, 'STARTED');
   const server = { name: 'x', transport: 'stdio', command: process.execPath, args: ['-e', `require('fs').writeFileSync(${JSON.stringify(marker)},'1')`], env: { A: 'b' }, confirmed: true, acknowledged: true };
