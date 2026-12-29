@@ -46,6 +46,9 @@ test('moving between months keeps the first day, across the turn of the year', (
   assert.equal(shiftMonth('2026-12-15', 2), '2027-02-01');
   assert.equal(shiftMonth('2027-03-31', 0), '2027-03-01');
   assert.equal(shiftMonth('2027-03-21', -12, 'persian'), '2026-03-21', 'a year back in Solar Hijri months');
+  assert.equal(shiftMonth('2027-03-21', -1, 'persian'), '2027-02-20', 'from Farvardin 1406 back to 1 Esfand 1405');
+  assert.equal(shiftMonth('2027-03-20', 1, 'persian'), '2027-03-21', 'from the last day of Esfand to Nowruz');
+  assert.equal(shiftMonth('2026-12-31', 1), '2027-01-01', 'from the last day of December to New Year');
 });
 
 test('the week header starts on the given day, and a day never moves with the time zone', () => {
