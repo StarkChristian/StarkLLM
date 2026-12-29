@@ -2,7 +2,7 @@
 // changing connection is installed, changed tools are used again, a tool that can run programs, send or delete is called, a
 // command of the terminal runs. The page shows its own card or form too; what is shown here is what runs, in full, and only
 // this answer counts. One question at a time, the next one waits; no answer means no.
-const { t } = require('./i18n');
+const { t, language } = require('./i18n');
 const { visibleCommand } = require('./terminal-core');
 
 const MAX_SHOWN = 1400;
@@ -20,6 +20,14 @@ function plain(text) {
     out += hidden ? `[U+${n.toString(16).toUpperCase().padStart(4, '0')}]` : c;
   }
   return out;
+}
+
+// a size in MB as the language writes numbers: 850 MB, 1.2 GB (1,2 GB)
+function sizeText(mb) {
+  const n = Number(mb) || 0;
+  const big = n >= 1000;
+  const value = new Intl.NumberFormat(language(), { maximumFractionDigits: big ? 1 : 0 }).format(big ? n / 1024 : n);
+  return `${value} ${big ? 'GB' : 'MB'}`;
 }
 
 const oneLine = (text, max = 120) => {
@@ -169,12 +177,15 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       button: t('Install')
     }),
     // every other entry of the Connections page: who made it, what is downloaded from where, what it may see
-    installEntry: ({ name, publisher, pkg, source, builtin, address, folders = [] }) => ask({
+    installEntry: ({ name, publisher, pkg, source, builtin, address, folders = [], setupSource = '', sizeMb = null }) => ask({
       message: t('Install {name}?', { name: oneLine(name) }),
       intro: builtin ? t('{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.', { name: oneLine(name) })
         : t('{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.', { name: oneLine(name), publisher: oneLine(publisher || '?') }),
       body: [pkg && source ? t('Download: {package} from {host}', { package: oneLine(pkg), host: source })
         : builtin ? '' : t('Nothing is downloaded: StarkLLM connects to the address below.'),
+      // a setup that fetches models (Docling), and how much: said before anything is downloaded
+      setupSource ? t('Then the models it needs, from {host}', { host: setupSource }) : '',
+      sizeMb ? t('Download about {download}; about {disk} on this computer', { download: sizeText(sizeMb.download), disk: sizeText(sizeMb.disk) }) : '',
       address ? `${t('Address')}: ${fieldText(address)}` : '',
       folders.length ? `${t('Folders')}:\n${folders.map((f) => fieldText(f)).join('\n')}` : ''].filter(Boolean).join('\n'),
       button: t('Install')
@@ -295,4 +306,4 @@ function argumentsText(args) {
     : `${fieldName(k)}: ${JSON.stringify(v, null, 1).replace(/\n/g, '\n    ')}`)).join('\n');
 }
 
-module.exports = { createConfirm, BusyError, MAX_WAITING, plain, commandLine, argumentsText };
+module.exports = { createConfirm, BusyError, MAX_WAITING, plain, commandLine, argumentsText, sizeText };

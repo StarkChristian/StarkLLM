@@ -3427,5 +3427,9 @@
   "Screen": "Layar",
   "Its tools for {services} cannot be turned on.": "Alatnya untuk {services} tidak dapat dinyalakan.",
   "not run": "tidak dijalankan",
-  "not run: only a file in the chosen folders": "tidak dijalankan: hanya file di folder yang dipilih"
+  "not run: only a file in the chosen folders": "tidak dijalankan: hanya file di folder yang dipilih",
+  "Models": "Model",
+  "From {host}, only when installing. Then it works without the internet.": "Dari {host}, hanya saat memasang. Setelah itu berjalan tanpa internet.",
+  "Space needed": "Ruang yang diperlukan",
+  "About {disk} on this computer, download about {download}": "Sekitar {disk} di komputer ini, unduhan sekitar {download}"
 }

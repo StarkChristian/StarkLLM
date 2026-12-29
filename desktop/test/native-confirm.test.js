@@ -5,7 +5,7 @@ const fs = require('fs');
 const Module = require('module');
 const os = require('os');
 const path = require('path');
-const { createConfirm, plain, commandLine } = require('../native-confirm');
+const { createConfirm, plain, commandLine, sizeText } = require('../native-confirm');
 
 const FAKE = path.join(__dirname, '..', 'testdata', 'fake-mcp-server.js');
 
@@ -360,6 +360,25 @@ test('every other installation of the Connections page asks too: publisher, not 
   assert.match(calls[0].detail, /Nothing is downloaded: StarkLLM connects to the address below\.\nAddress: https:\/\/127\.0\.0\.1:27124\/mcp\//);
   const src = fs.readFileSync(path.join(__dirname, '..', 'connections.js'), 'utf8');
   assert.match(src, /\} else \{[\s\S]{0,700}confirm\.installEntry\(/, 'every branch of the installation asks');
+});
+
+test('an installation whose setup fetches models names them, their host and the space before anything is downloaded', async () => {
+  const runtimes = require('../runtimes');
+  const p = runtimes.runtimePaths({ resourcesPath: path.join(userData, 'none'), userData });
+  for (const f of [p.uv, ...Object.values(p.python)]) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, ''); }
+  const folder = path.join(userData, 'chosen-docling');
+  picked = folder;
+  assert.deepEqual(await invoke('connections:pick-folder'), { path: folder });
+  picked = '';
+  reset({ response: 1 });
+  assert.deepEqual(await invoke('connections:install', 'docling', { folder }, { lang: 'en' }), { error: 'cancelled' });
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].detail, /Download: docling-mcp\[local\] 3\.5\.1 from pypi\.org\nThen the models it needs, from huggingface\.co/);
+  assert.ok(!fs.existsSync(path.join(p.base, 'data', 'docling')), 'nothing was fetched');
+  reset({ response: 1 });
+  await confirm.installEntry({ name: 'Docling', publisher: 'Docling project', pkg: 'docling-mcp 3.5.1', source: 'pypi.org', setupSource: 'huggingface.co', sizeMb: { download: 850, disk: 2400 } });
+  assert.match(calls[0].detail, /Then the models it needs, from huggingface\.co\nDownload about 850 MB; about 2\.3 GB on this computer/);
+  assert.equal(sizeText(1536), '1.5 GB');
 });
 
 function storedZip(files) {

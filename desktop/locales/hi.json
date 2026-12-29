@@ -461,5 +461,7 @@
   "{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} {publisher} का है, StarkLLM का नहीं। इसके टूल तब तक बंद रहते हैं जब तक आप उन्हें चालू न करें, और इस्तेमाल से पहले StarkLLM पूछता है।",
   "{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} StarkLLM का हिस्सा है। इसके टूल तब तक बंद रहते हैं जब तक आप उन्हें चालू न करें, और इस्तेमाल से पहले StarkLLM पूछता है।",
   "Download: {package} from {host}": "डाउनलोड: {package}, {host} से",
-  "Nothing is downloaded: StarkLLM connects to the address below.": "कुछ भी डाउनलोड नहीं होता: StarkLLM नीचे दिए पते से जुड़ता है।"
+  "Nothing is downloaded: StarkLLM connects to the address below.": "कुछ भी डाउनलोड नहीं होता: StarkLLM नीचे दिए पते से जुड़ता है।",
+  "Then the models it needs, from {host}": "फिर इसके लिए ज़रूरी मॉडल, {host} से",
+  "Download about {download}; about {disk} on this computer": "डाउनलोड लगभग {download}; इस कंप्यूटर पर लगभग {disk}"
 }

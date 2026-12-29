@@ -175,7 +175,7 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
     const folders = (entry.fields || []).filter((f) => f.kind === 'folder' && form.values[f.id]).map((f) => form.values[f.id]);
     const address = (entry.fields || []).filter((f) => f.kind === 'url' && form.values[f.id]).map((f) => form.values[f.id])[0] || entry.url || '';
     const pkg = entry.package && entry.package.name ? `${entry.package.name} ${entry.package.version}` : '';
-    if (!confirm || !(await confirm.installEntry({ name: core.text(entry.name, lang, cat().texts), publisher: entry.publisher, pkg, source: core.sourceOf(entry), builtin: (entry.package || {}).runtime === 'builtin', address, folders }))) return { error: 'cancelled' };
+    if (!confirm || !(await confirm.installEntry({ name: core.text(entry.name, lang, cat().texts), publisher: entry.publisher, pkg, source: core.sourceOf(entry), builtin: (entry.package || {}).runtime === 'builtin', address, folders, setupSource: core.setupSourceOf(entry), sizeMb: (entry.package || {}).sizeMb || null }))) return { error: 'cancelled' };
   }
   // the same entry once more (a second folder or repository) while the first one runs: its program is there already, and
   // replacing it would delete the files under the running one. Another version: the running ones stop for the installation.

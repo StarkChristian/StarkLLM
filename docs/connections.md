@@ -89,7 +89,11 @@ Add an object to `entries` in `desktop/connections/catalog.json`; `node --test t
 | `tags` | required: words from `TAGS` in `connections-core.js` (`documents`, `pdf`, `letters`, `mail`, `photos` ...), each once. The page searches them in its own language too |
 | `publisher`, `license`, `lastUpdate` (YYYY-MM-DD of the pinned release), `homepage` | shown on the card |
 | `network` | `offline` (this PC only), `lan` (needs a row in privacy-network.md and `allowLan`), `cloud` |
-| `package` | `{ runtime: "uv" \| "npm" \| "builtin" \| "none", name, version, bin, python, setup: [[args]], setupDownloads, pythonEnv }`; `version` must be **exact** (`2.4.1`, `2026.11.27`, a pre-release such as `0.0.1a9`; never `^`, `~`, `latest`) |
+| `package` | `{ runtime: "uv" \| "npm" \| "builtin" \| "none", name, version, bin, python, setup: [[args]], setupDownloads, setupPython, setupEnv, pythonEnv, dataDirEnv, sizeMb }`; `version` must be **exact** (`2.4.1`, `2026.11.27`, a pre-release such as `0.0.1a9`; never `^`, `~`, `latest`) |
+| `package.setupPython`, `setupEnv` | the setup steps run with the python of the entry's own uv environment (`setup: [["-P", "-c", "<code>"]]`), with variables for the setup only (Docling: `HF_HUB_OFFLINE=0` there, `1` when it runs) |
+| `package.setupDownloads` | where the setup downloads from: `pypi` or `huggingface` (`desktop/runtimes.js` `HOSTS`); announced to the network guard, named on the page and in the question before installing ([privacy-network.md](privacy-network.md) D15, D15b) |
+| `package.dataDirEnv` | one variable name or a list: each is set to the entry's data folder (`connections/data/<id>`), which is removed with its last connection (Docling: `HF_HOME`, `DOCLING_CACHE_DIR`, `CACHE_DIR`) |
+| `package.sizeMb` | `{ download, disk }`, about how many MB are downloaded and taken on the PC (measured in CI); shown on the page and in the question before installing |
 | `transport` | `stdio` (a program) or `http` (Streamable HTTP; `url` on this PC, or on the LAN with `allowLan`) |
 | `args`, `env` | arguments and environment; `{field}` is replaced with the form's value. A secret is never an argument |
 | `fields[]` | `{ id, kind: folder \| secret \| url \| text \| number \| checkbox, label, hint, required, default, env, header, format, unlocks, lan }`; `label: "@folder"` uses a shared text from `texts` |
@@ -188,7 +192,7 @@ bundled Node, `python` with the uv-managed Python 3.12, a `binary` must be insid
 | Nextcloud | `nextcloud-mcp-server==0.282.1` (uv), `run --transport stdio` with notes, calendar, contacts, files, Deck and Tables, app password in `NEXTCLOUD_PASSWORD`, home network only, read-only by default | catalog, form and tiers; not yet with a real Nextcloud |
 | Time | `mcp-server-time==2026.12.25` (uv), `--local-timezone` filled in by StarkLLM, three tools that read the clock | catalog and the time zone (a Windows zone name); not yet started |
 | MarkItDown | `markitdown-mcp==0.0.1a9` (uv), folder picker, `convert_to_markdown` with an argument rule: only documents inside the folder (a list of endings, no sound or video by content), handed over as a `file:` address; plugins off, `ORT_DISABLE_TELEMETRY=1` | catalog, rule and call against the test server; not yet installed for real |
-| Docling | shown as "Coming later", not installable yet | - |
+| Docling | `docling-mcp[local]==3.5.1` (uv); folder picker; `--transport stdio conversion generation`, `DOCLING_MCP_CONVERSION_MODE=local` (its default is a conversion service on the internet), read-only; `convert_directory_files_into_docling_document` blocked; the argument rule on `source` (documents and pictures inside the folder, no sound or video). Its setup builds the pipeline the program uses and so fetches the models from Hugging Face into the data folder; then it runs with `HF_HUB_OFFLINE=1` | catalog, setup steps, question before installing; CI round on Windows and macOS (setup hosts, space, a PDF and a picture read with no network) |
 | Windows control (advanced) | `windows-mcp==0.9.0` (uv, Python 3.14), `serve --exclude-tools PowerShell,Registry,FileSystem`, `ANONYMIZED_TELEMETRY=false` | Windows only; not yet tried |
 
 Windows Credential Manager: the PowerShell script was run on Windows 11 for a read of a missing entry (loads the

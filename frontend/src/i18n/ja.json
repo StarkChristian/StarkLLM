@@ -3427,5 +3427,9 @@
   "Screen": "画面",
   "Its tools for {services} cannot be turned on.": "{services} 用のツールはオンにできません。",
   "not run": "実行せず",
-  "not run: only a file in the chosen folders": "実行せず: 選んだフォルダー内のファイルのみ"
+  "not run: only a file in the chosen folders": "実行せず: 選んだフォルダー内のファイルのみ",
+  "Models": "モデル",
+  "From {host}, only when installing. Then it works without the internet.": "{host} から、インストール時のみ。その後はインターネットなしで動きます。",
+  "Space needed": "必要な容量",
+  "About {disk} on this computer, download about {download}": "このコンピューターで約 {disk}、ダウンロードは約 {download}"
 }

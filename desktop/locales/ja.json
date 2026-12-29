@@ -461,5 +461,7 @@
   "{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} は {publisher} によるもので、StarkLLM 製ではありません。ツールはオンにするまでオフのままで、使われる前に StarkLLM が確認します。",
   "{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} は StarkLLM の一部です。ツールはオンにするまでオフのままで、使われる前に StarkLLM が確認します。",
   "Download: {package} from {host}": "ダウンロード: {package}（{host} から）",
-  "Nothing is downloaded: StarkLLM connects to the address below.": "何もダウンロードされません。StarkLLM は下のアドレスに接続します。"
+  "Nothing is downloaded: StarkLLM connects to the address below.": "何もダウンロードされません。StarkLLM は下のアドレスに接続します。",
+  "Then the models it needs, from {host}": "続いて、必要なモデルを {host} から",
+  "Download about {download}; about {disk} on this computer": "ダウンロードは約 {download}、このコンピューターで約 {disk}"
 }

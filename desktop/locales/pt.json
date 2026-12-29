@@ -461,5 +461,7 @@
   "{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} vem de {publisher}, não do StarkLLM. As ferramentas dele ficam desligadas até você ligá-las, e o StarkLLM pergunta antes de serem usadas.",
   "{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} faz parte do StarkLLM. As ferramentas dele ficam desligadas até você ligá-las, e o StarkLLM pergunta antes de serem usadas.",
   "Download: {package} from {host}": "Download: {package} de {host}",
-  "Nothing is downloaded: StarkLLM connects to the address below.": "Nada é baixado: o StarkLLM se conecta ao endereço abaixo."
+  "Nothing is downloaded: StarkLLM connects to the address below.": "Nada é baixado: o StarkLLM se conecta ao endereço abaixo.",
+  "Then the models it needs, from {host}": "Depois, os modelos de que precisa, de {host}",
+  "Download about {download}; about {disk} on this computer": "Download de cerca de {download}; cerca de {disk} neste computador"
 }

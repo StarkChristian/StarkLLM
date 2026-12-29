@@ -3427,5 +3427,9 @@
   "Screen": "Tela",
   "Its tools for {services} cannot be turned on.": "As ferramentas dele para {services} não podem ser ligadas.",
   "not run": "não executada",
-  "not run: only a file in the chosen folders": "não executada: só um arquivo das pastas escolhidas"
+  "not run: only a file in the chosen folders": "não executada: só um arquivo das pastas escolhidas",
+  "Models": "Modelos",
+  "From {host}, only when installing. Then it works without the internet.": "De {host}, só ao instalar. Depois funciona sem internet.",
+  "Space needed": "Espaço necessário",
+  "About {disk} on this computer, download about {download}": "Cerca de {disk} neste computador, download de cerca de {download}"
 }

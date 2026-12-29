@@ -461,5 +461,7 @@
   "{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} — от {publisher}, а не от StarkLLM. Его инструменты выключены, пока вы их не включите, и StarkLLM спрашивает перед их использованием.",
   "{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} — часть StarkLLM. Его инструменты выключены, пока вы их не включите, и StarkLLM спрашивает перед их использованием.",
   "Download: {package} from {host}": "Загрузка: {package} с {host}",
-  "Nothing is downloaded: StarkLLM connects to the address below.": "Ничего не загружается: StarkLLM подключается к адресу ниже."
+  "Nothing is downloaded: StarkLLM connects to the address below.": "Ничего не загружается: StarkLLM подключается к адресу ниже.",
+  "Then the models it needs, from {host}": "Затем нужные ему модели, с {host}",
+  "Download about {download}; about {disk} on this computer": "Загрузка около {download}; около {disk} на этом компьютере"
 }

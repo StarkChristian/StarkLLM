@@ -461,5 +461,7 @@
   "{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} 来自 {publisher}，并非 StarkLLM。其工具在您打开之前保持关闭，使用前 StarkLLM 会先询问。",
   "{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} 是 StarkLLM 的一部分。其工具在您打开之前保持关闭，使用前 StarkLLM 会先询问。",
   "Download: {package} from {host}": "下载：{package}，来自 {host}",
-  "Nothing is downloaded: StarkLLM connects to the address below.": "不会下载任何内容：StarkLLM 会连接到下面的地址。"
+  "Nothing is downloaded: StarkLLM connects to the address below.": "不会下载任何内容：StarkLLM 会连接到下面的地址。",
+  "Then the models it needs, from {host}": "然后是它需要的模型，来自 {host}",
+  "Download about {download}; about {disk} on this computer": "下载约 {download}；在这台电脑上约占 {disk}"
 }
