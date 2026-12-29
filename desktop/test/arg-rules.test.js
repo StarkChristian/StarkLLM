@@ -9,7 +9,8 @@ const url = require('url');
 const Module = require('module');
 const rules = require('../arg-rules');
 
-const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-arg-rules-')));
+// .native: the long name of a folder that has a short one too (C:\Users\RUNNER~1 on a CI machine), as the check sees it
+const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-arg-rules-')));
 const FOLDER = path.join(base, 'Briefe');
 const OUTSIDE = path.join(base, 'Anderes');
 fs.mkdirSync(FOLDER);

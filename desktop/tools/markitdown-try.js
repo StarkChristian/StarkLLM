@@ -62,11 +62,14 @@ app.whenReady().then(async () => {
     fs.writeFileSync(path.join(folder, 'Ansage.pdf'), Buffer.concat([Buffer.from('ID3'), Buffer.from([4, 0, 0, 0, 0, 0]), Buffer.alloc(64, 0xff)]));
     const real = dialog.showOpenDialog;
     dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [folder] });
-    try { await h['connections:pick-folder'](ev); } finally { dialog.showOpenDialog = real; }
+    // the dialog without a window (as from the main process): a made-up sender has no window to belong to
+    let picked;
+    try { picked = await h['connections:pick-folder']({}); } finally { dialog.showOpenDialog = real; }
+    ok(picked && picked.path === folder, `folder chosen in the dialog ${JSON.stringify(picked)}`);
 
     const t = Date.now();
     const r = await h['connections:install'](ev, 'markitdown', { folder }, { lang: 'en' });
-    ok(r.ok && !r.startError, `installed and started in ${Math.round((Date.now() - t) / 1000)} s ${r.error || ''} ${r.message || ''} ${r.startError || ''}`);
+    ok(r.ok && !r.startError, `installed and started in ${Math.round((Date.now() - t) / 1000)} s ${r.error || ''} ${r.message || ''} ${r.errors ? JSON.stringify(r.errors) : ''} ${r.startError || ''}`);
     const s = r.ok && r.servers.find((x) => x.catalogId === 'markitdown');
     if (!s) throw new Error('not installed');
     ok(s.running && s.tools.some((x) => x.name === 'convert_to_markdown' && x.tier === 'read') && s.enabledTools.length === 0,
