@@ -1,0 +1,188 @@
+name: Eval of the rule lines about several letters (CPU)
+
+# Which letter does an answer take its dates and amounts from? Three arms of the same engine (MAIN_REF, the eval build
+# of #1197: temperature 0, a fixed seed, the passages of each answer), different only in the rule lines about several
+# letters in backend/app/services/prompt_skills.py (eval/arms/several_letters.py): A main as it is, B SEVERAL_FILES and
+# DISAGREE off, C SEVERAL_FILES replaced by a guard (dates and amounts only from the letter the question is about; a
+# newer letter on the same matter replaces the older one). Questions: StarkEval-1 dev (fa, de, en; gemma3:4b) and
+# backend/scenarios (qwen2.5:1.5b and gemma3:4b). Nothing is secret: the engine key is made in the job and thrown
+# away. Only on this eval branch.
+
+on:
+  push:
+    branches: ['eval/lineb-letters']
+    paths: ['.github/workflows/eval-letters-cpu.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  MAIN_REF: MAIN_REF_PLACEHOLDER
+
+jobs:
+  starkeval:
+    name: starkeval gemma3:4b arm ${{ matrix.arm }} ${{ matrix.lang }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        arm: [A, B, C]
+        lang: [fa, de, en]
+    env:
+      MODEL: gemma3:4b
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Engine code (main) with the rule lines of arm ${{ matrix.arm }}
+        run: |
+          git fetch --no-tags origin "$MAIN_REF"
+          rm -rf backend
+          git checkout "$MAIN_REF" -- backend
+          grep -q 'STARKLLM_EVAL_BUILD' backend/app/core/eval_build.py
+          python3 -I eval/arms/several_letters.py "${{ matrix.arm }}" backend/app/services/prompt_skills.py
+          git diff --stat -- backend
+          mkdir -p eval/starkeval-1-public/runs
+          { grep -m1 'model name' /proc/cpuinfo; nproc; } > "eval/starkeval-1-public/runs/cpu-${{ matrix.arm }}-${{ matrix.lang }}.txt"
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - name: Build the engine image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: ./backend
+          platforms: linux/amd64
+          load: true
+          tags: starkllm-backend:eval
+          cache-from: type=gha,scope=backend
+
+      - name: Ollama with the model (CPU)
+        run: |
+          docker run -d --name ollama --network host -e OLLAMA_KEEP_ALIVE=30m \
+            ollama/ollama@sha256:0e59999e0e8f9fd4e704bd788a89b7e4cad399367fb1365f8c102ac662288761
+          for i in $(seq 60); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          docker exec ollama ollama pull "$MODEL"
+          docker exec ollama ollama pull nomic-embed-text
+
+      - name: Start the engine (eval build)
+        run: |
+          key=$(openssl rand -hex 32)
+          echo "::add-mask::$key"
+          echo "STARKLLM_EVAL_SECRET=$key" >> "$GITHUB_ENV"
+          docker run -d --name engine --network host \
+            -e SECRET_KEY="$key" -e OLLAMA_BASE_URL=http://127.0.0.1:11434 -e STARKLLM_EVAL_BUILD=1 \
+            -e DEFAULT_TEXT_MODEL="$MODEL" starkllm-backend:eval
+          for i in $(seq 120); do curl -fs http://127.0.0.1:8000/health >/dev/null && break; sleep 3; done
+          curl -fs http://127.0.0.1:8000/health
+
+      - name: Ask the 30 dev questions of this language
+        working-directory: eval/starkeval-1-public
+        run: |
+          python3 -I tools/run_app.py --api http://127.0.0.1:8000 --ollama http://127.0.0.1:11434 --model "$MODEL" \
+            --langs "${{ matrix.lang }}" --split dev --config "arm${{ matrix.arm }}" --settle 0 \
+            --out "runs/gemma3-4b-arm${{ matrix.arm }}-${{ matrix.lang }}.jsonl" 2>&1 | tee "runs-arm${{ matrix.arm }}-${{ matrix.lang }}.log"
+          exit "${PIPESTATUS[0]}"
+
+      - name: Engine log (lines with errors only)
+        if: always()
+        run: docker logs engine 2>&1 | grep -iE "error|traceback|warning" | tail -n 200 > engine-arm${{ matrix.arm }}-${{ matrix.lang }}.log || true
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: letters-starkeval-arm${{ matrix.arm }}-${{ matrix.lang }}
+          path: |
+            eval/starkeval-1-public/runs/
+            eval/starkeval-1-public/runs-arm${{ matrix.arm }}-${{ matrix.lang }}.log
+            engine-arm${{ matrix.arm }}-${{ matrix.lang }}.log
+          retention-days: 14
+
+  scenarios:
+    name: scenarios ${{ matrix.model }} arm ${{ matrix.arm }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        arm: [A, B, C]
+        model: ['qwen2.5:1.5b', 'gemma3:4b']
+    env:
+      MODEL: ${{ matrix.model }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Engine code (main) with the rule lines of arm ${{ matrix.arm }}, scenario kit of main
+        run: |
+          git fetch --no-tags origin "$MAIN_REF"
+          rm -rf backend
+          git checkout "$MAIN_REF" -- backend
+          mkdir -p kit
+          git archive "$MAIN_REF" backend/scenarios backend/tools | tar -x -C kit
+          python3 -I eval/arms/several_letters.py "${{ matrix.arm }}" backend/app/services/prompt_skills.py
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - name: Build the engine image
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: ./backend
+          platforms: linux/amd64
+          load: true
+          tags: starkllm-backend:eval
+          cache-from: type=gha,scope=backend
+
+      - name: Ollama with the model (CPU)
+        run: |
+          docker run -d --name ollama --network host -e OLLAMA_KEEP_ALIVE=30m \
+            ollama/ollama@sha256:0e59999e0e8f9fd4e704bd788a89b7e4cad399367fb1365f8c102ac662288761
+          for i in $(seq 60); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          docker exec ollama ollama pull "$MODEL"
+          docker exec ollama ollama pull nomic-embed-text
+
+      - name: Start the engine (eval build)
+        run: |
+          key=$(openssl rand -hex 32)
+          echo "::add-mask::$key"
+          echo "STARKLLM_EVAL_SECRET=$key" >> "$GITHUB_ENV"
+          docker run -d --name engine --network host \
+            -e SECRET_KEY="$key" -e OLLAMA_BASE_URL=http://127.0.0.1:11434 -e STARKLLM_EVAL_BUILD=1 \
+            -e DEFAULT_TEXT_MODEL="$MODEL" starkllm-backend:eval
+          for i in $(seq 120); do curl -fs http://127.0.0.1:8000/health >/dev/null && break; sleep 3; done
+          curl -fs http://127.0.0.1:8000/health
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - name: The scenario letters (make_documents.py)
+        working-directory: kit/backend
+        run: |
+          pip install --quiet Pillow==13.0.0
+          python -m scenarios.make_documents "$GITHUB_WORKSPACE/scenario-docs"
+
+      - name: Ask the scenarios
+        working-directory: kit/backend
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/scenario-runs"
+          tag=$(echo "$MODEL" | tr ':.' '--')
+          python3 scenarios/run.py --api http://127.0.0.1:8000 --secret "$STARKLLM_EVAL_SECRET" --model "$MODEL" \
+            --docs "$GITHUB_WORKSPACE/scenario-docs" --out "$GITHUB_WORKSPACE/scenario-runs/$tag-arm${{ matrix.arm }}.json" \
+            2>&1 | tee "$GITHUB_WORKSPACE/scenario-runs/$tag-arm${{ matrix.arm }}.log"
+          exit "${PIPESTATUS[0]}"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: letters-scenarios-${{ strategy.job-index }}-arm${{ matrix.arm }}
+          path: scenario-runs/
+          if-no-files-found: ignore
+          retention-days: 14
