@@ -445,5 +445,15 @@
   "Windows Hello is not set up on this computer. Set it up in Windows Settings > Accounts > Sign-in options.": "Windows Hello belum disiapkan di komputer ini. Siapkan di Pengaturan Windows > Akun > Opsi masuk.",
   "Your chats and documents stay hidden until you unlock.": "Chat dan dokumen Anda tetap tersembunyi sampai Anda membuka kuncinya.",
   "unlock StarkLLM": "buka kunci StarkLLM",
-  "The StarkLLM engine stopped and could not be started again. Its log is in {log}.": "Mesin StarkLLM berhenti dan tidak dapat dimulai lagi. Log-nya ada di {log}."
+  "The StarkLLM engine stopped and could not be started again. Its log is in {log}.": "Mesin StarkLLM berhenti dan tidak dapat dimulai lagi. Log-nya ada di {log}.",
+  "Runs walled off: only this folder, no internet": "Berjalan terpisah: hanya folder ini, tanpa internet",
+  "Runs walled off: only this folder, with internet": "Berjalan terpisah: hanya folder ini, dengan internet",
+  "Not walled off on this computer": "Tidak dipisahkan di komputer ini",
+  "Not walled off: runs with your full rights": "Tidak dipisahkan: berjalan dengan hak penuh Anda",
+  "This command runs with your full rights, outside the closed box.": "Perintah ini berjalan dengan hak penuh Anda, di luar kotak tertutup.",
+  "This command can change only the files in this folder. It cannot see your other files or use the internet.": "Perintah ini hanya bisa mengubah file di folder ini. Perintah ini tidak bisa melihat file Anda yang lain atau memakai internet.",
+  "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "Perintah ini hanya bisa mengubah file di folder ini. Perintah ini bisa memakai internet karena Anda mengizinkannya untuk perintah ini.",
+  "With the internet, this command can also read Windows settings and your environment variables.": "Dengan internet, perintah ini juga dapat membaca pengaturan Windows dan variabel lingkungan Anda.",
+  "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "Komputer ini tidak bisa memisahkan perintah. Perintah ini bisa menjangkau file Anda yang lain dan internet, seperti program yang Anda jalankan sendiri.",
+  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "Asisten tugas ingin menjalankan ini di folder {folder}. Ini berjalan terpisah, dengan hak terbatas."
 }

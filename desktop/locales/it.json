@@ -445,5 +445,15 @@
   "The lock is turned off on this computer by your organisation.": "La Sua organizzazione ha disattivato il blocco su questo computer.",
   "Touch ID is not available, so the lock was switched off. Your Mac account still protects your data.": "Touch ID non è disponibile, quindi il blocco è stato disattivato. L'account del Mac protegge comunque i Suoi dati.",
   "Touch ID is blocked after too many tries. Lock your Mac screen (Ctrl+Cmd+Q) and unlock it with your Mac password, or reconnect the keyboard with Touch ID, then try again.": "Touch ID è bloccato dopo troppi tentativi. Blocchi lo schermo del Mac (Ctrl+Cmd+Q) e lo sblocchi con la password del Mac, oppure ricolleghi la tastiera con Touch ID, poi riprovi.",
-  "The StarkLLM engine stopped and could not be started again. Its log is in {log}.": "Il motore di StarkLLM si è fermato e non è stato possibile riavviarlo. Il suo registro si trova in {log}."
+  "The StarkLLM engine stopped and could not be started again. Its log is in {log}.": "Il motore di StarkLLM si è fermato e non è stato possibile riavviarlo. Il suo registro si trova in {log}.",
+  "Runs walled off: only this folder, no internet": "Eseguito in isolamento: solo questa cartella, senza internet",
+  "Runs walled off: only this folder, with internet": "Eseguito in isolamento: solo questa cartella, con internet",
+  "Not walled off on this computer": "Nessun isolamento su questo computer",
+  "Not walled off: runs with your full rights": "Nessun isolamento: viene eseguito con tutti i Suoi diritti",
+  "This command runs with your full rights, outside the closed box.": "Questo comando viene eseguito con tutti i Suoi diritti, fuori dalla scatola chiusa.",
+  "This command can change only the files in this folder. It cannot see your other files or use the internet.": "Questo comando può modificare solo i file di questa cartella. Non vede gli altri Suoi file e non può usare internet.",
+  "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "Questo comando può modificare solo i file di questa cartella. Può usare internet perché Lei ha detto sì per questo comando.",
+  "With the internet, this command can also read Windows settings and your environment variables.": "Con internet, questo comando può leggere anche le impostazioni di Windows e le Sue variabili d’ambiente.",
+  "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "Questo computer non può isolare i comandi. Il comando può raggiungere gli altri Suoi file e internet, come un programma che avvia Lei stesso.",
+  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "L’assistente delle attività vuole eseguire questo nella cartella {folder}, in isolamento e con diritti limitati."
 }

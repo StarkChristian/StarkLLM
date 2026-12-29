@@ -9,6 +9,7 @@ import { weekdayName } from '../utils/schedule';
 import { ruleInWords } from '../utils/scheduleWords';
 import { shown } from './pageText';
 import { WebTaskConfirm } from './AgentConfirmCard';
+import WallMark, { WallNote } from './WallMark';
 
 // A web task in the chat (docs/web-tasks.md): StarkLLM works in its own browser window; here the user sees each
 // step, answers its questions, allows or refuses a risky click, and does a sign-in, a payment or a CAPTCHA in the
@@ -22,7 +23,9 @@ function StepDetails({ s }) {
     return (
       <details className={styles.output}>
         <summary>{x.timedOut ? t('Stopped after the time limit') : t('Exit code {code}', { code: String(x.code) })}</summary>
+        <WallMark extra={x} />
         {x.output ? <pre>{x.output}</pre> : null}
+        <WallNote note={x.note} />
       </details>
     );
   }
@@ -67,6 +70,7 @@ function AskBox({ ask, onReply }) {
         <div className={styles.askBody}>
           <p>{t('StarkLLM wants to run this command in the folder {folder}:', { folder: x.folder || '' })}</p>
           <pre className={styles.command}>{ask.text}</pre>
+          <WallMark extra={x} />
           {x.network && <p className={styles.warn}>{t('This command uses the internet.')}</p>}
           {x.deletes && <p className={styles.warn}>{t('This command deletes or throws away something.')}</p>}
           {x.offline && <p className={styles.warn}>{t('StarkLLM is fully offline, but a program you allow can still use the internet by itself.')}</p>}

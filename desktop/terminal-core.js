@@ -106,10 +106,11 @@ const BLOCKED_COMMANDS = [
   [/[\r\n\u0000-\u0008\u000b\u000c\u000e-\u001f]/, 'it has more than one line: run one command at a time'],
   [/\bcmd(\.exe)?\s+\/[ck]\b|\b(start-job|start-threadjob|invoke-command|icm|saps|register-objectevent|register-wmievent|invoke-cimmethod|invoke-wmimethod|wmic)\b|win32_process|\[scriptblock\]::create|\bnew-pssession\b/i, 'it starts other programs or commands in a way StarkLLM cannot check'],
   [/\b(powershell|pwsh)(\.exe)?\b[^\n]*(^|\s)[-/\u2013\u2014](e|ec|en|enc|enco|encod|encode|encoded|encodedc\w*|encodeda\w*)([\s:]|$)/i, 'it runs hidden or encoded code'],
-  [/registry::|\bhk(lm|cu|cr|u|cc):/i, 'it changes Windows settings'],
+  // the registry, read or changed: drive names (HKCU:), full key names, a registry drive, reg.exe and the editors
+  [/registry::|\bhk(lm|cu|cr|u|cc):|\bhkey_(current_user|local_machine|users|classes_root|current_config)\b|-psprovider\s*:?\s*registry\b|\bnew-psdrive\b[^\n]*\bregistry\b|\bmicrosoft\.win32\.registry|\b(regedit|regedt32|regini)\b/i, 'it reads or changes Windows settings'],
   [/(downloadstring|downloadfile|downloaddata)\s*\(/i, 'it downloads code and runs it'],
   [/(?<![\w.\\/-])format(\.com)?(?![\w.\\/-])|\b(format-volume|diskpart|bcdedit|shutdown|restart-computer|stop-computer|vssadmin|wbadmin|cipher\s+\/w|clear-disk|initialize-disk|mkfs(\.\w+)?|dd\s+if=)\b/i, 'it changes Windows or the disks'],
-  [/\b(reg(\.exe)?\s+(add|delete|import|load)|(set|new|remove)-itemproperty\b[^\n]*\bhk(lm|cu|cr|u)\b|setx)\b/i, 'it changes Windows settings'],
+  [/\b(reg(\.exe)?\s+(add|delete|import|load|unload|restore|query|export|save|copy|compare|flags)|(set|new|remove)-itemproperty\b[^\n]*\bhk(lm|cu|cr|u)\b|setx)\b/i, 'it reads or changes Windows settings'],
   [/\b(set-executionpolicy|set-mppreference|add-mppreference|remove-mppreference|netsh|new-netfirewallrule|set-netfirewall\w*|disable-netfirewall\w*|takeown|icacls|cacls|net\s+(user|localgroup|share)|runas|sudo|doas|chmod\s+[0-7]*7[0-7]*\s+\/|chown|set-acl|uac)\b|-verb\s+runas/i, 'it changes security settings or permissions'],
   [/\b(invoke-expression|iex)\b|\s-e(nc|ncodedcommand)?\s+[a-z0-9+/=]{16,}|frombase64string|\bbase64\s+(-d|--decode)\b/i, 'it runs hidden or encoded code'],
   [/\b(curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod)\b[^\n]*\|\s*(sh|bash|zsh|iex|invoke-expression|powershell|pwsh|python3?|node|cmd)\b/i, 'it downloads code and runs it'],
@@ -253,12 +254,23 @@ function clip(text, max = MAX_OUTPUT) {
 
 // fs: node's fs (sync calls); run(command, { cwd, timeoutMs, signal }) -> Promise<{ code, output, timedOut }>
 // ask(question) -> Promise<{ ok, remember }> (the same as for the web part); offline() -> boolean
-function createTerminal({ root, fs, run, platform = process.platform, offline = () => false, commandSeconds = COMMAND_SECONDS }) {
+// walled (terminal-box.js): null says nothing, false marks every command as not walled off (no wall on this computer),
+// true says the computer has one; walledFor(command) whether this command runs inside it (outside: it runs with the
+// user's rights, and its question says so before the yes). settings: the Windows wall, where a command with the
+// internet can also read Windows settings and the user's environment variables (its question says so)
+function createTerminal({ root, fs, run, platform = process.platform, offline = () => false, commandSeconds = COMMAND_SECONDS, walled = null, walledFor = null }) {
+  const wallOf = (command) => {
+    if (walled === null) return {};
+    if (walled !== true) return { walled: false };
+    if (walledFor && walledFor(command) !== true) return { walled: false, outside: true };
+    return platform === 'win32' ? { walled: true, settings: true } : { walled: true };
+  };
   const p = platform === 'win32' ? path.win32 : path.posix;
   const realRoot = fs.realpathSync(root);
   const folderName = p.basename(realRoot) || realRoot;
   const originals = new Map(); // absolute path -> content before the task (null: the task created the file)
   const allowedCommands = new Map(); // command -> the files changed since it was allowed for this task
+  const allowedWalled = new Set(); // allowed while it ran inside the wall: outside it, it asks again
   const refusedCommands = new Set();
   let editsAllowed = false;
   let sourceAllowed = false; // changing source files of the folder, in this task
@@ -447,12 +459,15 @@ function createTerminal({ root, fs, run, platform = process.platform, offline = 
           return { step: { action: 'cmdblocked', detail: command, extra: { reason: c.reason } },
             note: `StarkLLM does not run "${command.slice(0, 80)}": ${c.reason}. Do the task another way, or finish and tell the user what they could do themselves.` };
         }
-        // a command that was allowed for this task asks again when files were changed since
+        // a command that was allowed for this task asks again when files were changed since, or when it was allowed
+        // inside the wall and would now run outside it
+        const wall = wallOf(command);
         const since = allowedCommands.get(command);
-        if (!c.readOnly && !(since && !since.size && !c.deletes)) {
+        const lostWall = allowedWalled.has(command) && wall.walled !== true;
+        if (!c.readOnly && !(since && !since.size && !c.deletes && !lostWall)) {
           const res = refusedCommands.has(command) ? { ok: false, again: true }
-            : await ask({ type: 'command', text: command, extra: { network: c.network, deletes: c.deletes, folder: folderName, offline: offline() },
-              native: { command, network: c.network, deletes: c.deletes, since: Boolean(since), changed: since ? [...since] : [...originals.keys()].map(rel) } });
+            : await ask({ type: 'command', text: command, extra: { network: c.network, deletes: c.deletes, folder: folderName, offline: offline(), ...wall },
+              native: { command, network: c.network, deletes: c.deletes, since: Boolean(since), changed: since ? [...since] : [...originals.keys()].map(rel), ...wall } });
           if (signal && signal.stopped) return {};
           if (!res || !res.ok) {
             refusedCommands.add(command);
@@ -461,13 +476,20 @@ function createTerminal({ root, fs, run, platform = process.platform, offline = 
           }
           if (res.remember && !c.deletes) allowedCommands.set(command, new Set());
           else allowedCommands.delete(command);
+          if (res.remember && wall.walled === true) allowedWalled.add(command);
+          else allowedWalled.delete(command);
         }
-        const r = await run(command, { cwd: realRoot, timeoutMs: commandSeconds * 1000, signal });
+        // network: the card said "uses the internet" and the user said yes; a wall around the command (sandbox-core.js)
+        // opens the internet only then
+        // walled: what the question showed; a command shown inside the wall never runs outside it (terminal-box.js)
+        const r = await run(command, { cwd: realRoot, timeoutMs: commandSeconds * 1000, signal, network: Boolean(c.network), ...(walled === null ? {} : { walled: wall.walled === true }) });
         if (!c.readOnly) state.version++; // a command can change files
         const head = r.timedOut ? `The command was stopped after ${commandSeconds} seconds.` : `Exit code ${r.code}.`;
         const shown = redact(r.output || '');
-        const output = clip(shown || '(no output)');
-        return { history: `run_command: ${command} -> ${r.timedOut ? 'stopped after the time limit' : 'exit code ' + r.code}`, step: { action: 'command', detail: command, extra: { code: r.code, timedOut: Boolean(r.timedOut), output: clip(shown, 3000) } },
+        // a line of the wall around the command (terminal-box.js): a key for the card, its English text for the assistant
+        const note = r.note === 'timeout' || r.note === 'box' ? { note: r.note } : {};
+        const output = clip([shown, r.noteText ? String(r.noteText) : ''].filter(Boolean).join('\n') || '(no output)');
+        return { history: `run_command: ${command} -> ${r.timedOut ? 'stopped after the time limit' : 'exit code ' + r.code}`, step: { action: 'command', detail: command, extra: { code: r.code, timedOut: Boolean(r.timedOut), output: clip(shown, 3000), ...wall, ...note, ...(walled === null ? {} : { network: Boolean(c.network) }) } },
           output: `Command: ${command}\n${head}\n${output}` };
       }
       default:
