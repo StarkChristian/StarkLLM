@@ -3352,7 +3352,7 @@
   "Speaking… Speak or press to interrupt.": "حرف می‌زنم… برای قطع کردن، حرف بزنید یا فشار دهید.",
   "Microphone on": "میکروفون روشن است",
   "What else can I do?": "دیگر چه کارهایی می‌توانم بکنم؟",
-  "StarkLLM is made for your documents first. It can also do this:": "StarkLLM پیش از هر چیز برای اسناد شما ساخته شده است. این کارها را هم می‌تواند:",
+  "StarkLLM is made for your documents first. It can also do this:": "StarkLLM پیش از هر چیز برای اسناد شما ساخته شده است. این کارها را هم می‌تواند انجام دهد:",
   "n8n automations": "خودکارسازی با n8n",
   "On Windows, StarkLLM can do tasks on websites for you in its own browser window. It asks you before important steps.": "در Windows، StarkLLM می‌تواند در پنجرهٔ مرورگر خودش کارهایی را در وب‌سایت‌ها برایتان انجام دهد. پیش از گام‌های مهم از شما می‌پرسد.",
   "Connect your own n8n, and StarkLLM can explain, build and change your workflows. It stays off until you turn it on.": "اگر n8n خودتان را وصل کنید، StarkLLM می‌تواند گردش‌کارهایتان را توضیح دهد، بسازد و تغییر دهد. تا آن را روشن نکنید، خاموش می‌ماند.",
