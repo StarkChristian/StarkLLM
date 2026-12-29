@@ -1,0 +1,53 @@
+name: Terminal wall (Windows)
+
+# Builds the helper that runs terminal commands of a task walled off (desktop/native/box) and runs it for real:
+# PowerShell inside the wall, writes only in the project folder, no home folder or drive root, the internet only with
+# the user's yes, time and process limits, a killed helper and the cleanup after it. Only when this code changes.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - desktop/native/box/**
+      - desktop/sandbox-core.js
+      - desktop/terminal-box.js
+      - .github/workflows/terminal-box.yml
+
+permissions:
+  contents: read
+
+# a newer push to the same pull request stops the run of the older one; runs by hand all finish
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  wall:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft   # drafts: Checks only; runs when ready
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: desktop/native/box
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Toolchain
+        run: |
+          rustc --version
+          cargo --version
+      - name: Lints
+        run: cargo clippy --release --all-targets -- -D clippy::correctness -D clippy::suspicious
+      - name: Build
+        run: cargo build --release --locked
+      - name: Request tests and real runs
+        env:
+          BOX_TEST_ROOT: ${{ runner.temp }}
+        run: cargo test --release --locked -- --test-threads=1 --nocapture
+      - name: Nothing left behind
+        if: always()
+        shell: pwsh
+        run: |
+          # every container of the tests is removed again by "close"
+          $left = Get-ChildItem "$env:LOCALAPPDATA\Packages" -Directory -ErrorAction SilentlyContinue | Where-Object Name -like 'starkllm.box.*'
+          if ($left) { $left | ForEach-Object { Write-Output "left: $($_.Name)" }; exit 1 }

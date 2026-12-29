@@ -57,6 +57,37 @@ test('the red buttons (delete for good): their text has 4.5:1 on the tint, on ca
   }
 });
 
+// what scripts/theme-contrast.mjs found in the drawn app (29 Dec 2026), as rules of the colours themselves
+const tone = (id, name, fallback) => { const v = declared(id); return parse(v[name] ? value(v, name) : fallback); };
+const over = (top, ground) => [0, 1, 2].map((i) => top[i] * top[3] + ground[i] * (1 - top[3]));
+
+test('the edge of fields (--field-edge): 3:1 on the page, cards, panels and the sidebar (WCAG 1.4.11)', () => {
+  for (const id of THEME_IDS) {
+    const t = T[id]; const edge = tone(id, 'field-edge', '#000');
+    const secondary = over(tone(id, 'bg-secondary', '#000'), t.page);
+    for (const [where, ground] of Object.entries({ page: t.page, card: t.card, tertiary: t.tertiary, secondary, sidebar: t.sidebar })) {
+      assert.ok(contrast(edge, ground) >= 3, `${id}: field edge on ${where} ${f(contrast(edge, ground))}`);
+    }
+  }
+});
+
+test('the text on a button of the accent keeps 4.5:1 under the mouse (--accent-hover)', () => {
+  for (const id of THEME_IDS) {
+    const t = T[id]; const hover = over(tone(id, 'accent-hover', '#000'), t.page);
+    assert.ok(contrast(t.onAccent, hover) >= 4.5, `${id}: text on the accent under the mouse ${f(contrast(t.onAccent, hover))}`);
+  }
+});
+
+test('inline code: 4.5:1 on its tint, on the page and on cards', () => {
+  for (const id of THEME_IDS) {
+    const t = T[id]; const ink = tone(id, 'code-inline-text', '#f0883e'); const tint = tone(id, 'code-inline-bg', 'rgba(255, 255, 255, 0.08)');
+    for (const [where, ground] of Object.entries({ page: t.page, card: t.card })) {
+      const under = over(tint, ground);
+      assert.ok(contrast(ink, under) >= 4.5, `${id}: inline code on ${where} ${f(contrast(ink, under))}`);
+    }
+  }
+});
+
 test('the mark, the focus ring and amber warnings: 3:1', () => {
   for (const id of THEME_IDS) {
     const t = T[id];
@@ -94,7 +125,7 @@ test('red and amber warnings stay apart for red-green colour blindness', () => {
 });
 
 test('src/themes-extra.css is what scripts/themes-extra.mjs makes, and main.jsx loads it after a11y.css', () => {
-  assert.equal(readFileSync(new URL('../src/themes-extra.css', import.meta.url), 'utf8'), extraCss());
+  assert.equal(readFileSync(new URL('../src/themes-extra.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n'), extraCss());
   const main = readFileSync(new URL('../src/main.jsx', import.meta.url), 'utf8');
   assert.ok(main.indexOf("import './a11y.css'") < main.indexOf("import './themes-extra.css'"));
   assert.equal(EXTRA_THEMES.length, 11);

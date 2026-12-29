@@ -18,21 +18,21 @@ const net = require('net');
 const path = require('path');
 
 const FEATURES = {
-  mcp: 'A tool server (MCP) on this PC that the user added: the tool calls the user allowed',
+  mcp: 'A tool server (MCP) on this computer that the user added: the tool calls the user allowed',
   connection_install: 'Download of a connection package the user chose to install (Settings › Connections: npm, PyPI, Python by uv)',
   update_check: 'Check for a newer StarkLLM version (GitHub)',
   update_download: 'Download of a StarkLLM update (GitHub)',
   ollama_install: 'Download of the Ollama installer the user asked for',
   engine_download: 'Download of the StarkLLM engine (Docker images, or the engine package without Docker)',
-  engine_build: 'Build of the engine on this PC (Docker downloads packages)',
+  engine_build: 'Build of the engine on this computer (Docker downloads packages)',
   model_download: 'Download of an AI model by the local Ollama',
   ui: 'A request of the app window to another host',
   phone_link: 'A paired phone on the home network (Settings > Phone; incoming)',
   phone_relay: 'Phones away from home: the connection to the StarkLLM relay (only encrypted bytes pass)',
-  phone_direct: 'Phones away from home, directly: a paired phone and this PC connect without the relay (TLS with the pinned certificate; the phone shows its key first)',
+  phone_direct: 'Phones away from home, directly: a paired phone and this computer connect without the relay (TLS with the pinned certificate; the phone shows its key first)',
   port_mapping: 'Phones away from home: a port on the home router (UPnP / NAT-PMP), only when the user turned it on',
   web_task: 'StarkLLM\'s browser window: a web task the user started in the chat (the sites of the task, and the local AI model)',
-  web_task_local: 'StarkLLM\'s browser window: a tool on this PC that the user allowed in Settings (its own address only)',
+  web_task_local: 'StarkLLM\'s browser window: a tool on this computer that the user allowed in Settings (its own address only)',
   unattributed: 'A connection that did not go through the network layer'
 };
 
@@ -424,7 +424,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
         known.set(host, { local: asked, until: Date.now() + 30000 });
         return asked;
       };
-      const localWord = { purpose: 'A web page asked for this PC or the home network', outcome: 'blocked', error: 'local address' };
+      const localWord = { purpose: 'A web page asked for this computer or the home network', outcome: 'blocked', error: 'local address' };
       const wb = session.webRequest;
       wb.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (details, callback) => {
         const host = hostOf(details.url);
@@ -489,7 +489,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
       if (onlyOrigin && typeof wb.onHeadersReceived === 'function') {
         wb.onHeadersReceived(all, (details, callback) => {
           if (!details.ip || classify(details.ip) === 'this_pc') return callback({});
-          guard.record({ feature, host: hostOf(details.url), purpose: 'A local tool asked for another address', scheme: schemeOf(details.url), method: details.method, outcome: 'blocked', error: 'not this PC' });
+          guard.record({ feature, host: hostOf(details.url), purpose: 'A local tool asked for another address', scheme: schemeOf(details.url), method: details.method, outcome: 'blocked', error: 'not this computer' });
           found(details, false);
           return callback({ cancel: true });
         });

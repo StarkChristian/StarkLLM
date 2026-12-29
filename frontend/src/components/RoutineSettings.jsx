@@ -26,7 +26,7 @@ export default function RoutineSettings({ token }) {
       if (!res.ok) throw new Error(String(res.status));
       setView(await res.json());
       return true;
-    } catch (_) {
+    } catch {
       toast.error(t('The routines could not be loaded.'));
       return false;
     }
