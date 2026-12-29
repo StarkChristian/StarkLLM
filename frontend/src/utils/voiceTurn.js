@@ -1,11 +1,14 @@
 // Talk mode (docs/design/live-voice.md): one conversation by voice. The steps are the same whatever hears and speaks
 // (today the chain speech to text, chat model, text to speech; later one speech-to-speech model):
-//   idle -> starting (the microphone opens) -> listening -> hearing (the speech is written down) -> thinking (the
-//   answer is being written, nothing is spoken yet) -> speaking -> idle
+//   idle -> starting (the microphone opens) -> listening -> hearing (the speech is written down) -> checking (the text
+//   is shown a moment, or until confirmed, and can be cancelled) -> thinking (the answer is being written, nothing is
+//   spoken yet) -> speaking -> idle
 // nextTurn(step, event, tap) -> [next step, what to do]. tap: "Tap to start and stop" instead of holding the button.
 // Pressing while the answer is spoken (or written) interrupts it and listens at once.
 
-export const STEPS = ['idle', 'starting', 'listening', 'hearing', 'thinking', 'speaking'];
+import { isolate } from './bidi.js';
+
+export const STEPS = ['idle', 'starting', 'listening', 'hearing', 'checking', 'thinking', 'speaking'];
 
 export function nextTurn(step, event, tap = false) {
   switch (`${step}:${event}`) {
@@ -27,7 +30,10 @@ export function nextTurn(step, event, tap = false) {
     case 'listening:press': return tap ? ['hearing', 'stop'] : ['listening', null];
     case 'listening:limit':
     case 'listening:silence': return ['hearing', 'stop'];
-    case 'hearing:heard': return ['thinking', 'send'];
+    case 'hearing:heard': return ['checking', 'check'];
+    case 'checking:send': return ['thinking', 'send'];
+    case 'checking:empty': return ['idle', null];
+    case 'checking:press': return ['starting', 'open'];      // speaking again instead: the text is not sent
     case 'hearing:empty':
     case 'hearing:failed': return ['idle', null];
     case 'thinking:speaks': return ['speaking', null];
@@ -72,6 +78,10 @@ export const askedHere = (messages, base, question, before = null) => questionAt
  * is still read aloud (speakAnswer checks with askedHere that it is). Any other change of chat ends what goes on. */
 export const sameConversation = (before, after, waiting) => before == null && after != null && Boolean(waiting);
 
+// how long the written-down text is shown before it is sent (Esc or "Cancel" stops it); "Always confirm before
+// sending" waits for "Send" instead
+export const CHECK_MS = 1500;
+
 // a press shorter than this did not mean to speak (hold mode)
 export const SHORTEST_MS = 300;
 export const LONGEST_SECONDS = 120;       // the time the engine keeps a recording (dictation.HOLD_SECONDS)
@@ -105,6 +115,7 @@ export function talkSettings(store = globalThis.localStorage) {
   try {
     const saved = JSON.parse(store.getItem(KEY) || '{}');
     const out = { tap: saved.tap === true, voice: saved.voice !== false };
+    if (saved.confirm === true) out.confirm = true;
     if (typeof saved.speak === 'boolean') out.speak = saved.speak;
     if (saved.ends === true) out.ends = true;
     return out;
@@ -117,6 +128,7 @@ export function saveTalkSettings(settings, store = globalThis.localStorage) {
   const out = { tap: Boolean(settings.tap), voice: settings.voice !== false };
   if (typeof settings.speak === 'boolean') out.speak = settings.speak;
   if (settings.ends === true) out.ends = true;
+  if (settings.confirm === true) out.confirm = true;
   try { store.setItem(KEY, JSON.stringify(out)); } catch { /* private window */ }
 }
 
@@ -140,3 +152,10 @@ export function engineNote(engines, code, t, languageName = (c) => c) {
   if (entry.stt && entry.stt.poor) return t('The speech model in use makes many mistakes in this language.');
   return '';
 }
+
+/** The panel's line while the written-down text waits (step 'checking'): the text itself, so a screen reader says it
+ *  once, isolated (its direction may differ from the page's). confirm: "Always confirm before sending" is on. */
+export const checkText = (heard, confirm, t) => {
+  const text = isolate(String(heard || ''));
+  return confirm ? t('Is this right? {text}', { text }) : t('Sending in a moment: {text}', { text });
+};

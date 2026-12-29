@@ -3451,5 +3451,9 @@
   "the tools you connected": "alat yang Anda hubungkan",
   "an AI service that may be online": "layanan AI yang mungkin online",
   "Ctrl+Shift+Space": "Ctrl+Shift+Spasi",
-  "Talk with StarkLLM": "Bicara dengan StarkLLM"
+  "Talk with StarkLLM": "Bicara dengan StarkLLM",
+  "Sending in a moment: {text}": "Sebentar lagi dikirim: {text}",
+  "Is this right? {text}": "Apakah ini benar? {text}",
+  "Always confirm before sending": "Selalu konfirmasi sebelum mengirim",
+  "Not sent.": "Tidak dikirim."
 }

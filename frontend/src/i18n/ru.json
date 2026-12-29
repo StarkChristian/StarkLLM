@@ -3451,5 +3451,9 @@
   "the tools you connected": "подключенные вами инструменты",
   "an AI service that may be online": "ИИ-сервис, который может работать через интернет",
   "Ctrl+Shift+Space": "Ctrl+Shift+Пробел",
-  "Talk with StarkLLM": "Говорить со StarkLLM"
+  "Talk with StarkLLM": "Говорить со StarkLLM",
+  "Sending in a moment: {text}": "Сейчас будет отправлено: {text}",
+  "Is this right? {text}": "Все верно? {text}",
+  "Always confirm before sending": "Всегда подтверждать перед отправкой",
+  "Not sent.": "Не отправлено."
 }

@@ -3451,5 +3451,9 @@
   "the tools you connected": "आपके जोड़े हुए टूल",
   "an AI service that may be online": "एक AI सेवा, जो ऑनलाइन हो सकती है",
   "Ctrl+Shift+Space": "Ctrl+Shift+Space",
-  "Talk with StarkLLM": "StarkLLM से बात करें"
+  "Talk with StarkLLM": "StarkLLM से बात करें",
+  "Sending in a moment: {text}": "थोड़ी देर में भेजा जा रहा है: {text}",
+  "Is this right? {text}": "क्या यह सही है? {text}",
+  "Always confirm before sending": "भेजने से पहले हमेशा पुष्टि करें",
+  "Not sent.": "नहीं भेजा गया।"
 }
