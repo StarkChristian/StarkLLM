@@ -18,8 +18,8 @@ test('a text of the engine is shown in the user\'s language, alone and behind an
   assert.equal(engineText('The picture is too large.'), '<The picture is too large.>');
   assert.equal(engineText('Could not fetch URL: The page redirects too often.'), '<The page redirects too often.>');
   assert.equal(engineText('Could not fetch URL: The page is larger than 20 MB.'), '<The page is larger than 20 MB.>');
-  assert.equal(engineText("Error generating response: Model 'x:cloud' runs online, not on your PC. Questions from the phone are answered only by models on the PC. Choose another model."),
-    '<This model runs online, not on your PC. Questions from the phone are answered only by models on the PC. Choose another model.>');
+  assert.equal(engineText("Error generating response: Model 'x:cloud' runs online, not on your computer. Questions from the phone are answered only by models on the computer. Choose another model."),
+    '<This model runs online, not on your computer. Questions from the phone are answered only by models on the computer. Choose another model.>');
   assert.equal(engineText('A restore was interrupted and these files are in use: a.db, $& b.db. Close the programs that use them and start StarkLLM again.'),
     '<A restore was interrupted and these files are in use: a.db, $& b.db. Close the programs that use them and start StarkLLM again.>');
   for (const other of ['Something else', '', undefined, null, { code: 'x' }]) assert.equal(engineText(other), other);
@@ -34,7 +34,7 @@ test('these are the texts of the engine, and every one has its translations', ()
   const fixed = [...src.matchAll(/^  '([^']+)':/gm)].map((m) => m[1]);
   assert.ok(fixed.length >= 11);
   for (const x of fixed) assert.ok(engine.includes(x), `not a text of the engine: ${x}`);
-  for (const x of ['The page is larger than {', 'The server did not finish its answer within {', 'runs online, not on your PC. Questions from the phone are answered only by models on the PC. Choose another model.', 'A restore was interrupted and these files are in use: ']) assert.ok(engine.includes(x), x);
+  for (const x of ['The page is larger than {', 'The server did not finish its answer within {', 'runs online, not on your computer. Questions from the phone are answered only by models on the computer. Choose another model.', 'A restore was interrupted and these files are in use: ']) assert.ok(engine.includes(x), x);
   const keys = [...src.matchAll(/t\('([^']+)'/g)].map((m) => m[1]);
   for (const f of fs.readdirSync(path.join(root, 'frontend/src/i18n')).filter((x) => x.endsWith('.json'))) {
     const dict = JSON.parse(read(`frontend/src/i18n/${f}`));

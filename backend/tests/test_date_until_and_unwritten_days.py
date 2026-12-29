@@ -223,3 +223,60 @@ def test_portuguese_date_questions_are_read():
     assert "is 27 Dey 1405 (month 10 of the Solar Hijri calendar, 1405-10-27;" in section and "(domingo)" in section
     assert "Friday, 1 January 2027 (2027-01-01) (sexta-feira)" in date_facts.section(TODAY, "Que data \u00e9 10 dias \u00fateis depois de 18/12/2026?")
     assert "Monday (segunda-feira) + 10 days = Thursday (quinta-feira)" in date_facts.section(TODAY, "segunda-feira mais 10 dias \u00e9 que dia?")
+
+
+# ---------------------------------------------------------------- Russian
+
+RU_SPAN = "Сколько дней от сегодня до 1 февраля 2027 года?"
+
+
+def test_russian_date_questions_are_read():
+    both = "Сколько дней между 5 марта 2027 и 20 марта 2027, включая оба дня?"
+    one = "Сколько дней между 05.03.2027 и 20.03.2027, не считая первого дня?"
+    assert date_tool.counting(both) == date_tool.BOTH_DAYS and ": 16 days, the first day and the last day both counted" in _between(both)[0]
+    assert date_tool.counting(one) == date_tool.ONE_DAY and ": 15 days, the first day not counted" in _between(one)[0]
+    assert answer_facts.DAYS_UNTIL.search("Сколько дней осталось до 15 января 2027 года?")
+    assert not answer_facts.DAYS_UNTIL.search("Сколько дней отпуска у меня осталось?")
+    assert date_tool.code_of("Сколько дней осталось до 15 января 2027 года?") == "ru"
+    # the end of a span is not the day called today; a day the question calls today is still read
+    assert date_facts.stated_today(RU_SPAN) is None and date_facts.stated_today("Сколько дней между сегодня и 1 февраля 2027 года?") is None
+    assert date_facts.stated_today("Сегодня 18 декабря 2026 года. Сколько дней осталось до 15.01.2027?") == date(2026, 12, 18)
+    for question, days in ((RU_SPAN, 41), ("Сколько дней осталось до 15 января 2027 года?", 24), ("Сколько дней до 24 декабря?", 2),
+                           ("Сегодня 18 декабря 2026 года. Сколько дней осталось до 15.01.2027?", 28)):
+        line = _between(question)[0]
+        assert line.startswith("- from today, ") and f": {days} days, the first day not counted and the last day counted" in line
+    assert "(2027-03-01) (понедельник) to Wednesday, 3 March 2027" in _between("Сколько дней между 1 марта и 3 марта 2027 года?")[0]
+    section = date_facts.section(TODAY, "Какая дата 17 января 2027 года по персидскому календарю?")
+    assert "is 27 Dey 1405 (month 10 of the Solar Hijri calendar, 1405-10-27;" in section and "(воскресенье)" in section
+    assert "- today: Tuesday, 22 December 2026" in date_facts.section(TODAY, "Какое сегодня число по персидскому календарю?")
+    assert "Friday, 1 January 2027 (2027-01-01) (пятница)" in date_facts.section(TODAY, "Какая дата будет через 10 рабочих дней после 18.12.2026?")
+    assert date_tool.working_periods("в течение десяти рабочих дней") == [10]
+    assert "Monday (понедельник) + 10 days = Thursday (четверг)" in date_facts.section(TODAY, "понедельник плюс 10 дней — это какой день?")
+
+
+# ---------------------------------------------------------------- Hindi
+
+HI_UNTIL = "15 जनवरी 2027 तक कितने दिन बचे हैं?"
+HI_SPAN = "आज से 1 फ़रवरी 2027 तक कितने दिन हैं?"
+HI_TODAY_IS = "आज 18 दिसंबर 2026 है। 15/01/2027 तक कितने दिन बचे हैं?"
+
+
+def test_hindi_date_questions_are_read():
+    both = "5 मार्च 2027 से 20 मार्च 2027 तक कितने दिन हैं, दोनों दिन शामिल करके?"
+    one = "05/03/2027 और 20/03/2027 के बीच कितने दिन हैं, पहला दिन छोड़कर?"
+    assert date_tool.counting(both) == date_tool.BOTH_DAYS and ": 16 days, the first day and the last day both counted" in _between(both)[0]
+    assert date_tool.counting(one) == date_tool.ONE_DAY and ": 15 days, the first day not counted" in _between(one)[0]
+    assert answer_facts.DAYS_UNTIL.search(HI_UNTIL) and not answer_facts.DAYS_UNTIL.search("मेरी छुट्टी के कितने दिन बचे हैं?")
+    assert date_tool.code_of(HI_UNTIL) == "hi"
+    # the end of a span is not the day called today; a day the question calls today is still read
+    assert date_facts.stated_today(HI_SPAN) is None and date_facts.stated_today("आज और 1 फ़रवरी 2027 के बीच कितने दिन हैं?") is None
+    assert date_facts.stated_today(HI_TODAY_IS) == date(2026, 12, 18)
+    for question, days in ((HI_SPAN, 41), (HI_UNTIL, 24), ("24 दिसंबर तक कितने दिन बचे हैं?", 2), (HI_TODAY_IS, 28)):
+        line = _between(question)[0]
+        assert line.startswith("- from today, ") and f": {days} days, the first day not counted and the last day counted" in line
+    assert "(2027-03-01) (सोमवार) to Wednesday, 3 March 2027" in _between("1 मार्च और 3 मार्च 2027 के बीच कितने दिन हैं?")[0]
+    section = date_facts.section(TODAY, "17 जनवरी 2027 फ़ारसी कैलेंडर में कौन सी तारीख है?")
+    assert "is 27 Dey 1405 (month 10 of the Solar Hijri calendar, 1405-10-27;" in section and "(रविवार)" in section
+    assert "- today: Tuesday, 22 December 2026" in date_facts.section(TODAY, "फ़ारसी कैलेंडर में आज कौन सी तारीख है?")
+    assert "Friday, 1 January 2027 (2027-01-01) (शुक्रवार)" in date_facts.section(TODAY, "18/12/2026 के 10 कार्य दिवस बाद कौन सी तारीख होगी?")
+    assert "Monday (सोमवार) + 10 days = Thursday (गुरुवार)" in date_facts.section(TODAY, "सोमवार से 10 दिन बाद कौन सा दिन होगा?")

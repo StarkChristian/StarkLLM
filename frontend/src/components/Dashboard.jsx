@@ -3,7 +3,7 @@ import BrandMark from './BrandMark';
 import { MessageSquare, ArrowRight, MessageCircle, FileText, History, Upload, CalendarClock, CalendarPlus, Image } from 'lucide-react';
 import DocumentViewerModal from './DocumentViewerModal';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
-import { UI_LOCALE, gregorian } from '../utils/locale';
+import { UI_LOCALE, gregorian, letterAmount } from '../utils/locale';
 import styles from './Dashboard.module.css';
 import DateTimeWidget from './DateTimeWidget';
 import MarketPricesWidget from './MarketPricesWidget';
@@ -11,6 +11,7 @@ import SystemStatusWidget from './SystemStatusWidget';
 import ModelIntro from './ModelIntro';
 import EmptyState from './EmptyState';
 import { DueReminders } from './Deadlines';
+import DeadlineHints from './DeadlineHints';
 import { LucyGuide, LucyHelper, LucyWelcome } from './Lucy';
 import { t, language } from '../i18n';
 import { savedFileName, shownChatTitle } from '../utils/givenNames';
@@ -190,7 +191,7 @@ export default function Dashboard({ token, username, onViewChange, chats = [], o
         <div className={styles.heroContent}>
           <p className={styles.heroGreeting}>{greeting}{username && username !== 'local' ? `, ${isolate(username)}` : ''}</p>
           <h1 className={styles.heroTitle}>{t('Your documents')}</h1>
-          <p className={styles.heroSubtitle}>{t('Your private assistant for letters and documents, on this PC.')}</p>
+          <p className={styles.heroSubtitle}>{t('Your private assistant for letters and documents, on this computer.')}</p>
           <div className={styles.heroActions}>
             <button className="btn-primary" data-tour="add-documents" onClick={() => fileRef.current && fileRef.current.click()} disabled={!onUpload}>
               <Upload size={16} /> {t('Add a letter or document')}
@@ -218,6 +219,8 @@ export default function Dashboard({ token, username, onViewChange, chats = [], o
         <BrandMark className={styles.heroLogo} />
       </div>
 
+      {/* ── Hints before deadlines: at most three, each an offer (nothing is shown when there are none) ── */}
+      <DeadlineHints token={token} onOpen={openDoc} />
       {/* ── Reminders that have begun, and overdue deadlines (nothing is shown when there are none) ── */}
       <DueReminders
         token={token}
@@ -264,7 +267,7 @@ export default function Dashboard({ token, username, onViewChange, chats = [], o
                           {d.notice || d.cancel ? t('Last day to give notice') : d.incoming ? t('You receive') : d.kind === 'deadline' ? t('Deadline') : d.kind === 'appointment' ? t('Appointment') : d.kind === 'change' ? t('Change') : d.kind === 'objection' ? t('Objection deadline') : t('Payment')}
                         </span>
                         <span>{d.ambiguous ? t('Unclear date: {literal}', { literal: d.literal }) : whenText(d.date)}{d.time ? ` · ${t('at {time}', { time: d.time })}` : ''}</span>
-                        {d.amount && <strong><bdi>{d.amount}</bdi></strong>}
+                        {d.amount && <strong><bdi>{letterAmount(d.amount)}</bdi></strong>}
                       </span>
                       <span className={styles.dateText} dir="auto">{d.text}</span>
                       <span className={styles.dateSource}><bdi>{d.filename}</bdi> · {t('Page {page}', { page: d.page })}</span>
@@ -292,7 +295,7 @@ export default function Dashboard({ token, username, onViewChange, chats = [], o
                 title={t('No documents yet')}
                 hint={t('Add a letter, a scan or a photo, or put files into your knowledge base folder.')}
               />
-              <LucyHelper text={t('No documents yet. Add a letter or a photo, and I will read it here on your PC.')} />
+              <LucyHelper text={t('No documents yet. Add a letter or a photo, and I will read it here on your computer.')} />
             </>
           ) : (
             <ul className={styles.homeList}>
