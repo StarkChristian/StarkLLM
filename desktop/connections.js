@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const core = require('./connections-core');
 const runtimes = require('./runtimes');
+const localTimezone = require('./local-timezone');
 const mcpb = require('./mcpb');
 const { guardGroup, groups } = require('./process-group');
 const mcp = require('./mcp');
@@ -118,7 +119,8 @@ function launchFor(server) {
   }
   const entry = findEntry(server.catalogId);
   if (!entry || !paths) return null;
-  const launch = runtimes.launchCommand(entry, paths);
+  // a program that needs the time zone of this PC named (Time): asked at each start, so a changed zone counts
+  const launch = localTimezone.withTimezone(runtimes.launchCommand(entry, paths), entry);
   if (!launch || launch.command !== paths.node) return launch;
   const node = runtimes.nodeCommand(paths, { packaged: app.isPackaged });
   if (!node) return null;

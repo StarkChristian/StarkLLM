@@ -118,6 +118,8 @@ function validateCatalog(cat) {
       if (p.python && !/^3\.\d{1,2}$/.test(p.python)) err(id, 'python version');
       if (p.runtime === 'uv' && !p.python) err(id, 'uv packages name their Python version');
       for (const k of ['pythonEnv', 'dataDirEnv']) if (p[k] && !/^[A-Z_][A-Z0-9_]{0,63}$/.test(p[k])) err(id, `${k} must be a variable name`);
+      // the flag that gets the time zone of this PC at each start (local-timezone.js)
+      if (p.timezoneArg != null && !/^--[a-z][a-z-]{1,40}$/.test(p.timezoneArg)) err(id, 'timezoneArg is a flag such as --local-timezone');
     }
     if (p.runtime === 'builtin' && (!p.script || !/^[\w.-]+\.js$/.test(p.script) || !fs.existsSync(path.join(CONNECTORS_DIR, p.script)))) err(id, 'builtin script missing');
     for (const s of p.setup || []) if (!Array.isArray(s) || s.some((a) => typeof a !== 'string' || /[{}]/.test(a))) err(id, 'setup steps are fixed argument lists');
@@ -320,6 +322,11 @@ const startsProgram = (entry) => entry.transport === 'stdio' || ['npm', 'uv', 'b
 // program works on a Mac only once those are switched on there (platform-features.js); the phone uses the connections of
 // the computer later (docs/connections.md, "The iPhone app").
 function platformMarks(entry, { macPrograms = false } = {}) {
+  // a planned entry works nowhere yet: "later" where it is meant to come
+  if (entry.status === 'planned') {
+    const later = (p) => (onPlatform(entry, p) ? 'later' : 'no');
+    return { windows: later('win32'), mac: later('darwin'), phone: 'later' };
+  }
   const mac = !onPlatform(entry, 'darwin') ? 'no' : startsProgram(entry) && !macPrograms ? 'later' : 'yes';
   return { windows: onPlatform(entry, 'win32') ? 'yes' : 'no', mac, phone: 'later' };
 }
