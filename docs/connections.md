@@ -31,7 +31,7 @@ Local Tools: every tool starts switched off, every call asks the user first.
    entry's fields (folder picker, secret, address, number, checkbox). An "advanced" entry (Windows control) shows its
    warning and needs a tick first.
 2. The desktop app checks the answers (`applyForm`): required fields, absolute folders, addresses on this PC (or, for
-   Home Assistant only, on the home network), never `0.0.0.0`.
+   Home Assistant, Paperless-ngx and Nextcloud, on the home network), never `0.0.0.0`.
 3. The desktop app then asks once more in the system's own window (`native-confirm.js`): an advanced entry and one that
    may change files with their own questions, every other one with `installEntry` (publisher, not made by StarkLLM, the
    package and its host, or the address, and the folders). No answer, no installation.
@@ -97,6 +97,7 @@ Add an object to `entries` in `desktop/connections/catalog.json`; `node --test t
 | `tiers` | `{ read: [...], write: [...], exec: [...] }`, names or `*` patterns. An exact name wins; among patterns the most dangerous tier wins |
 | `defaultTier` | the tier of a tool no rule names (`exec` when unsure) |
 | `blockedTools` | tools that can never be turned on (cloud, paid, raw API, shell) |
+| `package.timezoneArg` | a flag such as `--local-timezone`: at each start StarkLLM adds it with this PC's time zone as an IANA name (`local-timezone.js`: ICU, else the Windows zone name mapped with CLDR's table, else UTC) |
 | `blockedOnline` | the online services those tools would use (a brand string or every language); the sheet says that its tools for them cannot be turned on. Only with `blockedTools` |
 | `untrustedOutput` | tools whose result is content from outside (notes, files, mail, web): see the chain rule below |
 
@@ -128,8 +129,9 @@ On top of the yes in the chat (the tool card), the desktop app enforces (`tool-p
   off and marked "changed"; it can only be turned on again after "I have reviewed the changes" and
   the yes in a dialog that shows each changed tool's description and inputs, now and before.
 * **No 0.0.0.0.** A configuration with `0.0.0.0` or `::` in an argument, a variable or an address is refused (catalog,
-  form, Local Tools, bundles), and HTTP connections must be on this PC. The only exception is Home Assistant on the
-  home network, which shows "home network" and has its own row in privacy-network.md.
+  form, Local Tools, bundles), and HTTP connections must be on this PC. The exceptions are Home Assistant,
+  Paperless-ngx and Nextcloud on the home network, which show "home network" and have their rows in
+  privacy-network.md (D16, D16c).
 * **Chain rule.** When a tool marked `untrustedOutput` (or any tool of a bundle or a hand-added server) returned a
   result in a chat, an exec/send/delete tool in that chat needs a second tick ("I have checked the arguments") and shows
   where the content came from. The model never runs such a tool by itself after reading a note, a file or a web page.
@@ -177,6 +179,10 @@ bundled Node, `python` with the uv-managed Python 3.12, a `binary` must be insid
 | GIMP 3.2 | `gimp-mcp-plugin==0.6.0` (uv), `install-plugin`, `call_api` blocked | `install-plugin` needs GIMP's config folder (start GIMP once); not yet with the real app |
 | OBS Studio | StarkLLM's own connector (obs-websocket v5, port 4455, password in Credential Manager), seven tools | against a mock obs-websocket server (password handshake, all tools); started in Electron as Node; not yet with the real app |
 | Excel, Word | `mcp-office[com]==0.7.0` (uv), `excelmcp` / `wordmcp`, read-only unless allowed, `run_macro` blocked, `EXCEL_ENABLE_MACROS=false` | Windows only (COM); not yet tried |
+| Paperless-ngx | `paperless-ngx-mcp@3.6.1` (npm, Node 24), `PAPERLESS_PROFILE=organize` (no delete, mail, share or workflow tools), token in `PAPERLESS_API_KEY`, home network only, read-only by default; needs Paperless-ngx 3.6 | catalog, form and tiers; not yet with a real Paperless |
+| Nextcloud | `nextcloud-mcp-server==0.282.1` (uv), `run --transport stdio` with notes, calendar, contacts, files, Deck and Tables, app password in `NEXTCLOUD_PASSWORD`, home network only, read-only by default | catalog, form and tiers; not yet with a real Nextcloud |
+| Time | `mcp-server-time==2026.12.25` (uv), `--local-timezone` filled in by StarkLLM, three tools that read the clock | catalog and the time zone (a Windows zone name); not yet started |
+| MarkItDown, Docling | shown as "Coming later", not installable yet | - |
 | Windows control (advanced) | `windows-mcp==0.9.0` (uv, Python 3.14), `serve --exclude-tools PowerShell,Registry,FileSystem`, `ANONYMIZED_TELEMETRY=false` | Windows only; not yet tried |
 
 Windows Credential Manager: the PowerShell script was run on Windows 11 for a read of a missing entry (loads the
