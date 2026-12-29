@@ -193,11 +193,11 @@
   .messageActions, .messageWrapper:not(.user):not(.system) .messageActions { opacity: 1; transform: none; }
 }
 .messageWrapper:not(.user):not(.system) .actionBtn {
-  background: transparent;
+  background: var(--action-bg, transparent);  /* Matrix: the ground of the page, its letters were bright behind the icons */
   border-color: transparent;
   border-radius: 8px;
 }
-.messageWrapper:not(.user):not(.system) .actionBtn:hover { background: var(--bg-hover); }
+.messageWrapper:not(.user):not(.system) .actionBtn:hover { background: linear-gradient(var(--bg-hover), var(--bg-hover)), var(--action-bg, transparent); }
 
 .actionBtn {
   background: var(--bg-secondary);

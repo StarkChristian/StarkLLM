@@ -142,14 +142,23 @@ const failures = []; const notes = []; const errors = []; const pictured = new S
 let checked = 0; let textsMeasured = 0; let shots = 0;
 
 // one state of a view (normal, or with :hover forced on every control): collect, picture without text, sample
-async function measureState(page, state) {
+// where things stand (what scrolls, and the blocks of the page): the picture must be taken where the texts were found
+const scrolled = (page) => page.evaluate(() => [window.scrollY, ...[...document.querySelectorAll('body *')].filter((e) => e.scrollTop || e.scrollLeft).map((e) => `${e.scrollTop},${e.scrollLeft}`),
+  ...[...document.querySelectorAll('pre, p, li, td, h1, h2, h3, button, input, textarea')].slice(0, 400).map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.left)},${Math.round(r.top)}`; })].join('|'));
+async function measureState(page, state, tries = 0) {
+  // a chat still scrolling to its end moves the texts between finding them and the picture: wait until it stands
+  let stand = '';
+  for (let i = 0; i < 20; i += 1) { const now = await scrolled(page); if (now === stand) break; stand = now; await page.waitForTimeout(150); }
   const data = await page.evaluate(collect);
   // the marks of the find bar and the like (CSS custom highlights) are drawn with their own text colour: left out too
   const marks = await page.evaluate(() => [...(window.CSS?.highlights?.keys() || [])].map((n) => `::highlight(${n}) { background-color: transparent !important; color: transparent !important; }`).join('\n'));
   const hide = await page.addStyleTag({ content: HIDE + marks });
   await page.waitForTimeout(60);
-  const png = `data:image/png;base64,${(await page.screenshot({ animations: 'disabled' })).toString('base64')}`;
+  const shot = await page.screenshot({ animations: 'disabled' });
+  if (process.env.CONTRAST_DEBUG) fs.writeFileSync(path.join(OUT, `ground-${Date.now()}-${state}.png`), shot);   // the picture without text
+  const png = `data:image/png;base64,${shot.toString('base64')}`;
   await hide.evaluate((el) => el.remove());
+  if (tries < 3 && (await scrolled(page)) !== stand) return measureState(page, state, tries + 1);
   const r = await page.evaluate(sample, { png, data });
   if (state === 'hover') r.texts = r.texts.filter((t) => t.kind === 'button' || t.kind === 'link');
   return { ...r, scheme: data.scheme };

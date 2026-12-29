@@ -58,8 +58,20 @@ export function collect() {
     return b.width * b.height > 0.85 * W * H && bg && bg[3] >= 0.1 && bg[3] <= 0.95;
   });
   const dimmed = (el) => dimmers.some((d) => !d.contains(el) && !el.contains(d) && !el.closest('[role="dialog"], [role="alertdialog"], dialog, [aria-modal="true"]'));
+  // small floating things (a round "to the end" button, a badge): a text they lie on is covered, not badly coloured
+  const floaters = [...document.querySelectorAll('body *')].filter((d) => {
+    const s = getComputedStyle(d); if (!['fixed', 'absolute', 'sticky'].includes(s.position) || s.visibility === 'hidden') return false;
+    const b = d.getBoundingClientRect(); return b.width * b.height > 0 && b.width * b.height < 0.25 * W * H;
+  }).map((d) => [d, d.getBoundingClientRect()]);
+  const covered = (el, rect) => floaters.some(([d, b]) => {
+    if (d.contains(el) || el.contains(d)) return false;
+    const l = Math.max(b.left, rect.l); const r = Math.min(b.right, rect.r); const t = Math.max(b.top, rect.t); const bt = Math.min(b.bottom, rect.b);
+    if (r - l < 2 || bt - t < 2) return false;
+    const hit = document.elementFromPoint((l + r) / 2, (t + bt) / 2);
+    return Boolean(hit && (hit === d || d.contains(hit)));
+  });
   const seen = (el, rect) => {
-    if (dimmed(el)) return false;
+    if (dimmed(el) || covered(el, rect)) return false;
     // the text is on top at five points along the line, at three heights (not under a dialog's backdrop, a round
     // floating button or another layer: a covered text is a question of the layout, not of the colours)
     const w = rect.r - rect.l; const h = rect.b - rect.t;
@@ -106,8 +118,9 @@ export function collect() {
     item.rects.push(...rects); item.text += n.data;
     byEl.set(el, item);
   }
-  for (const { el, rects, text } of byEl.values()) {
-    if (!rects.some((r) => seen(el, r))) continue;
+  for (const { el, rects: all, text } of byEl.values()) {
+    const rects = all.filter((r) => seen(el, r));   // only the pieces of the text that are on top
+    if (!rects.length) continue;
     const s = getComputedStyle(el);
     let fg = rgba(s.color); let grad = false;
     const fill = s.webkitTextFillColor;
@@ -229,8 +242,11 @@ export async function sample({ png, data }) {
     const p10 = r[Math.floor(r.length * 0.1)];
     return { ratio: +p10[0].toFixed(2), min: +r[0][0].toFixed(2), median: +r[Math.floor(r.length / 2)][0].toFixed(2), bg: hex(p10[1]), fgHex: hex(over(fg, p10[1])) };
   };
+  // the middle of each line box, where the letters are: a tall line box (Persian and Arabic fonts) reaches the edge of
+  // the bubble or card above or below, which no letter touches
+  const core = (r) => { const h = (r.b - r.t) * 0.2; return { ...r, t: r.t + h, b: r.b - h }; };
   const texts = data.texts.map((t) => {
-    const bgs = pixels(t.rects);
+    const bgs = pixels(t.rects.map(core));
     const m = (t.stops || [t.fg]).map((fg) => measure(fg, bgs)).filter(Boolean).sort((a, b) => a.ratio - b.ratio)[0]; if (!m) return null;
     const out = { ...t, ...m, need: t.large ? 3 : 4.5 };
     if (t.sel) {

@@ -387,7 +387,7 @@
 
   --text-primary:  #2b2118;
   --text-secondary:#5b4a3a;
-  --text-muted:    #685745;  /* #8c7a68 was 2.5-4:1 on the light surfaces; WCAG AA needs 4.5 */
+  --text-muted:    #614f3f;  /* #8c7a68 was 2.5-4:1 on the light surfaces, #685745 4.4:1 on a line of the pattern */
   --text-accent:   #0f766e;
 
   --accent:        #0f766e;
@@ -592,11 +592,11 @@
   --glass-highlight: inset 0 1px 0 rgba(255,255,255,0.08);
 
   --border-color:  rgba(34,197,94,0.22);
-  --border-subtle: rgba(255,255,255,0.05); --field-edge: #237140;
+  --border-subtle: rgba(255,255,255,0.05); --field-edge: #237140; --action-bg: var(--bg-primary);
 
   --text-primary:  #dcfce7;
   --text-secondary:#86efac;
-  --text-muted:    #4ade80;
+  --text-muted:    #5ee391;  /* #4ade80 was 4.4:1 on the brightest letters of the pattern */
   --text-accent:   #22c55e;
 
   --accent:        #16a34a;
