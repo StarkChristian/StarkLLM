@@ -50,10 +50,10 @@ def _old_database(folder: Path) -> Path:
 
 
 def _start(folder: Path):
-    """The engine's start without Docker, up to the database (serve_native.prepare_database), in the user's folder."""
+    """The engine's start without Docker up to the database (serve_native.main), in the user's folder."""
     env = {k: v for k, v in os.environ.items() if k != "SQLITE_URL"}
     env["PYTHONPATH"] = str(BACKEND)
-    code = "import serve_native; serve_native.prepare_database()"
+    code = "import os, serve_native; os.makedirs('data', exist_ok=True); serve_native.prepare_database()"   # as main()
     r = subprocess.run([sys.executable, "-c", code], cwd=folder, env=env, capture_output=True, text=True, timeout=180)
     assert r.returncode == 0, r.stderr[-3000:]
     return r
