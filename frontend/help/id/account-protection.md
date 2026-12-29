@@ -42,3 +42,17 @@ Jika **Perlindungan** menampilkan **Terkunci**, klik **Buka kunci dengan penyimp
 > **Catatan:** Tanpa kunci pemulihan dan tanpa akun Windows Anda, dokumen yang dilindungi tidak dapat dibuka oleh siapa pun.
 
 **Nonaktifkan perlindungan** menulis kembali dokumen dan chat Anda sebagai file dan teks biasa.
+
+## Kunci StarkLLM dengan Windows Hello {#app-lock}
+
+Di aplikasi desktop, Anda dapat mengunci StarkLLM itu sendiri, sehingga chat dan dokumen Anda tetap tersembunyi saat orang lain duduk di depan komputer Anda. Secara bawaan, fitur ini nonaktif.
+
+1. Buka **Pengaturan** > **Perlindungan dan cadangan** > **Perlindungan**.
+2. Aktifkan **Kunci StarkLLM dengan Windows Hello**. Windows Hello terbuka dan meminta Anda mengonfirmasi. Menonaktifkannya juga meminta konfirmasi.
+3. Di bawah **Kunci lagi setelah**, pilih **1 menit**, **5 menit**, **15 menit**, atau **1 jam**.
+
+StarkLLM meminta Windows Hello saat dimulai dan setelah Anda pergi: saat Anda tidak menggunakan komputer, atau jendelanya diminimalkan atau ditutup, selama waktu yang Anda pilih. Saat komputer dikunci atau masuk mode tidur, StarkLLM langsung terkunci. Sampai Anda mengonfirmasi, StarkLLM tetap terkunci; tombol di halaman kunci akan bertanya lagi.
+
+Selama StarkLLM terkunci, halaman berjudul “StarkLLM terkunci” menutupi seluruh jendela: “Chat dan dokumen Anda tetap tersembunyi sampai Anda membuka kuncinya.” Tekan **Buka kunci dengan Windows Hello** untuk melanjutkan. Aplikasi tetap berjalan di bawah halaman itu, dan tidak ada ketikan Anda yang hilang. Ponsel yang Anda sandingkan tidak dapat menggunakan StarkLLM selama waktu ini: ponsel menyatakan bahwa StarkLLM di komputer terkunci dan Anda perlu membuka kuncinya di sana, dan ponsel menyimpan pertanyaan yang sedang menunggu.
+
+StarkLLM tidak pernah menyimpan PIN, kata sandi, atau sidik jari Anda; Windows Hello yang memintanya. Jika Windows Hello belum disiapkan di komputer ini, pengaturan itu menjelaskan cara menyiapkannya dan tetap nonaktif. Kunci ini menyembunyikan StarkLLM dan menutup akses ponsel Anda; kunci ini tidak mengenkripsi apa pun. Mengenkripsi data Anda adalah **Perlindungan** terpisah yang dijelaskan di atas.
