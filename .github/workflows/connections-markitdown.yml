@@ -1,0 +1,53 @@
+name: Connections MarkItDown (Windows, macOS)
+
+# Installs MarkItDown from the catalog with the real package and the app's own Settings › Connections code in Electron,
+# and makes one round in a chosen folder (desktop/tools/markitdown-try.js): a PDF becomes text, a web address and a
+# sound file named .pdf are refused, the call log says so. Needs the network: run by hand, and when this code changes.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - desktop/arg-rules.js
+      - desktop/safe-path.js
+      - desktop/mcp.js
+      - desktop/mcp-client.js
+      - desktop/connections.js
+      - desktop/connections-core.js
+      - desktop/runtimes.js
+      - desktop/build/fetch-runtimes.js
+      - desktop/connections/catalog.json
+      - desktop/tools/markitdown-try.js
+      - .github/workflows/connections-markitdown.yml
+
+# a newer push to the same pull request stops the run of the older one; runs by hand all finish
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  round:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15]
+    defaults:
+      run:
+        working-directory: desktop
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node build/fetch-runtimes.js
+      - name: Install MarkItDown and make one round
+        env:
+          RUNTIME_ROOT: build
+        run: npx electron tools/markitdown-try.js

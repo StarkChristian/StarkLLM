@@ -3425,5 +3425,7 @@
   "Code": "Código",
   "Smart home": "Hogar inteligente",
   "Screen": "Pantalla",
-  "Its tools for {services} cannot be turned on.": "Sus herramientas para {services} no se pueden activar."
+  "Its tools for {services} cannot be turned on.": "Sus herramientas para {services} no se pueden activar.",
+  "not run": "no ejecutada",
+  "not run: only a file in the chosen folders": "no ejecutada: solo un archivo de las carpetas elegidas"
 }

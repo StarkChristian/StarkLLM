@@ -19,7 +19,8 @@ const PLATFORMS = ['win32', 'darwin', 'linux']; // every entry names the systems
 const CATALOG_FILE = path.join(__dirname, 'connections', 'catalog.json');
 const CONNECTORS_DIR = path.join(__dirname, 'connectors');
 // an exact version: 1.2.3, 2026.11.27, 1.0.0-rc.1 (no ranges, no "latest")
-const EXACT_VERSION = /^\d+(\.\d+){1,3}(-[0-9A-Za-z.]+)?$/;
+// one exact version: 2.4.1, 2026.11.27, a Python pre-release (0.0.1a9, 1.2.0rc1) or an npm one (1.0.0-beta.2); never ^ ~ >= latest
+const EXACT_VERSION = /^\d+(\.\d+){1,3}((a|b|rc)\d+)?(-[0-9A-Za-z.]+)?$/;
 const ID = /^[a-z0-9][a-z0-9-]{1,39}$/;
 
 function loadCatalog(file = CATALOG_FILE) {

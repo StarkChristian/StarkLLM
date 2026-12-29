@@ -3425,5 +3425,7 @@
   "Code": "Код",
   "Smart home": "Умный дом",
   "Screen": "Экран",
-  "Its tools for {services} cannot be turned on.": "Его инструменты для {services} нельзя включить."
+  "Its tools for {services} cannot be turned on.": "Его инструменты для {services} нельзя включить.",
+  "not run": "не выполнен",
+  "not run: only a file in the chosen folders": "не выполнен: только файл из выбранных папок"
 }

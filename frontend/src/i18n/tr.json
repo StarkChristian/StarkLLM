@@ -3425,5 +3425,7 @@
   "Code": "Kod",
   "Smart home": "Akıllı ev",
   "Screen": "Ekran",
-  "Its tools for {services} cannot be turned on.": "{services} için araçları açılamaz."
+  "Its tools for {services} cannot be turned on.": "{services} için araçları açılamaz.",
+  "not run": "çalıştırılmadı",
+  "not run: only a file in the chosen folders": "çalıştırılmadı: yalnızca seçilen klasörlerdeki bir dosya"
 }
