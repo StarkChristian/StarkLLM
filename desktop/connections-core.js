@@ -3,6 +3,7 @@
 // listens on every network interface. No Electron here: desktop/test/connections.test.js tests all of it.
 const fs = require('fs');
 const path = require('path');
+const argRules = require('./arg-rules');
 const crypto = require('crypto');
 const { classify, hostOf } = require('./netguard');
 
@@ -168,6 +169,8 @@ function validateCatalog(cat) {
     if (!TIERS.includes(e.defaultTier)) err(id, 'defaultTier');
     if (!Array.isArray(e.blockedTools)) err(id, 'blockedTools must be a list');
     if (!Array.isArray(e.untrustedOutput)) err(id, 'untrustedOutput must be a list');
+    // rules for single arguments (arg-rules.js): a file inside the chosen folders, nothing else
+    for (const m of argRules.checkRules(e)) err(id, m);
   }
   return errors;
 }

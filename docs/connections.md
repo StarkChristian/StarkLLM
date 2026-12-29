@@ -97,6 +97,7 @@ Add an object to `entries` in `desktop/connections/catalog.json`; `node --test t
 | `tiers` | `{ read: [...], write: [...], exec: [...] }`, names or `*` patterns. An exact name wins; among patterns the most dangerous tier wins |
 | `defaultTier` | the tier of a tool no rule names (`exec` when unsure) |
 | `blockedTools` | tools that can never be turned on (cloud, paid, raw API, shell) |
+| `argRules` | rules for single arguments (`desktop/arg-rules.js`): `[{ tool, arg, allow: "file-in-folders", as: "path" \| "file-uri", refuseTypes: [".mp3"] }]`. The argument must name a file inside the folders chosen for the connection (a path, or a `file:` address of this computer; links on the way are followed and checked); web addresses, `data:`, other computers and the refused endings are not given. The server gets the real path that was checked, as a path or a `file:` address. Needs a folder field. Kept with the installed connection (`rules.argRules`) |
 | `package.timezoneArg` | a flag such as `--local-timezone`: at each start StarkLLM adds it with this PC's time zone as an IANA name (`local-timezone.js`: ICU, else the Windows zone name mapped with CLDR's table, else UTC) |
 | `blockedOnline` | the online services those tools would use (a brand string or every language); the sheet says that its tools for them cannot be turned on. Only with `blockedTools` |
 | `untrustedOutput` | tools whose result is content from outside (notes, files, mail, web): see the chain rule below |
@@ -132,6 +133,10 @@ On top of the yes in the chat (the tool card), the desktop app enforces (`tool-p
   form, Local Tools, bundles), and HTTP connections must be on this PC. The exceptions are Home Assistant,
   Paperless-ngx and Nextcloud on the home network, which show "home network" and have their rows in
   privacy-network.md (D16, D16c).
+* **Argument rules.** A tool whose argument could name a file or a web address gets, where the catalog says so
+  (`argRules`), only a file inside the chosen folders; the check runs before the question of an exec tool, so the dialog
+  shows the path the server will get. A refused argument comes back to the model as a result ("Nothing was done") and
+  is in the call log.
 * **Chain rule.** When a tool marked `untrustedOutput` (or any tool of a bundle or a hand-added server) returned a
   result in a chat, an exec/send/delete tool in that chat needs a second tick ("I have checked the arguments") and shows
   where the content came from. The model never runs such a tool by itself after reading a note, a file or a web page.

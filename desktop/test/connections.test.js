@@ -745,6 +745,16 @@ test('the time zone flag of an entry is a plain flag', () => {
   assert.match(src, /localTimezone\.withTimezone\(runtimes\.launchCommand\(entry, paths\), entry\)/);
 });
 
+test('argument rules are checked with the catalog and kept with an installed connection', () => {
+  const rule = [{ tool: 'read_*', arg: 'path', allow: 'file-in-folders', as: 'path' }];
+  const withRule = (id, r) => { const c = JSON.parse(JSON.stringify(catalog)); c.entries.find((e) => e.id === id).argRules = r; return core.validateCatalog(c); };
+  assert.deepEqual(withRule('files', rule), [], 'Files has a folder field');
+  assert.ok(withRule('time', rule).some((m) => /time: argRules read_\*\.path: file-in-folders needs a folder field/.test(m)));
+  assert.ok(withRule('files', [{ ...rule[0], allow: 'web' }]).some((m) => /files: argRules/.test(m)));
+  const src = fs.readFileSync(path.join(__dirname, '..', 'connections.js'), 'utf8');
+  assert.match(src, /\.\.\.\(entry\.argRules \? \{ argRules: entry\.argRules \} : \{\}\)/);
+});
+
 test('every entry names its systems and its tags; blocked online services are named in every language', () => {
   for (const e of catalog.entries) {
     assert.ok(Array.isArray(e.platforms) && e.platforms.length, `${e.id}: platforms`);
