@@ -1,17 +1,16 @@
-name: Eval of "adres" in the Turkish word list, and the passage scores (CPU)
+name: Eval of the letter cutoff and the letter groups by score (CPU)
 
-# Before and after of fix/turkish-adres (FIX_REF) on the scenarios (backend/scenarios, qwen2.5:1.5b and gemma3:4b), on
-# the eval build of main (MAIN_REF: temperature 0, a fixed seed). Both arms of one part run in the same job
-# (eval/tools/arm_loop.sh), so they share the CPU. Nothing is secret: the engine key is made in the job and thrown
-# away. Only on this eval branch.
-#
-# Second job: StarkEval-1 dev (fa, de, en; gemma3:4b) on main with eval/header-scores (SCORES_REF, #1211), only to see
-# the scores of the passages each answer was given (where the own letter's passages sit).
+# Three arms of what the answer gets of the workspace passages (eval/arms/letter_cut.py): main as it is, "cutoff" (only
+# the letters within 0.05 of the best letter's cosine, at least 2) and "group" (letter by letter, best first, at most 5
+# letters). On the eval build of main (MAIN_REF: temperature 0, a fixed seed, the passages with their scores in
+# X-Eval-Retrieved). All arms of one part run in the same job (eval/tools/arm_loop.sh), so they share the CPU.
+# StarkEval-1 dev (fa, de, en; gemma3:4b) and the scenarios (qwen2.5:1.5b, gemma3:4b). Nothing is secret: the engine key
+# is made in the job and thrown away. Only on this eval branch.
 
 on:
   push:
-    branches: ['eval/lineb-adres']
-    paths: ['.github/workflows/eval-adres-cpu.yml']
+    branches: ['eval/lineb-cutoff']
+    paths: ['.github/workflows/eval-cutoff-cpu.yml']
   workflow_dispatch:
 
 permissions:
@@ -22,13 +21,12 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MAIN_REF: 1f5b3871f6e7ba82a0d68bd51fe856ea35bb305d
-  SCORES_REF: c934b4934ceb91de754396b19bf24d6e06368c01
-  FIX_REF: abf14bcd50525eb91221f0837329e52017844721
+  MAIN_REF: a91f67d6fbf7c165f4c13d83e523d2805e5de1db
+  ARMS: main cutoff group
 
 jobs:
   starkeval:
-    name: starkeval gemma3:4b ${{ matrix.lang }} part ${{ matrix.part }} with the passage scores
+    name: starkeval gemma3:4b ${{ matrix.lang }} part ${{ matrix.part }} arms main cutoff group
     runs-on: ubuntu-latest
     timeout-minutes: 355
     strategy:
@@ -47,8 +45,6 @@ jobs:
       - name: Engine commit and name of this part
         run: |
           git fetch --no-tags origin "$MAIN_REF"
-          git fetch --no-tags origin eval/header-scores
-          git cat-file -e "$SCORES_REF^{commit}"
           echo "PART_TAG=${{ matrix.lang }}-p$(echo '${{ matrix.part }}' | cut -d/ -f1)" >> "$GITHUB_ENV"
 
       - name: Ollama with the model (CPU)
@@ -59,27 +55,27 @@ jobs:
           docker exec ollama ollama pull "$MODEL"
           docker exec ollama ollama pull nomic-embed-text
 
-      - name: Part ${{ matrix.part }} of ${{ matrix.lang }} on main with the passage scores (eval/header-scores)
+      - name: Arms of part ${{ matrix.part }} of ${{ matrix.lang }}, one after the other
         env:
           ARM_OUT: eval/starkeval-1-public/runs
-          ARM_PATCH: git checkout "$SCORES_REF" -- backend
+          ARM_PATCH: python3 eval/arms/letter_cut.py "$ARM" backend/app/services/retrieval_plan.py
           ARM_RUN: >-
             cd eval/starkeval-1-public &&
             python3 -I tools/run_app.py --api "$API" --ollama http://127.0.0.1:11434 --model "$MODEL"
             --langs "${{ matrix.lang }}" --split dev --part "${{ matrix.part }}" --config "arm$ARM" --settle 0
             --out "runs/gemma3-4b-arm$ARM-$PART_TAG.jsonl" 2>&1 | tee "runs/arm$ARM-$PART_TAG.log";
             exit "${PIPESTATUS[0]}"
-        run: bash eval/tools/arm_loop.sh "scores"
+        run: bash eval/tools/arm_loop.sh "$ARMS"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: scores-starkeval-${{ env.PART_TAG }}
+          name: cutoff-starkeval-${{ env.PART_TAG }}
           path: eval/starkeval-1-public/runs/
           retention-days: 14
 
   scenarios:
-    name: scenarios ${{ matrix.model }} part ${{ matrix.part }} arms before after
+    name: scenarios ${{ matrix.model }} part ${{ matrix.part }} arms main cutoff group
     runs-on: ubuntu-latest
     timeout-minutes: 355
     strategy:
@@ -102,8 +98,6 @@ jobs:
       - name: Scenario kit of main, the letters and the questions of this part
         run: |
           git fetch --no-tags origin "$MAIN_REF"
-          git fetch --no-tags origin fix/turkish-adres
-          git cat-file -e "$FIX_REF^{commit}"
           mkdir -p kit
           git archive "$MAIN_REF" backend/scenarios backend/tools | tar -x -C kit
           pip install --quiet Pillow==13.0.0
@@ -119,22 +113,22 @@ jobs:
           docker exec ollama ollama pull "$MODEL"
           docker exec ollama ollama pull nomic-embed-text
 
-      - name: Arms before and after of part ${{ matrix.part }}, one after the other
+      - name: Arms of part ${{ matrix.part }}, one after the other
         env:
           ARM_OUT: scenario-runs
-          ARM_PATCH: '[ "$ARM" = before ] || git checkout "$FIX_REF" -- backend'
+          ARM_PATCH: python3 eval/arms/letter_cut.py "$ARM" backend/app/services/retrieval_plan.py
           ARM_RUN: >-
             cd kit/backend &&
             python3 scenarios/run.py --api "$API" --secret "$STARKLLM_EVAL_SECRET" --model "$MODEL"
             --docs "$GITHUB_WORKSPACE/scenario-docs" --only "$ONLY"
             --out "$GITHUB_WORKSPACE/scenario-runs/$PART_TAG-arm$ARM.json" 2>&1 | tee "$GITHUB_WORKSPACE/scenario-runs/$PART_TAG-arm$ARM.log";
             exit "${PIPESTATUS[0]}"
-        run: bash eval/tools/arm_loop.sh "before after"
+        run: bash eval/tools/arm_loop.sh "$ARMS"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: adres-scenarios-${{ env.PART_TAG }}
+          name: cutoff-scenarios-${{ env.PART_TAG }}
           path: scenario-runs/
           if-no-files-found: ignore
           retention-days: 14
