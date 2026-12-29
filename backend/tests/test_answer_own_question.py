@@ -565,6 +565,26 @@ def test_the_note_of_the_page_is_added_to_the_stopped_answer(env):
                                "content": s["content"] + "\n\n*[Response timed out]*"})
     msgs = env.messages(chat)
     assert len(msgs) == 2 and msgs[1]["content"].endswith("*[Response timed out]*")
+    assert msgs[1]["status"] == "stopped"
+
+
+def test_an_answer_the_page_ended_as_too_slow_is_stored_as_slow_and_not_as_stopped_by_the_user(env):
+    # after a reload the chat said "You stopped this answer." under an answer that took too long (slow_answer.py)
+    from app.services import slow_answer
+    env.fake.pace["Q-first"] = 0.2
+    r = env.ask("Tell me about Q-first.", request_id="a")
+    chat = int(r.headers["X-Chat-ID"])
+    env.read_lines(r, 2)
+    s = env.post("/stop", {"request_id": "a"}).json()
+    note = slow_answer.note("en", cut=True)
+    assert env.post("/save-partial", {"chat_id": chat, "question_id": s["question_id"], "reason": "slow",
+                                      "content": s["content"] + "\n\n" + note}).status_code == 200
+    msgs = env.messages(chat)
+    assert len(msgs) == 2 and msgs[1]["status"] == "slow" and msgs[1]["content"].endswith(note)
+    # any other reason is a stop of the user, as before
+    from app.services import answer_runs
+    assert answer_runs.ended_as("slow", "stopped") == "slow" and answer_runs.ended_as("slow") == "slow"
+    assert answer_runs.ended_as(None) == "stopped" and answer_runs.ended_as("x", "error") == "error"
 
 
 def test_save_partial_in_a_chat_without_a_question(env):

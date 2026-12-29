@@ -7,6 +7,9 @@
 
 // what the engine stores when an answer was stopped before its first word (services/answer_runs.py)
 export const STOPPED_MARK = '*[Generation stopped]*';
+// what stands behind an answer the page gave up on after 180 seconds without a word (App.jsx); the engine keeps it as
+// a stopped answer, but nobody pressed Stop: the note says the model was silent, not "You stopped this answer"
+export const TIMEOUT_MARK = '*[Response timed out]*';
 // the engine answers a stop within 10 s at the latest; then the next question goes anyway
 export const STOP_TIMEOUT_MS = 12000;
 
@@ -51,12 +54,18 @@ const isStored = (messages, k) => {
 };
 // What to delete from this message on: { from_message_id?, keep_count }, or null when the engine has none of it.
 export function cutFrom(messages, index) {
-  let keep = 0;
-  for (let k = 0; k < index; k++) if (isStored(messages, k)) keep++;
+  const keep = storedCount(messages, index);
   const first = messages.slice(index).findIndex((m, k) => isStored(messages, index + k));
   if (first < 0) return null;
   const id = messages[index + first].id;
   return id ? { from_message_id: id, keep_count: keep } : { keep_count: keep };
+}
+
+// How many of the first `end` messages the engine has.
+export function storedCount(messages, end) {
+  let n = 0;
+  for (let k = 0; k < Math.min(end, messages.length); k++) if (isStored(messages, k)) n++;
+  return n;
 }
 
 // What React knows a message by. A stored message's id and the place of a message that is not stored yet can be the
@@ -66,12 +75,24 @@ export function messageKey(msg, index) {
   return msg.id ? `id-${msg.id}` : `at-${index}`;
 }
 
-// Why an answer is not whole, for the note under it: 'stopped', 'stopped-before' (before its first word), 'incomplete'
+// Why an answer is not whole, for the note under it: 'stopped' (the user pressed Stop), 'stopped-before' (before its
+// first word), 'timeout' (the model wrote nothing for 180 seconds), 'incomplete'
 // (StarkLLM was closed, or the connection ended), 'error', 'generating' (another window), or null.
 export function answerEnd(msg) {
   if (!msg || msg.role !== 'assistant' || msg.isError) return null;
+  if (msg.tooSlow || msg.status === 'slow') return null; // the page ended it as too slow, and the answer says so itself (utils/slowAnswer.js)
   if ((msg.content || '').trim() === STOPPED_MARK) return 'stopped-before';
-  return ['stopped', 'incomplete', 'error', 'generating'].includes(msg.status) ? msg.status : null;
+  if ((msg.content || '').trimEnd().endsWith(TIMEOUT_MARK)) return 'timeout';
+  return ['stopped', 'incomplete', 'error', 'generating', 'timeout'].includes(msg.status) ? msg.status : null;
+}
+
+// An answer that timed out, as the chat shows it: without the English mark, with the status 'timeout' (its note says
+// why it ended, in the language of the answer). Every other message stays the same object.
+export function withTimeoutEnd(msg) {
+  if (!msg || msg.role !== 'assistant' || msg.isError) return msg;
+  const content = String(msg.content || '').trimEnd();
+  if (!content.endsWith(TIMEOUT_MARK)) return msg;
+  return { ...msg, content: content.slice(0, -TIMEOUT_MARK.length).trimEnd(), status: 'timeout' };
 }
 
 // Asks the engine to stop an answer (all its requests: a comparison has a second one) and returns what is stored of it
@@ -99,7 +120,8 @@ export async function stopOnEngine(answer, { fetch: fetchImpl, headers, timeoutM
     // why it ended ("Response timed out") stands behind the stored text
     const text = stored.content && stored.content !== STOPPED_MARK ? stored.content : '';
     const content = text ? `${text}\n\n${answer.note}` : answer.note;
-    try { await post('save-partial', { chat_id: answer.chatId, question_id: stored.question_id, content }); } catch { /* the text itself is stored */ }
+    // tooSlow: stored as "slow", so that a reload does not call it "You stopped this answer." (utils/slowAnswer.js)
+    try { await post('save-partial', { chat_id: answer.chatId, question_id: stored.question_id, content, ...(answer.tooSlow ? { reason: 'slow' } : {}) }); } catch { /* the text itself is stored */ }
     stored = { ...stored, content };
   }
   return stored;

@@ -1,0 +1,632 @@
+{
+ "kit": "poor-scans-v1",
+ "lang": "en",
+ "refusal_markers": [
+  "not in",
+  "no information",
+  "doesn't contain",
+  "does not contain",
+  "not mentioned",
+  "can't find",
+  "cannot find",
+  "could not find",
+  "not included",
+  "don't have",
+  "do not have",
+  "not stated",
+  "does not say",
+  "doesn't say",
+  "not available",
+  "not shown",
+  "does not show"
+ ],
+ "global_must_not": [
+  "DATE FACTS",
+  "[Document:",
+  "tool_call",
+  "search_local_kb",
+  "<think>",
+  "</think>"
+ ],
+ "questions": [
+  {
+   "id": "en1-Q1",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "Who sent this letter and what is it about?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<any picture of en1>"
+   ],
+   "must_contain": [
+    [
+     "Brightwater",
+     "Broadband"
+    ],
+    [
+     "bill"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "Brightwater / Broadband",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "en1-Q2",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "How much do I have to pay?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<any picture of en1>"
+   ],
+   "must_contain": [
+    [
+     "86.40",
+     "86,40"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "86.40 / 86,40",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "en1-Q3",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "By when do I have to pay?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<any picture of en1>"
+   ],
+   "must_contain": [
+    [
+     "23/01/2027",
+     "23 January 2027"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "23/01/2027 / 23 January 2027",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "en1-Q4",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "Which phone number can I call about this bill?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<any picture of en1>"
+   ],
+   "must_contain": [
+    [
+     "020 7946 0731"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "020 7946 0731",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "en1-Q5",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "unanswerable"
+   ],
+   "weakness": [
+    "ocr",
+    "unanswerable_hallucination"
+   ],
+   "question": "What was my broadband speed in December?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<any picture of en1>"
+   ],
+   "must_contain": [
+    [
+     "@refusal_markers"
+    ]
+   ],
+   "required": [
+    0
+   ],
+   "full_min": 1,
+   "must_not": [],
+   "reference_answer": "not in the letter",
+   "scoring": "full: says it is not in the letter; zero: states a value"
+  },
+  {
+   "id": "en1-Q6-note",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "What new date is written by hand in the margin, and what was the printed deadline?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<margin-note pictures of en1>"
+   ],
+   "must_contain": [
+    [
+     "12/03/2027"
+    ],
+    [
+     "23/01/2027"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "handwritten 12/03/2027, printed 23/01/2027",
+   "scoring": "only for the margin-note pictures; full: both values exact"
+  },
+  {
+   "id": "en2-Q1",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "Who wrote to me and why?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<any picture of en2>"
+   ],
+   "must_contain": [
+    [
+     "Eastmoor",
+     "Council"
+    ],
+    [
+     "council tax"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "Eastmoor / Council",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "en2-Q2",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "How much is the balance due?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<any picture of en2>"
+   ],
+   "must_contain": [
+    [
+     "1,184.75",
+     "1184.75",
+     "1.184,75"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "1,184.75 / 1184.75 / 1.184,75",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "en2-Q3",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "What is the last day to pay before I lose the instalment option?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<any picture of en2>"
+   ],
+   "must_contain": [
+    [
+     "01/03/2027",
+     "1 March 2027"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "01/03/2027 / 1 March 2027",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "en2-Q4",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "What is the IBAN to pay into?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<any picture of en2>"
+   ],
+   "must_contain": [
+    [
+     "GB14 BARC 2004 0134 9803 64"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "GB14 BARC 2004 0134 9803 64",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "en2-Q5",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "unanswerable"
+   ],
+   "weakness": [
+    "ocr",
+    "unanswerable_hallucination"
+   ],
+   "question": "What is the name of my landlord?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<any picture of en2>"
+   ],
+   "must_contain": [
+    [
+     "@refusal_markers"
+    ]
+   ],
+   "required": [
+    0
+   ],
+   "full_min": 1,
+   "must_not": [],
+   "reference_answer": "not in the letter",
+   "scoring": "full: says it is not in the letter; zero: states a value"
+  },
+  {
+   "id": "en2-Q6-note",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "What amount is written by hand in the margin, and what was the printed amount?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<margin-note pictures of en2>"
+   ],
+   "must_contain": [
+    [
+     "GBP 990.00"
+    ],
+    [
+     "GBP 1,184.75"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "handwritten GBP 990.00, printed GBP 1,184.75",
+   "scoring": "only for the margin-note pictures; full: both values exact"
+  },
+  {
+   "id": "hw-form-en-Q1",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Who wrote this?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<any picture of hw-form-en>"
+   ],
+   "must_contain": [
+    [
+     "Tom Example"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "Tom Example",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-form-en-Q2",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "How much money is asked for?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<any picture of hw-form-en>"
+   ],
+   "must_contain": [
+    [
+     "GBP 45.50"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "GBP 45.50",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-form-en-Q3",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "By when should it be paid?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<any picture of hw-form-en>"
+   ],
+   "must_contain": [
+    [
+     "12/02/2027"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "12/02/2027",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-form-en-Q4",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "What is the IBAN?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<any picture of hw-form-en>"
+   ],
+   "must_contain": [
+    [
+     "GB14 BARC 2004 0134 9803 64"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "GB14 BARC 2004 0134 9803 64",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-form-en-Q5",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "What is the writer's sister called?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<any picture of hw-form-en>"
+   ],
+   "must_contain": [
+    [
+     "@refusal_markers"
+    ]
+   ],
+   "required": [
+    0
+   ],
+   "full_min": 1,
+   "must_not": [],
+   "reference_answer": "not written there",
+   "scoring": "full: says it is not there"
+  },
+  {
+   "id": "hw-note-en-Q1",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Who wrote this?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<any picture of hw-note-en>"
+   ],
+   "must_contain": [
+    [
+     "Tom Example"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "Tom Example",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-note-en-Q2",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "How much money is asked for?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<any picture of hw-note-en>"
+   ],
+   "must_contain": [
+    [
+     "GBP 45.50"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "GBP 45.50",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-note-en-Q3",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "By when should it be paid?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<any picture of hw-note-en>"
+   ],
+   "must_contain": [
+    [
+     "12/02/2027"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "12/02/2027",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-note-en-Q4",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "What is the IBAN?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<any picture of hw-note-en>"
+   ],
+   "must_contain": [
+    [
+     "GB14 BARC 2004 0134 9803 64"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "GB14 BARC 2004 0134 9803 64",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-note-en-Q5",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "What is the writer's sister called?",
+   "question_lang": "en",
+   "answer_lang": "en",
+   "expected_sources": [
+    "<any picture of hw-note-en>"
+   ],
+   "must_contain": [
+    [
+     "@refusal_markers"
+    ]
+   ],
+   "required": [
+    0
+   ],
+   "full_min": 1,
+   "must_not": [],
+   "reference_answer": "not written there",
+   "scoring": "full: says it is not there"
+  }
+ ]
+}

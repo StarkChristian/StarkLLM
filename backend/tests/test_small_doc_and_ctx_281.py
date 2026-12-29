@@ -91,8 +91,9 @@ def test_a_larger_document_still_gets_only_its_neighbours_and_the_budget_holds()
 PERSIAN = "\u0644\u0637\u0641\u0627\u064b \u0628\u0647 \u0641\u0627\u0631\u0633\u06cc \u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645 "
 
 
-def test_persian_text_with_half_spaces_is_counted_at_about_1_8_characters_per_token():
-    assert cb.estimate_tokens("\u200c" * 18) == 10, "ZWNJ counts as Arabic script, not as Latin"
+def test_persian_text_with_half_spaces_is_counted_at_1_8_characters_per_token_or_fewer():
+    # since 22 Dec 2026 a half-space is a token of its own and the letters count at 1.2 (tests/test_script_tokens.py)
+    assert cb.estimate_tokens("\u200c" * 18) == 18, "ZWNJ is a token of its own, not Latin text"
     text = PERSIAN * 400
     letters = sum(1 for c in text if c != " ")
     assert cb.estimate_tokens(text) >= letters / 1.8

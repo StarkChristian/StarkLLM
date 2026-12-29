@@ -1,10 +1,10 @@
 ---
 title: Documenti
-summary: Aggiunga lettere, scansioni, foto e registrazioni a un'area di lavoro, le gestisca e registri una riunione su questo PC.
+summary: Aggiunga lettere, scansioni, foto e registrazioni a un'area di lavoro, le gestisca e registri una riunione su questo computer.
 keywords: documenti, caricare, aggiungere file, lettera, scansione, foto, PDF, Word, registrazione, audio, riunione, trascrizione, reindicizzare, stato del documento, eliminare, pagina web, YouTube, nota
 ---
 
-I documenti sono le lettere, le scansioni, le foto e i file che StarkLLM legge per Lei. Ogni documento appartiene a un'area di lavoro. StarkLLM lo legge su questo PC e poi può rispondere a domande su di esso.
+I documenti sono le lettere, le scansioni, le foto e i file che StarkLLM legge per Lei. Ogni documento appartiene a un'area di lavoro. StarkLLM lo legge su questo computer e poi può rispondere a domande su di esso.
 
 ## Aggiungere un documento {#add}
 
@@ -20,7 +20,9 @@ I file vengono aggiunti all'area di lavoro aperta.
 
 StarkLLM legge PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), EPUB, file di testo, Markdown, CSV, HTML, JSON, XML e log, e immagini (PNG, JPEG, WebP, TIFF). Un file può essere grande fino a 100 MB.
 
-Le registrazioni come MP3, M4A, WAV, OGG, FLAC, MP4, MOV o WebM vengono trascritte su questo PC, con gli orari. Una registrazione può essere grande fino a 500 MB e durare fino a quattro ore.
+Un'e-mail salvata (file .eml) si può aggiungere come qualsiasi altro file. Anche i suoi allegati vengono letti e compaiono come documenti a sé.
+
+Le registrazioni come MP3, M4A, WAV, OGG, FLAC, MP4, MOV o WebM vengono trascritte su questo computer, con gli orari. Una registrazione può essere grande fino a 500 MB e durare fino a quattro ore.
 
 Mentre un file viene letto, può continuare a chattare.
 
@@ -41,32 +43,44 @@ Per il documento selezionato può:
 
 Può anche aggiungere **+ URL web**, **+ Video YouTube**, **+ Repository GitHub** e **+ Nuova nota**. I primi tre richiedono Internet, quindi funzionano solo quando l'interruttore della privacy è su **Connesso**.
 
+## Tabelle in un PDF {#tables}
+
+Se un PDF contiene una tabella con le linee, StarkLLM può mostrarla come tabella e salvarla come file.
+
+1. In **Gestisci documenti**, selezioni il PDF e prema **Apri**.
+2. Prema **Tabelle** in alto. Il numero accanto indica quante tabelle sono state trovate. **Testo** mostra di nuovo la pagina.
+3. Le colonne hanno lettere e le righe numeri, come in un foglio di calcolo. **Scarica come CSV** o **Scarica come Excel (XLSX)** salva una tabella; **Tutte le tabelle come Excel (XLSX)** le salva tutte in un unico file.
+
+Una risposta su un valore di una tabella ne indica la cella, per esempio «Tabella 1, B2»: colonna B, riga 2. Così può trovare il valore nella tabella e controllarlo.
+
+Per un PDF aggiunto prima della versione 2.9.0, prema una volta **Reindicizza**, così le risposte possono indicare le celle. Una tabella senza linee viene letta come testo semplice.
+
 ## Aprire con StarkLLM {#open-with}
 
 Nell'app desktop su Windows può aprire un file direttamente dalla sua cartella: ci faccia clic con il pulsante destro, scelga **Apri con** e poi **StarkLLM**. Funziona con PDF, Word (.docx), testo, Markdown e immagini fino a 100 MB. StarkLLM mostra il nome del file e chiede che cosa fare; prima non viene letto né aggiunto nulla.
 
 - **Aggiungi e chiedi**: una copia va nello spazio di lavoro che sceglie. La ritrova lì e nelle risposte successive.
-- **Chiedi soltanto**: fa domande sul file in questa finestra. Non vengono conservati né il file né le risposte, e il file viene letto solo su questo PC. Di un file lungo StarkLLM usa l'inizio e le parti adatte alla Sua domanda; per cercare in tutto il file, lo aggiunga.
+- **Chiedi soltanto**: fa domande sul file in questa finestra. Non vengono conservati né il file né le risposte, e il file viene letto solo su questo computer. Di un file lungo StarkLLM usa l'inizio e le parti adatte alla Sua domanda; per cercare in tutto il file, lo aggiunga.
 
-Copi prima su questo PC un file che si trova su un altro computer o in rete.
+Copi prima su questo computer un file che si trova su un altro computer o in rete.
 
 ## Cestino {#trash}
 
 Le chat e i documenti che elimina vanno prima nel cestino. Può eliminare un documento in **Gestisci documenti**, nella sua riga della posta in arrivo o nella sua anteprima, e una chat nella barra laterale. Se è stato un errore, prema subito **Annulla**.
 
-Il pulsante **Cestino**, in basso nella barra laterale, mostra che cosa c'è e da quando. Ciò che è nel cestino si trova ancora su questo PC, ma StarkLLM non lo usa: né in elenchi, ricerca o risposte, né per le scadenze, né sul telefono.
+Il pulsante **Cestino**, in basso nella barra laterale, mostra che cosa c'è e da quando. Ciò che è nel cestino si trova ancora su questo computer, ma StarkLLM non lo usa: né in elenchi, ricerca o risposte, né per le scadenze, né sul telefono.
 
 - **Ripristina** riporta una chat o un documento con tutto ciò che ha deciso al riguardo.
-- **Elimina per sempre** e **Svuota il cestino** lo tolgono da questo PC. StarkLLM chiede prima; non si può annullare. I backup fatti prima potrebbero contenerlo ancora.
+- **Elimina per sempre** e **Svuota il cestino** lo tolgono da questo computer. StarkLLM chiede prima; non si può annullare. I backup fatti prima potrebbero contenerlo ancora.
 - Nulla viene eliminato da solo dal cestino: solo Lei lo svuota.
 
-Se da una chat ha salvato informazioni nella memoria a lungo termine, StarkLLM chiede prima di eliminarla per sempre: **Tenerle nella memoria** o **Dimenticare anche queste**. Ogni account vede solo il proprio cestino. Una chat eliminata sul telefono va nel cestino del PC.
+Se da una chat ha salvato informazioni nella memoria a lungo termine, StarkLLM chiede prima di eliminarla per sempre: **Tenerle nella memoria** o **Dimenticare anche queste**. Ogni account vede solo il proprio cestino. Una chat eliminata sul telefono va nel cestino del computer.
 
 ## Registrare una riunione {#meeting}
 
 1. In **Gestisci documenti**, prema **Registra una riunione**.
 2. Scelga l'**Area di lavoro per il documento**.
-3. Nell'app desktop su Windows può spuntare **Registra anche l'audio di questo PC (una chiamata online su questo PC)**.
+3. Nell'app desktop su Windows può spuntare **Registra anche l'audio di questo computer (una chiamata online su questo computer)**.
 4. Avvisi tutti che sta registrando, poi spunti **Confermo che tutti i partecipanti a questa riunione hanno acconsentito alla registrazione.**
 5. Prema **Avvia registrazione**. Usi **Pausa** e **Continua** secondo necessità, poi **Interrompi e trascrivi**.
 
@@ -74,4 +88,4 @@ La registrazione viene salvata ogni 15 secondi. Se è stata interrotta, la volta
 
 Selezioni la riunione in **Gestisci documenti** e prema **Riassumi la riunione** per ottenere **Decisioni**, **Punti aperti** e **Attività**. Controlli ogni attività e prema **Aggiungi all'elenco** per inserirla nell'elenco delle scadenze della posta in arrivo, oppure **Salta**. **Elimina l'audio, mantieni il testo** rimuove la registrazione ma conserva il testo.
 
-> **Nota:** Tutto resta su questo PC: la registrazione, il testo e il riassunto.
+> **Nota:** Tutto resta su questo computer: la registrazione, il testo e il riassunto.

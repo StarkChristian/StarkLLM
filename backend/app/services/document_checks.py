@@ -287,7 +287,7 @@ _LETTERS = {"TR": re.compile(r"[ıİşŞğĞ]"), "DE": re.compile(r"[äÄß]"), 
             "FR": re.compile(r"[èêëâîïôûœŒ]"), "IT": re.compile(r"[ìò]\b|\bè\b"),
             **{c: re.compile(rx) for c, rx in locale_rules.LETTERS.items()}}
 _CURRENCY = {"TR": re.compile(r"\b(?:TL|TRY)\b|₺"), "GB": re.compile(r"£|\bGBP\b"),
-             "US": re.compile(r"\bUSD\b|US\$|\$\s?\d")}
+             "US": re.compile(r"\bUSD\b|US\$|(?<!R)\$\s?\d")}  # "R$" is the Brazilian real
 _EURO = re.compile(r"€|\bEUR\b")
 EURO_COUNTRIES = {"DE", "FR", "ES", "IT", "AT", "BE", "NL", "LU", "IE", "PT", "FI", "GR", "SK", "SI", "EE", "LV", "LT",
                   "CY", "MT", "HR", "MC", "SM", "VA", "AD"}

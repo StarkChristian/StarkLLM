@@ -1,0 +1,5808 @@
+[
+{
+"file": "ar1__control.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "control",
+"strength": "control",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__dpi100.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "dpi100",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__dpi72.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "dpi72",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__blur_mild.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "blur_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__blur_hard.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "blur_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__jpeg_mild.jpg",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "jpeg_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__jpeg_hard.jpg",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "jpeg_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__noise_mild.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "noise_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__noise_hard.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "noise_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__faint_mild.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "faint_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__faint_hard.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "faint_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__shadow_mild.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "shadow_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__shadow_hard.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "shadow_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__tilt3.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "tilt3",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__tilt8.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "tilt8",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__persp_mild.jpg",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "persp_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__persp_hard.jpg",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "persp_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__fold_mild.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "fold_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__fold_hard.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "fold_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__coffee_mild.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "coffee_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__coffee_hard.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "coffee_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__fax_mild.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "fax_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__fax_hard.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "fax_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__stamp_mild.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "stamp_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {
+"stamp_date": "05/01/2027"
+}
+},
+{
+"file": "ar1__stamp_hard.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "stamp_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {
+"stamp_date": "05/01/2027"
+}
+},
+{
+"file": "ar1__upside_mild.png",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "upside_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar1__upside_hard.jpg",
+"letter": "ar1",
+"lang": "ar",
+"kind": "printed",
+"state": "upside_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0646\u062e\u064a\u0644 \u0627\u0644\u0623\u062e\u0636\u0631",
+"amount": "486.50 \u062c\u0646\u064a\u0647",
+"date": "12/01/2027",
+"deadline": "28/01/2027",
+"iban": "EG38 0019 0005 0000 0000 2631 8000 2",
+"phone": "02 5550 1420"
+},
+"extra": {}
+},
+{
+"file": "ar2__control.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "control",
+"strength": "control",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__dpi100.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "dpi100",
+"strength": "mild",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__dpi72.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "dpi72",
+"strength": "hard",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__blur_mild.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "blur_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__blur_hard.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "blur_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__jpeg_mild.jpg",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "jpeg_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__jpeg_hard.jpg",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "jpeg_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__noise_mild.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "noise_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__noise_hard.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "noise_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__faint_mild.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "faint_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__faint_hard.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "faint_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__shadow_mild.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "shadow_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__shadow_hard.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "shadow_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__tilt3.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "tilt3",
+"strength": "mild",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__tilt8.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "tilt8",
+"strength": "hard",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__persp_mild.jpg",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "persp_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__persp_hard.jpg",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "persp_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__fold_mild.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "fold_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__fold_hard.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "fold_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__coffee_mild.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "coffee_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__coffee_hard.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "coffee_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__fax_mild.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "fax_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__fax_hard.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "fax_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__stamp_mild.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "stamp_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {
+"stamp_date": "\u0660\u0665/\u0660\u0661/\u0662\u0660\u0662\u0667"
+}
+},
+{
+"file": "ar2__stamp_hard.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "stamp_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {
+"stamp_date": "\u0660\u0665/\u0660\u0661/\u0662\u0660\u0662\u0667"
+}
+},
+{
+"file": "ar2__upside_mild.png",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "upside_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "ar2__upside_hard.jpg",
+"letter": "ar2",
+"lang": "ar",
+"kind": "printed",
+"state": "upside_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0645\u0631\u0643\u0632 \u0627\u0644\u0646\u0648\u0631 \u0627\u0644\u0637\u0628\u064a",
+"amount": "\u0661\u0662\u0665\u0660.\u0660\u0660 \u062c\u0646\u064a\u0647",
+"date": "\u0660\u0665/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"deadline": "\u0662\u0660/\u0660\u0662/\u0662\u0660\u0662\u0667",
+"iban": "EG89 0002 0007 0000 0000 5512 3456 7",
+"phone": "\u0660\u0662 \u0665\u0665\u0665\u0660 \u0668\u0668\u0663\u0662"
+},
+"extra": {}
+},
+{
+"file": "de1__control.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "control",
+"strength": "control",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__dpi100.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "dpi100",
+"strength": "mild",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__dpi72.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "dpi72",
+"strength": "hard",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__blur_mild.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "blur_mild",
+"strength": "mild",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__blur_hard.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "blur_hard",
+"strength": "hard",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__jpeg_mild.jpg",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "jpeg_mild",
+"strength": "mild",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__jpeg_hard.jpg",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "jpeg_hard",
+"strength": "hard",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__noise_mild.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "noise_mild",
+"strength": "mild",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__noise_hard.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "noise_hard",
+"strength": "hard",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__faint_mild.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "faint_mild",
+"strength": "mild",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__faint_hard.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "faint_hard",
+"strength": "hard",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__shadow_mild.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "shadow_mild",
+"strength": "mild",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__shadow_hard.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "shadow_hard",
+"strength": "hard",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__tilt3.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "tilt3",
+"strength": "mild",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__tilt8.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "tilt8",
+"strength": "hard",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__persp_mild.jpg",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "persp_mild",
+"strength": "mild",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__persp_hard.jpg",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "persp_hard",
+"strength": "hard",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__fold_mild.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "fold_mild",
+"strength": "mild",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__fold_hard.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "fold_hard",
+"strength": "hard",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__coffee_mild.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "coffee_mild",
+"strength": "mild",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__coffee_hard.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "coffee_hard",
+"strength": "hard",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__fax_mild.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "fax_mild",
+"strength": "mild",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__fax_hard.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "fax_hard",
+"strength": "hard",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__stamp_mild.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "stamp_mild",
+"strength": "mild",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {
+"stamp_date": "05.01.2027"
+}
+},
+{
+"file": "de1__stamp_hard.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "stamp_hard",
+"strength": "hard",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {
+"stamp_date": "05.01.2027"
+}
+},
+{
+"file": "de1__upside_mild.png",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "upside_mild",
+"strength": "mild",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de1__upside_hard.jpg",
+"letter": "de1",
+"lang": "de",
+"kind": "printed",
+"state": "upside_hard",
+"strength": "hard",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"extra": {}
+},
+{
+"file": "de2__control.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "control",
+"strength": "control",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__dpi100.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "dpi100",
+"strength": "mild",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__dpi72.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "dpi72",
+"strength": "hard",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__blur_mild.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "blur_mild",
+"strength": "mild",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__blur_hard.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "blur_hard",
+"strength": "hard",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__jpeg_mild.jpg",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "jpeg_mild",
+"strength": "mild",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__jpeg_hard.jpg",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "jpeg_hard",
+"strength": "hard",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__noise_mild.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "noise_mild",
+"strength": "mild",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__noise_hard.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "noise_hard",
+"strength": "hard",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__faint_mild.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "faint_mild",
+"strength": "mild",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__faint_hard.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "faint_hard",
+"strength": "hard",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__shadow_mild.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "shadow_mild",
+"strength": "mild",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__shadow_hard.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "shadow_hard",
+"strength": "hard",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__tilt3.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "tilt3",
+"strength": "mild",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__tilt8.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "tilt8",
+"strength": "hard",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__persp_mild.jpg",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "persp_mild",
+"strength": "mild",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__persp_hard.jpg",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "persp_hard",
+"strength": "hard",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__fold_mild.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "fold_mild",
+"strength": "mild",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__fold_hard.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "fold_hard",
+"strength": "hard",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__coffee_mild.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "coffee_mild",
+"strength": "mild",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__coffee_hard.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "coffee_hard",
+"strength": "hard",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__fax_mild.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "fax_mild",
+"strength": "mild",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__fax_hard.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "fax_hard",
+"strength": "hard",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__stamp_mild.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "stamp_mild",
+"strength": "mild",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {
+"stamp_date": "05.01.2027"
+}
+},
+{
+"file": "de2__stamp_hard.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "stamp_hard",
+"strength": "hard",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {
+"stamp_date": "05.01.2027"
+}
+},
+{
+"file": "de2__upside_mild.png",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "upside_mild",
+"strength": "mild",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "de2__upside_hard.jpg",
+"letter": "de2",
+"lang": "de",
+"kind": "printed",
+"state": "upside_hard",
+"strength": "hard",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"extra": {}
+},
+{
+"file": "fa1__control.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "control",
+"strength": "control",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__dpi100.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "dpi100",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__dpi72.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "dpi72",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__blur_mild.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "blur_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__blur_hard.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "blur_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__jpeg_mild.jpg",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "jpeg_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__jpeg_hard.jpg",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "jpeg_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__noise_mild.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "noise_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__noise_hard.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "noise_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__faint_mild.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "faint_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__faint_hard.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "faint_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__shadow_mild.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "shadow_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__shadow_hard.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "shadow_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__tilt3.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "tilt3",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__tilt8.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "tilt8",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__persp_mild.jpg",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "persp_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__persp_hard.jpg",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "persp_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__fold_mild.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "fold_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__fold_hard.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "fold_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__coffee_mild.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "coffee_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__coffee_hard.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "coffee_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__fax_mild.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "fax_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__fax_hard.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "fax_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__stamp_mild.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "stamp_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {
+"stamp_date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f1\u06f5"
+}
+},
+{
+"file": "fa1__stamp_hard.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "stamp_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {
+"stamp_date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f1\u06f5"
+}
+},
+{
+"file": "fa1__upside_mild.png",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "upside_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa1__upside_hard.jpg",
+"letter": "fa1",
+"lang": "fa",
+"kind": "printed",
+"state": "upside_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0634\u0631\u06a9\u062a \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642 \u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+"amount": "\u06f4,\u06f8\u06f5\u06f0,\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644",
+"date": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f0/\u06f2\u06f2",
+"deadline": "\u06f1\u06f4\u06f0\u06f5/\u06f1\u06f1/\u06f0\u06f6",
+"iban": "IR05 0170 0000 0012 3456 7890 12",
+"phone": "\u06f0\u06f2\u06f1-\u06f5\u06f5\u06f5\u06f0\u06f1\u06f4\u06f2\u06f0"
+},
+"extra": {}
+},
+{
+"file": "fa2__control.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "control",
+"strength": "control",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__dpi100.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "dpi100",
+"strength": "mild",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__dpi72.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "dpi72",
+"strength": "hard",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__blur_mild.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "blur_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__blur_hard.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "blur_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__jpeg_mild.jpg",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "jpeg_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__jpeg_hard.jpg",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "jpeg_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__noise_mild.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "noise_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__noise_hard.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "noise_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__faint_mild.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "faint_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__faint_hard.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "faint_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__shadow_mild.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "shadow_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__shadow_hard.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "shadow_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__tilt3.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "tilt3",
+"strength": "mild",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__tilt8.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "tilt8",
+"strength": "hard",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__persp_mild.jpg",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "persp_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__persp_hard.jpg",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "persp_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__fold_mild.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "fold_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__fold_hard.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "fold_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__coffee_mild.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "coffee_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__coffee_hard.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "coffee_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__fax_mild.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "fax_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__fax_hard.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "fax_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__stamp_mild.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "stamp_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {
+"stamp_date": "1405/10/15"
+}
+},
+{
+"file": "fa2__stamp_hard.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "stamp_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {
+"stamp_date": "1405/10/15"
+}
+},
+{
+"file": "fa2__upside_mild.png",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "upside_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "fa2__upside_hard.jpg",
+"letter": "fa2",
+"lang": "fa",
+"kind": "printed",
+"state": "upside_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+"amount": "12,400,000 \u0631\u06cc\u0627\u0644",
+"date": "1405/12/03",
+"deadline": "1405/12/20",
+"iban": "IR70 0560 0000 0098 7654 3210 98",
+"phone": "021-55508831"
+},
+"extra": {}
+},
+{
+"file": "tr1__control.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "control",
+"strength": "control",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__dpi100.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "dpi100",
+"strength": "mild",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__dpi72.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "dpi72",
+"strength": "hard",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__blur_mild.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "blur_mild",
+"strength": "mild",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__blur_hard.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "blur_hard",
+"strength": "hard",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__jpeg_mild.jpg",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "jpeg_mild",
+"strength": "mild",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__jpeg_hard.jpg",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "jpeg_hard",
+"strength": "hard",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__noise_mild.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "noise_mild",
+"strength": "mild",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__noise_hard.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "noise_hard",
+"strength": "hard",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__faint_mild.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "faint_mild",
+"strength": "mild",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__faint_hard.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "faint_hard",
+"strength": "hard",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__shadow_mild.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "shadow_mild",
+"strength": "mild",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__shadow_hard.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "shadow_hard",
+"strength": "hard",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__tilt3.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "tilt3",
+"strength": "mild",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__tilt8.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "tilt8",
+"strength": "hard",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__persp_mild.jpg",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "persp_mild",
+"strength": "mild",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__persp_hard.jpg",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "persp_hard",
+"strength": "hard",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__fold_mild.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "fold_mild",
+"strength": "mild",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__fold_hard.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "fold_hard",
+"strength": "hard",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__coffee_mild.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "coffee_mild",
+"strength": "mild",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__coffee_hard.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "coffee_hard",
+"strength": "hard",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__fax_mild.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "fax_mild",
+"strength": "mild",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__fax_hard.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "fax_hard",
+"strength": "hard",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__stamp_mild.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "stamp_mild",
+"strength": "mild",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {
+"stamp_date": "05.01.2027"
+}
+},
+{
+"file": "tr1__stamp_hard.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "stamp_hard",
+"strength": "hard",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {
+"stamp_date": "05.01.2027"
+}
+},
+{
+"file": "tr1__upside_mild.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "upside_mild",
+"strength": "mild",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr1__upside_hard.jpg",
+"letter": "tr1",
+"lang": "tr",
+"kind": "printed",
+"state": "upside_hard",
+"strength": "hard",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"extra": {}
+},
+{
+"file": "tr2__control.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "control",
+"strength": "control",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__dpi100.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "dpi100",
+"strength": "mild",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__dpi72.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "dpi72",
+"strength": "hard",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__blur_mild.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "blur_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__blur_hard.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "blur_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__jpeg_mild.jpg",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "jpeg_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__jpeg_hard.jpg",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "jpeg_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__noise_mild.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "noise_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__noise_hard.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "noise_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__faint_mild.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "faint_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__faint_hard.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "faint_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__shadow_mild.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "shadow_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__shadow_hard.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "shadow_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__tilt3.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "tilt3",
+"strength": "mild",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__tilt8.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "tilt8",
+"strength": "hard",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__persp_mild.jpg",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "persp_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__persp_hard.jpg",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "persp_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__fold_mild.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "fold_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__fold_hard.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "fold_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__coffee_mild.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "coffee_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__coffee_hard.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "coffee_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__fax_mild.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "fax_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__fax_hard.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "fax_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__stamp_mild.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "stamp_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {
+"stamp_date": "05.01.2027"
+}
+},
+{
+"file": "tr2__stamp_hard.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "stamp_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {
+"stamp_date": "05.01.2027"
+}
+},
+{
+"file": "tr2__upside_mild.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "upside_mild",
+"strength": "mild",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "tr2__upside_hard.jpg",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "upside_hard",
+"strength": "hard",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"extra": {}
+},
+{
+"file": "de1__margin_mild_segoeprint.png",
+"letter": "de1",
+"lang": "de",
+"kind": "margin-note",
+"state": "margin_mild",
+"strength": "mild",
+"font": "segoeprint",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"handwritten": {
+"kind": "deadline",
+"value": "12.03.2027",
+"text": "Frist neu: 12.03.2027"
+},
+"extra": {}
+},
+{
+"file": "de1__margin_hard_bradley.png",
+"letter": "de1",
+"lang": "de",
+"kind": "margin-note",
+"state": "margin_hard",
+"strength": "hard",
+"font": "bradley",
+"facts": {
+"sender": "Stadtwerke Waldbach GmbH",
+"amount": "1.284,50 EUR",
+"date": "12.01.2027",
+"deadline": "26.01.2027",
+"iban": "DE45 3704 0044 0000 0123 45",
+"phone": "0711 5550 142"
+},
+"handwritten": {
+"kind": "deadline",
+"value": "12.03.2027",
+"text": "Frist neu: 12.03.2027"
+},
+"extra": {}
+},
+{
+"file": "de2__margin_mild_segoeprint.png",
+"letter": "de2",
+"lang": "de",
+"kind": "margin-note",
+"state": "margin_mild",
+"strength": "mild",
+"font": "segoeprint",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"handwritten": {
+"kind": "amount",
+"value": "290,00 EUR",
+"text": "Betrag jetzt 290,00 EUR"
+},
+"extra": {}
+},
+{
+"file": "de2__margin_hard_bradley.png",
+"letter": "de2",
+"lang": "de",
+"kind": "margin-note",
+"state": "margin_hard",
+"strength": "hard",
+"font": "bradley",
+"facts": {
+"sender": "Nordhaven Versicherung AG",
+"amount": "312,90 EUR",
+"date": "03.02.2027",
+"deadline": "15.03.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "040 5550 8801"
+},
+"handwritten": {
+"kind": "amount",
+"value": "290,00 EUR",
+"text": "Betrag jetzt 290,00 EUR"
+},
+"extra": {}
+},
+{
+"file": "tr1__margin_mild_segoeprint.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "margin-note",
+"state": "margin_mild",
+"strength": "mild",
+"font": "segoeprint",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"handwritten": {
+"kind": "deadline",
+"value": "12.03.2027",
+"text": "yeni tarih: 12.03.2027"
+},
+"extra": {}
+},
+{
+"file": "tr1__margin_hard_inkfree.png",
+"letter": "tr1",
+"lang": "tr",
+"kind": "margin-note",
+"state": "margin_hard",
+"strength": "hard",
+"font": "inkfree",
+"facts": {
+"sender": "Mavi Dalga Telekom A.\u015e.",
+"amount": "642,30 TL",
+"date": "08.01.2027",
+"deadline": "22.01.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0850 555 01 42"
+},
+"handwritten": {
+"kind": "deadline",
+"value": "12.03.2027",
+"text": "yeni tarih: 12.03.2027"
+},
+"extra": {}
+},
+{
+"file": "tr2__margin_mild_segoeprint.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "margin-note",
+"state": "margin_mild",
+"strength": "mild",
+"font": "segoeprint",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"handwritten": {
+"kind": "amount",
+"value": "2.400,00 TL",
+"text": "yeni tutar: 2.400,00 TL"
+},
+"extra": {}
+},
+{
+"file": "tr2__margin_hard_inkfree.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "margin-note",
+"state": "margin_hard",
+"strength": "hard",
+"font": "inkfree",
+"facts": {
+"sender": "\u00d6rnekkent Vergi Dairesi",
+"amount": "2.915,00 TL",
+"date": "19.02.2027",
+"deadline": "15.03.2027",
+"iban": "TR54 0000 1000 0000 0987 6543 21",
+"phone": "0312 555 01 88"
+},
+"handwritten": {
+"kind": "amount",
+"value": "2.400,00 TL",
+"text": "yeni tutar: 2.400,00 TL"
+},
+"extra": {}
+},
+{
+"file": "hw-form-de__segoeprint_mild.png",
+"letter": "hw-form-de",
+"lang": "de",
+"kind": "form",
+"state": "form_mild",
+"strength": "mild",
+"font": "segoeprint",
+"facts": {
+"sender": "Jonas Muster",
+"amount": "85,00 EUR",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "0171 5550 1234"
+},
+"extra": {}
+},
+{
+"file": "hw-form-de__segoeprint_hard.png",
+"letter": "hw-form-de",
+"lang": "de",
+"kind": "form",
+"state": "form_hard",
+"strength": "hard",
+"font": "segoeprint",
+"facts": {
+"sender": "Jonas Muster",
+"amount": "85,00 EUR",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "0171 5550 1234"
+},
+"extra": {}
+},
+{
+"file": "hw-form-de__inkfree_mild.png",
+"letter": "hw-form-de",
+"lang": "de",
+"kind": "form",
+"state": "form_mild",
+"strength": "mild",
+"font": "inkfree",
+"facts": {
+"sender": "Jonas Muster",
+"amount": "85,00 EUR",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "0171 5550 1234"
+},
+"extra": {}
+},
+{
+"file": "hw-form-de__inkfree_hard.png",
+"letter": "hw-form-de",
+"lang": "de",
+"kind": "form",
+"state": "form_hard",
+"strength": "hard",
+"font": "inkfree",
+"facts": {
+"sender": "Jonas Muster",
+"amount": "85,00 EUR",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "0171 5550 1234"
+},
+"extra": {}
+},
+{
+"file": "hw-form-de__bradley_mild.png",
+"letter": "hw-form-de",
+"lang": "de",
+"kind": "form",
+"state": "form_mild",
+"strength": "mild",
+"font": "bradley",
+"facts": {
+"sender": "Jonas Muster",
+"amount": "85,00 EUR",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "0171 5550 1234"
+},
+"extra": {}
+},
+{
+"file": "hw-form-de__bradley_hard.png",
+"letter": "hw-form-de",
+"lang": "de",
+"kind": "form",
+"state": "form_hard",
+"strength": "hard",
+"font": "bradley",
+"facts": {
+"sender": "Jonas Muster",
+"amount": "85,00 EUR",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "0171 5550 1234"
+},
+"extra": {}
+},
+{
+"file": "hw-note-de__segoeprint_mild.png",
+"letter": "hw-note-de",
+"lang": "de",
+"kind": "note",
+"state": "note_mild",
+"strength": "mild",
+"font": "segoeprint",
+"facts": {
+"sender": "Jonas Muster",
+"amount": "85,00 EUR",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "0171 5550 1234"
+},
+"extra": {}
+},
+{
+"file": "hw-note-de__segoeprint_hard.png",
+"letter": "hw-note-de",
+"lang": "de",
+"kind": "note",
+"state": "note_hard",
+"strength": "hard",
+"font": "segoeprint",
+"facts": {
+"sender": "Jonas Muster",
+"amount": "85,00 EUR",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "0171 5550 1234"
+},
+"extra": {}
+},
+{
+"file": "hw-note-de__segoescript_mild.png",
+"letter": "hw-note-de",
+"lang": "de",
+"kind": "note",
+"state": "note_mild",
+"strength": "mild",
+"font": "segoescript",
+"facts": {
+"sender": "Jonas Muster",
+"amount": "85,00 EUR",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "0171 5550 1234"
+},
+"extra": {}
+},
+{
+"file": "hw-note-de__segoescript_hard.png",
+"letter": "hw-note-de",
+"lang": "de",
+"kind": "note",
+"state": "note_hard",
+"strength": "hard",
+"font": "segoescript",
+"facts": {
+"sender": "Jonas Muster",
+"amount": "85,00 EUR",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "0171 5550 1234"
+},
+"extra": {}
+},
+{
+"file": "hw-note-de__inkfree_mild.png",
+"letter": "hw-note-de",
+"lang": "de",
+"kind": "note",
+"state": "note_mild",
+"strength": "mild",
+"font": "inkfree",
+"facts": {
+"sender": "Jonas Muster",
+"amount": "85,00 EUR",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "0171 5550 1234"
+},
+"extra": {}
+},
+{
+"file": "hw-note-de__inkfree_hard.png",
+"letter": "hw-note-de",
+"lang": "de",
+"kind": "note",
+"state": "note_hard",
+"strength": "hard",
+"font": "inkfree",
+"facts": {
+"sender": "Jonas Muster",
+"amount": "85,00 EUR",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "0171 5550 1234"
+},
+"extra": {}
+},
+{
+"file": "hw-note-de__lucidahand_mild.png",
+"letter": "hw-note-de",
+"lang": "de",
+"kind": "note",
+"state": "note_mild",
+"strength": "mild",
+"font": "lucidahand",
+"facts": {
+"sender": "Jonas Muster",
+"amount": "85,00 EUR",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "0171 5550 1234"
+},
+"extra": {}
+},
+{
+"file": "hw-note-de__lucidahand_hard.png",
+"letter": "hw-note-de",
+"lang": "de",
+"kind": "note",
+"state": "note_hard",
+"strength": "hard",
+"font": "lucidahand",
+"facts": {
+"sender": "Jonas Muster",
+"amount": "85,00 EUR",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "0171 5550 1234"
+},
+"extra": {}
+},
+{
+"file": "hw-note-de__bradley_mild.png",
+"letter": "hw-note-de",
+"lang": "de",
+"kind": "note",
+"state": "note_mild",
+"strength": "mild",
+"font": "bradley",
+"facts": {
+"sender": "Jonas Muster",
+"amount": "85,00 EUR",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "0171 5550 1234"
+},
+"extra": {}
+},
+{
+"file": "hw-note-de__bradley_hard.png",
+"letter": "hw-note-de",
+"lang": "de",
+"kind": "note",
+"state": "note_hard",
+"strength": "hard",
+"font": "bradley",
+"facts": {
+"sender": "Jonas Muster",
+"amount": "85,00 EUR",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "0171 5550 1234"
+},
+"extra": {}
+},
+{
+"file": "hw-note-de__mistral_mild.png",
+"letter": "hw-note-de",
+"lang": "de",
+"kind": "note",
+"state": "note_mild",
+"strength": "mild",
+"font": "mistral",
+"facts": {
+"sender": "Jonas Muster",
+"amount": "85,00 EUR",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "0171 5550 1234"
+},
+"extra": {}
+},
+{
+"file": "hw-note-de__mistral_hard.png",
+"letter": "hw-note-de",
+"lang": "de",
+"kind": "note",
+"state": "note_hard",
+"strength": "hard",
+"font": "mistral",
+"facts": {
+"sender": "Jonas Muster",
+"amount": "85,00 EUR",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "DE35 1001 0010 0000 0987 65",
+"phone": "0171 5550 1234"
+},
+"extra": {}
+},
+{
+"file": "hw-form-en__segoeprint_mild.png",
+"letter": "hw-form-en",
+"lang": "en",
+"kind": "form",
+"state": "form_mild",
+"strength": "mild",
+"font": "segoeprint",
+"facts": {
+"sender": "Tom Example",
+"amount": "GBP 45.50",
+"date": "05/02/2027",
+"deadline": "12/02/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "07700 900 123"
+},
+"extra": {}
+},
+{
+"file": "hw-form-en__segoeprint_hard.png",
+"letter": "hw-form-en",
+"lang": "en",
+"kind": "form",
+"state": "form_hard",
+"strength": "hard",
+"font": "segoeprint",
+"facts": {
+"sender": "Tom Example",
+"amount": "GBP 45.50",
+"date": "05/02/2027",
+"deadline": "12/02/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "07700 900 123"
+},
+"extra": {}
+},
+{
+"file": "hw-form-en__inkfree_mild.png",
+"letter": "hw-form-en",
+"lang": "en",
+"kind": "form",
+"state": "form_mild",
+"strength": "mild",
+"font": "inkfree",
+"facts": {
+"sender": "Tom Example",
+"amount": "GBP 45.50",
+"date": "05/02/2027",
+"deadline": "12/02/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "07700 900 123"
+},
+"extra": {}
+},
+{
+"file": "hw-form-en__inkfree_hard.png",
+"letter": "hw-form-en",
+"lang": "en",
+"kind": "form",
+"state": "form_hard",
+"strength": "hard",
+"font": "inkfree",
+"facts": {
+"sender": "Tom Example",
+"amount": "GBP 45.50",
+"date": "05/02/2027",
+"deadline": "12/02/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "07700 900 123"
+},
+"extra": {}
+},
+{
+"file": "hw-form-en__bradley_mild.png",
+"letter": "hw-form-en",
+"lang": "en",
+"kind": "form",
+"state": "form_mild",
+"strength": "mild",
+"font": "bradley",
+"facts": {
+"sender": "Tom Example",
+"amount": "GBP 45.50",
+"date": "05/02/2027",
+"deadline": "12/02/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "07700 900 123"
+},
+"extra": {}
+},
+{
+"file": "hw-form-en__bradley_hard.png",
+"letter": "hw-form-en",
+"lang": "en",
+"kind": "form",
+"state": "form_hard",
+"strength": "hard",
+"font": "bradley",
+"facts": {
+"sender": "Tom Example",
+"amount": "GBP 45.50",
+"date": "05/02/2027",
+"deadline": "12/02/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "07700 900 123"
+},
+"extra": {}
+},
+{
+"file": "hw-note-en__segoeprint_mild.png",
+"letter": "hw-note-en",
+"lang": "en",
+"kind": "note",
+"state": "note_mild",
+"strength": "mild",
+"font": "segoeprint",
+"facts": {
+"sender": "Tom Example",
+"amount": "GBP 45.50",
+"date": "05/02/2027",
+"deadline": "12/02/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "07700 900 123"
+},
+"extra": {}
+},
+{
+"file": "hw-note-en__segoeprint_hard.png",
+"letter": "hw-note-en",
+"lang": "en",
+"kind": "note",
+"state": "note_hard",
+"strength": "hard",
+"font": "segoeprint",
+"facts": {
+"sender": "Tom Example",
+"amount": "GBP 45.50",
+"date": "05/02/2027",
+"deadline": "12/02/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "07700 900 123"
+},
+"extra": {}
+},
+{
+"file": "hw-note-en__segoescript_mild.png",
+"letter": "hw-note-en",
+"lang": "en",
+"kind": "note",
+"state": "note_mild",
+"strength": "mild",
+"font": "segoescript",
+"facts": {
+"sender": "Tom Example",
+"amount": "GBP 45.50",
+"date": "05/02/2027",
+"deadline": "12/02/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "07700 900 123"
+},
+"extra": {}
+},
+{
+"file": "hw-note-en__segoescript_hard.png",
+"letter": "hw-note-en",
+"lang": "en",
+"kind": "note",
+"state": "note_hard",
+"strength": "hard",
+"font": "segoescript",
+"facts": {
+"sender": "Tom Example",
+"amount": "GBP 45.50",
+"date": "05/02/2027",
+"deadline": "12/02/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "07700 900 123"
+},
+"extra": {}
+},
+{
+"file": "hw-note-en__inkfree_mild.png",
+"letter": "hw-note-en",
+"lang": "en",
+"kind": "note",
+"state": "note_mild",
+"strength": "mild",
+"font": "inkfree",
+"facts": {
+"sender": "Tom Example",
+"amount": "GBP 45.50",
+"date": "05/02/2027",
+"deadline": "12/02/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "07700 900 123"
+},
+"extra": {}
+},
+{
+"file": "hw-note-en__inkfree_hard.png",
+"letter": "hw-note-en",
+"lang": "en",
+"kind": "note",
+"state": "note_hard",
+"strength": "hard",
+"font": "inkfree",
+"facts": {
+"sender": "Tom Example",
+"amount": "GBP 45.50",
+"date": "05/02/2027",
+"deadline": "12/02/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "07700 900 123"
+},
+"extra": {}
+},
+{
+"file": "hw-note-en__lucidahand_mild.png",
+"letter": "hw-note-en",
+"lang": "en",
+"kind": "note",
+"state": "note_mild",
+"strength": "mild",
+"font": "lucidahand",
+"facts": {
+"sender": "Tom Example",
+"amount": "GBP 45.50",
+"date": "05/02/2027",
+"deadline": "12/02/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "07700 900 123"
+},
+"extra": {}
+},
+{
+"file": "hw-note-en__lucidahand_hard.png",
+"letter": "hw-note-en",
+"lang": "en",
+"kind": "note",
+"state": "note_hard",
+"strength": "hard",
+"font": "lucidahand",
+"facts": {
+"sender": "Tom Example",
+"amount": "GBP 45.50",
+"date": "05/02/2027",
+"deadline": "12/02/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "07700 900 123"
+},
+"extra": {}
+},
+{
+"file": "hw-note-en__bradley_mild.png",
+"letter": "hw-note-en",
+"lang": "en",
+"kind": "note",
+"state": "note_mild",
+"strength": "mild",
+"font": "bradley",
+"facts": {
+"sender": "Tom Example",
+"amount": "GBP 45.50",
+"date": "05/02/2027",
+"deadline": "12/02/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "07700 900 123"
+},
+"extra": {}
+},
+{
+"file": "hw-note-en__bradley_hard.png",
+"letter": "hw-note-en",
+"lang": "en",
+"kind": "note",
+"state": "note_hard",
+"strength": "hard",
+"font": "bradley",
+"facts": {
+"sender": "Tom Example",
+"amount": "GBP 45.50",
+"date": "05/02/2027",
+"deadline": "12/02/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "07700 900 123"
+},
+"extra": {}
+},
+{
+"file": "hw-note-en__mistral_mild.png",
+"letter": "hw-note-en",
+"lang": "en",
+"kind": "note",
+"state": "note_mild",
+"strength": "mild",
+"font": "mistral",
+"facts": {
+"sender": "Tom Example",
+"amount": "GBP 45.50",
+"date": "05/02/2027",
+"deadline": "12/02/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "07700 900 123"
+},
+"extra": {}
+},
+{
+"file": "hw-note-en__mistral_hard.png",
+"letter": "hw-note-en",
+"lang": "en",
+"kind": "note",
+"state": "note_hard",
+"strength": "hard",
+"font": "mistral",
+"facts": {
+"sender": "Tom Example",
+"amount": "GBP 45.50",
+"date": "05/02/2027",
+"deadline": "12/02/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "07700 900 123"
+},
+"extra": {}
+},
+{
+"file": "hw-form-tr__segoeprint_mild.png",
+"letter": "hw-form-tr",
+"lang": "tr",
+"kind": "form",
+"state": "form_mild",
+"strength": "mild",
+"font": "segoeprint",
+"facts": {
+"sender": "Can \u00d6rnek",
+"amount": "350,00 TL",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0532 555 01 23"
+},
+"extra": {}
+},
+{
+"file": "hw-form-tr__segoeprint_hard.png",
+"letter": "hw-form-tr",
+"lang": "tr",
+"kind": "form",
+"state": "form_hard",
+"strength": "hard",
+"font": "segoeprint",
+"facts": {
+"sender": "Can \u00d6rnek",
+"amount": "350,00 TL",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0532 555 01 23"
+},
+"extra": {}
+},
+{
+"file": "hw-form-tr__inkfree_mild.png",
+"letter": "hw-form-tr",
+"lang": "tr",
+"kind": "form",
+"state": "form_mild",
+"strength": "mild",
+"font": "inkfree",
+"facts": {
+"sender": "Can \u00d6rnek",
+"amount": "350,00 TL",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0532 555 01 23"
+},
+"extra": {}
+},
+{
+"file": "hw-form-tr__inkfree_hard.png",
+"letter": "hw-form-tr",
+"lang": "tr",
+"kind": "form",
+"state": "form_hard",
+"strength": "hard",
+"font": "inkfree",
+"facts": {
+"sender": "Can \u00d6rnek",
+"amount": "350,00 TL",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0532 555 01 23"
+},
+"extra": {}
+},
+{
+"file": "hw-form-tr__segoescript_mild.png",
+"letter": "hw-form-tr",
+"lang": "tr",
+"kind": "form",
+"state": "form_mild",
+"strength": "mild",
+"font": "segoescript",
+"facts": {
+"sender": "Can \u00d6rnek",
+"amount": "350,00 TL",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0532 555 01 23"
+},
+"extra": {}
+},
+{
+"file": "hw-form-tr__segoescript_hard.png",
+"letter": "hw-form-tr",
+"lang": "tr",
+"kind": "form",
+"state": "form_hard",
+"strength": "hard",
+"font": "segoescript",
+"facts": {
+"sender": "Can \u00d6rnek",
+"amount": "350,00 TL",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0532 555 01 23"
+},
+"extra": {}
+},
+{
+"file": "hw-note-tr__segoeprint_mild.png",
+"letter": "hw-note-tr",
+"lang": "tr",
+"kind": "note",
+"state": "note_mild",
+"strength": "mild",
+"font": "segoeprint",
+"facts": {
+"sender": "Can \u00d6rnek",
+"amount": "350,00 TL",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0532 555 01 23"
+},
+"extra": {}
+},
+{
+"file": "hw-note-tr__segoeprint_hard.png",
+"letter": "hw-note-tr",
+"lang": "tr",
+"kind": "note",
+"state": "note_hard",
+"strength": "hard",
+"font": "segoeprint",
+"facts": {
+"sender": "Can \u00d6rnek",
+"amount": "350,00 TL",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0532 555 01 23"
+},
+"extra": {}
+},
+{
+"file": "hw-note-tr__segoescript_mild.png",
+"letter": "hw-note-tr",
+"lang": "tr",
+"kind": "note",
+"state": "note_mild",
+"strength": "mild",
+"font": "segoescript",
+"facts": {
+"sender": "Can \u00d6rnek",
+"amount": "350,00 TL",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0532 555 01 23"
+},
+"extra": {}
+},
+{
+"file": "hw-note-tr__segoescript_hard.png",
+"letter": "hw-note-tr",
+"lang": "tr",
+"kind": "note",
+"state": "note_hard",
+"strength": "hard",
+"font": "segoescript",
+"facts": {
+"sender": "Can \u00d6rnek",
+"amount": "350,00 TL",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0532 555 01 23"
+},
+"extra": {}
+},
+{
+"file": "hw-note-tr__inkfree_mild.png",
+"letter": "hw-note-tr",
+"lang": "tr",
+"kind": "note",
+"state": "note_mild",
+"strength": "mild",
+"font": "inkfree",
+"facts": {
+"sender": "Can \u00d6rnek",
+"amount": "350,00 TL",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0532 555 01 23"
+},
+"extra": {}
+},
+{
+"file": "hw-note-tr__inkfree_hard.png",
+"letter": "hw-note-tr",
+"lang": "tr",
+"kind": "note",
+"state": "note_hard",
+"strength": "hard",
+"font": "inkfree",
+"facts": {
+"sender": "Can \u00d6rnek",
+"amount": "350,00 TL",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0532 555 01 23"
+},
+"extra": {}
+},
+{
+"file": "hw-note-tr__mistral_mild.png",
+"letter": "hw-note-tr",
+"lang": "tr",
+"kind": "note",
+"state": "note_mild",
+"strength": "mild",
+"font": "mistral",
+"facts": {
+"sender": "Can \u00d6rnek",
+"amount": "350,00 TL",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0532 555 01 23"
+},
+"extra": {}
+},
+{
+"file": "hw-note-tr__mistral_hard.png",
+"letter": "hw-note-tr",
+"lang": "tr",
+"kind": "note",
+"state": "note_hard",
+"strength": "hard",
+"font": "mistral",
+"facts": {
+"sender": "Can \u00d6rnek",
+"amount": "350,00 TL",
+"date": "05.02.2027",
+"deadline": "12.02.2027",
+"iban": "TR40 0006 1000 0000 0123 4567 89",
+"phone": "0532 555 01 23"
+},
+"extra": {}
+},
+{
+"file": "en1__control.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "control",
+"strength": "control",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__dpi100.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "dpi100",
+"strength": "mild",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__dpi72.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "dpi72",
+"strength": "hard",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__blur_mild.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "blur_mild",
+"strength": "mild",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__blur_hard.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "blur_hard",
+"strength": "hard",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__jpeg_mild.jpg",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "jpeg_mild",
+"strength": "mild",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__jpeg_hard.jpg",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "jpeg_hard",
+"strength": "hard",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__noise_mild.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "noise_mild",
+"strength": "mild",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__noise_hard.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "noise_hard",
+"strength": "hard",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__faint_mild.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "faint_mild",
+"strength": "mild",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__faint_hard.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "faint_hard",
+"strength": "hard",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__shadow_mild.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "shadow_mild",
+"strength": "mild",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__shadow_hard.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "shadow_hard",
+"strength": "hard",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__tilt3.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "tilt3",
+"strength": "mild",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__tilt8.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "tilt8",
+"strength": "hard",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__persp_mild.jpg",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "persp_mild",
+"strength": "mild",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__persp_hard.jpg",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "persp_hard",
+"strength": "hard",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__fold_mild.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "fold_mild",
+"strength": "mild",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__fold_hard.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "fold_hard",
+"strength": "hard",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__coffee_mild.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "coffee_mild",
+"strength": "mild",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__coffee_hard.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "coffee_hard",
+"strength": "hard",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__fax_mild.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "fax_mild",
+"strength": "mild",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__fax_hard.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "fax_hard",
+"strength": "hard",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__stamp_mild.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "stamp_mild",
+"strength": "mild",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {
+"stamp_date": "05/01/2027"
+}
+},
+{
+"file": "en1__stamp_hard.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "stamp_hard",
+"strength": "hard",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {
+"stamp_date": "05/01/2027"
+}
+},
+{
+"file": "en1__upside_mild.png",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "upside_mild",
+"strength": "mild",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__upside_hard.jpg",
+"letter": "en1",
+"lang": "en",
+"kind": "printed",
+"state": "upside_hard",
+"strength": "hard",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"extra": {}
+},
+{
+"file": "en1__margin_mild_segoeprint.png",
+"letter": "en1",
+"lang": "en",
+"kind": "margin-note",
+"state": "margin_mild",
+"strength": "mild",
+"font": "segoeprint",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"handwritten": {
+"kind": "deadline",
+"value": "12/03/2027",
+"text": "new date: 12/03/2027"
+},
+"extra": {}
+},
+{
+"file": "en1__margin_hard_bradley.png",
+"letter": "en1",
+"lang": "en",
+"kind": "margin-note",
+"state": "margin_hard",
+"strength": "hard",
+"font": "bradley",
+"facts": {
+"sender": "Brightwater Broadband Ltd",
+"amount": "GBP 86.40",
+"date": "09/01/2027",
+"deadline": "23/01/2027",
+"iban": "GB29 NWBK 6016 1331 9268 19",
+"phone": "020 7946 0731"
+},
+"handwritten": {
+"kind": "deadline",
+"value": "12/03/2027",
+"text": "new date: 12/03/2027"
+},
+"extra": {}
+},
+{
+"file": "en2__control.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "control",
+"strength": "control",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__dpi100.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "dpi100",
+"strength": "mild",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__dpi72.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "dpi72",
+"strength": "hard",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__blur_mild.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "blur_mild",
+"strength": "mild",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__blur_hard.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "blur_hard",
+"strength": "hard",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__jpeg_mild.jpg",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "jpeg_mild",
+"strength": "mild",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__jpeg_hard.jpg",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "jpeg_hard",
+"strength": "hard",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__noise_mild.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "noise_mild",
+"strength": "mild",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__noise_hard.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "noise_hard",
+"strength": "hard",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__faint_mild.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "faint_mild",
+"strength": "mild",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__faint_hard.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "faint_hard",
+"strength": "hard",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__shadow_mild.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "shadow_mild",
+"strength": "mild",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__shadow_hard.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "shadow_hard",
+"strength": "hard",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__tilt3.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "tilt3",
+"strength": "mild",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__tilt8.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "tilt8",
+"strength": "hard",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__persp_mild.jpg",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "persp_mild",
+"strength": "mild",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__persp_hard.jpg",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "persp_hard",
+"strength": "hard",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__fold_mild.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "fold_mild",
+"strength": "mild",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__fold_hard.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "fold_hard",
+"strength": "hard",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__coffee_mild.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "coffee_mild",
+"strength": "mild",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__coffee_hard.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "coffee_hard",
+"strength": "hard",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__fax_mild.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "fax_mild",
+"strength": "mild",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__fax_hard.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "fax_hard",
+"strength": "hard",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__stamp_mild.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "stamp_mild",
+"strength": "mild",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {
+"stamp_date": "05/01/2027"
+}
+},
+{
+"file": "en2__stamp_hard.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "stamp_hard",
+"strength": "hard",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {
+"stamp_date": "05/01/2027"
+}
+},
+{
+"file": "en2__upside_mild.png",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "upside_mild",
+"strength": "mild",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__upside_hard.jpg",
+"letter": "en2",
+"lang": "en",
+"kind": "printed",
+"state": "upside_hard",
+"strength": "hard",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"extra": {}
+},
+{
+"file": "en2__margin_mild_segoeprint.png",
+"letter": "en2",
+"lang": "en",
+"kind": "margin-note",
+"state": "margin_mild",
+"strength": "mild",
+"font": "segoeprint",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"handwritten": {
+"kind": "amount",
+"value": "GBP 990.00",
+"text": "now pay GBP 990.00"
+},
+"extra": {}
+},
+{
+"file": "en2__margin_hard_bradley.png",
+"letter": "en2",
+"lang": "en",
+"kind": "margin-note",
+"state": "margin_hard",
+"strength": "hard",
+"font": "bradley",
+"facts": {
+"sender": "Eastmoor Borough Council",
+"amount": "GBP 1,184.75",
+"date": "15/02/2027",
+"deadline": "01/03/2027",
+"iban": "GB14 BARC 2004 0134 9803 64",
+"phone": "01632 960 118"
+},
+"handwritten": {
+"kind": "amount",
+"value": "GBP 990.00",
+"text": "now pay GBP 990.00"
+},
+"extra": {}
+}
+]

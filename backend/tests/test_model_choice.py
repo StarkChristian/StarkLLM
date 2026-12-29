@@ -62,7 +62,11 @@ def test_the_memory_of_a_mac_and_of_integrated_graphics():
 
 
 def test_the_notice_in_ten_languages_is_taken_out_again():
-    assert sorted(model_choice.TEXTS) == sorted(["en", "de", "fr", "es", "it", "tr", "ar", "fa", "zh", "ja"])
+    assert sorted(model_choice.TEXTS) == sorted(["en", "de", "fr", "es", "it", "pt", "ru", "hi", "id", "tr", "ar", "fa", "zh", "ja"])
+    assert model_choice.notice("a:1b", "b:2b", "pt").startswith("O modelo de IA a:1b não está instalado")
+    assert model_choice.notice("a:1b", "b:2b", "ru").startswith("Модель ИИ a:1b не установлена")
+    assert model_choice.notice("a:1b", "b:2b", "hi").startswith("AI मॉडल a:1b इंस्टॉल नहीं है")
+    assert model_choice.notice("a:1b", "b:2b", "id-ID").startswith("Model AI a:1b tidak terinstal. Jawaban ini ditulis oleh b:2b")
     for code in model_choice.TEXTS:
         note = model_choice.notice("qwen2.5:7b", "hf.co/Org/My-Model.v1:Q4_K_M", code)
         assert "qwen2.5:7b" in note and "hf.co/Org/My-Model.v1:Q4_K_M" in note
@@ -117,7 +121,7 @@ def env(monkeypatch):
     return client, headers, ask, seen
 
 
-NOTE = "The AI model gone:7b is not installed. This answer is by qwen3.5:9b, the best installed model for this PC."
+NOTE = "The AI model gone:7b is not installed. This answer is by qwen3.5:9b, the best installed model for this computer."
 
 
 def test_a_question_from_the_phone_with_a_missing_account_model_is_answered_by_the_best_one_and_says_so(env):

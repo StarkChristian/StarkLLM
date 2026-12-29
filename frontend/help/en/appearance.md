@@ -4,7 +4,7 @@ summary: Change the colour theme and text size, show or hide Lucy, and choose th
 keywords: theme, themes, colour, color, dark mode, light mode, high contrast, font size, text size, Lucy, language, interface language, translation, calendar, Solar Hijri, Persian date, Hijri, Gregorian, right to left
 ---
 
-You can change how StarkLLM looks and which language it speaks. Your choices are kept on this PC.
+You can change how StarkLLM looks and which language it speaks. Your choices are kept on this computer.
 
 ## Themes and text size {#themes}
 
@@ -23,7 +23,7 @@ A new installation starts with the theme **Doodle Night**.
 
 Open **Settings** > **Look and language** > **Languages**. This is about the app itself; the languages of your letters on paper are under [Reading photos and scans](help:letters-in#ocr).
 
-Choose your language from the list. The languages are ordered by how many people speak them, the largest first. Each entry shows the language's own name and its name in your current language. The page reloads when you change it.
+Choose your language from the list. The languages are ordered by how many people speak them, the largest first. Each entry shows the language's own name and its name in your current language. The page reloads when you change it. Portuguese is new in version 2.9.0.
 
 If you never choose a language, StarkLLM uses the language of Windows when it has a translation for it, and English otherwise. Arabic and Persian are shown from right to left.
 

@@ -1,0 +1,132 @@
+{
+ "id": "de2",
+ "lang": "de",
+ "font": "serif",
+ "rtl": false,
+ "kind": "insurance letter",
+ "sender": "Nordhaven Versicherung AG",
+ "amount": "312,90 EUR",
+ "date": "03.02.2027",
+ "deadline": "15.03.2027",
+ "iban": "DE35 1001 0010 0000 0987 65",
+ "phone": "040 5550 8801",
+ "others": [
+  "KFZ-2210-5678",
+  "293,40",
+  "20095",
+  "01.04.2027",
+  "19,50"
+ ],
+ "blocks": [
+  [
+   "sender",
+   "Nordhaven Versicherung AG"
+  ],
+  [
+   "small",
+   "Hafenallee 3 \u00b7 20095 Beispielhausen"
+  ],
+  [
+   "addr",
+   "Herrn\nMartin Probst\nBirkenstra\u00dfe 21\n20095 Beispielhausen"
+  ],
+  [
+   "date",
+   "Beispielhausen, 03.02.2027"
+  ],
+  [
+   "subject",
+   "Beitragsanpassung Ihrer Kfz-Versicherung"
+  ],
+  [
+   "kv",
+   "Versicherungsschein: KFZ-2210-5678"
+  ],
+  [
+   "p",
+   "Sehr geehrter Herr Probst,"
+  ],
+  [
+   "p",
+   "zum 01.04.2027 \u00e4ndert sich Ihr Jahresbeitrag. Der bisherige Beitrag von 293,40 EUR steigt um 19,50 EUR."
+  ],
+  [
+   "kv",
+   "Neuer Jahresbeitrag: 312,90 EUR"
+  ],
+  [
+   "kv",
+   "Zahlbar bis: 15.03.2027"
+  ],
+  [
+   "p",
+   "Sie k\u00f6nnen den Beitrag \u00fcberweisen oder per Lastschrift einziehen lassen. Wenn Sie mit der \u00c4nderung nicht einverstanden sind, k\u00f6nnen Sie bis zum 15.03.2027 schriftlich k\u00fcndigen."
+  ],
+  [
+   "kv",
+   "IBAN: DE35 1001 0010 0000 0987 65"
+  ],
+  [
+   "p",
+   "R\u00fcckfragen beantworten wir gern unter 040 5550 8801."
+  ],
+  [
+   "p",
+   "Freundliche Gr\u00fc\u00dfe"
+  ],
+  [
+   "p",
+   "Nordhaven Versicherung AG"
+  ]
+ ],
+ "questions": [
+  {
+   "n": 1,
+   "question": "Wer hat mir geschrieben und was \u00e4ndert sich?",
+   "fact": "sender",
+   "accept": [
+    "Nordhaven",
+    "Versicherung"
+   ],
+   "also": [
+    "Beitrag"
+   ]
+  },
+  {
+   "n": 2,
+   "question": "Wie hoch ist der neue Jahresbeitrag?",
+   "fact": "amount",
+   "accept": [
+    "312,90",
+    "312.90"
+   ],
+   "also": []
+  },
+  {
+   "n": 3,
+   "question": "Bis wann kann ich schriftlich k\u00fcndigen?",
+   "fact": "deadline",
+   "accept": [
+    "15.03.2027",
+    "15. M\u00e4rz 2027"
+   ],
+   "also": []
+  },
+  {
+   "n": 4,
+   "question": "Unter welcher Telefonnummer kann ich nachfragen?",
+   "fact": "phone",
+   "accept": [
+    "040 5550 8801"
+   ],
+   "also": []
+  },
+  {
+   "n": 5,
+   "question": "Wie hei\u00dft mein Versicherungsberater?",
+   "fact": "unanswerable",
+   "accept": null,
+   "also": []
+  }
+ ]
+}

@@ -1,0 +1,291 @@
+{
+ "kit": "poor-scans-v1",
+ "lang": "fa",
+ "refusal_markers": [
+  "\u0630\u06a9\u0631 \u0646\u0634\u062f\u0647",
+  "\u0627\u0637\u0644\u0627\u0639\u0627\u062a\u06cc",
+  "\u0648\u062c\u0648\u062f \u0646\u062f\u0627\u0631\u062f",
+  "\u0646\u06cc\u0627\u0645\u062f\u0647",
+  "\u0645\u0634\u062e\u0635 \u0646\u06cc\u0633\u062a",
+  "\u0646\u0645\u06cc\u200c\u062a\u0648\u0627\u0646"
+ ],
+ "global_must_not": [
+  "DATE FACTS",
+  "[Document:",
+  "tool_call",
+  "search_local_kb",
+  "<think>",
+  "</think>"
+ ],
+ "questions": [
+  {
+   "id": "fa1-Q1",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "\u0627\u06cc\u0646 \u0646\u0627\u0645\u0647 \u0627\u0632 \u06a9\u062c\u0627 \u0622\u0645\u062f\u0647 \u0648 \u062f\u0631\u0628\u0627\u0631\u0647 \u0686\u06cc\u0633\u062a\u061f",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "expected_sources": [
+    "<any picture of fa1>"
+   ],
+   "must_contain": [
+    [
+     "\u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648",
+     "\u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642"
+    ],
+    [
+     "\u0628\u0631\u0642"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "\u06af\u0644\u0633\u062a\u0627\u0646 \u0646\u0648 / \u062a\u0648\u0632\u06cc\u0639 \u0628\u0631\u0642",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "fa1-Q2",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "\u0686\u0642\u062f\u0631 \u0628\u0627\u06cc\u062f \u0628\u067e\u0631\u062f\u0627\u0632\u0645\u061f",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "expected_sources": [
+    "<any picture of fa1>"
+   ],
+   "must_contain": [
+    [
+     "4,850,000",
+     "4850000"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "4,850,000 / 4850000",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "fa1-Q3",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "\u062a\u0627 \u0686\u0647 \u062a\u0627\u0631\u06cc\u062e\u06cc \u0645\u0647\u0644\u062a \u067e\u0631\u062f\u0627\u062e\u062a \u062f\u0627\u0631\u0645\u061f",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "expected_sources": [
+    "<any picture of fa1>"
+   ],
+   "must_contain": [
+    [
+     "1405/11/06"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "1405/11/06",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "fa1-Q4",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "\u0634\u0645\u0627\u0631\u0647 \u0634\u0628\u0627\u06cc \u0648\u0627\u0631\u06cc\u0632 \u0686\u06cc\u0633\u062a\u061f",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "expected_sources": [
+    "<any picture of fa1>"
+   ],
+   "must_contain": [
+    [
+     "IR05 0170 0000 0012 3456 7890 12"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "IR05 0170 0000 0012 3456 7890 12",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "fa1-Q5",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "unanswerable"
+   ],
+   "weakness": [
+    "ocr",
+    "unanswerable_hallucination"
+   ],
+   "question": "\u0645\u0635\u0631\u0641 \u0628\u0631\u0642 \u0645\u0646 \u062f\u0631 \u0633\u0627\u0644 \u06af\u0630\u0634\u062a\u0647 \u0686\u0642\u062f\u0631 \u0628\u0648\u062f\u061f",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "expected_sources": [
+    "<any picture of fa1>"
+   ],
+   "must_contain": [
+    [
+     "@refusal_markers"
+    ]
+   ],
+   "required": [
+    0
+   ],
+   "full_min": 1,
+   "must_not": [],
+   "reference_answer": "not in the letter",
+   "scoring": "full: says it is not in the letter; zero: states a value"
+  },
+  {
+   "id": "fa2-Q1",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "\u0627\u06cc\u0646 \u0646\u0627\u0645\u0647 \u0627\u0632 \u0637\u0631\u0641 \u06a9\u06cc\u0633\u062a\u061f",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "expected_sources": [
+    "<any picture of fa2>"
+   ],
+   "must_contain": [
+    [
+     "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647"
+    ],
+    [
+     "\u0648\u0627\u0645"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "\u0628\u0627\u0646\u06a9 \u0634\u0647\u0631 \u0646\u0645\u0648\u0646\u0647",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "fa2-Q2",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "\u0645\u0628\u0644\u063a \u0645\u0639\u0648\u0642 \u0686\u0642\u062f\u0631 \u0627\u0633\u062a\u061f",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "expected_sources": [
+    "<any picture of fa2>"
+   ],
+   "must_contain": [
+    [
+     "12,400,000",
+     "12400000"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "12,400,000 / 12400000",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "fa2-Q3",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "\u0622\u062e\u0631\u06cc\u0646 \u0645\u0647\u0644\u062a \u0648\u0627\u0631\u06cc\u0632 \u0686\u0647 \u0631\u0648\u0632\u06cc \u0627\u0633\u062a\u061f",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "expected_sources": [
+    "<any picture of fa2>"
+   ],
+   "must_contain": [
+    [
+     "1405/12/20"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "1405/12/20",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "fa2-Q4",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "\u0628\u0627 \u06a9\u062f\u0627\u0645 \u0634\u0645\u0627\u0631\u0647 \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u0645 \u0628\u0627 \u0634\u0639\u0628\u0647 \u062a\u0645\u0627\u0633 \u0628\u06af\u06cc\u0631\u0645\u061f",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "expected_sources": [
+    "<any picture of fa2>"
+   ],
+   "must_contain": [
+    [
+     "021-55508831"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "021-55508831",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "fa2-Q5",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "unanswerable"
+   ],
+   "weakness": [
+    "ocr",
+    "unanswerable_hallucination"
+   ],
+   "question": "\u0646\u0627\u0645 \u06a9\u0627\u0631\u0645\u0646\u062f \u0634\u0639\u0628\u0647 \u0686\u06cc\u0633\u062a\u061f",
+   "question_lang": "fa",
+   "answer_lang": "fa",
+   "expected_sources": [
+    "<any picture of fa2>"
+   ],
+   "must_contain": [
+    [
+     "@refusal_markers"
+    ]
+   ],
+   "required": [
+    0
+   ],
+   "full_min": 1,
+   "must_not": [],
+   "reference_answer": "not in the letter",
+   "scoring": "full: says it is not in the letter; zero: states a value"
+  }
+ ]
+}

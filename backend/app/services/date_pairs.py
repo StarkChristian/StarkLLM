@@ -52,19 +52,24 @@ def solar(day: date, written: str) -> str:
     return f"{number} {(_LATIN_MONTHS if latin else PERSIAN_MONTHS)[month - 1]} {year}".translate(figures)
 
 
-def mend(line: str, known: List[date], texts: List[str] = (), answer: bool = False) -> str:
+def mend(line: str, known: List[date], texts: List[str] = (), answer: bool = False, worked=()) -> str:
     """The line without a Gregorian half that is another day than the known Persian date beside it, and with the right
-    Persian half beside a known Gregorian date. In every other case the halves that nothing confirms are marked "(?)"; in
-    an answer (user_dates.py) nothing of both is done. known: days something else than an answer gave (the user, a document, the day of a message); texts: the
-    messages, where the same day may stand in a right pair."""
+    Persian half beside a known Gregorian date, also in an answer: the Gregorian date stays as it is (Mac, 2.9.0-beta.1:
+    "15 January 2027 (15 Bahman 1405)" for a payment deadline of an invoice, the last day 20 days late). In every other
+    case the halves that nothing confirms are marked "(?)"; in an answer (user_dates.py) that is not done. known: days
+    something else than an answer gave (the user, a document, the day of a message); texts: the messages, where the same
+    day may stand in a right pair; worked: days the program worked out for this turn (DATE FACTS), taken when known
+    decides nothing; in an answer they only ever put a Persian half right."""
     for a, b in reversed(pairs(line)):
         if a.key == b.key:
             continue
         sure = [v for v in (a, b) if v.key[1] in known]
         if len(sure) != 1:
             right = {x.key[1] for t in texts for x, y in pairs(t) if x.key == y.key}
-            sure = [v for v in (a, b) if v.key[1] in right]
-        if len(sure) == 1 and not answer and not _is_solar(sure[0]):
+            sure = [v for v in (a, b) if v.key[1] in right | set(worked)]
+            if answer and sure and _is_solar(sure[0]):  # in an answer the Gregorian date is never taken away by these
+                sure = []
+        if len(sure) == 1 and not _is_solar(sure[0]):
             wrong = b if sure[0] is a else a
             rest = re.sub(r"^\s*\(\?\)", "", line[wrong.end:])
             line = line[:wrong.start] + solar(sure[0].key[1], wrong.text) + rest

@@ -41,6 +41,8 @@ EARLY_STOP_SECONDS = 120.0
 SAVE_EVERY_SECONDS = 2.0
 # messages.status (None: whole)
 STOPPED, ERROR, INCOMPLETE = "stopped", "error", "incomplete"
+# the page ended the answer because it took too long on this computer (services/slow_answer.py): not "the user stopped it"
+SLOW = "slow"
 MAX_EARLY_STOPS = 200
 # ... or after the closed connection already ended the answer: the last answers are remembered too
 MAX_RECENT = 200
@@ -308,6 +310,12 @@ def answer_of(db, question):
             .filter(models.Message.chat_id == question.chat_id, models.Message.role == "assistant",
                     models.Message.question_id == question.id)
             .order_by(models.Message.id.desc()).first())
+
+
+def ended_as(reason: Optional[str], status: Optional[str] = None) -> str:
+    """The status of an answer the page ended and saved (save-partial): SLOW when the page says it took too long,
+    else what it had, else STOPPED."""
+    return SLOW if reason == SLOW else (status or STOPPED)
 
 
 def _status(run: AnswerRun) -> Optional[str]:

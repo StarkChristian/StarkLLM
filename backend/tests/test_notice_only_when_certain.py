@@ -425,3 +425,32 @@ def test_the_notes_for_the_model_do_not_hide_the_day(number, documents, question
     assert (day.last.isoformat() if day else "") == named
     prompt, behind = _both(question, noted)
     assert ("last day to give notice" in prompt) == bool(named) and ("Worked out by StarkLLM" in behind) == bool(named)
+
+
+def test_a_portuguese_contract_gives_its_day_and_a_doubt_gives_none():
+    text = ("Contrato de academia.\nO contrato termina em 31/03/2027.\n"
+            "O cancelamento deve ser feito com 1 mês de antecedência do fim do contrato.")
+    p = notice_end.last_day("Qual é o último dia para cancelar?", _doc(text), TODAY)
+    assert p and (p.n, p.unit, p.end, p.last) == (1, "months", date(2027, 3, 31), date(2027, 2, 28))
+    for doubt in ("Confirmamos o seu cancelamento.", "O contrato pode ser cancelado a qualquer momento."):
+        assert notice_end.last_day("Qual é o último dia para cancelar?", _doc(text + "\n" + doubt), TODAY) is None
+
+
+def test_a_russian_contract_gives_its_day_and_a_doubt_gives_none():
+    # the question in English: the rules of the question (notice_question) know no Russian yet
+    text = ("Договор с фитнес-клубом.\nДоговор заканчивается 31.03.2027.\n"
+            "О расторжении необходимо сообщить за 1 месяц до окончания договора.")
+    p = notice_end.last_day("What is the last day to cancel?", _doc(text), TODAY)
+    assert p and (p.n, p.unit, p.end, p.last) == (1, "months", date(2027, 3, 31), date(2027, 2, 28))
+    for doubt in ("Мы подтверждаем расторжение вашего договора.", "Договор можно расторгнуть в любое время."):
+        assert notice_end.last_day("What is the last day to cancel?", _doc(text + "\n" + doubt), TODAY) is None
+
+
+def test_a_hindi_contract_gives_its_day_and_a_doubt_gives_none():
+    # the question in English: the rules of the question (notice_question) know no Hindi yet
+    text = ("जिम की सदस्यता का अनुबंध।\nअनुबंध 31 मार्च 2027 को समाप्त होता है।\n"
+            "अनुबंध की समाप्ति से कम से कम 1 महीने पहले नोटिस देकर अनुबंध रद्द किया जा सकता है।")
+    p = notice_end.last_day("What is the last day to cancel?", _doc(text), TODAY)
+    assert p and (p.n, p.unit, p.end, p.last) == (1, "months", date(2027, 3, 31), date(2027, 2, 28))
+    for doubt in ("हम आपके रद्दीकरण की पुष्टि करते हैं।", "अनुबंध किसी भी समय रद्द किया जा सकता है।"):
+        assert notice_end.last_day("What is the last day to cancel?", _doc(text + "\n" + doubt), TODAY) is None

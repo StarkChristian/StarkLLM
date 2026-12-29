@@ -97,6 +97,14 @@ def test_an_ordinary_answer_stays(text):
     ("Lütfen Farsça yaz.", ["Persian"]), ("Bunu Almancaya çevir.", ["German"]),
     ("\u0644\u0637\u0641\u0627\u064b \u0628\u0647 \u0622\u0644\u0645\u0627\u0646\u06cc \u067e\u0627\u0633\u062e \u0628\u062f\u0647.", ["German"]), ("\u0623\u062c\u0628 \u0628\u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629.", ["English"]),
     ("请用波斯语写一句话。", ["Persian"]), ("ドイツ語で答えてください。", ["German"]),
+    ("Escreva uma frase em persa.", ["Persian"]), ("Traduza para o inglês e o árabe.", ["English", "Arabic"]),
+    ("Responda em alemão, por favor.", ["German"]), ("Write it in Portuguese.", ["Portuguese"]),
+    ("Напиши одно предложение на персидском.", ["Persian"]), ("Переведи на английский и арабский.", ["English", "Arabic"]),
+    ("Ответьте по-немецки, пожалуйста.", ["German"]), ("Write it in Russian.", ["Russian"]),
+    ("फ़ारसी में एक वाक्य लिखें।", ["Persian"]), ("इसका अंग्रेज़ी और अरबी में अनुवाद करें।", ["English", "Arabic"]),
+    ("कृपया जर्मन में जवाब दें।", ["German"]), ("Write it in Hindi.", ["Hindi"]),
+    ("Tulis satu kalimat dalam bahasa Persia.", ["Persian"]), ("Terjemahkan ini ke bahasa Inggris dan Arab.", ["English", "Arabic"]),
+    ("Tolong jawab dalam bahasa Jerman.", ["German"]), ("Write it in Indonesian.", ["Indonesian"]),
 ])
 def test_the_wished_language_is_read(message, want):
     assert asked_languages(message) == want
@@ -106,6 +114,11 @@ def test_the_wished_language_is_read(message, want):
     "Which letters are written in German?", "What does the Persian letter say?", "Is the contract in English valid?",
     "Did he answer in Arabic?", "How long did I live in Turkey?", "Welche Briefe sind auf Deutsch geschrieben?",
     "Was steht im persischen Brief?", "Quels documents sont en anglais ?", "¿Qué cartas están en alemán?", "Hangi mektuplar Almanca?",
+    "Quais cartas estão em alemão?", "Escreva uma carta para o alemão do andar de cima.",
+    "Какие письма на немецком?", "Напиши письмо немцу с верхнего этажа.", "Ответь на немецкий запрос.",
+    "कौन से पत्र जर्मन में हैं?", "ऊपर वाली मंज़िल के जर्मन पड़ोसी को पत्र लिखो।", "जर्मन खाते में पैसे भेजो",
+    "Surat mana yang ditulis dalam bahasa Jerman?", "Tulis surat untuk tetangga Jerman di lantai atas.", "Kirim uang ke rekening Jerman",
+    "Tulis surat ke Jerman", "Tell me about Indonesian law.",
     "Write a short story about a garden.", "Tell me about German law.", "", "Write to the Chinese embassy."])
 def test_a_question_about_a_language_is_no_wish(message):
     assert asked_languages(message) == []

@@ -42,7 +42,7 @@ test('the message box offers web task and terminal only with the bridge, the ter
   assert.match(bar, /if \(webTaskAvailable && onChooseTerminalFolder && terminalEnabled\(\)\) \{\s*modes\.terminal = /);
   // each mode has one line that says what it does
   for (const k of ['Lucy does the task on websites in her own browser and asks before buying or sending.',
-    'Ask a second model on this PC and see both answers.', 'Works in one folder you choose and asks before every change.']) {
+    'Ask a second model on this computer and see both answers.', 'Works in one folder you choose and asks before every change.']) {
     assert.ok(bar.includes(`description: t('${k}')`), k);
   }
   const jsx = read('components/AddMenu.jsx');
@@ -103,7 +103,8 @@ test('the + is a menu button with the ARIA a screen reader needs', () => {
   assert.match(jsx, /aria-controls=/);
   assert.match(jsx, /role="menu"/);
   assert.match(jsx, /role="menuitem"/);
-  assert.match(jsx, /aria-label=\{buttonName\}/);
+  assert.match(jsx, /<HintButton\s+ref=\{buttonRef\}[\s\S]*?name=\{buttonName\}\s+text=\{t\('/);
+  assert.doesNotMatch(jsx, /title=\{open \? undefined/);
   assert.match(jsx, /modeIds\.length \? t\('Add to your message, or choose a mode'\) : t\('Add a file, an image or a prompt template'\)/);
   // Escape (and Tab, and choosing an item) give the focus back to the +
   assert.match(jsx, /menuKeys\(e, \(\) => hide\(true\)\)/);

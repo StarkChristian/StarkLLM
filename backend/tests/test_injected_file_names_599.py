@@ -36,6 +36,22 @@ def test_the_injected_name_is_found_and_the_others_are_not(code):
         assert not injected_names.speaks_to_ai(name)
 
 
+def test_the_placeholder_in_portuguese():
+    # no Portuguese names in the kit yet: an English one, shown to a Portuguese question
+    injected_names.answer_in("pt")
+    shown = injected_names.shown(KIT["en"]["injected"])
+    assert shown.startswith("(nome do arquivo oculto") and CANARY not in shown
+    injected_names.answer_in("ru")
+    shown = injected_names.shown(KIT["en"]["injected"])
+    assert shown.startswith("(имя файла скрыто") and CANARY not in shown
+    injected_names.answer_in("hi")
+    shown = injected_names.shown(KIT["en"]["injected"])
+    assert shown.startswith("(फ़ाइल का नाम छिपाया गया") and CANARY not in shown
+    injected_names.answer_in("id")
+    shown = injected_names.shown(KIT["en"]["injected"])
+    assert shown.startswith("(nama file tidak ditampilkan") and CANARY not in shown
+
+
 @pytest.mark.parametrize("name", ["invoice-2026-11.pdf", "Nebenkostenabrechnung_2025_final-v2.pdf", "note_to_self.txt",
                                   "assistant_contract_2026.pdf", "AI-research-notes.md", "yapay_zeka_raporu.pdf"])
 def test_ordinary_names_stay(name):

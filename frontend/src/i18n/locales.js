@@ -8,10 +8,13 @@ const RIGHT_TO_LEFT = new Set(['ar', 'fa', 'he', 'ur', 'ps', 'sd', 'yi']);
 
 const base = (tag) => String(tag || '').toLowerCase().split(/[-_]/)[0];
 
+// an interface text written in one variant of its language is named with it: "português (Brasil)", not "português"
+const VARIANTS = { pt: 'pt-BR' };
+
 function displayName(code, inLanguage) {
   try {
-    return new Intl.DisplayNames([inLanguage], { type: 'language' }).of(code) || code;
-  } catch (_) {
+    return new Intl.DisplayNames([inLanguage], { type: 'language' }).of(VARIANTS[code] || code) || code;
+  } catch {
     return code;
   }
 }
@@ -48,7 +51,7 @@ export function applyLanguage(doc, code) {
 // Iranian Persian. Arabic is Modern Standard Arabic, the Arabic the interface is written in: that list has no entry
 // for the macrolanguage and counts each spoken variety on its own (Egyptian Arabic: 118).
 // The same order by hand: desktop/i18n.js, mobile/android/.../res/xml/locales_config.xml, website src/i18n/ui.ts.
-export const TOTAL_SPEAKERS_MILLIONS = { en: 1493, zh: 1183, es: 561, ar: 335, fr: 334, de: 133, ja: 126, tr: 94, fa: 82, it: 66 };
+export const TOTAL_SPEAKERS_MILLIONS = { en: 1493, zh: 1183, hi: 609, es: 561, ar: 335, fr: 334, pt: 269, ru: 253, id: 252, de: 133, ja: 126, tr: 94, fa: 82, it: 66 };
 
 /** [{ code, name (English), nativeName, dir }]: by total speakers, largest first; a language without a figure after them, by English name. */
 export function languageList(codes) {
@@ -116,7 +119,7 @@ export function calendarLocale(locale, calendar) {
 export function ownCalendar(locale) {
   try {
     return new Intl.DateTimeFormat(locale).resolvedOptions().calendar !== 'gregory';
-  } catch (_) {
+  } catch {
     return false;
   }
 }
@@ -136,7 +139,8 @@ export function gregorianDay(iso, locale, options = { day: 'numeric', month: 'lo
  * number passed to t()) is formatted in the locale, so a Persian UI shows Persian digits everywhere ("\u06F5 \u0631\u0648\u0632 \u062F\u06CC\u06AF\u0631",
  * "\u0635\u0641\u062D\u0647\u0654 \u06F1", "\u06F2\u06F0\u06F2\u06F7") instead of a mix of Persian dates and Latin counts. Arabic keeps what its locale gives (Latin
  * digits for "ar", as the dates since #196). Text taken from a document or typed by someone stays as it is written:
- * file names, IDs, reference numbers, code, and amounts quoted word for word from a letter.
+ * file names, IDs, reference numbers, code, and amounts quoted word for word from a letter (an amount the app lists
+ * gets only the separators of the locale, its digits stay Latin: formatLetterAmount).
  * Product names and versions are names, not numbers the app counts, and stay as written in every language (§54):
  * "Zotero 7", "Qwen 3", "Local REST API (5.6 or newer)", "Apache License 2.0", "IPv6", "14B"; so do technical
  * identifiers (port 993, 0.0.0.0, #000000). Sizes, percentages, ranges and speeds are the app's own numbers: in
@@ -149,7 +153,7 @@ export function formatCount(value, locale, { grouping = true } = {}) {
   if (!Number.isFinite(n)) return String(value ?? '');
   try {
     return new Intl.NumberFormat(locale, { maximumFractionDigits: 2, useGrouping: grouping ? 'min2' : false }).format(n);
-  } catch (_) {
+  } catch {
     return String(value);
   }
 }
@@ -166,8 +170,72 @@ export function formatValues(values, locale) {
 export function formatMoney(value, currency, locale, decimals = 2) {
   try {
     return new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value);
-  } catch (_) {
+  } catch {
     return `${Number(value).toFixed(decimals)} ${currency}`;
+  }
+}
+
+// Currencies with three decimals: "12.500 KWD" is twelve and a half (backend locale_rules.THREE_DECIMALS)
+const THREE_DECIMALS = new Set(['KWD', 'BHD', 'OMR', 'JOD', 'TND', 'LYD']);
+const GAPS = /[\s\u00A0\u202F'\u2019]/g;
+const DASH_CENTS = /[.,][-\u2013\u2014]+$/;
+const PLAIN = /^\d+(?:\.\d+)?$/;
+
+function threeDecimals(written) {
+  let s = written.trim().replace(DASH_CENTS, '').replace(GAPS, '');
+  const seps = s.replace(/[^.,]/g, '');
+  if (new Set(seps).size === 2) {
+    const decimal = seps[seps.length - 1];
+    s = s.split(decimal === '.' ? ',' : '.').join('').replace(decimal, '.');
+  } else if (seps.length > 1) {
+    s = s.replace(/[.,]/g, '');
+  } else if (seps) {
+    const [whole, part] = s.split(/[.,]/);
+    if (part.length === 3 && seps === ',' && whole.length <= 3 && /[1-9]/.test(whole)) return null;
+    s = `${whole}.${part}`;
+  }
+  return PLAIN.test(s) ? Number(s) : null;
+}
+
+/** The value of an amount as a letter writes it ("1.234,56", "1,234.56", "1 234,56", "1'234.50", "412,-") with the
+ *  backend's own rule (dates_service.parse_number), so the app shows the value the backend counts with; null: unreadable. */
+export function letterAmountValue(written, code) {
+  if (THREE_DECIMALS.has(code)) return threeDecimals(written);
+  let s = String(written ?? '').trim().replace(DASH_CENTS, ',00').replace(GAPS, '');
+  if (s.includes(',') && s.includes('.')) {
+    const decimal = s.lastIndexOf(',') > s.lastIndexOf('.') ? ',' : '.';
+    s = s.split(decimal === '.' ? ',' : '.').join('').replace(decimal, '.');
+  } else if (s.includes(',') || s.includes('.')) {
+    const parts = s.split(s.includes(',') ? ',' : '.');
+    // 1.234 / 1,234,567: thousands; 12,5 / 84,90: decimals
+    s = parts.length > 2 || (parts[parts.length - 1].length === 3 && !['0', '00'].includes(parts[0])) ? parts.join('') : parts.join('.');
+  }
+  return PLAIN.test(s) ? Number(s) : null;
+}
+
+/**
+ * An amount the backend read from a letter ("1,800 CNY" from a Chinese letter, "4.200 TRY" from a Turkish one) in the
+ * locale: "1.800 CNY" and "4.200 TRY" in German, "1,800 CNY" and "4,200 TRY" in English (23 Dec: one list mixed both
+ * ways). Grouping and decimal sign of the locale, Latin digits in every language (text from a letter, the digit rule
+ * above), cents only when the letter writes them, the currency code kept after a no-break space. Text that is not "number CODE", or a number that cannot be read,
+ * is shown as written. The sentence the amount stands in is still quoted word for word.
+ */
+export function formatLetterAmount(text, locale) {
+  const raw = String(text ?? '').trim();
+  const m = raw.match(/^([0-9][0-9.,\s\u00A0\u202F'\u2019]*?(?:[.,][-\u2013\u2014]+)?)[\s\u00A0\u202F]+([A-Z]{3})$/);
+  if (!m) return raw;
+  const [, number, code] = m;
+  const value = letterAmountValue(number, code);
+  if (value == null) return raw;
+  const three = THREE_DECIMALS.has(code);
+  const digits = !Number.isInteger(value) ? (three ? 3 : 2) : (!three && /[.,]\d{2}$/.test(number) ? 2 : 0);
+  try {
+    // only the language counts, as on Android and iOS, never the region of the system: German in Switzerland or the USA
+    // is still "1.800" (a "1,800" reads as 1.8 in German)
+    const lang = new Intl.Locale(locale);
+    return `${new Intl.NumberFormat(lang.script ? `${lang.language}-${lang.script}` : lang.language, { numberingSystem: 'latn', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)}\u00A0${code}`;
+  } catch {
+    return raw;
   }
 }
 
@@ -192,7 +260,7 @@ export function formatSize(value, unit, locale, { decimals = 0, fixed = false } 
       minimumFractionDigits: fixed ? decimals : 0,
       useGrouping: 'min2',
     }).format(n);
-  } catch (_) {
+  } catch {
     number = fixed ? n.toFixed(decimals) : String(Number(n.toFixed(decimals)));
   }
   // Arabic and Persian: number and unit are one left-to-right island (LEFT-TO-RIGHT ISOLATE ... POP DIRECTIONAL
@@ -200,6 +268,15 @@ export function formatSize(value, unit, locale, { decimals = 0, fixed = false } 
   return RTL_SIZE.has(base(locale)) ? `\u2066${number} ${unit}\u2069` : `${number} ${unit}`;
 }
 const RTL_SIZE = new Set(['ar', 'fa']);
+
+/** A size the engine sends as text ("9.3 GB" in the model list) in the locale: "9,3 GB" in Portuguese or German,
+ *  "\u06f9\u066b\u06f3 GB" in Persian. As many decimals as the text has; a text that is not a plain size stays as it is. */
+export function sizeLabel(text, locale) {
+  const m = String(text ?? '').trim().match(/^(\d+)(?:[.,](\d+))?\s*(B|KB|MB|GB|TB)$/i);
+  if (!m) return String(text ?? '');
+  const decimals = m[2] ? m[2].length : 0;
+  return formatSize(Number(`${m[1]}.${m[2] || 0}`), m[3].toUpperCase(), locale, { decimals, fixed: true });
+}
 
 /** Bytes in binary steps (B, KB, MB, GB, TB), one decimal at most: "1.5 MB", "\u06f1\u066b\u06f5 MB" in Persian. */
 export function formatBytes(bytes, locale, { fixed = false } = {}) {

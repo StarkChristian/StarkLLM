@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useState, useCallback, useMemo, useRef } from 'react';
 import styles from './Toast.module.css';
 import { X, CheckCircle, AlertCircle, AlertTriangle, Info } from 'lucide-react';
 import { t } from '../i18n';
@@ -40,12 +40,14 @@ export function ToastProvider({ children }) {
     timers.current[item.id] = setTimeout(() => dismiss(item.id), Math.max(3000, item.duration / 2));
   }, [dismiss]);
 
-  const toast = {
+  // the same object for the whole life of the page: a new one would make React look through every message of a long chat
+  // for users of the toasts whenever a note comes or goes (#741)
+  const toast = useMemo(() => ({
     success: (msg, duration, action) => addToast('success', msg, duration, action),
     error:   (msg, duration, action) => addToast('error',   msg, duration ?? 8000, action),
     warning: (msg, duration, action) => addToast('warning', msg, duration, action),
     info:    (msg, duration, action) => addToast('info',    msg, duration, action),
-  };
+  }), [addToast]);
 
   return (
     <ToastContext.Provider value={toast}>

@@ -10,7 +10,8 @@ import {
   Sparkles, 
   AlertCircle,
   CheckCircle2,
-  WifiOff
+  WifiOff,
+  Loader2
 } from 'lucide-react';
 import { useToast } from './Toast';
 import ModelFitBadge from './ModelFitBadge';
@@ -20,7 +21,7 @@ import { webTaskBridge } from '../utils/webTask';
 import { engineText } from '../utils/engineTexts';
 import { t, language } from '../i18n';
 import HelpButton from './HelpButton';
-import { UI_LOCALE, bytes, count } from '../utils/locale';
+import { UI_LOCALE, bytes, count, sizeOf } from '../utils/locale';
 import DialogBox from './DialogBox';
 import { createDownloadTracker, sameModel, sortForThisPc, sizeText } from '../utils/modelFit';
 import { readPull, PULL_UNFINISHED, OLLAMA_TOO_OLD } from '../utils/modelPull';
@@ -29,6 +30,8 @@ import UncensoredSection, { HealthLine } from './UncensoredSection';
 import UncensoredPage from './UncensoredPage';
 import ConfirmDialog from './ConfirmDialog';
 import UncensoredMark from './UncensoredMark';
+import CloudMark from './CloudMark';
+import { placeOf } from '../utils/modelPlace';
 import { splitByLanguage } from '../utils/modelLanguage';
 import { sentenceParts, cardPlace, namedModels } from '../utils/modelCardLink';
 import { lessMotion } from '../utils/chatScroll';
@@ -38,6 +41,11 @@ import { durationText, recommendationSentence, hardwareSummary } from '../utils/
 import KnotSpinner from './KnotSpinner';
 
 // offline: the privacy switch is not on Connected, so no model is downloaded (models on this PC still work)
+// a count that is not known yet: a small turning mark, read out as "Loading…"
+function CountLoading() {
+  return <span className={styles.countBadge} role="status" aria-label={t('Loading…')}><Loader2 size={11} className={styles.countSpin} aria-hidden="true" /></span>;
+}
+
 export default function ModelHubModal({ isOpen, onClose, token, offline = false, currentModel, onModelSelect }) {
   const toast = useToast();
   const [activeTab, setActiveTab] = useState('explore'); // 'installed' | 'explore'
@@ -51,7 +59,8 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
   const [installedModels, setInstalledModels] = useState([]);
   // how each installed model suits web tasks (desktop app only): { name: 'good' | 'limited' | 'unsuitable' | '' }
   const [webTaskFits, setWebTaskFits] = useState({});
-  const [, setLoading] = useState(false);
+  // false until the first answer of the engine: the counts show "loading" instead of 0 (Portuguese smoke test: "0/0")
+  const [loaded, setLoaded] = useState(false);
   const [activeCategory, setActiveCategory] = useState('All');
   const [customModelName, setCustomModelName] = useState('');
   // the model picker: this PC's hardware and the chat and image model recommended for it (engine: /models/hardware)
@@ -102,7 +111,6 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
   });
 
   const loadData = async () => {
-    setLoading(true);
     try {
       const [catRes, instRes, hwRes] = await Promise.all([
         fetch(`/api/v1/chat/models/catalog?language=${language()}`, { headers: getHeaders() }),
@@ -130,7 +138,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
     } catch (err) {
       console.error('Failed to load Model Hub data:', err);
     }
-    setLoading(false);
+    setLoaded(true);
   };
 
   useEffect(() => {
@@ -177,7 +185,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
     if (!target || offline) return;
     // a model of the closed section typed in by hand on a PC it is not offered to: the same reason as on the page
     if (noneOffered(uncensored) && uncensored.some((m) => m.name.toLowerCase() === target.toLowerCase())) {
-      toast.error(t('There is no such model here for PCs without a graphics card or with less than 8 GB of graphics memory: the small one we tested gave answers that can endanger life.'));
+      toast.error(t('There is no such model here for computers without a graphics card or with less than 8 GB of graphics memory: the small one we tested gave answers that can endanger life.'));
       return;
     }
     if (isUncensoredName(target)) { setReadIt(false); setAskUncensored(target); return; }
@@ -231,13 +239,13 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
     } catch (err) {
       console.error('Pull failed:', err);
       const tooOld = err.need && err.have
-        ? t('This model needs Ollama {need} or newer. This PC has Ollama {have}. Please update Ollama (ollama.com/download), then install the model again.', { need: err.need, have: err.have })
+        ? t('This model needs Ollama {need} or newer. This computer has Ollama {have}. Please update Ollama (ollama.com/download), then install the model again.', { need: err.need, have: err.have })
         : t('This model needs a newer Ollama. Please update Ollama (ollama.com/download), then install the model again.');
       const reason = err.code === PULL_UNFINISHED ? t('the connection ended before the model was complete')
         : err.code === OLLAMA_TOO_OLD ? tooOld : err.message;
       // ended by the privacy switch: the sentence of the window in the user's language, not the engine's English one
       if (offlineRef.current || /^Fully offline mode is on:/.test(err.message || '')) {
-        toast.error(t('Downloading models is off while StarkLLM is fully offline. Models that are already on this PC can be used.'));
+        toast.error(t('Downloading models is off while StarkLLM is fully offline. Models that are already on this computer can be used.'));
       } else {
         toast.error(t('Download failed: {error}', { error: reason }));
       }
@@ -288,7 +296,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
     'nomic-embed-text:latest': t('The model that turns document passages into vectors for the search of the knowledge base.'),
   }[m.name] || m.description);
   const modelTagline = (m) => ({
-    'qwen3:4b-instruct': t('Small and fast, good answers on every PC'),
+    'qwen3:4b-instruct': t('Small and fast, good answers on every computer'),
     'qwen3:8b': t('Balanced quality and speed'),
     'qwen3:14b': t('Careful answers for a large graphics card'),
     'gemma3:4b': t('Reads images, small and fast'),
@@ -333,7 +341,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
       <div>
         {model.recommended && (
           <span className={styles.recommendedBadge}>
-            <Sparkles size={11} /> {model.recommended === 'vision' ? t('Recommended for images on this PC') : t('Recommended for this PC')}
+            <Sparkles size={11} /> {model.recommended === 'vision' ? t('Recommended for images on this computer') : t('Recommended for this computer')}
           </span>
         )}
         <div className={styles.cardTop}>
@@ -353,7 +361,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
         
         <div className={styles.metaRow}>
           <span className={styles.metaBadge}>
-            <HardDrive size={11} /> {model.is_installed ? model.size : t('Download: {size}', { size: model.size })}
+            <HardDrive size={11} /> {model.is_installed ? sizeOf(model.size) : t('Download: {size}', { size: sizeOf(model.size) })}
           </span>
         </div>
         <ModelFitBadge fit={model.fit} />
@@ -439,7 +447,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
           >
             <Sparkles size={16} />
             <span>{t('Recommended Models')}</span>
-            <span className={styles.countBadge}>{count(catalog.length)}</span>
+            {loaded ? <span className={styles.countBadge}>{count(catalog.length)}</span> : <CountLoading />}
           </button>
           <button 
             className={`${styles.tabBtn} ${activeTab === 'installed' ? styles.tabBtnActive : ''}`}
@@ -447,7 +455,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
           >
             <HardDrive size={16} />
             <span>{t('Installed Local Models')}</span>
-            <span className={styles.countBadge}>{count(installedModels.length)}</span>
+            {loaded ? <span className={styles.countBadge}>{count(installedModels.length)}</span> : <CountLoading />}
           </button>
         </div>
 
@@ -485,7 +493,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
 
           {(pcText || recommendedText) && (
             <div className={styles.pcBox}>
-              {pcText && <div className={styles.pcHardware}>{t('This PC: {hardware}', { hardware: pcText })}</div>}
+              {pcText && <div className={styles.pcHardware}>{t('This computer: {hardware}', { hardware: pcText })}</div>}
               {recommendedText && <p className={styles.pcRecommendation}>{withCardLinks(recommendedText)}</p>}
               {recommendation?.vision?.name && (
                 <div className={styles.pcHardware}>{withCardLinks(t('For questions about images: {model}', { model: isolate(recommendation.vision.name) }))}</div>
@@ -496,7 +504,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
           {activeTab === 'explore' && offline && (
             <p id="models-offline" className={styles.offlineNote}>
               <WifiOff size={14} aria-hidden="true" />
-              <span>{t('Downloading models is off while StarkLLM is fully offline. Models that are already on this PC can be used.')}</span>
+              <span>{t('Downloading models is off while StarkLLM is fully offline. Models that are already on this computer can be used.')}</span>
             </p>
           )}
 
@@ -542,6 +550,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
                 ))}
               </div>
 
+              {!loaded && <p className={styles.pcHardware} role="status">{t('Loading…')}</p>}
               {/* Catalog Grid */}
               <div className={styles.grid}>
                 {offered.map(catalogCard)}
@@ -579,7 +588,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
                       <div key={m.name} data-model-id={m.name} tabIndex={-1} role="group" aria-label={m.name} className={`${styles.card} ${isPointed(m.name) ? styles.pointedCard : ''}`}>
                         <div>
                           <div className={styles.cardTop}>
-                            <h3 className={styles.cardName}>{m.name}<UncensoredMark model={m.name} /></h3>
+                            <h3 className={styles.cardName}>{m.name}<UncensoredMark model={m.name} /><CloudMark place={placeOf(m.name, { [m.name]: m.place })} /></h3>
                             {isCurrent && (
                               <span className={styles.installedBadge}>
                                 {t('Active')}

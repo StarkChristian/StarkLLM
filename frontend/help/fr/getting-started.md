@@ -4,7 +4,7 @@ summary: Ce qui se passe au premier démarrage, comment fonctionne la visite gui
 keywords: démarrer, premier démarrage, installation, configuration, bienvenue, visite, visite guidée, guide, aide, centre d'aide, F1, Lucy, robot, introduction, débutant
 ---
 
-StarkLLM est un assistant privé pour vos courriers et vos documents. Il fonctionne sur ce PC : vos fichiers, vos conversations et les réponses restent ici.
+StarkLLM est un assistant privé pour vos courriers et vos documents. Il fonctionne sur cet ordinateur : vos fichiers, vos conversations et les réponses restent ici.
 
 ## Le premier démarrage {#first-start}
 
@@ -13,7 +13,7 @@ Lorsque StarkLLM s'ouvre pour la première fois, la page **Bienvenue dans StarkL
 - **Revérifier l'état** relance la vérification.
 - **Passer / Continuer quand même** ouvre l'application même si un élément n'est pas encore prêt.
 
-StarkLLM crée ensuite votre premier espace de travail, appelé « Mes documents », pour que vous puissiez ajouter un courrier tout de suite. Une petite carte, **Modèle d'IA choisi pour ce PC**, explique une seule fois quel modèle d'IA a été choisi pour votre ordinateur. Vous pourrez en choisir un autre plus tard dans le Hub de modèles.
+StarkLLM crée ensuite votre premier espace de travail, appelé « Mes documents », pour que vous puissiez ajouter un courrier tout de suite. Une petite carte, **Modèle d'IA choisi pour cet ordinateur**, explique une seule fois quel modèle d'IA a été choisi pour votre ordinateur. Vous pourrez en choisir un autre plus tard dans le Hub de modèles.
 
 ## La visite guidée {#tour}
 
@@ -21,10 +21,19 @@ La visite vous montre les endroits les plus importants en huit courtes étapes :
 
 1. Lisez l'étape et regardez la partie de la fenêtre qu'elle désigne.
 2. Appuyez sur **Suivant** pour continuer, ou sur **Retour** pour revoir l'étape précédente.
-3. Appuyez sur **Passer** pour fermer la visite pour l'instant.
+3. Appuyez sur **Passer** pour fermer la visite. Elle ne s'ouvre plus d'elle-même ensuite ; vous pouvez la relancer dans le Centre d'aide.
 4. Appuyez sur **Ne plus afficher** si vous ne voulez pas que la visite s'ouvre d'elle-même.
 
 Vous pouvez revoir la visite à tout moment : ouvrez le Centre d'aide et appuyez sur **Relancer la visite**.
+
+## StarkLLM sur Mac {#mac}
+
+À partir de la version 2.9.0, StarkLLM existe pour Mac. C'est la première version pour Mac.
+
+- **Il vous faut** : un Mac avec puce Apple (M1 ou plus récent), macOS 15 ou plus récent, 8 Go de mémoire (16 Go ou plus, c'est mieux), 15 Go d'espace libre et Ollama, qui fait fonctionner les modèles d'IA. Les Mac Intel ne sont pas pris en charge.
+- **Installer** : ouvrez le fichier .dmg et faites glisser StarkLLM dans le dossier Applications.
+- **Le trousseau** : macOS peut demander si StarkLLM peut utiliser sa clé dans le trousseau (« StarkLLM Safe Storage »). StarkLLM s'ouvre sans attendre votre réponse. Tant que vous n'avez pas choisi « Autoriser », il ne peut ni ouvrir ni enregistrer les mots de passe et les clés, et il vous le dit.
+- **Pas encore disponible sur Mac** : les tâches web dans la fenêtre de navigateur propre à StarkLLM, le terminal, les connexions qui démarrent un programme, l'enregistrement du son du Mac lui-même pendant une réunion et l'installation automatique des mises à jour. StarkLLM vous signale une nouvelle version et propose d'ouvrir la page de téléchargement.
 
 ## Obtenir de l'aide {#help}
 

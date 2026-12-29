@@ -10,7 +10,7 @@
 #   less install.sh
 #   sh install.sh --no-run
 #
-# STATUS: the Mac version of StarkLLM is being built. Until a release carries a Mac file, this script only says so.
+# STATUS: StarkLLM for Mac starts with 2.9.0 (Apple silicon). For a release without a Mac file, this script says so.
 #
 # What it does: asks the GitHub API (no token) for the latest stable release of StarkChristian/StarkLLM (or --version),
 # picks the file for this Mac (Apple silicon: arm64, Intel: x64; a universal file is used when there is no own one),

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
+const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');  // the same with CRLF line ends (a Windows checkout)
 
 // The codes of the search index when no backup could be made (backend: core/index_space.py).
 test('both backup pages and the plain .zip say in every language why the search index stopped a backup', () => {
@@ -28,7 +28,7 @@ test('both backup pages and the plain .zip say in every language why the search 
     assert.match(read(`frontend/src/components/${page}.jsx`), /eport\.index_left_out && <div>\{MESSAGES\.index_left_out\}/);
   }
   const files = fs.readdirSync(new URL('../src/i18n/', import.meta.url)).filter((f) => f.endsWith('.json'));
-  assert.equal(files.length, 9);
+  assert.equal(files.length, 13);
   for (const f of files) {
     const dict = JSON.parse(read(`frontend/src/i18n/${f}`));
     for (const x of texts) assert.ok(dict[x] && dict[x] !== x, `${f}: ${x}`);

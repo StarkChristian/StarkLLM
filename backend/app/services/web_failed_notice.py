@@ -3,7 +3,7 @@ showed a page that asks for a human (StarkLLM does not answer such checks), they
 normally and had no result (NOTHING: nothing was looked up, and the model says its knowledge may be out of date). Written by rule,
 never by the model. Also what the model is told instead of web results (section, reminder).
 
-The texts in fr, es, it, tr, ar, fa, zh and ja are drafts. Arabic script in escapes (docs/RULES.md, R2).
+The texts in fr, es, it, pt, ru, tr, ar, fa, zh and ja are drafts. Arabic script in escapes (docs/RULES.md, R2).
 """
 import re
 from typing import Optional
@@ -41,6 +41,30 @@ TEXTS = {
                   "verificare che a chiedere sia una persona, e StarkLLM non risponde a queste verifiche."),
         UNREACHABLE: "La ricerca web questa volta non ha funzionato: i servizi di ricerca non hanno risposto.",
         NOTHING: "La ricerca web non ha trovato nulla su questa domanda, quindi non è stato possibile consultare nulla.",
+    },
+    "pt": {
+        BLOCKED: ("A pesquisa na web não trouxe resultados desta vez: os serviços de pesquisa pediram para confirmar "
+                  "que quem pergunta é uma pessoa, e o StarkLLM não responde a esse tipo de verificação."),
+        UNREACHABLE: "A pesquisa na web não funcionou desta vez: os serviços de pesquisa não responderam.",
+        NOTHING: "A pesquisa na web não encontrou nada sobre esta pergunta, então nada pôde ser consultado.",
+    },
+    "ru": {
+        BLOCKED: ("Поиск в интернете в этот раз не дал результатов: поисковые сервисы попросили подтвердить, что "
+                  "вопрос задает человек, а StarkLLM на такие проверки не отвечает."),
+        UNREACHABLE: "Поиск в интернете в этот раз не сработал: поисковые сервисы не ответили.",
+        NOTHING: "Поиск в интернете ничего не нашел по этому вопросу, поэтому уточнить ничего не удалось.",
+    },
+    "hi": {
+        BLOCKED: ("इस बार वेब खोज से कोई नतीजा नहीं मिला: खोज सेवाओं ने यह पुष्टि माँगी कि सवाल कोई इंसान पूछ रहा है, "
+                  "और StarkLLM ऐसी जाँचों का जवाब नहीं देता।"),
+        UNREACHABLE: "इस बार वेब खोज नहीं चल पाई: खोज सेवाओं ने जवाब नहीं दिया।",
+        NOTHING: "वेब खोज को इस सवाल पर कुछ नहीं मिला, इसलिए कुछ भी जाँचा नहीं जा सका।",
+    },
+    "id": {
+        BLOCKED: ("Pencarian web kali ini tidak memberikan hasil: layanan pencarian meminta bukti bahwa yang bertanya "
+                  "adalah manusia, dan StarkLLM tidak menjawab pemeriksaan seperti itu."),
+        UNREACHABLE: "Pencarian web kali ini tidak berhasil: layanan pencarian tidak merespons.",
+        NOTHING: "Pencarian web tidak menemukan apa pun untuk pertanyaan ini, jadi tidak ada yang dapat diperiksa.",
     },
     "tr": {
         BLOCKED: ("Web araması bu kez sonuç vermedi: arama hizmetleri soruyu bir insanın sorduğunu doğrulamak istedi "

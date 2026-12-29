@@ -105,8 +105,8 @@ def test_after_a_restore_the_next_start_checks_everything(world, tmp_path, monke
     fill(world)
     real = index_space.snapshot
 
-    def damaged_copy(database, dst):
-        damage(real(database, dst))
+    def damaged_copy(database, dst, **kw):
+        damage(real(database, dst, **kw))
         return dst
     monkeypatch.setattr(index_space, "snapshot", damaged_copy)
     path = make(world)

@@ -115,7 +115,9 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -215,9 +217,13 @@ internal fun InputBar(
         ) {
             // chat page F (owner, 14 Dec 2026, as on the PC): the field on top; under it +, the two switches and the microphone or Send
             Column(Modifier.padding(start = 4.dp, end = 6.dp, bottom = 4.dp)) {
+                // text put into the field from outside (shared text, dictation, a question that came back): the cursor is
+                // at its end, not before it (tablet test, 22 Dec 2026); the user's own typing keeps its cursor
+                var field by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+                val shown = fieldFor(value, field).also { if (it !== field) field = it }
                 TextField(
-                    value = value,
-                    onValueChange = onChange,
+                    value = shown,
+                    onValueChange = { field = it; if (it.text != value) onChange(it.text) },
                     placeholder = {
                         Text(stringResource(if (recording) R.string.recording else R.string.message_hint), style = MaterialTheme.typography.bodyLarge,
                             maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (recording) MaterialTheme.colorScheme.error else Color.Unspecified)
@@ -348,33 +354,21 @@ internal fun AttachSheet(state: UiState, vm: AppViewModel, target: Workspace?, o
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) send(uri, null, documentFallback) }
 
     ModalBottomSheet(onDismissRequest = onClose, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
-            Text(stringResource(R.string.attach_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp, bottom = 12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                val enabled = state.canSend && target != null
-                SheetTile(StarkIcons.Camera, stringResource(R.string.attach_camera), enabled, Modifier.weight(1f)) {
-                    // the sheet closes; the photo is received at the top of the app (rememberPhotoCamera)
-                    if (target != null) {
-                        onClose()
-                        takePhoto(target)
-                    }
+        AttachChoices(state, target,
+            camera = {
+                // the sheet closes; the photo is received at the top of the app (rememberPhotoCamera)
+                if (target != null) {
+                    onClose()
+                    takePhoto(target)
                 }
-                SheetTile(StarkIcons.Image, stringResource(R.string.attach_photos), enabled, Modifier.weight(1f)) {
-                    pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                }
-                SheetTile(StarkIcons.UploadFile, stringResource(R.string.attach_files), enabled, Modifier.weight(1f)) {
-                    pickFile.launch(arrayOf("application/pdf", "image/*", "text/*", "application/epub+zip",
-                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                        "application/vnd.openxmlformats-officedocument.presentationml.presentation"))
-                }
-            }
-            Text(
-                if (!state.canSend) problemTextNotAllowed() else stringResource(R.string.attach_hint, workspaceName(target?.name.orEmpty())),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, top = 10.dp, bottom = 8.dp),
-            )
-            SheetRow(StarkIcons.Chip, stringResource(R.string.model), state.model ?: stringResource(R.string.model_default)) { models = true }
-        }
+            },
+            photos = { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            files = {
+                pickFile.launch(arrayOf("application/pdf", "image/*", "text/*", "application/epub+zip",
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    "application/vnd.openxmlformats-officedocument.presentationml.presentation"))
+            },
+            model = { models = true })
     }
     if (models) {
         AlertDialog(
@@ -391,6 +385,26 @@ internal fun AttachSheet(state: UiState, vm: AppViewModel, target: Workspace?, o
             confirmButton = {},
             dismissButton = { TextButton(onClick = { models = false }) { Text(stringResource(R.string.cancel)) } },
         )
+    }
+}
+
+/** What the add sheet offers: take a photo, pictures, files, and the model; also drawn on its own for the store pictures */
+@Composable
+internal fun AttachChoices(state: UiState, target: Workspace?, camera: () -> Unit, photos: () -> Unit, files: () -> Unit, model: () -> Unit) {
+    Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
+        Text(stringResource(R.string.attach_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp, bottom = 12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val enabled = state.canSend && target != null
+            SheetTile(StarkIcons.Camera, stringResource(R.string.attach_camera), enabled, Modifier.weight(1f), camera)
+            SheetTile(StarkIcons.Image, stringResource(R.string.attach_photos), enabled, Modifier.weight(1f), photos)
+            SheetTile(StarkIcons.UploadFile, stringResource(R.string.attach_files), enabled, Modifier.weight(1f), files)
+        }
+        Text(
+            if (!state.canSend) problemTextNotAllowed() else stringResource(R.string.attach_hint, workspaceName(target?.name.orEmpty())),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 4.dp, top = 10.dp, bottom = 8.dp),
+        )
+        SheetRow(StarkIcons.Chip, stringResource(R.string.model), state.model ?: stringResource(R.string.model_default), model)
     }
 }
 
@@ -481,3 +495,14 @@ private fun BoxSwitch(on: Boolean, name: String, short: String, narrow: Boolean,
             modifier = Modifier.padding(start = 6.dp).let { m -> if (narrow) m.semantics { contentDescription = name } else m })
     }
 }
+
+/** The field for [value]: as it is while the user types; with the cursor at the end when the text was put in from outside */
+internal fun fieldFor(value: String, field: TextFieldValue): TextFieldValue =
+    if (field.text == value) field else TextFieldValue(value, TextRange(value.length))
+
+/** a text for the question field, before what is in it already */
+internal fun withDraft(draft: String, typed: String): String = if (typed.isBlank() || typed == draft) draft else "$draft\n$typed"
+
+/** Does this chat's field get the draft? The chat it is meant for; one meant for no chat goes to the new chat that is open */
+internal fun takesDraft(screen: Screen.Chat, open: Boolean, draftFor: Long?): Boolean =
+    draftFor == screen.nonce || draftFor == null && screen.chatId == null && open

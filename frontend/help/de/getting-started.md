@@ -4,7 +4,7 @@ summary: Was beim ersten Start passiert, wie der Rundgang funktioniert, wo Sie H
 keywords: Start, erster Start, Einrichtung, Willkommen, Rundgang, Tour, Anleitung, Hilfe, Hilfe-Center, F1, Lucy, Roboter, Einführung, Anfänger, Einstieg
 ---
 
-StarkLLM ist ein privater Assistent für Ihre Briefe und Dokumente. Er läuft auf diesem PC: Ihre Dateien, Chats und Antworten bleiben hier.
+StarkLLM ist ein privater Assistent für Ihre Briefe und Dokumente. Er läuft auf diesem Computer: Ihre Dateien, Chats und Antworten bleiben hier.
 
 ## Der erste Start {#first-start}
 
@@ -13,7 +13,7 @@ Wenn StarkLLM zum ersten Mal geöffnet wird, prüft die Seite **Willkommen bei S
 - **Status erneut prüfen** führt die Prüfung noch einmal aus.
 - **Überspringen / trotzdem fortfahren** öffnet die App, auch wenn ein Teil noch nicht bereit ist.
 
-StarkLLM legt dann Ihren ersten Arbeitsbereich namens „Meine Dokumente“ an, damit Sie gleich einen Brief hinzufügen können. Eine kurze Karte, **KI-Modell für diesen PC gewählt**, erklärt einmalig, welches KI-Modell für Ihren Computer ausgewählt wurde. Sie können später in der Modellverwaltung ein anderes wählen.
+StarkLLM legt dann Ihren ersten Arbeitsbereich namens „Meine Dokumente“ an, damit Sie gleich einen Brief hinzufügen können. Eine kurze Karte, **KI-Modell für diesen Computer gewählt**, erklärt einmalig, welches KI-Modell für Ihren Computer ausgewählt wurde. Sie können später in der Modellverwaltung ein anderes wählen.
 
 ## Der Rundgang {#tour}
 
@@ -21,10 +21,19 @@ Der Rundgang zeigt Ihnen in acht kurzen Schritten die wichtigsten Stellen: Chatt
 
 1. Lesen Sie den Schritt und sehen Sie sich den Teil des Fensters an, auf den er zeigt.
 2. Drücken Sie auf **Weiter**, um fortzufahren, oder auf **Zurück**, um den vorigen Schritt noch einmal zu sehen.
-3. Drücken Sie auf **Überspringen**, um den Rundgang vorerst zu schließen.
+3. Drücken Sie auf **Überspringen**, um den Rundgang zu schließen. Er öffnet sich danach nicht mehr von selbst; im Hilfe-Center können Sie ihn erneut starten.
 4. Drücken Sie auf **Nicht mehr anzeigen**, wenn sich der Rundgang nicht mehr von selbst öffnen soll.
 
 Sie können den Rundgang jederzeit erneut ansehen: Öffnen Sie das Hilfe-Center und drücken Sie auf **Rundgang erneut starten**.
+
+## StarkLLM auf dem Mac {#mac}
+
+Ab Version 2.9.0 gibt es StarkLLM für den Mac. Es ist die erste Mac-Version.
+
+- **Sie brauchen**: einen Mac mit Apple-Chip (M1 oder neuer), macOS 15 oder neuer, 8 GB Arbeitsspeicher (16 GB oder mehr sind besser), 15 GB freien Speicherplatz und Ollama, das die KI-Modelle ausführt. Intel-Macs werden nicht unterstützt.
+- **Installieren**: Öffnen Sie die .dmg-Datei und ziehen Sie StarkLLM in den Ordner „Programme“.
+- **Der Schlüsselbund**: macOS fragt vielleicht, ob StarkLLM seinen Schlüssel im Schlüsselbund („StarkLLM Safe Storage“) benutzen darf. StarkLLM öffnet sich, ohne auf Ihre Antwort zu warten. Bis Sie „Erlauben“ wählen, kann es keine Passwörter und Schlüssel öffnen oder speichern, und es sagt Ihnen das.
+- **Auf dem Mac noch nicht verfügbar**: Web-Aufgaben im eigenen Browserfenster von StarkLLM, das Terminal, Verbindungen, die ein Programm starten, die Aufnahme des Tons des Macs selbst in einer Besprechung und das selbstständige Installieren von Updates. StarkLLM sagt Ihnen, wenn es eine neue Version gibt, und bietet an, die Download-Seite zu öffnen.
 
 ## Hilfe finden {#help}
 

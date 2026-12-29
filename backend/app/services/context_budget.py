@@ -17,6 +17,7 @@ import logging
 import math
 import re
 import time
+from typing import Optional
 
 from app.core.config import settings
 
@@ -32,31 +33,48 @@ MESSAGE_OVERHEAD = 4       # role markers and separators of one message in the c
 # Han, kana, hangul, CJK punctuation and full-width forms: about one token per character
 _CJK = re.compile("[⺀-⿟　-ヿ㄀-ㇿ㐀-䶿一-鿿ꥠ-꥿"
                   "가-퟿豈-﫿＀-￯\U00020000-\U0003134f]")
-# other scripts (Cyrillic, Greek, Arabic, Persian, Hebrew, Devanagari, Thai, ...): about 2.5 characters per token
-_OTHER_SCRIPT = re.compile("[Ͱ-῿Ⰰ-ⷿꙀ-ꣿיִ-\ufdff\ufe70-\ufefc]")
-# Arabic script (Persian, Arabic, Urdu) with the zero-width (non-)joiner of Persian half-spaces: fewer characters per
-# token than the other scripts. beta.4 eval, 13 Dec 2026: a Persian prompt was estimated below 16384 at 2.5 (ZWNJ at
-# 3.5) but was 16148 real tokens, so the 16384 window left no room and the answer was cut off ("length").
-_ARABIC = re.compile("[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff\u200c\u200d]")
+# other scripts (Cyrillic, Greek, Hebrew, Armenian, Georgian, ...): about 2.5 characters per token
+_OTHER_SCRIPT = re.compile("[\u0370-\u1fff\u2c00-\u2dff\ua640-\ua8ff\ufb1d-\ufdff\ufe70-\ufefc]")
+# Arabic script (Persian, Arabic, Urdu): far fewer characters per token than Cyrillic or Greek. beta.4 eval, 13 Dec
+# 2026: a Persian prompt was estimated below 16384 at 2.5 but was 16148 real tokens, so the 16384 window left no room
+# and the answer was cut off ("length"). Measured again on 22 Dec 2026 (tests/test_script_tokens.py: the long-chat
+# scenarios and the texts of the app, counted with a multilingual byte-pair tokenizer): Persian letters 1.10-1.18 per
+# token, Arabic 1.47-1.51; at 1.8 a long Persian chat was counted a quarter too small, the prompt was larger than the
+# window asked for, and Ollama cut its beginning (the facts of the first turns) without a word.
+_ARABIC = re.compile("[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff]")
+# the zero-width (non-)joiner of Persian half-spaces and of Indic conjuncts: a token of its own
+_JOINER = re.compile("[\u200c\u200d]")
+# Devanagari and the other scripts of South and South-East Asia (Bengali, Tamil, ..., Thai, Lao, Tibetan, Burmese,
+# Khmer): vowel signs and viramas are characters of their own, so a token is less than one character on average
+# (measured on Hindi, 22 Dec 2026: 0.74 letters per token; counted at 2.5 before, a third of the real size)
+_INDIC = re.compile("[\u0900-\u109f\u1780-\u17ff]")
 # digits: many local models (Qwen) make one token of every digit; amounts, IBANs and dates are full of them
 _DIGIT = re.compile(r"\d")
 LATIN_CHARS_PER_TOKEN = 3.5
 OTHER_CHARS_PER_TOKEN = 2.5
-ARABIC_CHARS_PER_TOKEN = 1.8
+ARABIC_CHARS_PER_TOKEN = 1.2
+INDIC_CHARS_PER_TOKEN = 0.75
+
+
+def _script_counts(s: str) -> dict:
+    """Characters of s per script class; every character is counted once."""
+    cjk, arabic, indic = len(_CJK.findall(s)), len(_ARABIC.findall(s)), len(_INDIC.findall(s))
+    other = len(_OTHER_SCRIPT.findall(s)) - arabic - indic   # those two lie inside the ranges of the other scripts
+    return {"cjk": cjk, "arabic": arabic, "indic": indic, "other": max(0, other), "joiners": len(_JOINER.findall(s))}
 
 
 def estimate_tokens(text) -> int:
-    """A cheap token estimate that errs on the large side: CJK ~1 token/char, digits 1, Arabic script (with ZWNJ)
-    chars/1.8, other scripts chars/2.5, Latin text and everything else chars/3.5."""
+    """A cheap token estimate that errs on the large side: CJK ~1 token/char, digits and zero-width joiners 1,
+    Indic and South-East Asian scripts chars/0.75, Arabic script chars/1.2, other scripts chars/2.5, Latin text and
+    everything else chars/3.5."""
     s = str(text or "")
     if not s:
         return 0
-    cjk = len(_CJK.findall(s))
-    arabic = len(_ARABIC.findall(s))
-    other = len(_OTHER_SCRIPT.findall(_ARABIC.sub("", s)))  # Arabic letters are in both: counted once
+    n = _script_counts(s)
     digits = len(_DIGIT.findall(s))
-    rest = max(0, len(s) - cjk - other - arabic - digits)
-    return int(math.ceil(cjk + digits + arabic / ARABIC_CHARS_PER_TOKEN + other / OTHER_CHARS_PER_TOKEN
+    rest = max(0, len(s) - sum(n.values()) - digits)
+    return int(math.ceil(n["cjk"] + digits + n["joiners"] + n["arabic"] / ARABIC_CHARS_PER_TOKEN
+                         + n["indic"] / INDIC_CHARS_PER_TOKEN + n["other"] / OTHER_CHARS_PER_TOKEN
                          + rest / LATIN_CHARS_PER_TOKEN))
 
 
@@ -79,12 +97,12 @@ _last_count: dict = {}            # model -> {"prompt_tokens", "estimated", "scr
 
 
 def main_script(messages) -> str:
-    """The script of most of the estimated tokens of the messages: cjk, arabic, other or latin."""
+    """The script of most of the estimated tokens of the messages: cjk, arabic, indic, other or latin."""
     s = "".join(str((m or {}).get("content") or "") for m in messages or [])
-    cjk, arabic = len(_CJK.findall(s)), len(_ARABIC.findall(s))
-    other = len(_OTHER_SCRIPT.findall(_ARABIC.sub("", s)))
-    latin = max(0, len(s) - cjk - arabic - other)
-    parts = {"cjk": cjk, "arabic": arabic / ARABIC_CHARS_PER_TOKEN, "other": other / OTHER_CHARS_PER_TOKEN,
+    n = _script_counts(s)
+    latin = max(0, len(s) - sum(n.values()))
+    parts = {"cjk": n["cjk"], "arabic": n["arabic"] / ARABIC_CHARS_PER_TOKEN + n["joiners"],
+             "indic": n["indic"] / INDIC_CHARS_PER_TOKEN, "other": n["other"] / OTHER_CHARS_PER_TOKEN,
              "latin": latin / LATIN_CHARS_PER_TOKEN}
     return max(parts, key=parts.get)
 
@@ -122,6 +140,13 @@ def correction(model, messages) -> float:
     if not model:
         return 1.0
     return _calibration.get((model, main_script(messages)), 1.0)
+
+
+def largest_correction(model) -> float:
+    """The largest factor learned for this model in any script (1.0 unknown): a plan made before the prompt exists
+    (retrieval_plan.py) divides the window by it, so it never plans more than fit() later allows for any script."""
+    known = [f for (m, _script), f in list(_calibration.items()) if m == model]
+    return max(known) if model and known else 1.0
 
 
 def calibrated_messages(messages, model=None) -> int:
@@ -282,6 +307,23 @@ def fits_in_memory(hw: dict, model_bytes, kv_per_token, window: int) -> bool:
     return have >= float(model_bytes) + WORK_BUFFERS + kv_per_token * CACHE_SLACK * window
 
 
+def memory_window(hw: dict, model_bytes, kv_per_token, size: int) -> int:
+    """size, or less when the model with that window does not fit in the memory of this PC: DEFAULT_CONTEXT, else
+    SMALLEST_CHAT. Test PC with 8 GB and no graphics card, 21 Dec 2026, qwen3:4b: the chat was fitted to 16384 like
+    everywhere, a long Persian chat grew into that window near message 28 (model and cache about 5.9 GB), and the PC
+    ran out of memory; shorter prompts (German, English) never asked for it. Unchanged when a figure is unknown."""
+    for window in (int(size), DEFAULT_CONTEXT, SMALLEST_CHAT):
+        if window <= size and (window <= SMALLEST_CHAT or fits_in_memory(hw, model_bytes, kv_per_token, window)):
+            return window
+    return int(size)
+
+
+def known_context(model: str):
+    """max_context(model) when it was worked out already, else None: no question to Ollama."""
+    hit = _cache.get(model) or _cache.get(f"{model}:latest")
+    return hit[0] if hit else None
+
+
 def smallest_chat_window(model: str, top: int) -> int:
     """The smallest window a chat with this model gets: SMALLEST_CHAT, unless the model cannot read that much (top) or
     the memory of this PC does not allow it."""
@@ -375,6 +417,7 @@ def max_context(model: str, now: float = None) -> int:
             _no_room[model] = not fits_in_memory(hw, size_on_disk, kv, SMALLEST_CHAT)
         size = choose_context(limit, cap, configured_max())
         if kv:
+            size = memory_window(hw, size_on_disk, kv, size)
             _start[model] = start_window(hw, size_on_disk, kv, size)
         logger.info(f"Context size for {model}: {size} tokens (model {limit}, memory {cap}, setting {configured_max()})")
         _cache[model] = (size, now, CACHE_SECONDS)
@@ -554,12 +597,33 @@ def passages(messages: list) -> set:
             if p.strip().startswith(("[Document: ", "[Personal KB Document: "))}
 
 
-def trim_documents(head: list, over: int) -> tuple:
-    """The leading system messages with the document passages shortened by at least `over` tokens: the last passages of
-    the last block first (the search's lowest ranked; the knowledge base after the workspace), the first passage of
-    every block stays. MSI, 2.8.1-beta.5 fa Q07: 24 Persian passages with their neighbours (20,467 characters) left the
-    question no room in a 16384 window; Ollama cut the prompt from the front itself, the question went with it, and the
-    answer was the error "no user query found in messages". Returns (head, tokens freed, passages left out)."""
+_LABEL = re.compile(r"\[(?:Document|Personal KB Document): ([^\]\n]*)\]")
+
+
+def _drop_index(parts: list, order: Optional[dict]) -> int:
+    """Which passage of a block goes first: without an order the last one; with one ({label: (place in the search,
+    file)}) the one the search ranked lowest (a passage it did not find before any it found; of equals the later
+    one). The passage the search ranked best in the block always stays."""
+    if not order:
+        return len(parts) - 1
+
+    def place(i):
+        found = _LABEL.match(parts[i].lstrip())
+        hit = order.get(found.group(1)) if found else None
+        return (hit[0] if hit else len(order) + 1, i) if found else (-1, i)   # text without a label stays
+    keep = min(range(len(parts)), key=place)
+    return max((i for i in range(len(parts)) if i != keep), key=place)
+
+
+def trim_documents(head: list, over: int, order: Optional[dict] = None, left_out: Optional[list] = None) -> tuple:
+    """The leading system messages with the document passages shortened by at least `over` tokens: the search's lowest
+    ranked passages first (order: {label: (place, file)}, from the chat; without it the last passages of the last block,
+    the order the search gave them), the knowledge base after the workspace; one passage of every block stays. MSI,
+    2.8.1-beta.5 fa Q07: 24 Persian passages with their neighbours (20,467 characters) left the question no room in a
+    16384 window; Ollama cut the prompt from the front itself, the question went with it, and the answer was the error
+    "no user query found in messages". A workspace read whole is in document order (retrieval_plan.py), so there "the
+    last" was the last file by name: the order decides (search_rank.py). left_out gets the labels of the passages left
+    out. Returns (head, tokens freed, passages left out)."""
     head, freed, dropped = list(head), 0, 0
     for hi in range(len(head) - 1, -1, -1):
         text = head[hi].get("content")
@@ -568,11 +632,34 @@ def trim_documents(head: list, over: int) -> tuple:
         for m in reversed(_data_blocks(text)):
             parts = _PASSAGE_START.split(m.group(1))
             while len(parts) > 1 and freed < over:
-                freed += estimate_tokens(parts.pop()) + 1
+                gone = parts.pop(_drop_index(parts, order))
+                freed += estimate_tokens(gone) + 1
                 dropped += 1
+                label = _LABEL.match(gone.lstrip())
+                if left_out is not None and label:
+                    left_out.append(label.group(1))
             text = text[:m.start(1)] + "\n\n".join(parts) + text[m.end(1):]
         head[hi] = dict(head[hi], content=text)
     return head, freed, dropped
+
+
+def _left_out_files(labels: list, order: dict) -> list:
+    from app.services.left_out_notice import files_of  # it imports nothing of this module
+    return files_of(labels, order)
+
+
+def _with_left_out_note(head: list, labels: list, order: dict) -> list:
+    """The model is told which documents it does not see in full (left_out_notice.MODEL_NOTE), right after the last
+    block of documents; the text of the system prompt after the documents stays where it is."""
+    from app.services.left_out_notice import model_note
+    note = model_note(_left_out_files(labels, order))
+    for hi in range(len(head) - 1, -1, -1):
+        text = head[hi].get("content")
+        blocks = _data_blocks(text) if note and isinstance(text, str) else []
+        if blocks:
+            end = blocks[-1].end()
+            return head[:hi] + [dict(head[hi], content=text[:end] + note.rstrip("\n") + text[end:])] + head[hi + 1:]
+    return head
 
 
 def cap_turn_results(history: list, tokens: int) -> list:
@@ -600,7 +687,7 @@ def _turn_tokens(history: list) -> int:
 
 
 def fit_chat_messages(messages: list, window: int, num_predict=None, numbers: dict = None, fresh: int = None,
-                      recent: int = None, keep=(), keep_share: float = None) -> list:
+                      recent: int = None, keep=(), keep_share: float = None, order: dict = None) -> list:
     """messages = [system prompt(s), history..., optional trailing system reminder]: the history made to fit the window.
 
     The leading system messages (the system prompt, the summary of a long chat, notes such as the side questions asked
@@ -620,19 +707,23 @@ def fit_chat_messages(messages: list, window: int, num_predict=None, numbers: di
     # user's letter must not go for them (tests/test_question_first.py).
     uncovered = history if fresh is None else history[max(0, len(history) - max(0, int(fresh))):]
     need = max(_turn_tokens(history) + TURN_ROOM, min(estimate_messages(uncovered), int(int(window) * HISTORY_SHARE)))
-    if budget < need:  # the documents leave the chat too little room: their last passages are left out
-        head, freed, dropped = trim_documents(head, need - budget)
+    left_out = []
+    if budget < need:  # the documents leave the chat too little room: the lowest ranked passages are left out
+        head, freed, dropped = trim_documents(head, need - budget, order, left_out)
         if dropped:
+            head = _with_left_out_note(head, left_out, order or {})
             fixed = estimate_messages(head) + estimate_messages(tail)
             budget = int(window) - fixed - answer_tokens(num_predict) - safety_margin(window)
             logger.warning(f"Chat context: the documents left the chat too little room in window {window}: "
                            f"{dropped} passage(s) left out (~{freed} tokens), history budget now {budget}")
+            logger.debug(f"Chat context: documents left out: {', '.join(_left_out_files(left_out, order or {}))}")
     settled = 0 if fresh is None else max(0, len(history) - max(0, int(fresh)))
     fitted, report = fit_history(history, max(0, budget), recent, keep,
                                  int(window * keep_share) if keep_share else None, settled)
     if numbers is not None:
         n = len(history) if fresh is None else max(0, min(int(fresh), len(history)))
         numbers.update(report, window=int(window), fixed_tokens=fixed, history_tokens=estimate_messages(history),
+                       documents_left_out=_left_out_files(left_out, order or {}),
                        fresh_tokens=estimate_messages(history[len(history) - n:]))
     if report["shortened"] or report["dropped"]:
         logger.info(

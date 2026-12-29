@@ -1,0 +1,131 @@
+{
+ "id": "tr2",
+ "lang": "tr",
+ "font": "serif",
+ "rtl": false,
+ "kind": "tax office letter",
+ "sender": "\u00d6rnekkent Vergi Dairesi",
+ "amount": "2.915,00 TL",
+ "date": "19.02.2027",
+ "deadline": "15.03.2027",
+ "iban": "TR54 0000 1000 0000 0987 6543 21",
+ "phone": "0312 555 01 88",
+ "others": [
+  "VD-4410-2291",
+  "06000",
+  "31.12.2026",
+  "2026"
+ ],
+ "blocks": [
+  [
+   "sender",
+   "\u00d6rnekkent Vergi Dairesi M\u00fcd\u00fcrl\u00fc\u011f\u00fc"
+  ],
+  [
+   "small",
+   "Atat\u00fcrk Caddesi 10 \u00b7 06000 \u00d6rnekkent"
+  ],
+  [
+   "addr",
+   "Say\u0131n\nMehmet \u00d6rnek\nIl\u0131k Sokak 3\n06000 \u00d6rnekkent"
+  ],
+  [
+   "date",
+   "\u00d6rnekkent, 19.02.2027"
+  ],
+  [
+   "subject",
+   "2026 y\u0131l\u0131 gelir vergisi \u00f6deme bildirimi"
+  ],
+  [
+   "kv",
+   "Vergi sicil no: VD-4410-2291"
+  ],
+  [
+   "p",
+   "Say\u0131n Mehmet \u00d6rnek,"
+  ],
+  [
+   "p",
+   "2026 takvim y\u0131l\u0131 gelirleriniz i\u00e7in verdi\u011finiz beyannameye g\u00f6re tahakkuk eden vergi borcunuz a\u015fa\u011f\u0131da g\u00f6sterilmi\u015ftir."
+  ],
+  [
+   "kv",
+   "Tahakkuk eden tutar: 2.915,00 TL"
+  ],
+  [
+   "kv",
+   "Son \u00f6deme g\u00fcn\u00fc: 15.03.2027"
+  ],
+  [
+   "p",
+   "Borcunuzu 15.03.2027 tarihine kadar \u00f6demeniz gerekmektedir. S\u00fcresinde \u00f6denmeyen borca gecikme zamm\u0131 uygulan\u0131r."
+  ],
+  [
+   "kv",
+   "IBAN: TR54 0000 1000 0000 0987 6543 21"
+  ],
+  [
+   "p",
+   "Bilgi i\u00e7in 0312 555 01 88 numaral\u0131 telefondan bize ula\u015fabilirsiniz."
+  ],
+  [
+   "p",
+   "Sayg\u0131lar\u0131m\u0131zla"
+  ],
+  [
+   "p",
+   "Vergi Dairesi M\u00fcd\u00fcrl\u00fc\u011f\u00fc"
+  ]
+ ],
+ "questions": [
+  {
+   "n": 1,
+   "question": "Bu mektup hangi kurumdan ve ne hakk\u0131nda?",
+   "fact": "sender",
+   "accept": [
+    "Vergi Dairesi"
+   ],
+   "also": [
+    "vergi"
+   ]
+  },
+  {
+   "n": 2,
+   "question": "Ne kadar vergi borcum var?",
+   "fact": "amount",
+   "accept": [
+    "2.915,00",
+    "2915,00",
+    "2915.00"
+   ],
+   "also": []
+  },
+  {
+   "n": 3,
+   "question": "Borcu en ge\u00e7 ne zamana kadar \u00f6demeliyim?",
+   "fact": "deadline",
+   "accept": [
+    "15.03.2027",
+    "15 Mart 2027"
+   ],
+   "also": []
+  },
+  {
+   "n": 4,
+   "question": "\u00d6deme yapaca\u011f\u0131m IBAN nedir?",
+   "fact": "iban",
+   "accept": [
+    "TR54 0000 1000 0000 0987 6543 21"
+   ],
+   "also": []
+  },
+  {
+   "n": 5,
+   "question": "2025 y\u0131l\u0131nda ne kadar vergi \u00f6dedim?",
+   "fact": "unanswerable",
+   "accept": null,
+   "also": []
+  }
+ ]
+}

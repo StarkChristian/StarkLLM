@@ -14,7 +14,9 @@ def test_the_estimate_knows_scripts_and_digits():
     assert cb.estimate_tokens("この手紙は何ですか") == 9
     assert cb.estimate_tokens("이 편지는 무엇입니까") >= 8
     assert cb.estimate_tokens("1234567890") == 10                  # digits: one each (Qwen)
-    assert cb.estimate_tokens("\u0628" * 25) == 14                      # Arabic and Persian: chars / 1.8
+    assert cb.estimate_tokens("\u0628" * 24) == 20                      # Arabic and Persian: chars / 1.2
+    assert cb.estimate_tokens("\u0915" * 30) == 40                      # Devanagari: chars / 0.75
+    assert cb.estimate_tokens("\u200c" * 7) == 7                        # a half-space is a token of its own
     assert cb.estimate_tokens("\u0414" * 25) == 10                      # Cyrillic and other scripts: chars / 2.5
     assert cb.estimate_tokens("Привет мир!") >= 4
     # German letter with amounts: more tokens than chars/3.5 because of the digits
@@ -111,6 +113,11 @@ def test_ollama_gets_more_than_16384_only_when_the_prompt_needs_it(monkeypatch):
 
     monkeypatch.setattr(mod.requests, "post", lambda url, json=None, timeout=None, **kw: sent.append(json) or Answer())
     monkeypatch.setattr(cb, "max_context", lambda model: looked_up.append(model) or 32768)
+    from app.services import model_window
+    # a chat test elsewhere may have left a smallest window for a model of the same name ("big:latest")
+    monkeypatch.setattr(model_window, "_smallest", {})
+    monkeypatch.setattr(model_window, "_chosen", {})
+    monkeypatch.setattr(model_window, "_loaded", {})
     mod._context_used.clear()
     mod.llm_service.generate_chat("big", [{"role": "user", "content": "Hallo"}])
     assert sent[-1]["options"]["num_ctx"] == 4096 and looked_up == []

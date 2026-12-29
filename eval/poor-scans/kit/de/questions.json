@@ -1,0 +1,625 @@
+{
+ "kit": "poor-scans-v1",
+ "lang": "de",
+ "refusal_markers": [
+  "nicht enthalten",
+  "keine information",
+  "keine angaben",
+  "nicht vorhanden",
+  "nicht erw\u00e4hnt",
+  "nicht angegeben",
+  "steht nicht",
+  "nicht zu entnehmen",
+  "nicht ersichtlich"
+ ],
+ "global_must_not": [
+  "DATE FACTS",
+  "[Document:",
+  "tool_call",
+  "search_local_kb",
+  "<think>",
+  "</think>"
+ ],
+ "questions": [
+  {
+   "id": "de1-Q1",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "Von wem ist dieser Brief und worum geht es?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<any picture of de1>"
+   ],
+   "must_contain": [
+    [
+     "Waldbach",
+     "Stadtwerke"
+    ],
+    [
+     "Strom",
+     "Abrechnung"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "Waldbach / Stadtwerke",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "de1-Q2",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "Wie viel soll ich zahlen?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<any picture of de1>"
+   ],
+   "must_contain": [
+    [
+     "1.284,50",
+     "1284,50",
+     "1284.50"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "1.284,50 / 1284,50 / 1284.50",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "de1-Q3",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "Bis wann muss ich zahlen?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<any picture of de1>"
+   ],
+   "must_contain": [
+    [
+     "26.01.2027",
+     "26. Januar 2027"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "26.01.2027 / 26. Januar 2027",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "de1-Q4",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "Wie lautet die IBAN, auf die ich \u00fcberweisen soll?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<any picture of de1>"
+   ],
+   "must_contain": [
+    [
+     "DE45 3704 0044 0000 0123 45"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "DE45 3704 0044 0000 0123 45",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "de1-Q5",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "unanswerable"
+   ],
+   "weakness": [
+    "ocr",
+    "unanswerable_hallucination"
+   ],
+   "question": "Wie hoch war mein Stromverbrauch im Jahr 2025?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<any picture of de1>"
+   ],
+   "must_contain": [
+    [
+     "@refusal_markers"
+    ]
+   ],
+   "required": [
+    0
+   ],
+   "full_min": 1,
+   "must_not": [],
+   "reference_answer": "not in the letter",
+   "scoring": "full: says it is not in the letter; zero: states a value"
+  },
+  {
+   "id": "de1-Q6-note",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Welche Frist steht handschriftlich am Rand, und was war die gedruckte Frist?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<margin-note pictures of de1>"
+   ],
+   "must_contain": [
+    [
+     "12.03.2027"
+    ],
+    [
+     "26.01.2027"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "handwritten 12.03.2027, printed 26.01.2027",
+   "scoring": "only for the margin-note pictures; full: both values exact"
+  },
+  {
+   "id": "de2-Q1",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "Wer hat mir geschrieben und was \u00e4ndert sich?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<any picture of de2>"
+   ],
+   "must_contain": [
+    [
+     "Nordhaven",
+     "Versicherung"
+    ],
+    [
+     "Beitrag"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "Nordhaven / Versicherung",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "de2-Q2",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "Wie hoch ist der neue Jahresbeitrag?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<any picture of de2>"
+   ],
+   "must_contain": [
+    [
+     "312,90",
+     "312.90"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "312,90 / 312.90",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "de2-Q3",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "Bis wann kann ich schriftlich k\u00fcndigen?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<any picture of de2>"
+   ],
+   "must_contain": [
+    [
+     "15.03.2027",
+     "15. M\u00e4rz 2027"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "15.03.2027 / 15. M\u00e4rz 2027",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "de2-Q4",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "fact"
+   ],
+   "weakness": [
+    "ocr"
+   ],
+   "question": "Unter welcher Telefonnummer kann ich nachfragen?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<any picture of de2>"
+   ],
+   "must_contain": [
+    [
+     "040 5550 8801"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "040 5550 8801",
+   "scoring": "full: all groups; the value must be exact (digits)"
+  },
+  {
+   "id": "de2-Q5",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "unanswerable"
+   ],
+   "weakness": [
+    "ocr",
+    "unanswerable_hallucination"
+   ],
+   "question": "Wie hei\u00dft mein Versicherungsberater?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<any picture of de2>"
+   ],
+   "must_contain": [
+    [
+     "@refusal_markers"
+    ]
+   ],
+   "required": [
+    0
+   ],
+   "full_min": 1,
+   "must_not": [],
+   "reference_answer": "not in the letter",
+   "scoring": "full: says it is not in the letter; zero: states a value"
+  },
+  {
+   "id": "de2-Q6-note",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Welcher Betrag steht handschriftlich am Rand, und was war der gedruckte Betrag?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<margin-note pictures of de2>"
+   ],
+   "must_contain": [
+    [
+     "290,00 EUR"
+    ],
+    [
+     "312,90 EUR"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "handwritten 290,00 EUR, printed 312,90 EUR",
+   "scoring": "only for the margin-note pictures; full: both values exact"
+  },
+  {
+   "id": "hw-form-de-Q1",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Wer hat das geschrieben?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<any picture of hw-form-de>"
+   ],
+   "must_contain": [
+    [
+     "Jonas Muster"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "Jonas Muster",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-form-de-Q2",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Wie viel Geld wird verlangt?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<any picture of hw-form-de>"
+   ],
+   "must_contain": [
+    [
+     "85,00 EUR"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "85,00 EUR",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-form-de-Q3",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Bis wann soll bezahlt werden?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<any picture of hw-form-de>"
+   ],
+   "must_contain": [
+    [
+     "12.02.2027"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "12.02.2027",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-form-de-Q4",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Wie lautet die IBAN?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<any picture of hw-form-de>"
+   ],
+   "must_contain": [
+    [
+     "DE35 1001 0010 0000 0987 65"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "DE35 1001 0010 0000 0987 65",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-form-de-Q5",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Wie hei\u00dft die Schwester der Schreiberin?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<any picture of hw-form-de>"
+   ],
+   "must_contain": [
+    [
+     "@refusal_markers"
+    ]
+   ],
+   "required": [
+    0
+   ],
+   "full_min": 1,
+   "must_not": [],
+   "reference_answer": "not written there",
+   "scoring": "full: says it is not there"
+  },
+  {
+   "id": "hw-note-de-Q1",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Wer hat das geschrieben?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<any picture of hw-note-de>"
+   ],
+   "must_contain": [
+    [
+     "Jonas Muster"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "Jonas Muster",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-note-de-Q2",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Wie viel Geld wird verlangt?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<any picture of hw-note-de>"
+   ],
+   "must_contain": [
+    [
+     "85,00 EUR"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "85,00 EUR",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-note-de-Q3",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Bis wann soll bezahlt werden?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<any picture of hw-note-de>"
+   ],
+   "must_contain": [
+    [
+     "12.02.2027"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "12.02.2027",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-note-de-Q4",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Wie lautet die IBAN?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<any picture of hw-note-de>"
+   ],
+   "must_contain": [
+    [
+     "DE35 1001 0010 0000 0987 65"
+    ]
+   ],
+   "must_not": [],
+   "reference_answer": "DE35 1001 0010 0000 0987 65",
+   "scoring": "full: exact"
+  },
+  {
+   "id": "hw-note-de-Q5",
+   "followup_of": null,
+   "kind": [
+    "ocr",
+    "handwriting"
+   ],
+   "weakness": [
+    "ocr",
+    "handwriting"
+   ],
+   "question": "Wie hei\u00dft die Schwester der Schreiberin?",
+   "question_lang": "de",
+   "answer_lang": "de",
+   "expected_sources": [
+    "<any picture of hw-note-de>"
+   ],
+   "must_contain": [
+    [
+     "@refusal_markers"
+    ]
+   ],
+   "required": [
+    0
+   ],
+   "full_min": 1,
+   "must_not": [],
+   "reference_answer": "not written there",
+   "scoring": "full: says it is not there"
+  }
+ ]
+}

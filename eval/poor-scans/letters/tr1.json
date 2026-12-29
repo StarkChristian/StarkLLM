@@ -1,0 +1,132 @@
+{
+ "id": "tr1",
+ "lang": "tr",
+ "font": "sans",
+ "rtl": false,
+ "kind": "mobile bill",
+ "sender": "Mavi Dalga Telekom A.\u015e.",
+ "amount": "642,30 TL",
+ "date": "08.01.2027",
+ "deadline": "22.01.2027",
+ "iban": "TR40 0006 1000 0000 0123 4567 89",
+ "phone": "0850 555 01 42",
+ "others": [
+  "MD-902-4417",
+  "34000",
+  "71,70",
+  "31.12.2026",
+  "01.12.2026"
+ ],
+ "blocks": [
+  [
+   "sender",
+   "Mavi Dalga Telekom A.\u015e."
+  ],
+  [
+   "small",
+   "M\u00fc\u015fteri Hizmetleri \u00b7 \u00c7i\u00e7ek Sokak 4 \u00b7 34000 \u00d6rnekkent"
+  ],
+  [
+   "addr",
+   "Say\u0131n\nAy\u015fe \u00d6rnek\nG\u00fcl Mahallesi 12\n34000 \u00d6rnekkent"
+  ],
+  [
+   "date",
+   "\u00d6rnekkent, 08.01.2027"
+  ],
+  [
+   "subject",
+   "Aral\u0131k 2026 d\u00f6nemi fatura bildirimi"
+  ],
+  [
+   "kv",
+   "M\u00fc\u015fteri numaras\u0131: MD-902-4417"
+  ],
+  [
+   "p",
+   "Say\u0131n Ay\u015fe \u00d6rnek,"
+  ],
+  [
+   "p",
+   "01.12.2026 - 31.12.2026 d\u00f6nemi i\u00e7in faturan\u0131z d\u00fczenlenmi\u015ftir. Faturan\u0131za konu olan tutar a\u015fa\u011f\u0131dad\u0131r; bu tutara ayl\u0131k 71,70 TL tarife \u00fccreti dahildir."
+  ],
+  [
+   "kv",
+   "\u00d6denecek tutar: 642,30 TL"
+  ],
+  [
+   "kv",
+   "Son \u00f6deme tarihi: 22.01.2027"
+  ],
+  [
+   "p",
+   "\u00d6demenizi 22.01.2027 tarihine kadar banka havalesi ile yapman\u0131z\u0131 rica ederiz. Gecikmeli \u00f6demelerde gecikme faizi uygulan\u0131r."
+  ],
+  [
+   "kv",
+   "IBAN: TR40 0006 1000 0000 0123 4567 89"
+  ],
+  [
+   "p",
+   "Sorular\u0131n\u0131z i\u00e7in 0850 555 01 42 numaral\u0131 m\u00fc\u015fteri hatt\u0131m\u0131z\u0131 arayabilirsiniz."
+  ],
+  [
+   "p",
+   "Sayg\u0131lar\u0131m\u0131zla"
+  ],
+  [
+   "p",
+   "Mavi Dalga Telekom M\u00fc\u015fteri Hizmetleri"
+  ]
+ ],
+ "questions": [
+  {
+   "n": 1,
+   "question": "Bu mektubu kim g\u00f6nderdi ve konusu ne?",
+   "fact": "sender",
+   "accept": [
+    "Mavi Dalga",
+    "Telekom"
+   ],
+   "also": [
+    "fatura"
+   ]
+  },
+  {
+   "n": 2,
+   "question": "Ne kadar \u00f6demem gerekiyor?",
+   "fact": "amount",
+   "accept": [
+    "642,30",
+    "642.30"
+   ],
+   "also": []
+  },
+  {
+   "n": 3,
+   "question": "Son \u00f6deme tarihi ne zaman?",
+   "fact": "deadline",
+   "accept": [
+    "22.01.2027",
+    "22 Ocak 2027"
+   ],
+   "also": []
+  },
+  {
+   "n": 4,
+   "question": "M\u00fc\u015fteri hizmetleri telefon numaras\u0131 nedir?",
+   "fact": "phone",
+   "accept": [
+    "0850 555 01 42"
+   ],
+   "also": []
+  },
+  {
+   "n": 5,
+   "question": "Ge\u00e7en y\u0131l ka\u00e7 GB internet kulland\u0131m?",
+   "fact": "unanswerable",
+   "accept": null,
+   "also": []
+  }
+ ]
+}

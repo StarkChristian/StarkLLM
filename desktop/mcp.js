@@ -15,7 +15,10 @@ const { getShared } = require('./netguard');
 const { featureOn } = require('./platform-features');
 const n8n = require('./n8n');
 const toolArgs = require('./tool-args');
+const argRules = require('./arg-rules');
+const resultRules = require('./result-rules');
 const fileSearch = require('./file-search-core'); // StarkLLM's own reading tool of a Files connection
+const safePath = require('./safe-path'); // paths on another computer are refused as text
 
 const MAX_SERVERS = 24;
 const connections = new Map(); // server id -> { conn, tools, raw, server, error }
@@ -171,7 +174,7 @@ async function start(entry) {
       const { pinnedFetch } = require('./pinned-https');
       base = pinnedFetch({ pin: entry.tlsPin || '', onPin: (fp) => updateServer(entry.id, (s) => ({ ...s, tlsPin: fp })) });
     }
-    const purpose = entry.allowLan ? `A connection on the home network: ${entry.name}` : 'A tool server (MCP) on this PC';
+    const purpose = entry.allowLan ? `A connection on the home network: ${entry.name}` : 'A tool server (MCP) on this computer';
     conn = new client.HttpConnection({ url: entry.url, allowLan: Boolean(entry.allowLan), headers, fetchFn: getShared().wrapFetch(base, 'mcp', purpose) });
   } else {
     const launch = entry.kind && entry.kind !== 'manual' ? resolveLaunch(entry) : null;
@@ -210,7 +213,7 @@ async function start(entry) {
     let why = String(e.message || e);
     if (client.blockedByWindows(`${why}\n${conn.stderr || ''}`)) {
       log(`MCP server ${entry.name}: blocked by Windows: ${why}`);
-      why = t('Windows blocked a program file of this connection. Smart App Control or another rule on this PC does not allow it. Remove the connection and add it again; if that does not help, please report it on the StarkLLM page on GitHub.');
+      why = t('Windows blocked a program file of this connection. Smart App Control or another rule on this computer does not allow it. Remove the connection and add it again; if that does not help, please report it on the StarkLLM page on GitHub.');
     }
     connections.set(entry.id, { conn: null, tools: [], raw: [], server: null, error: why.slice(0, 400) });
     throw why === String(e.message || e) ? e : new Error(why);
@@ -223,7 +226,7 @@ function view() {
     const tools = ((c && c.tools) || []).map((t) => ({ ...t, tier: toolTier(s, t.name), locked: toolLocked(s, t.name) }));
     return {
       id: s.id, name: s.name, transport: s.transport, kind: s.kind || 'manual', catalogId: s.catalogId || '', command: s.command || '', args: s.args || [], url: s.url || '',
-      envNames: Object.keys(s.env || {}), enabledTools: fileSearch.enabledNames(s), readOnly: Boolean(s.readOnly), allowLan: Boolean(s.allowLan),
+      envNames: Object.keys(s.env || {}), enabledTools: fileSearch.enabledNames(s), readOnly: Boolean(s.readOnly), allowLan: Boolean(s.allowLan), onInternet: Boolean(s.onInternet),
       changedTools: s.changedTools || [], secretNames: Object.keys(s.secretRefs || {}),
       needsFolder: Boolean(folders && folders.missing(s)),
       running: Boolean(c && c.conn), error: (c && c.error) || '', tools, server: (c && c.server) || null,
@@ -378,6 +381,22 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     const fill = core.fillToolArgs(toolSchema(l), core.confirmArg(toolSchema(l), args, { tier, rules: s.rules }), roots);
     args = fill.args;
     const base = { server: s.name, serverId: s.id, tool: p.tool, tier, args };
+    // a path on another computer or a device (\\host\share, //host/x, \\?\UNC, file://host/x) is not given to any
+    // connection, unless it lies in a folder the user chose: opening it would sign in to that computer (safe-path.js)
+    const elsewhere = safePath.otherPlaceArgs(args, roots);
+    if (elsewhere.length) {
+      policy.audit({ ...base, outcome: 'invalid', error: `path on another computer: ${elsewhere.join(', ')}` });
+      return { ok: true, result: `Error: ${elsewhere.join(', ')} names a path on another computer or a device. Only files on this computer, inside the folders chosen for this connection, can be used. Nothing was done.`, tier, invalid: true, filled: fill.filled };
+    }
+    // an argument with a rule of the catalog (arg-rules.js): only a file inside the chosen folders, handed over as the real
+    // path that was checked; before the question below, so the dialog shows what the server will get
+    const ruled = await argRules.applyArgRules(s.rules && s.rules.argRules, p.tool, args, roots);
+    if (ruled.refused.length) {
+      policy.audit({ ...base, outcome: 'invalid', error: `argument rule: ${ruled.refused.map((x) => `${x.arg} ${x.why}`).join(', ')}` });
+      return { ok: true, result: argRules.refusedText(p.tool, ruled.refused, roots), tier, invalid: true, filled: fill.filled };
+    }
+    args = ruled.args;
+    base.args = args;
     // the page's yes is enough for reading and writing; a tool that can run programs, send or delete runs only after the
     // yes in a dialog of the main process, which shows exactly these arguments (the page cannot answer it)
     const given = { confirmed: a.confirmed === true, checked: a.checked === true };
@@ -424,6 +443,10 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
       const { text, isError } = own ? client.ownResult(await fileSearch.search(roots, args)) : await client.callTool(c.conn, p.tool, args);
       policy.audit({ ...base, resultBytes: Buffer.byteLength(text, 'utf8'), ms: Date.now() - t0, auto: auth.auto, ...(isError ? { outcome: 'error', error: text.slice(client.TOOL_ERROR.length).trim() } : {}) });
       policy.noteResult({ chatId: a.chatId, untrusted: untrustedOutput(s, p.tool), server: s.name, serverId: s.id, tool: p.tool });
+      // a document without text (a scan) is not "empty": the assistant gets a note instead (result-rules.js)
+      if (!isError && resultRules.nearlyEmpty(s.rules && s.rules.emptyResult, p.tool, text)) {
+        return { ok: true, result: resultRules.emptyNote(), tier, filled: fill.filled, noText: true };
+      }
       return { ok: true, result: text, tier, filled: fill.filled, ...(isError ? { toolError: true } : {}) };
     } catch (e) {
       policy.audit({ ...base, outcome: 'error', error: e.message, ms: Date.now() - t0 });

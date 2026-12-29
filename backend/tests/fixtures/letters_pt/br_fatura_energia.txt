@@ -1,0 +1,23 @@
+Luz do Vale Energia S.A.
+Rua do Comércio, 300 - Centro
+CEP 80010-200 Vale Verde - PR
+
+Sra. Marina Exemplo
+Rua das Acácias, 45, apto 12
+CEP 80020-110 Vale Verde - PR
+
+Fatura de energia elétrica
+
+Número do cliente: 7001234-5
+Número da fatura: FT-2026-120455
+Data de emissão: 20/12/2026
+Mês de referência: dezembro de 2026
+
+Consumo no período: 182 kWh
+Tarifa: R$ 0,82 por kWh
+
+Total a pagar: R$ 149,24
+Vencimento: 10/01/2027
+
+Se a senhora já pagou esta fatura, desconsidere este aviso.
+Dúvidas: ligue para 0800 000 0000, todos os dias.

@@ -61,6 +61,9 @@ LOCAL_WEEKDAYS = {
     "French": "lundi mardi mercredi jeudi vendredi samedi dimanche",
     "Spanish": "lunes martes mi\u00e9rcoles jueves viernes s\u00e1bado domingo",
     "Italian": "luned\u00ec marted\u00ec mercoled\u00ec gioved\u00ec venerd\u00ec sabato domenica",
+    "Portuguese": "segunda-feira ter\u00e7a-feira quarta-feira quinta-feira sexta-feira s\u00e1bado domingo",
+    "Russian": "\u043f\u043e\u043d\u0435\u0434\u0435\u043b\u044c\u043d\u0438\u043a \u0432\u0442\u043e\u0440\u043d\u0438\u043a \u0441\u0440\u0435\u0434\u0430 \u0447\u0435\u0442\u0432\u0435\u0440\u0433 \u043f\u044f\u0442\u043d\u0438\u0446\u0430 \u0441\u0443\u0431\u0431\u043e\u0442\u0430 \u0432\u043e\u0441\u043a\u0440\u0435\u0441\u0435\u043d\u044c\u0435",
+    "Hindi": "सोमवार मंगलवार बुधवार गुरुवार शुक्रवार शनिवार रविवार",
     "Turkish": "Pazartesi Sal\u0131 \u00c7ar\u015famba Per\u015fembe Cuma Cumartesi Pazar",
     "Chinese": "\u661f\u671f\u4e00 \u661f\u671f\u4e8c \u661f\u671f\u4e09 \u661f\u671f\u56db \u661f\u671f\u4e94 "
                "\u661f\u671f\u516d \u661f\u671f\u65e5",
@@ -70,6 +73,14 @@ LOCAL_WEEKDAYS = {
               "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621 \u0627\u0644\u062e\u0645\u064a\u0633 "
               "\u0627\u0644\u062c\u0645\u0639\u0629 \u0627\u0644\u0633\u0628\u062a \u0627\u0644\u0623\u062d\u062f",
 }
+# Indonesian, apart from LOCAL_WEEKDAYS: whoever reads those names as plain words in any text (date_check, summary_tidy)
+# would take the Turkish "senin" (your) for Monday and "minggu" (week) for Sunday; date_check reads them by its own rule
+ID_WEEKDAYS = "Senin Selasa Rabu Kamis Jumat Sabtu Minggu"
+
+
+def local_names(language: Optional[str]) -> List[str]:
+    """The seven weekday names of a language by its English name ("German", "Indonesian"), [] when it has none here."""
+    return (ID_WEEKDAYS if language == "Indonesian" else LOCAL_WEEKDAYS.get(language or "") or "").split()
 LOCAL_RULE = "- WEEKDAYS: write a weekday only as the list below gives it for its date, never translate or work it out.\n"
 
 
@@ -105,7 +116,8 @@ def months_for(dates: Iterable[date], today: date) -> List[tuple]:
 def month_block(year: int, month: int) -> str:
     """One month, one line per weekday: "Monday: 2, 9, 16, 23, 30"."""
     days = calendar.monthrange(year, month)[1]
-    lines = [f"{calendar.month_name[month]} {year}:"]
+    # "month" before the name: "..., 27" + a new line + "January 2027:" was read as the date 27 January 2027
+    lines = [f"month {calendar.month_name[month]} {year}:"]
     for wd, name in enumerate(WEEKDAYS):
         numbers = [str(d) for d in range(1, days + 1) if date(year, month, d).weekday() == wd]
         lines.append(f"  {name}: {', '.join(numbers)}")
@@ -145,9 +157,9 @@ def _from_today(d: date, today: date) -> str:
     return f"in {days} days" if days > 0 else f"{-days} days ago"
 
 
-def _solar_line(d: date, today: date, names: List[str]) -> str:
+def _solar_line(d: date, today: date, names: List[str], relative: bool = True) -> str:
     """One day for a Persian answer: "- <weekday> 1 Dey 1405 (22 <December> 2026) = Tuesday, 22 December 2026, in 9 days"
-    (Persian words), today as "- today: ..."."""
+    (Persian words), today as "- today: ...". relative: False leaves out "in 9 days"."""
     from app.services.locale_rules import gregorian_to_jalali
     jy, jm, jd = gregorian_to_jalali(d)
     persian = (f"{names[d.weekday()]} {jd} {date_facts.PERSIAN_MONTHS[jm - 1]} {jy} "
@@ -155,7 +167,7 @@ def _solar_line(d: date, today: date, names: List[str]) -> str:
     english = f"{WEEKDAYS[d.weekday()]}, {d.day} {calendar.month_name[d.month]} {d.year}"
     if d == today:
         return f"- today: {persian} = {english}"
-    return f"- {persian} = {english}, {_from_today(d, today)}"
+    return f"- {persian} = {english}" + (f", {_from_today(d, today)}" if relative else "")
 
 
 def _asks_islamic(question: Optional[str]) -> bool:
@@ -181,7 +193,7 @@ def solar_dates(today: date, *texts: Optional[str]) -> str:
     if wished and language_of(question or "") not in wished:
         return ""
     solar = date_facts.calendar_of(question or "", "") == "solar"
-    names = _persian_weekdays() if solar else (LOCAL_WEEKDAYS.get(language_of(question or "") or "") or "").split()
+    names = _persian_weekdays() if solar else local_names(language_of(question or ""))
     if not names and language_of(question or "") == "English" and _asks_weekday(question):
         names = list(WEEKDAYS)  # #633: the weekday asked for, from the list (en Q11/Q15 got it wrong from the CALENDAR)
     if len(names) != 7:
@@ -189,10 +201,14 @@ def solar_dates(today: date, *texts: Optional[str]) -> str:
     found = [today] + date_facts.dates_in(question or "")  # the user's own dates also when they are far away
     found += [d for t in texts for d in date_facts.dates_in(t or "") if abs((d - today).days) <= FAR]
     islamic = _asks_islamic(question)
+    # a question that counts the days between two of its dates (a line "- from <day> to <day>: N days" in the DATE
+    # FACTS): no "in N days" from today beside its dates. Topol, 2.9.0-beta.1 (23 Dec 2026, gemma3:4b): "from 20 Bahman
+    # 1405 to 15 Farvardin 1406, how many days?" was answered with 102, the "in 102 days" of the second date, not 54
+    relative = not re.search(r"^- from (?!today)", "\n".join(t or "" for t in texts), re.M)
     lines = []
     for d in list(dict.fromkeys(found))[:MAX_SOLAR_DATES]:
         if solar:
-            lines.append(_solar_line(d, today, names) + (f" = {date_facts.say(d, 'islamic')}" if islamic else ""))
+            lines.append(_solar_line(d, today, names, relative) + (f" = {date_facts.say(d, 'islamic')}" if islamic else ""))
             continue
         line = f"- {d.day} {calendar.month_name[d.month]} {d.year} = {names[d.weekday()]}" + (f" = {date_facts.say(d, 'islamic')}" if islamic else "")
         lines.append(line + (" (today)" if d == today else ""))

@@ -1,10 +1,12 @@
 import React, { useState, useRef, useLayoutEffect } from 'react';
 import styles from './InputBar.module.css';
-import { Mic, Send, Square, Loader, Settings, Cloud, Compass, TerminalSquare, ImagePlus, Columns2, X, Globe, Database } from 'lucide-react';
+import { Mic, Send, Square, Loader, Settings, Cloud, Compass, TerminalSquare, ImagePlus, Columns2, X, Globe, Database, AudioLines } from 'lucide-react';
 import PromptTemplateModal from './PromptTemplateModal';
 import AddMenu from './AddMenu';
 import ModeChips from './ModeChips';
 import DictationNotes from './DictationNotes';
+import LiveTranscript from './LiveTranscript';
+import HintButton from './HoverHint';
 import NoticeQuestion from './NoticeQuestion';
 import { useToast } from './Toast';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
@@ -19,9 +21,14 @@ import { useDraft } from '../hooks/useDraft';
 import { draftKey } from '../utils/drafts';
 import { workingText } from '../utils/dictation';
 import useDictation from '../hooks/useDictation';
+import useTalkMode from '../hooks/useTalkMode';
+import TalkPanel from './TalkPanel';
 
-export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings }) {
+export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, cloudModel = false, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings, messages = [] }) {
   const toast = useToast();
+  // Talk mode: speak and hear the answer (TalkPanel.jsx)
+  const [talking, setTalking] = useState(false);
+  const talk = useTalkMode({ token, workspaceId: activeWorkspace?.id, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast });
   const terminalOff = terminalToggle(privacyLevel, t); // Confidential: the terminal chip is off, with the reason
   // what is typed and the image of the next question, kept per chat until it is sent (utils/drafts.js); the image
   // (docs/roadmap-2026-12.md, R2): { file, url }, pasted or chosen with the image button
@@ -31,6 +38,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   // the picker of the second model is a mode of the chat (App.jsx): a new chat closes it (§54)
   const setComparePicking = onSetComparePicking;
   const [installedModels, setInstalledModels] = useState([]);
+  const [modelPlaces, setModelPlaces] = useState({});   // where each of them runs (utils/modelPlace.js)
   const openComparePicker = async () => {
     setComparePicking(true);
     try {
@@ -38,6 +46,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
       const j = await res.json();
       // chat models only: no embedding models
       setInstalledModels((j.models || []).filter(m => !/embed|bge-|nomic|clip/i.test(m)));
+      setModelPlaces(j.places || {});
     } catch {
       setInstalledModels([]);
     }
@@ -45,7 +54,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   const fileInputRef = useRef(null);
   const imageInputRef = useRef(null);
   const textareaRef = useRef(null);
-  const { isRecording, isTranscribing, duration: recordingDuration, toggleRecording, cancelRecording, dictationSent, lookForModel, notes: dictationNotes } =
+  const { isRecording, isTranscribing, duration: recordingDuration, toggleRecording, cancelRecording, dictationSent, lookForModel, live: liveWords, notes: dictationNotes } =
     useDictation({ token, workspaceId: activeWorkspace?.id, chat: draftKey(activeWorkspace?.id, chatId), textNow, setText, textareaRef });
   // more than one line in the message box: the pill shape softens to rounded corners
   const [multiline, setMultiline] = useState(false);
@@ -220,7 +229,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   }
   if (onSetCompareModel) {
     modes.compare = { icon: <Columns2 size={18} />, label: t('Compare models'), checked: Boolean(compareModel || comparePicking),
-      description: t('Ask a second model on this PC and see both answers.'),
+      description: t('Ask a second model on this computer and see both answers.'),
       action: () => { if (compareModel || comparePicking) { onSetCompareModel(''); setComparePicking(false); } else openComparePicker(); } };
   }
   if (webTaskAvailable && onChooseTerminalFolder && terminalEnabled()) {
@@ -242,6 +251,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
 
   return (
     <div className={styles.container}>
+      {talking && <TalkPanel talk={talk} onClose={() => setTalking(false)} />}
       {cloudHost && (
         <div className={styles.aboveBox}>
           <button
@@ -256,10 +266,26 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
         </div>
       )}
 
+      {/* the chat's model is one of Ollama's cloud models: the same line as for an online AI provider */}
+      {!cloudHost && cloudModel && (
+        <div className={styles.aboveBox}>
+          <button
+            type="button"
+            className={styles.cloudBadge}
+            onClick={onOpenSettings}
+            title={t("Runs on Ollama's servers, not on this computer")}
+            data-testid="cloud-model-badge"
+          >
+            <Cloud size={14} />
+            {t('Cloud: {host} receives your question and document passages', { host: 'ollama.com' })}
+          </button>
+        </div>
+      )}
+
       {pendingImage && (
         <div className={styles.imageChip} role="status">
           <img src={pendingImage.url} alt="" />
-          <span>{t('The image goes with your question to a vision model on this PC.')}</span>
+          <span>{t('The image goes with your question to a vision model on this computer.')}</span>
           <button type="button" onClick={clearImage} title={t('Remove the image')} aria-label={t('Remove the image')}><X size={14} /></button>
         </div>
       )}
@@ -273,11 +299,12 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
         </div>
       )}
       <DictationNotes {...dictationNotes} />
+      <LiveTranscript live={liveWords} />
       <NoticeQuestion chatId={chatId} />
       <div className={`${styles.inputWrapper} ${multiline ? styles.multiline : ''}`}>
         <ModeChips
           useWebTask={useWebTask} onToggleWebTask={onToggleWebTask}
-          compareModel={compareModel} onSetCompareModel={onSetCompareModel} comparePicking={comparePicking} setComparePicking={setComparePicking} installedModels={installedModels}
+          compareModel={compareModel} onSetCompareModel={onSetCompareModel} comparePicking={comparePicking} setComparePicking={setComparePicking} installedModels={installedModels} modelPlaces={modelPlaces}
           useTerminal={useTerminal} terminalFolder={terminalFolder}
           onClearTerminalFolder={() => { onClearTerminalFolder(); if (useTerminal) onToggleTerminal(); }}
         />
@@ -344,74 +371,84 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
             tour={webTaskAvailable ? 'web-tasks' : undefined}
           />
           {/* the two sources of the answer: small switches whose words never change, the knob shows on or off */}
-          <button
+          {/* every button of the box explains itself when pointed at, reached with Tab or pressed long (HoverHint.jsx) */}
+          <HintButton
             id="kb-toggle-btn"
-            type="button"
             role="switch"
             aria-checked={Boolean(useKb)}
             className={styles.switch}
             onClick={onToggleKb}
-            title={t('Search the Knowledge Base folders for the answer')}
+            name={t('Knowledge Base')}
+            text={t('When this is on, StarkLLM looks for the answer in the documents of your Knowledge Base.')}
           >
             <Database size={15} aria-hidden="true" className={styles.switchIcon} />
             <span className={styles.track} aria-hidden="true"><span className={styles.knob} /></span>
             <span className={styles.switchLabel}>{t('Knowledge Base')}</span>
-          </button>
+          </HintButton>
           {useKb && (
-            <button
-              type="button"
+            <HintButton
               className={`${styles.kbGear} ${kbScope.none ? styles.kbGearWarn : ''}`}
               onClick={onOpenKbSettings}
-              aria-label={t('Configure Workspace Knowledge Base filters')}
-              title={`${t('Configure Workspace Knowledge Base filters')}\n${kbScope.text}`}
+              name={t('Configure Workspace Knowledge Base filters')}
+              text={kbScope.text}
             >
               <Settings size={15} aria-hidden="true" />
               {kbScope.none && <span className={styles.kbGearText}>{kbScope.text}</span>}
-            </button>
+            </HintButton>
           )}
-          <button
-            type="button"
+          {/* switched off (fully offline) a button gets no pointer events: the browser's own text says why */}
+          <HintButton
             role="switch"
             aria-checked={Boolean(useWebSearch)}
             className={styles.switch}
             onClick={onToggleWebSearch}
             disabled={offline}
             aria-description={webOff.reason || undefined}
-            title={offline ? webOff.reason : t('Search the web for the answer')}
+            title={offline ? webOff.reason : undefined}
+            name={t('Web Search')}
+            text={t('When this is on, StarkLLM searches the web for the answer. Your question goes to the search service.')}
           >
             <Globe size={15} aria-hidden="true" className={styles.switchIcon} />
             <span className={styles.track} aria-hidden="true"><span className={styles.knob} /></span>
             <span className={styles.switchLabel}>{t('Web Search')}</span>
-          </button>
+          </HintButton>
           <span className={styles.grow} />
           <div className={styles.actions}>
+            <HintButton
+              className={`${styles.iconBtn} ${talking ? styles.recordingBtn : ''}`}
+              onClick={() => { if (!talking && (isRecording || isTranscribing)) cancelRecording(); setTalking(!talking); }}   // one microphone at a time
+              aria-expanded={talking}
+              name={t('Talk')}
+              text={t('Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.')}
+            >
+              <AudioLines size={22} />
+            </HintButton>
             {(isRecording || isTranscribing) && (
-              <button type="button" className={styles.iconBtn} onClick={cancelRecording} title={t('Cancel recording')} aria-label={t('Cancel recording')}>
+              <HintButton className={styles.iconBtn} onClick={cancelRecording} name={t('Cancel recording')}>
                 <X size={20} />
-              </button>
+              </HintButton>
             )}
             {/* while recording, the button says "Stop" in words (2.5.0 acceptance test: a tester recorded 35 s before
                 finding how to end it) */}
-            <button
-              type="button"
+            <HintButton
               className={`${styles.iconBtn} ${isRecording ? styles.recordingBtn : ''}`}
               onPointerEnter={lookForModel} onFocus={lookForModel} onClick={toggleRecording}
-              disabled={isTranscribing}
-              title={isRecording ? t('Stop recording') : t('Record voice message')}
-              aria-label={isRecording ? t('Stop recording') : t('Record voice message')}
+              disabled={isTranscribing || talking}
+              name={isRecording ? t('Stop recording') : t('Record voice message')}
+              text={isRecording ? undefined : t('Speak instead of typing. StarkLLM writes your words into the message box.')}
             >
               {isRecording ? (
                 <><Square size={18} color="red" fill="red" /><span className={styles.recordingStopLabel}>{t('Stop')}</span></>
               ) : <Mic size={22} />}
-            </button>
+            </HintButton>
             {isGenerating ? (
-              <button className={`${styles.iconBtn} ${styles.stopBtn}`} onClick={pressSendOrStop} title={t('Stop generating')} aria-label={t('Stop generating')}>
+              <HintButton className={`${styles.iconBtn} ${styles.stopBtn}`} onClick={pressSendOrStop} name={t('Stop generating')} text={t('Stops the answer that is being written.')}>
                 <Square size={18} />
-              </button>
+              </HintButton>
             ) : (
-              <button className={`${styles.iconBtn} ${styles.sendBtn}`} onClick={pressSendOrStop} title={t('Send message')} aria-label={t('Send message')}>
+              <HintButton className={`${styles.iconBtn} ${styles.sendBtn}`} onClick={pressSendOrStop} name={t('Send message')} text={t('Sends your message. The Enter key does the same.')}>
                 <Send size={20} />
-              </button>
+              </HintButton>
             )}
           </div>
         </div>
@@ -423,7 +460,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
       )}
       {useWebTask && (
         <p className={styles.onlineNote} role="status">
-          {t('StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before buying, booking or sending anything.')}
+          {t('StarkLLM opens its own browser, Lucy by StarkLLM, and works on websites. It asks you before booking or sending anything. Paying, buying, money transfers and signing in are always your own steps: the task stops when it recognizes one.')}
           {webTaskBridge() && webTaskBridge().openBrowser && (
             <button
               type="button"
@@ -459,7 +496,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
       {/* EU AI Act, Article 50(1): always visible under the message box, so every chat makes clear it is an AI */}
       <div className={styles.aiNote} role="note">
         <img src="/lucy-avatar.svg" alt="" width="14" height="14" aria-hidden="true" draggable="false" />
-        <span>{t('AI assistant: answers are generated by AI and can contain mistakes.')}</span>
+        <span>{t('You are talking to an AI, not to a person. Answers can contain mistakes.')}</span>
       </div>
 
       <PromptTemplateModal 

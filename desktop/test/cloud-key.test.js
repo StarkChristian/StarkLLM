@@ -145,7 +145,7 @@ test('the bridge of the page has no way to read a key; the app uses the key stor
   }
   const main = read('main.js');
   assert.match(main, /registerCloudKey\(ipcMain, \{ fromApp: fromAppPage/);
-  assert.match(main, /new CloudKeys\(\{ dir: path\.join\(app\.getPath\('userData'\), 'protection'\), keyStore: createSafeStorageKeyStore\(safeStorage\), file \}\)/);
+  assert.match(main, /new CloudKeys\(\{ dir: path\.join\(app\.getPath\('userData'\), 'protection'\), keyStore: keychain\.keyStore\(\), file \}\)/);
   for (const key of ['cloudKey', 'searchKey']) for (const what of ['pending', 'end']) assert.ok(main.includes(`${key}().${what}()`), `${key} ${what}`);
   assert.match(main, /for \(const key of \[cloudKey, searchKey\]\) key\(\)\.tidy\(\)/);
 });
@@ -167,6 +167,9 @@ test('the key of a search service has its own file, its own endpoints and its ow
   assert.equal(sent.path, '/api/v1/search-key/internal/set');
   assert.deepEqual(sent.value, { user: 1, name: 'anna', address: 'brave', key: KEY });
   assert.ok(purposes.every((p) => /search service/.test(p)));
+  // the purposes stand in the list of connections: they say "computer", never "PC"
+  assert.ok(purposes.includes('The key of the search service for the engine on this computer'));
+  assert.ok(purposes.every((p) => !/\bPC\b/.test(p)));
   const raw = fs.readFileSync(path.join(dir, 'search-keys.json'), 'utf8');
   for (const form of [KEY, Buffer.from(KEY).toString('base64')]) assert.ok(!raw.includes(form));
   await handlers['search-key:remove']({}, 'session-anna');

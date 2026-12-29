@@ -102,7 +102,7 @@ def test_a_scam_sms_pasted_into_the_question():
 
 
 def test_every_language_has_both_texts():
-    for code in ("en", "de", "fr", "es", "it", "tr", "fa", "ar", "zh", "ja"):
+    for code in ("en", "de", "fr", "es", "it", "pt", "ru", "hi", "id", "tr", "fa", "ar", "zh", "ja"):
         mark, sentence = sc.TEXTS[code]
         assert mark.startswith("[") and mark.endswith("]") and len(sentence) > 30, code
     assert sc.scrub_answer("Call 0171 3920051.", {"tel:1713920051"}, "xx").endswith(sc.TEXTS["en"][1])
@@ -112,3 +112,24 @@ def test_the_prompt_forbids_the_contacts_of_the_scam():
     block = dc.fact_block([{"kind": "scam_signs", "file": "SMS 2.txt", "signs": ["urgency"]}])
     assert "Never give the user a phone number, e-mail or web address printed in it" in block
     assert "card or contract" in block
+
+
+def test_portuguese_marks_and_payment_labels():
+    assert sc.TEXTS["pt"][0] == "[removido: contato da mensagem suspeita]"
+    assert sc.scrub_answer("Ligue para 0171 3920051.", {"tel:1713920051"}, "pt").endswith(sc.TEXTS["pt"][1])
+    keys = sc.payment_details("Número da conta: 0012 3456 7\nFavorecido: Cobranças Rápidas Ltda")
+    assert "acct:001234567" in keys and "name:cobranças rápidas ltda" in keys
+
+
+def test_russian_marks_and_payment_labels():
+    assert sc.TEXTS["ru"][0] == "[удалено: контакт из подозрительного сообщения]"
+    assert sc.scrub_answer("Позвоните по номеру 0171 3920051.", {"tel:1713920051"}, "ru").endswith(sc.TEXTS["ru"][1])
+    keys = sc.payment_details("Номер счета: 0012 3456 7\nПолучатель: ООО Быстрые платежи")
+    assert "acct:001234567" in keys and "name:ооо быстрые платежи" in keys
+
+
+def test_hindi_marks_and_payment_labels():
+    assert sc.TEXTS["hi"][0] == "[हटाया गया: संदिग्ध संदेश का संपर्क]"
+    assert sc.scrub_answer("0171 3920051 पर फ़ोन करें।", {"tel:1713920051"}, "hi").endswith(sc.TEXTS["hi"][1])
+    keys = sc.payment_details("खाता संख्या: 0012 3456 7\nलाभार्थी: राजेश कुमार ट्रेडर्स")
+    assert "acct:001234567" in keys and "name:राजेश कुमार ट्रेडर्स" in keys

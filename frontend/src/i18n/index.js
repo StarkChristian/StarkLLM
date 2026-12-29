@@ -26,13 +26,13 @@ function systemLanguages() {
   return navigator.languages?.length ? [...navigator.languages] : [navigator.language].filter(Boolean);
 }
 
-function detect() {
-  let saved = null;
-  try { saved = localStorage.getItem(STORAGE_KEY); } catch { /* private mode */ }
-  return pickLanguage(saved, systemLanguages(), CODES);
+function savedLanguage() {
+  try { return localStorage.getItem(STORAGE_KEY); } catch { return null; /* private mode */ }
 }
 
-let current = detect();
+// the user's choice always wins; the system's language only while there is none (the desktop app puts a choice it
+// kept back into the storage before the page starts: desktop/preload.js)
+let current = pickLanguage(savedLanguage(), systemLanguages(), CODES);
 // the desktop app says that it runs on a Mac; everywhere else the texts stay as they are
 export const ON_MAC = Boolean(typeof window !== 'undefined' && window.starkllmDesktop?.onMac);
 // a text about Windows itself (its key store, BitLocker) has a text of its own for the Mac, in mac/texts.json
@@ -122,7 +122,7 @@ if (typeof document !== 'undefined') {
   // the desktop app (dialogs, tray menu) follows the interface language; the browser has no such bridge
   try {
     window.starkllmDesktop?.setCalendar?.(calendar());
-    window.starkllmDesktop?.setLanguage?.(current);
+    window.starkllmDesktop?.setLanguage?.(current, CODES.includes(savedLanguage())); // only a choice is kept there
   } catch { /* not in the desktop app */ }
   applyLanguage(document, current); // lang and dir="rtl" for Arabic and Persian
 }

@@ -1,7 +1,6 @@
 """Deadlines across the inbox (B5): the list with page and line, reminders, and the calendar file. Everything comes
 from the text of the letters by rules; nothing is stored about a deadline except the user's reminders."""
-import uuid
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -284,7 +283,7 @@ def test_ics_is_a_valid_all_day_event_with_alarm():
     assert "SUMMARY:Deadline: Finanzamt Rheinstadt (1.234\\,56 EUR)" in lines
     assert "TRIGGER:-P2DT15H" in lines, "default: 3 days before, at 09:00"
     desc = next(l for l in lines if l.startswith("DESCRIPTION:Bitte"))
-    assert "\;" in desc and "\\," in desc and "Source: Steuer.pdf\\, page 2\\, line 9" in desc
+    assert "\\;" in desc and "\\," in desc and "Source: Steuer.pdf\\, page 2\\, line 9" in desc
 
 
 def test_ics_alarm_for_every_reminder_and_in_german():
@@ -653,3 +652,21 @@ def test_the_last_day_to_refuse_a_renewal_is_still_called_notice():
                    "If you do not wish to renew, we must receive your written notice by 15 December 2026.\n")
     day = found[("2026-12-15", "deadline")]
     assert day.cancel and day.amount is None
+
+
+def test_the_calendar_words_in_portuguese():
+    from app.services.deadlines_service import LABELS
+    assert set(LABELS["pt"]) == set(LABELS["en"]) and LABELS["pt"]["deadline"] == "Prazo"
+    assert LABELS["pt"]["source"].format(file="a.pdf", page=2) == "Fonte: a.pdf, página 2"
+
+
+def test_the_calendar_words_in_russian():
+    from app.services.deadlines_service import LABELS
+    assert set(LABELS["ru"]) == set(LABELS["en"]) and LABELS["ru"]["deadline"] == "Срок"
+    assert LABELS["ru"]["source"].format(file="a.pdf", page=2) == "Источник: a.pdf, стр. 2"
+
+
+def test_the_calendar_words_in_hindi():
+    from app.services.deadlines_service import LABELS
+    assert set(LABELS["hi"]) == set(LABELS["en"]) and LABELS["hi"]["deadline"] == "अंतिम तारीख़"
+    assert LABELS["hi"]["source"].format(file="a.pdf", page=2) == "स्रोत: a.pdf, पेज 2"

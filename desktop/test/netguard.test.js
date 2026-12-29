@@ -5,6 +5,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+require('../testdata/no-electron');
 const { createGuard, classify, OfflineError, hostOf, FEATURES } = require('../netguard');
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-net-'));
@@ -221,8 +222,12 @@ const NETWORK_USERS = {
   'mcp-client.js': /localUrl\(url\)/,
   // Obsidian's own certificate, pinned (docs/connections.md): only addresses on this PC; called through mcp.js's wrapFetch
   'pinned-https.js': /const href = localUrl\(url\)/,
+  // does a program accept connections at the engine's port: this PC only, nothing is sent
+  'native-start.js': /net\.connect\(\{ host: '127\.0\.0\.1', port \}\)/,
   // incoming only (Settings > Phone); its calls to the engine stay on 127.0.0.1
   'phonelink.js': /guard\.inbound\('phone_link'/,
+  // incoming only: listeners on the home addresses hand every connection to phonelink.js's server, which checks it
+  'home-listen.js': /t\.server\.emit\('connection', raw\)/,
   // phones away from home: the relay connection is recorded and refused while offline; its local side is 127.0.0.1
   'phone-relay.js': /guard\.record\(\{ feature: 'phone_relay'/,
   // phones away from home, directly: recorded and refused while offline; only paired phones with a valid key get in
@@ -259,6 +264,8 @@ test('every web address in the code is one that docs/privacy-network.md knows', 
   const known = new Set(['127.0.0.1', 'localhost', 'api.github.com', 'github.com', 'ollama.com', 'ghcr.io', 'www.docker.com', 'www.starkllm.com',
     'registry.ollama.ai', 'registry-1.docker.io', 'pypi.org', 'deb.debian.org', 'starkllm.com', 'duckduckgo.com',
     'registry.npmjs.org',
+    // the models of a connection, fetched by its setup (D15b: Docling)
+    'huggingface.co',
     // XML namespaces of SOAP in the router requests (port-map.js): names, never contacted
     'schemas.xmlsoap.org',
     // the reserved example domain in the example calls of n8n-simple.js (texts for the model): never contacted

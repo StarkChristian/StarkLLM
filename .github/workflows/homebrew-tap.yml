@@ -1,0 +1,116 @@
+name: "Release published: Homebrew cask"
+
+# When the owner publishes a final release that has the Mac file StarkLLM-v<version>-mac-arm64.dmg, this writes the
+# Homebrew cask for it (packaging/homebrew/update.py: version and the SHA-256 from the release) and puts it into our
+# own tap, the repository StarkChristian/homebrew-tap, as Casks/starkllm.rb. From then on
+# "brew install --cask starkchristian/tap/starkllm" installs that version (docs/install-terminal.md).
+#
+# OFF until the secret exists. The secret HOMEBREW_TAP_TOKEN is a fine-grained token made by the owner: only the
+# repository homebrew-tap, permission "Contents: Read and write". Without the secret, or for a release without a Mac
+# file, this workflow does nothing and says so. Steps for the owner: packaging/homebrew/README.md.
+#
+# Started by hand it does the same for one version, e.g. after a failed run (Actions tab, "Run workflow").
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to put into the tap, e.g. 2.9.0 (must be a published final release with the Mac file)'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: homebrew-tap
+  cancel-in-progress: false
+
+jobs:
+  cask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Is there anything to do?
+        id: gate
+        env:
+          HAS_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN != '' }}
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+          DRAFT: ${{ github.event.release.draft }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          echo "go=false" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT" = release ]; then
+            if [ "$PRERELEASE" = true ] || [ "$DRAFT" = true ]; then
+              echo "::notice::$TAG is a pre-release or draft: the tap stays as it is."
+              exit 0
+            fi
+            version="${TAG#v}"
+          else
+            version="${INPUT_VERSION#v}"
+          fi
+          if ! echo "$version" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::notice::\"$version\" is not a version like 2.9.0: the tap stays as it is."
+            exit 0
+          fi
+          if [ "$HAS_TOKEN" != true ]; then
+            echo "::notice::HOMEBREW_TAP_TOKEN is not set: the cask for v$version was not written (packaging/homebrew/README.md)."
+            { echo "### Homebrew cask not updated"; echo; echo "HOMEBREW_TAP_TOKEN is not set (packaging/homebrew/README.md)."; } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          { echo "version=$version"; echo "go=true"; } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: steps.gate.outputs.go == 'true'
+
+      - name: Write and check the cask from the release
+        id: cask
+        if: steps.gate.outputs.go == 'true'
+        env:
+          VERSION: ${{ steps.gate.outputs.version }}
+        run: |
+          echo "go=false" >> "$GITHUB_OUTPUT"
+          code=0
+          python3 packaging/homebrew/update.py "$VERSION" --out "$RUNNER_TEMP/starkllm.rb" || code=$?
+          if [ "$code" = 3 ]; then
+            echo "::notice::v$VERSION has no Mac file: the tap stays as it is."
+            exit 0
+          fi
+          [ "$code" = 0 ] || exit "$code"
+          python3 packaging/homebrew/update.py --check "$RUNNER_TEMP/starkllm.rb"
+          ruby -c "$RUNNER_TEMP/starkllm.rb"
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
+      - name: Put the cask into StarkChristian/homebrew-tap
+        if: steps.cask.outputs.go == 'true'
+        env:
+          TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          VERSION: ${{ steps.gate.outputs.version }}
+        run: |
+          api=https://api.github.com/repos/StarkChristian/homebrew-tap/contents/Casks/starkllm.rb
+          call() { curl -sS -o resp.json -w '%{http_code}' -H "Authorization: Bearer $TOKEN" \
+                     -H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28' "$@"; }
+          code=$(call "$api")
+          case "$code" in
+            200) sha=$(jq -r .sha resp.json)
+                 if [ "$(jq -r .content resp.json | base64 -d | sha256sum | cut -d' ' -f1)" = "$(sha256sum < "$RUNNER_TEMP/starkllm.rb" | cut -d' ' -f1)" ]; then
+                   echo "::notice::the tap already has the cask for v$VERSION."
+                   exit 0
+                 fi ;;
+            404) sha= ;;
+            *) echo "::error::the tap repository answered $code (does StarkChristian/homebrew-tap exist, and is the token for it, with Contents: Read and write?)"
+               exit 1 ;;
+          esac
+          jq -cn --arg m "starkllm $VERSION" --arg c "$(base64 -w0 "$RUNNER_TEMP/starkllm.rb")" --arg s "$sha" \
+            '{message: $m, content: $c} + (if $s == "" then {} else {sha: $s} end)' > body.json
+          code=$(call -X PUT "$api" -d @body.json)
+          if [ "$code" != 200 ] && [ "$code" != 201 ]; then
+            echo "::error::the tap repository answered $code when the cask was written (does StarkChristian/homebrew-tap exist, and is the token for it, with Contents: Read and write?)"
+            jq -r '.message // empty' resp.json
+            exit 1
+          fi
+          echo "cask for v$VERSION is in StarkChristian/homebrew-tap"
+          { echo "### Homebrew cask updated to v$VERSION"; echo; echo '`brew install --cask starkchristian/tap/starkllm`'; } >> "$GITHUB_STEP_SUMMARY"

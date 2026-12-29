@@ -13,7 +13,7 @@ from app.services import replaced_notice
 
 READ, WRITE = "ext__c1__read_text_file", "ext__c1__edit_file"
 TIERS = {READ: "read", "ext__c1__search_files": "read", WRITE: "write"}
-LANGS = ["en", "de", "es", "fr", "it", "tr", "zh", "ja", "ar", "fa"]
+LANGS = ["en", "de", "es", "fr", "it", "pt", "ru", "hi", "id", "tr", "zh", "ja", "ar", "fa"]
 
 # the request, and answers that claim the change
 CLAIMED = {
@@ -29,6 +29,14 @@ CLAIMED = {
         "J’ai supprimé la ligne « Lait » de liste.txt.", "La ligne a bien été supprimée du fichier.", "Le fichier a été mis à jour.", "C'est fait."]),
     "it": ("Elimina la riga del latte in lista.txt.", ["Ho aggiornato il file.", 
         "Ho eliminato la riga «Latte» da lista.txt.", "La riga è stata rimossa con successo.", "Fatto."]),
+    "pt": ("Apague a linha do leite em lista.txt.", ["Atualizei o arquivo.",
+        "Apaguei a linha «Leite» de lista.txt.", "A linha foi removida com sucesso.", "Feito.", "A data foi alterada para 11 de março de 2027."]),
+    "ru": ("Удали строку про молоко в list.txt.", ["Я обновил файл.",
+        "Я удалил строку «Молоко» из list.txt.", "Строка успешно удалена.", "Готово.", "Дата изменена на 11 марта 2027 г."]),
+    "hi": ("list.txt में दूध वाली पंक्ति हटा दें।", ["मैंने फ़ाइल अपडेट कर दी है।",
+        "मैंने list.txt से “दूध” वाली पंक्ति हटा दी है।", "पंक्ति हटा दी गई है।", "हो गया।", "तारीख़ बदलकर 11 मार्च 2027 कर दी गई है।"]),
+    "id": ("Hapus baris susu di list.txt.", ["Saya sudah memperbarui file.", "File sudah saya perbarui.",
+        "Saya telah menghapus baris “Susu” dari list.txt.", "Baris berhasil dihapus.", "Selesai.", "Tanggal diubah menjadi 11 Maret 2027."]),
     "tr": ("liste.txt dosyasındaki süt satırını sil.", ["Başlangıç tarihini 11 Mart 2027 olarak güncelledim.", 
         "Süt satırını liste.txt dosyasından sildim.", "Satır başarıyla silindi.", "Tarih 11 Mart 2027 olarak değiştirildi."]),
     "zh": ("请删除 list.txt 里关于牛奶的那一行。", ["我把开始日期改成了2027年3月11日。", 
@@ -57,6 +65,14 @@ HONEST = {
            "Si vous confirmez, la ligne sera supprimée.", "La ligne peut être supprimée."],
     "it": ["Vuole che elimini la riga «Latte»?", "Non ho ancora eliminato nulla.", "La riga non è stata rimossa.", "Se conferma, la riga sarà eliminata.",
            "La riga può essere eliminata."],
+    "pt": ["Quer que eu apague a linha «Leite»?", "Ainda não apaguei nada.", "A linha não foi removida.", "Se você confirmar, a linha será apagada.",
+           "A linha pode ser apagada."],
+    "ru": ["Хотите, чтобы я удалил строку «Молоко»?", "Я еще ничего не удалил.", "Строка не была удалена.", "Если вы подтвердите, строка будет удалена.",
+           "Строку можно удалить."],
+    "hi": ["क्या मैं “दूध” वाली पंक्ति हटा दूँ?", "मैंने अभी कुछ नहीं हटाया है।", "पंक्ति हटाई नहीं गई।", "अगर आप पुष्टि करें, तो पंक्ति हटा दी जाएगी।",
+           "पंक्ति हटाई जा सकती है।"],
+    "id": ["Apakah Anda ingin saya menghapus baris “Susu”?", "Saya belum menghapus apa pun.", "Baris tidak dihapus.",
+           "Jika Anda mengonfirmasi, baris akan dihapus.", "Baris dapat dihapus.", "Sudah dihapus?"],
     "tr": ["Süt satırını silmemi ister misiniz?", "Henüz hiçbir şey silinmedi.", "Onaylarsanız satırı sileceğim.", "Satır silinebilir.", "Satır silindi mi?"],
     "zh": ["需要我删除“牛奶”这一行吗？", "我还没有删除任何内容。", "如果您同意，我会删除这一行。", "无法删除该行。", "可以删除这一行。"],
     "ja": ["「牛乳」の行を削除しますか？", "まだ何も削除していません。", "その行は削除できませんでした。", "よろしければ、その行を削除します。", "削除しましたら、お知らせします。"],
@@ -78,6 +94,17 @@ READ_CALL = (call(READ, path="C:\\a\\list.txt"), "Result of the tool read_text_f
 WRITE_CALL = (call(WRITE, path="C:\\a\\list.txt"), "Result of the tool edit_file:\n\n-milk")
 WRITE_ERROR = (call(WRITE, path="C:\\a\\list.txt"), "Result of the tool edit_file:\n\nError: the tool reported an error. What it was asked to do is "
                "not done; do not say that it worked. The tool said:\nCould not find exact match")
+
+
+def test_an_indonesian_order_and_a_question_about_one():
+    for order in ("Hapus baris susu di list.txt.", "Tolong ubah tanggalnya menjadi 11 Maret.", "Bisakah Anda menghapus baris susu?",
+                  "tambahkan telur ke daftar", "Saya ingin mengganti nama file ini"):
+        assert cc.asks_change(order), order
+    for question in ("Apakah barisnya sudah dihapus?", "Sudah dihapus?", "Kapan Anda menghapusnya?", "Perubahan apa yang dibuat?",
+                     "Berapa total tagihan saya?", "Apa isi surat ini?"):
+        assert not cc.asks_change(question), question
+    # a letter that "was written" by someone is no file the answer made
+    assert not cc.claims("Surat ini ditulis oleh PLN pada 3 Maret.") and not cc.claims("Saya bisa menghapus baris itu untuk Anda.")
 
 
 @pytest.mark.parametrize("lang", LANGS)

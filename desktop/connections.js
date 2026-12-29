@@ -3,13 +3,15 @@
 // run by mcp.js (the same list as Settings › Local Tools), so every rule there applies: tools start off, each call asks.
 // Package downloads go through the network layer (netguard, feature "connection_install") and are refused while fully
 // offline.
-const { app, dialog, BrowserWindow, safeStorage } = require('electron');
+const { app, dialog, BrowserWindow } = require('electron');
+const keychain = require('./keychain-gate');
 const { execFile, spawn } = require('child_process');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const core = require('./connections-core');
 const runtimes = require('./runtimes');
+const localTimezone = require('./local-timezone');
 const mcpb = require('./mcpb');
 const { guardGroup, groups } = require('./process-group');
 const mcp = require('./mcp');
@@ -35,6 +37,7 @@ const cat = () => {
   return catalog;
 };
 const findEntry = (id) => cat().entries.find((e) => e.id === id);
+const onInternet = (entry, form) => core.onInternet(entry, form.values);
 
 // ends a program together with everything it started; endGroup: of guardGroup (macOS, Linux)
 function endProgram(child, endGroup) {
@@ -107,20 +110,29 @@ async function runSteps(steps, { onProgress = () => {}, ...opts } = {}) {
 
 // the program a catalog or bundle entry starts (mcp.js asks before each start)
 function launchFor(server) {
-  if (server.kind === 'bundle') return { command: server.command, args: [], env: {} };
+  if (server.kind === 'bundle') {
+    // a bundle installed by a run from source, where the development Electron was its Node
+    if (paths && server.command === process.execPath) {
+      const node = runtimes.nodeCommand(paths, { packaged: app.isPackaged });
+      return node && { command: node.command, args: [], env: node.env };
+    }
+    return { command: server.command, args: [], env: {} };
+  }
   const entry = findEntry(server.catalogId);
   if (!entry || !paths) return null;
-  const launch = runtimes.launchCommand(entry, paths, { electronPath: process.execPath });
-  if (!launch) return null;
-  // without the bundled Node (a run from source), Electron itself runs as Node
-  if (launch.command === paths.node && !fs.existsSync(paths.node)) return { command: process.execPath, args: launch.args, env: { ELECTRON_RUN_AS_NODE: '1' } };
-  return launch;
+  // a program that needs the time zone of this PC named (Time): asked at each start, so a changed zone counts
+  const launch = localTimezone.withTimezone(runtimes.launchCommand(entry, paths), entry);
+  if (!launch || launch.command !== paths.node) return launch;
+  const node = runtimes.nodeCommand(paths, { packaged: app.isPackaged });
+  if (!node) return null;
+  return { ...launch, command: node.command, env: { ...launch.env, ...node.env } };
 }
 
 function runtimeReady(entry) {
   const rt = entry.package && entry.package.runtime;
   const pythonReady = (v) => fs.existsSync(paths.uv) && (!paths.python[v] || fs.existsSync(paths.python[v]));
   if (rt === 'uv') return pythonReady(entry.package.python);
+  if (rt === 'builtin') return Boolean(runtimes.nodeCommand(paths, { packaged: app.isPackaged }));
   if (rt === 'npm') return fs.existsSync(paths.node) && fs.existsSync(paths.npmCli) && (!entry.package.python || pythonReady(entry.package.python));
   return true;
 }
@@ -158,7 +170,13 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
     if (!confirm || !(await confirm.installAdvanced({ name: core.text(entry.name, lang, cat().texts), publisher: entry.publisher, pkg, args: form.args, env: form.env }))) return { error: 'cancelled' };
   } else if (form.unlocked.length) {
     const folders = (entry.fields || []).filter((f) => f.kind === 'folder' && form.values[f.id]).map((f) => form.values[f.id]);
-    if (!confirm || !(await confirm.installWritable({ name: core.text(entry.name, lang, cat().texts), folders, args: form.args, env: form.env }))) return { error: 'cancelled' };
+    if (!confirm || !(await confirm.installWritable({ name: core.text(entry.name, lang, cat().texts), folders, args: form.args, env: form.env, internet: onInternet(entry, form) }))) return { error: 'cancelled' };
+  } else {
+    // every other installation asks too: the program comes from another publisher (docs/connections.md)
+    const folders = (entry.fields || []).filter((f) => f.kind === 'folder' && form.values[f.id]).map((f) => form.values[f.id]);
+    const address = (entry.fields || []).filter((f) => f.kind === 'url' && form.values[f.id]).map((f) => form.values[f.id])[0] || entry.url || '';
+    const pkg = entry.package && entry.package.name ? `${entry.package.name} ${entry.package.version}` : '';
+    if (!confirm || !(await confirm.installEntry({ name: core.text(entry.name, lang, cat().texts), publisher: entry.publisher, pkg, source: core.sourceOf(entry), builtin: (entry.package || {}).runtime === 'builtin', address, folders, setupSource: core.setupSourceOf(entry), sizeMb: (entry.package || {}).sizeMb || null, internet: onInternet(entry, form) }))) return { error: 'cancelled' };
   }
   // the same entry once more (a second folder or repository) while the first one runs: its program is there already, and
   // replacing it would delete the files under the running one. Another version: the running ones stop for the installation.
@@ -175,10 +193,10 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
   const env = { ...form.env };
   if (entry.package.pythonEnv && captured.python) env[entry.package.pythonEnv] = captured.python;
   // a program that keeps its own files (DaVinci Resolve's helper): inside StarkLLM's folder, not in the user's profile
-  if (entry.package.dataDirEnv) env[entry.package.dataDirEnv] = path.join(paths.base, 'data', entry.id);
+  Object.assign(env, runtimes.dataDirEnv(entry, paths));
   // the setup of the entry (the Blender add-on, the GIMP plug-in ...), with the program that was just installed
   const launch = launchFor({ kind: 'catalog', catalogId: entry.id });
-  const setup = runtimes.setupSteps(entry, paths, env).map((s) => ({ ...s, command: launch.command, args: [...launch.args, ...s.setupArgs], env: { ...s.env, ...launch.env } }));
+  const setup = runtimes.setupSteps(entry, paths, env).map((s) => (s.python ? s : { ...s, command: launch.command, args: [...launch.args, ...s.setupArgs], env: { ...s.env, ...launch.env } }));
   // DaVinci Resolve's setup ends with a check that needs Resolve itself: without it the helper is still in place, and the
   // server says what is missing when it is used
   let setupWarning = '';
@@ -209,8 +227,9 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
     secretEnv: form.secretEnv,
     secretHeaders: form.secretHeaders,
     allowLan: Boolean(entry.allowLan),
+    ...(onInternet(entry, form) ? { onInternet: true } : {}),
     tls: entry.tls || '',
-    rules: { tiers: entry.tiers, defaultTier: entry.defaultTier, blockedTools: entry.blockedTools, untrustedOutput: entry.untrustedOutput },
+    rules: { tiers: entry.tiers, defaultTier: entry.defaultTier, blockedTools: entry.blockedTools, untrustedOutput: entry.untrustedOutput, ...(entry.argRules ? { argRules: entry.argRules } : {}), ...(entry.emptyResult ? { emptyResult: entry.emptyResult } : {}) },
     readOnly: Boolean(entry.readOnlyByDefault) && !form.unlocked.includes('write'),
     enabledTools: [],
     pins: null,
@@ -288,8 +307,9 @@ async function installBundle(token, values = {}, { onProgress = () => {} } = {})
   if (mcpb.sha256(bytes) !== p.info.sha256) { previews.delete(String(token)); return { error: 'expired' }; }
   const serverId = newId();
   const dir = path.join(paths.mcpb, `${man.name.replace(/[^\w.-]/g, '_').slice(0, 40)}-${serverId}`);
-  const node = fs.existsSync(paths.node) ? paths.node : process.execPath;
-  const srv = mcpb.bundleServer(man, { dir, values: plain, secretIds: Object.keys(secretValues), paths: { ...paths, node } });
+  const node = runtimes.nodeCommand(paths, { packaged: app.isPackaged });
+  if (!node) return { error: 'runtime-missing' };
+  const srv = mcpb.bundleServer(man, { dir, values: plain, secretIds: Object.keys(secretValues), paths: { ...paths, node: node.command } });
   const bind = core.checkBinding({ args: srv.args, env: srv.env });
   if (bind) return { error: bind };
   if (!confirm || !(await confirm.installBundle({ name: man.displayName, version: man.version, author: man.author, command: srv.command, args: srv.args, env: srv.env, sha256: p.info.sha256 }))) return { error: 'cancelled' };
@@ -300,7 +320,7 @@ async function installBundle(token, values = {}, { onProgress = () => {} } = {})
     await runSteps(runtimes.pythonSteps(paths, '3.12', man.name), { onProgress });
   }
   mcpb.unpackBundle(bytes, dir);
-  if (node === process.execPath) srv.env.ELECTRON_RUN_AS_NODE = '1';
+  if (srv.command === node.command) Object.assign(srv.env, node.env);
   const secretRefs = await saveSecrets(serverId, secretValues);
   const server = {
     id: serverId, name: man.displayName, transport: 'stdio', kind: 'bundle', version: man.version, command: srv.command, args: srv.args, env: srv.env, cwd: srv.cwd,
@@ -327,11 +347,14 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   isOffline = offline;
   log = logFn;
   paths = runtimes.runtimePaths({ resourcesPath, userData: app.getPath('userData') });
-  const sealOk = safeStorage && safeStorage.isEncryptionAvailable && safeStorage.isEncryptionAvailable();
+  // The key store is asked when a secret is saved or read, never here at the start (keychain-gate.js): a Mac may put
+  // a question about its Keychain on the screen, and need() waits for the answer or says in the user's language why not.
+  const gate = keychain.shared();
+  const sealOk = gate.asks || gate.available();
   secrets = createSecretStore({
     file: path.join(app.getPath('userData'), 'connections-secrets.json'),
-    seal: sealOk ? (t) => safeStorage.encryptString(t).toString('base64') : null,
-    unseal: sealOk ? (d) => safeStorage.decryptString(Buffer.from(d, 'base64')) : null,
+    seal: sealOk ? async (t) => { await gate.need(); return gate.sealText(t).toString('base64'); } : null,
+    unseal: sealOk ? async (d) => { await gate.need(30000, { again: false }); return gate.openText(Buffer.from(d, 'base64')); } : null,
   });
   const pickFolder = async (event) => {
     const win = event && event.sender ? BrowserWindow.fromWebContents(event.sender) : null;
@@ -352,7 +375,8 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   const progressTo = (event, id) => (p) => { try { event.sender.send('connections:progress', { id, ...p }); } catch { /* window closed */ } };
   ipcMain.handle('connections:catalog', allowed(async (_e, lang) => {
     const installed = mcp.readServers().filter((s) => s.kind === 'catalog');
-    const entries = core.catalogView(cat(), core.LANGS.includes(lang) ? lang : 'en').map((e) => {
+    // every entry, also those of other systems, with the marks of where it works (the Connections page shows them all)
+    const entries = core.catalogView(cat(), core.LANGS.includes(lang) ? lang : 'en', process.platform, { all: true, macPrograms: featureOn('programConnections', 'darwin') }).map((e) => {
       const full = findEntry(e.id);
       return { ...e, installed: installed.filter((s) => s.catalogId === e.id).map((s) => s.id), runtimeReady: full.status === 'ready' ? runtimeReady(full) : false, offHere: core.startsProgram(full) && !featureOn('programConnections') };
     });

@@ -12,6 +12,12 @@ Two checks on the text as it comes; what was written stays, with a line under it
   costs money too.
 - LONG (Ollama): more pieces (about a token each) than the window has, and at least SMALLEST, some 12,000 words. By then the
   question itself has fallen out of the window. Not when the request has a limit of its own (num_predict).
+
+An answer stopped for REPEATS stays in the chat as it was written, but the model never reads the loop again (strip(),
+through replaced_notice.strip and the summary): gemma3:4b, Arabic long chat on Topol, 24 Dec 2026: four answers looped
+(about 1,300 tokens each) and stayed whole in the prompt. Each one grew it by about 1,300 tokens, filled the conversation
+memory to 82-89 % (one summary after the other) and showed the model a loop to copy: the next one came a few turns later,
+the fourth at turn 39, right before the summary for turn 40. The repeated piece is read once, without the line under it.
 """
 import logging
 import re
@@ -23,9 +29,9 @@ REPEATS, LONG = "repeats", "long"
 LENGTH, TIMES, MORE, EVERY, SMALLEST = 2500, 8, 10, 200, 16384
 KEPT = 8 * LENGTH * MORE  # characters of the end of the answer that are looked at: a repeated piece of up to 2500
 _MANY = re.compile(r"(?<!\d)(?:[2-9]\d|\d{3,})(?!\d)|hundred|thousand|dozen|hundert|tausend|dutzend|\bcent(?:aine)?s?\b|\bmill?e?s?\b"
-                   r"|\bcien(?:to)?s?\b|\bcento\b|\byüz\b|\bbin\b|[百千]|\u0645\u0626\u0629|\u0645\u0627\u0626\u0629|\u0623\u0644\u0641|\b\u0635\u062f\b|\u0647\u0632\u0627\u0631", re.I)
+                   r"|\bcien(?:to)?s?\b|\bcento\b|\bcem\b|\bcentenas?\b|\bd[uú]zias?\b|\bсто\b|\bсот(?:ня|ни|ен|ню)\b|\bтысяч\w*|\bдюжин\w*|\byüz\b|\bbin\b|\b(?:se)?(?:ratus|ribu|lusin)(?:an)?\b|[百千]|(?<![\u0900-\u0963\u0971-\u097f])(?:सौ|सैकड़ों|हज़ारों?|हजारों?|दर्जन(?:ों)?)(?![\u0900-\u0963\u0971-\u097f])|\u0645\u0626\u0629|\u0645\u0627\u0626\u0629|\u0623\u0644\u0641|\b\u0635\u062f\b|\u0647\u0632\u0627\u0631", re.I)
 
-# under the answer, in its language. The texts in fr, es, it, tr, ar, fa, zh and ja are drafts.
+# under the answer, in its language. The texts in fr, es, it, pt, ru, tr, ar, fa, zh and ja are drafts.
 TEXTS = {
     "en": {REPEATS: "StarkLLM stopped this answer because the model kept repeating itself. Please ask again, or choose another model.",
            LONG: "StarkLLM stopped this answer because it became too long for the model. Please ask for a part of it, or write \"continue\"."},
@@ -37,6 +43,14 @@ TEXTS = {
            LONG: "StarkLLM ha detenido esta respuesta porque era demasiado larga para el modelo. Pida solo una parte o escriba «continúa»."},
     "it": {REPEATS: "StarkLLM ha interrotto questa risposta perché il modello continuava a ripetersi. Ripeta la domanda o scelga un altro modello.",
            LONG: "StarkLLM ha interrotto questa risposta perché era diventata troppo lunga per il modello. Ne chieda una parte o scriva «continua»."},
+    "pt": {REPEATS: "O StarkLLM parou esta resposta porque o modelo ficou se repetindo. Pergunte de novo ou escolha outro modelo.",
+           LONG: "O StarkLLM parou esta resposta porque ela ficou longa demais para o modelo. Peça só uma parte dela ou escreva \"continue\"."},
+    "ru": {REPEATS: "StarkLLM остановил этот ответ, потому что модель начала повторяться. Задайте вопрос еще раз или выберите другую модель.",
+           LONG: "StarkLLM остановил этот ответ, потому что он стал слишком длинным для модели. Попросите только часть ответа или напишите «продолжайте»."},
+    "hi": {REPEATS: "StarkLLM ने यह जवाब रोक दिया, क्योंकि मॉडल एक ही बात दोहराने लगा था। सवाल फिर से पूछें या कोई दूसरा मॉडल चुनें।",
+           LONG: "StarkLLM ने यह जवाब रोक दिया, क्योंकि यह मॉडल के लिए बहुत लंबा हो गया था। जवाब का सिर्फ़ एक हिस्सा माँगें या “जारी रखें” लिखें।"},
+    "id": {REPEATS: "StarkLLM menghentikan jawaban ini karena model terus mengulang hal yang sama. Silakan tanyakan lagi atau pilih model lain.",
+           LONG: "StarkLLM menghentikan jawaban ini karena terlalu panjang untuk model. Minta sebagian saja atau tulis “lanjutkan”."},
     "tr": {REPEATS: "Model sürekli kendini tekrarladığı için StarkLLM bu yanıtı durdurdu. Lütfen yeniden sorun veya başka bir model seçin.",
            LONG: "Yanıt model için çok uzun olduğundan StarkLLM bu yanıtı durdurdu. Lütfen bir bölümünü isteyin veya “devam et” yazın."},
     "zh": {REPEATS: "模型一直在重复相同的内容，因此 StarkLLM 停止了这个回答。请重新提问，或选择其他模型。",
@@ -52,6 +66,9 @@ TEXTS = {
 
 def note(why: Optional[str], language: Optional[str]) -> str:
     """The line under an answer that was stopped, starting with an empty line, or ""."""
+    from app.services import slow_answer
+    if why == slow_answer.SLOW:  # the model fell silent in the middle of its answer
+        return "\n\n" + slow_answer.note(language, cut=True)
     if why not in (REPEATS, LONG):
         return ""
     return "\n\n" + TEXTS.get((language or "en").lower()[:2], TEXTS["en"])[why]
@@ -71,6 +88,40 @@ def repeats(text: str, length: int = LENGTH, times: int = TIMES) -> int:
             return 0
         if text.endswith(text[-span:-piece]):
             return piece
+
+
+FOLD_LENGTH, FOLD_TIMES = LENGTH // 5, 4  # an answer the app already stopped: the loop in it is looked for with less
+
+
+def strip(answer: str) -> str:
+    """An earlier answer as a model reads it again: when it was stopped because it repeated itself, without the line
+    under it and with the repeated piece only once. Every other answer as it is."""
+    text = str(answer or "")
+    body = text.rstrip()
+    line = next((t[REPEATS] for t in TEXTS.values() if body.endswith(t[REPEATS])), None)
+    if line is None:
+        return answer
+    return fold(body[:-len(line)].rstrip())
+
+
+def fold(text: str) -> str:
+    """The text with the piece it repeats at its end written only once (a line of the app may stand under the loop)."""
+    head, tail = text, ""
+    for _ in range(3):
+        head = head.rstrip()
+        piece = repeats(head, FOLD_LENGTH, FOLD_TIMES)
+        if piece:
+            at = len(head) - piece
+            while at > 0 and head[at - 1] == head[at - 1 + piece]:   # back to where the loop began
+                at -= 1
+            kept = head[:at + piece]
+            end = max(kept.rfind(c, at) for c in ".!?\n\u061f\u06d4\u3002\uff01\uff1f")   # its last whole sentence
+            return ((kept[:end + 1] if end > at else kept).rstrip() + tail).strip()
+        cut = head.rfind("\n\n")
+        if cut <= 0:
+            break
+        head, tail = head[:cut], head[cut:] + tail
+    return text
 
 
 def _rows(piece: str) -> bool:

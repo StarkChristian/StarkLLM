@@ -21,6 +21,7 @@ MAX_REMINDER_DAYS = 60             # a reminder can be set up to 60 days before
 MAX_REMINDERS = 6                  # offsets per deadline
 DEFAULT_ALARM_DAYS = 3             # calendar alarm when the user set no reminder for the deadline
 ALARM_HOUR = 9                     # an all-day event's alarm rings at 09:00, not at midnight
+MAX_PAST_DAYS = 62                 # the calendar looks back at most two months (docs/design/proactive.md, 3.2)
 
 LABELS = {
     "en": {"deadline": "Deadline", "payment": "Payment", "appointment": "Appointment", "date": "Date",
@@ -38,6 +39,18 @@ LABELS = {
     "it": {"deadline": "Scadenza", "payment": "Pagamento", "appointment": "Appuntamento", "date": "Data",
            "objection": "Termine per il ricorso", "change": "Modifica", "incoming": "Accredito previsto",
            "notice": "Ultimo giorno per la disdetta", "source": "Fonte: {file}, pagina {page}", "line": ", riga {line}"},
+    "pt": {"deadline": "Prazo", "payment": "Pagamento", "appointment": "Compromisso", "date": "Data",
+           "objection": "Prazo para recurso", "change": "Alteração", "incoming": "Entrada prevista",
+           "notice": "Último dia para cancelar", "source": "Fonte: {file}, página {page}", "line": ", linha {line}"},
+    "ru": {"deadline": "Срок", "payment": "Оплата", "appointment": "Встреча", "date": "Дата",
+           "objection": "Срок для возражения", "change": "Изменение", "incoming": "Ожидаемое поступление",
+           "notice": "Последний день для расторжения", "source": "Источник: {file}, стр. {page}", "line": ", строка {line}"},
+    "hi": {"deadline": "अंतिम तारीख़", "payment": "भुगतान", "appointment": "अपॉइंटमेंट", "date": "तारीख़",
+           "objection": "आपत्ति की अंतिम तारीख़", "change": "बदलाव", "incoming": "आने वाली राशि",
+           "notice": "अनुबंध समाप्त करने का आख़िरी दिन", "source": "स्रोत: {file}, पेज {page}", "line": ", पंक्ति {line}"},
+    "id": {"deadline": "Tenggat", "payment": "Pembayaran", "appointment": "Janji temu", "date": "Tanggal",
+           "objection": "Tenggat keberatan", "change": "Perubahan", "incoming": "Uang masuk",
+           "notice": "Hari terakhir untuk mengakhiri kontrak", "source": "Sumber: {file}, halaman {page}", "line": ", baris {line}"},
     "tr": {"deadline": "Son tarih", "payment": "Ödeme", "appointment": "Randevu", "date": "Tarih",
            "objection": "İtiraz süresi", "change": "Değişiklik", "incoming": "Gelecek ödeme",
            "notice": "Fesih bildirimi için son gün", "source": "Kaynak: {file}, sayfa {page}", "line": ", satır {line}"},
@@ -161,7 +174,7 @@ def in_workspace(inbox: Dict, workspace_id: Optional[int], kb_folders=None) -> D
     return {**inbox, "documents": keep}
 
 
-def build_deadlines(inbox: Dict, today: str) -> List[Dict]:
+def build_deadlines(inbox: Dict, today: str, past_days: int = 0) -> List[Dict]:
     """The deadlines, payments and appointments of the inbox letters, oldest date first. One deadline stands for a
     letter and all its copies: the PDF, a second copy and the photo of it are one entry that lists the documents it
     comes from (`sources`) and all their keys (`keys`). Two amounts due on one day in a letter (income tax 500,00 EUR and
@@ -170,7 +183,12 @@ def build_deadlines(inbox: Dict, today: str) -> List[Dict]:
 
     Left out: documents that are not letters (notes, log and data files), letters a newer letter replaced, letters with
     scam signs (a scam's "deadline" is nothing to do), and, for a date that has passed, deadlines whose letters were all
-    marked done (that is how a paid bill leaves the overdue list)."""
+    marked done (that is how a paid bill leaves the overdue list).
+
+    past_days (the calendar view, at most MAX_PAST_DAYS): a passed deadline that would be left out stays when it is at
+    most that many days old, marked past=True, so the calendar can show the last weeks with their done marks. Without
+    it the list is the same as before."""
+    past_days = max(0, min(int(past_days or 0), MAX_PAST_DAYS))
     now = date.fromisoformat(today)
     out = []
     for doc in sorted(inbox.get("documents", []), key=lambda d: (d.get("added") or "", d["scope"], d["id"])):
@@ -219,7 +237,7 @@ def build_deadlines(inbox: Dict, today: str) -> List[Dict]:
                 "scope": doc["scope"], "document_id": doc["id"], "workspace_id": doc.get("workspace_id"),
                 "filename": doc["filename"], "title": doc.get("title"), "sender": sender, "type": kind_of_letter,
                 "kind": f["kind"], "date": f["value"], "time": f.get("time"), "amount": f.get("amount"),
-                "notice": f.get("notice"), "cancel": bool(f.get("cancel")),
+                "notice": f.get("notice"), "cancel": bool(f.get("cancel")), "suspicious": bool(doc.get("suspicious")),
                 "text": f.get("text"), "page": f.get("page"), "line": f.get("line"),
                 "days": days, "state": _state(days), "reminders": [], "reminder_active": False, "done": False,
                 "_groups": {group}, "_reading": reading, "_amount": amount, "_new": doc.get("status") == "new",
@@ -227,7 +245,9 @@ def build_deadlines(inbox: Dict, today: str) -> List[Dict]:
     kept = []
     for d in out:
         if d["days"] < 0 and not d["_new"]:
-            continue
+            if -d["days"] > past_days:
+                continue
+            d["past"] = True  # only in the calendar's look back: not counted, no reminder (summary, add_reminders)
         for private in ("_groups", "_reading", "_amount", "_new"):
             d.pop(private)
         kept.append(d)
@@ -245,9 +265,19 @@ def add_reminders(deadlines: List[Dict], rows: Iterable, today: str) -> List[Dic
     for d in deadlines:
         mine = [r for k in d.get("keys", [d["key"]]) for r in by_key.get(k, [])]
         d["reminders"] = sorted({r.days_before for r in mine}, reverse=True)
-        d["reminder_active"] = any(
+        d["reminder_active"] = not d.get("past") and any(
             not r.acknowledged and date.fromisoformat(r.due_date) - timedelta(days=r.days_before) <= now for r in mine)
     return deadlines
+
+
+def summary(deadlines: List[Dict]) -> Dict:
+    """The counts by state and the number of active reminders, of the list the user sees by default: deadlines marked
+    done, and passed ones that are only there for the calendar's look back (past), are not counted as open."""
+    shown = [d for d in deadlines if not d.get("past")]
+    open_ones = [d for d in shown if not d["done"]]
+    counts = {s: sum(1 for d in open_ones if d["state"] == s) for s in ("overdue", "today", "soon", "upcoming")}
+    counts["done"] = len(shown) - len(open_ones)
+    return {"counts": counts, "reminders_due": sum(1 for d in shown if d["reminder_active"])}
 
 
 def add_done(deadlines: List[Dict], rows: Iterable, names: Dict = None) -> List[Dict]:

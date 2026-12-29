@@ -4,7 +4,7 @@ summary: Ändern Sie Farbschema und Schriftgröße, blenden Sie Lucy ein oder au
 keywords: Farbschema, Design, Theme, Farbe, Farben, dunkler Modus, Dunkelmodus, heller Modus, hoher Kontrast, Schriftgröße, Textgröße, Lucy, Sprache, Sprache der Oberfläche, Übersetzung, Kalender, Sonnen-Hidschri, persisches Datum, Hidschri, gregorianisch, von rechts nach links
 ---
 
-Sie können ändern, wie StarkLLM aussieht und welche Sprache es spricht. Ihre Einstellungen werden auf diesem PC gespeichert.
+Sie können ändern, wie StarkLLM aussieht und welche Sprache es spricht. Ihre Einstellungen werden auf diesem Computer gespeichert.
 
 ## Farbschemas und Schriftgröße {#themes}
 
@@ -23,7 +23,7 @@ Eine neue Installation beginnt mit dem Farbschema **Kritzel-Nacht**.
 
 Öffnen Sie **Einstellungen** > **Aussehen und Sprache** > **Sprachen**. Hier geht es um die App selbst; die Sprachen Ihrer Briefe auf Papier stehen unter [Fotos und Scans lesen](help:letters-in#ocr).
 
-Wählen Sie Ihre Sprache aus der Liste. Die Sprachen sind danach geordnet, wie viele Menschen sie sprechen, die größte zuerst. Jeder Eintrag zeigt den eigenen Namen der Sprache und ihren Namen in Ihrer aktuellen Sprache. Wenn Sie die Sprache ändern, wird die Seite neu geladen.
+Wählen Sie Ihre Sprache aus der Liste. Die Sprachen sind danach geordnet, wie viele Menschen sie sprechen, die größte zuerst. Jeder Eintrag zeigt den eigenen Namen der Sprache und ihren Namen in Ihrer aktuellen Sprache. Wenn Sie die Sprache ändern, wird die Seite neu geladen. Portugiesisch ist neu in Version 2.9.0.
 
 Wählen Sie nie eine Sprache, verwendet StarkLLM die Sprache von Windows, sofern es dafür eine Übersetzung gibt, und sonst Englisch. Arabisch und Persisch werden von rechts nach links angezeigt.
 

@@ -91,6 +91,24 @@ COMMON = {
 }
 
 
+# an amount of money as letters write it: cents after a comma or point ("128,40", "1.234,56", "GBP 148.90")
+AMOUNT = re.compile(r"\d{1,3}(?:[.,\u00a0\u202f' ]\d{3})*[.,]\d{2}")
+
+
+def _amounts(text: str) -> set:
+    """The amounts of money in a text, as digits ("128,40" -> "12840"). A day and month written "03.01" is a date, not
+    an amount."""
+    out = set()
+    for m in NUMBER.findall(text or ""):
+        if not AMOUNT.fullmatch(m):
+            continue
+        date = re.fullmatch(r"(\d{1,2})\.(\d{2})", m)
+        if date and 1 <= int(date[1]) <= 31 and 1 <= int(date[2]) <= 12:
+            continue
+        out.add(str(int(re.sub(r"\D", "", m))))
+    return out
+
+
 def _numbers(text: str) -> set:
     out = set()
     for m in NUMBER.findall(text or ""):
@@ -141,7 +159,10 @@ def _scores(answer: str, evidence: List[Dict], told: str = "") -> list:
         # a year is in nearly every letter and in every answer that says today's date: it counts as a word, not as an
         # amount (ar Q5 of kit 2.8.1: "12 December 2026" of the answer and the bill's "2026" listed the bill)
         years = {n for n in shared if len(n) == 4 and 1900 <= int(n) <= 2100}
-        score = 3 * len(shared - years) + len(years) + len(words & _words(text))
+        # an amount with its cents is as sure a sign as a number and a word: a short answer that gives only the sum
+        # ("Sie müssen 128,40 EUR bezahlen.") listed no source at all (2.9 hand test on the Mac, 22 Dec 2026)
+        amounts = _amounts(answer) & _amounts(text) & shared
+        score = 3 * len(shared - years) + len(years) + len(amounts) + len(words & _words(text))
         scored.append((e.get("ui") or e.get("label"), named, score))
     return scored
 

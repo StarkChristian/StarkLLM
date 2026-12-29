@@ -10,7 +10,7 @@ const i18n = require('../i18n');
 
 const ROOT = path.join(__dirname, '..');
 const SOURCES = ['main.js', 'privacy-level.js', 'updates.js', 'engine.js', 'diagnostics.js', 'ollama-install.js', 'native-engine.js', 'webtask.js', 'mcp.js', 'export-pdf.js', 'mac-menu.js', 'native-confirm.js', 'offline-choice.js', 'schedule-values.js', 'webtask-texts.js'];
-SOURCES.push('webtask-bar-words.js', 'webtask-line.js', 'connection-folder.js', 'backup-schedule.js');
+SOURCES.push('webtask-bar-words.js', 'webtask-line.js', 'connection-folder.js', 'backup-schedule.js', 'keychain-gate.js', 'keychain-start.js');
 const LITERAL = String.raw`('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")`;
 // t('...') and status('...') (also the two branches of status(cond ? 'a' : 'b'))
 const CALLS = [new RegExp(String.raw`(?<![\w.])t\(\s*${LITERAL}`, 'g'), new RegExp(String.raw`(?<![\w.])status\(\s*(?:[\w.]+\s*\?\s*)?${LITERAL}(?:\s*:\s*${LITERAL})?`, 'g')];
@@ -28,7 +28,7 @@ function collectKeys() {
   return [...keys];
 }
 
-SOURCES.push('page-menu.js', 'answer-notice.js', 'model-why.js');
+SOURCES.push('page-menu.js', 'answer-notice.js', 'model-why.js', 'hello-lock.js', 'result-rules.js');
 
 const placeholders = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
 const CODES = i18n.LANGUAGES.filter((c) => c !== 'en');
@@ -50,7 +50,12 @@ test('every desktop text has a translation in every language, with the same plac
 test('a language is chosen from the saved choice, else from Windows, else English', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-lang-'));
   assert.equal(i18n.init(dir, 'de-DE'), 'de');
-  assert.equal(i18n.init(dir, 'pt-BR'), 'en');
+  assert.equal(i18n.init(dir, 'pt-BR'), 'pt');
+  assert.equal(i18n.init(dir, 'pt-PT'), 'pt');
+  assert.equal(i18n.init(dir, 'ru-RU'), 'ru');
+  assert.equal(i18n.init(dir, 'hi-IN'), 'hi');
+  assert.equal(i18n.init(dir, 'id-ID'), 'id');
+  assert.equal(i18n.init(dir, 'nl-NL'), 'en');
   assert.equal(i18n.init(dir, 'ja-JP'), 'ja');
   assert.equal(i18n.init(dir, 'ar-SA'), 'ar');
   assert.equal(i18n.init(dir, 'fa-IR'), 'fa');
@@ -112,8 +117,11 @@ test('the installer speaks the languages of the app', () => {
   const langs = pkg.build.nsis.installerLanguages.map((l) => l.split('_')[0]);
   // Persian: electron-builder asks NSIS for Persian.nlf, which NSIS names Farsi.nlf, so fa_IR breaks the build; the
   // installer shows English to Persian users, the app itself is in Persian.
-  for (const code of i18n.LANGUAGES.filter((c) => c !== 'fa')) assert.ok(langs.includes(code), `installer without ${code}`);
+  // Hindi: the Hindi.nsh of the NSIS that electron-builder brings (3.0.4.1) has an unterminated string, so hi_IN breaks
+  // the build too; the installer shows English to Hindi users, the app itself is in Hindi.
+  for (const code of i18n.LANGUAGES.filter((c) => c !== 'fa' && c !== 'hi')) assert.ok(langs.includes(code), `installer without ${code}`);
   assert.ok(!langs.includes('fa'), 'fa_IR breaks the NSIS build (no Persian.nlf)');
+  assert.ok(!langs.includes('hi'), 'hi_IN breaks the NSIS build (Hindi.nsh of NSIS 3.0.4.1)');
 });
 
 module.exports = { collectKeys };

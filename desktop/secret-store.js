@@ -41,7 +41,7 @@ function runPowerShell(script, input, { spawnFn = spawn, timeoutMs = 20000 } = {
     const child = spawnFn(system32('powershell'), ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
     let stdout = '';
     let stderr = '';
-    const timer = setTimeout(() => { try { child.kill(); } catch (e) { /* gone */ } }, timeoutMs);
+    const timer = setTimeout(() => { try { child.kill(); } catch { /* gone */ } }, timeoutMs);
     child.stdout.on('data', (b) => { stdout += b.toString('utf8'); });
     child.stderr.on('data', (b) => { stderr += b.toString('utf8'); });
     child.on('error', (e) => { clearTimeout(timer); resolve({ code: -1, stdout, stderr: e.message }); });
@@ -79,10 +79,11 @@ function windowsStore({ run = runPowerShell } = {}) {
   };
 }
 
-// sealed file (safeStorage of Electron) for runs on other systems; seal/unseal are passed in
+// sealed file (safeStorage of Electron) for runs on other systems; seal/unseal are passed in and may return a promise
+// (a Mac may ask for its Keychain first). When they throw, nothing is written: a secret is never kept unsealed.
 function sealedFileStore({ file, seal, unseal }) {
   const read = () => {
-    try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return {}; }
+    try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return {}; }
   };
   const write = (data) => {
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -90,7 +91,7 @@ function sealedFileStore({ file, seal, unseal }) {
   };
   return {
     kind: 'sealed-file',
-    async set(key, value) { const d = read(); d[cleanKey(key)] = seal(String(value)); write(d); },
+    async set(key, value) { const name = cleanKey(key); const sealed = await seal(String(value)); const d = read(); d[name] = sealed; write(d); },
     async get(key) { const d = read(); const v = d[cleanKey(key)]; return v ? unseal(v) : null; },
     async remove(key) { const d = read(); delete d[cleanKey(key)]; write(d); },
   };

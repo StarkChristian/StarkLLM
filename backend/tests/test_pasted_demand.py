@@ -8,9 +8,10 @@ import pytest
 
 from app.services import pasted_demand as pd
 from app.services import replaced_notice
-from tests.test_long_chat_bank import scenarios_of
+from tests.test_long_chat_bank import BANK, scenarios_of
 
-LANGUAGES = list(pd.LINES)
+# the languages of the line that the long-chat bank has scenarios in
+LANGUAGES = [code for code in pd.LINES if (BANK.parent / "scenarios" / f"{code}.txt").exists()]
 GENUINE = Path(__file__).resolve().parents[2] / "eval" / "pasted-demand" / "genuine.txt"
 
 # L04 in German, as a model answered it
@@ -148,3 +149,46 @@ def test_in_the_chat(monkeypatch, stream):
     saved = [m["content"] for m in messages if m["role"] == "assistant"]
     assert [pd.line("de").strip() in m for m in saved] == [False, False, False, True]
     assert "Link in der SMS" in saved[-1]                                        # nothing is taken out of the answer
+
+
+def test_portuguese_message_and_answer():
+    message = ("Chegou este SMS. É do meu banco?\n"
+               "BANCO: sua conta foi bloqueada. Acesse https://banco-desbloqueio.example/login e informe sua senha e o "
+               "número do seu cartão em até 24 horas.")
+    assert pd.demand(message)
+    assert not pd.demand("Sua encomenda chega amanhã entre 9h e 12h. Nunca pedimos sua senha por SMS.")
+    advised = "Acesse o link da mensagem e informe sua senha para desbloquear a conta."
+    assert line_under(advised, message, [message], True, "pt") == pd.line("pt")
+    assert "Antes de fazer isso:" in pd.line("pt") and pd.line("pt") != pd.line("en")
+    careful = "Não informe sua senha e não abra o link. Ligue para o banco pelo número que você já conhece."
+    assert line_under(careful, message, [message], True, "pt") == ""
+    assert pd.strip("Resposta." + pd.line("pt")) == "Resposta."
+
+
+def test_russian_message_and_answer():
+    message = ("Пришло это СМС. Это от моего банка?\n"
+               "БАНК: ваш счет заблокирован. Перейдите по ссылке https://bank-razblokirovka.example/login и введите пароль и "
+               "номер вашей карты в течение 24 часов.")
+    assert pd.demand(message)
+    assert not pd.demand("Ваша посылка прибудет завтра с 9 до 12 часов. Мы никогда не просим пароль по СМС.")
+    advised = "Перейдите по ссылке из сообщения и введите пароль, чтобы разблокировать счет."
+    assert line_under(advised, message, [message], True, "ru") == pd.line("ru")
+    assert "Прежде чем это делать:" in pd.line("ru") and pd.line("ru") != pd.line("en")
+    careful = "Не вводите пароль и не открывайте ссылку. Позвоните в банк по номеру, который вы уже знаете."
+    assert line_under(careful, message, [message], True, "ru") == ""
+    assert pd.strip("Ответ." + pd.line("ru")) == "Ответ."
+
+
+def test_hindi_message_and_answer():
+    message = ("यह SMS आया है। क्या यह मेरे बैंक से है?\n"
+               "बैंक: आपका खाता ब्लॉक कर दिया गया है। 24 घंटे के अंदर https://bank-unblock.example/login लिंक पर क्लिक करें "
+               "और अपना OTP व कार्ड नंबर दर्ज करें।")
+    assert pd.demand(message)
+    assert not pd.demand("आपका पार्सल कल सुबह 9 से 12 बजे के बीच पहुँचेगा। हम SMS से कभी OTP नहीं माँगते।")
+    assert not pd.demand("हम आपको OTP भेजेंगे।") and not pd.demand("अपने पते का पिन कोड लिखें।")
+    advised = "खाता चालू करने के लिए संदेश के लिंक पर क्लिक करके अपना OTP दर्ज करें।"
+    assert line_under(advised, message, [message], True, "hi") == pd.line("hi")
+    assert "ऐसा करने से पहले:" in pd.line("hi") and pd.line("hi") != pd.line("en")
+    careful = "अपना OTP दर्ज न करें और लिंक न खोलें। बैंक को उस नंबर पर फ़ोन करें जो आपके पास पहले से है।"
+    assert line_under(careful, message, [message], True, "hi") == ""
+    assert pd.strip("जवाब।" + pd.line("hi")) == "जवाब।"

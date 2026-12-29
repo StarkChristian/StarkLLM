@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArticle, articlesFor, searchArticles, helpPassages, splitTopic, normalize, plainText } from '../src/utils/help.js';
-import { TOUR_STEPS, markTourPending, tourDue, tourDone, tourStep, cardPosition } from '../src/utils/tour.js';
+import { TOUR_STEPS, markTourPending, tourDue, tourDone, tourClosed, tourSkipped, tourStep, cardPosition } from '../src/utils/tour.js';
 
 const HELP = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'help');
 const features = JSON.parse(fs.readFileSync(path.join(HELP, 'features.json'), 'utf8'));
@@ -80,7 +80,7 @@ test('the tour: eight steps, each with an existing help article', () => {
   }
 });
 
-test('the tour opens after the first-start check until it is finished or switched off; Skip keeps it for next time', () => {
+test('the tour opens after the first-start check until it is finished, skipped or switched off', () => {
   const s = memory();
   assert.equal(tourDue(s), false); // an existing user: not by itself (Help > Start the tour again)
   markTourPending(s);
@@ -91,9 +91,28 @@ test('the tour opens after the first-start check until it is finished or switche
   tourDone({ never: true }, s);
   markTourPending(s);
   assert.equal(tourDue(s), false); // "Don't show again" wins
+  // Skip is remembered: a closed and reopened window (the page loads again) or a restart must not show it again
+  for (const how of ['skip', 'done', 'never']) {
+    const w = memory();
+    markTourPending(w);
+    tourClosed(how, w);
+    assert.equal(tourDue(w), false, how);
+  }
+  const app = fs.readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  assert.match(app, /const closeTour = \(how\) => \{[^}]*tourClosed\(how\)/);
   assert.equal(tourStep(0, 8, -1), 0);
   assert.equal(tourStep(7, 8, 1), 7);
   assert.equal(tourStep(3, 8, 1), 4);
+});
+
+test('Skip keeps the tour closed when the page reloads (a new language), not at the next start', () => {
+  const s = memory();
+  const run = memory();
+  markTourPending(s);
+  assert.equal(tourDue(s, run), true);
+  tourSkipped(run);
+  assert.equal(tourDue(s, run), false); // reload in the same run: the language was changed
+  assert.equal(tourDue(s, memory()), true); // StarkLLM opened again
 });
 
 test('the card of a step stays inside the window: below, above, beside or centred', () => {
@@ -145,7 +164,7 @@ test('Lucy: an existing user, or one who hid her, never gets the welcome', () =>
 });
 
 test('Lucy: her welcome is translated into every UI language, names ? and F1, and Persian writes the plain word for computer', () => {
-  const key = 'Hi, I am Lucy, and I am here to help. Questions like “How do I…?” are answered in the help: press ? on any page, or F1. It works right here on this PC, without the internet.';
+  const key = 'Hi, I am Lucy, and I am here to help. Questions like “How do I…?” are answered in the help: press ? on any page, or F1. It works right here on this computer, without the internet.';
   const i18n = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'i18n');
   for (const f of fs.readdirSync(i18n).filter((x) => x.endsWith('.json'))) {
     const text = JSON.parse(fs.readFileSync(path.join(i18n, f), 'utf8'))[key];

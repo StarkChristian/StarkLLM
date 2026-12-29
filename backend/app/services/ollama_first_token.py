@@ -31,6 +31,10 @@ for the whole answer. The limits of an answer, all here: only silence is limited
   a thought counts as a piece. The page has its own wait for a word and never sees a thought: every
   settings.MODEL_LOADING_NOTICE_SECONDS of thinking it gets on_status(THINKING), so that it goes on waiting;
 - an answer nobody reads while it is written (a summary, minutes, stream=false) is streamed too: whole().
+
+Small PC (8 GB, no graphics card), December 2026: answers that took too long were lost, see slow_answer.py. A model
+that falls silent after it wrote something ends its answer, cut and with a note; the wait for the first word follows
+the speed at which this computer read its last prompts.
 """
 import itertools
 import json
@@ -43,7 +47,7 @@ import requests
 
 from app.core import netguard
 from app.core.config import settings
-from app.services import always_thinks, endless_answer, one_system
+from app.services import always_thinks, endless_answer, one_system, slow_answer
 
 logger = logging.getLogger(__name__)
 
@@ -115,11 +119,14 @@ USUAL_PROMPT_TOKENS, READ_TOKENS_PER_SECOND, LONGEST_FIRST_WORD = 2000, 20, 600
 
 
 def first_word_limit(payload: dict) -> float:
-    """Seconds to wait for the first word: settings.FIRST_TOKEN_TIMEOUT_SECONDS, more for a long prompt."""
+    """Seconds to wait for the first word: settings.FIRST_TOKEN_TIMEOUT_SECONDS, more for a long prompt, and more on
+    a computer that was measured to read slowly (slow_answer.note_read)."""
     from app.services import context_budget
     limit = max(0.01, float(settings.FIRST_TOKEN_TIMEOUT_SECONDS))
-    longer = context_budget.estimate_messages((payload or {}).get("messages")) - USUAL_PROMPT_TOKENS
-    return max(limit, min(limit + longer / READ_TOKENS_PER_SECOND, LONGEST_FIRST_WORD))
+    tokens = context_budget.estimate_messages((payload or {}).get("messages"))
+    needed = max(limit + (tokens - USUAL_PROMPT_TOKENS) / READ_TOKENS_PER_SECOND,
+                 slow_answer.read_seconds((payload or {}).get("model"), tokens))
+    return max(limit, min(needed, LONGEST_FIRST_WORD))
 
 
 def stream_socket_timeout(payload: dict = None) -> float:
@@ -134,10 +141,12 @@ class NoFirstWord(Exception):
 
 def no_first_word_error(model: str, seconds: float):
     from app.services.llm_service import LLMBackendError
-    return LLMBackendError(
+    e = LLMBackendError(
         f"Model '{model}' did not start to answer within {int(seconds)} seconds, also on a second try. It may still be "
         f"loading, or it does not fit in the memory of this computer next to the other models. Try again in a moment, "
         f"or choose a smaller model.", "timeout", 504)
+    e.slow = True  # the chat says it in its own language (slow_answer.note)
+    return e
 
 
 def whole(url: str, payload: dict, once=None) -> dict:
@@ -179,9 +188,15 @@ def stream(url: str, payload: dict, on_status=None, last: dict = None, once=None
             raise L.empty_answer_error(model, thought)
     except L.LLMBackendError as e:
         logger.error(f"LLM Streaming API Error ({e.kind}): {e}")
+        if getattr(e, "slow", False) and on_status is not None:
+            _tell(on_status, slow_answer.TOO_SLOW)
         raise
     except requests.exceptions.RequestException as e:
         logger.error(f"LLM Streaming API Error: {e}")
+        if slow_answer.silence(e):
+            if on_status is not None:
+                _tell(on_status, slow_answer.TOO_SLOW)
+            raise slow_answer.error(model, stream_socket_timeout(payload)) from e
         friendly = L._transport_error(model, e, stream_socket_timeout(payload))
         if friendly:
             raise friendly from e
@@ -201,7 +216,8 @@ def _once(url: str, payload: dict, on_status=None, last: dict = None):
         watch = endless_answer.Watch(payload)
         L._stream_stats.value = None
         told = time.monotonic()
-        for line in (itertools.chain((first,), lines) if first is not None else ()):
+        lines = slow_answer.Lines(itertools.chain((first,), lines) if first is not None else ())
+        for line in lines:
             if line:
                 data = json.loads(line)
                 if data.get("error"):
@@ -209,6 +225,7 @@ def _once(url: str, payload: dict, on_status=None, last: dict = None):
                     raise L.explain_ollama_error(payload.get("model"), str(data["error"])[:300])
                 if data.get("done"):
                     L.note_call(payload, data)
+                    slow_answer.note_read(payload.get("model"), data.get("prompt_eval_count"), data.get("prompt_eval_duration"))
                 if data.get("done") and last is not None:
                     last.clear()
                     last.update(data)
@@ -243,6 +260,17 @@ def _once(url: str, payload: dict, on_status=None, last: dict = None):
                         if last is not None:
                             last.update(done=True, done_reason="length", endless=why)
                     break
+        if lines.silent:
+            seconds = stream_socket_timeout(payload)
+            if not wrote:
+                raise slow_answer.error(payload.get("model"), seconds)
+            # what it wrote stays, with the note that it is not whole (endless_answer.note)
+            logger.warning(f"Model '{payload.get('model')}' wrote nothing more for {seconds:g} s: the answer ends here, cut")
+            L._stream_stats.value = {"tokens": 0, "seconds": 0.0, "cut": True, "endless": slow_answer.SLOW}
+            if last is not None:
+                last.update(done=True, done_reason="length", endless=slow_answer.SLOW)
+            if on_status is not None:
+                _tell(on_status, slow_answer.TOO_SLOW)
         return wrote, thought
 
 

@@ -43,6 +43,27 @@ YES = [
     ("it", "Che tempo fa a Roma?"),
     ("it", "Qual è il prezzo dell'oro oggi?"),
     ("it", "Cosa è successo oggi nel mondo?"),
+    ("pt", "Quais são as notícias de hoje?"),
+    ("pt", "Como está o tempo em Lisboa?"),
+    ("pt", "Qual é a cotação do dólar hoje?"),
+    ("pt", "O que aconteceu hoje no mundo?"),
+    ("ru", "Какие сегодня новости?"),
+    ("ru", "Какая погода в Москве?"),
+    ("ru", "Какой сегодня курс доллара?"),
+    ("ru", "Кто выиграл матч вчера?"),
+    ("hi", "आज की ताज़ा ख़बरें क्या हैं?"),
+    ("hi", "दिल्ली में मौसम कैसा है?"),
+    ("hi", "आज डॉलर का भाव क्या है?"),
+    ("hi", "आज दुनिया में क्या हुआ?"),
+    ("id", "Apa berita terkini hari ini?"),
+    ("id", "Bagaimana cuaca di Jakarta?"),
+    ("id", "Berapa kurs dolar hari ini?"),
+    ("id", "Berapa harga emas hari ini?"),
+    ("id", "IHSG hari ini bagaimana?"),
+    ("id", "Berapa skor pertandingan Persib tadi malam?"),
+    ("id", "Siapa yang menang di Liga 1 kemarin?"),
+    ("id", "Hasil bulu tangkis Indonesia Open hari ini"),
+    ("id", "Apa yang terjadi di dunia hari ini?"),
     ("tr", "Bugünün önemli haberleri neler?"),
     ("tr", "İstanbul'da hava durumu nasıl?"),
     ("tr", "Dolar kuru bugün ne kadar?"),
@@ -79,6 +100,12 @@ NO = [
     "Quoi de neuf dans cette lettre ?", "Quelles sont les nouvelles factures aujourd'hui ?",
     "¿Qué dice la última factura?", "¿Qué pasa si no pago hoy?", "¿Qué noticias hay en el último correo?",
     "Quali novità ci sono nella lettera?", "Cosa succede se non pago oggi?", "Cosa dice l'ultima fattura?",
+    "O que diz a última fatura?", "O que acontece se eu não pagar hoje?", "Que mensagens recebi hoje?",
+    "Что написано в последнем счете?", "Что будет, если я не заплачу сегодня?", "Какие сообщения я получил сегодня?",
+    "आख़िरी बिल में क्या लिखा है?", "अगर मैं आज भुगतान न करूँ तो क्या होगा?", "इस पत्र में नया क्या है?",
+    "Apa isi tagihan terakhir?", "Apa yang terjadi jika saya tidak membayar hari ini?", "Apa yang baru di surat ini?",
+    "Pesan apa yang saya terima hari ini?", "Apa kabar hari ini?", "Apa hasil rapat kemarin di berita acara?",
+    "Ich besuche heute einen Kurs", "Ele liga para mim hoje", "Cari amici, che cosa fate oggi?",
     "Son faturada ne yazıyor?", "Bu son derece önemli mi?", "Bugün gelen mektupta ne haber var?",
     "这封信里有什么新内容？", "最新的发票说了什么？", "今天收到的邮件里有什么新闻？",
     "この手紙の最新情報は？", "最新の請求書には何と書いてありますか？",
@@ -145,8 +172,36 @@ def test_persian_notices_join_their_words_with_a_zero_width_non_joiner():
 
 
 def test_unknown_language_gets_english():
-    assert notice("off", "pt") == current_info.TEXTS["en"]["off"]
-    assert notice_language("Quais são as notícias de hoje?", "pt", None) == "en"
+    assert notice("off", "ko") == current_info.TEXTS["en"]["off"]
+    assert notice_language("오늘의 주요 뉴스는 무엇입니까?", "ko", None) == "en"
+
+
+def test_portuguese_gets_its_own_notice():
+    assert notice("off", "pt") == current_info.TEXTS["pt"]["off"] != current_info.TEXTS["en"]["off"]
+    assert "Confidencial" in notice("offline", "pt", "confidential")
+    assert detect("Quais são as notícias de hoje?") == "pt"
+
+
+def test_russian_gets_its_own_notice():
+    assert notice("off", "ru") == current_info.TEXTS["ru"]["off"] != current_info.TEXTS["en"]["off"]
+    assert "«Конфиденциально»" in notice("offline", "ru", "confidential") and "поиск в интернете" in notice("off", "ru")
+    assert detect("Какие сегодня новости?") == "ru"
+
+
+def test_hindi_gets_its_own_notice():
+    assert notice("off", "hi") == current_info.TEXTS["hi"]["off"] != current_info.TEXTS["en"]["off"]
+    assert "“गोपनीय”" in notice("offline", "hi", "confidential") and "वेब खोज" in notice("off", "hi")
+    assert detect("आज की ताज़ा ख़बरें क्या हैं?") == "hi"
+
+
+def test_indonesian_gets_its_own_notice():
+    assert notice("off", "id") == current_info.TEXTS["id"]["off"] != current_info.TEXTS["en"]["off"]
+    assert "“Rahasia”" in notice("offline", "id", "confidential") and "pencarian web" in notice("off", "id-ID")
+    assert detect("Apa berita terkini hari ini?") == "id"
+    # "dan" joins two parts only before a question word: "Dan" is also a name
+    assert current_info.has_other_part("Apa ibu kota Jepang dan apa berita hari ini?")
+    assert not current_info.has_other_part("Apa berita hari ini?") and not current_info.has_other_part("Tolong cari di internet berita hari ini")
+    assert current_info._SPLIT.split("Ask Dan about lunch") == ["Ask Dan about lunch"]
 
 
 def test_the_notice_language_is_the_one_rule_of_the_chat():
@@ -170,7 +225,7 @@ NEWS = [{"title": "Top news today: summit in Geneva", "body": "The most importan
 
 
 def test_junk_results_are_left_out():
-    assert web_relevance.relevant(YES[41][1], JUNK) == []
+    assert web_relevance.relevant(YES[50][1], JUNK) == []
     assert web_relevance.relevant("What is the important news today?", JUNK + NEWS) == NEWS
 
 
@@ -430,7 +485,7 @@ def test_a_persian_question_keeps_related_english_results():
 
 def test_the_topol_junk_is_still_dropped_in_another_language():
     assert web_relevance.relevant(DOLLAR_FA, JUNK) == []
-    assert web_relevance.relevant(YES[41][1], JUNK + DOLLAR_EN) == DOLLAR_EN
+    assert web_relevance.relevant(YES[50][1], JUNK + DOLLAR_EN) == DOLLAR_EN
 
 
 def test_a_title_without_text_in_another_language_is_no_source():

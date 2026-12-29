@@ -1,5 +1,7 @@
 process.env.NoDefaultCurrentDirectoryInExePath = '1'; // first: Windows must not look for programs in the current folder (programs.js)
-const { app, BrowserWindow, Tray, Menu, nativeImage, nativeTheme, shell, ipcMain, dialog, net, session, safeStorage, Notification, desktopCapturer } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, nativeTheme, shell, ipcMain, dialog, net, session, Notification, desktopCapturer } = require('electron');
+// a test or development copy has its own name and so its own key in the Mac Keychain (app-name.js)
+require('./app-name').applyAppName(app);
 // a separate test copy (--starkllm-profile=<folder>): all its files there, before anything reads userData (test-profile.js)
 require('./test-profile').applyProfile(app);
 const { sameOrigin, isWebLink, navigation, permissionAllowed, displayCaptureAllowed } = require('./window-security');
@@ -12,7 +14,9 @@ const { createLocalSession } = require('./local-session');
 const saveTitle = require('./save-title');
 const nativeEngine = require('./native-engine');
 const integratedGpu = require('./igpu');
-const { DataKeyManager, DataKeyError, createSafeStorageKeyStore, deliverKey, lockEngine } = require('./data-key');
+const { DataKeyManager, DataKeyError, deliverKey, lockEngine } = require('./data-key');
+const { createKeychainStart, KeyStoreError, shared: sharedKeychain } = require('./keychain-start');
+const keychain = sharedKeychain({ log: (line) => logLine(line) }); // the key store of the computer: asked when needed, never at the start
 const { createUnlockFlow } = require('./unlock-flow');
 const { recoverWith } = require('./key-recovery');
 const { MailSecrets, deliverPasswords, forgetPasswords } = require('./mail-secrets');
@@ -43,6 +47,7 @@ const connections = require('./connections');
 const openWith = require('./open-with');
 const { macMenuTemplate } = require('./mac-menu');
 const { createConfirm } = require('./native-confirm');
+const { createPairAttention } = require('./pair-attention');
 const { showText } = require('./long-text');
 
 let mainWindow = null;
@@ -63,6 +68,8 @@ try {
 }
 let starting = false;
 let updater = null;
+// quitting never waits more than about 2 seconds, not even for an open Keychain question (quit-guard.js)
+require('./quit-guard').guardQuit(app, { beforeExit: () => stopNativeEngine(), log: (line) => logLine(line) });
 
 function logLine(line) {
   try {
@@ -103,7 +110,7 @@ function openMainWindow() {
   mainWindow.focus();
 }
 
-// The menu bar of macOS (copy and paste need it); Windows has none.
+// The menu bar of macOS (copy and paste need it); Windows has none (devtools-lock.js removes Electron's default one).
 function refreshMacMenu() {
   if (process.platform === 'darwin') Menu.setApplicationMenu(Menu.buildFromTemplate(macMenuTemplate({ openWindow: openMainWindow })));
 }
@@ -127,7 +134,7 @@ function showLongText(text, title) {
   return showText({ text, dir: app.getPath('userData'), makeWindow: () => {
     const modal = Boolean(mainWindow && !mainWindow.isDestroyed());
     const win = new BrowserWindow({ width: 900, height: 700, title, parent: modal ? mainWindow : undefined, modal,
-      autoHideMenuBar: true, backgroundColor: '#ffffff', webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, javascript: false, partition: 'starkllm-text' } });
+      autoHideMenuBar: true, backgroundColor: '#ffffff', webPreferences: { devTools: require('./devtools-lock').devToolsAllowed(app), nodeIntegration: false, contextIsolation: true, sandbox: true, javascript: false, partition: 'starkllm-text' } });
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     win.webContents.on('will-navigate', (event) => event.preventDefault());
     win.on('page-title-updated', (event) => event.preventDefault());
@@ -158,21 +165,13 @@ function initApp() {
   applyOffline();
   updater = createUpdater({ app, dialog, shell, net, autoUpdater, nativeUpdater: macNativeUpdater(() => { isQuitting = true; }, { log: logLine }), getWindow: () => mainWindow, log: logLine, onChange: () => refreshTrayMenu(),
     onStatus: (s) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('updates:status', s); } });
-  // The web UI tells the desktop app which language the user chose (Settings > Language), for dialogs and the tray menu
-  ipcMain.on('desktop:set-language', (event, code) => {
-    if (!fromAppPage(event) || !i18n.supported(code) || i18n.supported(code) === i18n.language()) return;
-    i18n.save(app.getPath('userData'), code);
-    i18n.setLanguage(code);
-    if (tray) tray.setToolTip(t('StarkLLM — Local AI Desktop'));
-    refreshTrayMenu();
-    refreshMacMenu();
-    try { require('./webtask').refreshBar(); } catch { /* no browser window */ }
-  });
-  // ... and which calendar for dates (Settings > Language & Locale): the history of the browser window
-  ipcMain.on('desktop:set-calendar', (event, calendar) => {
-    if (!fromAppPage(event) || !i18n.setCalendar(calendar)) return;
-    try { require('./webtask').refreshBar(); } catch { /* no browser window */ }
-  });
+  // the page's language and calendar, for dialogs, the tray menu and the browser window (language-ipc.js)
+  require('./language-ipc').register({ ipcMain, i18n, userData: () => app.getPath('userData'), fromAppPage,
+    ownPage: (event) => Boolean(event.senderFrame && sameOrigin(event.senderFrame.url, APP_URL)),
+    changed: (what) => {
+      if (what === 'language') { if (tray) tray.setToolTip(t('StarkLLM — Local AI Desktop')); refreshTrayMenu(); refreshMacMenu(); }
+      try { require('./webtask').refreshBar(); } catch { /* no browser window */ }
+    } });
   // Settings > About in the web UI (only the app's own page may ask)
   ipcMain.on('desktop:local-token', (event) => {
     event.returnValue = event.senderFrame && sameOrigin(event.senderFrame.url, APP_URL) ? local.token : null;
@@ -215,14 +214,14 @@ function initApp() {
     }
   };
   ipcMain.handle('auth:register', async (event, username, password) => {
-    const r = await askEngine(event, 'A new account on this PC', '/api/v1/auth/register', { username: String(username || ''), password: String(password || '') });
+    const r = await askEngine(event, 'A new account on this computer', '/api/v1/auth/register', { username: String(username || ''), password: String(password || '') });
     return { ok: r.ok, status: r.status, detail: r.detail };
   });
   // with Docker a folder is a path inside the container: it is typed, and the page adds it itself
   ipcMain.handle('watch:chosen-only', (event) => fromApp(event) && runsWithoutDocker());
   ipcMain.handle('watch:add', async (event, session, f) => {
     const folder = String((f && f.folder_path) || '');
-    if (!chosenFolders.has(folder)) return { ok: false, status: 403, detail: 'This can only be done in the StarkLLM window on this PC.' };
+    if (!chosenFolders.has(folder)) return { ok: false, status: 403, detail: 'This can only be done in the StarkLLM window on this computer.' };
     const r = await askEngine(event, 'A folder to watch, chosen in the folder dialog', '/api/v1/watch-folders/', {
       folder_path: folder, workspace_id: Number(f.workspace_id) || 0, import_existing: Boolean(f.import_existing), move_imported: Boolean(f.move_imported)
     }, { authorization: `Bearer ${String(session || '')}` });
@@ -275,12 +274,13 @@ function initApp() {
   };
   webtask.register(ipcMain, { fromApp, log: logLine, confirm, ports: ownPorts });
   require('./answer-notice').register(ipcMain, { app, Notification, fromApp, getWindow: () => mainWindow, openWindow: openMainWindow, log: logLine });
+  require('./hello-lock').register({ ipcMain, app, fromApp: fromAppPage, getWindow: () => mainWindow, log: logLine }); // the app lock with Windows Hello (Settings > Protection)
   require('./n8n').register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), log: logLine, ports: ownPorts, secretStore: () => mcp.secrets() }); // your own n8n via its MCP server (docs/connections.md)
   app.on("will-quit", () => { webtask.stopCommands(); webtask.saveProfile(); }); // web task commands end; its lists are written
   registerProtectionHandlers();
   registerMailHandlers();
-  registerCloudKey(ipcMain, { fromApp: fromAppPage, cloudKey, log: logLine });
-  registerCloudKey(ipcMain, { fromApp: fromAppPage, cloudKey: searchKey, log: logLine, channel: 'search-key' });
+  registerCloudKey(ipcMain, { fromApp: fromAppPage, cloudKey, log: logLine, keyStore: keychain });
+  registerCloudKey(ipcMain, { fromApp: fromAppPage, cloudKey: searchKey, log: logLine, channel: 'search-key', keyStore: keychain });
   registerUnlockHandlers();
   lockEngineOnQuit();
   registerBackupHandlers();
@@ -323,6 +323,7 @@ function initApp() {
       .then((sources) => (sources.length ? callback({ video: sources[0], audio: 'loopback' }) : callback({})))
       .catch((e) => { logLine(`meeting: no screen source for the sound of this PC (${e.message})`); callback({}); });
   });
+  require('./devtools-lock').lockDevTools({ app, Menu }); // installed app: no developer tools
   refreshMacMenu();
   createMainWindow();
   createTray();
@@ -351,7 +352,7 @@ function createMainWindow() {
     show: true,
     autoHideMenuBar: true,
     webPreferences: {
-      nodeIntegration: false,
+      devTools: require('./devtools-lock').devToolsAllowed(app), nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
       preload: path.join(__dirname, 'preload.js'),
@@ -423,12 +424,7 @@ function createMainWindow() {
     showUntrusted();
   });
 
-  mainWindow.on('close', (_event) => {
-    if (!isQuitting) {
-      // Allow standard close on Windows
-      mainWindow = null;
-    }
-  });
+  mainWindow.on('close', () => { if (!isQuitting) mainWindow = null; }); // the standard close on Windows
 }
 
 // fraction: 0..1 for a download with a known size (the bar then shows it), otherwise the bar is an animation.
@@ -447,17 +443,24 @@ function setSplashStatus(text, fraction) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setProgressBar(f == null ? -1 : f);
 }
 
+// An engine that ends or hangs is started again (engine-watch-core.js); the app page stays and hears it (engine-back.js)
+const engineBack = require('./engine-back').createEngineBack({ window: () => mainWindow, isApp: (url) => sameOrigin(url, APP_URL), keys: () => keyManager(),
+  unlock: () => unlockEngine(), relock: () => { engineUnlocked = false; }, obtain: () => local.obtain(), askPassphrase, log: logLine });
+const engineWatch = require('./engine-watch-core').createEngineWatch({ native: nativeEngine, log: logLine, down: engineBack.down, back: engineBack.back, restart: () => startEngine(APP_URL, () => {}),
+  askAlive: (ms) => localFetch(`${apiUrl()}/alive`, { timeoutMs: ms }), power: () => require('electron').powerMonitor, // a hung engine
+  gaveUp: () => showEngineProblem({ ok: false, native: true, stage: 'engine', warnings: [], detail: t('The StarkLLM engine stopped and could not be started again. Its log is in {log}.', { log: path.join(app.getPath('userData'), 'engine-native.log') }) }) });
+
 // Starts Docker, Ollama and the engine (see engine.js), then shows the app or a page that says what is missing.
 async function startAndLoad() {
-  if (starting) return;
-  starting = true;
+  if (starting || engineWatch.busy()) return; // a restart of the watch under way finishes first
+  starting = true; engineWatch.stop();
   let result;
   try {
     result = await startEngine(APP_URL, setSplashStatus);
   } catch (e) {
     result = { ok: false, stage: 'engine', detail: t('Unexpected error: {error}', { error: e.message }) };
   }
-  starting = false;
+  starting = false; if (result.ok) engineWatch.started({ fresh: true });
   if (!mainWindow || mainWindow.isDestroyed()) return;
   if (result.ok && result.ollama && !result.warnings.length) {
     await showApp();
@@ -497,7 +500,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // The session of the account "local" of this PC (local-session.js)
 const local = createLocalSession({
-  ask: (body) => appRequest({ apiUrl: apiUrl(), secret: engineSecret(), path: '/api/v1/auth/desktop-session', body, fetchImpl: engineFetch('Sign-in of the local user at the engine on this PC') }),
+  ask: (body) => appRequest({ apiUrl: apiUrl(), secret: engineSecret(), path: '/api/v1/auth/desktop-session', body, fetchImpl: engineFetch('Sign-in of the local user at the engine on this computer') }),
   log: logLine
 });
 let questions = null; // native-confirm.js; without it nothing that needs a yes is done
@@ -526,23 +529,13 @@ async function phoneSessionFor(token) {
   }
 }
 
-// Windows encryption for the phones' sessions; asked when used (before Electron is ready it says "not available")
-function phoneSealAvailable() {
-  try {
-    return Boolean(safeStorage && safeStorage.isEncryptionAvailable && safeStorage.isEncryptionAvailable())
-      && !(typeof safeStorage.getSelectedStorageBackend === 'function' && safeStorage.getSelectedStorageBackend() === 'basic_text');
-  } catch {
-    return false;
-  }
-}
-
 // Protection at rest (docs/encryption-design.md): the data key lives wrapped in the Windows key store, in the user's
 // profile next to the data folder. The engine gets it in memory after it started; it never writes it down.
 let dataKeys = null;
 let engineUnlocked = false;      // the key has been handed to the engine in this run of the app
 function keyManager() {
   if (!dataKeys) {
-    dataKeys = new DataKeyManager({ dir: path.join(app.getPath('userData'), 'protection'), keyStore: createSafeStorageKeyStore(safeStorage) });
+    dataKeys = new DataKeyManager({ dir: path.join(app.getPath('userData'), 'protection'), keyStore: keychain.keyStore() });
   }
   return dataKeys;
 }
@@ -551,6 +544,7 @@ function keyManager() {
 async function unlockEngine(passphrase) {
   const keys = keyManager();
   if (!keys.status().hasKey) return { ok: true, skipped: true };
+  if (!keys.status().passphrase && keychain.problem()) return keychain.problem(); // a Mac whose Keychain is closed: the key is still there
   try {
     const key = keys.load(passphrase);
     const r = await deliverKey({ apiUrl: apiUrl(), secret: engineSecret(), key });
@@ -581,19 +575,20 @@ function registerProtectionHandlers() {
     try {
       return await fn(...args);
     } catch (e) {
-      return { error: e instanceof DataKeyError ? e.code : 'failed', message: e.message };
+      return { error: e instanceof DataKeyError || e instanceof KeyStoreError ? e.code : 'failed', message: e.message };
     }
   };
-  ipcMain.handle('protection:status', guard(() => keyManager().status()));
+  const stored = (fn) => guard(async (...args) => { await keychain.need(); return fn(...args); }); // needs the key store: a Mac may ask for its Keychain now
+  ipcMain.handle('protection:status', guard(() => keyStart.withNote(() => keyManager().status())));
   // keepOld: the user said that the recovery key of the earlier key is lost (its envelope is kept anyway)
-  ipcMain.handle('protection:create-key', guard(async (opts) => {
+  ipcMain.handle('protection:create-key', stored(async (opts) => {
     const { recoveryKey } = keyManager().create({ keepOld: Boolean(opts && opts.keepOld) });
     const unlocked = await unlockEngine();
     // the key is on this PC now, so its recovery key is shown also when the engine did not take it yet
     return unlocked.error ? { ...unlocked, recoveryKey } : { recoveryKey };
   }));
-  ipcMain.handle('protection:unlock', guard((passphrase) => unlockEngine(passphrase)));
-  ipcMain.handle('protection:recover', guard(async (recoveryKey) => recoverWith({
+  ipcMain.handle('protection:unlock', guard(async (passphrase) => { if (!keyManager().status().passphrase) await keychain.need(); keyStart.unlockedByHand(); return unlockEngine(passphrase); }));
+  ipcMain.handle('protection:recover', stored(async (recoveryKey) => recoverWith({
     keys: keyManager(), text: recoveryKey, unlockEngine,
     deliver: async (key) => {
       const r = await deliverKey({ apiUrl: apiUrl(), secret: engineSecret(), key });
@@ -610,16 +605,16 @@ function registerProtectionHandlers() {
     },
   })));
   // After a restore of a protected backup: the backup's key becomes this PC's key (the engine already has it).
-  ipcMain.handle('protection:store-key', guard((keyBase64) => {
+  ipcMain.handle('protection:store-key', stored((keyBase64) => {
     const key = Buffer.from(String(keyBase64 || ''), 'base64');
     return keyManager().install(key);
   }));
-  ipcMain.handle('protection:set-passphrase', guard(async (passphrase) => {
+  ipcMain.handle('protection:set-passphrase', stored(async (passphrase) => {
     const keys = keyManager();
     keys.enablePassphrase(passphrase, keys.load());
     return { ok: true };
   }));
-  ipcMain.handle('protection:remove-passphrase', guard((passphrase) => {
+  ipcMain.handle('protection:remove-passphrase', stored((passphrase) => {
     keyManager().disablePassphrase(passphrase);
     return { ok: true };
   }));
@@ -651,12 +646,12 @@ function registerUnlockHandlers() {
 let mailStore = null;
 let mailDelivered = false;
 function mailSecrets() {
-  if (!mailStore) mailStore = new MailSecrets({ dir: path.join(app.getPath('userData'), 'protection'), keyStore: createSafeStorageKeyStore(safeStorage) });
+  if (!mailStore) mailStore = new MailSecrets({ dir: path.join(app.getPath('userData'), 'protection'), keyStore: keychain.keyStore() });
   return mailStore;
 }
 
 const serviceKey = (file, more) => once(() => createCloudKey({ accountOf: whoIs, apiUrl, engineSecret, engineFetch, log: logLine, ...more,
-  store: new CloudKeys({ dir: path.join(app.getPath('userData'), 'protection'), keyStore: createSafeStorageKeyStore(safeStorage), file }) }));
+  store: new CloudKeys({ dir: path.join(app.getPath('userData'), 'protection'), keyStore: keychain.keyStore(), file }) }));
 const cloudKey = serviceKey('cloud-keys.json');
 const searchKey = serviceKey('search-keys.json', { api: '/api/v1/search-key/internal', subject: 'the search service' }); // docs/search-key.md
 
@@ -667,7 +662,7 @@ function engineFetch(purpose) {
 async function deliverMailPasswords(ids, { fresh = [] } = {}) {
   const secrets = mailSecrets();
   const passwords = secrets.passwords(ids);
-  const r = await deliverPasswords({ apiUrl: apiUrl(), secret: engineSecret(), passwords, fresh, fetchImpl: engineFetch('Mail passwords for the engine on this PC') });
+  const r = await deliverPasswords({ apiUrl: apiUrl(), secret: engineSecret(), passwords, fresh, fetchImpl: engineFetch('Mail passwords for the engine on this computer') });
   if (r.ok && r.known.length) mailDelivered = true;
   for (const id of r.unknown || []) secrets.remove(id);       // the account was removed in the engine
   if (!r.ok && Object.keys(passwords).length) logLine(`mail import: the engine refused the passwords (${r.status})`);
@@ -683,9 +678,9 @@ function registerMailHandlers() {
       return { error: e.code || 'failed', message: e.message };
     }
   };
-  ipcMain.handle('mail:available', allowed(() => ({ available: mailSecrets().available() })));
+  ipcMain.handle('mail:available', allowed(() => keyStart.withNote(() => ({ available: mailSecrets().available() }))));
   ipcMain.handle('mail:set-password', allowed(async (id, password) => {
-    mailSecrets().set(id, password);
+    await keychain.need(); mailSecrets().set(id, password); // a Mac may ask for its Keychain now; without it nothing is saved
     // typed in just now: good for the server the account has now (a saved one is never sent to another server)
     const r = await deliverMailPasswords([Number(id)], { fresh: [Number(id)] });
     return r.ok ? { ok: true } : { error: 'engine-refused' };
@@ -750,7 +745,7 @@ function registerBackupHandlers() {
       return { error: e.code || 'failed', message: e.message };
     }
   };
-  ipcMain.handle('backup:status', guard(() => backupScheduler().status()));
+  ipcMain.handle('backup:status', guard(() => keyStart.withNote(() => backupScheduler().status())));
   ipcMain.handle('backup:choose-folder', guard(async () => {
     const r = await dialog.showOpenDialog(mainWindow, { properties: ['openDirectory', 'createDirectory'] });
     if (r.canceled || !r.filePaths[0]) return { canceled: true };
@@ -764,6 +759,7 @@ function registerBackupHandlers() {
     const now = backupScheduler().status();
     if (folder !== undefined && folder !== now.folder && !chosen.has(folder)) return notDone();
     if (passphrase && now.hasPassphrase && (!questions || !(await questions.newBackupPassphrase({ folder: folder || now.folder })))) return notDone();
+    if (passphrase) await keychain.need();        // the passphrase goes to the key store, nowhere else
     return backupScheduler().configure({ folder, keep, intervalDays, passphrase });
   }));
   ipcMain.handle('backup:run-now', guard(() => backupScheduler().runNow()));
@@ -782,35 +778,35 @@ function registerBackupHandlers() {
 // Settings > Phone (phonelink.js): the Android app on the home network. Off until the user turns it on; it starts once
 // the engine runs and stops while the app is fully offline.
 let phoneLink = null;
+const pairAttention = createPairAttention({ getWindow: () => mainWindow, open: () => openMainWindow(), app });   // a phone asking to pair
 function phone() {
   if (!phoneLink) {
     phoneLink = createPhoneLink({
       dir: path.join(app.getPath('userData'), 'phone'),
       guard,
       getApi: () => ({ url: apiUrl(), token: local.current() }),
-      engineReady: () => trust.current(apiUrl()),
+      engineReady: async () => engineWatch.up() && trust.current(apiUrl()), // not while the watch starts it again
+      locked: () => require('./hello-lock').isLocked(), // the app lock: phones wait until StarkLLM is unlocked on the PC
       // tests of phones away from home in the home network: only connections through the relay (127.0.0.1) are taken
       ...(process.env.STARKLLM_PHONE_RELAY_ONLY === '1' ? { remoteAllowed: (address) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(String(address)) } : {}),
       refreshToken: () => local.obtain(),   // as at the start of the app
       sessionFor: (user) => phoneSessions.get(user) || null,
       sessionExpired: (user) => phoneSessions.delete(user),
+      renewSession: (session) => phoneSessionFor(session),   // a phone's own session, renewed while it is used
       // phones away from home (docs/phone-away.md); STARKLLM_RELAY_URL for tests
       relayUrl: process.env.STARKLLM_RELAY_URL || 'wss://relay.starkllm.com',
       createRelay: (opts) => require('./phone-relay').createRelayClient(opts),
-      // the direct way for phones away from home (the relay stays the fallback); the router port only when the user
-      // turns it on in Settings > Phone (docs/phone-away.md)
+      // the direct way for phones away from home, relay as fallback; the router port only if turned on (docs/phone-away.md)
       createDirect: (opts) => require('./phone-direct').createDirect(opts),
       portMapper: require('./port-map').createPortMapper({ guard, log: logLine }),
-      seal: (text) => {
-        if (!phoneSealAvailable()) throw new Error('Windows encryption is not available');
-        return safeStorage.encryptString(text).toString('base64');
+      seal: (text) => { // the encryption of the computer for the phones' sessions; asked when used
+        if (!keychain.available()) throw new Error('the encryption of this computer is not available');
+        return keychain.sealText(text).toString('base64');
       },
-      unseal: (data) => safeStorage.decryptString(Buffer.from(data, 'base64')),
+      unseal: (data) => keychain.openText(Buffer.from(data, 'base64')),
       log: logLine,
       version: app.getVersion(),
-      onChange: () => {
-        if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('phone:changed');
-      },
+      onChange: () => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('phone:changed'); if (phoneLink) pairAttention(phoneLink.status()); },
       // what the phone's "This PC" page shows; no paths, keys or file names
       pcStatus: () => {
         const b = backupScheduler().status();
@@ -838,6 +834,7 @@ function phone() {
 function registerPhoneLinkHandlers() {
   const allowed = (fn) => async (event, ...args) => {
     if (!fromAppPage(event)) return { error: 'not-allowed' };
+    keychain.ask().catch(() => {});               // a phone's session is sealed by the key store; nothing waits for it
     try {
       return await fn(...args);
     } catch (e) {
@@ -878,10 +875,11 @@ function registerPhoneLinkHandlers() {
     if (!user) return { error: 'no-account' };
     if (!(await yes('pair'))) return notDone();
     const session = await phoneSessionFor(String(token));
-    const p = phone().startPairing({ user, session });
+    const p = await phone().preparePairing({ user, session });
     return p.error ? p : { ...p, qr: qrMatrix(p.uri) };
   }));
   ipcMain.handle('phone:cancel-pair', allowed(() => phone().cancelPairing()));
+  ipcMain.handle('phone:answer-pair', allowed((id, allow) => phone().answerPairing(String(id || ''), allow === true)));
   ipcMain.handle('phone:remove', allowed((id) => phone().removeDevice(String(id || ''))));
   ipcMain.handle('phone:set-level', allowed(async (id, level) => {
     const d = (phone().status().devices || []).find((x) => x.id === String(id || ''));
@@ -905,25 +903,28 @@ function startBackupSchedule() {
 async function showApp() {
   if (!(await ours(APP_URL))) { await showUntrusted(); return; }   // before any key, password or session
   if (!engineUnlocked) {
-    if (keyManager().status().passphrase) {
-      await lockEngine({ apiUrl: apiUrl(), secret: engineSecret() });
-      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadFile(UNLOCK_PAGE, { query: { lang: i18n.language(), ...(process.platform === 'darwin' ? { computer: 'Mac' } : {}) } });
-      return;                                     // the passphrase page calls showApp() again once the key is handed over
-    }
-    await unlockEngine();
+    if (keyManager().status().passphrase) { await askPassphrase(); return; } // its page calls showApp() again once the key is handed over
+    // a Mac may be asking for its Keychain: the start waits a short while, then the app opens and takes the key later
+    if (!keyManager().status().hasKey || (await keyStart.keyAtStart())) await unlockEngine();
   }
   await local.obtain();
-  deliverMailPasswords().catch((e) => logLine(`mail import: ${e.message}`));
-  for (const key of [cloudKey, searchKey]) key().tidy().catch((e) => logLine(`cloud key: ${e.message}`));
   const rest = SPLASH_MIN_MS - (Date.now() - splashShownAt);
   if (rest > 0) await wait(rest);
   if (!mainWindow || mainWindow.isDestroyed()) return;
   await mainWindow.webContents.executeJavaScript("document.body.classList.add('leaving')").catch(() => {});
   await wait(SPLASH_FADE_MS);
   if (!(await loadApp())) return;
-  startBackupSchedule();
-  phone().start().catch((e) => logLine(`phone link: ${e.message}`));
+  // the backup passphrase and the phones' sessions are sealed by the key store: after its answer (keychain-start.js)
+  keyStart.open(() => { startBackupSchedule(); phone().start().catch((e) => logLine(`phone link: ${e.message}`)); });
 }
+
+async function askPassphrase() { await lockEngine({ apiUrl: apiUrl(), secret: engineSecret() }); if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadFile(UNLOCK_PAGE, { query: { lang: i18n.language(), ...(process.platform === 'darwin' ? { computer: 'Mac' } : {}) } }); }
+
+// The key store of the computer while the app starts (keychain-start.js): a Mac that asks for its Keychain holds nothing up
+const keyStart = createKeychainStart({ keychain, t, log: logLine, dataDir: () => app.getPath('userData'), status: (text) => setSplashStatus(text), unlock: () => unlockEngine(),
+  deliver: async () => { deliverMailPasswords().catch((e) => logLine(`mail import: ${e.message}`)); for (const key of [cloudKey, searchKey]) key().tidy().catch((e) => logLine(`cloud key: ${e.message}`)); },
+  reload: () => { if (mainWindow && !mainWindow.isDestroyed() && sameOrigin(mainWindow.webContents.getURL(), APP_URL)) mainWindow.webContents.reload(); },
+});
 
 // "Install Ollama for me" on the what-is-missing page: download, check the signature, install, start again.
 async function installOllamaThenStart() {
@@ -992,7 +993,7 @@ async function switchAppAndEngineLevel(level, from) {
   if (on) webtask.stopForOffline(); // a web task that runs ends with the switch
   if (on) mcp.stopEverything(); // tool servers end with the offline switch (and read tools allowed for the session)
   const setEngine = (value) => setEngineLevel({
-    fetchFn: engineFetch('Fully offline switch of the engine on this PC'),
+    fetchFn: engineFetch('Fully offline switch of the engine on this computer'),
     apiUrl: apiUrl(), secret: engineSecret(), level: value
   });
   const r = await switchLevel({ guard, level, setEngine });
@@ -1076,7 +1077,7 @@ function refreshTrayMenu() {
     },
     { type: 'separator' },
     {
-      label: guard && guard.isConfidential() ? t('Confidential: on (documents never leave this PC)')
+      label: guard && guard.isConfidential() ? t('Confidential: on (StarkLLM sends no documents out of this computer)')
         : guard && guard.isOffline() ? t('Fully offline: on (no connections)') : t('Fully offline: off'),
       type: 'checkbox',
       checked: Boolean(guard && guard.isOffline()),
@@ -1138,7 +1139,7 @@ app.on('window-all-closed', () => {
   }
 });
 
-// the port on the home router (Settings > Phone) is removed before StarkLLM ends; at most 3 seconds
+// the port on the home router (Settings > Phone) is removed before StarkLLM ends; at most 1.5 seconds (quit-guard.js ends the app after 2)
 let phonePortReleased = false;
 app.on('before-quit', (event) => {
   const portMap = phoneLink && phoneLink.status().direct.portMap.state;
@@ -1146,7 +1147,7 @@ app.on('before-quit', (event) => {
     event.preventDefault();
     phonePortReleased = true;
     isQuitting = true;
-    Promise.race([phoneLink.release().catch(() => {}), new Promise((r) => setTimeout(r, 3000))]).finally(() => app.quit());
+    Promise.race([phoneLink.release().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]).finally(() => app.quit());
     return;
   }
   isQuitting = true;
