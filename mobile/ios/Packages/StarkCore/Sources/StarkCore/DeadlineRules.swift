@@ -17,15 +17,20 @@ extension Deadline: Identifiable {
         }
     }
 
-    /// "Stadtwerke Aachen GmbH · 52,40 EUR": what the deadline is about, as the PC read it (each piece isolated: Bidi)
-    public var what: String { Bidi.joined([sender ?? title, amount].compactMap { $0 }) }
+    /// "Stadtwerke Aachen GmbH · 52,40 EUR": what the deadline is about, the amount in the app's language (each piece isolated: Bidi)
+    public var what: String { Bidi.joined([sender ?? title, shownAmount()].compactMap { $0 }) }
+
+    /// the amount as the app's language writes it
+    func shownAmount(locale: Locale = .current) -> String? { amount.map { Amounts.shown($0, locale: locale) } }
 
     /// the title of the calendar event (plain text: it is kept in the calendar)
     public var eventTitle: String { Bidi.plain(shownTitle) }
 
     /// the title of the calendar event, to show in the app (each piece isolated: Bidi)
-    public var shownTitle: String {
-        let parts = [sender ?? title ?? filename, amount].compactMap { $0 }
+    public var shownTitle: String { shownTitle(locale: .current) }
+
+    func shownTitle(locale: Locale) -> String {
+        let parts = [sender ?? title ?? filename, shownAmount(locale: locale)].compactMap { $0 }
         return parts.joined().trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             ? Bidi.isolated(String(text.prefix(80))) : Bidi.joined(parts)
     }

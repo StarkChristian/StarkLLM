@@ -1,0 +1,26 @@
+/* WhatElse: the card on the start page of the help centre (HelpCentre.jsx) */
+.card {
+  width: 100%;
+  max-width: 520px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+  text-align: start;
+}
+.title { margin: 0 0 4px; font-size: 1rem; color: var(--text-primary); }
+.lead { margin: 0 0 10px; font-size: 0.88rem; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.item { display: flex; align-items: flex-start; gap: 10px; }
+.icon { flex: none; margin-top: 2px; color: var(--text-accent); }
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-accent);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.text { margin: 2px 0 0; font-size: 0.85rem; }

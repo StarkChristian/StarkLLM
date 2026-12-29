@@ -16,16 +16,18 @@ extension RecentDocument {
 
     /// "sender · kind · amount" as the PC read them. The amount is the letter's own, else that of one of its deadlines; a
     /// suspicious letter shows none: it is what the scam asks for. The file name only when the PC found neither sender nor
-    /// kind (a photo, a note, a letter not read yet). `kind` is the kind already in the app's language, or nil.
-    public func summary(kind: String?, deadlines: [Deadline]) -> String {
+    /// kind (a photo, a note, a letter not read yet). `kind` is the kind already in the app's language, or nil;
+    /// the amount is written as in `locale` (`Amounts`).
+    public func summary(kind: String?, deadlines: [Deadline], locale: Locale = .current) -> String {
         func clean(_ s: String?) -> String? {
             let t = s?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             return t.isEmpty ? nil : t
         }
-        let amount = suspicious ? nil : clean(askedAmount) ?? clean(letterAmount) ?? clean(deadlines.first {
+        let written = suspicious ? nil : clean(askedAmount) ?? clean(letterAmount) ?? clean(deadlines.first {
             $0.filename == filename && clean($0.amount) != nil
                 && (workspaceID == nil || $0.workspaceID == nil || $0.workspaceID == workspaceID)
         }?.amount)
+        let amount = written.map { Amounts.shown($0, locale: locale) }
         let sender = clean(sender)
         // each piece isolated (Bidi): an amount or a Latin name keeps its order in a right-to-left line
         if sender == nil && kind == nil { return Bidi.joined([clean(filename), amount].compactMap { $0 }) }

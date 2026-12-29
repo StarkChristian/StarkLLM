@@ -62,6 +62,26 @@ class HelloWithinTest {
     }
 
     @Test
+    fun anAddressThatDoesNotAnswerIsAskedOnlyOnce() = runBlocking {
+        // the port takes the connection and the handshake never comes: asking it a second time only doubled the wait
+        val socket = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1")).also { mute = it }
+        val held = java.util.concurrent.CopyOnWriteArrayList<java.net.Socket>()
+        thread(isDaemon = true) { runCatching { while (true) held += socket.accept() } }
+        val api = StarkApi(listOf("127.0.0.1"), socket.localPort, pin, "TOKEN", silenceMs = 400)
+        val began = System.nanoTime()
+        try {
+            api.hello(10_000)
+            fail("no hello was answered")
+        } catch (e: ApiException) {
+            assertEquals(Problem.UNREACHABLE, e.problem)
+        }
+        val ms = (System.nanoTime() - began) / 1_000_000
+        assertEquals("one connection, not a second try", 1, held.size)
+        assertTrue("given up after its handshake time, not twice that and not the 10 s ($ms ms)", ms < 3_000)
+        held.forEach { runCatching { it.close() } }
+    }
+
+    @Test
     fun aClosedPortIsNotReachable() = runBlocking {
         val port = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1")).use { it.localPort }
         try {

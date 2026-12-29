@@ -26,8 +26,9 @@ live voice conversation (2.10) and an agent that acts only after the user's conf
 ## What we propose (not yet built, except where the design says)
 
 1. Chat note that says "an AI, not a person" (all languages). Phones get the same note.
-2. A spoken sentence at the start of every live voice session, repeated after a pause of about ten minutes, and a visible
-   "AI voice" label while it speaks.
+2. A spoken sentence at the start of every live voice session ("an AI voice, not a person", and where the answers
+   come from), a reminder after a pause, a time in the background or 30 minutes of talk, and a visible "Computer voice"
+   label while it speaks (screen readers: "StarkLLM's AI voice is speaking").
 3. A visible line on every message the agent writes for the user to send ("Written with the help of StarkLLM, an AI
    assistant, on behalf of <name>"), editable by the user before sending. Every send asks the user first.
 4. One mark in every export format: generator, program version, model name, time, kind of text. No personal data.
