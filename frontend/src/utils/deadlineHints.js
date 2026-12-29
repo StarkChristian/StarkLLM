@@ -37,6 +37,16 @@ export function hintOpen(h) {
   return { scope: s.scope, document_id: s.document_id, id: s.document_id, workspace_id: s.workspace_id, page: s.page, text: h?.text };
 }
 
+// The key under which the hints of a deadline were turned off ("Not for this letter"), or null. The choice may be
+// stored under an older key of the deadline (keys).
+export function hintsOffKey(d, offKeys) {
+  const off = new Set(offKeys || []);
+  return [d.key, ...(d.keys || [])].find((k) => off.has(k)) || null;
+}
+
+// the body of PUT /api/v1/hints/state that turns the hints of that deadline back on
+export const hintsBackOn = (key) => ({ deadline_key: key, kind: '*', stage: null, state: 'clear' });
+
 // the body of PUT /api/v1/hints/state
 export const hintChoice = (h, state) => ({ deadline_key: h.deadline_key, kind: h.kind, stage: h.stage, state });
 

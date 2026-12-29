@@ -3439,5 +3439,6 @@
   "Your home network, or your own server on the internet (only with https).": "شبكتك المنزلية، أو خادمك الخاص على الإنترنت (عبر https فقط).",
   "Home network or internet": "الشبكة المنزلية أو الإنترنت",
   "on the internet": "على الإنترنت",
-  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "هذا الاتصال يغادر هذا الكمبيوتر: إنه يتواصل مع جهاز على شبكتك المنزلية أو مع خادمك الخاص على الإنترنت. وهو مدرج في الإعدادات › الخصوصية والأذونات."
+  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "هذا الاتصال يغادر هذا الكمبيوتر: إنه يتواصل مع جهاز على شبكتك المنزلية أو مع خادمك الخاص على الإنترنت. وهو مدرج في الإعدادات › الخصوصية والأذونات.",
+  "Hints for this letter are off.": "التنبيهات متوقفة لهذه الرسالة."
 }

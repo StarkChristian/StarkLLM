@@ -3439,5 +3439,6 @@
   "Your home network, or your own server on the internet (only with https).": "Votre réseau domestique, ou votre propre serveur sur Internet (uniquement avec https).",
   "Home network or internet": "Réseau domestique ou Internet",
   "on the internet": "sur Internet",
-  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "Cette connexion quitte cet ordinateur : elle communique avec un appareil de votre réseau domestique ou avec votre propre serveur sur Internet. Elle figure dans Paramètres › Confidentialité et autorisations."
+  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "Cette connexion quitte cet ordinateur : elle communique avec un appareil de votre réseau domestique ou avec votre propre serveur sur Internet. Elle figure dans Paramètres › Confidentialité et autorisations.",
+  "Hints for this letter are off.": "Les rappels sont désactivés pour ce courrier."
 }

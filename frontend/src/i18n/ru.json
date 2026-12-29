@@ -3438,5 +3438,6 @@
   "Your home network, or your own server on the internet (only with https).": "Ваша домашняя сеть или ваш собственный сервер в интернете (только по https).",
   "Home network or internet": "Домашняя сеть или интернет",
   "on the internet": "в интернете",
-  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "Это подключение выходит за пределы этого компьютера: оно обращается к устройству в вашей домашней сети или к вашему собственному серверу в интернете. Оно указано в разделе «Настройки › Конфиденциальность и разрешения»."
+  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "Это подключение выходит за пределы этого компьютера: оно обращается к устройству в вашей домашней сети или к вашему собственному серверу в интернете. Оно указано в разделе «Настройки › Конфиденциальность и разрешения».",
+  "Hints for this letter are off.": "Напоминания для этого письма выключены."
 }

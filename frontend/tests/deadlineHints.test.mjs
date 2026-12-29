@@ -65,3 +65,25 @@ test('the hint card can be used without a mouse and with a screen reader', async
     assert.ok(card.includes(`t('${words}')`), words);
   }
 });
+
+test('the deadline list finds the key the hints were turned off under, and the call that turns them back on', async () => {
+  const { hintsOffKey, hintsBackOn } = await import('../src/utils/deadlineHints.js');
+  const d = { key: 'ws:13:2027-01-05:deadline:96.00EUR', keys: ['ws:13:2027-01-05:deadline'] };
+  assert.equal(hintsOffKey(d, []), null);
+  assert.equal(hintsOffKey(d, null), null);
+  assert.equal(hintsOffKey(d, ['ws:13:2027-01-05:deadline']), 'ws:13:2027-01-05:deadline', 'an older key of the deadline');
+  assert.equal(hintsOffKey(d, ['ws:13:2027-01-05:deadline:96.00EUR']), d.key);
+  assert.equal(hintsOffKey(d, ['ws:14:2027-01-05:deadline']), null, 'another letter');
+  assert.deepEqual(hintsBackOn('ws:13:2027-01-05:deadline'), { deadline_key: 'ws:13:2027-01-05:deadline', kind: '*', stage: null, state: 'clear' });
+});
+
+test('"Turn them back on" in the deadline list names its letter, keeps the focus in the row and says what it did', async () => {
+  const { readFileSync } = await import('node:fs');
+  const rows = readFileSync(new URL('../src/components/Deadlines.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  assert.match(rows, /aria-describedby=\{`\$\{uid\}\$\{d\.key\}who \$\{uid\}\$\{d\.key\}off`\}/);
+  assert.match(rows, /id=\{`\$\{uid\}\$\{d\.key\}who`\}/);
+  assert.match(rows, /onClick=\{\(\) => onOpen\(d\)\} id=\{`\$\{uid\}\$\{d\.key\}open`\}/);
+  assert.match(rows, /document\.getElementById\(backFocus\.current\)\?\.focus\(\)/);
+  assert.match(rows, /<p className="sr-only" role="status" aria-live="polite" aria-atomic="true">\{said\}<\/p>/);
+  assert.match(rows, /setSaid\(t\('Hints are on again\.'\)\)/);
+});

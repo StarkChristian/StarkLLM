@@ -3439,5 +3439,6 @@
   "Your home network, or your own server on the internet (only with https).": "您的家庭网络，或您自己在互联网上的服务器（仅限 https）。",
   "Home network or internet": "家庭网络或互联网",
   "on the internet": "在互联网上",
-  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "此连接会离开这台电脑：它与您家庭网络中的设备或您自己在互联网上的服务器通信。它会列在“设置 › 隐私和权限”中。"
+  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "此连接会离开这台电脑：它与您家庭网络中的设备或您自己在互联网上的服务器通信。它会列在“设置 › 隐私和权限”中。",
+  "Hints for this letter are off.": "已对这封信关闭提示。"
 }

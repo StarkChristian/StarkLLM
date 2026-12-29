@@ -3439,5 +3439,6 @@
   "Your home network, or your own server on the internet (only with https).": "Ev ağınız veya internetteki kendi sunucunuz (yalnızca https ile).",
   "Home network or internet": "Ev ağı veya internet",
   "on the internet": "internette",
-  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "Bu bağlantı bu bilgisayarın dışına çıkar: ev ağınızdaki bir cihazla veya internetteki kendi sunucunuzla konuşur. Ayarlar › Gizlilik ve izinler bölümünde listelenir."
+  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "Bu bağlantı bu bilgisayarın dışına çıkar: ev ağınızdaki bir cihazla veya internetteki kendi sunucunuzla konuşur. Ayarlar › Gizlilik ve izinler bölümünde listelenir.",
+  "Hints for this letter are off.": "Bu mektup için hatırlatmalar kapalı."
 }
