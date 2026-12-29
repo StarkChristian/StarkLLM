@@ -104,6 +104,15 @@
    "(?:<thou>|<app>)(?: itu)? (?:untuk apa|buat apa|gunanya apa)",
    "untuk apa <app>(?: itu)?"
   ],
+  "opinion": [
+   "(?:apa )?(?:pendapat|opini|penilaian) (?:kamu|anda|mu|kau) (?:tentang|soal|mengenai) (?:<app>|dirimu|diri sendiri)",
+   "(?:pendapat|opini|ulasan) (?:tentang|soal|mengenai) <app>",
+   "bagaimana (?:pendapat|penilaian) (?:kamu|anda|mu) (?:tentang|soal|mengenai) (?:<app>|dirimu)",
+   "apa(?:kah)? <app> (?:bagus|baik|berguna|bermanfaat|bisa diandalkan|layak dipakai|layak digunakan)",
+   "seberapa (?:bagus|baik|berguna|bermanfaat) <app>",
+   "(?:apakah )?saya (?:harus|sebaiknya|perlu) (?:pakai|memakai|menggunakan|mencoba) <app>",
+   "(?:apakah )?(?:kamu|anda) (?:merekomendasikan|menyarankan) <app>"
+  ],
   "languages": [
    "(?:<thou>|<app>) (?:bisa|dapat|mampu|mengerti|menguasai|paham|mendukung|berbicara|bicara|ngomong)(?: bicara| berbicara| ngomong)?(?: dalam| pakai)? (?:berapa bahasa|(?:ber)?bahasa (?:lain )?(?:apa|mana)(?: saja| aja)?)",
    "(?:berapa bahasa|bahasa (?:lain )?(?:apa|mana)(?: saja| aja)?) (?:yang |yg )?(?:bisa |dapat )?(?:<thou> |<app> )?(?:bisa|dapat|kuasai|mengerti|pahami|dukung|gunakan|pakai|bicarakan|didukung|dikuasai)(?: (?:oleh )?(?:<thou>|<app>))?",
@@ -145,6 +154,7 @@
   "who": "Ini StarkLLM, asisten pribadi untuk surat dan dokumen Anda.",
   "not_that": "Bukan, ini bukan {name}.",
   "what": "StarkLLM adalah asisten pribadi untuk surat dan dokumen Anda: aplikasi ini membaca PDF, file Word, foto, dan hasil pindai, menjawab pertanyaan tentang isinya, serta mendaftar tenggat dan jumlah uang.",
+  "opinion": "Saya tidak bisa menilai diri sendiri secara adil, jadi berikut faktanya: StarkLLM membaca surat dan dokumen Anda, menjawab pertanyaan tentang isinya, serta mendaftar tenggat dan jumlah uang. Jawaban ditulis oleh model bahasa dan bisa mengandung kesalahan, jadi periksa hal penting di dokumennya sendiri. Tambahkan sebuah surat dan tanyakan kepada saya tentang surat itu.",
   "version": "Anda menggunakan StarkLLM versi {version}. Untuk memeriksa pembaruan, buka Pengaturan > Pembaruan dan tentang.",
   "free": "Ya, StarkLLM gratis dan bersumber terbuka, dengan lisensi Apache License 2.0. Kodenya ada di GitHub.",
   "contact": "Anda bisa menulis kepada StarkLLM di info@starkllm.com. Situs webnya https://starkllm.com, dan alamat posnya ada di aplikasi, di Pengaturan > Pembaruan dan tentang.",
