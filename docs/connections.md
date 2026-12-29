@@ -1,7 +1,11 @@
 # Connections: StarkLLM and other apps through MCP
 
-Settings › **Connections** lets a non-technical user connect StarkLLM to popular apps (Blender, ComfyUI, Obsidian,
-Zotero, Home Assistant ...) with a few clicks. Each connection is an MCP server (Model Context Protocol). StarkLLM
+The **Connections** page (its own item in the sidebar of the desktop app) lets a non-technical user connect StarkLLM to
+popular apps (Blender, ComfyUI, Obsidian, Zotero, Home Assistant ...) with a few clicks. It lists the checked catalog
+that comes with StarkLLM, searched on the PC (nothing is sent), with groups, the marks of where each entry works
+(Windows, Mac, phone: now, later, not on that system) and a switch for only what works on this computer. Entries of
+another system are shown, marked, and cannot be installed there. Settings › Connections keeps `.mcpb` files, the call
+log and the stop for all connections, with a button to the page. Each connection is an MCP server (Model Context Protocol). StarkLLM
 installs it with runtimes it brings itself, so the user installs nothing, and runs it with the same rules as Settings ›
 Local Tools: every tool starts switched off, every call asks the user first.
 
@@ -16,17 +20,22 @@ Local Tools: every tool starts switched off, every call asks the user first.
 | Obsidian's own certificate, pinned | `desktop/pinned-https.js` |
 | StarkLLM's own OBS connector | `desktop/connectors/obs-mcp.js` |
 | Electron glue (IPC, dialogs, installation) | `desktop/connections.js`, `desktop/mcp.js` |
+| The page, its install sheet and form | `frontend/src/components/ConnectionsDirectory.jsx`, `ConnectionsInstall.jsx` |
 | Settings page, tool card | `frontend/src/components/ConnectionsPanel.jsx`, `McpServers.jsx`, `ToolCallCard.jsx` |
 | Tests | `desktop/test/connections.test.js`, `frontend/tests/connections.test.mjs` |
 
 ## What happens on "Install"
 
-1. The page shows the card (what it does, publisher, licence, last update, "works offline" / "home network"), the
-   steps the user does in the other app, and a form generated from the entry's fields (folder picker, secret, address,
-   number, checkbox). An "advanced" entry (Windows control) shows its warning and needs a tick first.
+1. The page opens a sheet (who made it, where it runs, what it can reach, keys, what is downloaded from where, where it
+   works, the fixed version, the licence), the steps the user does in the other app, and a form generated from the
+   entry's fields (folder picker, secret, address, number, checkbox). An "advanced" entry (Windows control) shows its
+   warning and needs a tick first.
 2. The desktop app checks the answers (`applyForm`): required fields, absolute folders, addresses on this PC (or, for
    Home Assistant only, on the home network), never `0.0.0.0`.
-3. It runs the pinned package through the bundled runtime, every step announced to netguard as `connection_install`
+3. The desktop app then asks once more in the system's own window (`native-confirm.js`): an advanced entry and one that
+   may change files with their own questions, every other one with `installEntry` (publisher, not made by StarkLLM, the
+   package and its host, or the address, and the folders). No answer, no installation.
+4. It runs the pinned package through the bundled runtime, every step announced to netguard as `connection_install`
    (refused while "Fully offline" is on):
    * Python servers: `uv tool install --force --python <python.exe> <package>==<version>`, each in
      a folder of its own, `<profile>/connections/uv/t/<id>` (Excel and Word are one package: in a shared folder the second
@@ -38,12 +47,12 @@ Local Tools: every tool starts switched off, every call asks the user first.
    * Node servers: the bundled `node.exe` with npm: `npm install --prefix <profile>/connections/npm/<id> --ignore-scripts
      <package>@<version>`;
    * StarkLLM's own connectors (OBS) need no download: Electron runs them as Node.
-4. Setup commands of the entry run once (Blender: `install-addon`; GIMP: `install-plugin`; DaVinci Resolve:
+5. Setup commands of the entry run once (Blender: `install-addon`; GIMP: `install-plugin`; DaVinci Resolve:
    `setup --clients manual`, which prepares its helper and does not touch other AI apps).
-5. Secrets go to Windows Credential Manager (Web credentials, resource "StarkLLM Connections", user
+6. Secrets go to Windows Credential Manager (Web credentials, resource "StarkLLM Connections", user
    `<connection>/<field>`). `mcp-servers.json` holds only that name. They are read when the server starts and passed in
    its environment (or as an HTTP header); never on a command line, never in a file.
-6. The server starts, its tools are listed, **all switched off**, and their name, description and input schema are pinned
+7. The server starts, its tools are listed, **all switched off**, and their name, description and input schema are pinned
    (SHA-256 of a canonical JSON).
 
 Uninstall (Remove) stops the server, deletes its secrets, its npm, data or bundle folder, and `uv tool uninstall` when

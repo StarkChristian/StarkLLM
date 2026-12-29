@@ -457,5 +457,9 @@
   "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "Este comando só pode alterar os arquivos desta pasta. Ele pode usar a internet porque você disse sim para este comando.",
   "With the internet, this command can also read Windows settings and your environment variables.": "Com internet, este comando também pode ler as configurações do Windows e as suas variáveis de ambiente.",
   "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "Este computador não consegue isolar comandos. O comando pode acessar seus outros arquivos e a internet, como um programa que você mesmo abre.",
-  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "O assistente de tarefas quer executar isto na pasta {folder}. A execução fica isolada e com permissões limitadas."
+  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "O assistente de tarefas quer executar isto na pasta {folder}. A execução fica isolada e com permissões limitadas.",
+  "{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} vem de {publisher}, não do StarkLLM. As ferramentas dele ficam desligadas até você ligá-las, e o StarkLLM pergunta antes de serem usadas.",
+  "{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} faz parte do StarkLLM. As ferramentas dele ficam desligadas até você ligá-las, e o StarkLLM pergunta antes de serem usadas.",
+  "Download: {package} from {host}": "Download: {package} de {host}",
+  "Nothing is downloaded: StarkLLM connects to the address below.": "Nada é baixado: o StarkLLM se conecta ao endereço abaixo."
 }

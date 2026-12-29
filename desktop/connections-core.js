@@ -311,11 +311,28 @@ const onPlatform = (entry, platform = process.platform) => !entry.platforms || e
 // true for an entry that downloads or starts a program; false for one that only talks to an address
 const startsProgram = (entry) => entry.transport === 'stdio' || ['npm', 'uv', 'builtin'].includes((entry.package || {}).runtime);
 
-// the catalog as the Settings page shows it, in one language
-function catalogView(cat, lang = 'en', platform = process.platform) {
+// Where an entry works, for the marks of the Connections page: 'yes' (now), 'later' or 'no'. A connection that starts a
+// program works on a Mac only once those are switched on there (platform-features.js); the phone uses the connections of
+// the computer later (docs/connections.md, "The iPhone app").
+function platformMarks(entry, { macPrograms = false } = {}) {
+  const mac = !onPlatform(entry, 'darwin') ? 'no' : startsProgram(entry) && !macPrograms ? 'later' : 'yes';
+  return { windows: onPlatform(entry, 'win32') ? 'yes' : 'no', mac, phone: 'later' };
+}
+
+// where the program of an entry is downloaded from when it is installed ('' when nothing is downloaded)
+const SOURCES = { npm: 'npmjs.com', uv: 'pypi.org' };
+const sourceOf = (entry) => SOURCES[(entry.package || {}).runtime] || '';
+
+// the catalog as the Connections page shows it, in one language. all: also the entries of other systems, marked with
+// here: false (they cannot be installed here)
+function catalogView(cat, lang = 'en', platform = process.platform, { all = false, macPrograms = false } = {}) {
   const texts = cat.texts || {};
-  return cat.entries.filter((e) => onPlatform(e, platform)).map((e) => ({
+  return cat.entries.filter((e) => all || onPlatform(e, platform)).map((e) => ({
     id: e.id,
+    here: onPlatform(e, platform),
+    marks: platformMarks(e, { macPrograms }),
+    startsProgram: startsProgram(e),
+    source: sourceOf(e),
     status: e.status,
     advanced: Boolean(e.advanced),
     name: text(e.name, lang, texts),
@@ -395,6 +412,6 @@ function missingArgsText(tool, missing, roots) {
 module.exports = {
   LANGS, TIERS, FIELD_KINDS, CATALOG_FILE, EXACT_VERSION,
   loadCatalog, validateCatalog, text, formFor, applyForm, checkUrl, checkBinding,
-  tierOf, guessTier, isUntrustedOutput, hashTool, pinTools, pinned, pinnedTexts, toolText, comparePins, canonical, catalogView, onPlatform, startsProgram, glob,
+  tierOf, guessTier, isUntrustedOutput, hashTool, pinTools, pinned, pinnedTexts, toolText, comparePins, canonical, catalogView, platformMarks, sourceOf, onPlatform, startsProgram, glob,
   rootsOf, fillToolArgs, confirmArg, missingArgsText, PATH_ARGS,
 };

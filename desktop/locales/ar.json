@@ -457,5 +457,9 @@
   "This command can change only the files in this folder. It can use the internet, because you said yes for this command.": "يستطيع هذا الأمر تغيير الملفات في هذا المجلد فقط. ويستطيع استخدام الإنترنت لأنك وافقت على ذلك لهذا الأمر.",
   "With the internet, this command can also read Windows settings and your environment variables.": "مع الإنترنت، يمكن لهذا الأمر أيضًا قراءة إعدادات Windows ومتغيرات البيئة الخاصة بك.",
   "This computer cannot wall off commands. The command can reach your other files and the internet, like a program you start yourself.": "لا يستطيع هذا الكمبيوتر عزل الأوامر. يمكن للأمر الوصول إلى ملفاتك الأخرى وإلى الإنترنت، مثل برنامج تشغّله بنفسك.",
-  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "يريد مساعد المهام تشغيل هذا في المجلد {folder}. يعمل معزولًا وبصلاحيات محدودة."
+  "The task assistant wants to run this in the folder {folder}. It runs walled off, with limited rights.": "يريد مساعد المهام تشغيل هذا في المجلد {folder}. يعمل معزولًا وبصلاحيات محدودة.",
+  "{name} comes from {publisher}, not from StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} من {publisher}، وليس من StarkLLM. تبقى أدواته متوقفة حتى تشغّلها، ويسأل StarkLLM قبل استخدامها.",
+  "{name} is part of StarkLLM. Its tools stay off until you turn them on, and StarkLLM asks before they are used.": "{name} جزء من StarkLLM. تبقى أدواته متوقفة حتى تشغّلها، ويسأل StarkLLM قبل استخدامها.",
+  "Download: {package} from {host}": "التنزيل: {package} من {host}",
+  "Nothing is downloaded: StarkLLM connects to the address below.": "لا يُنزَّل شيء: يتصل StarkLLM بالعنوان أدناه."
 }

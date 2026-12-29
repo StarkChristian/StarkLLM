@@ -662,6 +662,27 @@ test('the desktop app fills the path before the call and names the folders to th
 });
 
 // ── other systems than Windows ──
+test('the Connections page gets every entry with where it works; one of another system is marked, not hidden', () => {
+  const onMac = core.catalogView(catalog, 'en', 'darwin', { all: true });
+  assert.equal(onMac.length, catalog.entries.length, 'all entries, also those for Windows only');
+  const word = onMac.find((e) => e.id === 'word');
+  assert.equal(word.here, false);
+  assert.deepEqual(word.marks, { windows: 'yes', mac: 'no', phone: 'later' });
+  const files = onMac.find((e) => e.id === 'files');
+  assert.equal(files.here, true);
+  assert.deepEqual(files.marks, { windows: 'yes', mac: 'later', phone: 'later' }, 'a program connection: later on the Mac');
+  assert.equal(files.source, 'npmjs.com');
+  assert.equal(onMac.find((e) => e.id === 'zotero').source, 'pypi.org');
+  assert.equal(onMac.find((e) => e.id === 'obs').source, '', 'built in: nothing is downloaded');
+  const obsidian = onMac.find((e) => e.id === 'obsidian');
+  assert.deepEqual([obsidian.startsProgram, obsidian.marks.mac, obsidian.source], [false, 'yes', ''], 'a connection to an address works on the Mac now');
+  assert.equal(core.catalogView(catalog, 'en', 'darwin', { all: true, macPrograms: true }).find((e) => e.id === 'files').marks.mac, 'yes');
+  assert.ok(core.catalogView(catalog, 'en', 'darwin').every((e) => e.here), 'without all: only what works here, as before');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'connections.js'), 'utf8');
+  assert.match(src, /core\.catalogView\(cat\(\), .{0,80}\{ all: true, macPrograms: featureOn\('programConnections', 'darwin'\) \}\)/);
+  assert.match(src, /if \(!entry \|\| entry\.status !== 'ready' \|\| !core\.onPlatform\(entry\)\) return \{ error: 'unknown' \};/, 'one of another system cannot be installed here');
+});
+
 test('entries for Windows programs are offered on Windows only', () => {
   const ids = (platform) => core.catalogView(catalog, 'en', platform).map((e) => e.id);
   assert.deepEqual(ids('win32'), catalog.entries.map((e) => e.id), 'Windows shows everything');

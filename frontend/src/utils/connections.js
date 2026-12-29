@@ -30,3 +30,40 @@ export const sortTools = (tools) => [...(tools || [])].sort((a, b) => (RANK[a.ti
 
 // the servers of one page: Settings › Connections shows catalog and bundle entries, Local Tools the ones added by hand
 export const serversOfKinds = (servers, kinds) => (servers || []).filter((s) => kinds.includes(s.kind || 'manual'));
+
+// ── the Connections page (components/ConnectionsDirectory.jsx) ──
+// its filter chips: a group is one or more catalog categories; a category no group names is under "More"
+export const GROUPS = [
+  { id: 'documents', categories: ['files', 'documents'] },
+  { id: 'mail', categories: ['mail', 'calendar'] },
+  { id: 'notes', categories: ['notes', 'research'] },
+  { id: 'office', categories: ['office'] },
+  { id: 'automation', categories: ['home', 'automation'] },
+  { id: 'creative', categories: ['3d', 'images', 'video'] },
+  { id: 'more', categories: [] },
+];
+export const groupOf = (category) => (GROUPS.find((g) => g.categories.includes(category)) || GROUPS[GROUPS.length - 1]).id;
+// the chips worth showing: "All" and each group that has an entry
+export const groupsPresent = (entries) => GROUPS.filter((g) => (entries || []).some((e) => groupOf(e.category) === g.id)).map((g) => g.id);
+
+// an entry that can be installed and used on this computer (the "Only what works on this computer" switch)
+export const worksHere = (e) => e.here !== false && !e.offHere && e.status === 'ready';
+
+// search: every word must appear in the name, description, publisher, needed app, category or tags; case and accents
+// do not count
+const fold = (s) => String(s || '').toLocaleLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+export function filterEntries(entries, { query = '', group = 'all', hereOnly = false } = {}) {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  return (entries || []).filter((e) => (group === 'all' || groupOf(e.category) === group) && (!hereOnly || worksHere(e))
+    && words.every((w) => fold([e.name, e.description, e.publisher, e.needsApp, e.category, ...(e.tags || [])].join(' ')).includes(w)));
+}
+
+// a small colour tile with the first letters of the name instead of a logo of another company: the same entry always
+// gets the same colour
+export function tileOf(id, name) {
+  let h = 0;
+  for (const ch of String(id)) h = (h * 31 + ch.codePointAt(0)) % 360;
+  const letters = String(name || id).replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean);
+  const text = letters.length > 1 ? letters[0][0] + letters[1][0] : String(letters[0] || id).slice(0, 2);
+  return { text: text.toUpperCase(), hue: h };
+}
