@@ -1,8 +1,9 @@
-name: Eval of Talk-mode answers, second pass (CPU)
+name: Eval of Talk-mode answers, third pass (CPU)
 
-# Before/after measurement of PR #1054 with its tighter spoken-answer rule, rule R4, gemma3:4b on CPU, on the eval
+# Before/after measurement of PR #1054 with its spoken-answer rule (numbers copied exactly, and only from the letter
+# asked about), rule R4, gemma3:4b on CPU, on the eval
 # build (STARKLLM_EVAL_BUILD=1: temperature 0 and a fixed seed, backend/app/core/eval_build.py). before = main as
-# merged into #1054 (2e38c1feb), after = #1054 (b264785e6); they differ only in #1054's files.
+# merged into #1054 (2e38c1feb), after = #1054 (341004fe9); they differ only in #1054's files.
 # Both runs ask backend/scenarios as Talk mode does (run.py --talk). main does not know the talk field and answers as
 # the chat always did: that is what a user heard before. Pass rule: no Talk-mode answer with a wrong number, IBAN or
 # date that before had right.
@@ -25,7 +26,7 @@ concurrency:
 env:
   MODEL: gemma3:4b
   BEFORE: 2e38c1febdfa758e80b8b4e7419241b18c9dfc46
-  AFTER: b264785e66dcf2c6814138185c5ff4c3fea01c66
+  AFTER: 341004fe9d99c7ee2133b97613adb3ac53ccc72b
 
 jobs:
   run:
@@ -112,7 +113,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: eval1054b-talk-${{ matrix.run }}
+          name: eval1054c-talk-${{ matrix.run }}
           path: |
             scenario-runs/
             engine-${{ matrix.run }}.log
