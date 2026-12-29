@@ -77,6 +77,16 @@
    "wofur ist <app>(?: gut| da)?",
    "wobei (?:kannst|konnen|kann) (?:<youn>|<app>) (?:mir )?helfen"
   ],
+  "opinion": [
+   "(?:(?:was|wie) ist )?(?:deine|ihre|eure) (?:ehrliche |personliche )?(?:meinung|einschatzung|ansicht|bewertung) (?:uber|zu|von) (?:<app>|dich selbst|sich selbst)",
+   "(?:meinung|bewertung) (?:uber|zu|von) <app>",
+   "was (?:haltst du|halten sie|denkst du|denken sie|sagst du|sagen sie) (?:uber|von|zu) (?:<app>|dir selbst|dich selbst|sich selbst)",
+   "(?:ist|taugt) <app>(?: wirklich| eigentlich| denn| uberhaupt)? (?:gut|nutzlich|brauchbar|hilfreich|zuverlassig|empfehlenswert|was)",
+   "wie gut (?:ist <app>|bist du|sind sie)",
+   "(?:soll|sollte|kann) ich <app> (?:nutzen|benutzen|verwenden|empfehlen)",
+   "lohnt sich <app>",
+   "(?:wurdest du|wurden sie) <app> empfehlen"
+  ],
   "languages": [
    "(?:in )?(?:welche[nr]?|wie ?viele|was fur) (?:andere[n]? )?sprachen? (?:sprichst|sprechen|kannst|konnen|verstehst|verstehen|beherrschst|beherrschen|unterstutzt|kennst|schreibst|antwortest|kann|spricht|versteht|hat)(?: (?:du|sie|ihr|<app>))(?: (?:denn|alles|alle|so))?(?: (?:sprechen|verstehen|schreiben|antworten))?",
    "(?:sprichst|sprechen|kannst|konnen|verstehst|verstehen|beherrschst|beherrschen|spricht|versteht|kann|unterstutzt|sprecht) (?:du|sie|ihr|<app>) (?:auch |denn |eigentlich |wirklich |nur |kein |gut )*(?:auf |in )?<lang>(?:(?: oder| und)? <lang>)*(?: auch)?(?: (?:sprechen|verstehen|schreiben|reden|lesen))?",
@@ -117,15 +127,16 @@
   "who": "Hier antwortet StarkLLM, ein privater Assistent für Ihre Briefe und Dokumente.",
   "not_that": "Nein, das hier ist nicht {name}.",
   "what": "StarkLLM ist ein privater Assistent für Ihre Briefe und Dokumente: Es liest PDFs, Word-Dateien, Fotos und Scans, beantwortet Fragen dazu und listet Fristen und Beträge auf.",
+  "opinion": "Mich selbst kann ich nicht fair beurteilen, deshalb nur die Fakten: StarkLLM liest Ihre Briefe und Dokumente, beantwortet Fragen dazu und listet Fristen und Beträge auf. Die Antworten schreibt ein Sprachmodell, und sie können Fehler enthalten; prüfen Sie Wichtiges deshalb im Dokument selbst. Fügen Sie einen Brief hinzu und fragen Sie mich dazu.",
   "version": "Sie benutzen StarkLLM Version {version}. Nach Updates suchen können Sie unter Einstellungen > Updates und Info.",
   "free": "Ja, StarkLLM ist kostenlos und quelloffen unter der Apache License 2.0. Der Code liegt auf GitHub.",
   "contact": "Sie erreichen StarkLLM per E-Mail unter info@starkllm.com. Die Website ist https://starkllm.com, und die Postanschrift steht in der App unter Einstellungen > Updates und Info.",
   "person": "Christian Stark hat StarkLLM entwickelt, die App, die Sie gerade benutzen. Mehr weiß die App über diese Person nicht; Fragen können Sie an info@starkllm.com schicken.",
   "person_docs": "Christian Stark heißt der Entwickler von StarkLLM, der App, die Sie gerade benutzen.",
-  "languages": "Die App gibt es in zwölf Sprachen: {langs}. Sie können mir in jeder davon schreiben, und ich antworte in der Sprache, in der Sie schreiben. Wie gut die Antworten sind, hängt vom Sprachmodell ab ({model}): Nicht jedes Modell schreibt jede Sprache gleich gut.",
+  "languages": "Die App gibt es in vierzehn Sprachen: {langs}. Sie können mir in jeder davon schreiben, und ich antworte in der Sprache, in der Sie schreiben. Wie gut die Antworten sind, hängt vom Sprachmodell ab ({model}): Nicht jedes Modell schreibt jede Sprache gleich gut.",
   "language_one": "Ja, Sie können mir auf {lang} schreiben, und ich antworte auf {lang}. Wie gut das gelingt, hängt vom Sprachmodell ab ({model}).",
   "language_go_on": "Schreiben Sie Ihre nächste Nachricht einfach auf {lang}, dann machen wir so weiter.",
-  "language_other": "Die App selbst gibt es in zwölf Sprachen: {langs}. Die Sprache, nach der Sie fragen, gehört nicht dazu. Sie können mir trotzdem in ihr schreiben: Wie gut die Antwort ist, hängt vom Sprachmodell ab ({model})."
+  "language_other": "Die App selbst gibt es in vierzehn Sprachen: {langs}. Die Sprache, nach der Sie fragen, gehört nicht dazu. Sie können mir trotzdem in ihr schreiben: Wie gut die Antwort ist, hängt vom Sprachmodell ab ({model})."
  },
  "languages": {
   "names": {
@@ -136,6 +147,10 @@
    "zh": {
     "find": "chinesisch\\w*|mandarin",
     "name": "Chinesisch"
+   },
+   "hi": {
+    "find": "hindi",
+    "name": "Hindi"
    },
    "es": {
     "find": "spanisch\\w*",
@@ -156,6 +171,10 @@
    "ru": {
     "find": "russisch\\w*",
     "name": "Russisch"
+   },
+   "id": {
+    "find": "indonesisch\\w*",
+    "name": "Indonesisch"
    },
    "de": {
     "find": "deutsch\\w*",
@@ -178,7 +197,7 @@
     "name": "Italienisch"
    }
   },
-  "others": "hindi|niederlandisch|hollandisch|polnisch|ukrainisch|koreanisch|kurdisch|urdu|bengalisch|vietnamesisch|schwedisch|griechisch|rumanisch|tschechisch|ungarisch|hebraisch|indonesisch|serbisch|kroatisch|albanisch|danisch|norwegisch|finnisch|bulgarisch|thailandisch|paschtu|latein",
+  "others": "niederlandisch|hollandisch|polnisch|ukrainisch|koreanisch|kurdisch|urdu|bengalisch|vietnamesisch|schwedisch|griechisch|rumanisch|tschechisch|ungarisch|hebraisch|serbisch|kroatisch|albanisch|danisch|norwegisch|finnisch|bulgarisch|thailandisch|paschtu|latein",
   "lead": "(?:nein|ja|leider|tut mir leid|es tut mir leid|entschuldigung|aber|ich|dass|als (?:ki|sprachmodell|ki sprachmodell|ki assistent|assistent)|hallo|derzeit|aktuell|momentan|verzeihung)",
   "deny": [
    "(?:ich )?(?:spreche|verstehe|beherrsche|kann|schreibe|unterstutze)(?: ich)?(?: leider| derzeit| aktuell| momentan)* (?:kein|keine|nicht(?: auf| in)?) <lang>",

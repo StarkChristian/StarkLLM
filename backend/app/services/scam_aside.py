@@ -23,7 +23,7 @@ So, for every letter of the passages with a scam_signs finding that is no warnin
   itself. A letter the warning of scam_alert or scam_premise already stands in front of gets no second line.
 
 The line is plain text of the answer (shown, saved and exported) and taken out of the earlier answers a model reads
-again (strip(), through replaced_notice.strip). The texts in fr, es, it, pt, ru, tr, ar, fa, zh and ja are drafts. Arabic
+again (strip(), through replaced_notice.strip). The texts in fr, es, it, pt, ru, hi, id, tr, ar, fa, zh and ja are drafts. Arabic
 script in escapes (docs/RULES.md, R2).
 """
 import re
@@ -57,10 +57,18 @@ TEXTS = {
            "{files} mostra sinais de golpe. Não pague e não use a conta, o link ou o telefone que aparecem nele antes "
            "de confirmar com o remetente por um contato que você já conhece. Isso não muda nada nas suas outras "
            "cartas: os valores, as datas e a forma de pagamento continuam iguais."),
+    "hi": ("सावधान:",
+           "{files} में धोखाधड़ी के संकेत हैं। जब तक आप भेजने वाले से ऐसे संपर्क से पुष्टि न कर लें जिसे आप पहले से जानते हैं, "
+           "तब तक भुगतान न करें और उसमें दिए गए बैंक खाते, लिंक या फ़ोन नंबर का इस्तेमाल न करें। "
+           "इससे आपके बाक़ी पत्रों पर कोई असर नहीं पड़ता: उनकी राशि, तारीख़ें और भुगतान का तरीक़ा वैसे ही रहते हैं।"),
     "ru": ("Осторожно:",
            "В {files} есть признаки мошенничества. Не платите и не пользуйтесь указанными там банковским счетом, "
            "ссылкой или номером телефона, пока не проверите это у отправителя по контактам, которые вы уже знаете. "
            "На ваши остальные письма это не влияет: суммы, даты и способ оплаты в них остаются прежними."),
+    "id": ("Hati-hati:",
+           "{files} menunjukkan tanda-tanda penipuan. Jangan membayarnya dan jangan gunakan rekening bank, tautan atau nomor "
+           "telepon di dalamnya sebelum Anda memastikannya kepada pengirim melalui kontak yang sudah Anda kenal. "
+           "Hal ini tidak mengubah apa pun pada surat Anda yang lain: jumlah, tanggal dan cara pembayarannya tetap sama."),
     "tr": ("Dikkat:",
            "{files} dolandırıcılık belirtileri gösteriyor. Göndericiyle zaten bildiğiniz iletişim bilgileri üzerinden "
            "kontrol etmeden ödeme yapmayın; içindeki hesabı, bağlantıyı veya telefon numarasını kullanmayın. Diğer "
@@ -85,6 +93,8 @@ FOLLOW = {
     "es": "Para que quede claro:",
     "it": "Per chiarezza:",
     "pt": "Para deixar claro:",
+    "hi": "साफ़ शब्दों में:",
+    "id": "Agar jelas:",
     "ru": "Чтобы было ясно:",
     "tr": "Açıkça belirtmek gerekirse:",
     "ar": "\u0644\u0644\u062a\u0648\u0636\u064a\u062d:",
@@ -267,8 +277,11 @@ def after_notes(ct, language: Optional[str], notes):
                   skip=ct.scam_files if getattr(ct, "scam", False) else ())
 
     def run(answer: str) -> str:
+        from app.services import scam_advice  # it builds on genuine_claim, not on this module
         premise = getattr(ct, "_premise", None)
-        return notes(answer) + ("" if getattr(premise, "led", False) else after.check(answer))
+        # the advice the guard took out of the answer (scam_advice.py) still counts as the answer using the letter
+        seen = f"{answer} {scam_advice.taken(ct)}".strip()
+        return notes(answer) + ("" if getattr(premise, "led", False) else after.check(seen))
     return run
 
 

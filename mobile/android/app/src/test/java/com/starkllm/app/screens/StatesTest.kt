@@ -45,7 +45,7 @@ import org.robolectric.Shadows.shadowOf
 /** Twelve languages, the largest text, dark and light, sideways, sharing, the app ended and started, background, widgets */
 class StatesTest : ScreenTest() {
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
-    private val languages = listOf("en", "de", "es", "fr", "it", "tr", "ar", "fa", "zh", "ja", "pt", "ru")
+    private val languages = listOf("en", "de", "es", "fr", "it", "tr", "ar", "fa", "zh", "ja", "pt", "ru", "hi", "in")
 
     @Before
     fun freshApp() {
@@ -506,7 +506,7 @@ class StatesTest : ScreenTest() {
             val rows = widget(l, scale)
             assertEquals("$l $scale $rows", 1, rows.size)
             // in Arabic and Persian the sender and the amount are isolates (U+2068 .. U+2069), so their order stays
-            assertTrue("$l: $rows", rows.single().replace("\u2068", "").replace("\u2069", "").contains("Finanzamt" + com.starkllm.app.ui.Words.separator(java.util.Locale.forLanguageTag(l)) + "12,00 EUR"))
+            assertTrue("$l: $rows", rows.single().replace("\u2068", "").replace("\u2069", "").contains("Finanzamt" + com.starkllm.app.ui.Words.separator(java.util.Locale.forLanguageTag(l)) + com.starkllm.app.ui.Words.amount("12,00 EUR", java.util.Locale.forLanguageTag(l))))
         }
     }
 

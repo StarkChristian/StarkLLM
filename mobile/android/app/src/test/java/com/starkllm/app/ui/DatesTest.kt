@@ -71,7 +71,7 @@ class DatesTest {
 
     @Test
     fun `Arabic and the other languages stay Gregorian as before`() {
-        for (tag in listOf("ar", "de", "en", "es", "fr", "it", "tr", "zh-CN", "ja", "pt-BR", "pt-PT", "ru")) {
+        for (tag in listOf("ar", "de", "en", "es", "fr", "it", "tr", "zh-CN", "ja", "pt-BR", "pt-PT", "ru", "hi", "id")) {
             val locale = Locale.forLanguageTag(tag)
             // Arabic in Arabic digits; the others as before
             val before = Words.digits(LocalDate.of(2026, 11, 29).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)), locale)
@@ -102,12 +102,14 @@ class DatesTest {
 
     @Test
     @Config(qualifiers = "ar")
-    fun `the widget line in Arabic has Arabic digits in the date and the letter's amount as it is`() {
+    fun `the widget line in Arabic has Arabic digits in the date and the letter's amount in Latin digits`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val line = DeadlinesWidget.line(context, Deadline("k", "2026-11-29", sender = "Finanzamt", amount = "12,00 EUR"))
         val date = line.substringBefore("  ")
         assertTrue(line, date.none { it in '0'..'9' } && date.any { it in '\u0660'..'\u0669' })
-        assertTrue(line, line.contains("12,00 EUR"))
+        // the amount keeps its Latin digits; only its separators follow the app (tablet, 23 Dec: "1,800 CNY" next to "4.200 TRY")
+        val amount = line.substringAfterLast('\u060C').trim('\u2068', '\u2069', ' ')
+        assertTrue(line, amount.endsWith("\u00A0EUR") && amount.none { it in '\u0660'..'\u0669' } && amount.filter { it in '0'..'9' } == "1200")
     }
 
     @Test
@@ -122,7 +124,9 @@ class DatesTest {
     fun `the widget line in Persian has both dates`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val line = DeadlinesWidget.line(context, Deadline("k", "2026-11-29", sender = "Finanzamt", amount = "12,00 EUR"))
-        assertEquals(persian(8, AZAR, 1405) + " \u2066(" + digits("29.11.2026") + ")\u2069  \u2068Finanzamt\u2069\u060C \u206812,00 EUR\u2069", line)
+        assertEquals(persian(8, AZAR, 1405) + " \u2066(" + digits("29.11.2026") + ")\u2069  \u2068Finanzamt\u2069\u060C \u2068" +
+            Words.amount("12,00 EUR", fa) + "\u2069", line)
+        assertTrue(line, line.substringAfterLast('\u060C').none { it in '\u06F0'..'\u06F9' })
     }
 
     @Test
@@ -180,7 +184,7 @@ class DatesTest {
 
     @Test
     fun `Gregorian in the other languages is as before`() {
-        for (tag in listOf("ar", "de", "en", "es", "fr", "it", "tr", "zh-CN", "ja", "pt-BR", "pt-PT", "ru")) {
+        for (tag in listOf("ar", "de", "en", "es", "fr", "it", "tr", "zh-CN", "ja", "pt-BR", "pt-PT", "ru", "hi", "id")) {
             val l = Locale.forLanguageTag(tag)
             assertEquals(tag, Dates.show("2026-11-29", l), Dates.deadline("2026-11-29", l, CalendarChoice.GREGORY))
         }

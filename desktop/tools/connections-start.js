@@ -84,7 +84,7 @@ const open = []; // every connection keeps running while the next ones are insta
 
 async function one(entry) {
   const t = Date.now();
-  const env = entry.package.dataDirEnv ? { [entry.package.dataDirEnv]: path.join(paths.base, 'data', entry.id) } : {};
+  const env = runtimes.dataDirEnv(entry, paths);
   for (const s of runtimes.installSteps(entry, paths)) {
     const out = run(s);
     if (s.capture) env[entry.package.pythonEnv] = out.trim().split(/\r?\n/).pop();
@@ -93,7 +93,7 @@ async function one(entry) {
   let setup = 'none';
   for (const s of runtimes.setupSteps(entry, paths, env)) {
     try {
-      run({ ...s, command: launch.command, args: [...launch.args, ...s.setupArgs], env: { ...s.env, ...launch.env } });
+      run(s.python ? s : { ...s, command: launch.command, args: [...launch.args, ...s.setupArgs], env: { ...s.env, ...launch.env } });
       setup = 'ok';
     } catch (e) {
       setup = `FAILED ${e.message}`;

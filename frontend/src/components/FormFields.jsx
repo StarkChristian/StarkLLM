@@ -7,7 +7,7 @@ import FormFill from './FormFill';
 import styles from './FormFields.module.css';
 import { t, language } from '../i18n';
 import { readStream } from '../utils/sideQuestion';
-import { explainRequest, fieldLabel, formNote, formUrl, kindText, listedFields } from '../utils/pdfForm';
+import { aiTextNote, explainRequest, fieldLabel, formNote, formUrl, kindText, listedFields } from '../utils/pdfForm';
 
 function localModel() {
   try {
@@ -91,6 +91,7 @@ export default function FormFields({ form, workspaceId, documentId, token, onOpe
                   <span className={styles.meta}>
                     {kindText(f.kind)} · {t('Page {page}', { page: f.page })}
                     {f.required && <> · {t('Required')}</>}
+                    {f.speaks_to_ai && <> · {t('Unusual text')}</>}
                   </span>
                 </button>
               </li>
@@ -104,6 +105,7 @@ export default function FormFields({ form, workspaceId, documentId, token, onOpe
                 {field.required && <> · {t('Required')}</>}
                 {field.read_only && <> · {t('Filled in by the office')}</>}
               </p>
+              {aiTextNote(field) && <p className={styles.note} role="note">{aiTextNote(field)}</p>}
               {field.value && <p className={styles.value} dir="auto">{t('Already in the form: {value}', { value: field.value })}</p>}
               {field.options?.length > 0 && (
                 <p className={styles.value} dir="auto">{t('Choices: {choices}', { choices: field.options.join(', ') })}</p>

@@ -12,8 +12,9 @@ name: Engine package for Windows (no Docker)
 # every program file (.exe, .dll, .pyd) with its Authenticode signature: what Smart App Control will look at.
 
 on:
+  # backend/, frontend/ and this file: the end-to-end test builds the package (below), so it is built once per push
   pull_request:
-    paths: ['backend/**', 'frontend/**', '.github/workflows/native-engine-package.yml', '.github/scripts/engine-dlls.py', '.github/scripts/clean-windows-engine.ps1']
+    paths: ['.github/scripts/engine-dlls.py', '.github/scripts/clean-windows-engine.ps1', '.github/scripts/download.ps1']
   workflow_dispatch:
   workflow_call:   # the end-to-end test (native-desktop-e2e.yml) builds the package first
   release:
@@ -29,10 +30,10 @@ env:
   # Reading files of the app's languages from tessdata_fast (Apache-2.0), one pinned commit, each pinned by hash
   # (backend/app/services/ocr_languages.py BUNDLED; the macOS package: packaging/macos/build-tesseract.sh). German is
   # the same file the Docker engine gets from Debian's tesseract-ocr-deu. Size in bytes behind each; English comes
-  # with the Tesseract setup. Together 25 MB: 17.5 MB new in 2.8, 2 MB (Portuguese) in the version after 2.8.5,
-  # 3.9 MB (Russian) after that. Russian is pinned by the hash git itself gives the file in that commit (its blob
+  # with the Tesseract setup. Together 27 MB: 17.5 MB new in 2.8, 2 MB (Portuguese) in the version after 2.8.5,
+  # 3.9 MB (Russian) after that, 1.1 MB (Hindi) after Russian, 1.1 MB (Indonesian) after Hindi. Russian, Hindi and Indonesian are pinned by the hash git itself gives the file in that commit (its blob
   # id, SHA-1 over "blob <size>\0" and the bytes) and by its size, both from the file list of the commit: the
-  # build prints its SHA-256, which then replaces the two lines (TESSDATA_RUS_SHA256, like the others).
+  # build prints its SHA-256, which then replaces the two lines (TESSDATA_RUS_SHA256, TESSDATA_HIN_SHA256, TESSDATA_IND_SHA256, like the others).
   TESSDATA_FAST: https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd
   TESSDATA_DEU_SHA256: 19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d      # 1525436
   TESSDATA_FRA_SHA256: ced037562e8c80c13122dece28dd477d399af80911a28791a66a63ac1e3445ca      # 1130365
@@ -41,6 +42,10 @@ env:
   TESSDATA_POR_SHA256: c4932b937207a9514b7514d518b931a99938c02a28a5a5a553f8599ed58b7deb      # 1982756
   TESSDATA_RUS_GIT_BLOB: b146cb2263acbc6383f8e92ea0ce759537687bb8
   TESSDATA_RUS_SIZE: 3861738
+  TESSDATA_HIN_GIT_BLOB: a8f0aaec09378115b12a2c6287c57695d082aea2
+  TESSDATA_HIN_SIZE: 1122751
+  TESSDATA_IND_GIT_BLOB: 3013f50cd2af9aceca00e865ed889144865f0848
+  TESSDATA_IND_SIZE: 1122661
   TESSDATA_TUR_SHA256: 7393381111e1152420fc4092cb44eef4237580d21b92bf30d7d221aad192c6b7      # 4550554
   TESSDATA_ARA_SHA256: e3206d3dc87fd50c24a0fb9f01838615911d25168f4e64415244b67d2bb3e729      # 1432056
   TESSDATA_FAS_SHA256: db1c0a91208aff00d3cf1ed2c1d23f76419afd5f024688b4f71adc3f2ce4a505      # 431500
@@ -71,7 +76,7 @@ jobs:
         run: |
           $pkg = "$env:RUNNER_TEMP\starkllm-engine"
           New-Item -ItemType Directory -Force "$pkg\runtime" | Out-Null
-          Invoke-WebRequest $env:PYTHON_EMBED -OutFile "$env:RUNNER_TEMP\embed.zip"
+          & .github/scripts/download.ps1 -Url $env:PYTHON_EMBED -OutFile "$env:RUNNER_TEMP\embed.zip"
           $hash = (Get-FileHash "$env:RUNNER_TEMP\embed.zip" -Algorithm SHA256).Hash.ToLower()
           if ($hash -ne $env:PYTHON_EMBED_SHA256) { throw "Embeddable Python has hash $hash, expected $env:PYTHON_EMBED_SHA256" }
           Expand-Archive "$env:RUNNER_TEMP\embed.zip" "$pkg\runtime"
@@ -143,6 +148,9 @@ jobs:
           r = col.query(query_embeddings=[[0.1, 0.2, 0.3]], n_results=1)
           assert r['ids'][0] == ['1'], r
           from piper_tts import PiperVoice
+          import importlib.metadata as md
+          t = [f for f in md.distribution('piper-tts').files if f.name == 'COPYING' and 'licenses' in f.parts]
+          assert t and 'GNU GENERAL PUBLIC LICENSE' in t[0].read_text(encoding='utf-8'), 'the GPL text of piper-tts is not in the package'
           import pypdfium2, faster_whisper, av, pandas, numpy
           # the time zones of "what time is it in Tehran" (backend/app/services/world_time.py): Windows has none of its own
           import tzdata, zoneinfo
@@ -193,7 +201,7 @@ jobs:
         shell: pwsh
         run: |
           $setup = "$env:RUNNER_TEMP\tesseract-setup.exe"
-          Invoke-WebRequest $env:TESSERACT_SETUP -OutFile $setup
+          & .github/scripts/download.ps1 -Url $env:TESSERACT_SETUP -OutFile $setup
           $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
           if ($hash -ne $env:TESSERACT_SETUP_SHA256) { throw "Tesseract setup has hash $hash, expected $env:TESSERACT_SETUP_SHA256" }
           # The pinned SHA-256 above is what makes this exact file trusted. The signature is checked as well: it must be
@@ -235,10 +243,10 @@ jobs:
           Copy-Item -Recurse "$x\tessdata\configs" "$t\tessdata"
           # the app's other languages, each checked against its pinned hash. The vertical variants (jpn_vert,
           # chi_sim_vert) stay out: the engine reads with --psm 3 and never asks for them
-          $bundled = 'deu', 'fra', 'spa', 'ita', 'por', 'rus', 'tur', 'ara', 'fas', 'chi_sim', 'jpn'
+          $bundled = 'deu', 'fra', 'spa', 'ita', 'por', 'rus', 'hin', 'ind', 'tur', 'ara', 'fas', 'chi_sim', 'jpn'
           foreach ($l in $bundled) {
             $file = "$t\tessdata\$l.traineddata"
-            Invoke-WebRequest "$env:TESSDATA_FAST/$l.traineddata" -OutFile $file
+            & .github/scripts/download.ps1 -Url "$env:TESSDATA_FAST/$l.traineddata" -OutFile $file
             $want = [Environment]::GetEnvironmentVariable("TESSDATA_$($l.ToUpper())_SHA256")
             $blob = [Environment]::GetEnvironmentVariable("TESSDATA_$($l.ToUpper())_GIT_BLOB")
             $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLower()

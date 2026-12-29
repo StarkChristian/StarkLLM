@@ -1,5 +1,29 @@
 # StarkLLM Release Notes
 
+## Version 2.9.2 — n8n runs always ask, and web tasks say which steps are yours
+
+- **n8n workflows.** StarkLLM now asks before it runs an n8n workflow and before it test-runs one, every time, as it already did before switching one on or deleting one. The question says what will happen: a run uses the real services and can send, post, pay or change data; a test run uses test data for triggers, sign-ins and web requests, and its other steps run for real. The yes for creating a workflow does not start a run.
+- **Test runs.** For a test run, StarkLLM asks n8n which steps need test data and fills those steps with its own test data. Other sample data can fill the rest, but it never replaces StarkLLM's test data.
+- **Web tasks.** The text under the input and the question for a click that might pay now say what the task does: paying, buying, money transfers and signing in are your own steps, and the task stops when it recognizes one. If a click might pay, buy or sign in, "Do not allow" leaves the step to you. The help pages say the same.
+- **Answers about a scam letter.** When a letter or e-mail among your documents shows signs of a scam, an answer about it no longer advises you to do what it asks, such as entering your card details, opening its link or paying. StarkLLM puts a caution in place of such advice, and the "Be careful" line after the answer stays. These warnings help but cannot catch every scam.
+- **The engine starts again by itself.** When the StarkLLM engine stops by itself, the app starts it again and shows "Restarting the engine…" in the meantime. If that does not work after three tries, the window says so and offers to try again. A paired phone no longer says that it is connected while the engine is not running.
+- **Never two engines.** If StarkLLM is closed while its engine is still starting and opened again at once, it now uses the engine that is already starting instead of starting a second one on the same data.
+- **Updates.** An update on Windows and the install script for the terminal now also check that the installer is signed with StarkLLM's own key.
+
+Your documents and chats stay as they are.
+
+**Update from 2.0.7 or later:** Settings → About → "Check for updates" → "Download and install".
+
+## Version 2.9.1 — Paying and signing in are always your own steps in web tasks
+
+- **Paying, buying, money transfers and signing in.** In a web task, StarkLLM does not do these steps for you, not even after a yes. When it is sure, the task stops before the step, and its answer tells you which step is left for you. When it is not sure, it asks first: the question says that the click might pay, buy or sign in, and "Do not allow" leaves the step to you. Booking, sending and deleting still ask you first, as before.
+- **Scheduled web tasks.** When a scheduled task stops before such a step, the list of scheduled tasks says so.
+- **Marked answers.** Fixed how answers from your documents and from web search are marked.
+
+Your documents and chats stay as they are.
+
+**Update from 2.0.7 or later:** Settings → About → "Check for updates" → "Download and install".
+
 ## Version 2.9.0 — StarkLLM for Mac, Portuguese, tables from PDFs, dates that are counted
 
 - **StarkLLM for Mac.** The first version for Macs with Apple silicon. See "StarkLLM for Mac" below.
