@@ -3432,7 +3432,7 @@
   "From {host}, only when installing. Then it works without the internet.": "{host} adresinden, yalnızca kurulumda. Ardından internetsiz çalışır.",
   "Space needed": "Gereken alan",
   "About {disk} on this computer, download about {download}": "Bu bilgisayarda yaklaşık {disk}, indirme yaklaşık {download}",
-  "An address on the internet must start with https://.": "İnternetteki bir adres https:// ile başlamalıdır.",
+  "An address on the internet must start with https://.": "İnternetteki adresler https:// ile başlamalıdır.",
   "Your home network, or your own server on the internet (only with https).": "Ev ağınız veya internetteki kendi sunucunuz (yalnızca https ile).",
   "Home network or internet": "Ev ağı veya internet",
   "on the internet": "internette",
