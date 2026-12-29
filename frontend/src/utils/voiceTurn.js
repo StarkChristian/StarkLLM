@@ -37,6 +37,7 @@ export function nextTurn(step, event, tap = false) {
     case 'hearing:empty':
     case 'hearing:failed': return ['idle', null];
     case 'thinking:speaks': return ['speaking', null];
+    case 'idle:rest': return ['thinking', null];          // "Read the rest" of a long answer
     case 'thinking:finished':
     case 'speaking:finished': return ['idle', null];
     default:

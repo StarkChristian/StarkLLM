@@ -3457,5 +3457,7 @@
   "Is this right? {text}": "درست است؟ {text}",
   "Always confirm before sending": "همیشه پیش از فرستادن تأیید شود",
   "Not sent.": "فرستاده نشد.",
-  "Only with “Tap to start and stop”.": "فقط با «برای شروع و پایان بزنید»."
+  "Only with “Tap to start and stop”.": "فقط با «برای شروع و پایان بزنید».",
+  "Shall I read the rest?": "بقیه را هم بخوانم؟",
+  "Read the rest": "خواندن بقیه"
 }

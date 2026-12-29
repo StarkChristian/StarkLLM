@@ -3457,5 +3457,7 @@
   "Is this right? {text}": "これでよろしいですか？{text}",
   "Always confirm before sending": "送信前に必ず確認する",
   "Not sent.": "送信しませんでした。",
-  "Only with “Tap to start and stop”.": "「タップで開始・終了」がオンのときだけ使えます。"
+  "Only with “Tap to start and stop”.": "「タップで開始・終了」がオンのときだけ使えます。",
+  "Shall I read the rest?": "続きも読み上げますか？",
+  "Read the rest": "続きを読み上げる"
 }

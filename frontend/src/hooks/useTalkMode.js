@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { language, t } from '../i18n';
 import { microphoneProblem, outcome, recordingFile } from '../utils/dictation';
-import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } from '../utils/speech';
+import { listVoices, localVoice, pickVoice, speechParts, spokenText, textLanguage, UNKNOWN } from '../utils/speech';
 import { partsOf, playParts } from '../utils/playParts';
+import { firstPart, wordsOf } from '../utils/readRest';
 import { CHECK_MS, LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, noAnswerYet, questionAt, quietSince, sameConversation, saveTalkSettings, talkSettings, turnsOffered } from '../utils/voiceTurn';
 import { cancelAllEcho, createDetector, createSilence, echoCancels, interruptsVoice, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
 import { PLACE_WAIT_MS, answerMadeOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, toolsOn, wentAway } from '../utils/aiNotice';
@@ -28,6 +29,8 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const [settings, setSettings] = useState(talkSettings);
   const [heard, setHeard] = useState('');
   const [note, setNote] = useState('');
+  // a long answer read up to a point (utils/readRest.js): { base, question, before, from }, or null
+  const [rest, setRest] = useState(null);
   const [engines, setEngines] = useState(null);
   const [turns, setTurns] = useState(false);      // the engine can say where a turn ends (GET /voice/live)
   const [pauseLost, setPauseLost] = useState(false);  // this turn's live session could not start or ended early
@@ -188,6 +191,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     if (sameConversation(before, chatId, speaking.current)) return;
     dropChecked(false);   // a text shown before sending never goes to the other chat
     discard(); silence(); stepRef.current = 'idle'; setStep('idle');
+    setRest(null);
   }, [chatId]); // eslint-disable-line react-hooks/exhaustive-deps
   // the window is left while the button is held: the letting go would never arrive
   useEffect(() => {
@@ -325,14 +329,15 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     }
   };
 
-  const speakAnswer = async (base, question) => {
+  // from: the part to begin with (the rest of a long answer); earlier: the chat before that answer's question was sent
+  const speakAnswer = async (base, question, from = 0, earlier = null) => {
     const stopped = new AbortController();
     speaking.current = stopped;
     // the question shows in the chat a moment after it is sent; once it was there and is gone, another chat was
     // opened before the answer came, and that chat's messages are not the answer to this question
     let seen = false;
     const before = new Set(shown.current.messages || []);   // the chat before the send: not the new question
-    const at = () => questionAt(shown.current.messages, base, question, before);
+    const at = () => questionAt(shown.current.messages, base, question, earlier || before);
     const here = () => { const asked = at() >= 0; seen = seen || asked; return asked; };
     const reply = () => answerAfter(shown.current.messages, at() + 1);   // the answer after the question's own place
     const left = () => !here() && seen;
@@ -342,7 +347,12 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       // until the answer is there, it counts as still being written
       return { content: answer ? answer.content : '', writing: !answer || Boolean(shown.current.isGenerating) };
     };
-    const partAt = partsOf(latest, stopped.signal);
+    // the words still to read from part n on, as far as the answer is written, and whether more is coming
+    const restOf = (n) => {
+      const { content, writing } = latest();
+      return { words: wordsOf(speechParts(spokenText(content)).slice(n).join(' ')), writing };
+    };
+    const { at: partAt, stop } = firstPart(partsOf(latest, stopped.signal), from, restOf);
     const done = () => {
       notice.current = talked(notice.current, Date.now());
       if (speaking.current === stopped) { speaking.current = null; go('finished'); }
@@ -377,12 +387,35 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       go('speaks');
       const { make, play } = players(voice, own, code);
       await playParts(partAt, make, play, stopped.signal);
+      if (stop.at != null && !stopped.signal.aborted) await offerRest({ base, question, before: earlier || before, from: stop.at }, stopped.signal);
       done();
     } catch {
       if (stopped.signal.aborted) return;
       done();
       toast?.error(t('The answer could not be read aloud.'));     // the browser's own message is technical English
     }
+  };
+
+  // a long answer stopped after its first part: the voice asks, the panel offers "Read the rest"
+  const offerRest = async (offer, signal) => {
+    const ask = t('Shall I read the rest?');
+    setRest(offer);
+    setNote(ask);
+    try {
+      const { voice, own, code } = await voiceFor(ask);
+      if (signal.aborted || (!voice && !own)) return;
+      const { make, play } = players(voice, own, code);
+      await play(await make(ask, signal), signal);
+    } catch { /* the question stays written in the panel */ }
+  };
+  const readRest = () => {
+    if (!rest || stepRef.current !== 'idle') return;
+    const { base, question, before, from } = rest;
+    setRest(null);
+    setNote('');
+    silence();
+    go('rest');
+    speakAnswer(base, question, from, before);
   };
 
   const writeDown = async (blob) => {
@@ -500,6 +533,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     if (stepRef.current === 'idle') silence();     // the opening sentence may still be playing: talking stops it
     notice.current = talked(notice.current, Date.now());
     pressedAt.current = Date.now();
+    setRest(null);       // a new question: the rest of the last answer is no longer offered
     act(go('press'));
   };
   const release = () => {
@@ -520,6 +554,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     closings.current += 1;
     held.current = false;
     if (stepRef.current === 'idle') silence();       // the opening sentence stops with the panel
+    setRest(null);
     act(go('cancel'));
   };
   // the chat's screen-reader line does not read an answer over this voice (utils/announce.js)
@@ -558,6 +593,6 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     if (next.voice === false && stepRef.current === 'speaking') { silence(); go('finished'); }
   };
 
-  return { step, settings, change, heard, note, engines, live: liveText.live, opened, press, release, cancel, sendNow: sendChecked, leave, micOn, announcing, noticeShown, cloudModel, reach: reachAll, turns, pauseLost,
+  return { step, settings, change, heard, note, engines, live: liveText.live, opened, press, release, cancel, sendNow: sendChecked, leave, rest: Boolean(rest), readRest, micOn, announcing, noticeShown, cloudModel, reach: reachAll, turns, pauseLost,
     speakInterrupts: speakingInterrupts(settings), interruptsNow: speakingInterrupts(settings) && !notOver, echo: echoCancels() };
 }

@@ -19,7 +19,7 @@ const CLICK_AFTER_MS = 600;   // a click this soon after a pointer or the space 
 
 export default function TalkPanel({ talk, focusAsk = 0, onClose }) {
   const button = useRef(null);
-  const { step, settings, change, heard, live, note, engines, opened, press, release, cancel, sendNow, leave, micOn, speakInterrupts, interruptsNow, echo, announcing, noticeShown, turns, pauseLost } = talk;
+  const { step, settings, change, heard, live, note, engines, opened, press, release, cancel, sendNow, leave, rest, readRest, micOn, speakInterrupts, interruptsNow, echo, announcing, noticeShown, turns, pauseLost } = talk;
   // every place on the internet the words can reach in this chat, for the notice (none is left out)
   const online = onlineDestinations({ cloudHost: currentCloudHost(), cloudModel: talk.cloudModel, ...talk.reach });
   const busy = step === 'hearing' || step === 'thinking';
@@ -114,6 +114,12 @@ export default function TalkPanel({ talk, focusAsk = 0, onClose }) {
             <div className={styles.check}>
               {settings.confirm && <button ref={sendButton} type="button" className={styles.checkSend} onClick={() => sendNow()}>{t('Send')}</button>}
               <button type="button" className={styles.checkCancel} onClick={() => cancel()}>{t('Cancel')}</button>
+            </div>
+          )}
+          {/* a long answer was read up to a point: the voice asked "Shall I read the rest?" (utils/readRest.js) */}
+          {rest && step === 'idle' && (
+            <div className={styles.check}>
+              <button type="button" className={styles.checkSend} onClick={() => readRest()}>{t('Read the rest')}</button>
             </div>
           )}
           {/* always there, so a screen reader notices when a note appears in it */}

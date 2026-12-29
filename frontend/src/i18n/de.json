@@ -3457,5 +3457,7 @@
   "Is this right? {text}": "Stimmt das? {text}",
   "Always confirm before sending": "Vor dem Senden immer bestätigen",
   "Not sent.": "Nicht gesendet.",
-  "Only with “Tap to start and stop”.": "Nur mit „Zum Starten und Beenden tippen“."
+  "Only with “Tap to start and stop”.": "Nur mit „Zum Starten und Beenden tippen“.",
+  "Shall I read the rest?": "Soll ich den Rest vorlesen?",
+  "Read the rest": "Den Rest vorlesen"
 }
