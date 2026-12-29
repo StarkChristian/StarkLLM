@@ -12,6 +12,8 @@ const HOSTS = {
   npm: 'https://registry.npmjs.org/',
   pypi: 'https://pypi.org/simple/',
   python: 'https://github.com/astral-sh/python-build-standalone/releases',
+  // the models a connection fetches in its setup (Docling: reading the layout and the tables of a page)
+  huggingface: 'https://huggingface.co/',
 };
 
 function runtimePaths({ resourcesPath, userData, platform = process.platform }) {
@@ -174,14 +176,30 @@ function npmBinPath(prefix, name, bin) {
   return full;
 }
 
-// after installation: the setup commands of the entry (the Blender add-on, the GIMP plug-in ...)
+// the python of a uv entry's own environment (a setup that is Python code of the installed packages, setupPython)
+function envPython(entry, p) {
+  const dir = path.join(toolsOf(entry, p).uvTools, toolName(entry.package));
+  return p.platform === 'win32' ? path.join(dir, 'Scripts', 'python.exe') : path.join(dir, 'bin', 'python');
+}
+
+// the variables that name the data folder of an entry (data/<id>, removed with its last connection): one name or a list
+const dataDirNames = (pkg) => [].concat((pkg && pkg.dataDirEnv) || []);
+const dataDirEnv = (entry, p) => Object.fromEntries(dataDirNames(entry.package).map((n) => [n, path.join(p.base, 'data', entry.id)]));
+
+// after installation: the setup commands of the entry (the Blender add-on, the GIMP plug-in, Docling's models ...)
+// python: run by the python of the entry's environment (setupPython), not by the entry's program; setupEnv: variables for
+// the setup only (Docling may download there, and nowhere when it runs)
 function setupSteps(entry, p, extraEnv = {}) {
   const launch = launchCommand(entry, p);
   if (!launch) return [];
   const pkg = entry.package || {};
-  // a setup that downloads packages itself (DaVinci Resolve's helper builds its Python environment from PyPI)
-  const host = pkg.setupDownloads === 'pypi' ? HOSTS.pypi : '';
-  return (pkg.setup || []).map((a) => ({ command: launch.command, args: [...launch.args, ...a], setupArgs: a, env: { ...launch.env, ...extraEnv }, host, purpose: `setup of ${entry.id}` }));
+  // a setup that downloads itself (DaVinci Resolve's helper builds its Python environment from PyPI; Docling's models)
+  const host = HOSTS[pkg.setupDownloads] || '';
+  const env = { ...launch.env, ...extraEnv, ...pkg.setupEnv };
+  if (pkg.setupPython && pkg.runtime === 'uv') {
+    return (pkg.setup || []).map((a) => ({ command: envPython(entry, p), args: a, setupArgs: a, env, host, python: true, purpose: `setup of ${entry.id}` }));
+  }
+  return (pkg.setup || []).map((a) => ({ command: launch.command, args: [...launch.args, ...a], setupArgs: a, env, host, purpose: `setup of ${entry.id}` }));
 }
 
 // the folders of an entry that go with its last connection. others: the entries that are still connected; the shared folder
@@ -200,4 +218,4 @@ function installedFolders(entry, p, others = []) {
   return dirs;
 }
 
-module.exports = { pyEnv, pythonChoice, pythonFor, pythonSteps, entryPoint, HOSTS, runtimePaths, uvEnv, npmEnv, installSteps, launchCommand, nodeCommand, npmBinPath, setupSteps, installedFolders, ownTools, npmDir };
+module.exports = { pyEnv, pythonChoice, pythonFor, pythonSteps, entryPoint, HOSTS, runtimePaths, uvEnv, npmEnv, installSteps, launchCommand, nodeCommand, npmBinPath, setupSteps, envPython, dataDirNames, dataDirEnv, installedFolders, ownTools, npmDir };

@@ -1,10 +1,10 @@
 ---
 title: Base de conocimiento
-summary: Deje que StarkLLM lea carpetas enteras de documentos de este PC, las mantenga disponibles para buscar y las use en sus respuestas.
+summary: Deje que StarkLLM lea carpetas enteras de documentos de este ordenador, las mantenga disponibles para buscar y las use en sus respuestas.
 keywords: base de conocimiento, carpeta, carpetas, índice, indexar, indexación, sincronizar, documentos, archivos, buscar en mis archivos, añadir carpeta, tipos de archivo, kb
 ---
 
-La base de conocimiento es un conjunto de carpetas de este PC que StarkLLM lee y mantiene disponibles para buscar. Cuando la activa en la conversación, las respuestas pueden usar lo que está escrito en esos documentos.
+La base de conocimiento es un conjunto de carpetas de este ordenador que StarkLLM lee y mantiene disponibles para buscar. Cuando la activa en la conversación, las respuestas pueden usar lo que está escrito en esos documentos.
 
 ## Añadir y gestionar carpetas {#kb}
 

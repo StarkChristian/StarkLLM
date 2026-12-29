@@ -273,6 +273,29 @@ WORDS = {
         local sessão janela telefone rede usar vez assim escolha mensagem servidor volte acesso imagem permitir
         voltar passo número exemplo momento modo tente cor outono vizinho distância erro
         come casa grande""",
+    # Indonesian (Malay shares most of these words: the two are not told apart). Formal, everyday ("nggak", "udah",
+    # "gimana") and chat spellings ("yg", "dgn", "tdk"); no loanwords that stand in the texts of other languages ("data").
+    "Indonesian": """
+        saya aku kamu anda dia mereka kami kita kalian beliau ini itu yang dan atau tetapi tapi karena sebab jika kalau
+        bila maka agar supaya sehingga serta namun juga lagi sudah udah telah belum akan sedang masih pernah selalu hanya
+        saja sangat sekali lebih kurang paling banyak sedikit semua setiap beberapa lain tidak tak bukan jangan nggak gak
+        enggak tanpa
+        di ke dari pada kepada untuk dengan oleh dalam antara sampai hingga sejak selama sebelum sesudah setelah tentang
+        terhadap atas bawah bagi para seperti sebagai bahwa pun
+        apa apakah siapa kapan mana dimana mengapa kenapa bagaimana gimana berapa
+        adalah ialah ada bisa dapat harus perlu ingin boleh punya buat bikin beri ambil lihat cari baca tulis buka tutup
+        hapus hapuskan ubah ganti tambah tambahkan buatkan tuliskan tampilkan tunjukkan jelaskan ringkas ringkaskan
+        terjemahkan simpan kirim kirimkan pindahkan salin bayar membayar dibayar tolong mohon silakan terima kasih makasih
+        halo hai ya iya baik gunakan pilih coba kembali ingatkan nyalakan matikan bandingkan hitung periksa
+        berkas surat tagihan faktur kontrak dokumen halaman tanggal tenggat uang jumlah nama kalimat tabel tahun bulan
+        minggu hari waktu akhir awal baru asli palsu penipuan singkat ringkasan daftar belanja susu dapur lampu pengingat
+        gambar catatan pertama kedua ketiga terakhir berikutnya baris isi kata tetangga jarak warna daun kesalahan
+        pertanyaan jawaban pengaturan kunci sandi alamat nomor contoh tugas pencarian jendela jaringan
+        satu dua tiga empat enam tujuh delapan sembilan sepuluh
+        januari februari maret april mei juni juli agustus september oktober november desember
+        senin selasa rabu kamis jumat sabtu
+        besok kemarin sekarang nanti segera sini sana begitu begini
+        yg dgn utk tdk sdh blm jgn dong nih sih deh kok folder file""",
 }
 
 # Endings of longer words (at least ENDING_FROM letters) that are in no list: one point, like a word; again for every
@@ -288,6 +311,7 @@ ENDINGS = {
     "Dutch": "ing|ingen|lijk|lijke|heid|heden|eren|eerd|eerde|isch|ische|atie|aties|aar|aars|tje|tjes|den|ten|gen|ken|len|ren|nen|pen|sen",
     "Polish": "ować|enie|enia|anie|ania|ość|ości|owy|owa|owe|owych|ego|emu|ych|ymi|ami|ach|cja|cji|cję|cje|łem|łam|asz|esz|iesz|isz|imy|amy|emy|owie",
     "Portuguese": "ção|ções|são|sões|dade|dades|mente|ando|endo|indo|ado|ada|ados|adas|ido|ida|idos|idas|aria|arias|ança|ência|ências|ância|mento|mentos|dor|dora|dores|agem|agens|ável|ível|ões|ães",
+    "Indonesian": "kan|nya|kah",
 }
 
 # Letters and marks that speak for a language (counted twice), for every language that has them.

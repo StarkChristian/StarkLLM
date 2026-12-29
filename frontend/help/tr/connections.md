@@ -59,4 +59,4 @@ Artık sohbette asistandan iş akışlarını listelemesini, açıklamasını, o
 - **Bağlantı:** Bu sayfa açıldığında StarkLLM n8n'in yanıt verip vermediğini kontrol eder; **Yeniden bağlan** tekrar kontrol eder. n8n çalışmıyorsa bağlantı birkaç dakika içinde kendiliğinden geri gelir. n8n kayıtlı belirteci reddederse (n8n yeniden başladığında olur) StarkLLM onu kaldırır: n8n'de yeni bir belirteç oluşturun ve buraya yapıştırın.
 - **Nerede:** Yalnızca bu bilgisayarda veya ev ağınızda bir adres ya da **Diğer ana bilgisayarlar** altında eklediğiniz bir ana bilgisayar (yalnızca https). Belirteç Windows Kimlik Bilgileri Yöneticisi'nde saklanır.
 
-> **Not:** n8n, kendi geliştiricilerinin ayrı bir programıdır. StarkLLM onu içermez ve kurmaz; kendi n8n'inizi siz çalıştırırsınız.
+> **Not:** n8n, kendi geliştiricilerinin ayrı bir programıdır. StarkLLM onu içermez ve kurmaz; kendi n8n'inizi siz çalıştırırsınız. n8n'in güncel bir sürümünü kullanın (2.50.19 veya daha yeni, 3.7.5 veya daha yeni ya da 3.8.1 veya daha yeni) ve onu güncel tutun: geliştiricileri düzenli olarak düzeltmeler yayımlar.
