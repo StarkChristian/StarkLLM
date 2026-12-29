@@ -15,6 +15,7 @@ import ConfirmDialog from './ConfirmDialog';
 import { useSecretSaveAsk } from './SecretSaveAsk';
 import MemorySwitches from './MemorySwitches';
 import MemoryEarlier from './MemoryEarlier';
+import MemoryAboutYou from './MemoryAboutYou';
 import { canMoveToGlobal, MAX_GLOBAL } from '../utils/memoryCard';
 
 // Long-term memory (2.8): every entry with where it came from; the user edits, pins, deletes, exports. New memory only
@@ -67,7 +68,7 @@ function whyLine(entry) {
   return t('Why is this here? {reason}', { reason });
 }
 
-export default function MemoryManager({ workspace, token, onClose, onOpenChat }) {
+export default function MemoryManager({ workspace, token, onClose, onOpenChat, onOpenSettings }) {
   useEscape(onClose, true);
   const toast = useToast();
   const [memories, setMemories] = useState([]);
@@ -365,7 +366,7 @@ export default function MemoryManager({ workspace, token, onClose, onOpenChat })
         <div className={styles.header}>
           <div className={styles.titleArea}>
             <BrainCircuit size={24} className={styles.icon} />
-            <h2 id="dlg-memory-title">{t('Long-Term Memory')}</h2>
+            <h2 id="dlg-memory-title">{t('What StarkLLM knows about you')}</h2>
           </div>
           <HelpButton topic="memory#memory" label={t('Long-Term Memory')} className={styles.closeBtn} size={18} />
           <button type="button" className={styles.closeBtn} onClick={onClose} title={t('Close')} aria-label={t('Close')}>
@@ -377,6 +378,7 @@ export default function MemoryManager({ workspace, token, onClose, onOpenChat })
           {t('Memory is a short list of facts that StarkLLM adds to your questions. Only you add to it: type a fact here, use “Remember this” on a message, or accept a suggestion. Text from documents, web pages, mail or tools never becomes memory on its own. The list stays on this computer. You can switch memory off for this workspace with the switch below.')}
         </div>
         <MemorySwitches workspaceId={workspace.id} token={token} />
+        <MemoryAboutYou token={token} onOpenSettings={onOpenSettings} />
         <div className={styles.description}>
           {t('Facts such as your name, your language or your address can be used in all your workspaces: choose the globe on a memory. You can keep up to {count} of them. Other people in your household never see them.', { count: MAX_GLOBAL })}
         </div>
