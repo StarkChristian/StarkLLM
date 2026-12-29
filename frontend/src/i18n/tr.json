@@ -3457,5 +3457,7 @@
   "Is this right? {text}": "Doğru mu? {text}",
   "Always confirm before sending": "Göndermeden önce her zaman onayla",
   "Not sent.": "Gönderilmedi.",
-  "Only with “Tap to start and stop”.": "Yalnızca “Başlatmak ve bitirmek için dokunun” açıkken."
+  "Only with “Tap to start and stop”.": "Yalnızca “Başlatmak ve bitirmek için dokunun” açıkken.",
+  "Shall I read the rest?": "Kalanını da okuyayım mı?",
+  "Read the rest": "Kalanını oku"
 }
