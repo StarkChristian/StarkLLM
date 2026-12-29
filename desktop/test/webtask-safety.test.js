@@ -280,10 +280,10 @@ test('what must not ask: next page, pagination, filters, sorting, tabs, search, 
   assert.equal(why('Apply'), 'risky', 'an application');
 });
 
-test('a "no" to Continue on one page does not answer for another page; a "no" to Buy does', async () => {
+test('a "no" to Continue on one page does not answer for another page; a "no" to Book does', async () => {
   let page = 1;
   const asked = [];
-  const els = () => [{ i: 1, role: 'button', label: 'Continue', ...POST }, { i: 2, role: 'button', label: 'Buy' }, { i: 3, role: 'link', label: 'On', nav: true }];
+  const els = () => [{ i: 1, role: 'button', label: 'Continue', ...POST }, { i: 2, role: 'button', label: 'Book' }, { i: 3, role: 'link', label: 'On', nav: true }];
   const did = [];
   const calls = [1, 2, 3, 1, 2];
   await runTask({
@@ -291,7 +291,7 @@ test('a "no" to Continue on one page does not answer for another page; a "no" to
     browser: { hasPage: () => true, snapshot: async () => ({ url: `https://x.example/${page}`, title: 'x', text: 'x', elements: els() }), click: async (i) => { did.push(i); page = 2; } },
     llm: async () => ({ tool_calls: [{ function: calls.length ? { name: 'click', arguments: { element: calls.shift() } } : { name: 'finish', arguments: { answer: 'ok' } } }] }),
   });
-  assert.deepEqual(asked, ['1 Continue', '1 Buy', '2 Continue']);
+  assert.deepEqual(asked, ['1 Continue', '1 Book', '2 Continue']);
   assert.deepEqual(did, [3]);
 });
 
