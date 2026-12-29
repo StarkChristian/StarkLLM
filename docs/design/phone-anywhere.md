@@ -1,6 +1,6 @@
 # Design: the phone everywhere (Line N, part 1)
 
-Status: draft, 25 Dec 2026. It sums up what is built for phones away from home, states the protections as one model,
+Status: 29 Dec 2026, brought up to date for 2.9.2 (first draft 25 Dec 2026). It sums up what is built for phones away from home, states the protections as one model,
 and lists what is still missing, each with its pull request or its owner. The detailed descriptions stay where they
 are: [phone-away.md](../phone-away.md) (relay, direct ways, kill switch), [phone-away-ios.md](../phone-away-ios.md)
 (iPhone), [privacy-network.md](../privacy-network.md) rows D14 to D14d (every connection).
@@ -16,18 +16,23 @@ are: [phone-away.md](../phone-away.md) (relay, direct ways, kill switch), [phone
 - A switch on the server turns the direct ways off for everyone at once, without an app update (the kill switch).
 - Nothing changes at home: the home network is tried first.
 
-## 2. What is built (in main, 2.9.0)
+## 2. What is built (in main, 2.9.2)
 
 | Part | Where | State |
 |---|---|---|
 | Pairing only at home, QR code with the PC's certificate fingerprint, a one-time code, the relay address and a relay id | `desktop/phonelink.js` (`pairingUri`, `pair`), `PairingInfo.kt`, `PairingInfo.swift` | built, tested |
+| Pairing needs "Allow" on the PC, which shows the same six digits as the phone; a new phone may only ask (level "ask") | `desktop/pair-confirm.js` (#1113), Android (#1163), iOS (#1164) | built, tested |
+| The PC listens for phones on home networks only, not on networks Windows calls Public | `desktop/home-listen.js` (#1114) | built, tested |
+| Lifetimes: a phone unused for 180 days must pair again; sessions renewed by the PC; the certificate's key sealed by the system | `desktop/phone-keep.js` (#1107) | built, tested |
+| Certificate renewal without pairing again (the phones follow the new fingerprint) | `desktop/pin-rollover.js` (#1108), Android (#1109), iOS (#1130) | built, tested |
 | Pinned TLS from phone to PC on every way (home, relay, direct) | `Pinning.kt`, `PinnedTLS` (iOS), `phonelink.js` TLS server | built, tested |
 | Relay: introduction and byte pipe, limits, ids forgotten after 90 days unused, ping/pong | `relay/server.js` 1.2.0 | built, runs at `wss://relay.starkllm.com` on the home server behind a Cloudflare tunnel |
 | PC side of the relay | `desktop/phone-relay.js` | built, tested (`relay/e2e.test.js`) |
+| One relay id per pairing, registered before the QR code names it, closed when the phone leaves (section 5.1) | `desktop/phone-relay.js` (#991, #1115), Android (#1167), iOS (#1144) | built, tested |
 | Direct, router port (UPnP / NAT-PMP, opt-in) | `desktop/port-map.js`, `phone-direct.js` | built, tested against a fake router |
 | Direct, IPv6 (TCP simultaneous open) | `phone-direct.js`, `Direct.kt` | built (Android, PC); iOS not built |
 | Direct, UDP through NAT with Cloudflare's public STUN server | `desktop/udp-direct.js`, `Udp.kt`, `UDPTransport.swift` (#468, #482) | built, tested in unit tests and the NAT lab (`relay/lab/nat`) |
-| The relay's own STUN server, asked first when the relay names it (section 5.6) | `relay/deploy/stun-server.js`, `install.sh --stun`; `phone-relay.js`, `phone-direct.js` | PC side and relay ready, off until the relay is set up with it; phones to do |
+| The relay's own STUN server, asked first when the relay names it (section 5.6) | `relay/deploy/stun-server.js`, `install.sh --stun`; `phone-relay.js`, `phone-direct.js` | not in main: the responder is in the kit (#993, optional, unused by the apps); the relay and PC side are drafted, not yet proposed; phones to do |
 | Kill switch for the direct ways | `relay/relay-direct`, `direct-off` file, `config` message | built, tested (`relay/relay-direct.test.js`, lab `off`) |
 | Per phone: "Also away from home"; PC-wide: "Phones away from home", "Try a direct connection first", "Open a port on the router" | Settings › Phone | built |
 | Network log entries `phone_relay`, `phone_link` ("StarkLLM relay"), `phone_direct`, `port_mapping` | `netguard.js` | built |
@@ -49,9 +54,9 @@ are: [phone-away.md](../phone-away.md) (relay, direct ways, kill switch), [phone
 | The relay operator, when the relay runs its own STUN server (section 5.6) | in addition: the public address and UDP port of PC and phone during a UDP try, close in time to that PC's relay traffic, so it can guess which pair tries a direct way and on which ports | content, tokens, the direct keys: a probe to those ports gets no answer without the per-phone key, as for anyone else |
 | Someone on the phone's network (café Wi-Fi, carrier) | that the phone talks to the relay or to an address (the PC's, on a direct way) | content: pinned TLS on every way; a direct way also needs a per-phone key (HMAC, 15 minutes) before the PC answers at all |
 | A scanner on the internet | the router port, only when the user turned it on; the PC's UDP port after a UDP try | an answer: without a valid key the PC closes without a byte back |
-| Someone who sees or photographs the QR code | the relay id, the PC's addresses at home, the fingerprint, the one-time code | pairing from outside (only at home, the code works once and for a few minutes); content (needs a device token) |
-| A phone that was removed or is no longer allowed away from home | nothing it could use | requests: the PC refuses its device token ("not-paired") or answers "away-off". Section 5.1 adds the same refusal at the relay |
-| A lost or stolen phone that is still paired | what its level allows, until the user removes it on the PC | anything after removal |
+| Someone who sees or photographs the QR code | the relay id, the PC's addresses at home, the fingerprint, the one-time code | pairing from outside (only at home, the code works once and for a few minutes, and the PC asks for "Allow"); content (needs a device token) |
+| A phone that was removed or is no longer allowed away from home | nothing it could use | requests: the PC refuses its device token ("not-paired") or answers "away-off"; for a phone with a relay id of its own (section 5.1) the relay refuses it as well |
+| A lost or stolen phone that is still paired | what its level allows, until the user removes it on the PC or it has not been used for 180 days | anything after removal |
 
 ### Assumptions
 
@@ -83,12 +88,12 @@ server answered, see section 5.6); the direct keys.
 
 ## 5. What is missing, and the plan
 
-### 5.1 Revocation at the relay: one relay id per phone (PC only, PR "relay ids per phone")
+### 5.1 Revocation at the relay: one relay id per phone (built: #991, #1115; phones #1167, #1144)
 
-Today one relay id belongs to the PC and is shared by all its phones. Removing a phone, or turning "Also away from
-home" off for it, is enforced on the PC (token refused, "away-off"), and the PC stays at the relay for its other phones.
+Before, one relay id belonged to the PC and was shared by all its phones. Removing a phone, or turning "Also away from
+home" off for it, was enforced on the PC only (token refused, "away-off"), and the PC stayed at the relay for its other phones.
 
-New: each pairing gets a relay id and secret of its own, written into that pairing's QR code (`i=`), so **the phone
+Now each pairing gets a relay id and secret of its own, written into that pairing's QR code (`i=`), so **the phone
 apps need no change**. The PC keeps one relay connection per phone that is allowed away from home. Removing a phone or
 turning its "away" off closes that phone's relay connection at once: the relay then refuses that phone before anything
 reaches the PC (`404`), and the PC's TLS server is no longer reachable for it through the relay. A relayed connection
@@ -96,14 +101,15 @@ that arrives on one phone's id and shows another phone's token is refused and cl
 ways.
 
 Phones paired before this change keep the shared id; it stays open only while at least one such phone is allowed away
-from home. Pairing such a phone again moves it to an id of its own. A later step for the phone apps (Lines E/F) can
-take a new id from the PC's `hello` answer inside the TLS, so that no older phone needs to pair again.
+from home. Pairing such a phone again moves it to an id of its own. The phone apps also take a new id from the PC's `hello`
+answer inside the TLS (#1167, #1144), so that no older phone needs to pair again. The PC registers a new id at the
+relay before the QR code names it (#1115).
 
 Effect on the relay: no change to `relay/server.js`. One more WebSocket per phone allowed away from home (at most 10
 phones per PC), well inside the relay's limits (50 PCs online and 5 new ids per minute per address). The relay can see
 how many phones a PC allows away from home (their connections come from one address); it learns nothing else.
 
-### 5.2 The relay on a server in the EU (deployment kit, PR "relay on an EU server")
+### 5.2 The relay on a server in the EU (deployment kit: #993)
 
 `relay/server.js` already runs behind any proxy (`RELAY_PROXIES`, `RELAY_CLIENT_HEADER`). Missing is the kit for a
 rented server without the Cloudflare tunnel:
@@ -201,12 +207,13 @@ server"). The switch "Try a direct connection first" still turns every STUN requ
 
 ## 6. Order of work
 
-1. This document (draft PR).
-2. 5.1, relay ids per phone (PC only, draft PR with tests; no deployment needed).
-3. 5.2, the deployment kit for the EU server (draft PR; deployment only with the owner and Geek).
+1. This document.
+2. 5.1, relay ids per phone: done (#991, #1115; phones #1167, #1144).
+3. 5.2, the deployment kit for the EU server: #993. Deployment only with the owner and Geek.
 4. The job list of 5.5 for Geek, run when a phone and the test PC are free.
-5. Later, with Lines E/F: the phones take a new relay id from `hello`; the IPv6 way and the NAT64 check on iOS.
-6. After 2.11: approving an agent step from the phone (section 7).
+5. 5.6, the relay's own STUN server: the relay and PC side after #993, then the phones (Lines E/F).
+6. Later, with Lines E/F: the IPv6 way and the NAT64 check on iOS.
+7. After 2.11: approving an agent step from the phone (section 7).
 
 ## 7. Later use case: approve an agent step from the phone (after 2.11)
 
