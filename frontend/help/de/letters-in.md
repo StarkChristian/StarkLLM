@@ -8,7 +8,7 @@ StarkLLM kann Briefe lesen, die Sie fotografieren oder scannen, und neue Briefe 
 
 ## Fotos und Scans lesen {#ocr}
 
-Öffnen Sie **Fotos und Scans lesen**. StarkLLM liest Fotos und Scans auf diesem PC. Zehn Sprachen sind im Programm enthalten: Englisch, Chinesisch, Spanisch, Arabisch, Französisch, Deutsch, Japanisch, Türkisch, Persisch und Italienisch. Bis Sie selbst wählen, sind Englisch, Deutsch und die Sprache der App angehakt.
+Öffnen Sie **Fotos und Scans lesen**. StarkLLM liest Fotos und Scans auf diesem Computer. Zehn Sprachen sind im Programm enthalten: Englisch, Chinesisch, Spanisch, Arabisch, Französisch, Deutsch, Japanisch, Türkisch, Persisch und Italienisch. Bis Sie selbst wählen, sind Englisch, Deutsch und die Sprache der App angehakt.
 
 1. Setzen Sie Häkchen bei den Sprachen Ihrer Briefe, höchstens vier gleichzeitig. Mehr Sprachen machen das Lesen langsamer und unsicherer.
 2. Ist eine Sprache nicht installiert, wählen Sie daneben zuerst **Herunterladen**. Nur dieser Download nutzt das Internet, und es wird nichts über Sie oder Ihre Dokumente gesendet.
@@ -48,4 +48,4 @@ PDFs, Bilder und Word-Dateien, die direkt in diesem Ordner liegen, werden übern
 
 ## Ihre Angaben für Briefe {#details}
 
-Öffnen Sie **Ihre Angaben für Briefe** und füllen Sie **Vor- und Nachname**, **Straße und Hausnummer**, **Postleitzahl**, **Ort** und, wenn Sie möchten, **Land (freiwillig)** aus. Wählen Sie **Speichern**. Antwortbriefe aus dem [Posteingang](help:inbox-deadlines#inbox) verwenden diese Angaben als Absender. Sie werden nur auf diesem PC gespeichert, verschlüsselt, wenn der Schutz eingeschaltet ist. StarkLLM verschickt nie Briefe.
+Öffnen Sie **Ihre Angaben für Briefe** und füllen Sie **Vor- und Nachname**, **Straße und Hausnummer**, **Postleitzahl**, **Ort** und, wenn Sie möchten, **Land (freiwillig)** aus. Wählen Sie **Speichern**. Antwortbriefe aus dem [Posteingang](help:inbox-deadlines#inbox) verwenden diese Angaben als Absender. Sie werden nur auf diesem Computer gespeichert, verschlüsselt, wenn der Schutz eingeschaltet ist. StarkLLM verschickt nie Briefe.

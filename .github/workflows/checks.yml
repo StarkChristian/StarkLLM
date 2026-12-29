@@ -29,8 +29,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: checks-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:
@@ -133,6 +133,61 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Accessibility check
         run: npm run a11y
+        env:
+          A11Y_SCREENS: screens   # pictures of the dialogs in SCREENS (a11y-check.mjs), English, Persian and Hindi
+      - name: Pictures of the dialogs, for a look before merge
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dialog-screens
+          path: frontend/screens/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  contrast:
+    # The contrast of every theme as it is drawn (frontend/scripts/theme-contrast.mjs, docs/accessibility.md): each text
+    # against the pixels really behind it (half-transparent layers, gradients, the pattern themes), normal and with the
+    # mouse over the buttons, the icons of buttons without text and the edges of fields. Every theme; the main views in
+    # English, and the first three also in Persian and Chinese. The API is simulated, no engine or model is needed.
+    needs: changes
+    if: needs.changes.outputs.ui == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Browser cache (Playwright's Chromium, keyed by the pinned Playwright version)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.64.1-${{ runner.os }}
+      - name: Playwright (only for this check, not in package.json)
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.64.1
+          npx playwright install --with-deps chromium
+      - name: Contrast of every theme (WCAG AA, 4.5:1 text, 3:1 large text, icons and field edges)
+        run: node scripts/theme-contrast.mjs
+        env:
+          CONTRAST_SET: ci
+          CONTRAST_WORKERS: 4
+          CONTRAST_OUT: contrast-report
+      - name: The report, with a picture of each failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: contrast-report
+          path: frontend/contrast-report/
+          retention-days: 14
+          if-no-files-found: ignore
 
   languages:
     runs-on: ubuntu-latest
@@ -147,7 +202,7 @@ jobs:
           python3 scripts/release/release_notes.py --remote
       - name: Every feature and settings page has a help article in every UI language
         run: python3 scripts/check-help.py
-      - name: Every iOS text in every language of the catalogs, also the ones not shipped yet (Portuguese, Russian)
+      - name: Every iOS text in every language of the catalogs, also the ones not shipped yet (Portuguese, Russian, Hindi, Indonesian)
         run: python3 mobile/ios/scripts/check-catalogs.py
       - name: The app icons are the gold mark, at the sizes and with the alpha each platform wants
         run: python3 scripts/check-icons.py
@@ -155,6 +210,10 @@ jobs:
         run: |
           python3 scripts/release/test_versions.py
           python3 scripts/release/versions.py
+      - name: The list of GPL sources a release carries is well formed and follows requirements.txt
+        run: |
+          python3 scripts/release/test_gpl_sources.py
+          python3 scripts/release/gpl_sources.py --check
       - name: The website check after a release (scripts/release/check_site.mjs) works
         run: node --test scripts/release/test_check_site.mjs
 
@@ -190,6 +249,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: File and function size budgets, layer rules
         run: python3 scripts/check-architecture.py
+      - name: Workflows stop their older pull request runs (scripts/check-workflows.py)
+        run: |
+          python3 scripts/check-workflows.py --self-test
+          python3 scripts/check-workflows.py
       - name: The release issue template is made from RELEASE_CHECKLIST.md
         run: |
           python3 scripts/release/test_release_issue.py
@@ -279,7 +342,7 @@ jobs:
     # (the change does not touch what a job reads) counts as passed. Every job of this workflow except style (report
     # only) must be listed in needs; scripts/release/check_gate.py checks that.
     if: always()
-    needs: [changes, frontend, accessibility, languages, relay, architecture, lint, backend]
+    needs: [changes, frontend, accessibility, contrast, languages, relay, architecture, lint, backend]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
