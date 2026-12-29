@@ -21,7 +21,7 @@ const MESSAGES = {
   'folder-not-writable': t('StarkLLM cannot write into the backup folder. Choose another folder or check its permissions.'),
   'disk-full': t('There is not enough free space in the backup folder.'),
   'weak-passphrase': t('Use a passphrase of at least 12 characters.'),
-  'no-passphrase': t('The backup passphrase is not available on this PC. Enter it again in Settings.'),
+  'no-passphrase': t('The backup passphrase is not available on this computer. Enter it again in Settings.'),
   'engine-not-ready': t('StarkLLM is not ready yet. The backup will be tried again later.'),
   busy: t('Documents are still being processed. The backup will be tried again later.'),
   index_busy: t('The search index is in use right now. The backup will be tried again later.'),
@@ -30,7 +30,7 @@ const MESSAGES = {
   locked: t('StarkLLM is locked. Unlock it in Settings > Protection; the backup will be tried again later.'),
   'copy-failed': t('The backup copy in the folder did not pass the restore test. The drive or folder may be faulty; older copies were kept.'),
   'copy-not-tested': t('The backup was saved, but StarkLLM could not test the saved copy yet. The copy is kept and tested later.'),
-  'no-key-store': t('This PC has no safe place for the passphrase (the Windows key store is not available).'),
+  'no-key-store': t('This computer has no safe place for the passphrase (the Windows key store is not available).'),
   running: t('A backup is already running.'),
 };
 const say = (code, fallback) => MESSAGES[code] || fallback || t('The backup could not be made.');
@@ -139,7 +139,7 @@ export default function AutomaticBackupSettings() {
                placeholder={status && status.hasPassphrase ? t('Passphrase (leave empty to keep the saved one)') : t('Passphrase (at least 12 characters)')} />
         <input type="password" autoComplete="new-password" value={pass2} onChange={(e) => setPass2(e.target.value)} placeholder={t('Passphrase again')} />
         <div className={styles.hint}>
-          {t('The passphrase is kept locked in the Windows key store of your account, so StarkLLM can make backups without asking. Write it down as well: after reinstalling Windows or on another PC you need it to open the backups.')}
+          {t('The passphrase is kept locked in the Windows key store of your account, so StarkLLM can make backups without asking. Write it down as well: after reinstalling Windows or on another computer you need it to open the backups.')}
         </div>
         {status && !status.keyStoreAvailable && <div style={note(false)}>{status.keyStoreNote || MESSAGES['no-key-store']}</div>}
         <button className="btn-primary" disabled={busy === 'save' || !folder || (!status?.hasPassphrase && pass.length < 12)} onClick={save} style={{ width: 'fit-content' }}>

@@ -59,7 +59,7 @@ function createFakeStun({ decoy = true, answerFrom = null } = {}) {
       socket.once('error', reject);
       socket.bind(port, host, () => resolve(socket.address().port));
     }),
-    close: () => new Promise((resolve) => { try { socket.close(resolve); } catch (e) { resolve(); } }),
+    close: () => new Promise((resolve) => { try { socket.close(resolve); } catch { resolve(); } }),
     requests: () => requests
   };
 }

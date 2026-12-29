@@ -65,7 +65,7 @@ export default function SideQuestion({ token, workspaceId, chatId, chatVisible, 
       const list = Array.isArray(data) ? data : [];
       setRows(list);
       return list;
-    } catch (_) {
+    } catch {
       return [];
     }
   }, [keptChat, auth]);
@@ -156,7 +156,7 @@ export default function SideQuestion({ token, workspaceId, chatId, chatVisible, 
     try {
       const res = await fetch(`/api/v1/chat/side-question/${id}`, { method: 'DELETE', headers: auth() });
       if (res.ok) setRows((list) => list.filter((r) => r.id !== id));
-    } catch (_) { /* stays in the list */ }
+    } catch { /* stays in the list */ }
   };
 
   // keys inside the panel: Escape closes it, Tab stays in it. Outside the panel nothing changes (it is not modal).
@@ -228,7 +228,7 @@ export default function SideQuestion({ token, workspaceId, chatId, chatVisible, 
               )}
             </div>
             <p className={styles.note}>
-              {t('Answered on this PC from the selected text and the chat on screen. Your documents are not searched again, and the chat goes on.')}
+              {t('Answered on this computer from the selected text and the chat on screen. Your documents are not searched again, and the chat goes on.')}
               {keptChat ? ` ${t('Side questions are kept with this chat. With your next message, StarkLLM learns of them.')}` : ''}
             </p>
           </div>

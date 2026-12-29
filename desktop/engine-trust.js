@@ -44,7 +44,7 @@ function localFetch(url, { method = 'GET', headers = {}, body, signal, timeoutMs
   return new Promise((resolve, reject) => {
     const u = new URL(url);
     if (u.protocol !== 'http:' || u.hostname !== '127.0.0.1') {
-      reject(new Error(`not an address of this PC: ${u.hostname}`));
+      reject(new Error(`not an address of this computer: ${u.hostname}`));
       return;
     }
     const data = body == null ? null : Buffer.from(body);
@@ -98,7 +98,7 @@ async function prove({ base, secret, fetchImpl = localFetch, timeoutMs = ASK_MS 
   try {
     said = await res.json();
     answer = res.ok ? said : null;
-  } catch (e) {
+  } catch {
     // no JSON: not our engine
   }
   if (res.status === 403 && said && /published example key/.test(String(said.detail))) throw new EngineTrustError('engine-not-ours', 'the engine runs with a published example key', 'example-key');
@@ -209,7 +209,7 @@ function originText(url) {
   try {
     const o = new URL(url).origin;
     return o === 'null' ? null : o;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
