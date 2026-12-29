@@ -3439,5 +3439,6 @@
   "Your home network, or your own server on the internet (only with https).": "ホームネットワーク、またはインターネット上のご自身のサーバー（https のみ）。",
   "Home network or internet": "ホームネットワークまたはインターネット",
   "on the internet": "インターネット上",
-  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "この接続はこのパソコンの外に出ます: ホームネットワーク上の機器、またはインターネット上のご自身のサーバーと通信します。「設定 › プライバシーと許可」に表示されます。"
+  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "この接続はこのパソコンの外に出ます: ホームネットワーク上の機器、またはインターネット上のご自身のサーバーと通信します。「設定 › プライバシーと許可」に表示されます。",
+  "The deadline is marked done.": "この期限を完了にしました。"
 }

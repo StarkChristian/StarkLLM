@@ -3439,5 +3439,6 @@
   "Your home network, or your own server on the internet (only with https).": "Sua rede doméstica, ou seu próprio servidor na internet (somente com https).",
   "Home network or internet": "Rede doméstica ou internet",
   "on the internet": "na internet",
-  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "Esta conexão sai deste computador: ela se comunica com um dispositivo da sua rede doméstica ou com o seu próprio servidor na internet. Ela aparece em Configurações › Privacidade e permissões."
+  "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "Esta conexão sai deste computador: ela se comunica com um dispositivo da sua rede doméstica ou com o seu próprio servidor na internet. Ela aparece em Configurações › Privacidade e permissões.",
+  "The deadline is marked done.": "O prazo está marcado como resolvido."
 }

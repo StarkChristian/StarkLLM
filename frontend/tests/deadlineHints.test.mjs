@@ -65,3 +65,26 @@ test('the hint card can be used without a mouse and with a screen reader', async
     assert.ok(card.includes(`t('${words}')`), words);
   }
 });
+
+test('a deadline with a hint gets no second card among the reminders (one card per deadline)', async () => {
+  const { withoutHinted, hintDone } = await import('../src/utils/deadlineHints.js');
+  const due = [
+    { key: 'ws:12:2027-01-31:deadline' },
+    { key: 'ws:13:2027-01-05:deadline:96.00EUR', keys: ['ws:13:2027-01-05:deadline'] },
+    { key: 'ws:14:2027-01-09:appointment' },
+  ];
+  assert.equal(withoutHinted(due, []), due, 'without hints the list stays as it is');
+  assert.deepEqual(withoutHinted(due, [hint]).map((d) => d.key), due.slice(1).map((d) => d.key));
+  // an older key of the deadline counts as well
+  assert.deepEqual(withoutHinted(due, [{ deadline_key: 'ws:13:2027-01-05:deadline' }]).map((d) => d.key),
+    ['ws:12:2027-01-31:deadline', 'ws:14:2027-01-09:appointment']);
+  assert.deepEqual(withoutHinted(due, null), due);
+  assert.deepEqual(hintDone(hint), { key: 'ws:12:2027-01-31:deadline', done: true });
+});
+
+test('the Done button of a hint names its letter, explains itself and says what it did', async () => {
+  const { readFileSync } = await import('node:fs');
+  const card = readFileSync(new URL('../src/components/DeadlineHints.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  assert.match(card, /<HintButton className=\{styles\.button\} onClick=\{\(\) => markDone\(h\)\} aria-describedby=\{about\}\n\s*name=\{t\('Done'\)\} text=\{t\('Mark this deadline done; the letter stays in the inbox'\)\}>/);
+  assert.match(card, /const markDone = async \(h\) => \{\n\s*goneAt\(h, t\('The deadline is marked done\.'\)\);/);
+});
