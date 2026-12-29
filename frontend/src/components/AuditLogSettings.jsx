@@ -53,7 +53,7 @@ export default function AuditLogSettings({ token }) {
       const body = await res.json();
       setData(body);
       setRetention(body.retention_days);
-    } catch (_) {
+    } catch {
       toast.error(t('The activity log could not be loaded.'));
       setData({ total: 0, events: [] });
     }
@@ -71,7 +71,7 @@ export default function AuditLogSettings({ token }) {
       if (!res.ok) throw new Error(String(res.status));
       setRetention((await res.json()).retention_days);
       load();
-    } catch (_) {
+    } catch {
       toast.error(t('The setting could not be saved.'));
     }
   };

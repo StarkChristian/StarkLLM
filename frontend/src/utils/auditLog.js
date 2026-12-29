@@ -16,7 +16,7 @@ export function reportEvent(token, event, target) {
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     }).catch(() => {});
-  } catch (_) { /* nothing to do */ }
+  } catch { /* nothing to do */ }
   return body;
 }
 
