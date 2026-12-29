@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import StarkCore
 
@@ -59,6 +60,26 @@ struct PairingInfoTests {
         #expect(PairingInfo.parse(link(n: String(repeating: "x", count: 100)))?.pcName.count == 60)
     }
 
+    @Test func theNameOfThePcHasNoDirectionMarks() throws {
+        let marks: [UInt32] = [0x061C, 0x200E, 0x200F] + Array(0x202A...0x202E) + Array(0x2066...0x2069)
+        for mark in marks {
+            let c = String(try #require(Unicode.Scalar(mark)))
+            let encoded = try #require("Office\(c) PC\(c)".addingPercentEncoding(withAllowedCharacters: .alphanumerics))
+            #expect(PairingInfo.parse(link(n: encoded))?.pcName == "Office PC", "U+\(String(mark, radix: 16))")
+            let answer = try JSONDecoder().decode(
+                PairResponse.self, from: Data(#"{"device_id":"d","token":"t","pc_name":"Office\#(c) PC\#(c)"}"#.utf8))
+            #expect(answer.pcName == "Office PC", "U+\(String(mark, radix: 16))")
+        }
+        #expect(PairingInfo.parse(link(n: "%E2%80%AE%E2%80%AC"))?.pcName == "PC")
+    }
+
+    @Test func otherScriptsKeepTheirName() throws {
+        for name in ["\u{0645}\u{06A9}\u{200C}\u{0628}\u{0648}\u{06A9} \u{0622}\u{0646}\u{0627}", "Zo\u{00EB}\u{2019}s MacBook \u{1F4BB}"] {
+            let encoded = try #require(name.addingPercentEncoding(withAllowedCharacters: .alphanumerics))
+            #expect(PairingInfo.parse(link(n: encoded))?.pcName == name)
+        }
+    }
+
     @Test func theRelayIsTakenOnlyAsWssToAPublicName() throws {
         let base = "starkllm://pair?v=1&n=PC&a=192.168.0.47&p=47615&f=" + String(repeating: "A", count: 43)
             + "&c=" + String(repeating: "B", count: 22)
@@ -72,5 +93,17 @@ struct PairingInfoTests {
         #expect(PairingInfo.parse(base)?.relayURL == nil)
         #expect(Relay.phoneURL(relayURL: "wss://relay.starkllm.com/", id: id)?.absoluteString
                 == "wss://relay.starkllm.com/v1/phone?id=" + id)
+    }
+
+    @Test func theIdsOfAPcAtTheRelay() throws {
+        let a = String(repeating: "A", count: 22), b = String(repeating: "B", count: 22), c = String(repeating: "C", count: 22)
+        #expect(RelayIDs(current: nil) == nil && RelayIDs(current: "short") == nil)
+        let ids = try #require(RelayIDs(current: a, earlier: a))
+        #expect(ids.earlier == nil, "the same id twice is one")
+        for nothing in [nil, a, "", "no id"] { #expect(ids.learning(nothing) == nil) }
+        // to B, then to C before that move is over: A stays the earlier one, and naming it again changes nothing
+        let move = try #require(ids.learning(b)), again = try #require(move.learning(c))
+        #expect(move == RelayIDs(current: b, earlier: a) && again == RelayIDs(current: c, earlier: a))
+        #expect(again.learning(a) == nil && again.moved == RelayIDs(current: c))
     }
 }

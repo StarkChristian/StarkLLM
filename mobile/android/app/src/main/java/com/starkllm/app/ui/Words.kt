@@ -45,6 +45,9 @@ object Words {
     /** An amount of a letter as it stands there, kept together: "84,90 EUR" never breaks before its currency */
     fun amount(text: String): String = text.trim().replace(' ', '\u00A0')
 
+    /** An amount of a letter in the app's language ("1.800 CNY" in German, "1,800 CNY" in English, Latin digits; Amounts.format), kept together */
+    fun amount(text: String, locale: Locale): String = Amounts.format(text, locale) ?: amount(text)
+
     /**
      * Between the parts of one of the app's own lines ("date · in 3 days", "sender · amount"): a middle dot, and in Persian
      * and Arabic the Arabic comma (U+060C), as in their lists. There a middle dot next to a digit reads as their digit
@@ -61,7 +64,7 @@ object Words {
     /**
      * Latin digits (0-9) in the digits of the language: Persian ones (U+06F0..) in Persian, Eastern Arabic ones (U+0660..)
      * in Arabic, whatever Android's own Arabic uses (owner, 8 Dec). Only for the app's own numbers and dates, never for
-     * text from a letter (an amount, an IBAN).
+     * text from a letter (an amount, an IBAN): an amount gets only the separators of the language (Amounts.format).
      */
     fun digits(text: String, locale: Locale): String {
         val zero = zeroOf(locale) ?: return text

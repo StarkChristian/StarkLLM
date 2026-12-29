@@ -105,6 +105,7 @@ import com.starkllm.app.UiState
 import com.starkllm.app.Reach
 import com.starkllm.app.online
 import com.starkllm.app.reach
+import com.starkllm.app.data.AwayWhy
 import com.starkllm.app.data.Hello
 import com.starkllm.app.data.Problem
 import com.starkllm.app.data.Route
@@ -249,7 +250,7 @@ internal fun StatusLine(state: UiState) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.padding(end = 6.dp).size(7.dp).clip(CircleShape).background(if (state.online) Connected else MaterialTheme.colorScheme.outline))
         Text(
-            stringResource(reachText(state.reach, state.hello) ?: R.string.not_connected),
+            stringResource(reachText(state.reach, state.hello, away = state.checkingAway, why = state.awayWhy) ?: R.string.not_connected),
             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -281,12 +282,17 @@ internal fun problemText(problem: Problem?): String = stringResource(
         Problem.TOO_MANY_DEVICES -> R.string.error_too_many
         Problem.UNPAIRED -> R.string.error_unpaired
         Problem.PC_OFFLINE -> R.string.error_pc_offline
+        Problem.PC_LOCKED -> R.string.error_pc_locked
         Problem.NOT_SIGNED_IN -> R.string.several_accounts
         Problem.NOT_ALLOWED -> R.string.error_not_allowed
         Problem.AWAY_OFF -> R.string.error_away_off
         Problem.PAIR_AT_HOME -> R.string.error_pair_at_home
+        Problem.PAIR_REFUSED -> R.string.error_pair_refused
+        Problem.PAIR_TIMEOUT -> R.string.error_pair_timeout
+        Problem.PAIR_BUSY -> R.string.error_pair_busy
         Problem.SENT -> R.string.error_sent
         Problem.NO_ANSWER, Problem.NOT_READY -> R.string.error_no_answer
+        Problem.TOO_MANY_TRIES -> R.string.error_too_many_tries
         Problem.FILE_UNREADABLE -> R.string.share_refused
         Problem.NO_SPACE -> R.string.upload_no_space
         Problem.TOO_LARGE -> R.string.upload_too_large
@@ -346,12 +352,16 @@ internal fun NoticeCard(state: UiState, vm: AppViewModel, modifier: Modifier = M
     }
 }
 
-/** Top bar: back arrow, or the menu on the main screens; a subtitle (with a "connected" dot) */
+/**
+ * Top bar: back arrow, or the menu on the main screens; a subtitle (with a "connected" dot). pc: the line says the PC's
+ * name and whether it can be reached ("Topol · Not reachable"; #645, #668); a long name is shortened, never the state.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun Bar(
     title: String,
     subtitle: String? = null,
+    pc: UiState? = null,
     dot: Boolean = false,
     onBack: (() -> Unit)? = null,
     onMenu: (() -> Unit)? = null,
@@ -361,10 +371,17 @@ internal fun Bar(
         title = {
             Column {
                 Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (subtitle != null) {
+                val name = pc?.link?.pcName?.let { bidi(it) }
+                val state = pc?.let { s -> reachText(s.reach, s.hello, short = true, away = s.checkingAway, why = s.awayWhy)?.let { stringResource(it) } }
+                if (subtitle != null || name != null || state != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        val line = MaterialTheme.typography.labelMedium
+                        val color = MaterialTheme.colorScheme.onSurfaceVariant
                         if (dot) Box(Modifier.padding(end = 6.dp).size(7.dp).clip(CircleShape).background(Connected))
-                        Text(subtitle, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (subtitle != null) Text(subtitle, style = line, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        // the state is measured first and kept whole; the name takes the room that is left
+                        if (name != null) Text(name, style = line, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).testTag("bar-pc-name"))
+                        if (state != null) Text(if (name != null) " · $state" else state, style = line, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("bar-pc-state"))
                     }
                 }
             }
@@ -484,22 +501,25 @@ internal fun StarkScaffold(
     containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, content = content,
 )
 
-/** The top bar's line under the title: the PC's name and whether it can be reached ("Topol · Not reachable"; #645, #668) */
-@Composable
-internal fun pcSubtitle(state: UiState): String? =
-    listOfNotNull(state.link?.pcName?.let { bidi(it) }, reachText(state.reach, state.hello)?.let { stringResource(it) }).joinToString(" · ").ifEmpty { null }
-
 /**
  * What the top bar and the drawer say about the PC (#645): "Connecting…" while a hello is on its way, "Connected" (and
  * how) only after one was answered, "Busy or not answering", or "Not reachable". null: no PC is paired.
  */
 @StringRes
-internal fun reachText(reach: Reach, hello: Hello?): Int? = when (reach) {
+internal fun reachText(reach: Reach, hello: Hello?, short: Boolean = false, away: Boolean = false, why: AwayWhy? = null): Int? = when (reach) {
     Reach.NONE -> null
-    Reach.CHECKING -> R.string.pc_checking
+    Reach.CHECKING -> if (away) R.string.pc_checking_away else R.string.pc_checking      // away: the home network did not answer
     Reach.CONNECTED -> connectedText(hello)
     Reach.BUSY -> R.string.connection_busy
-    Reach.UNREACHABLE -> R.string.pc_unreachable
+    Reach.ENGINE_DOWN -> if (short) R.string.pc_engine_down_short else R.string.pc_engine_down   // short: the top bar
+    Reach.TOO_MANY_TRIES -> if (short) R.string.pc_too_many_tries_short else R.string.pc_too_many_tries
+    // away from home, and the relay said why (item 18); short: the top bar, the reason alone
+    Reach.UNREACHABLE -> when (why) {
+        AwayWhy.PC_NOT_ONLINE -> if (short) R.string.pc_not_online_short else R.string.pc_unreachable_pc_not_online
+        AwayWhy.NO_INTERNET -> if (short) R.string.no_internet_short else R.string.pc_unreachable_no_internet
+        AwayWhy.RELAY_DOWN -> if (short) R.string.relay_down_short else R.string.pc_unreachable_relay_down
+        null -> R.string.pc_unreachable
+    }
 }
 
 /** "Connected", "Connected · away · direct" or "Connected · away · via relay": the way the last answer came */
