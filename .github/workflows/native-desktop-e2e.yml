@@ -241,12 +241,22 @@ jobs:
           if ($left) { $left | Format-Table Id, Path | Out-String; throw 'the engine still runs after StarkLLM quit' }
           'engine stopped with the app'
 
+      # the engine's logs into the workspace (the env context has no APPDATA): kept also when a step failed, so that an
+      # engine that stopped during a step can be read afterwards
+      - name: Keep the engine logs
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force engine-logs | Out-Null
+          foreach ($f in 'engine.log', 'engine-native.log') { $p = Join-Path $env:APPDATA "StarkLLM\$f"; if (Test-Path $p) { Copy-Item $p engine-logs/ } }
+          Get-ChildItem engine-logs | Format-Table Name, Length | Out-String
+          if ('${{ job.status }}' -ne 'success') { Get-ChildItem engine-logs -File | ForEach-Object { "--- $($_.Name)"; Get-Content $_.FullName -Tail 60 } }
+
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: native-desktop-e2e
           path: |
             native-app.png
-            ${{ env.APPDATA }}/StarkLLM/engine.log
-            ${{ env.APPDATA }}/StarkLLM/engine-native.log
-          if-no-files-found: ignore
+            engine-logs/
+          if-no-files-found: warn

@@ -9,6 +9,7 @@ import { weekdayName } from '../utils/schedule';
 import { ruleInWords } from '../utils/scheduleWords';
 import { shown } from './pageText';
 import { WebTaskConfirm } from './AgentConfirmCard';
+import WallMark, { WallNote } from './WallMark';
 
 // A web task in the chat (docs/web-tasks.md): StarkLLM works in its own browser window; here the user sees each
 // step, answers its questions, allows or refuses a risky click, and does a sign-in, a payment or a CAPTCHA in the
@@ -22,7 +23,9 @@ function StepDetails({ s }) {
     return (
       <details className={styles.output}>
         <summary>{x.timedOut ? t('Stopped after the time limit') : t('Exit code {code}', { code: String(x.code) })}</summary>
+        <WallMark extra={x} />
         {x.output ? <pre>{x.output}</pre> : null}
+        <WallNote note={x.note} />
       </details>
     );
   }
@@ -66,14 +69,22 @@ function AskBox({ ask, onReply }) {
         <TerminalSquare size={18} />
         <div className={styles.askBody}>
           <p>{t('StarkLLM wants to run this command in the folder {folder}:', { folder: x.folder || '' })}</p>
-          <pre className={styles.command}>{ask.text}</pre>
+          <pre className={styles.command}>{x.shown || ask.text}</pre>
+          {x.shown && x.shown !== ask.text && <p className={styles.hint}>{t('Characters that cannot be seen are shown as {mark}.', { mark: '\u27e8U+\u2026\u27e9' })}</p>}
+          {Array.isArray(x.parts) && x.parts.length > 1 && (
+            <>
+              <p>{t('This command has {count} parts:', { count: x.parts.length })}</p>
+              <ol className={styles.commandParts}>{x.parts.map((p, i) => <li key={i}><code>{p}</code></li>)}</ol>
+            </>
+          )}
+          <WallMark extra={x} />
           {x.network && <p className={styles.warn}>{t('This command uses the internet.')}</p>}
           {x.deletes && <p className={styles.warn}>{t('This command deletes or throws away something.')}</p>}
           {x.offline && <p className={styles.warn}>{t('StarkLLM is fully offline, but a program you allow can still use the internet by itself.')}</p>}
           {again}
           <div className={styles.askButtons}>
             <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: false })}>{t('Do not run')}</button>
-            {!x.deletes && (
+            {x.canRemember === true && !x.deletes && (
               <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: true, remember: true })}>{t('Allow this command for the task')}</button>
             )}
             <button type="button" className={styles.primary} onClick={() => onReply(ask.qid, { ok: true })}>{t('Run once')}</button>

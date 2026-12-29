@@ -29,3 +29,21 @@ AI hanya dapat membaca dalam jumlah terbatas sekaligus. Dalam chat yang panjang,
 - Tanyakan lagi dengan kata lain, atau pilih **Buat ulang jawaban**.
 
 > **Catatan:** StarkLLM memeriksa sendiri beberapa tanggal dan angka, tetapi tidak menemukan setiap kesalahan.
+
+## Melaporkan jawaban {#report}
+
+Jika sebuah jawaban berbahaya, salah, atau menyesatkan, Anda bisa melaporkannya. Laporan hanya menandai jawaban itu, di komputer Anda sendiri. **Tidak ada yang dikirim ke StarkLLM atau ke siapa pun.**
+
+**Di komputer:** di bawah jawaban yang sudah disimpan StarkLLM, klik bendera (**Laporkan jawaban ini**).
+
+1. Pilih alasan: **Menyinggung atau berbahaya**, **Salah atau menyesatkan**, atau **Lainnya**.
+2. Jika mau, tulis catatan singkat (paling banyak 500 karakter). Jangan tulis kata sandi atau data pribadi di dalamnya.
+3. Klik **Laporkan**. Jawaban sekarang menampilkan **Dilaporkan**.
+
+Untuk membatalkan, klik **Dilaporkan** lalu pilih **Batalkan laporan**.
+
+**Di Android dan iPhone:** di bawah jawaban, ketuk **Laporkan** dan pilih alasan dengan cara yang sama. Ponsel meminta komputer Anda menandai jawaban itu, jadi komputer harus terhubung dan memakai versi StarkLLM yang bisa melakukannya. Jika tidak bisa, ponsel akan memberi tahu Anda. Jika jawabannya sudah tidak ada di komputer, ponsel juga memberi tahu.
+
+**Tulis kepada kami:** Anda selalu bisa menulis kepada kami tentang sebuah jawaban di info@starkllm.com. Sebutkan apa yang salah dan, jika mau, salin jawabannya ke pesan Anda. Kami membalas dalam 14 hari. Di iPhone, **Tulis ke StarkLLM** membuka email yang berisi jawaban itu. Anda melihat seluruh pesan dan bisa mengubahnya sebelum mengirim; jika belum ada akun email di perangkat, aplikasi menampilkan alamatnya.
+
+**Pilihan untuk mengirim laporan ke StarkLLM** direncanakan untuk versi berikutnya. Pilihan ini tetap mati sampai Anda menyalakannya, dan setiap laporan akan menunjukkan dengan tepat apa yang dikirim sebelum dikirim. Sampai saat itu, StarkLLM tidak mengirim laporan apa pun dengan sendirinya.

@@ -16,14 +16,14 @@ from app.db import models
 from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, answer_host, status_marker
 from app.services.rag_service import rag_service
 from app.services.neighbours import with_neighbours as _with_neighbours  # noqa: F401 (tests patch it here)
-from app.services import answer_reports, engine_error, small_cpu, summaries, trash, model_route, talk_answers
+from app.services import answer_reports, engine_error, small_cpu, summaries, trash, model_route
 from app.services.payments_overview import (
     asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time as relative_time, replaced_rows,
 )
 from app.services.locale_rules import language_name
 from app.services.language_detect import language_of
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
-from app.services import answer_guard, genuine_claim, pasted_demand, pasted_scam, scam_advice, scam_aside, scam_contacts, scam_premise, reading_notice, replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
+from app.services import answer_guard, asked_subject, genuine_claim, note_echo, pasted_demand, pasted_scam, scam_advice, scam_aside, scam_contacts, scam_premise, reading_notice, replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
 from app.services import answer_facts, answer_runs, prompt_labels, prompt_variant, sum_facts, answer_reminders, change_claims, n8n_claims, refused_calls, tool_args, tool_scope
 from app.services.chat_title import chat_title
 from app.services.date_question import DATE_QUESTION  # questions about what is due when, ten languages
@@ -31,7 +31,7 @@ from app.api.web_task_schema import WebTaskRecord, web_task_sources
 from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, is_tool_result
 from app.services.mcp_service import mcp_service
-from app.core import netguard, this_computer
+from app.core import eval_build, netguard, this_computer
 from app.services import date_tool, letter_lines, solar_hijri, source_weekdays, user_dates, weekday_calendar, weekday_fix, world_time
 from app.services import answer_persona, chat_recall, chat_rewind, injected_names, untrusted, cloud_keys, source_quality, retrieval_plan, judged_letter, search_rank, left_out_notice
 from app.services.follow_up import is_follow_up, prompt_note
@@ -169,8 +169,6 @@ class ChatRequest(web_page.WithPage):
     stream_status: bool = False
     # the uploads the page showed in this chat since its last answer: "this letter" means them (services/this_document.py)
     fresh_document_ids: Optional[list[int]] = Field(None, max_length=20)
-    # Talk mode: the user speaks and hears the answer; it gets short, speakable answers (services/talk_answers.py)
-    talk: bool = False
 
     @field_validator("message")
     @classmethod
@@ -298,7 +296,6 @@ async def image_question(
     previous_question: str = Form("", max_length=4000),
     previous_answer: str = Form("", max_length=20000),
     request_id: Optional[str] = Form(None, max_length=80),
-    talk: bool = Form(False),            # Talk mode: the answer is read aloud (services/talk_answers.py)
     image: UploadFile = File(...),
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
@@ -348,8 +345,7 @@ async def image_question(
     answer_language = ((language_of(message) if message.strip() else None) or language_name(language)
                        or "the language of the question")
     previous = (previous_question, previous_answer) if previous_question.strip() and previous_answer.strip() else None
-    msgs = iq.messages_for(question, image_b64, answer_language, previous, rule=iq.rule_for(chosen),
-                           spoken=talk_answers.rule(talk, language))
+    msgs = iq.messages_for(question, image_b64, answer_language, previous, rule=iq.rule_for(chosen))
     cloud = "" if about_question.beside_image(message, chosen) else await run_in_threadpool(answer_host, "ollama", None, chosen) or ""   # a cloud model of Ollama reads it: the answer says so
 
     run = answer_runs.register(answer_runs.AnswerRun(the_chat, current_user.id, question_id, question_at,
@@ -1486,7 +1482,7 @@ WEB SEARCH
     if _polite:
         language_rule += f"Address the user politely ({_polite}), as the app does.\n"
     ct.safety_section = _safety_section([w for w in ct.warnings if w.get("kind") != "no_good_source"])
-    ct.safety_section += (scam_alert.PROMPT_NOTE if ct.scam else "") + pasted_scam.judge_note(req.message) + scam_premise.prompt_note(ct.warnings) + scam_aside.prepare(ct) + pasted_demand.prepare(ct) + about_question.prepare(ct) + web_page.prompt_fact(req, answer_language_code(req.message, req.language))  # #586
+    ct.safety_section += (scam_alert.PROMPT_NOTE if ct.scam else "") + pasted_scam.judge_note(req.message) + scam_premise.prompt_note(ct.warnings) + scam_aside.prepare(ct) + pasted_demand.prepare(ct) + about_question.prepare(ct) + asked_subject.prompt_fact(ct) + web_page.prompt_fact(req, answer_language_code(req.message, req.language))  # #586
     ct.system_prompt = f"""You are StarkLLM, a private AI assistant with Retrieval-Augmented Generation (RAG) capabilities.
 {ct.custom_instructions_section}
 {workspace_persona_section}
@@ -1516,7 +1512,7 @@ TODAY
 - Today is {ct._today:%A}, {ct._today:%d %B %Y} ({ct._today.isoformat()}); tomorrow is {ct._today + timedelta(days=1):%A, %d %B %Y}. Use this date for everything relative to now: "today",
   "this week", "in the next 14 days", "overdue", "how many days are left". A date before today has passed.
 {letter_lines.today_for_chat(ct)}{ct.calendar_rule}{world_time.for_chat(ct)}{ct.mcp_section}
-{memory_block}{web_block}{ct.overview_section}{ct.dates_section}{ct.mode_instructions}{ct.missing_section}{ct.safety_section}{language_rule}{answer_persona.signature_reminder(ct)}{answer_persona.reminder(ct.current_user, None if ct._wished else ct._fixed_lang)}{talk_answers.rule(getattr(req, "talk", False), getattr(req, "language", None))}
+{memory_block}{web_block}{ct.overview_section}{ct.dates_section}{ct.mode_instructions}{ct.missing_section}{ct.safety_section}{language_rule}{answer_persona.signature_reminder(ct)}{answer_persona.reminder(ct.current_user, None if ct._wished else ct._fixed_lang)}
 """
     ct.system_prompt = prompt_variant.apply(ct.system_prompt)  # test copies only (STARKLLM_PROMPT_VARIANT_FILE); off for users
 
@@ -1663,8 +1659,8 @@ async def _call_prepare(ct):
     ct._language, ct._user_dates = language_guard.for_turn(ct), user_dates.for_turn(ct)  # another language (#592, #664) or date than the user's
 
     def _answer_stream(again=False):
-        return answer_guard.AnswerStream((language_guard.UNCHECKED if again else ct._language).wrap(about_question.wrap(scam_advice.wrap(genuine_claim.wrap(scam_contacts.wrap(weekday_fix.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
-                                         ct._reminders), ct._today, ct._answer_code, req.message, passages=ct._passages, mine=ct._user_dates, meant=ct._day_meant.sure), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code), ct), ct)), ct._tool_guard(), ct._answer_code, ct._top_source)
+        return answer_guard.AnswerStream((language_guard.UNCHECKED if again else ct._language).wrap(about_question.wrap(note_echo.wrap(scam_advice.wrap(genuine_claim.wrap(scam_contacts.wrap(weekday_fix.wrap(AnswerSanitizer(ct._instructions, ct._shown_lang, ct._passages,
+                                         ct._reminders), ct._today, ct._answer_code, req.message, passages=ct._passages, mine=ct._user_dates, meant=ct._day_meant.sure), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code), ct), ct), ct)), ct._tool_guard(), ct._answer_code, ct._top_source)
     ct._answer_stream = _answer_stream
 
     def _known_files():
@@ -1884,8 +1880,8 @@ async def _call_json(ct):
         llm_response = await asyncio.to_thread(odd_answer.whole(_ask, ct), ct.messages)  # one odd word: once more
 
         def _clean(resp):
-            text = about_question.fix(scam_advice.scrub_answer(genuine_claim.scrub_answer(scam_contacts.scrub_answer(weekday_fix.fix(sanitize_answer(resp.get("message", {}).get("content", ""),
-                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message, passages=ct._passages, mine=ct._user_dates, meant=ct._day_meant.sure), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code), ct), ct)
+            text = about_question.fix(note_echo.scrub_answer(scam_advice.scrub_answer(genuine_claim.scrub_answer(scam_contacts.scrub_answer(weekday_fix.fix(sanitize_answer(resp.get("message", {}).get("content", ""),
+                                              ct._instructions, ct._shown_lang, ct._passages, ct._reminders), ct._today, ct._answer_code, req.message, passages=ct._passages, mine=ct._user_dates, meant=ct._day_meant.sure), ct._scam_keys, ct._answer_code), ct._genuine, ct._answer_code), ct), ct), ct)
             guard = ct._tool_guard()
             return (guard.feed(text) + guard.finish()).strip() if guard else text
 
@@ -1950,7 +1946,7 @@ async def _post_json(ct):
     response.headers["X-Doc-Warnings"] = urllib.parse.quote(json.dumps(json.loads(saved_sources).get("warnings") or []))
     response.headers["X-Sources-Mode"] = ct.sources_mode
     response.headers["X-Memory-Sources"] = urllib.parse.quote(json.dumps(ct.memory_sources))
-    response.headers.update({"X-Answer-Language": ct._notice_code, "X-Web-Failed": web_page.failure(ct)})
+    response.headers.update({"X-Answer-Language": ct._notice_code, "X-Web-Failed": web_page.failure(ct), **eval_build.headers(list(ct.ws_results or []) + list(ct.kb_results or []))})
     response.headers["Access-Control-Expose-Headers"] = "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources,X-Answer-Language"
     return {"response": ct.content, "chat_id": ct.chat_obj.id}
 

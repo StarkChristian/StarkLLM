@@ -8,7 +8,7 @@ import {
   Plus, LogOut, Monitor, ChevronRight, Trash2, Check, X,
   MessageCircle, ChevronDown, FolderOpen, BrainCircuit,
   Pencil, Search, Pin, PinOff, AlignLeft,
-  FolderPlus, Folder, MoveRight, Cpu, Sparkles, Palette, Inbox, Users, CircleHelp
+  FolderPlus, Folder, MoveRight, Cpu, Sparkles, Palette, Inbox, Users, CircleHelp, Plug
 } from 'lucide-react';
 import { SidebarStatusDot } from './SystemStatusWidget';
 import { keyName, shortcutText } from '../utils/shortcuts';
@@ -19,6 +19,7 @@ import { UI_LOCALE, count } from '../utils/locale';
 import HintButton from './HoverHint';
 import { isGivenTitle, shownChatTitle } from '../utils/givenNames';
 import { t } from '../i18n';
+import { hasConnections } from '../utils/connections';
 import { openHelp } from '../utils/help';
 import { openTrash } from '../utils/trash';
 import { pageDirection, textDirection, inputDirection } from '../utils/bidi';
@@ -32,6 +33,7 @@ const NAV_ITEMS = [
   { id: 'inbox',          label: t('Inbox'),           icon: Inbox },
   { id: 'chat',           label: t('Chat'),            icon: MessageSquare },
   { id: 'knowledge-base', label: t('Knowledge Base'),  icon: Database },
+  { id: 'connections',    label: t('Connections'),     icon: Plug, desktop: true },   // the desktop app installs them
   { id: 'settings',       label: t('Settings'),        icon: Settings },
 ];
 
@@ -393,7 +395,7 @@ export default function Sidebar({
       <BrowserButton offline={offline} task={webTask} />
       {/* ── Top navigation ── */}
       <nav className={styles.nav} aria-label={t('Main navigation')}>
-        {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
+        {NAV_ITEMS.filter((item) => !item.desktop || hasConnections()).map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             data-tour={id}

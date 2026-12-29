@@ -99,7 +99,7 @@ export default function McpServers({ kinds = ['manual'], allowAdd = true, refres
                 {s.kind === 'manual' ? (s.transport === 'http' ? s.url : `${s.command} ${s.args.join(' ')}`) : s.transport === 'http' ? s.url : ''}
                 {s.kind === 'manual' && s.envNames.length ? ` · ${t('variables: {names}', { names: list(s.envNames) })}` : ''}
                 {s.readOnly ? ` · ${t('read-only')}` : ''}
-                {s.allowLan ? ` · ${t('home network')}` : ''}
+                {s.onInternet ? ` · ${t('on the internet')}` : s.allowLan ? ` · ${t('home network')}` : ''}
               </span>
             </div>
             <div style={{ display: 'flex', gap: 6 }}>

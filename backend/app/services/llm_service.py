@@ -6,7 +6,7 @@ import threading
 import time
 from typing import Generator, List
 from app.core.config import settings
-from app.core import netguard
+from app.core import eval_build, netguard
 from app.services import always_thinks, embed_job, endless_answer, model_list, ollama_first_token, ollama_version, one_system
 from app.services.model_window import CONTEXT_MAX, CONTEXT_MIN, _context_used, context_window, note_call, request_window  # noqa: F401
 from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, ask_again, status_marker, without_thinking  # noqa: F401
@@ -517,6 +517,7 @@ class LLMService:
         question); every other part of the app takes local_or_default(name).
         once (empty_answer.Once): the request that follows an answer without a word after a tool. on_status(status): called while a streamed answer of Ollama waits for its first word (MODEL_LOADING),
         from the thread that reads the stream; see _stream_response."""
+        options = eval_build.model_options(options)  # the eval build: temperature 0, a fixed seed (app/core/eval_build.py)
         # OpenAI-Compatible endpoint (Cloud APIs or LM Studio / vLLM)
         if uses_openai_compatible(provider, base_url):
             target_base = base_url or "https://api.openai.com/v1"
