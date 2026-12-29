@@ -24,7 +24,7 @@ function pairOne(link, name) {
         try {
           const p = JSON.parse(text);
           resolve({ name, device_id: p.device_id, pair: { id: q.get('i'), pin: q.get('f'), token: p.token } });
-        } catch (e) { reject(new Error(`pairing failed (${res.statusCode})`)); }
+        } catch { reject(new Error(`pairing failed (${res.statusCode})`)); }
       });
     });
     req.on('error', reject);
@@ -50,6 +50,9 @@ async function startPc({ dir, relayUrl, stun = null, phones = ['Lab phone'], lin
     getApi: () => ({ url: `http://127.0.0.1:${engine.address().port}`, token: 'LOCAL' }),
     remoteAllowed: loopback, relayUrl, createRelay: (o) => createRelayClient({ ...o, WebSocketImpl: WebSocket }),
     createDirect: (o) => createDirect({ ...o, ...(stun ? { stun } : {}), ...directOpts }),
+    // only here, in the lab: no extra home listeners (the stand-in pairs on its own loopback) and, with no window to
+    // ask in, pairing is allowed at once
+    createHome: null, createConfirm: () => ({ ask: async () => 'allow', answer: () => false, cancel() {}, current: () => null }),
     log, ...linkOpts
   });
   await link.setEnabled(true);

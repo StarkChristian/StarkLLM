@@ -1,5 +1,6 @@
 """The speech models of dictation (services/speech_models.py) and the names it is told (services/dictation_names.py):
 loaded while the user still speaks, listened to once, a larger one fetched only after a yes, StarkLLM's own name."""
+import os
 import threading
 import time
 import uuid
@@ -354,3 +355,15 @@ def test_the_language_of_the_app_is_the_default_and_another_language_still_gets_
     assert _listen(Writer("Hi"), 2, ["de"])["language"] == "de"          # short: the language of the app
     r = _listen(Writer("Good morning everybody"), 5, ["de"])              # longer and clear: what was spoken
     assert r["language"] == "en" and r["outside"] and r["alternatives"] == ["de"]
+
+
+def test_no_test_downloads_a_model_or_leaves_a_speech_thread_running():
+    import conftest
+    assert os.environ.get("HF_HUB_OFFLINE") == "1"
+    from huggingface_hub import constants
+    assert constants.HF_HUB_OFFLINE
+    go = threading.Event()
+    t = threading.Thread(target=go.wait, args=(5,), name="speech-test", daemon=True)
+    t.start()
+    threading.Timer(0.2, go.set).start()
+    assert conftest.wait_for_speech_threads(timeout=5) == ["speech-test"] and not t.is_alive()

@@ -28,9 +28,22 @@ port on the router for direct connections (UPnP / NAT-PMP)" (off until the user 
                     (encrypted only)                                                          levels, accounts
 ```
 
-1. **Introduction.** The PC keeps one WebSocket to the relay (`/v1/pc`) while at least one phone may be used away from
-   home. Its relay id is a random 128-bit value made by the PC; it is in the pairing QR code (`r=` relay address,
-   `i=` id). The PC proves it owns the id with a secret only it knows (the relay keeps a SHA-256 of it; the first PC
+1. **Introduction.** The PC keeps one WebSocket to the relay (`/v1/pc`) per phone that may be used away from home
+   (`desktop/phone-relay-ids.js`). Each pairing has a relay id of its own, a random 128-bit value made by the PC; it is
+   in that pairing's QR code (`r=` relay address, `i=` id). A phone that is removed or no longer allowed away from home
+   loses its relay connection at once, so the relay refuses it; one phone's id takes no other phone's token
+   (`wrong-device`). The QR code names a pairing's id only once the relay keeps it for this PC: it is registered with a
+   short connection before the code is shown, and only while "Phones away from home" is on. Without that switch, or if
+   the relay does not answer in time, the QR code has no relay part; the phone pairs for home, and once the switch is
+   on the PC gives it an id, registers it and names it in `hello` together with the relay's address (`relay_url`).
+   If the relay no longer takes a phone's registered id as this PC's, the PC gives that phone a new id the same way.
+   Phones paired before 2.10 share the PC's older id, which stays open only while one of them is
+   allowed away from home ([design](design/phone-anywhere.md), 5.1). They move to an id of their own without pairing
+   again: the PC gives each one an id and registers it, `hello` names it (`relay_id`) once the relay has it, and the
+   shared id takes that phone until its first request on its own id; then the shared id closes when no phone needs it.
+   A phone app that does not know `relay_id` yet keeps using the shared id. How a phone app takes it (store it, keep
+   the shared id as the fallback for a 404 from the relay, drop that after the first answer on its own id) is written
+   out with cases in `desktop/test/fixtures/relay-id-move.json`, for the phone tests. The PC proves it owns the id with a secret only it knows (the relay keeps a SHA-256 of it; the first PC
    that registers an id keeps it).
 2. **A phone connects.** The phone opens `/v1/phone?id=…`. The relay tells the PC, the PC opens a second WebSocket for
    this phone (`/v1/pc-stream`) and connects it to its own phone-link server on 127.0.0.1. The relay pipes the two.
@@ -39,7 +52,9 @@ port on the router for direct connections (UPnP / NAT-PMP)" (off until the user 
    no question, answer, document, device token or account. It stores no content and logs no content.
 4. **Rules on the PC.** A connection that came through the relay is accepted only for a phone with "Also away from
    home"; everything else (device token, level, account, cloud models never, web search never) is as at home. Pairing is
-   never possible through the relay (`pair-at-home`). Wrong tokens through the relay are counted for the relay together.
+   never possible through the relay (`pair-at-home`); it needs "Allow" at the PC, and a new phone starts at "Ask only"
+   (no documents sent) until the PC raises its level in Settings > Phone. Wrong tokens through the relay are counted
+   for the relay together.
    Fully offline closes the relay connection.
 5. **Limits on the relay** (`relay/server.js`, after the independent review of 23 Nov 2026): per PC 16 phone connections,
    8 phones waiting for the PC, 60 new connections per minute, 200 MB per minute; 2000 waiting phones in all; new PC
@@ -237,6 +252,9 @@ for tests). Two ways, both need the owner:
 
 - **On the home server behind the existing Cloudflare tunnel:** run the relay as a service on 127.0.0.1:8787 and add the
   public hostname `relay.starkllm.com` → `http://127.0.0.1:8787` to the tunnel in the Cloudflare Zero Trust dashboard.
+- **On a rented server in the EU** (decided 9 Dec 2026): the kit in `relay/deploy/` (sandboxed systemd service, Caddy
+  with its own certificate and no access log, firewall, health check, updates, a journal kept 7 days) and the owner's
+  steps `relay/deploy/OWNER-STEPS.md`.
 - **As a Cloudflare Worker with a Durable Object** (no home server needed): a port of `server.js`; the Cloudflare login on
   the server can only write Pages, not Workers, so this needs the owner's permission or token.
 

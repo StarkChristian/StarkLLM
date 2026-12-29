@@ -8,7 +8,7 @@ O StarkLLM consegue ler cartas que você fotografa ou digitaliza, e pode buscar 
 
 ## Leitura de fotos e documentos digitalizados {#ocr}
 
-Abra **Leitura de fotos e documentos digitalizados**. O StarkLLM lê fotos e documentos digitalizados neste PC. Dez idiomas já vêm com o programa: inglês, chinês, espanhol, árabe, francês, alemão, japonês, turco, persa e italiano. Até que você escolha, ficam marcados o inglês, o alemão e o idioma do aplicativo.
+Abra **Leitura de fotos e documentos digitalizados**. O StarkLLM lê fotos e documentos digitalizados neste computador. Dez idiomas já vêm com o programa: inglês, chinês, espanhol, árabe, francês, alemão, japonês, turco, persa e italiano. Até que você escolha, ficam marcados o inglês, o alemão e o idioma do aplicativo.
 
 1. Marque os idiomas das suas cartas, até quatro de uma vez. Mais idiomas deixam a leitura mais lenta e menos confiável.
 2. Se um idioma não estiver instalado, escolha primeiro **Baixar** ao lado dele. Só esse download usa a internet, e nada sobre você ou seus documentos é enviado.
@@ -48,4 +48,4 @@ Só são importados os e-mails que chegam depois que você adiciona a conta. **I
 
 ## Seus dados para cartas {#details}
 
-Abra **Seus dados para cartas** e preencha **Nome completo**, **Rua e número**, **Código postal**, **Cidade** e, se quiser, **País (opcional)**. Escolha **Salvar**. As cartas de resposta da [caixa de entrada](help:inbox-deadlines#inbox) usam esses dados como remetente. Eles ficam armazenados somente neste PC, criptografados quando a proteção está ativada. O StarkLLM nunca envia cartas.
+Abra **Seus dados para cartas** e preencha **Nome completo**, **Rua e número**, **Código postal**, **Cidade** e, se quiser, **País (opcional)**. Escolha **Salvar**. As cartas de resposta da [caixa de entrada](help:inbox-deadlines#inbox) usam esses dados como remetente. Eles ficam armazenados somente neste computador, criptografados quando a proteção está ativada. O StarkLLM nunca envia cartas.

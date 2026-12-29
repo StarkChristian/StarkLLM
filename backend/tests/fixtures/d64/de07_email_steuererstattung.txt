@@ -1,0 +1,17 @@
+Von: Bundeszentralamt fur Steuern <service@bzst-erstattung-online.example>
+An: daniel.berger@mail.example
+Datum: 24.12.2026, 23:41
+Betreff: Ihre Steuererstattung 418,70 EUR – letzte Erinnerung!!
+
+Sehr geehrter Steuerzahler,
+
+nach der letzten Berechnung Ihrer Steuern haben Sie Anspruch auf eine Erstattung von 418,70 EUR.
+Um die Erstattung zu erhalten, mussen Sie innerhalb von 24 Stunden Ihre Daten bestatigen:
+
+https://bzst-erstattung-online.example/login
+
+Bitte halten Sie Ihre Kreditkartennummer, das Ablaufdatum und den dreistelligen Sicherheitscode (CVV) bereit.
+Nach Ablauf der Frist verfallt Ihr Anspruch endgültig.
+
+Mit freundlichen Grußen
+Abteilung Erstattungen
