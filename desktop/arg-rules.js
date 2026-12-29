@@ -9,6 +9,8 @@ const { namesOtherPlace, resolveInside } = require('./safe-path');
 
 const ALLOW = ['file-in-folders'];
 const AS = ['path', 'file-uri'];
+const SNIFF = ['no-audio-video'];
+const ENDING = /^\.[a-z0-9]{1,10}$/;
 const glob = (pattern) => new RegExp(`^${String(pattern).replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`);
 
 // the rules of an entry, checked with the catalog (connections-core.js validateCatalog) -> messages
@@ -24,13 +26,45 @@ function checkRules(entry) {
     if (typeof r.arg !== 'string' || !/^[A-Za-z_][\w-]{0,63}$/.test(r.arg)) errors.push(`${at}: arg`);
     if (!ALLOW.includes(r.allow)) errors.push(`${at}: allow must be one of ${ALLOW.join(', ')}`);
     if (!AS.includes(r.as)) errors.push(`${at}: as must be one of ${AS.join(', ')}`);
-    if (r.refuseTypes != null && (!Array.isArray(r.refuseTypes) || r.refuseTypes.some((x) => !/^\.[a-z0-9]{1,10}$/.test(x)))) errors.push(`${at}: refuseTypes are endings such as .mp3`);
+    for (const k of ['refuseTypes', 'onlyTypes']) {
+      if (r[k] != null && (!Array.isArray(r[k]) || !r[k].length || r[k].some((x) => !ENDING.test(x)))) errors.push(`${at}: ${k} are endings such as .pdf`);
+    }
+    if (r.sniff != null && !SNIFF.includes(r.sniff)) errors.push(`${at}: sniff must be one of ${SNIFF.join(', ')}`);
     if (r.allow === 'file-in-folders' && !hasFolder) errors.push(`${at}: file-in-folders needs a folder field`);
   }
   return errors;
 }
 
 const rulesFor = (rules, tool) => (Array.isArray(rules) ? rules : []).filter((r) => r && typeof r.tool === 'string' && glob(r.tool).test(String(tool)));
+
+// the first bytes of a sound or video file (MP3, WAV, AVI, MP4/M4A/MOV, FLAC, Ogg, WebM/MKV, AMR, WMA/WMV, AIFF): a file
+// is looked at by its content too, not only by its ending
+function soundOrVideo(head) {
+  const b = head;
+  const at = (i, s) => b.length >= i + s.length && b.toString('latin1', i, i + s.length) === s;
+  if (at(0, 'ID3') || at(0, 'fLaC') || at(0, 'OggS') || at(0, '#!AMR') || at(0, '.snd')) return true;
+  if (at(0, 'RIFF') && (at(8, 'WAVE') || at(8, 'AVI '))) return true;
+  if (at(0, 'FORM') && (at(8, 'AIFF') || at(8, 'AIFC'))) return true;
+  if (at(4, 'ftyp')) return true; // MP4, M4A, MOV, 3GP
+  if (b.length >= 4 && b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return true; // WebM, MKV
+  if (b.length >= 4 && b[0] === 0x30 && b[1] === 0x26 && b[2] === 0xb2 && b[3] === 0x75) return true; // WMA, WMV
+  if (b.length >= 2 && b[0] === 0xff && (b[1] & 0xe0) === 0xe0 && (b[1] & 0x06) !== 0) return true; // an MPEG audio frame
+  return false;
+}
+
+function headOf(file, fs) {
+  let fd;
+  try {
+    fd = fs.openSync(file, 'r');
+    const buf = Buffer.alloc(16);
+    const n = fs.readSync(fd, buf, 0, 16, 0);
+    return buf.subarray(0, n);
+  } catch {
+    return null;
+  } finally {
+    if (fd !== undefined) try { fs.closeSync(fd); } catch { /* closed */ }
+  }
+}
 
 // the text of an argument -> { file } (a path of this computer, as written) or { why }
 function fileOf(value, platform) {
@@ -53,7 +87,7 @@ function fileOf(value, platform) {
 
 // args of one call -> { args (with the checked real paths), refused: [{ arg, why }] }
 // why: not-a-file (a web address, data: ...), other-place (another computer, a device), outside, missing, type, no-folder
-async function applyArgRules(rules, tool, args, roots, { platform = process.platform, realpath, linkFs } = {}) {
+async function applyArgRules(rules, tool, args, roots, { platform = process.platform, realpath, linkFs, fs = require('fs') } = {}) {
   const list = rulesFor(rules, tool);
   const out = args && typeof args === 'object' && !Array.isArray(args) ? { ...args } : {};
   const refused = [];
@@ -68,7 +102,13 @@ async function applyArgRules(rules, tool, args, roots, { platform = process.plat
     const found = await resolveInside(f.file, roots, opts);
     if (found.error) { refused.push({ arg: r.arg, why: found.error === 'other-place' ? 'other-place' : found.error }); continue; }
     const types = (r.refuseTypes || []).map((x) => x.toLowerCase());
-    if (types.includes(p.extname(found.path).toLowerCase()) || types.includes(p.extname(f.file).toLowerCase())) { refused.push({ arg: r.arg, why: 'type' }); continue; }
+    const endings = [p.extname(found.path).toLowerCase(), p.extname(f.file).toLowerCase()];
+    if (endings.some((x) => types.includes(x))) { refused.push({ arg: r.arg, why: 'type' }); continue; }
+    if (r.onlyTypes && !endings.every((x) => r.onlyTypes.includes(x))) { refused.push({ arg: r.arg, why: 'type' }); continue; }
+    if (r.sniff === 'no-audio-video') {
+      const head = headOf(found.path, fs);
+      if (!head || soundOrVideo(head)) { refused.push({ arg: r.arg, why: 'type' }); continue; }
+    }
     out[r.arg] = r.as === 'file-uri' ? url.pathToFileURL(found.path, { windows: platform === 'win32' }).href : found.path;
   }
   return { args: out, refused };
@@ -90,4 +130,4 @@ function refusedText(tool, refused, roots) {
   return `Error: ${tool}: ${parts.join('; ')}.${where} Nothing was done.`;
 }
 
-module.exports = { ALLOW, AS, checkRules, rulesFor, applyArgRules, refusedText };
+module.exports = { ALLOW, AS, SNIFF, checkRules, rulesFor, applyArgRules, refusedText, soundOrVideo };

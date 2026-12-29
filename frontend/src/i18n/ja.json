@@ -3425,5 +3425,7 @@
   "Code": "コード",
   "Smart home": "スマートホーム",
   "Screen": "画面",
-  "Its tools for {services} cannot be turned on.": "{services} 用のツールはオンにできません。"
+  "Its tools for {services} cannot be turned on.": "{services} 用のツールはオンにできません。",
+  "not run": "実行せず",
+  "not run: only a file in the chosen folders": "実行せず: 選んだフォルダー内のファイルのみ"
 }

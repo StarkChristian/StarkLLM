@@ -767,32 +767,54 @@
     },
     {
       "id": "markitdown",
-      "status": "planned",
+      "status": "ready",
       "name": "MarkItDown",
       "category": "documents",
       "platforms": ["win32", "darwin", "linux"],
       "tags": ["documents", "pdf", "office"],
       "publisher": "Microsoft (markitdown-mcp)",
       "license": "MIT",
-      "lastUpdate": "",
-      "homepage": "https://github.com/microsoft/markitdown",
+      "lastUpdate": "2026-12-03",
+      "homepage": "https://pypi.org/project/markitdown-mcp/",
       "network": "offline",
       "description": {
-        "en": "Turns PDF, Word, Excel and PowerPoint files into plain text for the assistant. Coming in a later update.",
-        "de": "Macht aus PDF-, Word-, Excel- und PowerPoint-Dateien einfachen Text für den Assistenten. Kommt mit einem späteren Update.",
-        "es": "Convierte archivos PDF, Word, Excel y PowerPoint en texto sencillo para el asistente. Llegará con una actualización posterior.",
-        "fr": "Transforme les fichiers PDF, Word, Excel et PowerPoint en texte simple pour l'assistant. Arrive avec une mise à jour ultérieure.",
-        "it": "Trasforma file PDF, Word, Excel e PowerPoint in testo semplice per l'assistente. Arriverà con un aggiornamento successivo.",
-        "pt": "Transforma arquivos PDF, Word, Excel e PowerPoint em texto simples para o assistente. Chega numa atualização posterior.",
-        "ru": "Превращает файлы PDF, Word, Excel и PowerPoint в простой текст для ассистента. Появится в одном из следующих обновлений.",
-        "hi": "PDF, Word, Excel और PowerPoint फ़ाइलों को सहायक के लिए सादे टेक्स्ट में बदलता है। किसी बाद के अपडेट में आएगा।",
-        "id": "Mengubah file PDF, Word, Excel, dan PowerPoint menjadi teks biasa untuk asisten. Hadir di pembaruan berikutnya.",
-        "tr": "PDF, Word, Excel ve PowerPoint dosyalarını asistan için düz metne çevirir. Sonraki bir güncellemeyle gelecek.",
-        "zh": "把 PDF、Word、Excel 和 PowerPoint 文件变成供助手使用的纯文本。将在以后的更新中推出。",
-        "ja": "PDF、Word、Excel、PowerPoint のファイルをアシスタント用のプレーンテキストにします。今後のアップデートで提供予定です。",
-        "ar": "يحوّل ملفات PDF وWord وExcel وPowerPoint إلى نص بسيط للمساعد. سيأتي في تحديث لاحق.",
-        "fa": "فایل‌های PDF، Word، Excel و PowerPoint را برای دستیار به متن ساده تبدیل می‌کند. در به‌روزرسانی بعدی می‌آید."
-      }
+        "en": "Turns PDF, Word, Excel and PowerPoint files in a folder you choose into plain text for the assistant. Web addresses, sound and video are not used.",
+        "de": "Macht aus PDF-, Word-, Excel- und PowerPoint-Dateien in einem Ordner Ihrer Wahl einfachen Text für den Assistenten. Webadressen, Ton und Video werden nicht verwendet.",
+        "es": "Convierte archivos PDF, Word, Excel y PowerPoint de una carpeta que usted elija en texto sencillo para el asistente. No se usan direcciones web, sonido ni vídeo.",
+        "fr": "Transforme les fichiers PDF, Word, Excel et PowerPoint d'un dossier de votre choix en texte simple pour l'assistant. Les adresses web, le son et la vidéo ne sont pas utilisés.",
+        "it": "Trasforma i file PDF, Word, Excel e PowerPoint di una cartella da Lei scelta in testo semplice per l'assistente. Indirizzi web, audio e video non vengono usati.",
+        "pt": "Transforma arquivos PDF, Word, Excel e PowerPoint de uma pasta que você escolher em texto simples para o assistente. Endereços da web, som e vídeo não são usados.",
+        "ru": "Превращает файлы PDF, Word, Excel и PowerPoint из выбранной вами папки в простой текст для ассистента. Веб-адреса, звук и видео не используются.",
+        "hi": "आपके चुने हुए फ़ोल्डर की PDF, Word, Excel और PowerPoint फ़ाइलों को सहायक के लिए सादे टेक्स्ट में बदलता है। वेब पते, ध्वनि और वीडियो उपयोग नहीं होते।",
+        "id": "Mengubah file PDF, Word, Excel, dan PowerPoint di folder pilihan Anda menjadi teks biasa untuk asisten. Alamat web, suara, dan video tidak dipakai.",
+        "tr": "Seçtiğiniz bir klasördeki PDF, Word, Excel ve PowerPoint dosyalarını asistan için düz metne çevirir. Web adresleri, ses ve video kullanılmaz.",
+        "zh": "把您所选文件夹中的 PDF、Word、Excel 和 PowerPoint 文件变成供助手使用的纯文本。不使用网址、声音和视频。",
+        "ja": "選んだフォルダー内の PDF、Word、Excel、PowerPoint のファイルをアシスタント用のプレーンテキストにします。Web アドレス、音声、動画は使いません。",
+        "ar": "يحوّل ملفات PDF وWord وExcel وPowerPoint في مجلد تختاره إلى نص بسيط للمساعد. لا تُستخدم عناوين الويب ولا الصوت ولا الفيديو.",
+        "fa": "فایل‌های PDF، Word، Excel و PowerPoint پوشه‌ای را که انتخاب می‌کنید برای دستیار به متن ساده تبدیل می‌کند. نشانی‌های وب، صدا و ویدیو به کار نمی‌روند."
+      },
+      "package": { "runtime": "uv", "name": "markitdown-mcp", "version": "0.0.1a9", "bin": "markitdown-mcp", "python": "3.12" },
+      "transport": "stdio",
+      "args": [],
+      "env": { "MARKITDOWN_ENABLE_PLUGINS": "false", "ORT_DISABLE_TELEMETRY": "1" },
+      "fields": [
+        { "id": "folder", "kind": "folder", "label": "@folder", "required": true }
+      ],
+      "tiers": {
+        "read": ["convert_to_markdown"],
+        "write": [],
+        "exec": []
+      },
+      "defaultTier": "exec",
+      "blockedTools": [],
+      "untrustedOutput": ["*"],
+      "argRules": [
+        { "tool": "convert_to_markdown", "arg": "uri", "allow": "file-in-folders", "as": "file-uri", "onlyTypes": [".pdf", ".docx", ".xlsx", ".xls", ".pptx", ".html", ".htm", ".csv", ".json", ".xml", ".txt", ".md", ".epub", ".msg", ".ipynb"], "sniff": "no-audio-video" }
+      ],
+      "steps": [
+        { "en": "Choose a folder. The assistant can turn only the files in this folder into text.", "de": "Wählen Sie einen Ordner. Der Assistent kann nur die Dateien in diesem Ordner in Text umwandeln.", "es": "Elija una carpeta. El asistente solo puede convertir en texto los archivos de esta carpeta.", "fr": "Choisissez un dossier. L'assistant ne peut transformer en texte que les fichiers de ce dossier.", "it": "Scelga una cartella. L'assistente può trasformare in testo solo i file di questa cartella.", "pt": "Escolha uma pasta. O assistente só pode transformar em texto os arquivos desta pasta.", "ru": "Выберите папку. Ассистент может превращать в текст только файлы из этой папки.", "hi": "एक फ़ोल्डर चुनें। सहायक केवल इसी फ़ोल्डर की फ़ाइलों को टेक्स्ट में बदल सकता है।", "id": "Pilih folder. Asisten hanya dapat mengubah file di folder ini menjadi teks.", "tr": "Bir klasör seçin. Asistan yalnızca bu klasördeki dosyaları metne çevirebilir.", "zh": "选择一个文件夹。助手只能把这个文件夹中的文件变成文本。", "ja": "フォルダーを選んでください。アシスタントがテキストにできるのは、このフォルダー内のファイルだけです。", "ar": "اختر مجلدًا. لا يستطيع المساعد تحويل سوى الملفات الموجودة في هذا المجلد إلى نص.", "fa": "یک پوشه انتخاب کنید. دستیار فقط می‌تواند فایل‌های همین پوشه را به متن تبدیل کند." },
+        { "en": "Web addresses, sound and video files are not used.", "de": "Webadressen, Ton- und Videodateien werden nicht verwendet.", "es": "No se usan direcciones web ni archivos de sonido o vídeo.", "fr": "Les adresses web et les fichiers son ou vidéo ne sont pas utilisés.", "it": "Indirizzi web e file audio o video non vengono usati.", "pt": "Endereços da web e arquivos de som ou vídeo não são usados.", "ru": "Веб-адреса, звуковые и видеофайлы не используются.", "hi": "वेब पते, ध्वनि और वीडियो फ़ाइलें उपयोग नहीं होतीं।", "id": "Alamat web serta file suara dan video tidak dipakai.", "tr": "Web adresleri, ses ve video dosyaları kullanılmaz.", "zh": "不使用网址以及声音和视频文件。", "ja": "Web アドレスや音声・動画ファイルは使いません。", "ar": "لا تُستخدم عناوين الويب ولا ملفات الصوت والفيديو.", "fa": "نشانی‌های وب و فایل‌های صوتی و ویدیویی به کار نمی‌روند." }
+      ]
     },
     {
       "id": "docling",

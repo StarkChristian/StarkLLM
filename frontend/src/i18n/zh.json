@@ -3425,5 +3425,7 @@
   "Code": "代码",
   "Smart home": "智能家居",
   "Screen": "屏幕",
-  "Its tools for {services} cannot be turned on.": "它用于{services}的工具无法打开。"
+  "Its tools for {services} cannot be turned on.": "它用于{services}的工具无法打开。",
+  "not run": "未运行",
+  "not run: only a file in the chosen folders": "未运行：只能是所选文件夹中的文件"
 }

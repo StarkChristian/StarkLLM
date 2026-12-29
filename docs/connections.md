@@ -89,7 +89,7 @@ Add an object to `entries` in `desktop/connections/catalog.json`; `node --test t
 | `tags` | required: words from `TAGS` in `connections-core.js` (`documents`, `pdf`, `letters`, `mail`, `photos` ...), each once. The page searches them in its own language too |
 | `publisher`, `license`, `lastUpdate` (YYYY-MM-DD of the pinned release), `homepage` | shown on the card |
 | `network` | `offline` (this PC only), `lan` (needs a row in privacy-network.md and `allowLan`), `cloud` |
-| `package` | `{ runtime: "uv" \| "npm" \| "builtin" \| "none", name, version, bin, python, setup: [[args]], setupDownloads, pythonEnv }`; `version` must be **exact** (`2.4.1`, `2026.11.27`; never `^`, `~`, `latest`) |
+| `package` | `{ runtime: "uv" \| "npm" \| "builtin" \| "none", name, version, bin, python, setup: [[args]], setupDownloads, pythonEnv }`; `version` must be **exact** (`2.4.1`, `2026.11.27`, a pre-release such as `0.0.1a9`; never `^`, `~`, `latest`) |
 | `transport` | `stdio` (a program) or `http` (Streamable HTTP; `url` on this PC, or on the LAN with `allowLan`) |
 | `args`, `env` | arguments and environment; `{field}` is replaced with the form's value. A secret is never an argument |
 | `fields[]` | `{ id, kind: folder \| secret \| url \| text \| number \| checkbox, label, hint, required, default, env, header, format, unlocks, lan }`; `label: "@folder"` uses a shared text from `texts` |
@@ -97,7 +97,7 @@ Add an object to `entries` in `desktop/connections/catalog.json`; `node --test t
 | `tiers` | `{ read: [...], write: [...], exec: [...] }`, names or `*` patterns. An exact name wins; among patterns the most dangerous tier wins |
 | `defaultTier` | the tier of a tool no rule names (`exec` when unsure) |
 | `blockedTools` | tools that can never be turned on (cloud, paid, raw API, shell) |
-| `argRules` | rules for single arguments (`desktop/arg-rules.js`): `[{ tool, arg, allow: "file-in-folders", as: "path" \| "file-uri", refuseTypes: [".mp3"] }]`. The argument must name a file inside the folders chosen for the connection (a path, or a `file:` address of this computer; links on the way are followed and checked); web addresses, `data:`, other computers and the refused endings are not given. The server gets the real path that was checked, as a path or a `file:` address. Needs a folder field. Kept with the installed connection (`rules.argRules`) |
+| `argRules` | rules for single arguments (`desktop/arg-rules.js`): `[{ tool, arg, allow: "file-in-folders", as: "path" \| "file-uri", refuseTypes: [".mp3"], onlyTypes: [".pdf"], sniff: "no-audio-video" }]`; `onlyTypes`: only these endings; `sniff`: the first bytes must not be a sound or video file, whatever its ending. The argument must name a file inside the folders chosen for the connection (a path, or a `file:` address of this computer; links on the way are followed and checked); web addresses, `data:`, other computers and the refused endings are not given. The server gets the real path that was checked, as a path or a `file:` address. Needs a folder field. Kept with the installed connection (`rules.argRules`) |
 | `package.timezoneArg` | a flag such as `--local-timezone`: at each start StarkLLM adds it with this PC's time zone as an IANA name (`local-timezone.js`: ICU, else the Windows zone name mapped with CLDR's table, else UTC) |
 | `blockedOnline` | the online services those tools would use (a brand string or every language); the sheet says that its tools for them cannot be turned on. Only with `blockedTools` |
 | `untrustedOutput` | tools whose result is content from outside (notes, files, mail, web): see the chain rule below |
@@ -187,7 +187,8 @@ bundled Node, `python` with the uv-managed Python 3.12, a `binary` must be insid
 | Paperless-ngx | `paperless-ngx-mcp@3.6.1` (npm, Node 24), `PAPERLESS_PROFILE=organize` (no delete, mail, share or workflow tools), token in `PAPERLESS_API_KEY`, home network only, read-only by default; needs Paperless-ngx 3.6 | catalog, form and tiers; not yet with a real Paperless |
 | Nextcloud | `nextcloud-mcp-server==0.282.1` (uv), `run --transport stdio` with notes, calendar, contacts, files, Deck and Tables, app password in `NEXTCLOUD_PASSWORD`, home network only, read-only by default | catalog, form and tiers; not yet with a real Nextcloud |
 | Time | `mcp-server-time==2026.12.25` (uv), `--local-timezone` filled in by StarkLLM, three tools that read the clock | catalog and the time zone (a Windows zone name); not yet started |
-| MarkItDown, Docling | shown as "Coming later", not installable yet | - |
+| MarkItDown | `markitdown-mcp==0.0.1a9` (uv), folder picker, `convert_to_markdown` with an argument rule: only documents inside the folder (a list of endings, no sound or video by content), handed over as a `file:` address; plugins off, `ORT_DISABLE_TELEMETRY=1` | catalog, rule and call against the test server; not yet installed for real |
+| Docling | shown as "Coming later", not installable yet | - |
 | Windows control (advanced) | `windows-mcp==0.9.0` (uv, Python 3.14), `serve --exclude-tools PowerShell,Registry,FileSystem`, `ANONYMIZED_TELEMETRY=false` | Windows only; not yet tried |
 
 Windows Credential Manager: the PowerShell script was run on Windows 11 for a read of a missing entry (loads the

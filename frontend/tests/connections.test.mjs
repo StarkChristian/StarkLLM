@@ -143,3 +143,9 @@ test('the page is in the sidebar of the desktop app only, and the Settings page 
   assert.match(page, /ev\.key === 'Escape'/);
   assert.doesNotMatch(page, /fetch\(|https?:\/\//, 'the list comes from the desktop app, nothing is fetched');
 });
+
+test('the call log says when a call was not run, and why for an argument rule', () => {
+  const panel = readFileSync(new URL('../src/components/ConnectionsPanel.jsx', import.meta.url), 'utf8');
+  assert.match(panel, /startsWith\('argument rule:'\) \? t\('not run: only a file in the chosen folders'\) : t\('not run'\)/);
+  assert.match(panel, /e\.outcome === 'invalid' \? notRun\(e\)/);
+});

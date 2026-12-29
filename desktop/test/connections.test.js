@@ -727,7 +727,7 @@ test('Time, Paperless-ngx and Nextcloud: what each may do; MarkItDown and Doclin
     assert.equal(tier('nextcloud', t), 'exec', t);
   }
   // planned: on the page, without an install button
-  for (const id of ['markitdown', 'docling']) {
+  for (const id of ['docling']) {
     assert.equal(entry(id).status, 'planned', id);
     assert.deepEqual(core.platformMarks(entry(id), { macPrograms: true }), { windows: 'later', mac: 'later', phone: 'later' }, id);
   }
@@ -753,6 +753,25 @@ test('argument rules are checked with the catalog and kept with an installed con
   assert.ok(withRule('files', [{ ...rule[0], allow: 'web' }]).some((m) => /files: argRules/.test(m)));
   const src = fs.readFileSync(path.join(__dirname, '..', 'connections.js'), 'utf8');
   assert.match(src, /\.\.\.\(entry\.argRules \? \{ argRules: entry\.argRules \} : \{\}\)/);
+});
+
+test('MarkItDown: one tool that reads, and its argument only a document inside the chosen folder', () => {
+  const md = entry('markitdown');
+  assert.equal(md.status, 'ready');
+  assert.equal(md.package.version, '0.0.1a9');
+  assert.equal(core.tierOf(md, 'convert_to_markdown'), 'read');
+  assert.equal(md.fields.find((f) => f.kind === 'folder').required, true);
+  const [rule] = md.argRules;
+  assert.deepEqual([rule.tool, rule.arg, rule.allow, rule.as, rule.sniff], ['convert_to_markdown', 'uri', 'file-in-folders', 'file-uri', 'no-audio-video']);
+  for (const t of ['.mp3', '.wav', '.m4a', '.mp4', '.zip', '.jpg', '.png']) assert.ok(!rule.onlyTypes.includes(t), t);
+  for (const t of ['.pdf', '.docx', '.xlsx', '.pptx']) assert.ok(rule.onlyTypes.includes(t), t);
+  assert.deepEqual(md.env, { MARKITDOWN_ENABLE_PLUGINS: 'false', ORT_DISABLE_TELEMETRY: '1' });
+  assert.equal(md.network, 'offline');
+});
+
+test('an exact version may be a pre-release, never a range', () => {
+  for (const v of ['2.4.1', '2026.11.27', '0.0.1a9', '1.2.0b3', '1.2.0rc1', '1.0.0-beta.2']) assert.match(v, core.EXACT_VERSION, v);
+  for (const v of ['0.0.1a', '^0.0.1a9', '~1.2', '>=1.0', 'latest', '1', '1.2.0a9*', '1.2.0.dev1']) assert.doesNotMatch(v, core.EXACT_VERSION, v);
 });
 
 test('every entry names its systems and its tags; blocked online services are named in every language', () => {

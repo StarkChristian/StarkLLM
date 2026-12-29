@@ -57,6 +57,26 @@ test('a link inside the folder that leads out is not followed', async (t) => {
   } finally { fs.rmSync(link, { force: true, recursive: false }); }
 });
 
+test('only the endings of the list, and no sound or video by its content', async () => {
+  const rule = [{ ...RULE[0], refuseTypes: undefined, onlyTypes: ['.pdf', '.docx'], sniff: 'no-audio-video' }];
+  fs.writeFileSync(path.join(FOLDER, 'Brief.docx'), 'PK\u0003\u0004word');
+  fs.writeFileSync(path.join(FOLDER, 'Lied.pdf'), Buffer.from([0x49, 0x44, 0x33, 3, 0, 0, 0, 0, 0, 0]));   // an MP3 called .pdf
+  fs.writeFileSync(path.join(FOLDER, 'Film.pdf'), Buffer.from('\0\0\0\x18ftypmp42'));                     // an MP4 called .pdf
+  fs.writeFileSync(path.join(FOLDER, 'Paket.zip'), 'PK\u0003\u0004');
+  const why = async (name) => (await rules.applyArgRules(rule, 'convert_to_markdown', { uri: path.join(FOLDER, name) }, [FOLDER])).refused.map((x) => x.why);
+  assert.deepEqual(await why('Mahnung.pdf'), []);
+  assert.deepEqual(await why('Brief.docx'), []);
+  for (const name of ['Lied.pdf', 'Film.pdf', 'Paket.zip', 'Ansage.MP3']) assert.deepEqual(await why(name), ['type'], name);
+  // the signatures
+  const sv = (bytes) => rules.soundOrVideo(Buffer.from(bytes));
+  for (const head of [[0x49, 0x44, 0x33], [0xff, 0xfb, 0x90], [0x66, 0x4c, 0x61, 0x43], [0x4f, 0x67, 0x67, 0x53], [0x1a, 0x45, 0xdf, 0xa3], [0x30, 0x26, 0xb2, 0x75],
+    [...Buffer.from('RIFF'), 0, 0, 0, 0, ...Buffer.from('WAVE')], [...Buffer.from('FORM'), 0, 0, 0, 0, ...Buffer.from('AIFF')]]) assert.ok(sv(head), JSON.stringify(head));
+  for (const head of [[...Buffer.from('%PDF-1.7')], [0x50, 0x4b, 3, 4], [...Buffer.from('<html>')], [], [0xff, 0xd8, 0xff]]) assert.ok(!sv(head), JSON.stringify(head));
+  assert.deepEqual(rules.checkRules({ fields: [{ kind: 'folder' }], argRules: rule }), []);
+  assert.ok(rules.checkRules({ fields: [{ kind: 'folder' }], argRules: [{ ...rule[0], sniff: 'magic' }] }).length);
+  assert.ok(rules.checkRules({ fields: [{ kind: 'folder' }], argRules: [{ ...rule[0], onlyTypes: [] }] }).length);
+});
+
 test('only the tools and arguments a rule names are looked at', async () => {
   const other = await rules.applyArgRules(RULE, 'list_cached_documents', { uri: 'https://example.com' }, [FOLDER]);
   assert.deepEqual(other, { args: { uri: 'https://example.com' }, refused: [] });
