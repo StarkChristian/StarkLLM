@@ -23,6 +23,8 @@ export const SETTINGS = [
   { id: 'shortcuts', page: 'look', old: 'shortcuts' },
 
   { id: 'model', page: 'answers', old: 'model' },
+  { id: 'model-by-language', page: 'answers', old: 'model' },
+  { id: 'model-tip', page: 'answers', old: 'model' },
   { id: 'answer-language', page: 'answers', old: 'instructions' },
   { id: 'call-me', page: 'answers', old: 'instructions' },
   { id: 'about-you', page: 'answers', old: 'instructions' },
@@ -63,6 +65,7 @@ export const SETTINGS = [
   { id: 'protection', page: 'safety', old: 'protection' },
   { id: 'recovery-key', page: 'safety', old: 'protection' },
   { id: 'passphrase', page: 'safety', old: 'protection', needs: 'desktop' },
+  { id: 'app-lock', page: 'safety', old: 'protection', needs: 'desktop' },
   { id: 'drive-encryption', page: 'safety', old: 'protection' },
   { id: 'automatic-backup', page: 'safety', old: 'system', needs: 'admin desktop' },
   { id: 'make-backup', page: 'safety', old: 'system', needs: 'admin' },

@@ -42,7 +42,7 @@
     {"model": "qwen3:4b-instruct", "lang": "ja", "answers": 16, "points": 84, "grade": "usable", "found": "Understands and explains. Clumsy letters, euros turned into yen, three wrong capitals."},
     {"model": "qwen3:4b-instruct", "lang": "it", "answers": 16, "points": 94, "grade": "usable", "found": "Understands and explains. Letters open or close wrongly."},
     {"model": "qwen3:4b-instruct", "lang": "tr", "answers": 16, "points": 91, "grade": "poor", "found": "No letter of four can be sent as it is. The sick note says the opposite (I must go to work); wrong sentences, and a soup cooked in a jar."},
-    {"model": "qwen3:4b-instruct", "lang": "ar", "answers": 16, "points": 97, "grade": "poor", "found": "Short facts are right, but three letters of four cannot be sent: wrong verb forms and sentences without sense, also in the gift ideas."},
+    {"model": "qwen3:4b-instruct", "lang": "ar", "answers": 16, "points": 97, "grade": "usable", "found": "20 Dec: short facts are right, but three letters of four cannot be sent: wrong verb forms and sentences without sense, also in the gift ideas. 25 Dec, test PC T2 (everyday kit through the app, 8 GB without graphics card): its letters scored 14 to 20 points above gemma3:4b, as in Japanese and German. Usable since the owner's decision of 25 Dec 2026; a long Arabic chat is checked on the final 2.10 build."},
     {"model": "qwen3:8b", "lang": "en", "answers": 16, "points": 100, "grade": "good", "found": "Letters can be sent."},
     {"model": "qwen3:8b", "lang": "zh", "answers": 16, "points": 94, "grade": "good", "found": "Letters can be sent."},
     {"model": "qwen3:8b", "lang": "es", "answers": 16, "points": 100, "grade": "good", "found": "Letters can be sent."},

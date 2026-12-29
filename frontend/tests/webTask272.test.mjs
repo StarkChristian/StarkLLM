@@ -79,7 +79,7 @@ for (const code of CODES) {
 }
 
 test('the question before sending shows the fields of the page', () => {
-  const card = readFileSync(new URL('../src/components/WebTaskCard.jsx', import.meta.url), 'utf8');
+  const card = readFileSync(new URL('../src/components/AgentConfirmCard.jsx', import.meta.url), 'utf8');
   assert.match(card, /x\.sends\.map\(\(f\) => `\$\{shown\(f\.label\)\}: \$\{f\.filled \? t\('\(filled in by you, not shown here\)'\) : shown\(f\.value\)\}`\)/);
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
   assert.match(app, /state\.answer \+ found \+ pageLink/);

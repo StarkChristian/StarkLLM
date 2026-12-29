@@ -272,17 +272,36 @@ struct QueueTests {
 
     @Test func whatPassesKeepsAQuestionWaiting() async {
         // the PC starts (the phone link is there before its engine), nobody is signed in there, another Wi-Fi
-        for passes in [Problem.notReady, .notSignedIn, .wrongPC, .pcOffline] {
+        for passes in [Problem.notReady, .tooManyTries, .notSignedIn, .wrongPC, .pcOffline] {
             let service = FakeChat(), queue = QuestionQueue(directory: dir(), keys: MemoryQueueKey())
             service.askFails = passes
             _ = queue.add(q("a"))
             let pc = model(service, queue)
             await pc.sendWaiting()
             #expect(pc.waiting.first?.failed == false && pc.notice == nil, "\(passes)")
+            #expect(pc.refusal == (passes.refusesForNow ? passes : nil) && !pc.reachable, "\(passes)")
             service.askFails = nil
             await until { pc.waiting.isEmpty && pc.answered.map(\.id) == ["a"] }
             pc.retire()
         }
+    }
+
+    @Test func whileAQuestionWaitsTheLineFollowsTheEngine() async {
+        let service = FakeChat(), queue = queue
+        service.helloFails = .unreachable
+        _ = queue.add(q("a"))
+        let pc = model(service, queue)
+        await pc.refresh()
+        #expect(pc.connectionText == String(localized: "not_connected"))
+        service.helloFails = .notReady       // the PC is back, StarkLLM on it is still starting
+        await until { pc.engineDown }
+        #expect(pc.connectionText == String(localized: "pc_engine_down"))
+        service.signedIn = false
+        service.helloFails = nil             // it runs, and nobody is signed in there
+        await until { !pc.engineDown }
+        #expect(service.asked.isEmpty && pc.waiting.first?.failed == false)
+        service.signedIn = true
+        await until { pc.waiting.isEmpty && pc.reachable }
     }
 
     @Test func whileNobodyIsSignedInThePcIsAskedQuietly() async {

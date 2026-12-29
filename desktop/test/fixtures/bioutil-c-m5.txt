@@ -1,0 +1,2 @@
+User 501:	2 biometric template(s)
+Operation performed successfully.
