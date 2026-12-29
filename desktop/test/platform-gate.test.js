@@ -47,14 +47,14 @@ async function on(platform, fn) {
 }
 
 // the handlers as the main process registers them (timers of the schedulers do not run)
-function handlers(t, platform) {
+function handlers(t, platform, confirm = null) {
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
   const h = {};
   const ipc = { handle: (name, fn) => { h[name] = fn; }, on() {} };
   return on(platform, () => {
     webtask.register(ipc, { fromApp: () => true });
     mcp.register(ipc, { fromApp: () => true, offline: () => false, auditFile: path.join(userData, 'audit.jsonl') });
-    connections.register(ipc, { fromApp: () => true, offline: () => false, resourcesPath: userData });
+    connections.register(ipc, { fromApp: () => true, offline: () => false, resourcesPath: userData, confirm });
     return (name, ...args) => on(platform, () => h[name]({ sender: { isDestroyed: () => false, send() {} } }, ...args));
   });
 }
@@ -117,10 +117,13 @@ test('macOS: connections that start a program are neither installed nor started;
 });
 
 test('Windows: connections as before', { timeout: 30000 }, async (t) => {
-  const call = await handlers(t, 'win32');
+  const asked = [];
+  const yes = async (o) => { asked.push(o.name); return true; };
+  const call = await handlers(t, 'win32', { installEntry: yes, installWritable: yes, installAdvanced: yes });
   const cat = core.loadCatalog();
   for (const e of cat.entries.filter((x) => x.status === 'ready')) assert.notDeepEqual(await call('connections:install', e.id, {}, {}), REFUSED, e.id);
   assert.ok(started.length >= 1, 'a connection that needs no settings is started');
+  assert.ok(asked.length >= started.length, 'and each one was asked about first');
   assert.deepEqual(await call('connections:preview-bundle', path.join(userData, 'x.mcpb')), { error: 'not-a-bundle' });
   assert.deepEqual(await call('connections:install-bundle', 'token', {}), { error: 'expired' });
   const { entries } = await call('connections:catalog', 'en');
