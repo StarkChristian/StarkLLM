@@ -592,7 +592,7 @@
   --glass-highlight: inset 0 1px 0 rgba(255,255,255,0.08);
 
   --border-color:  rgba(34,197,94,0.22);
-  --border-subtle: rgba(255,255,255,0.05); --field-edge: #237140; --action-bg: var(--bg-primary);
+  --border-subtle: rgba(255,255,255,0.05); --field-edge: #237140; --action-bg: var(--bg-primary); --code-inline-bg: #141e17;  /* opaque: the letters of the pattern showed through behind code and icons */
 
   --text-primary:  #dcfce7;
   --text-secondary:#86efac;
