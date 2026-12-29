@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const argRules = require('./arg-rules');
+const resultRules = require('./result-rules');
 const crypto = require('crypto');
 const { classify, hostOf } = require('./netguard');
 
@@ -180,6 +181,7 @@ function validateCatalog(cat) {
     if (!Array.isArray(e.untrustedOutput)) err(id, 'untrustedOutput must be a list');
     // rules for single arguments (arg-rules.js): a file inside the chosen folders, nothing else
     for (const m of argRules.checkRules(e)) err(id, m);
+    for (const m of resultRules.checkEmptyRules(e)) err(id, m);
   }
   return errors;
 }

@@ -227,7 +227,7 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
     secretHeaders: form.secretHeaders,
     allowLan: Boolean(entry.allowLan),
     tls: entry.tls || '',
-    rules: { tiers: entry.tiers, defaultTier: entry.defaultTier, blockedTools: entry.blockedTools, untrustedOutput: entry.untrustedOutput, ...(entry.argRules ? { argRules: entry.argRules } : {}) },
+    rules: { tiers: entry.tiers, defaultTier: entry.defaultTier, blockedTools: entry.blockedTools, untrustedOutput: entry.untrustedOutput, ...(entry.argRules ? { argRules: entry.argRules } : {}), ...(entry.emptyResult ? { emptyResult: entry.emptyResult } : {}) },
     readOnly: Boolean(entry.readOnlyByDefault) && !form.unlocked.includes('write'),
     enabledTools: [],
     pins: null,

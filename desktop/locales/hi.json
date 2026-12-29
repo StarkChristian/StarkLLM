@@ -463,5 +463,6 @@
   "Download: {package} from {host}": "डाउनलोड: {package}, {host} से",
   "Nothing is downloaded: StarkLLM connects to the address below.": "कुछ भी डाउनलोड नहीं होता: StarkLLM नीचे दिए पते से जुड़ता है।",
   "Then the models it needs, from {host}": "फिर इसके लिए ज़रूरी मॉडल, {host} से",
-  "Download about {download}; about {disk} on this computer": "डाउनलोड लगभग {download}; इस कंप्यूटर पर लगभग {disk}"
+  "Download about {download}; about {disk} on this computer": "डाउनलोड लगभग {download}; इस कंप्यूटर पर लगभग {disk}",
+  "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "इस दस्तावेज़ में कोई टेक्स्ट नहीं मिला। इसके पन्ने शायद स्कैन या तस्वीरें हैं: फ़ाइल को सीधे StarkLLM में जोड़ें, वह उन्हें पढ़ सकता है।"
 }

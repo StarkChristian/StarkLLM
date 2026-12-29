@@ -791,6 +791,8 @@ test('Docling: models fetched by its setup into its own data folder, and the pro
   assert.match(d.package.setup[0][2], /do_ocr = False/);
   for (const t of ['.png', '.jpg', '.jpeg', '.tif', '.tiff', '.bmp', '.webp']) assert.ok(!rule.onlyTypes.includes(t), t);
   assert.deepEqual(d.package.sizeMb, { download: 1800, disk: 2000 });
+  // a scan without text: the assistant gets a note, not an empty document (result-rules.js)
+  assert.deepEqual(d.emptyResult, [{ tool: 'export_docling_document_to_markdown', field: 'markdown', minChars: 20 }]);
   // the setup: the python of its environment, from the data folder of the entry, with the setup's own variables
   for (const [platform, ud, py] of [['win32', 'C:\\Users\\A\\AppData\\Roaming\\StarkLLM', ['Scripts', 'python.exe']], ['darwin', '/Users/a/Library/Application Support/StarkLLM', ['bin', 'python']]]) {
     const p = runtimes.runtimePaths({ resourcesPath: '/r', userData: ud, platform });

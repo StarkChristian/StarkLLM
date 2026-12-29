@@ -2,7 +2,7 @@
 // package from pypi.org and its setup, which downloads the models, and makes one round without the internet:
 //  * the setup: which hosts it looks up (a Python audit hook for this run only), how long it takes, how much space;
 //  * then the program runs behind a proxy that answers nothing: a PDF becomes text; a scanned PDF (made here) becomes a
-//    document without its text, since text recognition is off;
+//    document without its text, since text recognition is off, and the assistant gets the note of result-rules.js;
 //  * a web address, a sound file named .pdf and a picture are refused before the server sees them; the folder tool
 //    stays off;
 //  * nothing is written to the caches in the user's home folder.
@@ -153,8 +153,8 @@ run(async ({ h, ev, folder, ok, install, call, audit, mcp, runtimes, paths, pdf,
 
   const server = mcp.readServers().find((x) => x.id === s.id);
   // text recognition is off (its models would come from another server when first used): a scan becomes a document
-  // without its text, and nothing is downloaded for it
-  for (const [file, text] of [['Mahnung.pdf', /Mahnung 283 vom Finanzamt/], ['Scan.pdf', /^(?![\s\S]*Rechnung)/i]]) {
+  // without its text, nothing is downloaded for it, and the assistant gets a note instead of an empty document
+  for (const [file, text] of [['Mahnung.pdf', /Mahnung 283 vom Finanzamt/], ['Scan.pdf', /^No text was found in this document\. /]]) {
     const t = Date.now();
     const c = await call(s.id, 'convert_document_into_docling_document', { source: file });
     const key = ((c.result || '').match(/"document_key"\s*:\s*"([^"]+)"/) || [])[1];

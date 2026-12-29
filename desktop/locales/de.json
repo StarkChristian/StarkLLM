@@ -463,5 +463,6 @@
   "Download: {package} from {host}": "Download: {package} von {host}",
   "Nothing is downloaded: StarkLLM connects to the address below.": "Es wird nichts heruntergeladen: StarkLLM verbindet sich mit der Adresse unten.",
   "Then the models it needs, from {host}": "Danach die Modelle, die es braucht, von {host}",
-  "Download about {download}; about {disk} on this computer": "Download etwa {download}; etwa {disk} auf diesem Computer"
+  "Download about {download}; about {disk} on this computer": "Download etwa {download}; etwa {disk} auf diesem Computer",
+  "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "In diesem Dokument wurde kein Text gefunden. Seine Seiten sind vielleicht Scans oder Bilder: Fügen Sie die Datei direkt in StarkLLM hinzu, das sie lesen kann."
 }

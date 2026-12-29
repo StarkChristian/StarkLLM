@@ -16,6 +16,7 @@ const { featureOn } = require('./platform-features');
 const n8n = require('./n8n');
 const toolArgs = require('./tool-args');
 const argRules = require('./arg-rules');
+const resultRules = require('./result-rules');
 const fileSearch = require('./file-search-core'); // StarkLLM's own reading tool of a Files connection
 const safePath = require('./safe-path'); // paths on another computer are refused as text
 
@@ -442,6 +443,10 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
       const { text, isError } = own ? client.ownResult(await fileSearch.search(roots, args)) : await client.callTool(c.conn, p.tool, args);
       policy.audit({ ...base, resultBytes: Buffer.byteLength(text, 'utf8'), ms: Date.now() - t0, auto: auth.auto, ...(isError ? { outcome: 'error', error: text.slice(client.TOOL_ERROR.length).trim() } : {}) });
       policy.noteResult({ chatId: a.chatId, untrusted: untrustedOutput(s, p.tool), server: s.name, serverId: s.id, tool: p.tool });
+      // a document without text (a scan) is not "empty": the assistant gets a note instead (result-rules.js)
+      if (!isError && resultRules.nearlyEmpty(s.rules && s.rules.emptyResult, p.tool, text)) {
+        return { ok: true, result: resultRules.emptyNote(), tier, filled: fill.filled, noText: true };
+      }
       return { ok: true, result: text, tier, filled: fill.filled, ...(isError ? { toolError: true } : {}) };
     } catch (e) {
       policy.audit({ ...base, outcome: 'error', error: e.message, ms: Date.now() - t0 });
