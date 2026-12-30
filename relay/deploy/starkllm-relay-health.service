@@ -1,0 +1,23 @@
+# One health check of the relay (health-check.sh), started every minute by starkllm-relay-health.timer. It may restart
+# the relay and nothing else: it talks only to this server and writes only its counter in /run.
+[Unit]
+Description=StarkLLM relay: health check
+After=starkllm-relay.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/starkllm-relay-health check
+RuntimeDirectory=starkllm-relay-health
+RuntimeDirectoryPreserve=yes
+Environment=RELAY_HEALTH_STATE=/run/starkllm-relay-health
+IPAddressAllow=localhost
+IPAddressDeny=any
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes

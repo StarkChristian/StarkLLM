@@ -48,6 +48,7 @@ Di kotak pesan:
 - `Enter`: mengirim pesan
 - `Shift+Enter` atau `Ctrl+Enter`: memulai baris baru
 - `Ctrl+Z`: mengurungkan ketikan
+- `Ctrl+Shift+Space`: buka **Bicara**; jika sudah terbuka, fokus kembali ke tombolnya
 
 Di **Cari semuanya…**:
 

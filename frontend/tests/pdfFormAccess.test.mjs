@@ -43,7 +43,8 @@ test('what StarkLLM says about a box is read with the box and with its "Use" but
   const fill = read('FormFill.jsx');
   assert.match(fill, /'aria-describedby': describedBy/);
   assert.match(fill, /'aria-required': f\.required \|\| undefined/);
-  assert.equal((fill.match(/id=\{metaId\}/g) || []).length, 3);
+  assert.equal((fill.match(/id=\{metaId\}/g) || []).length, 4);   // check, from memory, too long, not known
+  assert.match(fill, /describedBy=\{checking \|\| fromMemory \|\| unknown \|\| tooLong \? metaId : undefined\}/);
   assert.match(fill, /aria-describedby=\{metaId\} onClick=\{\(\) => use\(/);
 });
 
@@ -52,4 +53,9 @@ test('a choice in the list is the current one, and a button whose words change i
   assert.match(fields, /aria-current=\{f\.id === chosen \? 'true' : undefined\}/);
   assert.ok(!/aria-pressed/.test(fields));
   assert.ok(!/aria-pressed=\{showForm\}/.test(read('DocumentViewerModal.jsx')));
+});
+
+test('a name box asked again later is "not known", not said to be about another person', () => {
+  const fill = read('FormFill.jsx');
+  assert.match(fill, /p\.other_person && !p\.asked_again \? t\('About another person: please type it'\) : t\('Not known: please type it'\)/);
 });

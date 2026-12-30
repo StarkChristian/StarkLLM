@@ -32,7 +32,7 @@ Die **Übersicht** ist die erste Seite, die Sie sehen. Sie zeigt, was in Ihren D
 Darunter stehen drei kleine Karten zu diesem Computer:
 
 - **Uhrzeit**: die Uhr.
-- **Systemstatus**: ob die StarkLLM-Engine und ihre Modelle bereit sind.
+- **Systemstatus**: ob die StarkLLM-Engine und ihre Modelle bereit sind. Hält die Engine von selbst an oder antwortet sie nicht mehr, startet die Desktop-App sie neu: Das Fenster zeigt **Die Engine wird neu gestartet…**, und der Punkt ist grau, bis sie antwortet. Helfen drei Versuche nicht, sagt das Fenster das und bietet **Erneut versuchen** an.
 - **Live-Marktdaten**: Preise für Gold, Öl, Währungen und Kryptowährungen. Das ist anfangs ausgeschaltet. Wenn Sie **Live-Kurse einschalten** drücken, ruft StarkLLM die Preise bei CoinGecko und Yahoo Finance ab. Drücken Sie **Live-Kurse ausschalten**, um das zu beenden.
 
 **Letzte Chats** listet Ihre letzten fünf Chats. Klicken Sie auf einen, um ihn fortzusetzen, oder drücken Sie **Alle anzeigen**, um die Chat-Seite zu öffnen.

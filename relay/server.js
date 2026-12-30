@@ -134,8 +134,16 @@ function addressOf(req, settings = proxySettings()) {
   return full.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, '')).join(':');
 }
 
+// the UDP port of the STUN responder on this server (deploy/stun-server.js), from RELAY_STUN_PORT; anything but a port
+// number means none. Only a port is announced, never a host: the apps ask the relay's own name, so a relay can never
+// send them to another server.
+function stunPortOf(v) {
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 1 && n <= 65535 ? n : null;
+}
+
 function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, now = () => Date.now(), heartbeatMs = 30000, sweepMs = 10 * 60 * 1000, proxy = proxySettings(),
-  directCheckMs = 5000 } = {}) {
+  directCheckMs = 5000, stunPort = stunPortOf(process.env.RELAY_STUN_PORT) } = {}) {
   fs.mkdirSync(dataDir, { recursive: true });
   // the switch for direct connections (relay-direct off|on): the file direct-off in the data folder. PCs hear it in their
   // hello and, when it changes, in a config message; a PC that is told "off" offers no direct way, and its phones use
@@ -143,6 +151,8 @@ function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, n
   const directOffPath = path.join(dataDir, 'direct-off');
   const directAllowed = () => !fs.existsSync(directOffPath);
   let directNow = directAllowed();
+  // hello and config name the STUN port only when this server runs one (install.sh --stun); unset, they stay as before
+  const stunField = stunPortOf(stunPort) ? { stun: stunPortOf(stunPort) } : {};
   const keysPath = path.join(dataDir, 'pcs.json');
   let keys = {};
   if (fs.existsSync(keysPath)) {
@@ -358,7 +368,7 @@ function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, n
     if (on === directNow) return;
     directNow = on;
     log(`direct connections ${on ? 'allowed' : 'turned off'} (relay-direct)`);
-    for (const p of pcs.values()) { if (p.control) { try { p.control.send(JSON.stringify({ type: 'config', direct: on })); } catch { /* closed */ } } }
+    for (const p of pcs.values()) { if (p.control) { try { p.control.send(JSON.stringify({ type: 'config', direct: on, ...stunField })); } catch { /* closed */ } } }
   }, directCheckMs);
   directWatch.unref();
   server.on('close', () => {
@@ -467,7 +477,7 @@ function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, n
         if (!binary && ws.readyState === 1 && ws.bufferedAmount < 4096 && String(data) === '{"type":"ping"}') ws.send('{"type":"pong"}');
       });
       directNow = directAllowed();
-      ws.send(JSON.stringify({ type: 'hello', direct: directNow, pong: true }));
+      ws.send(JSON.stringify({ type: 'hello', direct: directNow, ...stunField, pong: true }));
       log(`pc online (${id.slice(0, 6)}…)`);
       return undefined;
     }
@@ -519,4 +529,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { createRelay, LIMITS, addressOf, networkOf, proxySettings };
+module.exports = { createRelay, LIMITS, addressOf, networkOf, proxySettings, stunPortOf };
