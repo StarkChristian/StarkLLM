@@ -1,4 +1,4 @@
-fastapi==0.168.3
+fastapi==0.168.5
 uvicorn==0.58.0
 # WebSockets for uvicorn: live voice streams the microphone to the engine on this PC (docs/design/live-voice.md, section 9).
 # Was already installed through another package; named here so it cannot go missing.
@@ -11,9 +11,9 @@ chromadb==1.5.9
 faster-whisper==1.2.1
 piper-tts==1.9.2
 # reading Chinese aloud (app/services/speak_chinese.py): how a character is spoken, and numbers as words
-pypinyin==0.55.0
+pypinyin==0.56.0
 unicode-rbnf==2.5.2
-pypdfium2==5.15.2
+pypdfium2==5.16.1
 requests==2.34.2
 pytesseract==0.3.13
 Pillow==13.0.0
@@ -37,4 +37,4 @@ httpx==0.29.0
 youtube-transcript-api==1.2.6
 openpyxl==3.1.5
 # dates of the Islamic (Umm al-Qura) calendar in Arabic letters (app/services/hijri_dates.py); pure Python, no dependencies
-hijridate==2.6.0
+hijridate==2.7.0
