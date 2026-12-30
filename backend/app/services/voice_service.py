@@ -147,7 +147,7 @@ class VoiceService:
             voice = RENAMED_VOICES.get(voice, voice)
         model_path = models.get(voice)
         if model_path is None:
-            raise NoVoice("There is no voice for this language on this PC.")
+            raise NoVoice("There is no voice for this language on this computer.")
         return voice, model_path
 
     def prepare_voice(self, voice: Optional[str]) -> bool:
@@ -192,7 +192,7 @@ class VoiceService:
 
 # EU AI Act, Art. 50(2): synthetic audio is marked as AI-generated in a machine-readable way. A WAV file carries
 # the mark in a RIFF LIST/INFO chunk, which players ignore and tools (exiftool, ffprobe) show.
-AI_MARK = "AI-generated speech: StarkLLM text-to-speech (Piper), made on this PC"
+AI_MARK = "AI-generated speech: StarkLLM text-to-speech (Piper), made on this computer"
 
 
 def mark_ai_generated(path: str) -> None:

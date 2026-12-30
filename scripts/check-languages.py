@@ -20,13 +20,14 @@ TRANSLATIONS = re.compile(
     # what a Mac shows instead of texts about Windows: every language in one file
     r"|frontend/src/i18n/mac/texts\.json|frontend/help/mac\.json|desktop/locales-mac\.json"
     r"|desktop/unlock\.html"
+    r"|docs/design/ai-notices-wording\.json"  # the AI notices in every UI language (docs/design/ai-notices.md)
     r"|desktop/webtask-risky/(ar|fa)\.json"  # words on a button that mean "the user decides" (webtask-core.js)
     r"|desktop/schedule-words/(ar|fa)\.json"  # currency names and status words of scheduled answers (schedule-values.js)
     r"|desktop/test/fixtures/schedule-values\.json"  # Persian and Arabic answers the tests of schedule-values.js read
     r"|desktop/tools/webtask-site/nordlicht/texts-fa\.js"  # the Persian texts of the test shop of the web-task kit
     r"|desktop/connections/catalog\.json"  # the connections catalog: its texts in every UI language
     r"|mobile/android/app/src/main/res/values-(ar|fa)(-sw600dp)?/strings\.xml"  # also the tablet wording (\"device\" for \"phone\")
-    r"|mobile/android/app/src/test/java/com/starkllm/app/screens/SiteShotsTest\.kt"  # made-up letters of the website's phone pictures
+    r"|mobile/android/app/src/test/java/com/starkllm/app/screens/SiteDemo\.kt"  # made-up letters of the website and store phone pictures
     r"|mobile/ios/StarkLLM/Resources/(Localizable|InfoPlist)\.xcstrings"  # the iOS string catalogs: every language in one file
     r"|mobile/android/play/(ar|fa)/[\w-]+\.txt"  # the Google Play listing texts in Arabic and Persian
     r"|mobile/ios/store/ar-SA/\w+\.txt|mobile/ios/store-extra/fa/\w+\.txt"  # the App Store listing (and Persian, for the website)

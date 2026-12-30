@@ -6,7 +6,7 @@ const { cookieSetting } = require('./webtask-core');
 
 function readSettings(file, fs) {
   let s = null;
-  try { s = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { s = null; }
+  try { s = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { s = null; }
   return { cookies: cookieSetting(s && typeof s === 'object' ? s.cookies : '') };
 }
 

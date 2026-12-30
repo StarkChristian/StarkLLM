@@ -8,7 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import SourceChipText from '../src/components/SourceChipText.js';
 import { fitWords } from '../src/utils/fitTitle.js';
 
-const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
+const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 // sources.js with stand-ins for the i18n module (as in rc2Polish.test.mjs): Persian words for the places
 async function loadSources() {

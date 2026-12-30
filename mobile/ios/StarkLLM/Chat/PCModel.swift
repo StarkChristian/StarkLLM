@@ -18,12 +18,18 @@ final class PCModel {
     let service: ChatService
     private(set) var hello: Hello? {
         didSet {
-            if hello != nil { pcOffline = false }
+            if hello != nil { pcOffline = false; refusal = nil; otherDevice = false }
             if (hello == nil) != (oldValue == nil) { reachChanged() }
+            // it is back (or not busy any more): an answer that was cut off on the screen is read again
+            if hello?.signedIn == true, oldValue == nil || silent, let shownChat { Task { await shownChat.recover() } }
         }
     }
     /// the PC said it is fully offline (its privacy switch is not on "Connected"): until it answers again
     private(set) var pcOffline = false
+    /// the PC is there and refuses everything for now (`Problem.refusesForNow`): until it answers again
+    private(set) var refusal: Problem? { didSet { if refusal != oldValue { reachChanged() } } }
+    /// StarkLLM on the PC is starting or stopped: its phone link answers "engine-not-ready" (Android: `engineDown`)
+    var engineDown: Bool { refusal == .notReady }
     private(set) var workspaces: [Workspace]?
     /// the PC sent its workspaces since the app started; before that they are the kept ones (#668)
     private(set) var workspacesRead = false
@@ -47,6 +53,8 @@ final class PCModel {
     var timeZone: () -> TimeZone = { .current }
     /// the deadlines were read or changed (the widget)
     var onDeadlines: (([Deadline]) -> Void)?
+    /// the PC has just told its deadlines, or changed one: the reminders are planned again
+    var onRead: (() -> Void)?
     /// the newest documents, and how many the user has not seen on the PC
     private(set) var home: Home?
     private(set) var inboxCount: Int?
@@ -61,6 +69,10 @@ final class PCModel {
     private(set) var tryAgain: (@MainActor () async -> Void)?
     /// the PC took the last request and did not answer: it is there, what is shown stays
     private(set) var silent = false { didSet { if silent != oldValue { reachChanged() } } }
+    /// At the PC's address only a certificate was met that is not the paired PC's: another device, StarkLLM installed anew,
+    /// or a planned change of the certificate that this phone missed. The phone cannot tell these apart; pairing again helps
+    /// with the last two.
+    private(set) var otherDevice = false
     /// a short confirmation (not an error)
     var info: String?
     /// the questions that wait for this PC, oldest first
@@ -85,6 +97,8 @@ final class PCModel {
     var useWebSearch: Bool { didSet { prefs.set(useWebSearch, forKey: key("web")) } }
     /// only a PC that says so searches the web for a phone, and not while it is fully offline
     var offersWebSearch: Bool { hello?.searchesWeb == true && !pcOffline }
+    /// "Report this answer": a PC that keeps no reports is not asked to
+    var offersReports: Bool { hello?.keepsReports == true && !pcOffline }
 
     private let prefs: UserDefaults
     private let onUnpaired: () -> Void
@@ -193,6 +207,8 @@ final class PCModel {
         if pcOffline { return String(localized: "connection_pc_offline_ios") }
         if checking { return String(localized: "pairing_progress") }
         if silent { return String(localized: "connection_busy") }
+        if engineDown { return String(localized: "pc_engine_down") }
+        if refusal == .tooManyTries { return String(localized: "pc_too_many_tries") }
         guard let hello else { return String(localized: busy ? "loading" : "not_connected") }
         switch hello.route {
         case .home: return String(localized: "connected")
@@ -212,6 +228,7 @@ final class PCModel {
         retry?.cancel()
         stopWatching()
         onDeadlines = nil
+        onRead = nil
         answering?.stop()
     }
 
@@ -264,15 +281,17 @@ final class PCModel {
         if problem.removesPairing, !gone { onUnpaired() }
     }
 
-    /// what a failed request says about the PC: not there, or (silent) there and busy
+    /// what a failed request says about the PC: not there, (silent) there and busy, or (refusal) there and refusing
     private func noAnswer(_ problem: Problem) {
         silent = problem == .noAnswer
-        if [.unreachable, .unreachableAway, .wrongPC, .pcOffline].contains(problem) {
+        if [.unreachable, .unreachableAway, .wrongPC, .pcOffline, .notReady, .tooManyTries].contains(problem) {
             hello = nil
+            refusal = problem.refusesForNow ? problem : nil
+            otherDevice = problem == .wrongPC
             // what is shown is old now
             deadlinesOld()
         }
-        if problem == .pcOffline { pcOffline = true }
+        if problem == .pcOffline { pcOffline = true } else if problem.refusesForNow { pcOffline = false }
     }
 
     /// they could not be read again: the list says so
@@ -299,6 +318,7 @@ final class PCModel {
             if let d = try await optional(service.deadlines) {
                 deadlines = counted(d.deadlines)
                 read = true
+                onRead?()
             }
             await loadRecent()
             Task { await sendWaiting() }
@@ -314,6 +334,15 @@ final class PCModel {
         hello = h
         silent = false
         return h
+    }
+
+    /// asked before something says that the PC cannot be reached: nil when it answers, else what is wrong now
+    func stillAway() async -> Error? {
+        do {
+            return try await askHello().signedIn ? nil : APIError(.notSignedIn)
+        } catch {
+            return error
+        }
     }
 
     /// The app is open again: "Connected" from before may not be true any more (#645). A PC that answers is only asked for
@@ -456,6 +485,7 @@ final class PCModel {
         guard !gone, queue?.add(q) == true else { return nil }
         readWaiting()
         hello = nil
+        refusal = nil
         notice = nil
         info = String(localized: "queue_saved_ios")
         waitForPC()
@@ -527,7 +557,15 @@ final class PCModel {
             return
         }
         // nobody is signed in on the PC yet: asked again quietly, without its notice every half minute
-        guard let now = try? await service.hello(), now.signedIn, !gone else { return }
+        do {
+            let now = try await service.hello()
+            refusal = nil
+            guard now.signedIn, !gone else { return }
+        } catch {
+            // the line under the PC's name: it is back and refuses for now (StarkLLM is still starting), or it is gone
+            if !gone { refusal = (error as? APIError).flatMap { $0.problem.refusesForNow ? $0.problem : nil } }
+            return
+        }
         await refresh()
     }
 
@@ -563,7 +601,8 @@ final class PCModel {
                     await arrived(q, chatID: id, complete: false)      // the PC has the question and goes on writing
                 } else if let problem, problem.staysWaiting {
                     _ = queue.setSending(q.id, false)
-                    if problem.problem != .notReady { hello = nil }
+                    hello = nil
+                    refusal = problem.problem.refusesForNow ? problem.problem : nil
                     goOn = false
                 } else {
                     // a broken connection or a broken-off answer: the PC may have it
@@ -672,6 +711,7 @@ final class PCModel {
         await request(again: { [weak self] in await self?.loadDeadlines() }) {
             deadlines = counted(try await service.deadlines().deadlines)
             read = true
+            onRead?()
         }
         if !read, !Task.isCancelled { deadlinesOld() }
     }
@@ -686,6 +726,7 @@ final class PCModel {
                 throw error
             }
             if let i = deadlines?.firstIndex(where: { $0.key == d.key }) { deadlines?[i].done = done }
+            onRead?()
         }
     }
 
@@ -693,7 +734,10 @@ final class PCModel {
     func refreshDeadlines() async {
         if let h = try? await service.home() { home = h }
         if let n = try? await service.inboxCount() { inboxCount = n }
-        if let d = try? await service.deadlines() { deadlines = counted(d.deadlines) } else { deadlinesOld() }
+        if let d = try? await service.deadlines() {
+            deadlines = counted(d.deadlines)
+            onRead?()
+        } else { deadlinesOld() }
     }
 
     // MARK: sending documents and photos

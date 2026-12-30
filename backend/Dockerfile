@@ -1,4 +1,7 @@
-FROM python:3.11-slim
+# The base is pinned by digest (python:3.11-slim on Debian 13, of 24 Nov 2026): a new base system is a change of its own,
+# measured with eval/poor-scans. apt still installs Debian 13's current packages; the check after them stops the build
+# when Tesseract leaves 5.5 or a reading file is not the pinned one.
+FROM python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
 
 WORKDIR /app
 
@@ -16,6 +19,9 @@ RUN apt-get update && apt-get install -y \
     tesseract-ocr-spa \
     tesseract-ocr-ita \
     tesseract-ocr-por \
+    tesseract-ocr-rus \
+    tesseract-ocr-hin \
+    tesseract-ocr-ind \
     tesseract-ocr-tur \
     tesseract-ocr-ara \
     tesseract-ocr-fas \
@@ -24,12 +30,25 @@ RUN apt-get update && apt-get install -y \
     libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
+# Tesseract 5.5 as in the macOS engine, and its reading files: the same tessdata_fast files, byte for byte, as
+# packaging/macos/build-tesseract.sh (which names Russian, Hindi and Indonesian by their git id) (tessdata.sha256).
+# The build stops on any other.
+COPY tessdata.sha256 /tmp/tessdata.sha256
+RUN cd /usr/share/tesseract-ocr/5/tessdata && tr -d "\r" < /tmp/tessdata.sha256 | sha256sum --strict -c - \
+    && tesseract --version 2>&1 | head -n 1 | grep -E '^tesseract 5\.5\.' \
+    && rm /tmp/tessdata.sha256
+
 # onnxruntime reports nothing to its maker (app/core/onnx_quiet.py), also while the image is built
 ENV ORT_DISABLE_TELEMETRY=1
 
 # Install Python dependencies
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# current pip and setuptools first (the base image brings older ones)
+RUN pip install --no-cache-dir --upgrade "pip>=26.2" "setuptools>=84.1" \
+    && pip install --no-cache-dir -r requirements.txt
+
+# The licence text of the GPL programs inside piper-tts stays in the image (source offer: NOTICE, docs/source-offer.md)
+RUN python -c "import importlib.metadata as md; t = [f for f in md.distribution('piper-tts').files if f.name == 'COPYING' and 'licenses' in f.parts]; assert t and 'GNU GENERAL PUBLIC LICENSE' in t[0].read_text(encoding='utf-8'), 'the GPL text of piper-tts is missing'"
 
 # The search reranker's model ships inside the image: it is not fetched from the internet on the user's PC at first
 # start (no network connection the user did not ask for, and search works offline from the first minute)
@@ -41,6 +60,10 @@ RUN python -c "from flashrank import Ranker; Ranker(model_name='ms-marco-TinyBER
 # Nothing that a library writes for itself is shipped (an identifier, waiting events): every copy of the image would start
 # with the same one
 RUN ! find / -xdev \( -path /proc -o -path /sys \) -prune -o \( -iname deviceid -o -ipath '*/Microsoft/DeveloperTools/*' \) -print | grep .
+
+# The source offer for the GPL and LGPL parts (the same text as the section of NOTICE; backend/tests/test_source_offer.py)
+COPY SOURCE-OFFER.txt /usr/share/doc/starkllm/SOURCE-OFFER.txt
+RUN test -s /usr/share/doc/starkllm/SOURCE-OFFER.txt
 
 # Copy application code
 COPY ./app /app/app

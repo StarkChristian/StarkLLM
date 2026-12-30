@@ -86,7 +86,10 @@ def account(monkeypatch):
     db.commit()
     ws_id = ws.id
     db.close()
-    yield TestClient(app, headers={"Authorization": f"Bearer {create_access_token({'sub': name})}"}), ws_id, asked
+    client = TestClient(app, headers={"Authorization": f"Bearer {create_access_token({'sub': name})}"})
+    # memory is off in a new workspace until the user turns it on; this test needs its requests to the model
+    assert client.put(f"/api/v1/chat/memory/{ws_id}/settings", json={"memory": True}).json()["memory"] is True
+    yield client, ws_id, asked
     [s.clear() for s in stores]
 
 
@@ -139,7 +142,9 @@ def test_the_loading_time_of_every_request_can_be_read(account):
     start = client.post("/api/v1/chat/", json={"workspace_id": ws_id, "message": "Hello", "stream": False, "model": MODEL}).json()["chat_id"]
     calls = client.get(f"/api/v1/chat/{start}/context?calls_after=0").json()["model_calls"]
     assert calls[-1]["load_seconds"] == 2.5 and calls[-1]["window"] == asked[-1][1] and calls[-1]["model"] == MODEL
-    assert set(calls[-1]) == {"n", "model", "window", "load_seconds", "prompt_tokens"}          # no text of the chat
+    assert set(calls[-1]) == {"n", "model", "window", "kind", "load_seconds", "prompt_tokens", "cached_tokens",
+                              "prompt_seconds", "answer_tokens", "answer_seconds"}         # sizes and times, no text of the chat
+    assert all(v is None or isinstance(v, (int, float)) for k, v in calls[-1].items() if k not in ("model", "kind"))
     assert client.get(f"/api/v1/chat/{start}/context?calls_after={calls[-1]['n']}").json()["model_calls"] == []
     assert "model_calls" not in client.get(f"/api/v1/chat/{start}/context").json()
 
