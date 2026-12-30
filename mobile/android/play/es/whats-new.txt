@@ -1,0 +1,9 @@
+Novedades
+• La respuesta trata de la carta que acaba de adjuntar o fotografiar en el chat (StarkLLM 2.10 en el ordenador)
+• Vincular: permita el teléfono en el ordenador; ambos muestran los mismos seis dígitos
+• Fuera de casa: «No disponible» aparece antes, con el motivo
+• Recordatorios de plazos también con el ordenador apagado
+• Notificar una respuesta; queda en su ordenador
+• Revisión de fotos: también página cortada o sombra
+• Ruso, hindi e indonesio
+• Muchas correcciones
