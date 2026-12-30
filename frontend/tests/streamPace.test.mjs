@@ -68,7 +68,7 @@ test('cancel: no word comes later (a stopped answer is shown by its own code)', 
 test('App.jsx puts the streamed words through the pace, and shows the rest at the end', () => {
   const app = fs.readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
   const loop = app.slice(app.indexOf('const reader = response.body.getReader();'), app.indexOf('refreshAnswerSources(response.headers'));
-  assert.ok(loop.includes('shown.push({ ...answer.fields, content: fullText, streamStatus })'));
+  assert.ok(loop.includes('shown.push({ ...answer.fields, content: fullText, streamStatus, loadingMinutes: tooLongLoading.minutes() })'));
   assert.ok(!/setMessages\(prev => patchTurn\(prev, answer\.turnId, \{ \.\.\.answer\.fields, content: fullText/.test(loop), 'no drawing per word');
   assert.ok(loop.indexOf('shown.flush()') > loop.indexOf('shown.push('));
   assert.match(app, /if \(shown\) shown\.cancel\(\);/);

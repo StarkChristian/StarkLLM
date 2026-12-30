@@ -1872,6 +1872,7 @@
   "This answer is still being written.": "この回答はまだ作成中です。",
   "StarkLLM is writing the answer…": "StarkLLM が回答を作成中…",
   "The model is loading…": "モデルを読み込んでいます…",
+  "The model is loading… ({minutes} min so far)": "モデルを読み込んでいます…（{minutes} 分経過）",
   "Starting Ollama (the local AI runtime)…": "Ollama（ローカルの AI 実行環境）を起動しています…",
   "Answer: {answer}": "回答: {answer}",
   "To the newest": "最新へ移動",
@@ -3217,6 +3218,10 @@
   "From your memory: {text}": "記憶から：{text}",
   "Not known: please type it": "不明です：入力してください",
   "About another person: please type it": "ほかの人についての欄です：入力してください",
+  "Print": "印刷",
+  "Preparing the pages for printing…": "印刷用のページを準備しています…",
+  "The form could not be printed.": "書類を印刷できませんでした。",
+  "Only the first {count} pages are printed.": "最初の{count}ページだけを印刷します。",
   "Asking the model on this computer about the other boxes…": "このパソコンのモデルに、ほかの記入欄について確認しています…",
   "The model on this computer thinks this box asks for this.": "このパソコンのモデルは、この記入欄がこの情報を求めていると考えています。",
   "Remember for the next form?": "次の書類のために覚えておきますか？",
@@ -3488,5 +3493,8 @@
   "Shall I read the rest?": "続きも読み上げますか？",
   "Read the rest": "続きを読み上げる",
   "Scanner": "スキャナー",
-  "Search for scanners": "スキャナーの検索"
+  "Search for scanners": "スキャナーの検索",
+  "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "テキストを確認するか短くしてください。このワークスペースの記憶に保存され、いつでもそこで変更・削除できます。",
+  "Memory is off in this workspace: no answer uses this fact until you turn it on.": "このワークスペースでは記憶がオフです。オンにするまで、この事実はどの回答にも使われません。",
+  "Also turn on memory in this workspace": "このワークスペースの記憶もオンにする"
 }

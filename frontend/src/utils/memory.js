@@ -53,6 +53,14 @@ export function memorySwitches(data) {
   };
 }
 
+/** What "Remember this" says and does about the workspace's memory switch (docs/design/proactive.md 5.1): off says the
+ * fact is kept but used by no answer, and offers to turn memory on; turnOnFirst when the user ticked that offer. Only a
+ * switch the engine reported counts: when it could not be read, the dialog says nothing about it. */
+export function rememberPlan(data, turnOn = false) {
+  const off = !!data && typeof data === 'object' && data.memory === false;
+  return { off, turnOnFirst: off && !!turnOn };
+}
+
 /** Which provenance line an entry gets. kind: typed | userMessage | answer | chat | deletedChat | accepted |
  * acceptedFrom | suggested | suggestedFrom | legacy. chat: the chat title when the line names it. */
 export function provenance(entry) {

@@ -1868,6 +1868,7 @@
   "This answer is still being written.": "Этот ответ еще пишется.",
   "StarkLLM is writing the answer…": "StarkLLM пишет ответ…",
   "The model is loading…": "Модель загружается…",
+  "The model is loading… ({minutes} min so far)": "Модель загружается… (уже {minutes} мин)",
   "Starting Ollama (the local AI runtime)…": "Запуск Ollama (локальной среды для моделей ИИ)…",
   "Answer: {answer}": "Ответ: {answer}",
   "To the newest": "К последнему",
@@ -3487,6 +3488,13 @@
   "Only with “Tap to start and stop”.": "Только с режимом «Нажмите, чтобы начать и закончить».",
   "Shall I read the rest?": "Прочитать остальное?",
   "Read the rest": "Прочитать остальное",
+  "Print": "Печать",
+  "Preparing the pages for printing…": "Страницы готовятся к печати…",
+  "The form could not be printed.": "Форму не удалось распечатать.",
+  "Only the first {count} pages are printed.": "Печатаются только первые {count} страниц.",
   "Scanner": "Сканер",
-  "Search for scanners": "Найти сканеры"
+  "Search for scanners": "Найти сканеры",
+  "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "Проверьте или сократите текст. Он сохраняется в памяти этой рабочей области, и вы в любой момент сможете изменить или удалить его там.",
+  "Memory is off in this workspace: no answer uses this fact until you turn it on.": "Память в этой рабочей области выключена: ни один ответ не использует этот факт, пока вы её не включите.",
+  "Also turn on memory in this workspace": "Также включить память в этой рабочей области"
 }

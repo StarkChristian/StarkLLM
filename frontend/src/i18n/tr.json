@@ -1872,6 +1872,7 @@
   "This answer is still being written.": "Bu yanıt hâlâ yazılıyor.",
   "StarkLLM is writing the answer…": "StarkLLM yanıtı yazıyor…",
   "The model is loading…": "Model yükleniyor…",
+  "The model is loading… ({minutes} min so far)": "Model yükleniyor… ({minutes} dk oldu)",
   "Starting Ollama (the local AI runtime)…": "Ollama (yerel yapay zekâ motoru) başlatılıyor…",
   "Answer: {answer}": "Yanıt: {answer}",
   "To the newest": "En yeniye git",
@@ -3217,6 +3218,10 @@
   "From your memory: {text}": "Belleğinizden: {text}",
   "Not known: please type it": "Bilinmiyor: lütfen yazın",
   "About another person: please type it": "Başka bir kişiyle ilgili: lütfen yazın",
+  "Print": "Yazdır",
+  "Preparing the pages for printing…": "Sayfalar yazdırmak için hazırlanıyor…",
+  "The form could not be printed.": "Form yazdırılamadı.",
+  "Only the first {count} pages are printed.": "Yalnızca ilk {count} sayfa yazdırılır.",
   "Asking the model on this computer about the other boxes…": "Diğer kutular için bu bilgisayardaki modele soruluyor…",
   "The model on this computer thinks this box asks for this.": "Bu bilgisayardaki model, bu kutunun bunu sorduğunu düşünüyor.",
   "Remember for the next form?": "Bir sonraki form için hatırlansın mı?",
@@ -3488,5 +3493,8 @@
   "Shall I read the rest?": "Kalanını da okuyayım mı?",
   "Read the rest": "Kalanını oku",
   "Scanner": "Belge tarayıcı",
-  "Search for scanners": "Belge tarayıcı arama"
+  "Search for scanners": "Belge tarayıcı arama",
+  "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "Metni kontrol edin veya kısaltın. Bu çalışma alanının belleğinde saklanır; istediğiniz zaman orada değiştirebilir veya silebilirsiniz.",
+  "Memory is off in this workspace: no answer uses this fact until you turn it on.": "Bu çalışma alanında hafıza kapalı: siz açana kadar hiçbir yanıt bu bilgiyi kullanmaz.",
+  "Also turn on memory in this workspace": "Bu çalışma alanında belleği de aç"
 }

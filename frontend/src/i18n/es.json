@@ -1872,6 +1872,7 @@
   "This answer is still being written.": "Esta respuesta todavía se está escribiendo.",
   "StarkLLM is writing the answer…": "StarkLLM está escribiendo la respuesta…",
   "The model is loading…": "El modelo se está cargando…",
+  "The model is loading… ({minutes} min so far)": "El modelo se está cargando… (desde hace {minutes} min)",
   "Starting Ollama (the local AI runtime)…": "Iniciando Ollama (el motor local de IA)…",
   "Answer: {answer}": "Respuesta: {answer}",
   "To the newest": "Ir a lo más reciente",
@@ -3217,6 +3218,10 @@
   "From your memory: {text}": "De su memoria: {text}",
   "Not known: please type it": "No se sabe: escríbalo usted",
   "About another person: please type it": "Es de otra persona: escríbalo usted",
+  "Print": "Imprimir",
+  "Preparing the pages for printing…": "Preparando las páginas para imprimir…",
+  "The form could not be printed.": "No se pudo imprimir el formulario.",
+  "Only the first {count} pages are printed.": "Solo se imprimen las primeras {count} páginas.",
   "Asking the model on this computer about the other boxes…": "Preguntando al modelo de este ordenador por las demás casillas…",
   "The model on this computer thinks this box asks for this.": "El modelo de este ordenador cree que esta casilla pide este dato.",
   "Remember for the next form?": "¿Guardarlo para el próximo formulario?",
@@ -3488,5 +3493,8 @@
   "Shall I read the rest?": "¿Leo el resto?",
   "Read the rest": "Leer el resto",
   "Scanner": "Escáner",
-  "Search for scanners": "Búsqueda de escáneres"
+  "Search for scanners": "Búsqueda de escáneres",
+  "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "Revise o acorte el texto. Se guarda en la memoria de este espacio de trabajo, y usted puede cambiarlo o eliminarlo allí en cualquier momento.",
+  "Memory is off in this workspace: no answer uses this fact until you turn it on.": "La memoria está desactivada en este espacio de trabajo: ninguna respuesta usa este dato hasta que la active.",
+  "Also turn on memory in this workspace": "Activar también la memoria en este espacio de trabajo"
 }
