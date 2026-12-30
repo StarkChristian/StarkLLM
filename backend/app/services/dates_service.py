@@ -18,7 +18,7 @@ from app.services.locale_rules import (
     normalize_digits, rule, type_patterns,
 )
 from app.services import (
-    cancel_day, cjk_dates, date_math, date_roles, hijri_dates, letter_periods, locale_hi, locale_ru, locale_uk, notice_periods, replaced_dates,
+    cancel_day, cjk_dates, cyrillic_digits, date_math, date_roles, hijri_dates, letter_periods, locale_hi, locale_ru, locale_uk, notice_periods, replaced_dates,
 )
 
 _MONTH_NAMES = MONTH_PATTERN
@@ -405,7 +405,7 @@ PERIOD_START_AFTER = re.compile(rf"^\s*(?:{rule('period_join')})\s*(?:\d{{1,2}}[
                                 rf"(?:\d{{4}}|{'|'.join(ERAS)})\s*年)", re.IGNORECASE)
 PERIOD_LABEL = re.compile(rf"{_START}(?:{rule('period_label')}){_NOT_WORD}[^\d\n]{{0,12}}$", re.IGNORECASE)
 # the line "Rheinstadt, 03.11.2026", "Paris, le 3 novembre 2026", "Madrid, 3 de noviembre de 2026"
-PLACE_DATE = re.compile(rf"^\s*(?:(?:г\.\s?)?[{_UPPER}][\w .\-]{{1,40}}|[\u0900-\u097f][\u0900-\u097f .\-]{{1,40}}),\s*(?:den\s+|le\s+|el\s+|il\s+|the\s+|l[iì]\s+)?(?P<rest>[«“\"]?\d.{{5,30}})$", re.MULTILINE)
+PLACE_DATE = re.compile(rf"^\s*(?:(?:[гм]\.\s?)?[{_UPPER}][\w .\-]{{1,40}}|[\u0900-\u097f][\u0900-\u097f .\-]{{1,40}}),\s*(?:den\s+|le\s+|el\s+|il\s+|the\s+|l[iì]\s+)?(?P<rest>[«“\"]?\d.{{5,30}})$", re.MULTILINE)
 
 
 # Notice periods: "give notice at least 30 days before 31 March 2027" -> the last day to give notice is 1 March 2027.
@@ -1058,7 +1058,7 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
     before the letter (the treatment, the offence, the earlier invoice, a council resolution) are left out when the
     letter has a date to act on, so they never become "overdue" items."""
     found, positions, history = [], {}, set()
-    text = plain_markup(normalize_digits(text))  # Persian, Arabic-Indic and full-width digits; no Markdown
+    text = plain_markup(cyrillic_digits.ze_as_three(normalize_digits(text)))  # Persian, Arabic-Indic, full-width digits, a 3 read as З; no Markdown
     written = written or letter_date(text or "")
     letter_day = date.fromisoformat(written) if written else None  # (of the whole letter, also on its second page)
     text = without_log_lines(text or "")  # a timestamp in a log is no date to act on
@@ -1529,8 +1529,8 @@ INLINE_DATE_LINES = 30
 
 def letter_date_line(text: str) -> Optional[Tuple[str, str]]:
     """(the date the letter was written, ISO; the line it was read from): "Datum: 05.11.2026", "Date: 11/05/2026",
-    or the place and date under the letterhead ("Rheinstadt, 03.11.2026", "Paris, le 3 novembre 2026")."""
-    text = plain_markup(normalize_digits(text))
+    or the place and date under the letterhead ("Rheinstadt, 03.11.2026", "Paris, le 3 novembre 2026", "м. Київ, 3 лютого 2027 р.")."""
+    text = plain_markup(cyrillic_digits.ze_as_three(normalize_digits(text)))
     order = date_order(text)
     for m in LETTER_DATE_LINE.finditer(text):
         d = _first_date(m.group("rest"), order)
