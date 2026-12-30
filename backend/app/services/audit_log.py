@@ -15,7 +15,7 @@ from app.db.session import SessionLocal
 logger = logging.getLogger(__name__)
 
 EVENTS = ("document_added", "document_deleted", "web_task_run", "tool_used", "settings_changed", "export",
-          "grant_changed", "web_research")
+          "grant_changed", "web_research", "routine_run", "routine_changed", "all_paused")
 ACTORS = ("user", "ai")
 # what the page itself may report (things the engine does not see: the look of the app, a chat saved as a file)
 PAGE_EVENTS = ("settings_changed", "export", "grant_changed")

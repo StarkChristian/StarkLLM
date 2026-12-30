@@ -8,6 +8,7 @@ from app.api import (
     voice_live, ui_language, temporary_chat, photo_quality,
     action_cards, answer_reports, translate, document_pages,
     audit,
+    routines,
 )
 
 api_router = APIRouter()
@@ -65,3 +66,4 @@ api_router.include_router(engine_proof.router, prefix="/engine", tags=["engine"]
 api_router.include_router(translate.router, prefix="/translate", tags=["translate"])
 api_router.include_router(photo_quality.router, prefix="/photo-quality", tags=["documents"])
 api_router.include_router(audit.router, prefix="/audit", tags=["activity log"])
+api_router.include_router(routines.router, prefix="/routines", tags=["routines"])

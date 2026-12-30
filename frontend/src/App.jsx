@@ -15,6 +15,7 @@ import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastP
 import Sidebar from './components/Sidebar';
 import ChatArea from './components/ChatArea';
 import SideQuestion from './components/SideQuestion';
+import RoutineRunner from './components/RoutineRunner';
 import InputBar from './components/InputBar';
 import LoginSignup from './components/LoginSignup';
 import { renewSession } from './utils/renewSession';
@@ -1905,6 +1906,7 @@ export default function App() {
       <PrivacyBar token={token} level={privacyLevel} helpTopic={pageHelp} helpLabel={pageHelpLabel} />
       <EngineRestartLine />
       {photoCoach.dialog}
+      <RoutineRunner token={token} workspaceId={activeWorkspace?.id} onOpenDocument={activeWorkspace ? () => setShowDocManager(true) : null} />
       <div style={{ flex: 1, display: 'flex', minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
       <ErrorBoundary>
         {activeView === 'dashboard' && (
