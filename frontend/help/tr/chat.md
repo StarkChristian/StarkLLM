@@ -23,7 +23,7 @@ Bir yanıttaki tarihler ve haftanın günleri denetlenir: yapay zekâ modeli yan
 
 Belgeleriniz arasında bir sözleşme mi var? O zaman “En geç ne zamana kadar iptal edebilirim?” diye sorabilirsiniz. Sözleşme, bitiminden belirli bir süre önce bildirim istiyorsa StarkLLM bugünden değil, sözleşmedeki bitiş tarihinden geriye doğru sayar. Sözleşmede açık bir bitiş tarihi yoksa StarkLLM bir gün hesaplamaz: lütfen sözleşmeye kendiniz bakın.
 
-Bir yanıt aynı günü hem İran takvimine hem de miladi takvime göre yazıyor ve ikisi birbirini tutmuyorsa, İran takvimindeki tarih mesajlarınızda veya belgelerinizde geçiyorsa StarkLLM miladi tarihi çıkarır. İran takvimindeki tarihi hiçbir zaman değiştirmez.
+Bir yanıt bir günü hem İran takvimine hem miladi takvime göre yazıyorsa, ikisi aynı gündür. Miladi gün belgelerinizden, mesajınızdan veya StarkLLM'in bu soru için hesapladığı bir tarihten geliyorsa, yanındaki İran takvimi günü ona karşılık gelen gündür; miladi tarih olduğu gibi kalır. İran takvimindeki gün mesajlarınızdan veya belgelerinizden geliyor ve yanındaki miladi gün başka bir günse, StarkLLM miladi tarihi çıkarır.
 
 StarkLLM tarihleri kendisi hesaplar, bu işi yapay zekâ modeline bırakmaz: iki tarih arasındaki günler, bir tarihe kalan günler, "teslim alındıktan sonraki 14 gün içinde" gibi bir süre, iş günleri ve İran takvimindeki tarihler. Resmî tatilleri bilmez, bu yüzden onlar iş günü sayılır. Lütfen önemli bir tarihi mektupla karşılaştırarak kontrol edin.
 
@@ -89,5 +89,30 @@ Yan soru, sohbeti değiştirmeden tek bir bölüm hakkında soru sormanızı sa�
 3. Kısa bir soru yazın ve `Enter` tuşuna basın.
 
 Soru, bu bilgisayarda seçilen metne ve ekrandaki sohbete göre yanıtlanır; belgelerinizde yeniden arama yapılmaz. Yan sorular sohbetle birlikte saklanır ve StarkLLM bir sonraki mesajınızla bunlardan haberdar olur. Paneli kapatmak için `Esc` tuşuna basın.
+
+## Geçici sohbet {#temporary}
+
+Hiçbir şeyin saklanmaması gereken bir soru için, örneğin borçlar veya sağlık hakkında, geçici sohbet kullanın.
+
+1. Henüz boş olan yeni bir sohbet açın. Bir çalışma alanının boş başlangıç sayfası da olur: yeni bir geçici sohbet açar.
+2. **Geçici sohbet** seçeneğini açın. İpucu şöyle der: “Kaydedilmeyen ve kapatıldığında kaybolan bir sohbet için açın.”
+3. Sorularınızı sorun. Sohbetin üstündeki not şöyle der: “Geçici sohbet: kaydedilmez, hatırlanmaz. Kapatıldığında kaybolur.”
+
+İlk sorudan önce seçin: bir kez sorduktan sonra sohbet olduğu gibi kalır. Geçici sohbet sohbet listesinde, aramada, gösterge panelinde ve **Önceki sohbetlere bak** içinde görünmez. Belleği ne okur ne yazar; **Bunu hatırla** sunulmaz.
+
+Kapattığınızda (başka bir sohbet açmak, **+** düğmesine basmak, çalışma alanını değiştirmek, pencereyi kapatmak veya yenilemek) sohbet, mesajları ve yan soruları kalıcı olarak silinir; yazıp göndermediğiniz metin de silinir. **Çöp kutusu**na gitmez. Pencere ani kapatıldıysa sohbet StarkLLM'in sonraki açılışında silinir.
+
+Sohbet açıkken mesajları bu bilgisayarda yalnızca StarkLLM yanıt verebilsin diye durur; yedekler hiçbir zaman geçici sohbet içermez. Geçici bir sohbetten başlattığınız web görevi tarayıcı penceresinin geçmişinde sayfa bırakmaz ve sohbeti kapatmak görevi bitirir.
+
+## Bir sohbette geri gitmek {#rewind}
+
+Her sorunun ve her tam yanıtın altında, “Geri dön veya buradan yeni bir sohbet başlat” adlı, iki seçenekli bir menü vardır.
+
+- **Buraya kadar geri dön**: sonraki mesajlar sohbetten çıkar. Bir soruda soru da gider ve metni, değiştirebilmeniz için mesaj kutusuna geri gelir. Hiçbir şey kaybolmaz: kaldırılan mesajlar ayrı bir sohbet olarak **Çöp kutusu** içine taşınır.
+- **Buradan yeni sohbet**: aynı çalışma alanında ve klasörde yeni bir sohbet; buraya kadarki mesajların kaynaklarıyla birlikte kopyaları ve aralarındaki yan sorular ile sabitlenen mesajlar da olur. Başlığı “… (kopya)” olur. Eski sohbet olduğu gibi kalır.
+
+Geri gittikten sonra sohbet “Burada bazı mesajlar kaldırıldı. Çöp kutusundalar.” notunu **Geri getir** düğmesiyle gösterir. Bu arada yeni bir şey sorduysanız not şöyle der: “Sohbet o zamandan beri devam etti. Kaldırılan mesajlar çöp kutusunda.” O zaman onları **Çöp kutusu** içinden ayrı bir sohbet olarak geri yükleyebilir veya kalıcı olarak silebilirsiniz.
+
+Kaldırılan mesajlara ait olanlar (yan sorular, sabitlenen mesajlar, belleğe öneriler) onlarla gider ve onlarla geri gelir. **Önceki sohbetlere bak** kaldırılan kısmı asla bulmaz.
 
 > **Not:** Yanıtlar yapay zekâ tarafından oluşturulur ve hata içerebilir. Önemli ayrıntıları özgün belgeden kontrol edin.

@@ -92,7 +92,8 @@ class MemoryExtras:
         return items[:CARD_MAX], len(items)
 
     # ------------------------------------------------------------------------------------------------ writing
-    def replace_memory(self, scopes, suggestion_id: str, old_id: str, content: Optional[str] = None) -> Optional[dict]:
+    def replace_memory(self, scopes, suggestion_id: str, old_id: str, content: Optional[str] = None,
+                       secret_ok: bool = False) -> Optional[dict]:
         """The user answers "Replace the old one?" with Replace: the suggestion becomes memory in the place of the old
         fact (same scope, same pin); the old fact is kept as "earlier" with valid_to = now. Nothing is deleted."""
         ms = _ms()
@@ -102,7 +103,7 @@ class MemoryExtras:
         row = self._row(scopes[0], suggestion_id)
         if row is None or row["entry"]["status"] != ms.STATUS_SUGGESTED:
             return None
-        new = self.accept_suggestion(scopes[0], suggestion_id, content=content)
+        new = self.accept_suggestion(scopes[0], suggestion_id, content=content, secret_ok=secret_ok)
         if new is None:
             return None
         coll = self.memory_collection

@@ -53,6 +53,20 @@ def test_the_users_choice_wins_both_ways(api):
                           json={"recall": True}).json()["memory"] is False
 
 
+def test_remember_this_keeps_the_fact_while_memory_is_off_and_does_not_turn_it_on(api):
+    """The dialog says the fact is kept and used by no answer until memory is on (RememberThis.jsx, rememberPlan)."""
+    ws = _new_workspace(api, "Kept while off")
+    saved = api.client.post(f"/api/v1/chat/memory/{ws}", headers=api.me["headers"], json={"content": "I am a vegetarian."})
+    assert saved.status_code == 200, saved.text
+    listed = api.client.get(f"/api/v1/chat/memory/{ws}", headers=api.me["headers"]).json()
+    entries = listed if isinstance(listed, list) else listed.get("memories", listed.get("items", []))
+    assert any(e.get("content") == "I am a vegetarian." for e in entries)
+    assert _settings(api, ws)["memory"] is False, "saving a fact never switches memory on"
+    # the dialog's offer, when ticked: the switch first, then the fact
+    on = api.client.put(f"/api/v1/chat/memory/{ws}/settings", headers=api.me["headers"], json={"memory": True})
+    assert on.status_code == 200 and on.json()["memory"] is True
+
+
 def test_off_by_default_also_stops_suggestions_and_the_end_of_chat_card(api):
     ws = _new_workspace(api)
     db = SessionLocal()
@@ -92,6 +106,40 @@ def test_the_column_is_added_with_on_for_workspaces_that_exist_and_off_for_new_o
         user = session.get(models.User, 1)
         assert chat_recall.settings_for(user, 1)["memory"] is True
         assert chat_recall.settings_for(user, new.id)["memory"] is False
+    finally:
+        session.close()
+        engine.dispose()
+
+
+def test_the_one_time_step_runs_once_and_the_later_choice_wins(tmp_path):
+    """design 10: the step runs once; a second start neither adds the column again nor sets a workspace back on, and
+    what the account chose after the step stays chosen."""
+    engine = create_engine(f"sqlite:///{tmp_path / 'twice.db'}")
+    Base.metadata.create_all(bind=engine)
+    with engine.begin() as conn:
+        conn.execute(text("INSERT INTO users (id, username, hashed_password) VALUES (1, 'old', 'x')"))
+        conn.execute(text("INSERT INTO workspaces (id, user_id, name, shared, memory_on_by_default) VALUES (1, 1, 'Home', 0, 0)"))
+        conn.execute(text("ALTER TABLE workspaces DROP COLUMN memory_on_by_default"))
+    assert "workspaces.memory_on_by_default" in ensure_schema(engine, tries=1)
+    session = sessionmaker(bind=engine)()
+    try:
+        new = models.Workspace(user_id=1, name="New")
+        session.add(new)
+        session.commit()
+        new_id = new.id
+        user = session.get(models.User, 1)
+        chat_recall.save(session, user, 1, {"memory": False})      # the account turns the old workspace off
+        chat_recall.save(session, user, new_id, {"memory": True})  # and the new one on
+    finally:
+        session.close()
+    assert "workspaces.memory_on_by_default" not in ensure_schema(engine, tries=1), "the step does not run again"
+    session = sessionmaker(bind=engine)()
+    try:
+        assert session.get(models.Workspace, 1).memory_on_by_default == 1
+        assert session.get(models.Workspace, new_id).memory_on_by_default == 0, "a second start sets nothing back on"
+        user = session.get(models.User, 1)
+        assert chat_recall.settings_for(user, 1)["memory"] is False
+        assert chat_recall.settings_for(user, new_id)["memory"] is True
     finally:
         session.close()
         engine.dispose()
