@@ -147,9 +147,35 @@ def test_normal_answer_has_no_status_note_and_one_request(monkeypatch, quick):
     assert statuses == [] and len(seen) == 1
 
 
+class Notes(list):
+    """The notes the page gets; `given` is set with the first one."""
+
+    def __init__(self):
+        super().__init__()
+        self.given = threading.Event()
+
+    def append(self, status):
+        super().append(status)
+        self.given.set()
+
+
+class AfterTheNote(FakeResponse):
+    """A model that writes its first word only after the page got the loading note (no race with the clock)."""
+
+    def __init__(self, lines, note):
+        super().__init__(lines)
+        self._note = note
+
+    def iter_lines(self):
+        self._note.wait(30)
+        yield from self._lines
+
+
 def test_slow_first_word_shows_the_loading_note_and_waits(monkeypatch, quick):
-    statuses, seen = [], []
-    assert _stream(monkeypatch, [FakeResponse(ANSWER, hang=0.2)], statuses, seen) == "PONG"
+    # a hard limit far beyond the wait: on a slow test machine a fixed 0.2 s against 0.4 s could reach the limit
+    monkeypatch.setattr(settings, "FIRST_TOKEN_TIMEOUT_SECONDS", 60)
+    statuses, seen = Notes(), []
+    assert _stream(monkeypatch, [AfterTheNote(ANSWER, statuses.given)], statuses, seen) == "PONG"
     assert statuses and set(statuses) == {L.MODEL_LOADING}
     assert len(seen) == 1  # within the hard limit: no second request
 

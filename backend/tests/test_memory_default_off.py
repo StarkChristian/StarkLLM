@@ -109,3 +109,37 @@ def test_the_column_is_added_with_on_for_workspaces_that_exist_and_off_for_new_o
     finally:
         session.close()
         engine.dispose()
+
+
+def test_the_one_time_step_runs_once_and_the_later_choice_wins(tmp_path):
+    """design 10: the step runs once; a second start neither adds the column again nor sets a workspace back on, and
+    what the account chose after the step stays chosen."""
+    engine = create_engine(f"sqlite:///{tmp_path / 'twice.db'}")
+    Base.metadata.create_all(bind=engine)
+    with engine.begin() as conn:
+        conn.execute(text("INSERT INTO users (id, username, hashed_password) VALUES (1, 'old', 'x')"))
+        conn.execute(text("INSERT INTO workspaces (id, user_id, name, shared, memory_on_by_default) VALUES (1, 1, 'Home', 0, 0)"))
+        conn.execute(text("ALTER TABLE workspaces DROP COLUMN memory_on_by_default"))
+    assert "workspaces.memory_on_by_default" in ensure_schema(engine, tries=1)
+    session = sessionmaker(bind=engine)()
+    try:
+        new = models.Workspace(user_id=1, name="New")
+        session.add(new)
+        session.commit()
+        new_id = new.id
+        user = session.get(models.User, 1)
+        chat_recall.save(session, user, 1, {"memory": False})      # the account turns the old workspace off
+        chat_recall.save(session, user, new_id, {"memory": True})  # and the new one on
+    finally:
+        session.close()
+    assert "workspaces.memory_on_by_default" not in ensure_schema(engine, tries=1), "the step does not run again"
+    session = sessionmaker(bind=engine)()
+    try:
+        assert session.get(models.Workspace, 1).memory_on_by_default == 1
+        assert session.get(models.Workspace, new_id).memory_on_by_default == 0, "a second start sets nothing back on"
+        user = session.get(models.User, 1)
+        assert chat_recall.settings_for(user, 1)["memory"] is False
+        assert chat_recall.settings_for(user, new_id)["memory"] is True
+    finally:
+        session.close()
+        engine.dispose()

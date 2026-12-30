@@ -11,6 +11,8 @@
 .step { font-weight: 600; }
 .heard { unicode-bidi: isolate; overflow-wrap: anywhere; }
 .note { color: var(--text-secondary, inherit); }
+.note:empty { margin: 0; }
+.optionHint { color: var(--text-secondary, inherit); }
 .close { padding: 4px; border: 0; background: transparent; color: var(--text-secondary, inherit); cursor: pointer; }
 .options { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; }
 .options label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
@@ -20,7 +22,9 @@
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
 .notice { margin: 0 0 4px; font-weight: 600; }
 .badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   margin-block-end: 4px;
   padding-block: 1px;
   padding-inline: 8px;
@@ -29,9 +33,12 @@
   font-size: 0.85em;
 }
 
-/* "Microphone on", beside the voice mark: shown exactly while the microphone listens over the voice */
+/* "Microphone on", beside the voice mark: shown exactly while the microphone listens over the voice. Each mark has
+   its own picture (a speaker, a microphone), so the two are told apart without reading them. */
 .mic {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   margin-block-end: 4px;
   margin-inline-start: 6px;
   padding-block: 1px;
@@ -41,3 +48,9 @@
   font-size: 0.85em;
   font-weight: 600;
 }
+/* the written-down text before it is sent: "Send" (with "Always confirm before sending") and "Cancel" */
+.check { display: flex; gap: 8px; margin-top: 6px; }
+.check button { padding: 4px 12px; border-radius: 8px; border: 1px solid var(--accent, #8c14fc); min-height: 36px; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+.check .checkCancel { font-weight: 500; }
+.check .checkSend { background: var(--accent, #8c14fc); border-color: transparent; color: var(--on-accent, #fff); font-weight: 600; }
+.check button:focus-visible { outline: 2px solid var(--accent, #8c14fc); outline-offset: 2px; }
