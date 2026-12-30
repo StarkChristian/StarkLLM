@@ -9,6 +9,8 @@ uploads the letters, waits until they are read and asks the questions of --only;
     restart of the engine (does a missing date come back by itself, or only after a restart?);
   - per answer the passages it was given (X-Eval-Retrieved of the eval build).
 --sequential uploads one letter and waits until it is read before the next one (the scenario run uploads all first).
+--cold unloads the chat model from Ollama before every question (keep_alive 0, then waits until /api/ps no longer lists
+it), so no answer starts from what an earlier request left in Ollama's prompt cache (A/A 3: warm against cold cache).
 
 Output: --out (the report of scenarios/run.py with the trace added).
 """
@@ -71,6 +73,21 @@ def chat(api, body):
     return data, json.loads(urllib.parse.unquote(retrieved)) if retrieved else None
 
 
+def unload(ollama, model, timeout=120):
+    """Ollama drops the model and its prompt cache now; True once /api/ps no longer lists it."""
+    req = urllib.request.Request(ollama + "/api/generate", data=json.dumps({"model": model, "keep_alive": 0}).encode(),
+                                 headers={"Content-Type": "application/json"}, method="POST")
+    urllib.request.urlopen(req, timeout=60).read()
+    end = time.time() + timeout
+    while time.time() < end:
+        ps = json.loads(urllib.request.urlopen(ollama + "/api/ps", timeout=10).read() or b"{}")
+        if not any((m.get("name") or m.get("model") or "").split(":latest")[0] == model.split(":latest")[0]
+                   for m in ps.get("models") or []):
+            return True
+        time.sleep(1)
+    return False
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--api", default="http://127.0.0.1:8000")
@@ -83,11 +100,13 @@ def main():
     ap.add_argument("--pause", type=int, default=120)
     ap.add_argument("--no-fresh", action="store_true",
                     help="send fresh_document_ids: [] as the desktop page does (no upload shown in the chat)")
+    ap.add_argument("--cold", action="store_true", help="unload the chat model before every question (cold cache)")
+    ap.add_argument("--ollama", default="http://127.0.0.1:11434")
     ap.add_argument("--repeat", default="",
                     help="after the questions, these question ids again, each in a new chat, in this order")
     a = ap.parse_args()
     api = Api(a.api, a.secret)
-    report = {"model": a.model, "sequential": a.sequential, "started": time.strftime("%Y-%m-%d %H:%M:%S"),
+    report = {"model": a.model, "sequential": a.sequential, "cold": a.cold, "unload_failed": 0, "started": time.strftime("%Y-%m-%d %H:%M:%S"),
               "uploads": [], "documents": [], "home": {}, "chunks": {}, "answers": []}
     out = Path(a.out)
 
@@ -119,6 +138,13 @@ def main():
             body["chat_id"] = chat_id
         if a.no_fresh:
             body["fresh_document_ids"] = []
+        if a.cold:
+            try:
+                ok = unload(a.ollama, a.model)
+            except Exception as e:
+                print(f"unload: {e}", flush=True)
+                ok = False
+            report["unload_failed"] += 0 if ok else 1
         t = time.time()
         try:
             r, retrieved = chat(api, body)

@@ -1,19 +1,19 @@
-name: Second A/A of the scenario run, the model's repeatability (CPU)
+name: Third A/A of the scenario run, warm against cold prompt cache (CPU)
 
-# The first A/A (run 52619406855) found the index bit-identical in every start, the home's dates moved by the date only,
-# and two causes of other answers: the passages of a question asked within 10 minutes of the upload (the uploads of the
-# last 10 minutes count as the letters of the question when the client sends no fresh_document_ids), and other words of
-# the model for the same passages. Here, the same main (MAIN_REF, eval build, the date fixed for the job) three times in
-# one job: s1 and s2 send fresh_document_ids [] as the desktop page does, "phone" sends none as the phone apps do. After
-# the questions, each start asks tax-amount three times, rent-notice, and tax-amount again, each in a new chat: equal
-# words for equal passages, or not. The engine logs at INFO, and its lines of the retrieval plan, the one-letter choice
-# and the no-good-source check are kept. Nothing is secret: the engine key is made in the job and thrown away. Only on
-# this eval branch.
+# The second A/A (run 52703073284) found the passages equal in every start (date fixed, the desktop page's empty upload
+# list), but other words of the model for equal passages, inside one engine too: the same question asked again in a new
+# chat often gave another answer, and two identical questions back to back mostly the same one. Ollama's prompt cache
+# is the suspect. Here, the same main (MAIN_REF, eval build, date fixed) three times in one job, all with the empty
+# upload list: "warm" as before, "cold" and "cold2" unload the chat model before every question
+# (eval/tools/scenario_trace.py --cold), so every answer starts with an empty cache. Measured: equal answers between
+# cold and cold2 and between the repeats inside one start (repeatability), and the share of passed questions, warm
+# against cold (does the cache change how often the answer is right?). All questions (parts 1/2 and 2/2). Nothing is
+# secret: the engine key is made in the job and thrown away. Only on this eval branch.
 
 on:
   push:
-    branches: ['eval/lineb-scenarios-aa2']
-    paths: ['.github/workflows/eval-aa2-scenarios-cpu.yml']
+    branches: ['eval/lineb-aa3']
+    paths: ['.github/workflows/eval-aa3-scenarios-cpu.yml']
   workflow_dispatch:
 
 permissions:
@@ -25,19 +25,19 @@ concurrency:
 
 env:
   MAIN_REF: a91f67d6fbf7c165f4c13d83e523d2805e5de1db
-  ARMS: s1 s2 phone
+  ARMS: warm cold cold2
 
 jobs:
   scenarios:
-    name: scenarios ${{ matrix.model }} part ${{ matrix.part }} A/A s1 s2 phone
+    name: scenarios ${{ matrix.model }} part ${{ matrix.part }} A/A warm cold cold2
     runs-on: ubuntu-latest
     timeout-minutes: 355
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 4
       matrix:
         model: ['qwen2.5:1.5b', 'gemma3:4b']
-        part: ['1/2']
+        part: ['1/2', '2/2']
     env:
       MODEL: ${{ matrix.model }}
     steps:
@@ -77,7 +77,7 @@ jobs:
           ARM_RUN: >-
             cd kit/backend &&
             python3 "$GITHUB_WORKSPACE/eval/tools/scenario_trace.py" --api "$API" --secret "$STARKLLM_EVAL_SECRET" --model "$MODEL"
-            --docs "$GITHUB_WORKSPACE/scenario-docs" --only "$ONLY" $([ "$ARM" = phone ] || echo --no-fresh)
+            --docs "$GITHUB_WORKSPACE/scenario-docs" --only "$ONLY" --no-fresh $(case "$ARM" in cold*) echo --cold;; esac)
             --repeat tax-amount,tax-amount,tax-amount,rent-notice,tax-amount
             --out "$GITHUB_WORKSPACE/scenario-runs/$PART_TAG-arm$ARM.json" 2>&1 | tee "$GITHUB_WORKSPACE/scenario-runs/$PART_TAG-arm$ARM.log";
             exit "${PIPESTATUS[0]}"
@@ -86,7 +86,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: aa2-scenarios-${{ env.PART_TAG }}
+          name: aa3-scenarios-${{ env.PART_TAG }}
           path: scenario-runs/
           if-no-files-found: ignore
           retention-days: 14
