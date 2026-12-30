@@ -1,7 +1,7 @@
 ---
 title: Sprechen
 summary: Sprechen Sie mit StarkLLM und hören Sie die Antwort. Die Stimme ist eine Computerstimme und läuft auf Ihrem Computer.
-keywords: sprechen, Stimme, Mikrofon, vorlesen, Antwort vorlesen, Computerstimme, unterbrechen, tippen, Leertaste, Senden, wenn ich aufhöre zu sprechen, freihändig
+keywords: sprechen, Stimme, Mikrofon, vorlesen, Antwort vorlesen, Computerstimme, unterbrechen, tippen, Leertaste, Senden, wenn ich aufhöre zu sprechen, freihändig, den Rest vorlesen
 ---
 
 Mit **Sprechen** reden Sie mit StarkLLM und hören die Antwort. Sie sagen, was Sie möchten, StarkLLM schreibt es auf, antwortet im Chat und liest die Antwort vor, während sie geschrieben wird. Das Gespräch wird gespeichert wie ein getippter Chat.
@@ -54,3 +54,26 @@ Diese Hinweise lassen sich nicht ausschalten.
 - Die Worte, die Sie gesagt haben, stehen als Text im Chat, wie eine getippte Nachricht. Sie gehen dorthin, wohin eine getippte Nachricht ginge: zum gewählten Modell und, wenn Sie in den Einstellungen einen Cloud-Anbieter gewählt haben, zu diesem Dienst. Ein Hinweis sagt, zu welchem. Ist die **Websuche** an, geht die Frage an den Suchdienst; bei einer Web-Aufgabe oder verbundenen Werkzeugen kann sie auch deren Websites und Werkzeuge erreichen. Das Feld nennt jeden dieser Orte.
 - Wenn das Sprachmodell in Ihrer Sprache viele Fehler macht, sagt das Feld es; beim [Diktieren](help:chat#dictation) steht, wie Sie ein besseres bekommen. Gibt es für Ihre Sprache noch keine Stimme, wird die Antwort nur geschrieben.
 - Das Sprachmodell und die Stimme werden nur heruntergeladen, wenn Sie zustimmen, und jede Datei wird vor der Verwendung geprüft.
+
+## So wird die Antwort vorgelesen {#reading}
+
+StarkLLM liest dieselbe Antwort vor, die im Chat steht. Sie wird nicht gekürzt, und das KI-Modell formuliert sie nicht neu. Die Antwort, die Sie hören, hat also dieselben Angaben wie die Antwort, die Sie sehen.
+
+- Beträge, Daten, Aktenzeichen und Telefonnummern werden genau so vorgelesen, wie sie in der Antwort stehen.
+- Eine Kontonummer (IBAN) wird in Vierergruppen vorgelesen, damit Sie sie mitschreiben können.
+- Eine Tabelle wird Zeile für Zeile vorgelesen: zuerst die erste Spalte, dann jeder Wert mit dem Namen seiner Spalte.
+- Listen werden als Sätze vorgelesen, die Formatierungszeichen fallen weg.
+- Links und Programmcode werden nicht vorgelesen. Sie bleiben im Chat.
+
+Eine lange Antwort wird bis zu einer guten Stelle vorgelesen. Dann fragt StarkLLM **Soll ich den Rest vorlesen?**, und im Bereich steht **Den Rest vorlesen**. Drücken Sie darauf, um den Rest der Antwort zu hören. Für eine andere Frage halten Sie stattdessen die Schaltfläche gedrückt. Die ganze Antwort steht immer im Chat.
+
+StarkLLM nutzt seine eigene Stimme für die Sprache der Antwort, wenn sie auf diesem Computer ist, sonst die Stimme des Computers. Gibt es keine Stimme für diese Sprache, bleibt die Antwort geschrieben, und der Bereich sagt das. Stimmen fügen Sie unter **Einstellungen** > **Aussehen und Sprache** > **Sprachen** hinzu.
+
+## Wenn etwas nicht klappt {#problems}
+
+- Der Bereich sagt, dass StarkLLM das Mikrofon nicht verwenden darf: Erlauben Sie das Mikrofon für StarkLLM in den Windows-Einstellungen (Datenschutz > Mikrofon) oder in den Systemeinstellungen des Macs (Datenschutz & Sicherheit > Mikrofon).
+- Es wurde kein Mikrofon gefunden: Schließen Sie ein Mikrofon an und versuchen Sie es noch einmal.
+- Es war nichts zu hören: Sprechen Sie etwas näher am Mikrofon.
+- Das Sprachmodell ist noch nicht auf diesem Computer: Es wird einmal geladen, wenn Sie zum ersten Mal sprechen, während StarkLLM online gehen darf.
+- Eine Antwort wird noch geschrieben: Warten Sie, bis sie fertig ist, und fragen Sie dann noch einmal.
+- Es kam keine Antwort: Bitte versuchen Sie es noch einmal.
