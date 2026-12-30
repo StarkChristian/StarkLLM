@@ -1,4 +1,4 @@
-import React, { useState, useRef, useLayoutEffect } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import styles from './InputBar.module.css';
 import { Mic, Send, Square, Loader, Settings, Cloud, Compass, TerminalSquare, ImagePlus, Columns2, X, Globe, Database, AudioLines } from 'lucide-react';
 import PromptTemplateModal from './PromptTemplateModal';
@@ -23,12 +23,26 @@ import { workingText } from '../utils/dictation';
 import useDictation from '../hooks/useDictation';
 import useTalkMode from '../hooks/useTalkMode';
 import TalkPanel from './TalkPanel';
+import { isTalkKey, shortcutText } from '../utils/shortcuts';
+import { currentProvider } from '../utils/cloud';
 
-export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, cloudModel = false, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings, messages = [] }) {
+export default function InputBar({ onSendImage, imageFollowUp = '', imageFollowUpCloud = '', onClearImageFollowUp, compareModel, compareCloud = false, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, cloudModel = false, modelUnsure = false, placePending = false, compareUnsure = false, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, chatId, onOpenKbSettings, messages = [] }) {
   const toast = useToast();
   // Talk mode: speak and hear the answer (TalkPanel.jsx)
   const [talking, setTalking] = useState(false);
-  const talk = useTalkMode({ token, workspaceId: activeWorkspace?.id, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast });
+  // where else the words of a spoken question can go in this chat, for Talk's notice (utils/aiNotice.js)
+  const reach = {
+    // where the engine says the comparison model runs (a cloud model can have another name); App.jsx compares only with Ollama
+    compareCloud: Boolean(compareModel) && Boolean(compareCloud) && currentProvider() === 'ollama',
+    // the engine cannot tell where the chat's model runs (Ollama at a host that is neither here nor a known service)
+    modelUnsure: Boolean(modelUnsure) && currentProvider() === 'ollama',
+    placePending: Boolean(placePending) && currentProvider() === 'ollama',   // the engine has not said it yet
+    compareUnsure: Boolean(compareModel) && Boolean(compareUnsure) && currentProvider() === 'ollama',
+    imageCloudHost: imageFollowUp ? imageFollowUpCloud || null : null,
+    webSearch: Boolean(useWebSearch) && !offline,
+    webTask: Boolean(useWebTask) && Boolean(webTaskAvailable) && !offline,
+  };
+  const talk = useTalkMode({ token, workspaceId: activeWorkspace?.id, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast, cloudModel, reach });
   const terminalOff = terminalToggle(privacyLevel, t); // Confidential: the terminal chip is off, with the reason
   // what is typed and the image of the next question, kept per chat until it is sent (utils/drafts.js); the image
   // (docs/roadmap-2026-12.md, R2): { file, url }, pasted or chosen with the image button
@@ -56,6 +70,28 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   const textareaRef = useRef(null);
   const { isRecording, isTranscribing, duration: recordingDuration, toggleRecording, cancelRecording, dictationSent, lookForModel, live: liveWords, notes: dictationNotes } =
     useDictation({ token, workspaceId: activeWorkspace?.id, chat: draftKey(activeWorkspace?.id, chatId), textNow, setText, textareaRef });
+  // Ctrl+Shift+Space opens Talk mode from anywhere on the page; when it is open, the hold button gets the focus again
+  // (docs/design/live-voice.md section 10). Not while a dialog is open.
+  const [talkFocus, setTalkFocus] = useState(0);
+  // closing Talk gives the focus back to what had it before (the Talk button, or the place of the shortcut)
+  const talkReturn = useRef(null);
+  const closeTalk = () => {
+    setTalking(false);
+    const back = talkReturn.current;
+    setTimeout(() => { if (back && back.isConnected && document.activeElement === document.body) back.focus(); }, 0);
+  };
+  useEffect(() => {
+    const onKey = (e) => {
+      if (!isTalkKey(e) || document.querySelector('[aria-modal="true"]')) return;
+      e.preventDefault();
+      if (talking) { setTalkFocus((n) => n + 1); return; }
+      talkReturn.current = document.activeElement;
+      if (isRecording || isTranscribing) cancelRecording();    // one microphone at a time
+      setTalking(true);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [talking, isRecording, isTranscribing]); // eslint-disable-line react-hooks/exhaustive-deps
   // more than one line in the message box: the pill shape softens to rounded corners
   const [multiline, setMultiline] = useState(false);
 
@@ -251,7 +287,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
 
   return (
     <div className={styles.container}>
-      {talking && <TalkPanel talk={talk} onClose={() => setTalking(false)} />}
+      {talking && <TalkPanel talk={talk} focusAsk={talkFocus} onClose={closeTalk} />}
       {cloudHost && (
         <div className={styles.aboveBox}>
           <button
@@ -416,9 +452,10 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           <div className={styles.actions}>
             <HintButton
               className={`${styles.iconBtn} ${talking ? styles.recordingBtn : ''}`}
-              onClick={() => { if (!talking && (isRecording || isTranscribing)) cancelRecording(); setTalking(!talking); }}   // one microphone at a time
+              onClick={(e) => { if (talking) { closeTalk(); return; } if (isRecording || isTranscribing) cancelRecording(); talkReturn.current = e.currentTarget; setTalking(true); }}   // one microphone at a time
               aria-expanded={talking}
               name={t('Talk')}
+              shortcut={shortcutText(t('Ctrl+Shift+Space'))}
               text={t('Talk with StarkLLM: hold a button and speak, and hear the answer. Your voice stays on this computer.')}
             >
               <AudioLines size={22} />

@@ -48,6 +48,7 @@ In the message box:
 - `Enter`: send the message
 - `Shift+Enter` or `Ctrl+Enter`: start a new line
 - `Ctrl+Z`: undo typing
+- `Ctrl+Shift+Space`: open **Talk**; if it is open, the focus goes back to its button
 
 In **Search everything…**:
 
