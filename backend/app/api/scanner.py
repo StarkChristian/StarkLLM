@@ -1,10 +1,14 @@
-"""Scanners on the home network (eSCL): find them, save one, see what it can do and whether it is ready
-(docs/design/eyes.md, 1.5). Scanning itself (pages, one PDF into the inbox) comes with the scan sessions.
+"""Scanners on the home network (eSCL): find them, save one, see what it can do and whether it is ready, and scan
+letters into a workspace's inbox (docs/design/eyes.md, 1.5): a session holds the pages until "Add" makes one PDF of
+them, which is stored and read like an upload.
 
 Everyone signed in may look and search; saving or forgetting a scanner is for the administrator of this StarkLLM (the
 scanner is shared by all accounts of this installation, like the reading languages)."""
 import logging
-from typing import Optional
+import os
+import re
+import time
+from typing import Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -13,7 +17,8 @@ from app.api.auth import get_current_user
 from app.api.system import admin_only
 from app.core import netguard
 from app.db import models
-from app.services import escl_client, escl_discovery
+from app.db.session import get_db
+from app.services import escl_client, escl_discovery, household, scan_session, vault
 from app.services.escl_client import Scanner, ScannerError
 
 router = APIRouter()
@@ -115,3 +120,112 @@ def device_status(scanner_id: str, current_user: models.User = Depends(get_curre
     if scanner.fingerprint and not item.get("fingerprint"):
         escl_discovery.update_fingerprint(scanner_id, scanner.fingerprint)
     return {"scanner": _public(item), "abilities": _summary(caps), "status": state}
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# scanning
+# ---------------------------------------------------------------------------------------------------------------
+class StartSession(BaseModel):
+    scanner_id: str = Field(min_length=1, max_length=32)
+    workspace_id: int
+    source: str = "Platen"
+    color: str = "Grayscale8"
+    dpi: int = 300
+    paper: str = "A4"
+    duplex: bool = False
+
+
+class EditSession(BaseModel):
+    order: Optional[List[str]] = Field(default=None, max_length=scan_session.MAX_PAGES)
+    rotate: Optional[Dict[str, int]] = None
+    remove: Optional[List[str]] = Field(default=None, max_length=scan_session.MAX_PAGES)
+
+
+class FinishSession(BaseModel):
+    name: Optional[str] = Field(default=None, max_length=200)
+
+
+def _visible_workspace(db, user: models.User, workspace_id: int) -> None:
+    ws = db.query(models.Workspace).filter(models.Workspace.id == workspace_id, household.ws_visible(user.id)).first()
+    if ws is None:
+        raise HTTPException(status_code=404, detail="Workspace not found")
+
+
+def _session(session_id: str, user: models.User) -> scan_session.Session:
+    s = scan_session.get(session_id, user.id)
+    if s is None:
+        raise HTTPException(status_code=404, detail="This scan has ended.")
+    return s
+
+
+def file_name(name: Optional[str]) -> str:
+    """The name of the scanned letter: the one the app suggests in the user's language, without folders or
+    characters that are not allowed in file names; else "Scan <date> <time>.pdf"."""
+    base = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', " ", os.path.basename((name or "").replace("\\", "/"))).strip(" .")
+    if base.lower().endswith(".pdf"):
+        base = base[:-4].rstrip(" .")
+    return (base[:120] or time.strftime("Scan %Y-%m-%d %H.%M")) + ".pdf"
+
+
+@router.post("/sessions")
+def start_session(req: StartSession, current_user: models.User = Depends(get_current_user), db=Depends(get_db)):
+    _visible_workspace(db, current_user, req.workspace_id)
+    item = escl_discovery.get(req.scanner_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="No such scanner.")
+    s = scan_session.start(current_user.id, req.workspace_id, req.scanner_id, escl_discovery.scanner_of(item),
+                           req.model_dump(exclude={"scanner_id", "workspace_id"}))
+    return scan_session.public(s)
+
+
+@router.get("/sessions/{session_id}")
+def session_state(session_id: str, current_user: models.User = Depends(get_current_user)):
+    return scan_session.public(_session(session_id, current_user))
+
+
+@router.post("/sessions/{session_id}/scan")
+def scan_pages(session_id: str, current_user: models.User = Depends(get_current_user)):
+    s = _session(session_id, current_user)
+    if not scan_session.begin_scan(s, netguard.start_thread):
+        raise HTTPException(status_code=409, detail={"code": "busy" if s.state == "scanning" else "too_many_pages"})
+    return scan_session.public(s)
+
+
+@router.patch("/sessions/{session_id}")
+def edit_session(session_id: str, req: EditSession, current_user: models.User = Depends(get_current_user)):
+    s = _session(session_id, current_user)
+    scan_session.edit(s, order=req.order, rotate=req.rotate, remove=req.remove)
+    return scan_session.public(s)
+
+
+@router.post("/sessions/{session_id}/finish")
+def finish_session(session_id: str, req: FinishSession, current_user: models.User = Depends(get_current_user),
+                   db=Depends(get_db)):
+    from app.api import documents
+    from app.core.config import settings
+    s = _session(session_id, current_user)
+    if s.state == "scanning":
+        raise HTTPException(status_code=409, detail={"code": "busy"})
+    _visible_workspace(db, current_user, s.workspace_id)
+    try:
+        data = scan_session.to_pdf(s)
+    except escl_client.ScannerError as e:
+        _error(e, status=409)
+    display = file_name(req.name)
+    os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
+    path = os.path.join(settings.UPLOAD_DIR, documents._disk_name(documents._new_prefix(), display))
+    try:
+        vault.write_bytes(path, data, s.workspace_id)   # encrypted on disk while protection is on
+    except Exception:
+        if os.path.exists(path):
+            os.remove(path)
+        raise
+    doc, duplicate = documents._register_saved_file(db, s.workspace_id, current_user.id, path, display, "pdf",
+                                                    vault.size(path))
+    scan_session.end(session_id, current_user.id)
+    return {"document_id": doc.id, "filename": doc.filename, "duplicate": duplicate, "pages": len(s.pages)}
+
+
+@router.delete("/sessions/{session_id}")
+def end_session(session_id: str, current_user: models.User = Depends(get_current_user)):
+    return {"ended": scan_session.end(session_id, current_user.id)}
