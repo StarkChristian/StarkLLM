@@ -6,7 +6,7 @@ from app.api import (
     connections, ocr, protection, backup, privacy, watch_folders, tax_pack, meetings, reranker, letters, hints, brief, mail, household, engine_proof,
     side_questions, help, chat_context, chat_folders, chat_branch, trash, file_questions, web_pages, voice_packages,
     voice_live, ui_language, temporary_chat, photo_quality,
-    action_cards, answer_reports,
+    action_cards, answer_reports, translate,
 )
 
 api_router = APIRouter()
@@ -59,4 +59,5 @@ api_router.include_router(help.router, prefix="/help", tags=["help"])
 api_router.include_router(trash.router, prefix="/trash", tags=["trash"])
 api_router.include_router(web_pages.router, prefix="/web-pages", tags=["web pages"])
 api_router.include_router(engine_proof.router, prefix="/engine", tags=["engine"])
+api_router.include_router(translate.router, prefix="/translate", tags=["translate"])
 api_router.include_router(photo_quality.router, prefix="/photo-quality", tags=["documents"])
