@@ -14,6 +14,7 @@ const REFUSED_MS = 15 * 60 * 1000;   // a refused id is tried again after this (
  * guard: the network layer (feature "phone_relay"); onRelayed(port, on): a local connection of the relay starts/ends
  * (the phone link tells relayed connections apart by their local port); onDirect(allowed): the relay's switch for direct
  * connections ("direct" in its hello and config messages; an older relay sends none); WebSocketImpl: for tests.
+ * stunPort(): the UDP port of the relay's own STUN server ("stun" in the same messages, only when it runs one), else null.
  */
 function createRelayClient({ url, id, key, localPort, guard, log = () => {}, onRelayed = () => {}, onState = () => {}, onDirect = () => {},
   WebSocketImpl = globalThis.WebSocket, setTimer = setTimeout, clearTimer = clearTimeout, pingMs = PING_MS, helloMs = HELLO_MS }) {
@@ -24,6 +25,7 @@ function createRelayClient({ url, id, key, localPort, guard, log = () => {}, onR
   let pingTimer = null;
   let helloTimer = null;
   let state = 'off';
+  let stunPort = null;   // from the latest hello or config; a relay restarted without its STUN server sends none
   const streams = new Set();
   const host = (() => { try { return new URL(url).hostname; } catch { return ''; } })();
 
@@ -60,7 +62,10 @@ function createRelayClient({ url, id, key, localPort, guard, log = () => {}, onR
       let m = null;
       try { m = JSON.parse(ev.data); } catch { return; }
       if (m.type === 'hello') { clearTimeout(helloTimer); answers = m.pong === true; retry = 1000; setState('online'); log('phone relay: online'); }
-      if ((m.type === 'hello' || m.type === 'config') && typeof m.direct === 'boolean') onDirect(m.direct);
+      if ((m.type === 'hello' || m.type === 'config') && typeof m.direct === 'boolean') {
+        onDirect(m.direct);
+        stunPort = Number.isInteger(m.stun) && m.stun >= 1 && m.stun <= 65535 ? m.stun : null;
+      }
       if (m.type === 'open' && typeof m.sid === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(m.sid)) stream(m.sid);
     });
     const closed = (ev) => {
@@ -142,6 +147,7 @@ function createRelayClient({ url, id, key, localPort, guard, log = () => {}, onR
       setState('off');
     },
     state: () => state,
+    stunPort: () => stunPort,
   };
 }
 

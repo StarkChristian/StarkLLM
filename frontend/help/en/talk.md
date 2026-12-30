@@ -1,7 +1,7 @@
 ---
 title: Talk
 summary: Speak to StarkLLM and hear the answer. The voice is a computer voice, and it runs on your computer.
-keywords: talk, voice, speak, speaking, microphone, read aloud, answer aloud, computer voice, interrupt, tap, space bar, send when I stop speaking, hands free
+keywords: talk, voice, speak, speaking, microphone, read aloud, answer aloud, computer voice, interrupt, tap, space bar, send when I stop speaking, hands free, read the rest
 ---
 
 With **Talk** you speak to StarkLLM and hear the answer. You say what you want, StarkLLM writes it down, answers in the chat and reads the answer aloud while it is written. The conversation is saved like a typed chat.
@@ -54,3 +54,26 @@ These notices cannot be turned off.
 - The words you said are text in the chat, like a typed message. They go where a typed message would go: to the model you chose, and, if you chose a cloud provider in Settings, to that service. A notice says which. When **Web Search** is on, the question goes to the search service; with a web task or connected tools it can also reach their websites and tools. The panel names each of these places.
 - If the speech model makes many mistakes in your language, the panel says so; [dictating](help:chat#dictation) tells you how to get a better one. If there is no voice for your language yet, the answer is only written.
 - The speech model and the voice are downloaded only when you agree, and every file is checked before it is used.
+
+## How the answer is read {#reading}
+
+StarkLLM reads the same answer that is written in the chat. It does not shorten it and does not let the AI model say it again in other words. So the answer you hear has the same facts as the answer you see.
+
+- Amounts, dates, reference numbers and phone numbers are read exactly as they are written in the answer.
+- An account number (IBAN) is read in groups of four, so you can write it down.
+- A table is read row by row: the first column, then each value with the name of its column.
+- Lists are read as sentences, and the formatting marks are left out.
+- Links and program code are not read. They stay in the chat.
+
+A long answer is read up to a good place to stop. Then StarkLLM asks **Shall I read the rest?**, and the panel shows **Read the rest**. Press it to hear the rest of the answer. To ask something else, hold the button instead. The whole answer is always written in the chat.
+
+StarkLLM uses its own voice for the language of the answer when that voice is on this computer, otherwise the computer's own voice. If there is no voice for that language, the answer stays written and the panel says so. You can add voices under **Settings** > **Look and language** > **Languages**.
+
+## When something does not work {#problems}
+
+- The panel says StarkLLM may not use the microphone: allow the microphone for StarkLLM in the settings of Windows (Privacy > Microphone) or of the Mac (Privacy & Security > Microphone).
+- No microphone was found: connect a microphone, then try again.
+- Nothing was heard: speak a little closer to the microphone.
+- The speech model is not on this computer yet: it is downloaded once, the first time you speak while StarkLLM may go online.
+- An answer is still being written: wait until it is finished, then ask again.
+- No answer came: please try again.
