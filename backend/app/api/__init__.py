@@ -6,7 +6,7 @@ from app.api import (
     connections, ocr, protection, backup, privacy, watch_folders, tax_pack, meetings, reranker, letters, hints, brief, mail, household, engine_proof,
     side_questions, help, chat_context, chat_folders, chat_branch, trash, file_questions, web_pages, voice_packages, scanner,
     voice_live, ui_language, temporary_chat, photo_quality,
-    action_cards, answer_reports, translate,
+    action_cards, answer_reports, translate, document_pages,
 )
 
 api_router = APIRouter()
@@ -16,6 +16,7 @@ api_router.include_router(workspaces.router, prefix="/workspaces", tags=["worksp
 api_router.include_router(documents.router, prefix="/documents", tags=["documents"])
 api_router.include_router(document_tables.router, prefix="/documents", tags=["documents"])
 api_router.include_router(pdf_forms.router, prefix="/documents", tags=["documents"])
+api_router.include_router(document_pages.router, prefix="/documents", tags=["documents"])
 api_router.include_router(studio.router, prefix="/studio", tags=["studio"])
 api_router.include_router(chat.router, prefix="/chat", tags=["chat"])
 api_router.include_router(chat_folders.router, prefix="/chat", tags=["chat"])
