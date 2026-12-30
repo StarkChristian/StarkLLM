@@ -283,7 +283,7 @@ the test PC are written separately with exact commands, data and what to record.
 
 | Part | Pull request | State |
 |---|---|---|
-| K1 numbers per request and per turn | #997 | ready |
+| K1 numbers per request and per turn | #997 | merged |
 | F1 side requests (K2) | #1028 | merged; recall before/after on the test server (long chat L01, same machine and image): 6.5/7 both, all 20 answers the same |
 | F2 one embedding per question (K3) | #1022 | merged (every search gets the same vector as before: answers unchanged) |
 | F3 keep the model loaded (K4) | #1023 | merged (only how long Ollama keeps the model) |
