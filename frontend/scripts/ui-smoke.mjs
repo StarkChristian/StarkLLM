@@ -117,17 +117,19 @@ function api(url, method) {
 const sleep = (page, ms) => page.waitForTimeout(ms);
 const nav = (lang, key) => async (page) => { await page.getByRole('button', { name: tr(lang, key), exact: true }).first().click(); await sleep(page, 700); };
 const button = (page, lang, key, values) => page.getByRole('button', { name: tr(lang, key, values) }).first();
+// "Form (5)": the number is written in the digits of the language (Persian, Arabic, Hindi), so only the word is matched
+const formButton = (page, L) => page.getByRole('button', { name: new RegExp(`^${tr(L, 'Form ({count})').split('{count}')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`) }).first();
 const lastAnswer = async (page) => { const m = page.locator('[class*="message"]').filter({ hasText: 'Contract K-123' }).last(); await m.hover(); };
 const SCREENS = [
   ['talk', async (page, L) => { await nav(L, 'Chat')(page); await button(page, L, 'Talk').click(); await sleep(page, 600); }],
   ['scan', async (page, L) => { await nav(L, 'Inbox')(page); await button(page, L, 'Scan a letter').click(); await sleep(page, 900); }],
   ['form', async (page, L) => {
     await nav(L, 'Inbox')(page); await page.locator('button[class*="docTitle"]').first().click(); await sleep(page, 1200);
-    await button(page, L, 'Form ({count})', { count: 5 }).click(); await sleep(page, 500);
+    await formButton(page, L).click(); await sleep(page, 500);
   }],
   ['form-fill', async (page, L) => {
     await nav(L, 'Inbox')(page); await page.locator('button[class*="docTitle"]').first().click(); await sleep(page, 1200);
-    await button(page, L, 'Form ({count})', { count: 5 }).click(); await sleep(page, 500);
+    await formButton(page, L).click(); await sleep(page, 500);
     await button(page, L, 'Fill in').click(); await sleep(page, 700);
   }],
   ['deadline-cards-home', async () => {}],
@@ -201,7 +203,14 @@ function inspect({ lang, rtl, english, data }) {
       if (a.contains(b) || b.contains(a)) continue;
       const p = a.getBoundingClientRect(); const q = b.getBoundingClientRect();
       const w = Math.min(p.right, q.right) - Math.max(p.left, q.left); const h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
-      if (w > 3 && h > 3) problems.push(['overlap', `"${label(a)}" / "${label(b)}"`]);
+      if (w <= 3 || h <= 3) continue;
+      // which one is seen at the middle of the shared part: an open menu or list lying over the page is meant
+      const top = document.elementFromPoint(Math.max(p.left, q.left) + w / 2, Math.max(p.top, q.top) + h / 2);
+      const popup = (e) => e && e.closest('[role="menu"],[role="listbox"],[role="tooltip"],[role="dialog"],[role="alertdialog"]');
+      const above = top && a.contains(top) ? a : top && b.contains(top) ? b : null;
+      const below = above === a ? b : above === b ? a : null;
+      if (above && popup(above) && popup(above) !== popup(below)) continue;
+      problems.push(['overlap', `"${label(a)}" / "${label(b)}" (on top: ${above ? `"${label(above)}"` : top ? `${top.tagName.toLowerCase()}.${String(top.className).slice(0, 40)}` : 'nothing'})`]);
     }
   }
   return { problems, dialog: root !== document.body };
@@ -286,7 +295,8 @@ for (const lang of LANGS) {
       await go(page, lang);
       await sleep(page, 400);
     } catch (e) {
-      (report[lang] ||= {})[name] = [['not-opened', e.message.split('\n')[0].slice(0, 160)]];
+      const why = e.message.split('\n').filter((l) => /intercepts|outside of the viewport|not visible|not stable|resolved to|waiting for/.test(l)).slice(-3).map((l) => l.trim().slice(0, 160));
+      (report[lang] ||= {})[name] = [['not-opened', [e.message.split('\n')[0].slice(0, 100), ...why].join(' | ')]];
       await page.screenshot({ path: path.join(OUT, lang, `${name}-NOT-OPENED.png`) }).catch(() => {});
       await ctx.close();
       continue;
