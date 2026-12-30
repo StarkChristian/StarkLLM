@@ -89,3 +89,34 @@ Rekaman disimpan setiap 15 detik. Jika rekaman terputus, jendela ini menawarkan 
 Pilih rapat itu di **Kelola Dokumen** lalu tekan **Ringkas rapat** untuk mendapatkan **Keputusan**, **Hal yang belum selesai**, dan **Tugas**. Periksa setiap tugas lalu tekan **Tambahkan ke daftar** untuk memasukkannya ke daftar tenggat di kotak masuk, atau **Lewati**. **Hapus audio, simpan teks** menghapus rekaman tetapi menyimpan teksnya.
 
 > **Catatan:** Semuanya tetap di komputer ini: rekaman, teks, dan ringkasannya.
+
+## Terjemahkan surat {#translate}
+
+Untuk membaca seluruh surat dalam bahasa Anda sendiri, buka surat itu di pratinjau dan tekan **Terjemahkan**. Teks asli dan terjemahan dengan kata-kata sederhana, dalam bahasa StarkLLM, ditampilkan berdampingan, paragraf demi paragraf. Untuk bahasa Persia dan Arab, terjemahannya berjalan dari kanan ke kiri.
+
+- Teks panjang dikirim ke model dalam beberapa bagian. Sebuah bilah menunjukkan berapa yang sudah selesai, misalnya “Menerjemahkan: 3 dari 8 bagian”. **Hentikan**, atau menutup tampilan, mengakhirinya; yang sudah diterjemahkan tetap ada.
+- Setelah setiap bagian, StarkLLM memeriksa setiap paragraf: jumlah uang, tanggal, jam, IBAN, kode referensi, nama setelah gelar, nama perusahaan beserta bentuk badan hukumnya, serta alamat email dan web harus ada di terjemahan sama seperti di teks asli. Paragraf yang tidak lolos, atau yang dilewatkan model, dimintakan sekali lagi secara terpisah. Jika masih salah, sebuah baris di bawahnya berbunyi “Mohon periksa di teks asli: …” dan menampilkan nilainya. Tidak ada yang ditebak.
+- Baris tanpa kata-kata, seperti nomor rekening, disalin tanpa model.
+
+**Salin terjemahan** menyalin terjemahan; Anda juga dapat menyimpannya sebagai Word atau PDF. Terjemahan itu memuat catatan “Terjemahan mesin dengan kata-kata sederhana. Teks asli yang berlaku.” **Terjemahkan lagi** memulai dari awal.
+
+Hanya model yang berjalan di komputer ini yang menerjemahkan, tidak pernah model cloud. Tanpa model seperti itu, Anda membaca “Terjemahan memerlukan model yang berjalan di komputer ini.” Tidak ada bagian terjemahan yang disimpan.
+
+## Isi formulir PDF {#forms}
+
+Buka formulir PDF di penampil: kolom-kolomnya tercantum di bawah **Kolom formulir ini**. Pilih sebuah kolom dan tekan **Apa yang saya isi di sini?** agar dijelaskan dengan kata-kata sederhana. Jika ragu, tanyakan kepada instansi yang mengirim formulir itu.
+
+Tekan **Isi** agar StarkLLM mengusulkan nilai. StarkLLM hanya mengusulkan nilai jika ada dari memori Anda sendiri, dan menyebutkan asalnya, misalnya “Dari memori Anda: …”. Jika StarkLLM tidak tahu apa pun, kolom itu berbunyi “Tidak diketahui: mohon ketik sendiri”. Nomor pajak, asuransi, identitas, dan rekening tidak pernah diisikan sendiri: kolomnya menampilkan “Mohon periksa: …”, dan Anda menekan **Gunakan** untuk memakainya. Kolom tentang orang lain berbunyi “Tentang orang lain: mohon ketik sendiri”. Anda dapat mengubah setiap nilai. Tidak ada yang ditulis ke file asli, dan tanda tangan tidak pernah diisikan. **Simpan salinan yang sudah diisi** menyimpan hasilnya sebagai dokumen baru, dan **Buka salinan yang sudah diisi** menampilkannya. Pengisian formulir tetap di komputer ini: penjelasan berasal dari model AI di komputer ini, meskipun layanan online dipilih di Pengaturan, dan langkah-langkah lainnya tidak menggunakan model AI.
+
+### Ingat untuk formulir berikutnya {#form-memory}
+
+Setelah **Simpan salinan yang sudah diisi**, formulir menampilkan daftar apa yang Anda ketik tentang diri Anda, di bawah **Ingat untuk formulir berikutnya?**. Setiap baris pendek dan memakai kata-kata dari formulir, misalnya “Tanggal lahir: 12.08.1964”.
+
+- Semua baris sudah dicentang. Hapus centang pada yang tidak ingin Anda simpan. Tidak ada yang disimpan sampai Anda menekan **Ingat yang dicentang**.
+- Identitas, nomor pajak dan asuransi, nomor rekening (IBAN), kolom tentang orang lain, dan nilai yang berasal dari memori Anda tidak pernah ditawarkan.
+- Jika memori nonaktif (**Gunakan memori**), tidak ada yang ditawarkan.
+- Baris yang diingat adalah memori biasa. Anda melihatnya di bawah **Memori Jangka Panjang** (lihat [Memori jangka panjang](help:memory#memory)) dan dapat menghapusnya di sana dengan **Hapus memori**. Formulir berikutnya mengusulkannya.
+
+### Cetak formulir {#form-print}
+
+Tekan **Cetak** untuk mencetak formulir dengan nilai yang Anda lihat di kolom-kolomnya, juga sebelum Anda menyimpan salinan. StarkLLM menyiapkan halaman-halamannya di komputer ini dan membuka jendela cetak sistem Anda. Halaman-halaman itu tetap ada di memori jendela selama Anda mencetak dan dibuang sesudahnya; tidak ada file yang dibuat untuknya. Paling banyak 50 halaman pertama yang dicetak. Jika formulir memiliki lebih banyak, muncul tulisan “Hanya 50 halaman pertama yang dicetak.”
