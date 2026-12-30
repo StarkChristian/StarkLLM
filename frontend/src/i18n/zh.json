@@ -3546,5 +3546,7 @@
   "Also turn on memory in this workspace": "同时打开此工作区的记忆",
   "The deadline is marked done.": "截止日期已标记为已完成。",
   "Hints for this letter are off.": "已对这封信关闭提示。",
-  "Talk settings": "语音对话设置"
+  "Talk settings": "语音对话设置",
+  "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM 仍在另一个对话中写回答。您的问题可能需要等它写完。",
+  "Stop that answer": "停止那个回答"
 }

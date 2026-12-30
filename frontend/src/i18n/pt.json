@@ -3546,5 +3546,7 @@
   "Also turn on memory in this workspace": "Ligar também a memória neste espaço de trabalho",
   "The deadline is marked done.": "O prazo está marcado como resolvido.",
   "Hints for this letter are off.": "Os avisos estão desativados para esta carta.",
-  "Talk settings": "Configurações da conversa por voz"
+  "Talk settings": "Configurações da conversa por voz",
+  "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "O StarkLLM ainda está escrevendo uma resposta em outro chat. Sua pergunta pode ter que esperar até que ela termine.",
+  "Stop that answer": "Parar essa resposta"
 }
