@@ -20,7 +20,7 @@ Satu giliran bisa berlangsung sampai dua menit. Dengan **Tampilkan kata-kata saa
 
 ## Pilih cara kerjanya {#options}
 
-Panel memiliki pilihan berikut di bawah tombol:
+Pilihan ada di balik ikon roda gigi **Pengaturan Bicara** pada bilah Bicara, dan juga di **Pengaturan** > **Tampilan dan bahasa** > **Bahasa**:
 
 - **Ketuk untuk mulai dan berhenti**: ketuk sekali untuk mulai dan sekali untuk mengirim, sebagai ganti menahan. Ini membantu jika Anda tidak dapat menahan sebuah tombol.
 - **Kirim saat saya berhenti berbicara**: secara bawaan nonaktif, dan hanya berfungsi bersama **Ketuk untuk mulai dan berhenti**. Saat aktif, StarkLLM mengirim pesan Anda ketika mendengar bahwa Anda sudah selesai, sehingga Anda tidak perlu ketukan kedua. Biarkan nonaktif jika Anda suka berhenti sejenak untuk berpikir: dengan begitu, Anda yang menentukan kapan pesan dikirim. Jika Anda menahan tombol, melepaskannya selalu mengakhiri giliran Anda.

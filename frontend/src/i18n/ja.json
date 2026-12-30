@@ -3545,5 +3545,6 @@
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "このワークスペースでは記憶がオフです。オンにするまで、この事実はどの回答にも使われません。",
   "Also turn on memory in this workspace": "このワークスペースの記憶もオンにする",
   "The deadline is marked done.": "この期限を完了にしました。",
-  "Hints for this letter are off.": "この手紙のお知らせはオフです。"
+  "Hints for this letter are off.": "この手紙のお知らせはオフです。",
+  "Talk settings": "会話の設定"
 }

@@ -20,7 +20,7 @@ One turn can be up to two minutes long. With **Show the words while I speak** yo
 
 ## Choose how it works {#options}
 
-The panel has these options under the button:
+The options are behind the gear **Talk settings** on the Talk strip, and also in **Settings** > **Look and language** > **Languages**:
 
 - **Tap to start and stop**: tap once to start and once to send, instead of holding. This helps when you cannot hold a key.
 - **Send when I stop speaking**: off by default, and it works only together with **Tap to start and stop**. When it is on, StarkLLM sends your message when it hears that you are done, so you need no second tap. Leave it off if you like to pause while you think: then you decide when it is sent. If you hold the button, letting go always ends your turn.
