@@ -447,14 +447,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val request = requestFor(screen, question, s0, requestId)
         answer = launchForPc {
             try {
-                val chatId = a.ask(request, onChat = { id ->
+                val chatId = uploads.fresh.sendWith(nonce, request) { r -> a.ask(r, onChat = { id ->
                     now.reached = true
                     askedIn = id
                     if (screen.chatId == null) named(nonce, id)
                 }) { sofar ->
                     now.reached = true
                     here { s -> s.copy(lines = s.lines.dropLast(1) + ChatLine("assistant", sofar, streaming = true)) }
-                }
+                } }
                 // the source line and the quotation check are saved with the answer once it is complete
                 if ((_state.value.screen as? Screen.Chat)?.nonce == nonce) {
                     runCatching { loadChat(a, chatId) }
@@ -712,7 +712,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val uploads = PhoneUploads(_state, api = { api }, scope = viewModelScope, watch = { launchForPc(it) }, onRead = { loadDashboard(it) }) { a, e ->
         if (a === api) failed(e) else _state.update { it.copy(notice = it.noticeAfter(Notice((e as? ApiException)?.problem ?: Problem.UNREACHABLE))) }
     }
-    fun upload(ws: Workspace, fileName: String, body: RequestBody, onDone: () -> Unit = {}) = uploads.send(ws, fileName, body, onDone)
+    fun upload(ws: Workspace, fileName: String, body: RequestBody, onDone: () -> Unit = {}, chat: Long? = null) = uploads.send(ws, fileName, body, chat, onDone)
     fun cancelUpload() = uploads.cancel()
 
     // ---- dictation (PhoneDictation.kt); reports of answers (AnswerReports.kt)
