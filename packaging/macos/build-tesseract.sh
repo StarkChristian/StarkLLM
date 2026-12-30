@@ -17,7 +17,7 @@ LEPTONICA_SHA256=c73363397f96eb1295602bf44d708a994ad42046c791bf03ea0505d829bdb6a
 TESSERACT_URL=https://github.com/tesseract-ocr/tesseract/archive/refs/tags/5.5.5.tar.gz
 TESSERACT_SHA256=b02cf6f37cfc95be5bf7e4b2d39e51997b1ac41f7beb4e2bd16777bb67561c79
 # tessdata_fast (Apache-2.0), the same commit and files as the Windows package (native-engine-package.yml): orientation
-# and the reading files of the fourteen languages of the app (backend/app/services/ocr_languages.py BUNDLED)
+# and the reading files of the fifteen languages of the app (backend/app/services/ocr_languages.py BUNDLED)
 TESSDATA=https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd
 TESSDATA_FILES=(  # name sha256 (size in bytes); Russian, Hindi and Indonesian: "git:" and the id git gives the file in that commit, then its size
   "osd 9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff"      # 10562727

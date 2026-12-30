@@ -1,6 +1,6 @@
 """Which languages the OCR (Tesseract) reads, chosen by the user, and extra language packs.
 
-The engine packages for Windows and macOS (and the Docker image) bring the reading files of the fourteen languages of the
+The engine packages for Windows and macOS (and the Docker image) bring the reading files of the fifteen languages of the
 app's interface (BUNDLED): a letter in one of them is read without a download. Pages in the Arabic and the Chinese and
 Japanese scripts are read with their installed languages even when they are not chosen (ocr_service.script_languages).
 A user can pick other languages in Settings and, when a pack is not installed, ask for it: only then it is downloaded
