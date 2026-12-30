@@ -31,7 +31,8 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Tesseract 5.5 as in the macOS engine, and its reading files: the same tessdata_fast files, byte for byte, as
-# packaging/macos/build-tesseract.sh (the 11 languages also as the Windows package) (tessdata.sha256). The build stops on any other.
+# packaging/macos/build-tesseract.sh (which names Russian, Hindi and Indonesian by their git id) (tessdata.sha256).
+# The build stops on any other.
 COPY tessdata.sha256 /tmp/tessdata.sha256
 RUN cd /usr/share/tesseract-ocr/5/tessdata && tr -d "\r" < /tmp/tessdata.sha256 | sha256sum --strict -c - \
     && tesseract --version 2>&1 | head -n 1 | grep -E '^tesseract 5\.5\.' \
