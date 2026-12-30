@@ -50,6 +50,8 @@ LANG_WORDS = {
     "de": r"\b(und|der|die|das|ist|sie|nicht|bis|ihr|ihre|ich|bin|du|dein|dir|dich|was|kann|für|mit|bei)\b",
     "en": r"\b(the|and|you|your|is|to|of)\b",
     "tr": r"\b(ve|bir|bu|için|randevu|saat|olarak|değil|ile)\b",
+    # Persian (in \u escapes, docs/RULES.md R2): va, in, ra, dar, be, ast, ya
+    "fa": "(?<![\u0600-\u06ff])(\u0648|\u0627\u06cc\u0646|\u0631\u0627|\u062f\u0631|\u0628\u0647|\u0627\u0633\u062a|\u06cc\u0627)(?![\u0600-\u06ff])",
 }
 
 
@@ -66,7 +68,7 @@ class Api:
         text = "\n".join(("starkllm-app-request-v1", method, path, challenge, nonce, hashlib.sha256(b"").hexdigest()))
         return {"X-StarkLLM-App": f"{challenge}.{nonce}.{hmac.new(secret.encode(), text.encode(), hashlib.sha256).hexdigest()}"}
 
-    def call(self, method, path, body=None, headers=None, raw=None, content_type=None, timeout=900):
+    def call(self, method, path, body=None, headers=None, raw=None, content_type=None, timeout=900, raw_text=False):
         h = dict(headers or {})
         if getattr(self, "token", None) and "Authorization" not in h:
             h["Authorization"] = f"Bearer {self.token}"
@@ -80,6 +82,8 @@ class Api:
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 text = r.read().decode()
+                if raw_text:   # a streamed text answer (form explanation, side question)
+                    return text
                 return json.loads(text) if text else None
         except urllib.error.HTTPError as e:
             raise RuntimeError(f"{method} {path}: {e.code} {e.read().decode()[:300]}") from None
@@ -91,6 +95,19 @@ class Api:
                 f"Content-Type: {mime}\r\n\r\n").encode() + path.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
         return self.call("POST", f"/api/v1/documents/{ws_id}/upload", raw=body,
                          content_type=f"multipart/form-data; boundary={boundary}")
+
+
+def chat_body(question, ws_id, model=None, chat_id=None):
+    """The request of one question. The desktop page sends the uploads it showed in the chat (none here: the letters were
+    added in the workspace); a question marked "phone" sends no list, as the phone apps do."""
+    body = {"workspace_id": ws_id, "message": question["q"], "stream": False}
+    if model:
+        body["model"] = model
+    if chat_id:
+        body["chat_id"] = chat_id
+    if not question.get("phone"):
+        body["fresh_document_ids"] = []
+    return body
 
 
 def check(question, answer, sources, warnings=()):
@@ -186,11 +203,7 @@ def main():
     for q in QUESTIONS:
         if only and q["id"] not in only and not (q.get("after") in only):
             continue
-        body = {"workspace_id": ws_id, "message": q["q"], "stream": False}
-        if args.model:
-            body["model"] = args.model
-        if q.get("after") in chats:
-            body["chat_id"] = chats[q["after"]]
+        body = chat_body(q, ws_id, args.model, chats.get(q.get("after")))
         t0 = time.time()
         try:
             r = api.call("POST", "/api/v1/chat/", body)

@@ -10,20 +10,20 @@ Pergunte ao StarkLLM sobre seus documentos com suas próprias palavras. Cada cha
 
 1. Clique em **Chat** na barra lateral. Um chat novo mostra sugestões como **O que esta carta quer de mim?**. Clique em uma ou digite sua própria pergunta.
 2. Digite na caixa **Envie uma mensagem ao StarkLLM ou solte um arquivo aqui...** e pressione `Enter` para enviar. `Shift+Enter` ou `Ctrl+Enter` começa uma nova linha.
-3. Para falar em vez de digitar, clique no microfone (**Gravar mensagem de voz**), fale e depois clique em **Parar**. Suas palavras são escritas na caixa, neste PC.
+3. Para falar em vez de digitar, clique no microfone (**Gravar mensagem de voz**), fale e depois clique em **Parar**. Suas palavras são escritas na caixa, neste computador.
 4. Enquanto uma resposta está sendo escrita, clique em **Parar geração** para interrompê-la.
 
-Se uma resposta demorar demais neste PC, ela não se perde: o que já foi escrito fica, e o StarkLLM diz no seu idioma que o computador foi lento demais. Faça então uma pergunta mais curta ou mais simples, ou clique em **Abrir a Central de modelos do StarkLLM** e escolha um modelo mais rápido.
+Se uma resposta demorar demais neste computador, ela não se perde: o que já foi escrito fica, e o StarkLLM diz no seu idioma que o computador foi lento demais. Faça então uma pergunta mais curta ou mais simples, ou clique em **Abrir a Central de modelos do StarkLLM** e escolha um modelo mais rápido.
 
 Abaixo de uma resposta, **Documentos** ou **Base de conhecimento** indica os arquivos que ela usou. Clique ali para ver os trechos e abrir a página. Use os botões abaixo de uma mensagem para **Copiar para a área de transferência**, **Editar mensagem**, **Gerar resposta novamente**, **Lembrar isto**, **Reproduzir áudio** ou **Salvar esta resposta como Word ou PDF**.
 
-**Reproduzir áudio** lê a resposta no idioma em que ela foi escrita. Se este PC não tiver uma voz para esse idioma, o StarkLLM avisa abaixo da resposta e, se houver uma, oferece-a com o tamanho. Todas as vozes ficam em **Configurações** > **Aparência e idioma** > **Idiomas**; ali também é possível removê-las.
+**Reproduzir áudio** lê a resposta no idioma em que ela foi escrita. Se este computador não tiver uma voz para esse idioma, o StarkLLM avisa abaixo da resposta e, se houver uma, oferece-a com o tamanho. Todas as vozes ficam em **Configurações** > **Aparência e idioma** > **Idiomas**; ali também é possível removê-las.
 
-Datas e dias da semana em uma resposta são verificados: se o modelo de IA indicar uma data de prazo ou um dia da semana errado, o StarkLLM acrescenta uma linha com o correto. Quando você pergunta se deve pagar uma carta ou uma mensagem de texto colada que mostra sinais de golpe, a resposta começa com o alerta, e o número da conta e o beneficiário que constam nela não são repetidos.
+Datas e dias da semana em uma resposta são verificados: se o modelo de IA indicar uma data de prazo ou um dia da semana errado, o StarkLLM acrescenta uma linha com o correto. Quando você pergunta se deve pagar uma carta ou uma mensagem de texto colada que mostra sinais de golpe, a resposta começa com o alerta, e o número da conta e o beneficiário que constam nela não são repetidos. Quando você pergunta sobre um documento com sinais de golpe, por exemplo se deve digitar os dados do seu cartão na página dele, a resposta não aconselha você a fazer o que o documento pede: o StarkLLM coloca um alerta no lugar desse conselho.
 
 Há um contrato entre seus documentos? Então você pode perguntar “Até quando posso rescindir?”. Se o contrato exigir aviso prévio com certa antecedência do término, o StarkLLM conta para trás a partir da data de término do contrato, não a partir de hoje. Se o contrato não trouxer uma data de término clara, o StarkLLM não calcula um dia: confira o contrato você mesmo.
 
-Se uma resposta escrever um dia no calendário persa e no gregoriano e os dois não coincidirem, o StarkLLM omite a data gregoriana quando a persa aparece nas suas mensagens ou documentos. Ele nunca altera a data persa.
+Se uma resposta escrever um dia no calendário persa e no gregoriano, os dois são o mesmo dia. Quando o dia gregoriano vem dos seus documentos, da sua mensagem ou de uma data que o StarkLLM calculou para esta pergunta, ao lado fica o dia persa que corresponde a ele; a data gregoriana continua como está. Quando o dia persa vem das suas mensagens ou documentos e o dia gregoriano ao lado é outro, o StarkLLM omite a data gregoriana.
 
 O StarkLLM calcula as datas ele mesmo e não deixa isso para o modelo de IA: os dias entre duas datas, os dias que faltam até uma data, um prazo como “em até 14 dias após o recebimento”, os dias úteis e as datas do calendário persa. Ele não conhece os feriados, por isso eles contam como dias úteis. Confira uma data importante na carta.
 
@@ -37,12 +37,12 @@ A partir de três perguntas, pequenos pontos aparecem ao lado da conversa, um pa
 
 ## Ditar {#dictation}
 
-Na primeira vez, o StarkLLM baixa um modelo de fala uma única vez (cerca de 150 MB) e mostra o progresso. Depois disso, suas palavras ficam neste PC e não é preciso internet. O modelo começa a trabalhar enquanto você ainda está falando.
+Na primeira vez, o StarkLLM baixa um modelo de fala uma única vez (cerca de 150 MB) e mostra o progresso. Depois disso, suas palavras ficam neste computador e não é preciso internet. O modelo começa a trabalhar enquanto você ainda está falando.
 
 - Antes do seu primeiro ditado, o StarkLLM pergunta uma vez quais idiomas você fala. Os idiomas do aplicativo, deste computador com seus teclados e dos seus chats recentes já vêm marcados; basta um clique. É possível mudar isso em **Configurações** > **Aparência e idioma** > **Idiomas**, em **Idiomas que falo**. Com vários idiomas, botões após cada ditado oferecem a mesma gravação nos outros.
-- Os nomes do seu espaço de trabalho aberto e dos documentos dele ajudam a escrever nomes corretamente. Eles ficam neste PC.
-- Em um PC rápido o bastante, o StarkLLM pode oferecer um modelo de fala maior, que comete menos erros. Ele só é baixado se você disser sim; o tamanho é mostrado. Também é possível escolher o modelo nas mesmas configurações.
-- Persa e árabe: o modelo de fala padrão comete muitos erros nesses idiomas. O StarkLLM avisa isso antes do seu primeiro ditado e oferece um melhor. Em um PC potente, é o modelo grande: ele comete menos erros, mas a transcrição demora mais. Com o modelo médio, o persa ainda tem muitos erros.
+- Os nomes do seu espaço de trabalho aberto e dos documentos dele ajudam a escrever nomes corretamente. Eles ficam neste computador.
+- Em um computador rápido o bastante, o StarkLLM pode oferecer um modelo de fala maior, que comete menos erros. Ele só é baixado se você disser sim; o tamanho é mostrado. Também é possível escolher o modelo nas mesmas configurações.
+- Persa e árabe: o modelo de fala padrão comete muitos erros nesses idiomas. O StarkLLM avisa isso antes do seu primeiro ditado e oferece um melhor. Em um computador potente, é o modelo grande: ele comete menos erros, mas a transcrição demora mais. Com o modelo médio, o persa ainda tem muitos erros.
 
 ## Encontrar algo em um chat {#find}
 
@@ -54,7 +54,7 @@ Não é preciso esperar por uma resposta longa: no aplicativo para desktop, um b
 
 ## Opções para sua pergunta {#options}
 
-O botão **+** na caixa de mensagem oferece **Adicionar um arquivo**, **Adicionar uma imagem** e **Adicionar um modelo de prompt**. Também é possível soltar arquivos na janela ou colar uma captura de tela na caixa. Uma imagem vai para um modelo de visão neste PC.
+O botão **+** na caixa de mensagem oferece **Adicionar um arquivo**, **Adicionar uma imagem** e **Adicionar um modelo de prompt**. Também é possível soltar arquivos na janela ou colar uma captura de tela na caixa. Uma imagem vai para um modelo de visão neste computador.
 
 Dois pequenos interruptores na caixa de mensagem escolhem de onde vem a resposta:
 
@@ -64,7 +64,7 @@ Dois pequenos interruptores na caixa de mensagem escolhem de onde vem a resposta
 Em **Modos**, o menu **+** também oferece formas de trabalhar. Um modo ativado aparece como uma etiqueta colorida na caixa de mensagem; o **x** dela o desativa:
 
 - **Tarefa na web** e **Terminal**: no aplicativo para desktop no Windows, o StarkLLM trabalha em sites no próprio navegador ou em uma pasta de projeto que você escolher. Ele pergunta antes de reservar ou enviar qualquer coisa, e antes de cada comando ou alteração de arquivo. Pagar, comprar, fazer transferências e entrar na conta são sempre passos seus. O **Terminal** só aparece no menu depois que você ativa **Mostrar o terminal no menu +** em **Configurações** > **Privacidade e permissões**. Veja [Tarefas na web](help:web-tasks#start).
-- **Comparar modelos**: faça a mesma pergunta a um segundo modelo neste PC. Depois você escolhe **Manter a primeira resposta** ou **Manter a segunda resposta**.
+- **Comparar modelos**: faça a mesma pergunta a um segundo modelo neste computador. Depois você escolhe **Manter a primeira resposta** ou **Manter a segunda resposta**.
 
 Se um provedor de nuvem estiver escolhido nas Configurações, um aviso informa qual serviço recebe sua pergunta.
 
@@ -88,6 +88,31 @@ Uma pergunta à parte permite perguntar sobre um trecho sem alterar o chat.
 2. Clique em **Perguntar sobre isto**, que aparece abaixo da seleção. Também é possível clicar no botão **Perguntas à parte** acima do chat.
 3. Digite uma pergunta curta e pressione `Enter`.
 
-Ela é respondida neste PC a partir do texto selecionado e do chat na tela; seus documentos não são pesquisados de novo. As perguntas à parte ficam guardadas com o chat, e o StarkLLM fica sabendo delas na sua próxima mensagem. Pressione `Esc` para fechar o painel.
+Ela é respondida neste computador a partir do texto selecionado e do chat na tela; seus documentos não são pesquisados de novo. As perguntas à parte ficam guardadas com o chat, e o StarkLLM fica sabendo delas na sua próxima mensagem. Pressione `Esc` para fechar o painel.
+
+## Chat temporário {#temporary}
+
+Para uma pergunta que nada deve guardar, por exemplo sobre dívidas ou saúde, use um chat temporário.
+
+1. Abra um chat novo ainda vazio. A página inicial vazia de um espaço de trabalho também serve: ela cria um chat temporário novo.
+2. Ative **Chat temporário**. A dica dele diz: “Ativar para um chat que não é salvo e desaparece ao ser fechado.”
+3. Faça suas perguntas. Uma nota acima do chat diz: “Chat temporário: não é salvo nem lembrado. Desaparece ao ser fechado.”
+
+Escolha antes da primeira pergunta: depois que você perguntou, o chat continua sendo o que é. Um chat temporário não aparece na lista de chats, na busca, no painel nem em **Consultar chats anteriores**. Ele não lê nem escreve a memória, e **Lembrar isto** não é oferecido.
+
+Quando você o fecha (abrir outro chat, tocar em **+**, trocar de espaço de trabalho, ou fechar ou recarregar a janela), o chat, suas mensagens e suas perguntas à parte são removidos para sempre, e também o texto que você digitou e não enviou. Ele não vai para a **Lixeira**. Se a janela foi fechada à força, o chat é removido na próxima vez que o StarkLLM iniciar.
+
+Enquanto o chat está aberto, suas mensagens ficam neste computador só para que o StarkLLM possa responder; os backups nunca contêm um chat temporário. Uma tarefa web iniciada de um chat temporário não deixa nenhuma página no histórico da janela do navegador, e fechar o chat encerra a tarefa.
+
+## Voltar atrás em um chat {#rewind}
+
+Sob cada pergunta e cada resposta inteira há um menu, “Voltar ou começar um novo chat a partir daqui”, com duas opções.
+
+- **Voltar até aqui**: as mensagens seguintes saem do chat. Numa pergunta, a pergunta também sai e o texto dela volta para a caixa de mensagem, para você poder alterá-lo. Nada se perde: as mensagens removidas vão, como um chat à parte, para a **Lixeira**.
+- **Novo chat a partir daqui**: um chat novo no mesmo espaço de trabalho e pasta, com cópias das mensagens até aqui, com suas fontes, e das perguntas à parte e das mensagens fixadas entre elas. O título dele é “… (cópia)”. O chat antigo fica como está.
+
+Depois de voltar atrás, o chat mostra a nota “Algumas mensagens foram removidas aqui. Elas estão na Lixeira.” com o botão **Trazer de volta**. Quando você já perguntou algo novo, a nota diz “O chat continuou desde então. As mensagens removidas estão na Lixeira.” Aí você pode restaurá-las da **Lixeira** como um chat à parte ou apagá-las para sempre.
+
+O que pertencia às mensagens removidas (perguntas à parte, mensagens fixadas, sugestões para a memória) vai com elas e volta com elas. **Consultar chats anteriores** nunca encontra a parte removida.
 
 > **Observação:** As respostas são geradas por IA e podem conter erros. Confira detalhes importantes no documento original.

@@ -28,7 +28,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.widget.Toast
+import com.starkllm.app.offersReports
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -162,7 +162,7 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
     val bar = !compact || tabletop
     // the PC's state from a hello that was answered (#645): Connecting… / Connected / Not reachable, never an older one
     StarkScaffold(topBar = {
-        Bar(stringResource(R.string.home_title), subtitle = pcSubtitle(state), dot = state.online, onMenu = openDrawer) {
+        Bar(stringResource(R.string.home_title), pc = state, dot = state.online, onMenu = openDrawer) {
             if (!bar) {
                 WorkspaceChip(state, vm, Modifier)
                 IconButton(onClick = vm::startNewChat, modifier = Modifier.testTag("new-chat")) { Icon(Icons.Filled.Edit, stringResource(R.string.new_chat)) }
@@ -229,7 +229,7 @@ internal fun PhotoLetterButton(state: UiState) {
     val target = state.workspace
     val enabled = state.canSend && target != null
     Surface(
-        onClick = { if (target != null) takePhoto(target) },
+        onClick = { if (target != null) takePhoto(target, null) },      // outside a chat: for no particular question
         enabled = enabled,
         shape = CardShape,
         color = MaterialTheme.colorScheme.primaryContainer,
@@ -352,19 +352,19 @@ private fun DeadlineRow(d: Deadline, calendar: CalendarChoice) {
     val longDate = calendar.of(LocalConfiguration.current.locales[0]) != CalendarChoice.GREGORY
     val who = d.sender ?: d.title ?: d.filename
     // fa/ar: a German sender or euro amount is an isolated piece (order stays right); Words.separator: no "·" next to digits
-    val (rtl, sep) = LocalConfiguration.current.locales[0].let { Words.rtl(it) to Words.separator(it) }
+    val (rtl, sep, amount) = LocalConfiguration.current.locales[0].let { Triple(Words.rtl(it), Words.separator(it), d.amount?.let { a -> Words.amount(a, it) }) }
     val piece = { text: String -> if (rtl) Words.isolate(text) else text }
     Row(Modifier.padding(top = 8.dp).testTag("deadline-row"), verticalAlignment = Alignment.Top) {
         Box(Modifier.padding(top = 7.dp).size(8.dp).clip(CircleShape).background(color))
         Column(Modifier.padding(start = 8.dp)) {
             Text(if (rel.isEmpty()) date else "$date$sep$rel", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = color, maxLines = if (longDate) 2 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("deadline-when"))
-            if (who != null || d.amount != null) {
+            if (who != null || amount != null) {
                 Row {
                     // two lines for the sender (a long name was cut after one on the phone), then "…"
                     if (who != null) Text(piece(who), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false).testTag("deadline-who"))
-                    if (d.amount != null) Text(if (who != null) "$sep${piece(d.amount)}" else piece(d.amount), style = MaterialTheme.typography.bodyMedium,
+                    if (amount != null) Text(if (who != null) "$sep${piece(amount)}" else piece(amount), style = MaterialTheme.typography.bodyMedium,
                         maxLines = 1, softWrap = false, modifier = Modifier.testTag("deadline-amount"))
                 }
             }
@@ -510,7 +510,7 @@ internal fun WorkspaceChip(state: UiState, vm: AppViewModel, modifier: Modifier,
 @Composable
 internal fun WorkspacesScreen(state: UiState, vm: AppViewModel, openDrawer: () -> Unit) {
     StarkScaffold(topBar = {
-        Bar(stringResource(R.string.workspaces), subtitle = pcSubtitle(state), onMenu = openDrawer) {
+        Bar(stringResource(R.string.workspaces), pc = state, onMenu = openDrawer) {
             IconButton(onClick = vm::refreshAll) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
         }
     }) { pad ->
@@ -538,7 +538,7 @@ internal fun WorkspacesScreen(state: UiState, vm: AppViewModel, openDrawer: () -
 internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats) {
     var toDelete by remember { mutableStateOf<ChatSummary?>(null) }
     StarkScaffold(
-        topBar = { Bar(workspaceName(screen.workspace.name), subtitle = pcSubtitle(state), onBack = { vm.back() }) },
+        topBar = { Bar(workspaceName(screen.workspace.name), pc = state, onBack = { vm.back() }) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { vm.newChat(screen.workspace) },
@@ -657,7 +657,7 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(18.dp),
                     ) {
-                        itemsIndexed(state.lines) { i, line -> if (line.role == "user") Question(line) else Answer(line, photoCheck = i in photoRows, stopping = state.stopping && i == state.lines.lastIndex) { sources = it } }
+                        itemsIndexed(state.lines) { i, line -> if (line.role == "user") Question(line) else Answer(line, photoCheck = i in photoRows, stopping = state.stopping && i == state.lines.lastIndex, onReport = vm.reports::answer.takeIf { state.offersReports }, question = state.lines.getOrNull(i - 1)?.takeIf { it.role == "user" }?.text) { sources = it } }
                         if (notice != null) item { NoticeCard(state, vm, Modifier, whole = true, say = false) }
                         if (tight) items(waiting) { waitingQuestion(it, Modifier) }
                     }

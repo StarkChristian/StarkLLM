@@ -18,7 +18,7 @@ El **Panel** es la primera página que ve. Muestra lo que requiere su atención 
 
 **Todos los plazos** abre la lista de plazos en la **Bandeja de entrada**. Consulte [Bandeja de entrada y plazos](help:inbox-deadlines#deadlines).
 
-**Próximas fechas** muestra los plazos, pagos y citas que StarkLLM ha encontrado en sus documentos, con el importe, el nombre del archivo y la página. Haga clic en una fecha para abrir el documento con la línea resaltada. Una fecha que aparece con «?» no está clara en la carta, así que compruébela usted. **Añadir al calendario** guarda todas las fechas en un archivo de calendario que puede abrir en Outlook, Google Calendar o en su teléfono. El archivo se crea en este PC.
+**Próximas fechas** muestra los plazos, pagos y citas que StarkLLM ha encontrado en sus documentos, con el importe, el nombre del archivo y la página. Haga clic en una fecha para abrir el documento con la línea resaltada. Una fecha que aparece con «?» no está clara en la carta, así que compruébela usted. **Añadir al calendario** guarda todas las fechas en un archivo de calendario que puede abrir en Outlook, Google Calendar o en su teléfono. El archivo se crea en este ordenador.
 
 > **Nota:** Las fechas se copian literalmente de sus documentos. Compruebe la carta antes de actuar según una fecha.
 
@@ -29,10 +29,10 @@ El **Panel** es la primera página que ve. Muestra lo que requiere su atención 
 - **Reemplazada por una carta más reciente**: existe una carta más reciente sobre el mismo asunto.
 - **Leído por el modelo de IA, compruébelo**: el texto lo ha leído el modelo de IA, que puede equivocarse.
 
-Debajo hay tres pequeñas tarjetas sobre este PC:
+Debajo hay tres pequeñas tarjetas sobre este ordenador:
 
 - **Hora del sistema**: el reloj.
-- **Estado del sistema**: si el motor de StarkLLM y sus modelos están listos.
+- **Estado del sistema**: si el motor de StarkLLM y sus modelos están listos. Si el motor se detiene solo o deja de responder, la aplicación de escritorio lo vuelve a iniciar: la ventana muestra **Reiniciando el motor…** y el punto queda gris hasta que responda. Si tres intentos no bastan, la ventana lo dice y ofrece **Reintentar**.
 - **Indicadores de mercado en vivo**: precios del oro, el petróleo, las divisas y las criptomonedas. Está desactivado de forma predeterminada. Cuando pulsa **Activar los precios en vivo**, StarkLLM se conecta a CoinGecko y Yahoo Finance para obtener los precios. Pulse **Desactivar los precios en vivo** para detenerlo.
 
 **Conversaciones recientes** muestra sus cinco últimas conversaciones. Haga clic en una para continuarla, o pulse **Ver todo** para abrir la página de conversaciones.

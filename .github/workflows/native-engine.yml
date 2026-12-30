@@ -6,7 +6,11 @@ name: Engine without Docker (Windows)
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths: ['backend/**', 'frontend/**', '.github/workflows/native-engine.yml']
+  # main gets no pull request of its own: once a night, only when main changed in the last day (the job "changed")
+  schedule:
+    - cron: '0 3 * * *'
   workflow_dispatch:
 
 # a newer push to the same pull request stops the run of the older one; runs on main all finish
@@ -15,7 +19,30 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changed:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft   # drafts: Checks only; runs when ready
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.look.outputs.run }}
+    steps:
+      - name: Did main change since the last night? (only the nightly run asks)
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=true
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            since=$(date -u -d '25 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+            n=$(gh api "repos/$GITHUB_REPOSITORY/commits?sha=main&since=$since&per_page=1" --jq length)
+            [ "$n" -gt 0 ] || run=false
+            echo "commits on main since $since: $n"
+          fi
+          echo "run=$run" >>"$GITHUB_OUTPUT"
+
   native-engine:
+    needs: changed
+    if: needs.changed.outputs.run == 'true'
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -111,6 +138,8 @@ jobs:
   # All backend tests in one job took 40 to 45 minutes and ran into the limit: four parts at the same time, every test
   # file in exactly one of them.
   native-tests:
+    needs: changed
+    if: needs.changed.outputs.run == 'true'
     runs-on: windows-latest
     timeout-minutes: 45
     strategy:

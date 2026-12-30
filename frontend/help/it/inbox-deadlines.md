@@ -4,7 +4,7 @@ summary: Veda che cosa StarkLLM ha letto nelle Sue lettere, le segni come comple
 keywords: posta in arrivo, lettere, posta, scadenze, data di scadenza, pagamento, promemoria, calendario, ics, pratiche, truffa, lettera di risposta, consulente fiscale, commercialista, esportare, zip
 ---
 
-La **Posta in arrivo** mostra che cosa StarkLLM ha letto in ogni nuova lettera o documento: mittente, tipo, data, numeri di riferimento, importi e date. Tutto viene letto su questo PC secondo regole fisse, parola per parola dai Suoi documenti. Controlli la lettera prima di agire.
+La **Posta in arrivo** mostra che cosa StarkLLM ha letto in ogni nuova lettera o documento: mittente, tipo, data, numeri di riferimento, importi e date. Tutto viene letto su questo computer secondo regole fisse, parola per parola dai Suoi documenti. Controlli la lettera prima di agire.
 
 ## Gestire la posta in arrivo {#inbox}
 
@@ -36,4 +36,19 @@ La scheda **Scadenze** elenca ogni scadenza, data di pagamento, termine di disde
 
 Può anche chiedere nella chat fino a quando può disdire un contratto. Se il contratto indica una fine chiara e un preavviso chiaro, la risposta mostra la fine, il preavviso e l'ultimo giorno, così che Lei possa verificarli. Se il contratto lascia spazio a dubbi, StarkLLM non indica alcun giorno e rimanda alla clausola del contratto. L'elenco delle scadenze non mostra la fine di un contratto come ultimo giorno per la disdetta. La risposta può essere sbagliata, quindi verifichi una scadenza importante nel contratto.
 
-I promemoria e i file di calendario restano su questo PC finché non li apre o li condivide Lei.
+I promemoria e i file di calendario restano su questo computer finché non li apre o li condivide Lei.
+
+## Controlla la mia lettera {#check-letter}
+
+**Controlla la mia lettera** rilegge una lettera che Lei scrive o incolla, prima che la invii. Indica soltanto punti da rivedere: non modifica mai la Sua lettera e non dice mai che una lettera sia giusta.
+
+1. Nella posta in arrivo, clicchi su **Controlla la mia lettera**.
+2. Incolli o scriva la Sua lettera nella casella.
+3. Se la Sua lettera risponde a una della posta in arrivo, scelga quella sotto **La lettera a cui risponde**. Con **Nessuna: si controllano solo i giorni della settimana**, StarkLLM guarda solo se ogni giorno della settimana corrisponde alla sua data.
+4. Clicchi su **Controlla la lettera**. Prima del clic non si controlla nulla.
+
+Il pannello **Secondo controllo** elenca i punti da guardare: una data, un importo, un IBAN o un numero che non si trova nella lettera a cui risponde, oppure un giorno della settimana che non corrisponde alla sua data. Ogni punto ha due pulsanti. **Mostra** seleziona le sue parole nella Sua lettera. **L’ho controllato** nasconde soltanto l'avviso; StarkLLM non conferma mai che un testo sia giusto. Se non si trova nulla, il pannello dice che questo non significa che sia tutto giusto.
+
+**Rileggi una volta** aggiunge una seconda lettura da parte di un modello di IA di questo computer. Ciò che nota è contrassegnato con «Una seconda lettura l’ha notato; controlli, per favore.» Se la lettera è troppo lunga, il computer troppo lento o nessun modello può farlo, il pannello lo dice e mantiene il controllo rapido.
+
+Gli stessi avvisi compaiono anche sotto la bozza di una [lettera di risposta](help:inbox-deadlines#inbox).

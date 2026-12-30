@@ -11,7 +11,7 @@ installers. Releases are built as follows:
    `go build -ldflags="-s -w" -o ..\start.exe main.go`
 2. Build the desktop shell installer and portable app (from `desktop/`): `npm ci` then `npm run dist`.
    This produces `StarkLLM-v<version>-Setup.exe` and the portable executable in `desktop/dist/`.
-3. Build the zip package with `package-release.ps1` (below). It contains `start.exe`, the backend and the frontend.
+3. Build the zip package with `package-release.ps1` (below). It contains the backend and the frontend, and `start.exe` when you built it in step 1 (the program is not kept in the repository; the script skips a missing file with a warning).
 
 ### Files every desktop release must contain (in-app updates)
 

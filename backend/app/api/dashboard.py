@@ -20,7 +20,7 @@ import logging
 import re
 import requests
 from app.core.protection import protection
-from app.services import household, picture_text
+from app.services import deadline_ids, household, picture_text, temporary_chat
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -53,7 +53,7 @@ def get_dashboard_stats(
     chat_count = (
         db.query(func.count(models.Chat.id))
         .join(models.Workspace, models.Chat.workspace_id == models.Workspace.id)
-        .filter(household.chat_visible(user_id))
+        .filter(household.chat_visible(user_id), temporary_chat.listed())
         .scalar()
     )
 
@@ -62,7 +62,7 @@ def get_dashboard_stats(
         db.query(func.count(models.Message.id))
         .join(models.Chat, models.Message.chat_id == models.Chat.id)
         .join(models.Workspace, models.Chat.workspace_id == models.Workspace.id)
-        .filter(household.chat_visible(user_id))
+        .filter(household.chat_visible(user_id), temporary_chat.listed())
         .scalar()
     )
 
@@ -410,7 +410,7 @@ def documents_with_pages(db, user_id: int, workspace_id: int = None, include_kb:
         if key not in pages_by_collection:
             try:
                 col = (rag_service.get_or_create_kb_collection(user_id) if scope == "kb"
-                       else rag_service.get_or_create_collection(ws_id, user_id))
+                       else rag_service.get_or_create_collection(ws_id, user_id, db))
                 pages_by_collection[key] = _pages_by_document(col)
             except ProtectionLocked:
                 raise
@@ -998,8 +998,8 @@ def _group(db, user_id: int, key: str):
     """(the deadline's own key parts, the parts of every key in its duplicate group). A letter, its copy and the photo
     of it are one deadline: reminders and the done mark belong to the whole group, whichever document's key is sent."""
     from app.services.deadlines_service import parse_key
-    _checked_key(db, user_id, key)
     _, deadlines = _deadlines(db, user_id)
+    _checked_key(db, user_id, key := deadline_ids.internal(user_id, key, deadlines))  # a phone's id (brief/ahead) too
     found = next((d for d in deadlines if key in d["keys"]), None)
     keys = found["keys"] if found else [key]
     return parse_key(found["key"] if found else key), [parse_key(k) for k in keys]
