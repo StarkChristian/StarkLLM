@@ -1,0 +1,9 @@
+Nouveautés
+• La réponse porte sur la lettre que vous venez de joindre ou de photographier (StarkLLM 2.10 sur l’ordinateur)
+• Association : autorisez le téléphone sur l’ordinateur ; les deux affichent les mêmes six chiffres
+• En déplacement : « Injoignable » plus vite, avec la raison
+• Rappels d’échéances même ordinateur éteint
+• Signaler une réponse ; cela reste sur votre ordinateur
+• Contrôle des photos : aussi page coupée ou ombre
+• Russe, hindi et indonésien
+• Nombreuses corrections
