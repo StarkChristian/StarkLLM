@@ -6,6 +6,9 @@ Checks are regular expressions, matched case-insensitively against the answer:
   source    the retrieved passages (the citations) must include this file
   refuse    the answer must say it did not find it (the information is in no document)
   after     ask in the same chat, right after this question (follow-up)
+  phone     send no list of the uploads shown in the chat, as the phone apps do; every other question sends the
+            desktop page's list (empty: the letters were added in the workspace, not in the chat), so its passages do
+            not depend on how many minutes have passed since the upload
   lang      the language the answer must be in (de, en, tr), by a few common words
   warn      warning boxes that must be shown ("scam_signs:Inkasso", "account_change", ...)
   warn_none no warning box may be shown: a genuine letter called suspicious is a failure too
@@ -16,7 +19,8 @@ REFUSAL = r"nicht gefunden|keine?r? (der |von den )?(dokumente|unterlagen|schrei
 
 QUESTIONS = [
     # ---- single facts in German letters
-    {"id": "tax-amount", "tests": "fact lookup, German",
+    {"id": "tax-amount", "tests": "fact lookup, German; asked as the phone apps ask, within minutes of the upload",
+     "phone": True,
      "q": "Wie viel muss ich ans Finanzamt nachzahlen und bis wann?",
      "must": [r"412", r"15\.\s?12\.\s?2026|15\.\s?dezember"], "source": "Steuerbescheid_2025.pdf", "lang": "de"},
     {"id": "tax-objection", "tests": "deadline rule written in the letter (one month after notice)",

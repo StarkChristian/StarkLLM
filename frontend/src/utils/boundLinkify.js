@@ -5,10 +5,11 @@ const LONGEST_ADDRESS = 2000;
 
 export function boundLinkify(md) {
   const { linkify } = md;
-  const pretest = linkify.pretest.bind(linkify);
+  // linkify-it 6 (markdown-it 15) has no pretest any more; the older one has
+  const pretest = typeof linkify.pretest === 'function' ? linkify.pretest.bind(linkify) : null;
   const test = linkify.test.bind(linkify);
   const match = linkify.match.bind(linkify);
-  linkify.pretest = (text) => text.length <= LONGEST && pretest(text);
+  if (pretest) linkify.pretest = (text) => text.length <= LONGEST && pretest(text);
   linkify.test = (text) => text.length <= LONGEST && test(text);
   linkify.match = (text) => (text.length <= LONGEST ? match(text) : null);
   // asked at every "://" with all the rest of the text: an address longer than this is none

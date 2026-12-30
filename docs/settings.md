@@ -15,6 +15,7 @@ every `STARKLLM_*` name the code reads is on this page.
 | `STARKLLM_NATIVE_ENGINE` | (none) | `1`: the engine runs without Docker, started by the desktop app (serve_native.py sets it). Accounts and the code runner follow the rules of the installed app. |
 | `STARKLLM_PUBLISHED_PORTS` | (none) | `API,UI`: the ports of this PC that Docker publishes; part of the proof the desktop app asks for (core/app_auth.py). Set by docker-compose.yml. |
 | `STARKLLM_ALLOWED_HOSTS` | (none) | More host names the engine answers to, comma-separated. Without them it answers only under the names of this PC (localhost, 127.0.0.1, ::1). |
+| `STARKLLM_SCANNER_ON_THIS_PC` | (none) | `1`: a scanner on this PC (127.0.0.1) may be added, for trying the Scan window with the pretend scanner of `backend/tools/escl_mock_server.py`. Without it only scanners of the home network are used. |
 
 ### The example key
 
@@ -57,6 +58,7 @@ cannot be written, the engine does not start and says so.
 | Variable | Default | What it does |
 |---|---|---|
 | `STARKLLM_OFFLINE` | (none) | `1`: the "fully offline" switch is on; nothing leaves this PC (docs/privacy-network.md). |
+| `STARKLLM_TRANSLATE` | `on` | `off`: no "translate the whole document side by side" (the engine answers that it is off). |
 | `STARKLLM_TEMPORARY_CHAT` | `on` | `off`: no new temporary chats (a chat that is removed when it is closed); the switch on the start page is hidden. |
 | `STARKLLM_PDF_FORMS` | `on` | `off`: the boxes of a PDF form, "What do I put here?" and "Fill in" are not offered in the document viewer (docs/design/pdf-forms.md). |
 | `STARKLLM_CODE_RUNNER` | `off` | `on`: the chat's "Run" button for Python works in the Docker engine. The code runs in the engine's container: not a sandbox. |
@@ -99,7 +101,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_REGISTRY` | `ghcr.io/starkchristian` | Registry of the Docker images, when running from source (tests). |
 | `STARKLLM_BACKEND_IMAGE`, `STARKLLM_FRONTEND_IMAGE` | built locally | The Docker images docker-compose.yml starts (set by the desktop app). |
 | `STARKLLM_RELAY_URL` | `wss://relay.starkllm.com` | The introduction server for phones away from home (docs/phone-away.md). |
-| `STARKLLM_STUN` | Cloudflare's | STUN servers for the direct phone link, `host:port,host:port` (docs/phone-away.md). |
+| `STARKLLM_STUN` | the relay's own (when it names one), then Cloudflare's | STUN servers for the direct phone link, `host:port,host:port`; replaces the list (docs/phone-away.md). |
 | `STARKLLM_PHONE_RELAY_ONLY` | (none) | `1`: phones connect only through the relay (tests). |
 | `STARKLLM_PHONE_SILENT_MS` | 360000 | After this long without the engine the phone link says so. |
 | `STARKLLM_NO_SHIELD` | (none) | Web tasks without the see-through shield over the window (docs/web-tasks.md). |
