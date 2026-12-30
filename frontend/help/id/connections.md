@@ -8,7 +8,7 @@ StarkLLM dapat bekerja sama dengan program lain di komputer ini. Ada tiga halama
 
 ## Hubungkan aplikasi {#connections}
 
-**Koneksi** mencantumkan koneksi siap pakai ke aplikasi populer. StarkLLM menginstal sendiri apa yang diperlukan.
+**Koneksi** mencantumkan koneksi siap pakai ke aplikasi populer. StarkLLM menginstal sendiri apa yang diperlukan. Setiap entri menampilkan sistem tempat koneksi itu berjalan, dan daftarnya mencakup, misalnya, Paperless-ngx, Nextcloud, Time, MarkItDown, dan Docling. Koneksi yang membaca file hanya mendapat file di folder yang Anda pilih. Nextcloud di internet hanya diizinkan dengan https.
 
 1. Buka **Pengaturan** > **Aplikasi dan alat** > **Koneksi**.
 2. Cari aplikasinya lalu klik **Instal**. Baca **Sebelum Anda mulai**: beberapa aplikasi memerlukan satu langkah di sisi aplikasi itu lebih dulu.

@@ -115,4 +115,12 @@ Geri gittikten sonra sohbet “Burada bazı mesajlar kaldırıldı. Çöp kutusu
 
 Kaldırılan mesajlara ait olanlar (yan sorular, sabitlenen mesajlar, belleğe öneriler) onlarla gider ve onlarla geri gelir. **Önceki sohbetlere bak** kaldırılan kısmı asla bulmaz.
 
+## Şifreler ve kart numaraları {#secrets}
+
+Bir mesaj gönderilmeden önce StarkLLM yazdıklarınıza bakar. Yazdığınız şey bir şifre, PIN, kod veya kart numarası gibi görünüyorsa bir pencere “Bu bir şifre, PIN veya kod gibi görünüyor” der. StarkLLM'in bunu sohbette görmesine gerek yoktur: buraya gönderdikleriniz yapay zekâ modeline gider ve sohbetle birlikte kaydedilir. Bir web sitesi bunu isterse yalnızca web sitesinin penceresine yazın. Kutuya geri dönmek için **Mesajı değiştir** düğmesine, mesajı göndermek için **Yine de gönder** düğmesine basın.
+
+Banka hesap numarası (IBAN) bir mesajı durdurmaz, çünkü insanlar bir faturada yazan numarayı sorar; ama StarkLLM onu asla bellekte tutmaz. Bu kontrol her gizli bilgiyi bulamaz, bu yüzden göndermeden önce mesajınıza bakın.
+
+Mesaj kutusunun altında bir satır şöyle der: “Bir yapay zekâyla konuşuyorsunuz, bir insanla değil. Yanıtlar hata içerebilir.”
+
 > **Not:** Yanıtlar yapay zekâ tarafından oluşturulur ve hata içerebilir. Önemli ayrıntıları özgün belgeden kontrol edin.

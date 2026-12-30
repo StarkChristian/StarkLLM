@@ -38,6 +38,18 @@ Você também pode perguntar no chat até quando pode rescindir um contrato. Qua
 
 Lembretes e arquivos de calendário ficam neste computador até que você mesmo os abra ou compartilhe.
 
+Acima dos prazos, escolha **Lista** ou **Calendário**. O calendário mostra um mês: use **Mês anterior**, **Próximo mês** e **Hoje**, e clique em um dia para ver os prazos dele. Ele pode voltar até dois meses. Marcas indicam um **Prazo**, um **Último dia para a rescisão** e um prazo **Concluído**. No calendário, **Concluído**, **Não resolvido** e **Adicionar ao calendário** funcionam como na lista. O calendário segue o calendário que você escolheu em **Aparência e idioma**; para o persa, é o calendário persa (hegírico solar).
+
+## Avisos antes dos prazos {#hints}
+
+Quando um prazo se aproxima, o StarkLLM mostra um aviso com o arquivo, a página e a linha de onde ele vem, por exemplo “O último dia para cancelar com … é … (em 12 dias).”, “Um pagamento para … vence em … (…).”, “Você tem um compromisso com … em … (…).” ou “Um prazo da carta de … já passou: … (…).”. Os avisos vêm das datas encontradas por regras fixas nas suas cartas, não do modelo de IA, então confira a carta antes de agir. A última etapa antes de um prazo conta dias úteis.
+
+- No **Painel**, em **Avisos antes dos prazos**, cada prazo tem seu próprio cartão. No máximo três aparecem de cada vez, e uma linha diz quantos outros há.
+- **Abrir a carta** mostra a carta. **Concluído** marca o prazo como resolvido; a carta continua na caixa de entrada.
+- **Agora não** oculta o aviso até a data ficar mais próxima. **Não para esta carta** desativa os avisos para este prazo.
+- Quando uma carta permite um cancelamento ou um recurso, o cartão também oferece **Preparar carta de cancelamento** ou **Preparar recurso**. O rascunho é seu para conferir e alterar.
+- Na aba **Prazos**, **Mostrar avisos antes dos prazos** desativa e ativa todos os avisos. Um prazo com os avisos desativados diz “Os avisos estão desativados para esta carta.” com **Ativar de novo**.
+
 ## Verificar minha carta {#check-letter}
 
 **Verificar minha carta** revisa uma carta que você escreve ou cola, antes de enviá-la. Ela só aponta lugares para olhar de novo: nunca altera sua carta e nunca diz que uma carta está certa.

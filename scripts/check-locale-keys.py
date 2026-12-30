@@ -9,6 +9,11 @@ English has there are all keys any language has. A text that only one language l
   translatable="false");
 - a help article of frontend/help/en has no file in a language, or another number of lines (help/mac.json replaces
   lines by their number, so the languages go line for line with English).
+- a text of frontend/src/i18n or desktop/locales stayed English in a language with its own script (Arabic, Persian,
+  Chinese, Japanese, Hindi, Russian, Ukrainian): the translation is the English key itself and the key is not a name,
+  a shortcut or a file type of KEEP_ENGLISH.
+- a translation uses another word for the user's computer than the approved one (AGENTS.md; docs/adding-a-language.md):
+  WRONG_COMPUTER_WORD.
 
     python3 scripts/check-locale-keys.py      (from the repository root; exit 1 and the places when something is found)
 """
@@ -29,6 +34,62 @@ def json_gaps(folder):
     english = set().union(*(set(d) for d in files.values())) if files else set()
     return [(f"{folder.relative_to(ROOT).as_posix()}/{code}.json", f"lacks {key}")
             for code, texts in files.items() for key in sorted(english - set(texts))]
+
+
+OWN_SCRIPT = {"ar", "fa", "zh", "ja", "hi", "ru", "uk"}
+# texts that stay as they are in every language: names, addresses, shortcuts, file types, units
+KEEP_ENGLISH = {
+    "+ Web URL", "3D", "52070 Aachen", "Apache License 2.0", "BIC / SWIFT", "BSB", "Christian Stark", "Ctrl+F",
+    "Ctrl+Shift+Space", "Cursor: ~/.cursor/mcp.json", "Esc", "GitHub", "Mac", "Maxstr. 14", "OK", "PDF", "PDF (.pdf)",
+    "StarkLLM Studio", "Telegram", "VS Code: .vscode/mcp.json", "Web", "Windows", "Word", "YouTube",
+    "info@starkllm.com", "{count} tok", "{label}: {reason}", "{speed} tok/s", "\U0001f4c4 Markdown (.md)",
+    "\U0001f4d5 PDF (.pdf)",
+}
+
+
+def english_left_gaps(folder):
+    """[(file, what)] for each text a language with its own script kept in English (the key as its translation)."""
+    gaps = []
+    for path in sorted(folder.glob("*.json")):
+        if path.stem not in OWN_SCRIPT:
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        texts = json.loads(path.read_text(encoding="utf-8"))
+        gaps += [(rel, f"still English: {key}") for key, value in texts.items() if value == key and key not in KEEP_ENGLISH]
+    return gaps
+
+
+# the approved word for "computer" in ar, zh and ja (kambiyutar, diannao, pasokon) is the only one; "computer voice" and
+# "computer program" may keep コンピューター in Japanese, and so may "it is a computer" (コンピューターだ)
+WRONG_COMPUTER_WORD = {
+    "ar": re.compile("\u062d\u0627\u0633\u0648\u0628"),
+    "zh": re.compile("\u8ba1\u7b97\u673a"),
+    "ja": re.compile("\u30b3\u30f3\u30d4\u30e5\u30fc\u30bf(?!\u30fc?(?:\u97f3\u58f0|\u30d7\u30ed\u30b0\u30e9\u30e0|\u306e\u97f3\u58f0|\u3060))"),
+}
+
+
+def computer_word_gaps(folder):
+    """[(file, what)] for each text that names the computer with another word than the approved one."""
+    gaps = []
+    for path in sorted(folder.glob("*.json")):
+        wrong = WRONG_COMPUTER_WORD.get(path.stem)
+        if not wrong:
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        gaps += [(rel, f"other word for computer: {key}")
+                 for key, value in json.loads(path.read_text(encoding="utf-8")).items() if wrong.search(value)]
+    return gaps
+
+
+def help_computer_word_gaps(help_root):
+    """[(file, what)] for each help line that names the computer with another word than the approved one."""
+    gaps = []
+    for lang, wrong in WRONG_COMPUTER_WORD.items():
+        for path in sorted((help_root / lang).glob("*.md")):
+            rel = path.relative_to(ROOT).as_posix()
+            gaps += [(rel, f"other word for computer in line {n}")
+                     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1) if wrong.search(line)]
+    return gaps
 
 
 def per_text_gaps(path, languages):
@@ -90,6 +151,9 @@ def all_gaps():
     i18n = ROOT / "frontend" / "src" / "i18n"
     languages = ["en"] + [p.stem for p in i18n.glob("*.json")]
     return (json_gaps(i18n) + json_gaps(ROOT / "desktop" / "locales")
+            + english_left_gaps(i18n) + english_left_gaps(ROOT / "desktop" / "locales")
+            + computer_word_gaps(i18n) + computer_word_gaps(ROOT / "desktop" / "locales")
+            + help_computer_word_gaps(ROOT / "frontend" / "help")
             + per_text_gaps(i18n / "mac" / "texts.json", languages)
             + per_text_gaps(ROOT / "desktop" / "locales-mac.json", languages)
             + android_gaps(ANDROID_RES) + help_gaps(ROOT / "frontend" / "help"))

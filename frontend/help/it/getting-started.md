@@ -44,7 +44,7 @@ Il centro assistenza spiega ogni parte di StarkLLM. Può aprirlo in tre modi:
 - il pulsante **?** in una pagina o in una finestra di dialogo, che apre l'aiuto proprio per quel punto,
 - il tasto `F1`.
 
-Il centro assistenza fa parte dell'app e funziona senza connessione a Internet. Usi la casella di ricerca per trovare un articolo: scriva alcune parole, per esempio "scadenza" o "backup".
+La pagina iniziale del centro assistenza ha anche una scheda **Cos'altro posso fare?**: oltre ai Suoi documenti, StarkLLM può svolgere attività sui siti web, lavorare con il Suo n8n e rispondere sul Suo telefono. Ogni titolo apre il relativo articolo della guida. Il centro assistenza fa parte dell'app e funziona senza connessione a Internet. Usi la casella di ricerca per trovare un articolo: scriva alcune parole, per esempio "scadenza" o "backup".
 
 Può anche [chiedere a Lucy](help:support#ask-lucy) «Come faccio a…?» o [inviare una domanda al supporto](help:support#support).
 

@@ -13,6 +13,12 @@ are in [CLOSED-TEST.md](CLOSED-TEST.md).
 | `feature-graphic.jpg` | Feature graphic | 1024 × 500 |
 | `phone-*.jpg` | Phone screenshots, in this order | 9:16, 1080 × 1920 |
 | `../icon-512.png` | App icon (same for all languages) | 512 × 512 |
+| `whats-new.txt` | Release notes ("What's new") of the next release | 500 characters |
+
+**Release notes.** `whats-new.txt` is the text of the next release, in every app language, and is replaced with each
+release. The app languages `hi`, `id` and `pt-PT` have no store listing yet, only this file. In the Console the
+languages are `en-US`, `de-DE`, `es-ES`, `fr-FR`, `it-IT`, `tr-TR`, `pt-BR` (`pt`), `pt-PT`, `ru-RU`, `ar`, `fa`,
+`ja-JP`, `zh-CN`, `hi-IN` and `id`. The file says which version of StarkLLM on the computer a new feature needs.
 
 The website's page about the phone (`src/i18n/langs/*/phone.ts` in the website repository) is shorter and has its own
 words, in ten languages. The two must not contradict each other: when the app changes, check both. What the app keeps on

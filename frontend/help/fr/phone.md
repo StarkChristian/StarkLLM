@@ -12,6 +12,7 @@ Avec l'application StarkLLM pour Android, vous pouvez poser des questions sur vo
 2. Connectez le téléphone au même réseau Wi-Fi que cet ordinateur.
 3. Sur l'ordinateur, ouvrez **Paramètres** > **Téléphone**. À côté de **Autoriser un téléphone sur le réseau domestique**, cliquez sur **Activer**. Si Windows demande si StarkLLM peut être joint sur les réseaux, autorisez-le uniquement pour les réseaux privés (votre domicile).
 4. Sous **Associer un téléphone**, cliquez sur **Afficher le code QR** et scannez-le avec l'application StarkLLM. Le code ne fonctionne qu'une fois et pendant peu de temps ; s'il a expiré, affichez-en un nouveau.
+5. Le téléphone et l'ordinateur affichent maintenant les mêmes six chiffres. S'ils correspondent, appuyez sur **Autoriser** sur l'ordinateur. Un téléphone n'est associé qu'après votre autorisation, et **Ne pas autoriser** le refuse. Si vous ne faites rien pendant deux minutes, l'association s'arrête.
 
 Ne montrez le code QR qu'à votre propre téléphone : quiconque le scanne peut utiliser StarkLLM depuis votre réseau domestique. Vous pouvez associer jusqu'à dix téléphones.
 
@@ -34,6 +35,10 @@ Le téléphone envoie un document ou une photo à cet ordinateur, et l'ordinateu
 - Un fichier de plus de 100 Mo n'est pas envoyé. L'application le dit tout de suite : « Ce fichier dépasse 100 Mo ; l'ordinateur ne l'accepte pas. »
 
 Les photos sont lues sur l'ordinateur, dans les langues réglées sous [Lecture des photos et des scans](help:letters-in#ocr). Quand les chiffres d'une réponse peuvent venir d'une photo ou d'un scan, l'application affiche une ligne sous la première réponse à ce sujet et sur la page de ses sources : « Lu dans une image : veuillez vérifier les montants, les dates et les numéros sur l'original. »
+
+### Échéances et rappels sur le téléphone
+
+Le téléphone affiche les échéances que l'ordinateur a trouvées. Il garde aussi les échéances des 30 prochains jours, pour que les rappels arrivent même quand l'ordinateur est éteint. **Fait** sur le téléphone marque aussi l'échéance comme traitée sur l'ordinateur, pour un téléphone autorisé à envoyer des documents. Dans l'application, sous **Rappels d'échéances**, vous pouvez activer les rappels. Quand le téléphone est à la maison, il interroge l'ordinateur toutes les quelques heures. Quand l'ordinateur est éteint, les rappels arrivent quand même, à partir de la dernière liste lue par le téléphone. Aucun compte cloud n'est utilisé.
 
 ### Hors de chez vous
 

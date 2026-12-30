@@ -38,6 +38,18 @@ Può anche chiedere nella chat fino a quando può disdire un contratto. Se il co
 
 I promemoria e i file di calendario restano su questo computer finché non li apre o li condivide Lei.
 
+Sopra le scadenze, scelga **Elenco** o **Calendario**. Il calendario mostra un mese: usi **Mese precedente**, **Mese successivo** e **Oggi**, e clicchi su un giorno per vederne le scadenze. Può tornare indietro fino a due mesi. Dei segni indicano una **Scadenza**, un **Ultimo giorno per dare la disdetta** e una scadenza segnata come **Fatto**. Nel calendario, **Fatto**, **Non completata** e **Aggiungi al calendario** funzionano come nell'elenco. Il calendario segue quello scelto in **Aspetto e lingua**; per il persiano è il calendario dell'egira solare.
+
+## Avvisi prima delle scadenze {#hints}
+
+Quando una scadenza si avvicina, StarkLLM mostra un avviso con il file, la pagina e la riga da cui proviene, per esempio «L'ultimo giorno per dare disdetta a … è il … (tra 12 giorni).», «Un pagamento a … scade il … (…).», «Lei ha un appuntamento con … il … (…).» o «Una scadenza della lettera di … è passata: … (…).». Gli avvisi vengono dalle date trovate con regole fisse nelle Sue lettere, non dal modello di IA, quindi controlli la lettera prima di agire. L'ultima fase prima di una scadenza conta i giorni lavorativi.
+
+- Nel **Pannello**, in **Avvisi prima delle scadenze**, ogni scadenza ha il suo riquadro. Se ne vedono al massimo tre alla volta, e una riga dice quanti altri ce ne sono.
+- **Apri la lettera** la mostra. **Fatto** segna la scadenza come sbrigata; la lettera resta nella posta in arrivo.
+- **Non ora** nasconde l'avviso finché la data non si avvicina. **Non per questa lettera** ferma gli avvisi per questa scadenza.
+- Quando una lettera consente una disdetta o un ricorso, il riquadro offre anche **Prepara la lettera di disdetta** o **Prepara il ricorso**. Spetta a Lei controllare e modificare la bozza.
+- Nella scheda **Scadenze**, **Mostra avvisi prima delle scadenze** spegne e riaccende tutti gli avvisi. Una scadenza con gli avvisi spenti dice «Gli avvisi sono disattivati per questa lettera.» con **Riattivarli**.
+
 ## Controlla la mia lettera {#check-letter}
 
 **Controlla la mia lettera** rilegge una lettera che Lei scrive o incolla, prima che la invii. Indica soltanto punti da rivedere: non modifica mai la Sua lettera e non dice mai che una lettera sia giusta.

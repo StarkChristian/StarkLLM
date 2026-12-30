@@ -44,7 +44,7 @@ El Centro de ayuda explica cada parte de StarkLLM. Hay tres formas de abrirlo:
 - el botón **?** de una página o de un cuadro de diálogo, que abre la ayuda justo de ese lugar,
 - la tecla `F1`.
 
-El Centro de ayuda forma parte de la aplicación y funciona sin conexión a internet. Use su cuadro de búsqueda para encontrar un artículo: escriba unas palabras, por ejemplo «plazo» o «copia de seguridad».
+La página de inicio del Centro de ayuda también tiene una tarjeta **¿Qué más puedo hacer?**: además de sus documentos, StarkLLM puede hacer tareas en sitios web, trabajar con su n8n y responder en su teléfono. Cada título abre su artículo de ayuda. El Centro de ayuda forma parte de la aplicación y funciona sin conexión a internet. Use su cuadro de búsqueda para encontrar un artículo: escriba unas palabras, por ejemplo «plazo» o «copia de seguridad».
 
 También puede [preguntar a Lucy](help:support#ask-lucy) «¿Cómo hago…?» o [enviar una pregunta al soporte](help:support#support).
 
