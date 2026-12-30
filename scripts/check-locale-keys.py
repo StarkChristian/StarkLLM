@@ -59,12 +59,12 @@ def english_left_gaps(folder):
     return gaps
 
 
-# the approved word for "computer" is كمبيوتر (ar), 电脑 (zh) and パソコン (ja); "computer voice" and "computer program" may
-# keep コンピューター in Japanese
+# the approved word for "computer" in ar, zh and ja (kambiyutar, diannao, pasokon) is the only one; "computer voice" and
+# "computer program" may keep コンピューター in Japanese, and so may "it is a computer" (コンピューターだ)
 WRONG_COMPUTER_WORD = {
     "ar": re.compile("\u062d\u0627\u0633\u0648\u0628"),
     "zh": re.compile("\u8ba1\u7b97\u673a"),
-    "ja": re.compile("\u30b3\u30f3\u30d4\u30e5\u30fc\u30bf(?!\u30fc?(?:\u97f3\u58f0|\u30d7\u30ed\u30b0\u30e9\u30e0|\u306e\u97f3\u58f0))"),
+    "ja": re.compile("\u30b3\u30f3\u30d4\u30e5\u30fc\u30bf(?!\u30fc?(?:\u97f3\u58f0|\u30d7\u30ed\u30b0\u30e9\u30e0|\u306e\u97f3\u58f0|\u3060))"),
 }
 
 
@@ -78,6 +78,17 @@ def computer_word_gaps(folder):
         rel = path.relative_to(ROOT).as_posix()
         gaps += [(rel, f"other word for computer: {key}")
                  for key, value in json.loads(path.read_text(encoding="utf-8")).items() if wrong.search(value)]
+    return gaps
+
+
+def help_computer_word_gaps(help_root):
+    """[(file, what)] for each help line that names the computer with another word than the approved one."""
+    gaps = []
+    for lang, wrong in WRONG_COMPUTER_WORD.items():
+        for path in sorted((help_root / lang).glob("*.md")):
+            rel = path.relative_to(ROOT).as_posix()
+            gaps += [(rel, f"other word for computer in line {n}")
+                     for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1) if wrong.search(line)]
     return gaps
 
 
@@ -142,6 +153,7 @@ def all_gaps():
     return (json_gaps(i18n) + json_gaps(ROOT / "desktop" / "locales")
             + english_left_gaps(i18n) + english_left_gaps(ROOT / "desktop" / "locales")
             + computer_word_gaps(i18n) + computer_word_gaps(ROOT / "desktop" / "locales")
+            + help_computer_word_gaps(ROOT / "frontend" / "help")
             + per_text_gaps(i18n / "mac" / "texts.json", languages)
             + per_text_gaps(ROOT / "desktop" / "locales-mac.json", languages)
             + android_gaps(ANDROID_RES) + help_gaps(ROOT / "frontend" / "help"))

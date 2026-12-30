@@ -38,6 +38,10 @@ def test_all():
         write(root / "pc" / "zh.json", json.dumps({"On this computer": "\u5728\u8fd9\u53f0\u7535\u8111\u4e0a"}))
         assert check.computer_word_gaps(root / "pc") == [("pc/ar.json", "other word for computer: On this computer"),
                                                          ("pc/ja.json", "other word for computer: On this computer")]
+        write(root / "help" / "ar" / "chat.md", "a\n\u0639\u0644\u0649 \u062d\u0627\u0633\u0648\u0628\u0643\n")
+        assert check.help_computer_word_gaps(root / "help") == [("help/ar/chat.md", "other word for computer in line 2")]
+        (root / "help" / "ar" / "chat.md").unlink()
+        (root / "help" / "ar").rmdir()
         # one file, every language per entry
         write(root / "mac.json", json.dumps({"Tray": {"en": "Menu bar", "de": "Menüleiste"}}))
         assert check.per_text_gaps(root / "mac.json", ["en", "de", "pt"]) == [("mac.json", "lacks Tray [pt]")]
