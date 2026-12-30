@@ -149,3 +149,15 @@ test('an IBAN in one box per character is one row: one "Use" fills every box, a 
   assert.ok(more.splitTooLong(rows[0], 'DE021'));
   assert.deepEqual(more.fillRequest(rows, { i0: 'DE021' }).values, {});
 });
+
+test('printing: every page up to the limit, the values on screen, a sharp picture, and nothing from the form runs', () => {
+  assert.deepEqual(more.printPages(3), [1, 2, 3]);
+  assert.deepEqual(more.printPages(0), []);
+  assert.equal(more.printPages(500).length, more.MAX_PRINT_PAGES);
+  const rows = more.fillRows([{ id: 'a', kind: 'text', label: 'Straße', page: 2 }], []);
+  assert.deepEqual(more.printRequest(rows, { a: 'Lindenweg 7' }, 2), { values: { a: 'Lindenweg 7' }, page: 2, for_print: true });
+  const html = more.printableForm(['blob:x/1', 'blob:x/2'], 'Antrag <script>alert(1)</script>');
+  assert.equal((html.match(/<img /g) || []).length, 2);
+  assert.ok(!html.includes('<script>'), 'the form title is text, never markup');
+  assert.match(html, /@page\{margin:0\}/);
+});

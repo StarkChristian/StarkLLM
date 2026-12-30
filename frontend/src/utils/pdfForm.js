@@ -191,3 +191,30 @@ export function shouldGuess(data, fields) {
   const text = new Set((fields || []).filter((f) => f.kind === 'text').map((f) => f.id));
   return (data.proposals || []).some((p) => !p.kind && text.has(p.id));
 }
+
+// ---- Printing (docs/design/pdf-forms.md, part 2: "offers to print it") ----------------------------------------
+// The app prints pictures of the pages with the values the user sees, drawn by the engine from a copy it keeps in
+// memory (POST .../form/preview with for_print). The pictures stay in this window's memory: no file is written.
+export const MAX_PRINT_PAGES = 50;
+
+export function printPages(count) {
+  const n = Math.min(Math.max(0, Math.floor(Number(count) || 0)), MAX_PRINT_PAGES);
+  return Array.from({ length: n }, (_, i) => i + 1);
+}
+
+export function printRequest(rows, values, page) {
+  return { ...previewRequest(rows, values, page), for_print: true };
+}
+
+const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+
+// The page to print: one picture per sheet, as large as the sheet allows, nothing else on it.
+export function printableForm(urls, title) {
+  const pages = (urls || []).map((u) => `<img src="${escHtml(u)}" alt="">`).join('');
+  return '<!DOCTYPE html><html><head><meta charset="utf-8">'
+    + `<title>${escHtml(title || 'Form')}</title>`
+    + '<style>@page{margin:0}html,body{margin:0;padding:0;background:#fff}'
+    + 'img{display:block;width:100vw;height:100vh;object-fit:contain;break-after:page;page-break-after:always}'
+    + 'img:last-child{break-after:auto;page-break-after:auto}</style>'
+    + `</head><body>${pages}</body></html>`;
+}
