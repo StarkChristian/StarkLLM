@@ -140,7 +140,7 @@ export default function TalkPanel({ talk, focusAsk = 0, onClose, otherAnswer = f
       {/* the question waits while another chat's answer is still written (the model answers one after the other) */}
       {otherAnswer && step === 'thinking' && (
         <div className={styles.check}>
-          <p className={styles.notice} role="status" dir="auto">{t('StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.')}</p>
+          <p className={styles.note} role="status" dir="auto">{t('StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.')}</p>
           <button type="button" className={styles.checkCancel} onClick={() => onStopOtherAnswer()}>{t('Stop that answer')}</button>
         </div>
       )}
