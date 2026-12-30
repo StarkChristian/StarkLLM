@@ -1,7 +1,7 @@
 ---
 title: Falar
 summary: Fale com o StarkLLM e ouça a resposta. A voz é uma voz de computador e funciona no seu computador.
-keywords: falar, voz, microfone, ler em voz alta, resposta em voz alta, voz de computador, interromper, tocar, barra de espaço, enviar quando eu parar de falar, mãos livres
+keywords: falar, voz, microfone, ler em voz alta, resposta em voz alta, voz de computador, interromper, tocar, barra de espaço, enviar quando eu parar de falar, mãos livres, ler o resto
 ---
 
 Com **Falar** você fala com o StarkLLM e ouve a resposta. Você diz o que quer, o StarkLLM escreve, responde no chat e lê a resposta em voz alta enquanto ela é escrita. A conversa é salva como um chat digitado.
@@ -54,3 +54,26 @@ Esses avisos não podem ser desativados.
 - As palavras que você disse viram texto no chat, como uma mensagem digitada. Elas vão para onde iria uma mensagem digitada: para o modelo que você escolheu e, se você escolheu um provedor na nuvem nas Configurações, para esse serviço. Um aviso diz qual. Com a **Pesquisa na web** ligada, a pergunta vai para o serviço de pesquisa; com uma tarefa na web ou ferramentas conectadas, ela também pode chegar aos sites e às ferramentas deles. O painel nomeia cada um desses lugares.
 - Se o modelo de fala comete muitos erros no seu idioma, o painel avisa; em [Ditar](help:chat#dictation) você vê como obter um melhor. Se ainda não há voz para o seu idioma, a resposta só é escrita.
 - O modelo de fala e a voz só são baixados se você concordar, e cada arquivo é verificado antes de ser usado.
+
+## Como a resposta é lida {#reading}
+
+O StarkLLM lê a mesma resposta que está escrita no chat. Ele não a encurta e não deixa o modelo de IA dizê-la de novo com outras palavras. Assim, a resposta que você ouve tem os mesmos dados que a resposta que você vê.
+
+- Valores, datas, números de referência e números de telefone são lidos exatamente como estão escritos na resposta.
+- Um número de conta (IBAN) é lido em grupos de quatro, para você poder anotá-lo.
+- Uma tabela é lida linha por linha: primeiro a primeira coluna, depois cada valor com o nome da sua coluna.
+- As listas são lidas como frases, sem os sinais de formatação.
+- Links e código de programa não são lidos. Eles ficam no chat.
+
+Uma resposta longa é lida até um bom ponto de parada. Então o StarkLLM pergunta **Quer que eu leia o resto?**, e o painel mostra **Ler o resto**. Pressione para ouvir o resto da resposta. Para perguntar outra coisa, segure o botão. A resposta inteira está sempre escrita no chat.
+
+O StarkLLM usa a própria voz para o idioma da resposta quando essa voz está neste computador; caso contrário, usa a voz do computador. Se não houver voz para esse idioma, a resposta fica escrita e o painel avisa. Você pode adicionar vozes em **Configurações** > **Aparência e idioma** > **Idiomas**.
+
+## Quando algo não funciona {#problems}
+
+- O painel diz que o StarkLLM não tem permissão para usar o microfone: permita o microfone para o StarkLLM nas configurações do Windows (Privacidade > Microfone) ou nos Ajustes do Sistema do Mac (Privacidade e Segurança > Microfone).
+- Nenhum microfone foi encontrado: conecte um microfone e tente de novo.
+- Nada foi ouvido: fale um pouco mais perto do microfone.
+- O modelo de fala ainda não está neste computador: ele é baixado uma vez, na primeira vez que você fala enquanto o StarkLLM pode ficar on-line.
+- Uma resposta ainda está sendo escrita: espere até ela terminar e pergunte de novo.
+- Nenhuma resposta chegou: tente de novo.

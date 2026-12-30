@@ -19,6 +19,8 @@
     { "id": "chat", "help": "chat#ask" },
     { "id": "dictation", "help": "chat#dictation" },
     { "id": "talk", "help": "talk#start" },
+    { "id": "talk-reading", "help": "talk#reading" },
+    { "id": "talk-problems", "help": "talk#problems" },
     { "id": "good-answers", "help": "good-answers#ask" },
     { "id": "chat-find", "help": "chat#find" },
     { "id": "chat-options", "help": "chat#options" },

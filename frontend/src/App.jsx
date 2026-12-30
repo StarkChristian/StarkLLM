@@ -73,7 +73,7 @@ import { webTaskEndText, webTaskFactParts, modelNoToolsText, smallModelQuestion 
 import { webSourcesOf } from './utils/citedSources';
 import { deliverSearchKey, forgetSearchSession, webServiceOf } from './utils/searchKey';
 import { engineSpeed, estimatedSpeed } from './utils/speedStats';
-import { streamAnswer } from './utils/streamStatus';
+import { streamAnswer, loadingWatch } from './utils/streamStatus';
 import { streamPace } from './utils/streamPace';
 import { endedTooSlow, slowNote } from './utils/slowAnswer';
 import { UI_LOCALE, list } from './utils/locale';
@@ -1410,6 +1410,7 @@ export default function App() {
       const ruleAnswer = response.headers.get('X-Answer-Kind') === 'rule'; // a fixed notice: no speed line
       let firstPieceAt = null; // the speed counts from the first piece of the answer: loading the model is not in it
       let lastPieceAt = null, fullText = '', streamStatus = null; const addPiece = streamAnswer(); // without status notes
+      const tooLongLoading = loadingWatch(); // "the model is loading" for ever on a slow PC (utils/streamStatus.js)
       // the newest text at most every 50 ms, not with every word (utils/streamPace.js); nothing after Stop
       shown = streamPace((fields) => { if (!answer.stopped) setMessages(prev => patchTurn(prev, answer.turnId, fields)); });
 
@@ -1420,6 +1421,7 @@ export default function App() {
         if (answer.stopped) return; // what is stored of it is shown by onStopped
         ({ text: fullText, status: streamStatus } = addPiece(decoder.decode(value, { stream: true })));
         if (fullText.trim()) { lastPieceAt = performance.now(); if (firstPieceAt === null) firstPieceAt = lastPieceAt; }
+        if (tooLongLoading(streamStatus, Boolean(fullText.trim()))) { answers.stop(answer, slowNote(answer, t)); return; }
         answer.text = fullText;
         answer.fields = {
           kbUsed: kbUsedHeader,
@@ -1434,7 +1436,7 @@ export default function App() {
           answerLanguage: response.headers.get('X-Answer-Language') || null,
           webProblem: searchProblem(response.headers, useWebSearch && !offline && !page) ? { question: text } : null
         };
-        shown.push({ ...answer.fields, content: fullText, streamStatus });
+        shown.push({ ...answer.fields, content: fullText, streamStatus, loadingMinutes: tooLongLoading.minutes() });
       }
       shown.flush();
       if (answer.stopped) return;

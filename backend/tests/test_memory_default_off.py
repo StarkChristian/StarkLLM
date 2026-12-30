@@ -53,6 +53,20 @@ def test_the_users_choice_wins_both_ways(api):
                           json={"recall": True}).json()["memory"] is False
 
 
+def test_remember_this_keeps_the_fact_while_memory_is_off_and_does_not_turn_it_on(api):
+    """The dialog says the fact is kept and used by no answer until memory is on (RememberThis.jsx, rememberPlan)."""
+    ws = _new_workspace(api, "Kept while off")
+    saved = api.client.post(f"/api/v1/chat/memory/{ws}", headers=api.me["headers"], json={"content": "I am a vegetarian."})
+    assert saved.status_code == 200, saved.text
+    listed = api.client.get(f"/api/v1/chat/memory/{ws}", headers=api.me["headers"]).json()
+    entries = listed if isinstance(listed, list) else listed.get("memories", listed.get("items", []))
+    assert any(e.get("content") == "I am a vegetarian." for e in entries)
+    assert _settings(api, ws)["memory"] is False, "saving a fact never switches memory on"
+    # the dialog's offer, when ticked: the switch first, then the fact
+    on = api.client.put(f"/api/v1/chat/memory/{ws}/settings", headers=api.me["headers"], json={"memory": True})
+    assert on.status_code == 200 and on.json()["memory"] is True
+
+
 def test_off_by_default_also_stops_suggestions_and_the_end_of_chat_card(api):
     ws = _new_workspace(api)
     db = SessionLocal()
