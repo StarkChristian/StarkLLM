@@ -273,7 +273,7 @@ export default function PrivacyPanel({ token }) {
               ))}
             </fieldset>
           )}
-          {permissionsBridge() ? <PermissionsPage /> : (<>
+          {permissionsBridge() ? <PermissionsPage token={token} /> : (<>
           <p className={styles.summary} data-setting="site-rules">
             {t('Banks, payment, health and government sites: StarkLLM asks before it works there. Adult sites are blocked. Your answers "always" and "never" are listed here.')}
           </p>

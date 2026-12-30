@@ -74,3 +74,10 @@ test('the two rows of the web: reading only, all three levels, shown on the page
   assert.match(page, /t\('Search the web'\)/);
   assert.match(page, /t\('Read web pages'\)/);
 });
+
+test('the routines rows: fixed, read only, never outward', async () => {
+  const { readFileSync: rf } = await import('node:fs');
+  const page = rf(new URL('../src/components/PermissionsRoutines.jsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(page, /<select|method: 'PUT'|method: 'POST'/);   // the page cannot change these rows
+  assert.match(rf(new URL('../src/components/PermissionsPage.jsx', import.meta.url), 'utf8'), /<PermissionsRoutines token=\{token\} \/>/);
+});
