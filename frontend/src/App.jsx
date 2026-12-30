@@ -1917,7 +1917,7 @@ export default function App() {
         )}
 
         {activeView === 'inbox' && (
-          <Inbox token={token} onViewChange={setActiveView} onCountChange={setInboxCount} workspace={activeWorkspace} includeKb={useKb} />
+          <Inbox token={token} onViewChange={setActiveView} onCountChange={setInboxCount} workspace={activeWorkspace} includeKb={useKb} onUpload={activeWorkspace ? handleFileUpload : null} />
         )}
 
         {activeView === 'knowledge-base' && (

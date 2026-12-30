@@ -162,7 +162,7 @@
     <string name="app_lock_hint">Minta sidik jari, wajah, atau PIN saat aplikasi dibuka</string>
     <string name="app_lock_unavailable">Atur kunci layar di ponsel terlebih dahulu</string>
     <string name="reminders">Pengingat tenggat</string>
-    <string name="reminders_hint">Saat ponsel ada di rumah, ponsel memeriksa komputer setiap beberapa jam. Tanpa layanan cloud.</string>
+    <string name="reminders_hint">Saat ponsel ada di rumah, ponsel memeriksa komputer setiap beberapa jam. Saat komputer mati, pengingat tetap muncul, berdasarkan daftar yang terakhir diterima. Tanpa layanan cloud.</string>
     <string name="shortcuts">Pintasan</string>
     <string name="shortcuts_hint">Tambahkan ubin \"Tanya StarkLLM\" ke Pengaturan Cepat, dan widget \"Tenggat StarkLLM\" ke layar utama. Bagikan PDF dan foto dari aplikasi lain ke StarkLLM.</string>
     <string name="about">Tentang</string>
@@ -235,7 +235,7 @@
     <string name="help_dictate_title">Dikte</string>
     <string name="help_dictate">• Tahan tombol mikrofon selagi Anda bicara, lalu lepaskan.\n• Rekaman dikirim ke komputer Anda; model suaranya menuliskan teks ke kolom pertanyaan. Tanpa layanan online.\n• Pertama kali, komputer mengunduh model suaranya sekali.\n• Daftar bahasa yang diatur di ponsel Anda ikut terkirim bersama rekaman ke komputer Anda, supaya bahasa Anda dikenali. Komputer Anda tidak menyimpan daftar itu.</string>
     <string name="help_deadlines_title">Tenggat dan pengingat</string>
-    <string name="help_deadlines">• Komputer membaca tanggal jatuh tempo dan jumlah dari surat Anda dengan aturan tetap (tanpa tebakan AI).\n• \"Selesai\" menandai tenggat sebagai sudah dibayar atau ditangani, di komputer juga.\n• Pengaturan &gt; Pengingat tenggat: saat ponsel ada di rumah, ponsel memeriksa komputer setiap beberapa jam.\n• Widget \"Tenggat StarkLLM\": tekan lama layar utama &gt; Widget.</string>
+    <string name="help_deadlines">• Komputer membaca tanggal jatuh tempo dan jumlah dari surat Anda dengan aturan tetap (tanpa tebakan AI).\n• \"Selesai\" menandai tenggat sebagai sudah dibayar atau ditangani, di komputer juga.\n• Pengaturan &gt; Pengingat tenggat: saat ponsel ada di rumah, ponsel memeriksa komputer setiap beberapa jam. Saat komputer mati, pengingat tetap muncul, berdasarkan daftar yang terakhir diterima.\n• Widget \"Tenggat StarkLLM\": tekan lama layar utama &gt; Widget.</string>
     <string name="help_pcs_title">Komputer dan apa yang boleh dilakukan ponsel</string>
     <string name="help_pcs">• Di komputer, Pengaturan &gt; Ponsel menentukan untuk tiap ponsel: hanya bertanya, bertanya dan mengirim dokumen, atau juga mengelola komputer.\n• \"komputer ini\" menampilkan model, cadangan, dan perlindungan, dan pada \"mengelola\" menawarkan Cadangkan sekarang dan Alihkan ke offline sepenuhnya, masing-masing setelah sidik jari Anda.\n• Beberapa komputer: beralih di menu.</string>
     <string name="help_privacy_title">Privasi dan keamanan</string>
