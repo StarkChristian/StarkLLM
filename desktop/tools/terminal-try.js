@@ -47,7 +47,7 @@ test('withVat adds the VAT', () => {
   return root;
 }
 
-function run(command, { cwd, timeoutMs, signal }) {
+function run(command, { cwd, timeoutMs }) {
   return new Promise((resolve) => {
     const win32 = process.platform === 'win32';
     const child = win32
@@ -57,7 +57,7 @@ function run(command, { cwd, timeoutMs, signal }) {
     child.stdout.on('data', (b) => { out += b; });
     child.stderr.on('data', (b) => { out += b; });
     let timedOut = false;
-    const timer = setTimeout(() => { timedOut = true; try { process.kill(-child.pid, 'SIGKILL'); } catch (e) { child.kill(); } }, timeoutMs);
+    const timer = setTimeout(() => { timedOut = true; try { process.kill(-child.pid, 'SIGKILL'); } catch { child.kill(); } }, timeoutMs);
     child.on('close', (code) => { clearTimeout(timer); resolve({ code, output: out, timedOut }); });
     child.on('error', (e) => { clearTimeout(timer); resolve({ code: -1, output: String(e.message), timedOut }); });
   });

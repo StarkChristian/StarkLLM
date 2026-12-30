@@ -4,7 +4,7 @@ summary: Encontre chats, documentos e espaços de trabalho com Pesquisar tudo (C
 keywords: pesquisar, pesquisa, encontrar, buscar, pesquisa global, pesquisar tudo, paleta de comandos, Ctrl+K, encontrar chat, encontrar documento, teclado, atalhos, teclas, teclas de atalho
 ---
 
-O StarkLLM pode pesquisar todos os seus espaços de trabalho, chats e documentos de uma só vez. A pesquisa acontece neste PC.
+O StarkLLM pode pesquisar todos os seus espaços de trabalho, chats e documentos de uma só vez. A pesquisa acontece neste computador.
 
 ## Pesquisar tudo {#search}
 
@@ -48,6 +48,7 @@ Na caixa de mensagem:
 - `Enter`: enviar a mensagem
 - `Shift+Enter` ou `Ctrl+Enter`: começar uma nova linha
 - `Ctrl+Z`: desfazer o que foi digitado
+- `Ctrl+Shift+Space`: abrir **Falar**; se já estiver aberto, o foco volta ao botão dele
 
 Em **Pesquisar tudo…**:
 

@@ -4,7 +4,7 @@ summary: What happens on the first start, how the guided tour works, where to fi
 keywords: start, first start, setup, welcome, tour, guide, help, help centre, F1, Lucy, robot, introduction, beginner
 ---
 
-StarkLLM is a private assistant for your letters and documents. It runs on this PC: your files, chats and answers stay here.
+StarkLLM is a private assistant for your letters and documents. It runs on this computer: your files, chats and answers stay here.
 
 ## The first start {#first-start}
 
@@ -13,7 +13,7 @@ When StarkLLM opens for the first time, the **Welcome to StarkLLM** page checks 
 - **Re-check Status** runs the check again.
 - **Skip / Proceed anyway** opens the app even if a part is not ready yet.
 
-StarkLLM then creates your first workspace, called "My documents", so you can add a letter straight away. A short card, **AI model chosen for this PC**, explains once which AI model was picked for your computer. You can choose another one later in the Model Hub.
+StarkLLM then creates your first workspace, called "My documents", so you can add a letter straight away. A short card, **AI model chosen for this computer**, explains once which AI model was picked for your computer. You can choose another one later in the Model Hub.
 
 ## The guided tour {#tour}
 
@@ -32,6 +32,7 @@ From version 2.9.0 there is StarkLLM for the Mac. This is its first version.
 
 - **You need**: a Mac with Apple silicon (M1 or newer), macOS 15 or newer, 8 GB of memory (16 GB or more is better), 15 GB of free space, and Ollama, which runs the AI models. Intel Macs are not supported.
 - **Install**: open the .dmg file and drag StarkLLM to the Applications folder.
+- **The first start**: macOS may say that StarkLLM is an app downloaded from the internet and ask whether you want to open it. It adds that Apple checked the app for malicious software and found none. Press **Open**. macOS asks only the first time. StarkLLM is signed and checked by Apple, so you do not have to change any macOS setting.
 - **The Keychain**: macOS may ask whether StarkLLM may use its key in the Keychain ("StarkLLM Safe Storage"). StarkLLM opens without waiting for your answer. Until you choose "Allow", it cannot open or save passwords and keys, and it tells you so.
 - **Not on the Mac yet**: web tasks in StarkLLM's own browser window, the terminal, connections that start a program, recording the sound of the Mac itself in a meeting, and installing updates by itself. StarkLLM tells you about a new version and offers to open the download page.
 

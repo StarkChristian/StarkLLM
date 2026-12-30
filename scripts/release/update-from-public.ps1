@@ -1,6 +1,8 @@
 # Real in-app update on a throw-away Windows machine (GitHub runner). Never run it on a PC with your own StarkLLM data.
 # -Files: the signed files of a release that is not published yet; a server on this machine stands in for GitHub then.
-param([string]$From, [string]$To, [switch]$WithoutRuntime, [string]$Files = '')
+# -FromSetup: install this local installer instead of the published one. -ExpectRefusal: the offered update must be
+# refused (its signing key is not a known one): the app says so, and the installed version and data stay.
+param([string]$From, [string]$To, [switch]$WithoutRuntime, [string]$Files = '', [string]$FromSetup = '', [switch]$ExpectRefusal)
 $ErrorActionPreference = 'Stop'
 if (-not $env:GITHUB_ACTIONS) { throw 'only for a throw-away GitHub machine' }
 $data = "$env:APPDATA\StarkLLM"; $exe = "$env:LOCALAPPDATA\Programs\StarkLLM\StarkLLM.exe"; $api = 'http://127.0.0.1:5173'
@@ -36,10 +38,33 @@ function Health { try { Invoke-RestMethod "$api/health" -TimeoutSec 4 } catch { 
 function WaitHealth($minutes) { $end = (Get-Date).AddMinutes($minutes); while ((Get-Date) -lt $end) { $h = Health; if ($h) { return $h }; Start-Sleep 5 }; $null }
 function Session { $s = node desktop/tools/app-request.js --secret-file "$data\secret.key" --path /api/v1/auth/desktop-session | ConvertFrom-Json; @{ Authorization = "Bearer $($s.access_token)" } }
 function Version { (Get-Item $exe).VersionInfo.ProductVersion -replace '\.0$', '' }
+# the update with an unknown signing key: downloaded, refused with the app's message, nothing installed, data kept
+function Refused {
+  $end = (Get-Date).AddMinutes(12); $line = $null
+  while ((Get-Date) -lt $end -and -not $line) { $line = Select-String -Path "$data\engine.log" -Pattern 'is not one of the known keys' -ErrorAction SilentlyContinue; Start-Sleep 3 }
+  if (-not $line) { Shot 'no-refusal'; Get-Content "$data\engine.log" -Tail 60; throw 'the app did not refuse the update (no key line in its log)' }
+  "app log: $($line[-1].Line)"
+  $end = (Get-Date).AddMinutes(2); $h = [IntPtr]::Zero
+  while ((Get-Date) -lt $end -and $h -eq [IntPtr]::Zero) { $h = [Win]::Find('StarkLLM update'); Start-Sleep 2 }
+  if ($h -eq [IntPtr]::Zero) { Shot 'no-message'; throw 'the app refused the update without telling the user' }
+  Start-Sleep 2; Shot '2-refused'; [Win]::SetForegroundWindow($h) | Out-Null; Start-Sleep 1
+  [System.Windows.Forms.SendKeys]::SendWait('{ESC}')   # "Close": "Try again" is the default button
+  Get-Content $asked; if (-not (Select-String -Path $asked -Pattern '^200 .*Setup\.exe$')) { throw 'the update was not downloaded from the stand-in' }
+  Start-Sleep 60; Shot '3-after'
+  "version now: $(Version)"; if ((Version) -ne $From) { throw "the refused update was installed: $(Version)" }
+  if (-not (Get-Process -Name StarkLLM -ErrorAction SilentlyContinue)) { throw 'StarkLLM ended after the refusal' }
+  if ($h = Health) {
+    $names = (Invoke-RestMethod "$api/api/v1/workspaces/" -Headers (Session)).name
+    "workspaces: $($names -join ', ')"; if ($names -notcontains 'Update test') { throw 'the workspace is gone' }
+  }
+  "PASS: the update to $To signed with an unknown key was refused; $From stays"
+}
 
-$setup = "$env:RUNNER_TEMP\StarkLLM-v$From-Setup.exe"
-curl.exe -sSfL -o $setup "https://github.com/StarkChristian/StarkLLM/releases/download/v$From/StarkLLM-v$From-Setup.exe"
-if ((Get-AuthenticodeSignature $setup).Status -ne 'Valid') { throw 'the old installer has no valid signature' }
+if ($FromSetup) { $setup = $FromSetup } else {
+  $setup = "$env:RUNNER_TEMP\StarkLLM-v$From-Setup.exe"
+  curl.exe -sSfL -o $setup "https://github.com/StarkChristian/StarkLLM/releases/download/v$From/StarkLLM-v$From-Setup.exe"
+  if ((Get-AuthenticodeSignature $setup).Status -ne 'Valid') { throw 'the old installer has no valid signature' }
+}
 Start-Process $setup -ArgumentList '/S', '/currentuser' -Wait
 $end = (Get-Date).AddMinutes(6); while (-not (Test-Path $exe) -and (Get-Date) -lt $end) { Start-Sleep 3 }
 Start-Sleep 5; "installed: $(Version)"; if ((Version) -ne $From) { throw 'wrong version installed' }
@@ -71,6 +96,7 @@ Start-Process $exe
 Answer 'StarkLLM' '0-first-start' 3
 $h = WaitHealth $(if ($WithoutRuntime) { 3 } else { 10 })
 if ($WithoutRuntime) { if ($h) { '::warning::the old engine started although the runtime is hidden' } else { 'the old engine does not start, as on a fresh Windows' } }
+elseif (-not $h -and $ExpectRefusal) { '::warning::the engine of the installed build did not start; the update check does not need it' }
 elseif (-not $h) { Shot 'old-engine'; Get-Content "$data\engine.log" -Tail 60; throw 'the old engine did not start' }
 if ($h) {
   $a = Session
@@ -79,6 +105,7 @@ if ($h) {
 }
 Answer 'StarkLLM update' '1-offer' 4
 Start-Sleep 8
+if ($ExpectRefusal) { Refused; return }
 Answer 'StarkLLM update' '2-ready' 12
 $end = (Get-Date).AddMinutes(10); Start-Sleep 20; Shot '3-installing'
 while ((Get-Date) -lt $end) { try { if ((Version) -eq $To) { break } } catch {}; Start-Sleep 5 }

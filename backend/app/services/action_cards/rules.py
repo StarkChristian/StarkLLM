@@ -12,7 +12,7 @@ against a dismissal (§ 222 Abs. 2 ZPO, § 193 BGB) and the job-seeking duty (§
 both days and asks the user to act by the earlier one. For the other periods no move is made: the earlier day.
 
 A rule returns a dict: due (the day to act by, ISO), legal_due (only when § 193 moves it later), earliest (the first
-day the step is possible), start_from (our advice, not law), basis (which part of the rule applied). Every value is
+day the step is possible), start_from (a tip, not law), basis (which part of the rule applied). Every value is
 None when the dates it needs are missing: the card then says what to check instead of guessing.
 """
 import calendar
@@ -37,8 +37,9 @@ def _result(due=None, legal_due=None, earliest=None, start_from=None, basis=None
 
 def job_seeking(end: Optional[date] = None, known: Optional[date] = None, land: Optional[str] = None, **_) -> Dict:
     """§ 38 Abs. 1 SGB III: at the latest three months before the job ends; when the end is known later than that,
-    within three days of knowing it (the day of knowing not counted). § 26 Abs. 3 SGB X: a last day on a weekend or
-holiday moves to the next working day (legal_due); due stays the earlier day."""
+    within three days of knowing it (the day of knowing not counted). § 26 Abs. 3 SGB X: the last of the three days on
+    a weekend or holiday moves to the next working day (legal_due); due stays the earlier day. The three months are
+    counted back from the end: whether such a day moves at all is open, so no later day is shown for it."""
     if not end:
         return _result()
     three_months = date_math.add_months(end, -3)
@@ -46,7 +47,11 @@ holiday moves to the next working day (legal_due); due stays the earlier day."""
         due, basis = three_months, "three_months"
     else:
         due, basis = date_math.add_days(known, 3), "three_days"
-    return _result(due=due, legal_due=holidays_de.next_working_day(due, land), basis=basis)
+    moved = holidays_de.next_working_day(due, land)
+    if basis == "three_days":
+        return _result(due=due, legal_due=moved, basis=basis)
+    # counted back: the moved day is not shown, but until it the card says "today is the last day", never "passed"
+    return _result(due=due, last_day=moved, basis=basis)
 
 
 def unemployment(end: Optional[date] = None, **_) -> Dict:
@@ -115,6 +120,34 @@ def dismissal(letter_date: Optional[date] = None, received: Optional[date] = Non
     return _result(due=due, legal_due=holidays_de.next_working_day(due, land), basis="three_weeks")
 
 
+def objection(letter_date: Optional[date] = None, received: Optional[date] = None, land: Optional[str] = None,
+              **_) -> Dict:
+    """§ 355 Abs. 1 AO (Einspruch) and § 84 Abs. 1 SGG (Widerspruch): one month after the decision was made known; a
+    letter by post counts as made known on the fourth day after it was posted (§ 122 Abs. 2 Nr. 1 AO, § 37 Abs. 2
+    SGB X). The month is counted from the date of the letter, which can only be earlier than the day it was posted;
+    the day the letter arrived counts only when the letter has no date. § 108 Abs. 3 AO and § 64 Abs. 3 SGG: a last
+    day on a weekend or holiday moves to the next working day (legal_due); due stays the earlier day."""
+    start = letter_date or received
+    if not start:
+        return _result()
+    due = date_math.add_months(start, 1)
+    basis = "one_month" if letter_date else "one_month_received"
+    return _result(due=due, legal_due=holidays_de.next_working_day(due, land), basis=basis)
+
+
+def rent_consent(letter_date: Optional[date] = None, received: Optional[date] = None, land: Optional[str] = None,
+                 **_) -> Dict:
+    """§ 558b Abs. 2 Satz 1 BGB: the tenant may consent to a rent increase until the end of the second calendar month
+    after the request arrived; only then may the landlord sue. Without the day it arrived the letter's own date is
+    used: it can only be earlier. § 193 BGB: a last day on a weekend or holiday moves to the next working day."""
+    start = received or letter_date
+    if not start:
+        return _result()
+    month = date_math.add_months(start.replace(day=1), 2)
+    due = month.replace(day=calendar.monthrange(month.year, month.month)[1])
+    return _result(due=due, legal_due=holidays_de.next_working_day(due, land), basis="two_months")
+
+
 def no_deadline(**_) -> Dict:
     """Cards whose law sets no date we can count (contract notice is in the contract; the rail claim period is unclear;
     the broadcasting-fee exemption reaches three years back)."""
@@ -124,5 +157,6 @@ def no_deadline(**_) -> Dict:
 RULES: Dict[str, Callable[..., Dict]] = {
     "job_seeking": job_seeking, "unemployment": unemployment, "withdrawal": withdrawal,
     "child_benefit": child_benefit, "registration": registration, "residence": residence,
-    "benefit_renewal": benefit_renewal, "dismissal": dismissal, "none": no_deadline,
+    "benefit_renewal": benefit_renewal, "dismissal": dismissal, "objection": objection,
+    "rent_consent": rent_consent, "none": no_deadline,
 }

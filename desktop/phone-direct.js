@@ -58,7 +58,7 @@ function isGlobalV6(address) {
   if (net.isIP(a) !== 6 || a.includes('.')) return false;
   const first = parseInt(a.split(':')[0] || '0', 16);
   if ((first & 0xe000) !== 0x2000) return false;
-  if (/^2001:0?db8:/.test(a) || /^2002:/.test(a) || /^2001:0{0,4}:/.test(a)) return false;
+  if (/^2001:0?db8:/.test(a) || a.startsWith('2002:') || /^2001:0{0,4}:/.test(a)) return false;
   return true;
 }
 
@@ -96,19 +96,19 @@ function sourceFor(address, interfaces = () => os.networkInterfaces()) {
     let s;
     try {
       s = dgram.createSocket('udp6');
-    } catch (e) {
+    } catch {
       fallback();
       return;
     }
-    const done = (a) => { try { s.close(); } catch (e) { /* closed */ } if (isGlobalV6(a)) resolve(a); else fallback(); };
+    const done = (a) => { try { s.close(); } catch { /* closed */ } if (isGlobalV6(a)) resolve(a); else fallback(); };
     s.on('error', () => done(null));
     try {
       s.connect(9, address, () => {
         let a = null;
-        try { a = s.address().address; } catch (e) { /* none */ }
+        try { a = s.address().address; } catch { /* none */ }
         done(a);
       });
-    } catch (e) {
+    } catch {
       done(null);
     }
   });
@@ -116,13 +116,15 @@ function sourceFor(address, interfaces = () => os.networkInterfaces()) {
 
 /**
  * guard: the network layer (feature "phone_direct"); onSocket(socket, { deviceId, kind }): a connection that showed a
- * valid key (phonelink.js hands it to its TLS server); peerAllowed(address): where the PC may connect to for a phone
+ * valid key (phonelink.js hands it to its TLS server); relayStun(): { url, port } when the relay announced a STUN
+ * server of its own (relay/server.js, install.sh --stun), else null; peerAllowed(address): where the PC may connect to for a phone
  * (global IPv6 only; tests: loopback); connectImpl: net.connect (tests: fakes); source(address): this PC's address
  * for that phone.
  */
 function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket, peerAllowed = isGlobalV6, connectImpl = net.connect,
   source = (address) => sourceFor(address), interfaces = () => os.networkInterfaces(), random = crypto.randomBytes,
-  setTimer = setTimeout, clearTimer = clearTimeout, stun = null, udpPeerAllowed = undefined, createUdp = null, allowed = () => true }) {
+  setTimer = setTimeout, clearTimer = clearTimeout, stun = null, udpPeerAllowed = undefined, createUdp = null, allowed = () => true,
+  relayStun = () => null }) {
   const keys = new Map();      // key id (hex) -> { key, deviceId, expires }
   const nonces = new Map();    // nonce (hex) -> when it may be forgotten
   const punches = new Map();   // device id -> { times: [], running }
@@ -147,7 +149,7 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
     try {
       guard.record({ feature: 'phone_direct', host: kind === 'mapped' ? 'router port (no valid key)' : 'direct connection (no valid key)',
         purpose: 'A connection without a valid key of a paired phone was closed before anything was read', method: 'IN', outcome: 'blocked', error: 'no key' });
-    } catch (e) {
+    } catch {
       // the list is not essential here
     }
   }
@@ -259,14 +261,14 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
       mine.running = Math.max(0, mine.running - 1);
     };
     // recorded once per phone connection, without the phone's address (it changes with every network)
-    guard.record({ feature: 'phone_direct', host: 'paired phone (IPv6, direct)', purpose: 'Phones away from home: this PC connects to a paired phone directly (encrypted end to end, the phone shows its key first)', scheme: 'tcp', method: 'OUT' });
+    guard.record({ feature: 'phone_direct', host: 'paired phone (IPv6, direct)', purpose: 'Phones away from home: this computer connects to a paired phone directly (encrypted end to end, the phone shows its key first)', scheme: 'tcp', method: 'OUT' });
     const attempt = () => {
       if (stopped || finished || now() > deadline || guard.isOffline()) { end(); return; }
       let settled = false;
       let s;
       try {
         s = connectImpl({ host: address, port: p, localAddress: local, localPort, family: 6 });
-      } catch (e) {
+      } catch {
         end();
         return;
       }
@@ -277,7 +279,7 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
         settled = true;
         clearTimer(timer);
         outgoing.delete(s);
-        try { s.destroy(); } catch (x) { /* closed */ }
+        try { s.destroy(); } catch { /* closed */ }
         if (e && (e.code === 'EADDRINUSE' || e.code === 'EADDRNOTAVAIL')) { end(); return; }
         setTimer(attempt, PUNCH_GAP_MS);
       }
@@ -301,9 +303,23 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
   // its candidates (inside the pinned TLS through the relay); this PC learns its own public address from the STUN server,
   // answers its candidates and sends probes to the phone's at once. A stream that comes up shows the same 68 bytes as
   // the other ways (gate) and then carries the same TLS.
-  // the STUN servers: the stun option, else STARKLLM_STUN ("host:port,host:port"), else Cloudflare's (udp.DEFAULT_STUN)
+  // the STUN servers: the stun option, else STARKLLM_STUN ("host:port,host:port"), else the relay's own (when it
+  // announced one: its name, the port it named) and then Cloudflare's (udp.DEFAULT_STUN). Read at each request, so a
+  // later hello from the relay counts.
   const fromEnv = udp.parseStun(process.env.STARKLLM_STUN);
-  const stunList = stun || (fromEnv.length ? fromEnv : udp.DEFAULT_STUN);
+  const fixed = stun || (fromEnv.length ? fromEnv : null);
+  const fromRelay = () => {
+    const r = relayStun();
+    if (!r || !Number.isInteger(r.port) || r.port < 1 || r.port > 65535) return null;
+    try { return { host: new URL(r.url).hostname, port: r.port }; } catch { return null; }
+  };
+  const same = (a, b) => a.host.toLowerCase() === b.host.toLowerCase() && a.port === b.port;
+  const stunList = () => {
+    if (fixed) return fixed;
+    const own = fromRelay();
+    return own ? [own, ...udp.DEFAULT_STUN.filter((d) => !same(d, own))] : udp.DEFAULT_STUN;
+  };
+  const isRelayStun = (server) => { const own = fromRelay(); return Boolean(own && same(own, server)); };
   let endpoint = null;
   let stunLogged = 0;
   function udpEndpoint() {
@@ -318,8 +334,10 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
         stunLogged = t;
         try {
           guard.record({ feature: 'phone_direct', host: server.host, port: server.port, scheme: 'udp', method: 'OUT',
-            purpose: 'Phones away from home: asks a public STUN server (Cloudflare) how the internet sees this PC (address and port only), for a direct connection over UDP' });
-        } catch (e) { /* the list is not essential here */ }
+            purpose: isRelayStun(server)
+              ? 'Phones away from home: asks the relay\'s own STUN server how the internet sees this computer (address and port only), for a direct connection over UDP'
+              : 'Phones away from home: asks a public STUN server (Cloudflare) how the internet sees this computer (address and port only), for a direct connection over UDP' });
+        } catch { /* the list is not essential here */ }
       },
       onStream: (stream, info) => {
         if (stopped || guard.isOffline()) { stream.destroy(); return; }
@@ -336,7 +354,7 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
     if (stopped || guard.isOffline()) return { error: 'offline' };
     if (typeof session !== 'string' || !/^[0-9a-f]{16}$/.test(session)) return { error: 'bad-session' };
     let idHex;
-    try { idHex = Buffer.from(String(keyId || ''), 'base64url').toString('hex'); } catch (e) { return { error: 'bad-key' }; }
+    try { idHex = Buffer.from(String(keyId || ''), 'base64url').toString('hex'); } catch { return { error: 'bad-key' }; }
     prune();
     const k = keys.get(idHex);
     if (!k || k.deviceId !== deviceId) return { error: 'bad-key' };
@@ -367,7 +385,7 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
       mine.running = Math.max(0, mine.running - 1);
       return { error: refuse === 'offline' ? 'no-address' : refuse };
     }
-    guard.record({ feature: 'phone_direct', host: 'paired phone (UDP, direct)', purpose: 'Phones away from home: this PC and a paired phone send each other a few UDP packets to open a direct way (encrypted end to end, the phone shows its key first)', scheme: 'udp', method: 'OUT' });
+    guard.record({ feature: 'phone_direct', host: 'paired phone (UDP, direct)', purpose: 'Phones away from home: this computer and a paired phone send each other a few UDP packets to open a direct way (encrypted end to end, the phone shows its key first)', scheme: 'udp', method: 'OUT' });
     const info = { deviceId, kind: 'udp', counted: true };
     const started = ep.expect(session, { key: k.key, candidates: theirs, info });
     udpAsked.delete(session);
@@ -407,7 +425,9 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
     punch,
     udpPunch,
     // the UDP way is offered when a STUN server is configured (the phone needs one as much as the PC)
-    udpAvailable: () => stunList.length > 0,
+    udpAvailable: () => stunList().length > 0,
+    // the STUN servers for the phone, in the offer (inside the pinned TLS): names and ports, never resolved addresses
+    udpStun: () => stunList().slice(0, 3).map((x) => ({ host: x.host, port: x.port })),
     listen,
     unlisten,
     listening: () => Boolean(listener),
@@ -417,7 +437,7 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
       stopped = true;
       unlisten();
       if (endpoint) { endpoint.stop(); endpoint = null; }
-      for (const s of [...pending, ...outgoing]) { try { s.destroy(); } catch (e) { /* closed */ } }
+      for (const s of [...pending, ...outgoing]) { try { s.destroy(); } catch { /* closed */ } }
       pending.clear();
       outgoing.clear();
       keys.clear();

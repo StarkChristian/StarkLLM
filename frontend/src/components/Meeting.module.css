@@ -142,7 +142,7 @@
   border-radius: 10px;
   font-weight: 600;
   cursor: pointer;
-  color: #fff;
+  color: var(--on-accent, #fff);
   background: var(--accent);
   align-self: flex-start;
 }

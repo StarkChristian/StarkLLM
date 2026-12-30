@@ -29,7 +29,7 @@ async function refusedByEngine(token, fetchImpl) {
   return res.status === 401;
 }
 
-// "Continue on this PC": a session that works, or null.
+// "Continue on this computer": a session that works, or null.
 export async function continueOnThisPc(token, { desktop, fetchImpl = fetch } = {}) {
   try {
     return (await refusedByEngine(token, fetchImpl)) ? await renewSession(token, { desktop, byHand: true }) : token;

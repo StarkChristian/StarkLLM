@@ -597,7 +597,7 @@ def repair_at_start(chroma_dir: str, say=print, budget: float = BUDGET, started:
                 if problems(chroma_dir, quick=True) != first:
                     return {"state": "unknown", "error": "the index is being written"}
                 note = {"at": time.time(), "why": "found at the start", "found": True, **({"quick": True} if tired else {})}
-        say("Search index: damaged (the PC or StarkLLM was stopped while it was saved). It is built again ..." if note.get("found")
+        say("Search index: damaged (the computer or StarkLLM was stopped while it was saved). It is built again ..." if note.get("found")
             else "Search index: all of it is checked ...", flush=True)
         path, tries = os.path.abspath(chroma_dir) + CHECK, note.get("tries", 0)
         _write(path, {**note, "tries": tries + 1})             # cannot be written: no repair, it could not be counted

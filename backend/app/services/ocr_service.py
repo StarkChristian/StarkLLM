@@ -21,7 +21,7 @@ from typing import Dict, Iterator, List, Optional
 
 from PIL import Image, ImageOps, ImageSequence
 
-from app.services import garbled_ocr, ocr_languages, ocr_numbers, ocr_second_look, picture_text, vault
+from app.services import garbled_ocr, ocr_contrast, ocr_languages, ocr_marks, ocr_numbers, ocr_second_look, picture_text, vault
 
 logger = logging.getLogger(__name__)
 
@@ -201,8 +201,13 @@ class OcrService:
     def available(self) -> bool:
         return self.status()["available"]
 
-    def prepare(self, img: Image.Image) -> Image.Image:
-        """Upright, grey, sized for Tesseract and with stretched contrast."""
+    def prepare(self, img: Image.Image, gentle: bool = False) -> Image.Image:
+        """Upright, grey, sized for Tesseract and with stretched contrast (`gentle`: ocr_contrast.py)."""
+        return ocr_contrast.stretch(self._grey(img), gentle)
+
+    @staticmethod
+    def _grey(img: Image.Image) -> Image.Image:
+        """Upright, grey and sized for Tesseract."""
         img = ImageOps.exif_transpose(img)
         if img.mode in ("RGBA", "LA", "P"):
             img = img.convert("RGBA")
@@ -218,7 +223,7 @@ class OcrService:
             scale = 1.0
         if scale != 1.0:
             img = img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
-        return ImageOps.autocontrast(img, cutoff=1)
+        return img
 
     def _osd(self, img: Image.Image) -> dict:
         """Tesseract's guess of orientation and script, {} when there is too little text to tell."""
@@ -285,11 +290,11 @@ class OcrService:
             return self._read(img, languages, options)
         return self._read(img, languages) if languages else self._read(img)
 
-    def read_image(self, img: Image.Image) -> OcrResult:
+    def read_image(self, img: Image.Image, gentle: bool = False) -> OcrResult:
         """Read one picture. Raises if Tesseract is not available."""
         if not self.available:
             raise RuntimeError("OCR is not available: Tesseract is not installed")
-        return self._read_prepared(self.prepare(img))
+        return self._read_prepared(self.prepare(img, gentle))
 
     def _read_prepared(self, prepared: Image.Image, options: str = "", flip: bool = False) -> OcrResult:
         """Read a prepared picture: turned upright, straightened, in its own script; flip turns it upside down once more."""
@@ -316,6 +321,11 @@ class OcrService:
                 again = self._read_with(prepared, latin, options)
                 if again.readable and again.confidence >= result.confidence - 2:
                     result = again
+        if result.lines:  # a logo on a heading's line can hide the heading (ocr_marks.py)
+            languages = result.languages
+            lines = ocr_marks.lines_beside_marks(prepared, result.lines, lambda band: self._read(band, languages).lines)
+            if lines is not result.lines:
+                result.lines, result.text = lines, ocr_numbers.text_of(lines)
         if result.readable and result.lines:
             result.unsure = ocr_numbers.check(result.lines)
         result.rotated = turn
@@ -410,18 +420,31 @@ class OcrService:
         from app.services.vision_service import vision_service
         vision_service.nothing_read()
 
+    def _judge(self, result: OcrResult):
+        """Script, the languages read with, a script without a reading file, and whether the text is signs, not words."""
+        script = result.script
+        reading = result.languages or self.status()["languages"]  # what the page was read with
+        missing = garbled_ocr.foreign_script(result.text, result.confidence, script, reading)
+        garbled = result.readable and bool(missing or garbled_ocr.hardly_a_word(result.text, result.confidence))
+        return script, reading, missing, garbled
+
     def _text_of_frame(self, img: Image.Image, number: int, label: str) -> Optional[PageText]:
         script = missing = reading = None
         garbled = False
         if self.available:
             try:
                 result = self.read_image(img)
-                script = result.script
-                reading = result.languages or self.status()["languages"]  # what the page was read with
-                missing, garbled = self._garbled(result, reading)
-                again = None if result.readable and not garbled else self._second_look(img, label)
-                if again:
-                    result, missing, garbled = again, None, False
+                script, reading, missing, garbled = self._judge(result)
+                if not (result.readable and not garbled) and ocr_contrast.cut_on_paper(self._grey(img)):
+                    # little print on a light lid: the usual cut turned the paper black (ocr_contrast.py)
+                    again = self.read_image(img, gentle=True)
+                    judged = self._judge(again)
+                    if again.readable and not judged[3]:
+                        result, (script, reading, missing, garbled) = again, judged
+                if not (result.readable and not garbled):
+                    again = self._second_look(img, label)  # a grainy photo, once more without the grain
+                    if again:
+                        result, missing, garbled = again, None, False
                 if result.readable and not garbled:
                     logger.info(f"OCR: read {len(result.text)} characters from {label} "
                                 f"(confidence {result.confidence:.0f}, turned {result.rotated} degrees)")
@@ -459,12 +482,6 @@ class OcrService:
             raise garbled_ocr.UnreadPicture(picture_text.SCRIPT_LANGUAGES.get(missing, ()))
         return None
 
-    @staticmethod
-    def _garbled(result: OcrResult, reading: List[str]) -> tuple:
-        """The script the page is written in that is not read with (or None), and whether the text is signs, not words."""
-        missing = garbled_ocr.foreign_script(result.text, result.confidence, result.script, reading)
-        return missing, result.readable and bool(missing or garbled_ocr.hardly_a_word(result.text, result.confidence))
-
     def _second_look(self, img: Image.Image, label: str) -> Optional[OcrResult]:
         """A grainy photo that could not be read, once more without the grain (ocr_second_look.py); None otherwise."""
         if not ocr_second_look.grainy(img):
@@ -473,7 +490,7 @@ class OcrService:
         for options in ocr_second_look.OPTIONS:
             for flip in (False, True):
                 result = self._read_prepared(prepared, options, flip)
-                if result.readable and not self._garbled(result, result.languages or self.status()["languages"])[1]:
+                if result.readable and not self._judge(result)[3]:
                     logger.info(f"OCR: read {label} at the second look ({options or 'median'}, flip {flip}, "
                                 f"confidence {result.confidence:.0f})")
                     return result

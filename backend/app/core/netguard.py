@@ -48,7 +48,7 @@ MAX_KEEP = 5000
 # Feature keys the panel shows (the UI translates them); the text is the English default of the purpose.
 FEATURES: Dict[str, str] = {
     "model_download": "Download of an AI model by the local Ollama",
-    "ollama_cloud_model": "A cloud model of Ollama (it runs on Ollama's servers, not on this PC)",
+    "ollama_cloud_model": "A cloud model of Ollama (it runs on Ollama's servers, not on this computer)",
     "web_search": "Web search the user switched on for a question",
     "web_search_key": "Web search with the user's own key of a search service",
     "web_import": "Import of a web page the user entered",
@@ -62,6 +62,8 @@ FEATURES: Dict[str, str] = {
     "voice_download": "Download of one voice for reading aloud the user asked for",
     "mail_import": "Check of the e-mail account the user added for letters (attachments only, read-only)",
     "support_request": "Question or suggestion the user sent to StarkLLM support from the help",
+    "scanner": "A scan from the scanner on the home network the user chose",
+    "scanner_search": "Search for scanners on the home network after the user pressed Search",
     "unattributed": "A connection that did not go through StarkLLM's network layer",
 }
 
@@ -274,7 +276,8 @@ def _this_pc_ips() -> set:
 
 
 from app.core.addresses import (  # noqa: E402,F401  (re-exported: netguard.FetchLimit, netguard.within, ...)
-    NOT_ON_THE_INTERNET, FetchLimit, NotOnTheInternet, Page, _number_spelling, _through_users_proxy, is_internet_ip, within)
+    NOT_ON_THE_INTERNET, FetchLimit, NotOnTheInternet, Page, _host_port, _number_spelling, _through_users_proxy, is_internet_ip,
+    local_multicast, within)
 
 
 def classify(host: str) -> str:
@@ -291,7 +294,7 @@ def classify(host: str) -> str:
         h = str(ip)
     if ip.is_loopback or h in _this_pc_ips():
         return "this_pc"
-    if ip.is_private or ip.is_link_local:
+    if ip.is_private or ip.is_link_local or local_multicast(ip):
         return "lan"
     return "internet"
 
@@ -396,11 +399,6 @@ def status() -> Dict:
 # ---------------------------------------------------------------------------------------------------------------
 # the wrapper
 # ---------------------------------------------------------------------------------------------------------------
-def _host_port(url: str):
-    p = urlparse(url)
-    return (p.hostname or "").lower(), p.port or (443 if p.scheme == "https" else 80), p.scheme
-
-
 def _body_size(kw: Dict) -> int:
     try:
         if kw.get("json") is not None:
@@ -568,7 +566,7 @@ def fetch(url: str, *, feature: str, purpose: str = "", headers: Optional[Dict] 
                         raise FetchLimit("The page leads to an address that is not a web page.")
                     # a page of the internet does not lead the engine to this PC or into the home network
                     if classify(urlparse(url).hostname or "") == "internet" and classify(urlparse(target).hostname or "") != "internet":
-                        raise FetchLimit("The page leads to this PC or the home network.")
+                        raise FetchLimit("The page leads to this computer or the home network.")
                     continue
                 resp.raise_for_status()
                 data = bytearray()
