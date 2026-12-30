@@ -11,7 +11,7 @@ from typing import Dict, List, Optional
 
 from app.core.text_cache import TextCache
 from app.services.dates_service import (
-    AMOUNT, DATE_PATTERNS, OLD_BEFORE, ORGANISATION, PLACE_DATE, amount_parts, _amount_text, _is_fee, day_of, is_log_line, is_rate, is_total,
+    AMOUNT, DATE_PATTERNS, OLD_BEFORE, ORGANISATION, amount_parts, _amount_text, _is_fee, day_of, is_log_line, is_rate, is_total,
     letter_date_line, letter_dates,
 )
 from app.services.document_checks import bank_accounts, findings, ibans
