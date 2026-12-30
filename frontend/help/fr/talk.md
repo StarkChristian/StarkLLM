@@ -20,7 +20,7 @@ Un tour peut durer jusqu'à deux minutes. Avec **Afficher les mots pendant que j
 
 ## Choisir le fonctionnement {#options}
 
-Le panneau propose ces options sous le bouton :
+Les options se trouvent derrière la roue dentée **Paramètres de la conversation vocale** de la barre Parler, et aussi dans **Paramètres** > **Apparence et langue** > **Langues** :
 
 - **Toucher pour commencer et arrêter** : touchez une fois pour commencer et une fois pour envoyer, au lieu de maintenir. C'est utile si vous ne pouvez pas maintenir une touche.
 - **Envoyer quand j’arrête de parler** : désactivée par défaut, et utilisable seulement avec **Toucher pour commencer et arrêter**. Quand elle est activée, StarkLLM envoie votre message dès qu'il entend que vous avez fini, sans second toucher. Laissez-la désactivée si vous aimez faire des pauses en réfléchissant : vous décidez alors du moment de l'envoi. Si vous maintenez le bouton, le relâcher termine toujours votre tour.

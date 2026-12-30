@@ -20,7 +20,7 @@ Bir konuşma en çok iki dakika sürebilir. **Konuşurken kelimeleri göster** i
 
 ## Nasıl çalışacağını seçin {#options}
 
-Panelde düğmenin altında şu seçenekler vardır:
+Seçenekler, sesli sohbet şeridindeki **Sesli sohbet ayarları** çarkının arkasındadır; ayrıca **Ayarlar** > **Görünüm ve dil** > **Diller** altında da bulunur:
 
 - **Başlatmak ve bitirmek için dokunun**: basılı tutmak yerine başlatmak için bir kez, göndermek için bir kez dokunun. Bir tuşu basılı tutamıyorsanız yardımcı olur.
 - **Konuşmayı bitirdiğimde gönder**: varsayılan olarak kapalıdır ve yalnızca **Başlatmak ve bitirmek için dokunun** ile birlikte çalışır. Açıkken StarkLLM konuşmayı bitirdiğinizi duyunca mesajınızı gönderir; ikinci bir dokunuşa gerek kalmaz. Düşünürken ara vermeyi seviyorsanız kapalı bırakın: o zaman ne zaman gönderileceğine siz karar verirsiniz. Düğmeyi basılı tutuyorsanız, bırakmak her zaman konuşmanızı bitirir.
