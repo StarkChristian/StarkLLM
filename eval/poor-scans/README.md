@@ -9,8 +9,9 @@ but not run.
 
 | file | what |
 |---|---|
-| `letters/*.json` | 10 invented letters (de1 de2 en1 en2 tr1 tr2 fa1 fa2 ar1 ar2): text blocks, facts (sender, amount, date, deadline, IBAN-like number, phone), five questions. Persian/Arabic text is stored with `\u` escapes |
-| `render.py`, `shaping.py` | draws the page (A4, 300 dpi) and the 26 damaged states; `shaping.py` joins Arabic/Persian letters because this Pillow has no raqm |
+| `letters/*.json` | 20 invented letters (de1 de2 en1 en2 tr1 tr2 fa1 fa2 ar1 ar2 fr1 fr2 es1 es2 it1 it2 zh1 zh2 ja1 ja2): text blocks, facts (sender, amount, date, deadline, IBAN-like number, phone; zh/ja have a bank account line instead of an IBAN), five questions. Non-Latin text is stored with `\u` escapes |
+| `render.py`, `shaping.py` | draws the page (A4, 300 dpi) and the 27 damaged states (the last, "hidden", strikes out every line with the amount); `shaping.py` joins Arabic/Persian letters because this Pillow has no raqm; Chinese/Japanese lines break by character |
+| `receipt.py`, `receipts.json` | 8 invented shop receipts (de en fr es it tr zh ja) as an 80 mm thermal slip on a scanner lid, 9 states each |
 | `hand.py` | handwriting from Windows handwriting fonts: margin note, filled form, note by hand |
 | `make.py` | builds all pictures + `manifest.json` (fixed seeds; `python make.py --out DIR`) |
 | `measure.py` | runs the app's OCR service on each picture and records text, confidence and what the app does with it |
@@ -54,6 +55,14 @@ picture, then ask its letter's questions in new chats (knowledge switch off, as 
 (A) the normal import (Tesseract text), (B) the picture given to a picture-capable model directly in the chat. Results go in the
 `results.jsonl` format of the everyday bank with the picture's file name in `sources`. The everyday `score.py` reads
 `<kit>/<lang>/questions.json`; whether it accepts these ids was not tried.
+
+A struck-out amount ("hidden") is judged apart: refused (nothing read for it, the wanted outcome), invented (a well-formed
+number that is not on the page) or visible (the true amount came through the marker).
+
+## Results (26 Dec 2026, 694 pictures)
+
+`results/bank-E6.md` (every fact of the 362 new pictures in `results/scored-E6.json`): the new languages, the struck-out amount and the receipts (a sharp receipt alone on a scanner reads
+nothing; the reason is there).
 
 ## Results (20 Dec 2026)
 
