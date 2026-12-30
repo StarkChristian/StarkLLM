@@ -37,3 +37,18 @@ Tab **Tenggat** mencantumkan setiap tenggat, tanggal pembayaran, tanggal pemberi
 Anda juga dapat bertanya di chat sampai kapan Anda bisa mengakhiri sebuah kontrak. Jika kontrak menyebutkan satu tanggal akhir yang jelas dan satu masa pemberitahuan yang jelas, jawaban menampilkan tanggal akhir, masa itu, dan hari terakhir, sehingga Anda dapat memeriksanya. Jika kontrak menyisakan keraguan, StarkLLM tidak menyebutkan hari dan menunjuk ke pasal dalam kontrak. Daftar tenggat tidak menampilkan akhir kontrak sebagai hari terakhir untuk memberi tahu pengakhiran. Jawaban bisa salah, jadi cocokkan tenggat yang penting dengan kontraknya.
 
 Pengingat dan file kalender tetap di komputer ini sampai Anda sendiri membukanya atau membagikannya.
+
+## Periksa surat saya {#check-letter}
+
+**Periksa surat saya** menelaah surat yang Anda tulis atau tempel sendiri, sebelum Anda mengirimnya. Fitur ini hanya menunjukkan bagian yang perlu dilihat lagi: surat Anda tidak pernah diubah, dan tidak pernah dinyatakan bahwa sebuah surat sudah benar.
+
+1. Di kotak masuk, klik **Periksa surat saya**.
+2. Tempel atau tulis surat Anda di kotak.
+3. Jika surat Anda membalas surat di kotak masuk Anda, pilih surat itu di bawah **Surat yang Anda balas**. Dengan **Tidak ada: hanya nama hari yang diperiksa**, StarkLLM hanya melihat apakah setiap nama hari cocok dengan tanggalnya.
+4. Klik **Periksa surat**. Tidak ada yang diperiksa sebelum Anda mengeklik.
+
+Panel **Pemeriksaan kedua** mencantumkan bagian yang perlu dilihat: tanggal, jumlah uang, IBAN, atau nomor yang tidak ada di surat yang Anda balas, atau nama hari yang tidak cocok dengan tanggalnya. Setiap bagian memiliki dua tombol. **Tampilkan** memilih kata-katanya di surat Anda. **Sudah saya periksa** hanya menyembunyikan petunjuk itu; StarkLLM tidak pernah menegaskan bahwa sebuah teks benar. Jika tidak ada yang ditemukan, panel menyatakan bahwa ini tidak berarti semuanya benar.
+
+**Baca sekali lagi** menambahkan pembacaan kedua oleh model AI di komputer ini. Apa yang diperhatikannya ditandai “Pembacaan kedua menemukan ini; mohon periksa.” Jika surat terlalu panjang, komputer terlalu lambat, atau tidak ada model yang mampu, panel menyatakannya dan tetap menyimpan hasil pemeriksaan cepat.
+
+Petunjuk yang sama juga muncul di bawah draf [surat balasan](help:inbox-deadlines#inbox).
