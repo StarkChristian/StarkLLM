@@ -1,0 +1,103 @@
+{
+  "_about": "Short names of offices and public bodies and their full names, per country (services/abbreviations.py). A letter writes one form, the user may ask with the other. Each entry: the short name as written, then its full names. Persian and Arabic letters write the full names; for them only the Latin short names of the UAE are listed.",
+  "GB": [
+    ["HMRC", "HM Revenue and Customs", "HM Revenue & Customs", "Her Majesty's Revenue and Customs", "His Majesty's Revenue and Customs"],
+    ["DVLA", "Driver and Vehicle Licensing Agency"],
+    ["DWP", "Department for Work and Pensions"],
+    ["NHS", "National Health Service"],
+    ["HMCTS", "HM Courts and Tribunals Service", "HM Courts & Tribunals Service"],
+    ["UKVI", "UK Visas and Immigration"]
+  ],
+  "US": [
+    ["IRS", "Internal Revenue Service"],
+    ["SSA", "Social Security Administration"],
+    ["DMV", "Department of Motor Vehicles"],
+    ["USCIS", "U.S. Citizenship and Immigration Services", "US Citizenship and Immigration Services"]
+  ],
+  "DE": [
+    ["BZSt", "Bundeszentralamt für Steuern"],
+    ["DRV", "Deutsche Rentenversicherung"],
+    ["AOK", "Allgemeine Ortskrankenkasse"],
+    ["TK", "Techniker Krankenkasse"],
+    ["KfW", "Kreditanstalt für Wiederaufbau"],
+    ["GEZ", "ARD ZDF Deutschlandradio Beitragsservice", "Gebühreneinzugszentrale"],
+    ["BAMF", "Bundesamt für Migration und Flüchtlinge"],
+    ["KVR", "Kreisverwaltungsreferat"]
+  ],
+  "AT": [
+    ["ÖGK", "Österreichische Gesundheitskasse"],
+    ["AMS", "Arbeitsmarktservice"],
+    ["SVS", "Sozialversicherungsanstalt der Selbständigen"],
+    ["GIS", "Gebühren Info Service"]
+  ],
+  "CH": [
+    ["AHV", "Alters- und Hinterlassenenversicherung"],
+    ["ESTV", "Eidgenössische Steuerverwaltung"]
+  ],
+  "FR": [
+    ["CAF", "Caisse d'allocations familiales"],
+    ["CPAM", "Caisse primaire d'assurance maladie"],
+    ["DGFiP", "Direction générale des Finances publiques"],
+    ["URSSAF", "Union de recouvrement des cotisations de sécurité sociale et d'allocations familiales"],
+    ["ANTS", "Agence nationale des titres sécurisés"],
+    ["SIP", "Service des impôts des particuliers"],
+    ["CNAV", "Caisse nationale d'assurance vieillesse"]
+  ],
+  "ES": [
+    ["AEAT", "Agencia Estatal de Administración Tributaria", "Agencia Tributaria"],
+    ["SEPE", "Servicio Público de Empleo Estatal"],
+    ["DGT", "Dirección General de Tráfico"],
+    ["INSS", "Instituto Nacional de la Seguridad Social"],
+    ["TGSS", "Tesorería General de la Seguridad Social"],
+    ["IBI", "Impuesto sobre Bienes Inmuebles"],
+    ["IRPF", "Impuesto sobre la Renta de las Personas Físicas"]
+  ],
+  "IT": [
+    ["INPS", "Istituto Nazionale della Previdenza Sociale"],
+    ["ADE", "Agenzia delle Entrate"],
+    ["ASL", "Azienda Sanitaria Locale"],
+    ["INAIL", "Istituto Nazionale per l'Assicurazione contro gli Infortuni sul Lavoro"],
+    ["IMU", "Imposta municipale unica"],
+    ["TARI", "Tassa sui rifiuti"],
+    ["ACI", "Automobile Club d'Italia"]
+  ],
+  "TR": [
+    ["SGK", "Sosyal Güvenlik Kurumu"],
+    ["GİB", "Gelir İdaresi Başkanlığı"],
+    ["İŞKUR", "Türkiye İş Kurumu"],
+    ["MTV", "Motorlu Taşıtlar Vergisi"]
+  ],
+  "BR": [
+    ["INSS", "Instituto Nacional do Seguro Social"]
+  ],
+  "JP": [
+    ["NHK", "日本放送協会"],
+    ["年金機構", "日本年金機構"]
+  ],
+  "IN": [
+    ["EPFO", "Employees' Provident Fund Organisation"],
+    ["UIDAI", "Unique Identification Authority of India"],
+    ["CBDT", "Central Board of Direct Taxes"]
+  ],
+  "RU": [
+    ["ФНС", "Федеральная налоговая служба"],
+    ["СФР", "Социальный фонд России"],
+    ["ГИБДД", "Государственная инспекция безопасности дорожного движения"],
+    ["ЖКХ", "жилищно-коммунальное хозяйство"]
+  ],
+  "ID": [
+    ["DJP", "Direktorat Jenderal Pajak"],
+    ["BPJS", "Badan Penyelenggara Jaminan Sosial"],
+    ["PLN", "Perusahaan Listrik Negara"],
+    ["PBB", "Pajak Bumi dan Bangunan"]
+  ],
+  "AE": [
+    ["DEWA", "Dubai Electricity and Water Authority"],
+    ["ICP", "Federal Authority for Identity, Citizenship, Customs and Port Security"]
+  ],
+  "CN": [
+    ["国税局", "国家税务总局"],
+    ["社保", "社会保险"],
+    ["医保", "医疗保险"]
+  ]
+}

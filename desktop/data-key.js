@@ -84,7 +84,7 @@ function open(kek, env) {
     d.setAAD(AAD);
     d.setAuthTag(Buffer.from(env.tag, 'base64'));
     return Buffer.concat([d.update(Buffer.from(env.ct, 'base64')), d.final()]);
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -171,7 +171,7 @@ class DataKeyManager {
   readJson(name) {
     try {
       return JSON.parse(fs.readFileSync(this.file(name), 'utf8'));
-    } catch (e) {
+    } catch {
       return null;
     }
   }
@@ -179,7 +179,7 @@ class DataKeyManager {
   remove(name) {
     try {
       fs.unlinkSync(this.file(name));
-    } catch (e) {
+    } catch {
       // not there
     }
   }
@@ -195,7 +195,7 @@ class DataKeyManager {
 
   requireKeyStore() {
     if (!this.keyStore.isAvailable()) {
-      throw new DataKeyError('no-key-store', 'This PC has no safe place for the key (the Windows key store is not available).');
+      throw new DataKeyError('no-key-store', 'This computer has no safe place for the key (the Windows key store is not available).');
     }
   }
 
@@ -205,7 +205,7 @@ class DataKeyManager {
     if (this.status().hasKey) throw new DataKeyError('exists', 'There is already a key.');
     // The key file is gone but its recovery envelope is here: the data of this PC may still be locked with that key. A new
     // key only after the user said that the recovery key is lost (keepOld); the envelope is kept all the same (install).
-    if (this.status().hasRecovery && !keepOld) throw new DataKeyError('recovery-exists', 'The key of this PC is missing. Use your recovery key.');
+    if (this.status().hasRecovery && !keepOld) throw new DataKeyError('recovery-exists', 'The key of this computer is missing. Use your recovery key.');
     return this.install(crypto.randomBytes(KEY_BYTES));
   }
 
@@ -247,7 +247,7 @@ class DataKeyManager {
     try {
       k = this.keyStore.unwrap(fs.readFileSync(this.file(name)));
       return k.length === key.length && crypto.timingSafeEqual(k, key);
-    } catch (e) {
+    } catch {
       return false;
     } finally {
       if (k) k.fill(0);
@@ -265,7 +265,7 @@ class DataKeyManager {
       let old;
       try {
         old = this.keyStore.unwrap(fs.readFileSync(this.file(name)));
-      } catch (e) {
+      } catch {
         return; // the key store does not open it now (another Windows account): nobody else here can either
       }
       const target = this.freeName('data-key.previous-passphrase', '.json'); // none is written over
@@ -284,20 +284,20 @@ class DataKeyManager {
       const key = env && open(passphraseKek(passphrase, env.kdf), env);
       if (!key) throw new DataKeyError('wrong-passphrase', 'The passphrase is not right.');
       // left by versions up to 2.7.0: locked as well, as soon as the passphrase is known
-      try { this.lockPrevious(passphrase, key); } catch (e) { /* tried again next time */ }
+      try { this.lockPrevious(passphrase, key); } catch { /* tried again next time */ }
       return key;
     }
     let wrapped;
     try {
       wrapped = fs.readFileSync(this.file('data-key.wrapped'));
-    } catch (e) {
-      throw new DataKeyError('no-key', 'There is no key on this PC.');
+    } catch {
+      throw new DataKeyError('no-key', 'There is no key on this computer.');
     }
     try {
       const key = this.keyStore.unwrap(wrapped);
       if (key.length !== KEY_BYTES) throw new Error('length');
       return key;
-    } catch (e) {
+    } catch {
       throw new DataKeyError('key-store-failed', 'The key cannot be opened with this Windows account. Use your recovery key.');
     }
   }
@@ -329,7 +329,7 @@ class DataKeyManager {
   kept(stem) {
     try {
       return fs.readdirSync(this.dir).filter((f) => f.startsWith(`${stem}.old-`) && !f.endsWith('.tmp')).sort().reverse();
-    } catch (e) {
+    } catch {
       return [];
     }
   }
@@ -346,7 +346,7 @@ class DataKeyManager {
       const t = file.match(/old-(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z/);
       return { key, source: t ? 'older' : 'current', file, keptAt: t ? `${t[1]}-${t[2]}-${t[3]}T${t[4]}:${t[5]}:${t[6]}Z` : null };
     }
-    throw new DataKeyError('wrong-recovery-key', 'This recovery key does not belong to the data on this PC.');
+    throw new DataKeyError('wrong-recovery-key', 'This recovery key does not belong to the data on this computer.');
   }
 
   // New PC or new Windows account: the recovery key opens the data key, which is then wrapped for this account. A key of
@@ -395,7 +395,7 @@ class DataKeyManager {
   lockedPrevious() {
     try {
       return fs.readdirSync(path.dirname(this.file('x'))).filter((f) => /^data-key\.previous-passphrase(-\d+)?\.json$/.test(f));
-    } catch (e) {
+    } catch {
       return [];
     }
   }
@@ -403,7 +403,7 @@ class DataKeyManager {
   previousFiles() {
     try {
       return fs.readdirSync(path.dirname(this.file('x'))).filter((f) => /^data-key\.previous(\.wrapped|-\d+\.wrapped)?$/.test(f));
-    } catch (e) {
+    } catch {
       return [];
     }
   }
@@ -429,7 +429,7 @@ async function deliverKey({ apiUrl, secret, key, fetchImpl }) {
   let detail = '';
   try {
     detail = (await res.json()).detail || '';
-  } catch (e) {
+  } catch {
     // no body
   }
   return { ok: false, status: res.status, detail };

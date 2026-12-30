@@ -94,6 +94,7 @@ class RealPcTest {
 
     private fun pair(pc: RealPc, name: String = "PC-A"): Link = runBlocking {
         val r = StarkApi(listOf("127.0.0.1"), pc.port, pc.fingerprint, null).pair(pc.tell("code"), "Test phone")
+        pc.tell("level/${r.deviceId}/work")      // a new phone may only ask (#1113); these tests send documents too
         Link(name, listOf("127.0.0.1"), pc.port, pc.fingerprint, r.deviceId, r.token)
     }
 
@@ -124,6 +125,7 @@ class RealPcTest {
         assertEquals("PC-A", vm.state.value.link?.pcName)
         assertEquals(listOf("PC-A Briefe", "PC-A Steuer"), vm.state.value.workspaces?.map { it.name })
         assertEquals(0, pc.questions.size)
+        assertFalse("a new phone may only ask until the computer allows more (#1113)", vm.state.value.canSend)
     }
 
     @Test
@@ -143,6 +145,27 @@ class RealPcTest {
         assertEquals(Screen.Pair, vm.state.value.screen)
         assertNull(vm.state.value.link)
         assertNull("the code is asked for again", vm.state.value.scanned)
+    }
+
+    @Test
+    fun s02b_theComputerAsksFirstAndItsAnswerIsSaid() {
+        val pc = pc()
+        val vm = startApp()
+        fun scan(answer: String): Problem? {
+            pc.tell("pair/$answer")
+            change(vm) { it.copy(scanned = info.copy(code = pc.tell("code")), notice = null) }
+            vm.confirmPairing()
+            until("answer") { vm.state.value.notice != null || vm.state.value.link != null }
+            return vm.state.value.notice?.problem
+        }
+        assertEquals(Problem.PAIR_REFUSED, scan("refuse"))
+        assertEquals(Problem.PAIR_TIMEOUT, scan("timeout"))
+        assertNull("a refused phone is not paired", vm.state.value.link)
+        assertEquals(Problem.PAIR_BUSY, scan("busy"))
+        assertNotNull("another phone is being paired: the code stays for another try", vm.state.value.scanned)
+        // the computer showed six digits for each try: the phone sent its nonce (the digits themselves: PairAllowTest)
+        assertEquals(3, Regex("\"match\":\"[0-9]{6}\"").findAll(pc.tell("asked")).count())
+        assertNull(vm.state.value.pairMatch)
     }
 
     @Test
@@ -637,13 +660,11 @@ class RealPcTest {
         assertNull("nothing says that it was sent", vm.state.value.info)
         assertNull("and it is no error", vm.state.value.notice)
         assertEquals("the photo can be deleted", 1, done)
-        Thread.sleep(300)
-        assertEquals("the PC got nothing", 0, pc.uploads.size)
-        // the next one goes through
+        // the next one goes through, and it is the only one the PC got: the connection of the first was closed by Cancel
         vm.upload(vm.state.value.workspaces!!.first(), "zwei.pdf", ByteArray(100_000).toRequestBody("application/pdf".toMediaType())) { done++ }
         until("sent") { !vm.state.value.uploading }
         assertEquals(R.string.uploaded, vm.state.value.info?.text)
-        assertEquals("zwei.pdf", pc.uploads.single().getValue("name").jsonPrimitive.content)
+        assertEquals("the PC got only the second", listOf("zwei.pdf"), pc.uploads.map { it.getValue("name").jsonPrimitive.content })
         assertEquals(2, done)
     }
 
@@ -663,8 +684,10 @@ class RealPcTest {
         vm.cancelUpload()
         goOn.countDown()
         until("cancelled") { !vm.state.value.uploading && done == 2 }
-        Thread.sleep(300)
-        assertEquals(0, pc.uploads.size)
+        // a third one after Cancel: once it arrived, anything of the two before would have arrived first
+        vm.upload(ws, "drei.pdf", ByteArray(10).toRequestBody("application/pdf".toMediaType())) { done++ }
+        until("sent") { !vm.state.value.uploading && done == 3 }
+        assertEquals("the PC got only the third", listOf("drei.pdf"), pc.uploads.map { it.getValue("name").jsonPrimitive.content })
     }
 
     @Test
@@ -1137,5 +1160,31 @@ class RealPcTest {
         assertFalse(vm.state.value.stopping)
         vm.stop()
         until("stopped too") { vm.state.value.answeringFor == null }
+    }
+
+    /** Line T, 26 Dec 2026: removed on one PC while the other is off; "no longer paired" was covered by the other's error */
+    @Test
+    fun s59_theNoticeThatThePhoneWasRemovedIsNotCoveredByTheNextPc() {
+        val a = pc("PC-A")
+        val b = pc("PC-B")
+        paired(b, "PC-B")
+        val link = paired(a)
+        b.close()       // the other PC is off
+        val vm = startApp()
+        home(vm)
+        a.tell("remove/${link.deviceId}")
+        vm.refreshAll()
+        until("the pairing with A is gone, B is in use") { vm.state.value.link?.pcName == "PC-B" }
+        // B's own "cannot be reached" comes meanwhile
+        repeat(100) { idle(); Thread.sleep(20) }
+        assertFalse(LinkStore(app).all().any { it.pcName == "PC-A" })
+        assertEquals("the user learns why", Problem.UNPAIRED, vm.state.value.notice?.problem)
+        vm.refreshAll()
+        repeat(50) { idle(); Thread.sleep(20) }
+        assertEquals("a new try for B does not cover it either", Problem.UNPAIRED, vm.state.value.notice?.problem)
+        // dismissed: B's own notice may show now
+        vm.dismissNotice()
+        vm.refreshAll()
+        until("then B's own notice") { vm.state.value.notice?.problem.let { it != null && it != Problem.UNPAIRED } }
     }
 }

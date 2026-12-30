@@ -16,7 +16,9 @@ While the AI works, a violet frame surrounds the page and your clicks do not rea
 
 StarkLLM asks before it acts:
 
-- Before a click that can buy, book, pay, send or delete, the card asks you to choose **Allow this click** or **Do not allow**.
+- Before a click that can book, send or delete, the card asks you to choose **Allow this click** or **Do not allow**.
+- Paying, buying, money transfers and signing in are always your own steps. StarkLLM does not press a button it recognizes as paying, buying or moving money, not even after a yes: the task stops before it and tells you which step is left for you. When it is not sure, it asks you first.
+- StarkLLM also looks at the page itself, and when in doubt it asks instead of stopping. When several signs of paying come together (for example a checkout page with a field for a card, or a form for an account number and an amount), it presses no button that acts and sends nothing from the form, whatever the button says; the task stops there and tells you which step is left for you. When there is only one sign (for example a saved card, or a total with a way to pay), it asks you first. Choose **Allow this click** only if the click does not pay, buy or sign in; otherwise choose **Do not allow** and do it yourself. A button whose whole name is a paying word, such as "Buy now", still stops the task.
 - StarkLLM never types passwords, payment details or codes, never answers a check that you are a person, and never ticks a box that accepts terms. Do these steps yourself in the window, then press **Continue** (or **Skip**).
 - Before it works on a bank, payment, health or government site, it asks: **Allow for this task**, **Always allow this site**, **Not now** or **Never on this site**. Adult sites are blocked.
 - At the first cookie banner, it asks once whether you **Accept** cookies or want **Only necessary**, and remembers your answer for all websites.
@@ -28,14 +30,14 @@ When the task is done, the answer stays in the chat. You can **Save this page to
 The large button **Open the browser** above the menu opens the browser window at any time. It also says when Lucy needs you; her question is in the chat.
 
 - Type a web address or a search at the top. Searches go to DuckDuckGo, and only when you press `Enter`.
-- You can open several tabs, keep pages under **Favourites** and find visited pages under **History**. Both are kept encrypted on this PC only.
+- You can open several tabs, keep pages under **Favourites** and find visited pages under **History**. Both are kept encrypted on this computer only.
 - The start page shows **Often used** and **Pick up where you left off**. **Clear history** empties both.
 
 The browser is off in **Offline** and **Confidential** mode.
 
 ## Scheduled web tasks {#scheduled}
 
-After a finished web task, choose **Repeat this task**, pick **daily** or **weekly**, a day and a time, and click **Schedule**. A scheduled task runs by itself while StarkLLM is running and online. It only looks: every question is answered with "no", so it never buys, books or sends anything. It uses your sign-ins only if you tick **May use your sign-ins of Lucy by StarkLLM**. A notification shows when an answer changed.
+After a finished web task, choose **Repeat this task**, pick **daily** or **weekly**, a day and a time, and click **Schedule**. A scheduled task runs by itself while StarkLLM is running and online. It only looks: every question is answered with "no", so it never buys, books or sends anything. It uses your sign-ins only if you tick **May use your sign-ins of Lucy by StarkLLM**. A notification shows when an answer changed. If a run stops before a step that is yours, it does not count as finished: the last answer stays as it was.
 
 Manage them in **Settings** > **Privacy and permissions**, under **Scheduled web tasks**: **Run now**, **Pause**, **Remove**, and **Last answer**.
 
@@ -44,7 +46,7 @@ Manage them in **Settings** > **Privacy and permissions**, under **Scheduled web
 First turn on **Show the terminal in the + menu** in **Settings** > **Privacy and permissions**. Then open the **+** menu in the chat, choose **Terminal** under **Modes** and choose a project folder (not a whole drive, your user folder or a system folder). StarkLLM can then read and change its files and run commands there. This also works in Offline mode, but not in Confidential mode.
 
 - Each change of a file shows the change first: **Apply this change**, **Apply all changes in this task** or **Do not change**.
-- Each command asks: **Run once**, **Allow this command for the task** or **Do not run**. A few commands that only look run without asking.
+- Each command asks: **Run once** or **Do not run**. Only for `git status`, `git diff`, `git log`, `git show` and `git branch` is there also **Allow this command for the task**. Tests, scripts, commands that use the internet and chained commands (several commands in one line) ask every time. The question shows the command exactly as it runs: characters that cannot be seen are written as `⟨U+200B⟩`, and each part of a chained command is listed on a line of its own. A few commands that only look run without asking.
 - StarkLLM may ask once more in a window of its own. If you do not see it, click StarkLLM in the taskbar.
 - After the task, **Undo the file changes** puts the files back. Changes made by commands, such as installed packages, are not undone.
 

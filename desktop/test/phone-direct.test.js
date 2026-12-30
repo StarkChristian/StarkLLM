@@ -51,7 +51,7 @@ function overSocket(sock, { method = 'GET', path: p = '/', headers = {}, body = 
     const req = http.request({ method, path: p, headers, createConnection: () => sock }, (res) => {
       let text = '';
       res.on('data', (c) => { text += c; });
-      res.on('end', () => { let json = null; try { json = JSON.parse(text); } catch (e) { /* not json */ } resolve({ status: res.statusCode, json }); });
+      res.on('end', () => { let json = null; try { json = JSON.parse(text); } catch { /* not json */ } resolve({ status: res.statusCode, json }); });
     });
     req.on('error', reject);
     req.end(body ? JSON.stringify(body) : undefined);
@@ -63,7 +63,7 @@ function homeRequest(port, { method = 'GET', path: p = '/', headers = {}, body =
     const req = https.request({ host: '127.0.0.1', port, method, path: p, headers, rejectUnauthorized: false, agent: false }, (res) => {
       let text = '';
       res.on('data', (c) => { text += c; });
-      res.on('end', () => { let json = null; try { json = JSON.parse(text); } catch (e) { /* not json */ } resolve({ status: res.statusCode, json }); });
+      res.on('end', () => { let json = null; try { json = JSON.parse(text); } catch { /* not json */ } resolve({ status: res.statusCode, json }); });
     });
     req.on('error', reject);
     req.end(body ? JSON.stringify(body) : undefined);
@@ -340,7 +340,8 @@ async function directSetup(t, { portMap = true } = {}) {
     interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1',
     // the relay is not needed here: phones away from home come in directly
     relayUrl: 'ws://127.0.0.1:9', createRelay: () => ({ start() {}, stop() {}, state: () => 'online' }),
-    createDirect, portMapper: portMap ? mapper : null, directListenHost: '127.0.0.1'
+    createDirect, portMapper: portMap ? mapper : null, directListenHost: '127.0.0.1',
+    createConfirm: () => ({ ask: async () => 'allow', answer: () => false, cancel() {}, current: () => null }), createHome: null
   });
   t.after(() => { link.stop(); engine.close(); fs.rmSync(dir, { recursive: true, force: true }); });
   await link.setEnabled(true);

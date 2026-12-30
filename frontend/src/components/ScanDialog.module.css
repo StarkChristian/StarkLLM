@@ -147,8 +147,7 @@
 }
 
 .iconBtn:disabled { opacity: 0.4; cursor: default; }
-/* earlier / later follow the reading direction */
-[dir='rtl'] .flip { transform: scaleX(-1); }
+/* earlier / later follow the reading direction: index.css mirrors the arrow icons in right-to-left */
 
 .spin { animation: scan-spin 1s linear infinite; }
 @keyframes scan-spin { to { transform: rotate(360deg); } }

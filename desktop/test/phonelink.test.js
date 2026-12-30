@@ -56,6 +56,9 @@ function request(port, { method = 'GET', path: p = '/', headers = {}, body = nul
   });
 }
 
+// the person at the PC allows every pairing at once (the confirm itself: pair-confirm.test.js and the tests below)
+const allowAll = () => ({ ask: async () => 'allow', answer: () => false, cancel() {}, current: () => null });
+
 async function setup(t, opts = {}) {
   const engine = await fakeEngine(opts.engine);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'phonelink-'));
@@ -65,7 +68,7 @@ async function setup(t, opts = {}) {
   const make = () => createPhoneLink({
     dir, guard, getApi: () => api, refreshToken: async () => { calls.refresh += 1; }, version: '2.4.0', pcName: 'GEEKOM',
     interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }),
-    firstPort: 0, listenHost: '127.0.0.1', ...opts.link
+    firstPort: 0, listenHost: '127.0.0.1', createConfirm: allowAll, createHome: null, ...opts.link
   });
   const link = make();
   t.after(() => {
@@ -84,6 +87,8 @@ async function paired(t, opts) {
   const port = s.link.status().port;
   const r = await request(port, { method: 'POST', path: '/phone/v1/pair', body: { code: q.get('c'), name: 'Galaxy Z Flip5' }, pin: q.get('f') });
   assert.strictEqual(r.status, 200);
+  // a new phone starts at "ask"; most tests here use what "work" allows
+  if (!(opts && opts.level === 'ask')) s.link.setLevel(r.json.device_id, 'work');
   return { ...s, port, pin: q.get('f'), token: r.json.token, deviceId: r.json.device_id };
 }
 
@@ -127,6 +132,19 @@ test('a phone\'s session goes to an engine that proved itself only', async (t) =
   assert.strictEqual(r.status, 503);
   assert.strictEqual(r.json.error, 'engine-not-ready');
   assert.strictEqual(s.engine.seen.length, before, 'nothing was sent');
+});
+
+test('while the engine does not run, the hello says so instead of "Connected" (engine-watch-core.js)', async (t) => {
+  let running = true;
+  const s = await paired(t, { link: { engineReady: async () => running } });
+  const hello = () => request(s.port, { path: '/phone/v1/hello', headers: { [DEVICE_HEADER]: s.token }, pin: s.pin });
+  assert.strictEqual((await hello()).status, 200);
+  running = false;                                       // ended, or being started again by the watch
+  const r = await hello();
+  assert.strictEqual(r.status, 503);
+  assert.deepStrictEqual(r.json, { error: 'engine-not-ready', pc_name: 'GEEKOM', version: '2.4.0' });   // the phone maps it to NOT_READY
+  running = true;
+  assert.strictEqual((await hello()).status, 200);
 });
 
 // ---- pairing
@@ -205,7 +223,7 @@ test('wrong codes block the address that sent them, not the pairing; the pairing
 test('a paired phone reaches the allowed engine calls with the local session; the device token stays here', async (t) => {
   const s = await paired(t);
   const hello = await request(s.port, { path: '/phone/v1/hello', headers: { [DEVICE_HEADER]: s.token }, pin: s.pin });
-  assert.deepStrictEqual(hello.json, { pc_name: 'GEEKOM', version: '2.4.0', device_id: s.deviceId, signed_in: true, level: 'work', away: false, via_relay: false, via: 'home', direct: false });
+  assert.deepStrictEqual(hello.json, { pc_name: 'GEEKOM', version: '2.4.0', device_id: s.deviceId, signed_in: true, level: 'work', away: false, via_relay: false, via: 'home', direct: false, features: ['answer_reports'] });
   const r = await request(s.port, { path: '/api/v1/workspaces/?x=1', headers: { [DEVICE_HEADER]: s.token, accept: 'application/json', cookie: 'a=b', 'x-starkllm-calendar': 'gregory' } });
   assert.strictEqual(r.status, 200);
   const seen = s.engine.seen.at(-1);
@@ -376,7 +394,7 @@ test('an engine that sends nothing any more does not keep the phone waiting for 
     const { createPhoneLink, DEVICE_HEADER } = require('./phonelink'); const { createGuard } = require('./netguard');
     const engine = net.createServer((c) => { c.on('error', () => {}); c.once('data', () => c.write('HTTP/1.1 200 OK\\r\\ntransfer-encoding: chunked\\r\\n\\r\\n5\\r\\nHello\\r\\n')); });
     engine.listen(0, '127.0.0.1', async () => {
-      const link = createPhoneLink({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'pl-')), guard: createGuard({ dir: null }), getApi: () => ({ url: 'http://127.0.0.1:' + engine.address().port, token: 'x' }), refreshToken: async () => {}, version: '1', pcName: 'x', interfaces: () => ({ w: [{ family: 'IPv4', address: '192.168.0.4', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1' });
+      const link = createPhoneLink({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'pl-')), guard: createGuard({ dir: null }), getApi: () => ({ url: 'http://127.0.0.1:' + engine.address().port, token: 'x' }), refreshToken: async () => {}, version: '1', pcName: 'x', interfaces: () => ({ w: [{ family: 'IPv4', address: '192.168.0.4', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1', createConfirm: () => ({ ask: async () => 'allow', cancel() {}, current: () => null }), createHome: null });
       await link.setEnabled(true);
       const q = new URL(link.startPairing().uri).searchParams, port = link.status().port;
       const req = (p, method, headers, body, done) => { const r = https.request({ host: '127.0.0.1', port, method, path: p, headers, rejectUnauthorized: false, agent: false }, (res) => { let x = ''; res.on('data', (c) => { x += c; }); res.on('end', () => done(x)); res.on('error', () => done('BROKEN ' + x)); }); r.on('error', () => done('BROKEN')); r.end(body); };
@@ -396,6 +414,21 @@ test('a removed phone is refused at once', async (t) => {
   const r = await request(s.port, { path: '/api/v1/workspaces/', headers: { [DEVICE_HEADER]: s.token } });
   assert.strictEqual(r.status, 401);
   assert.deepStrictEqual(s.link.status().devices, []);
+});
+
+test('while StarkLLM is locked on the PC (app lock), a paired phone is refused with "pc-locked" and nothing is forwarded', async (t) => {
+  let locked = true;
+  const s = await paired(t, { link: { locked: () => locked } });
+  const before = s.engine.seen.length;
+  for (const p of ['/phone/v1/hello', '/phone/v1/status', '/api/v1/workspaces/']) {
+    const r = await request(s.port, { path: p, headers: { [DEVICE_HEADER]: s.token }, pin: s.pin });
+    assert.strictEqual(r.status, 423, p);
+    assert.deepStrictEqual(r.json, { error: 'pc-locked' });
+  }
+  assert.strictEqual(s.engine.seen.length, before);
+  locked = false;
+  const r = await request(s.port, { path: '/api/v1/workspaces/', headers: { [DEVICE_HEADER]: s.token }, pin: s.pin });
+  assert.strictEqual(r.status, 200);
 });
 
 test('paired phones and the switch survive a restart of the app', async (t) => {
@@ -453,11 +486,25 @@ test('the allow-list', () => {
   assert.ok(isAllowed('POST', '/api/v1/chat/'));
   assert.ok(isAllowed('POST', '/api/v1/chat'));
   assert.ok(isAllowed('POST', '/api/v1/documents/12/upload'));
+  // the quick look at a photo of a letter before it is sent (backend services/photo_quality.py): a small copy, at the level of sending
+  assert.strictEqual(neededLevel('POST', '/api/v1/photo-quality/check'), 'work');
+  assert.strictEqual(bodyLimit('/api/v1/photo-quality/check'), 1024 * 1024);
+  assert.ok(!isAllowed('GET', '/api/v1/photo-quality/check') && !isAllowed('POST', '/api/v1/photo-quality/check/x'));
   assert.ok(isAllowed('GET', '/api/v1/dashboard/deadlines'));
   assert.ok(!isAllowed('GET', '/api/v1/chat/'));
   assert.ok(!isAllowed('POST', '/api/v1/documents/12/ingest-url'));     // makes the engine go online
   assert.ok(!isAllowed('GET', '/api/v1/dashboard/market-prices'));
   assert.ok(!isAllowed('PUT', '/api/v1/auth/instructions'));
+});
+
+test('the phone may report an answer and take the report back (level ask), nothing more of a message', () => {
+  for (const m of ['PUT', 'DELETE']) assert.strictEqual(neededLevel(m, '/api/v1/chat/message/42/report'), 'ask', m);
+  for (const m of ['GET', 'POST', 'PATCH']) assert.strictEqual(neededLevel(m, '/api/v1/chat/message/42/report'), null, m);
+  for (const p of ['/api/v1/chat/message/42/report/', '/api/v1/chat/message/x/report', '/api/v1/chat/message/42/content',
+    '/api/v1/chat/message/42/feedback', '/api/v1/chat/messages/42/report', `/api/v1/chat/message/${'9'.repeat(13)}/report`])
+    assert.strictEqual(neededLevel('PUT', p), null, p);
+  assert.strictEqual(neededLevel('PUT', `/api/v1/chat/message/${'9'.repeat(12)}/report`), 'ask');
+  assert.strictEqual(bodyLimit('/api/v1/chat/message/42/report'), 1024 * 1024);
 });
 
 test('home addresses: private IPv4 only, home ranges first', () => {
@@ -490,9 +537,10 @@ test('the QR code of a pairing address is a square of a valid size', () => {
 
 // ---- what a phone may do (levels set in Settings > Phone)
 
-test('a new phone may "work": ask, send documents, mark deadlines done; not run actions on the PC', async (t) => {
-  const s = await paired(t);
-  assert.strictEqual(s.link.status().devices[0].level, 'work');
+test('a new phone may only "ask"; set to "work" it sends documents and marks deadlines done; not run actions on the PC', async (t) => {
+  const s = await paired(t, { level: 'ask' });
+  assert.strictEqual(s.link.status().devices[0].level, 'ask');
+  s.link.setLevel(s.deviceId, 'work');
   const hello = await request(s.port, { path: '/phone/v1/hello', headers: { [DEVICE_HEADER]: s.token } });
   assert.strictEqual(hello.json.level, 'work');
   for (const [method, p] of [['GET', '/api/v1/chat/models'], ['PUT', '/api/v1/dashboard/deadlines/done'], ['POST', '/api/v1/documents/1/upload'],
@@ -517,6 +565,22 @@ test('a phone set to "ask" can read and ask, but not change anything', async (t)
   assert.strictEqual(s.engine.seen.length, seenBefore);
   const ok = await request(s.port, { method: 'POST', path: '/api/v1/chat/', headers: { [DEVICE_HEADER]: s.token, 'content-type': 'application/json' }, body: { workspace_id: 1, message: 'x' } });
   assert.strictEqual(ok.status, 200);
+});
+
+test('the next 30 days reach a paired phone over the link only, and nothing once it is removed or the link is off', async (t) => {
+  const s = await paired(t);
+  s.link.setLevel(s.deviceId, 'ask');
+  const ahead = (token) => request(s.port, { path: '/api/v1/brief/ahead?days=30', headers: token ? { [DEVICE_HEADER]: token } : {} });
+  assert.strictEqual((await ahead(s.token)).status, 200);
+  assert.strictEqual(s.engine.seen.at(-1).url, '/api/v1/brief/ahead?days=30');
+  assert.strictEqual(s.engine.seen.at(-1).headers.authorization, 'Bearer LOCAL-SESSION');
+  const seen = s.engine.seen.length;
+  assert.strictEqual((await ahead(null)).status, 401); // no pairing, no list
+  s.link.removeDevice(s.deviceId);
+  assert.strictEqual((await ahead(s.token)).status, 401);
+  await s.link.setEnabled(false);
+  await assert.rejects(ahead(s.token)); // the link off: the port is closed
+  assert.strictEqual(s.engine.seen.length, seen);
 });
 
 test('a phone set to "manage" runs the actions of the desktop app; the level survives a restart', async (t) => {
@@ -645,6 +709,28 @@ test('levels of the allow-list', () => {
   assert.strictEqual(neededLevel('POST', '/api/v1/chat/save-partial'), 'work');
   assert.strictEqual(neededLevel('POST', '/api/v1/chat/models/pull'), null);
   assert.strictEqual(neededLevel('GET', '/api/v1/system/backup'), null);
+});
+
+test('the phone may read the morning brief and the hints, and change nothing of them', () => {
+  assert.strictEqual(neededLevel('GET', '/api/v1/brief'), 'ask');
+  assert.strictEqual(neededLevel('GET', '/api/v1/hints'), 'ask');
+  assert.strictEqual(neededLevel('GET', '/api/v1/brief/ahead'), 'ask'); // the next 30 days, kept while the computer is off
+  for (const p of ['/api/v1/brief/', '/api/v1/brief/1', '/api/v1/hints/', '/api/v1/briefs', '/api/v1/hintsx',
+    '/api/v1/brief/ahead/', '/api/v1/brief/aheadx', '/api/v1/hints/ahead', '/api/v1/hints/off']) {
+    assert.strictEqual(neededLevel('GET', p), null, p);
+  }
+  // a hint's choices, the switch and the memory stay on the PC
+  assert.strictEqual(neededLevel('PUT', '/api/v1/hints/state'), null);
+  assert.strictEqual(neededLevel('PUT', '/api/v1/hints/settings'), null);
+  assert.strictEqual(neededLevel('POST', '/api/v1/hints/turn-back-on'), null);
+  assert.strictEqual(neededLevel('POST', '/api/v1/brief'), null);
+  assert.strictEqual(neededLevel('PUT', '/api/v1/brief/ahead'), null);
+  // the two chat reads still pass after they were joined, and nothing next to them
+  assert.strictEqual(neededLevel('GET', '/api/v1/chat/sessions/3'), 'ask');
+  assert.strictEqual(neededLevel('GET', '/api/v1/chat/session/3'), 'ask');
+  for (const p of ['/api/v1/chat/sessionss/3', '/api/v1/chat/session/', '/api/v1/chat/sessions/3/x']) {
+    assert.strictEqual(neededLevel('GET', p), null, p);
+  }
 });
 
 test('a phone paired before levels existed may "work"', async (t) => {
@@ -832,7 +918,8 @@ test('a phone paired without an account uses the local user, as before', async (
 test('a phone keeps its own sealed session after a restart, and loses its pairing when its account signs out', async (t) => {
   const seal = (x) => Buffer.from(`sealed:${x}`).toString('base64');
   const unseal = (x) => Buffer.from(x, 'base64').toString().replace(/^sealed:/, '');
-  const s = await setup(t, { link: { seal, unseal } });
+  const lines = [];
+  const s = await setup(t, { link: { seal, unseal, log: (line) => lines.push(line) } });
   s.api.token = null;
   await s.link.setEnabled(true);
   const q = new URL(s.link.startPairing({ user: 'anna', session: 'ANNA-PHONE-SESSION' }).uri).searchParams;
@@ -841,6 +928,7 @@ test('a phone keeps its own sealed session after a restart, and loses its pairin
   assert.strictEqual(r.status, 200);
   const saved = fs.readFileSync(path.join(s.dir, 'phone-link.json'), 'utf8');
   assert.ok(!saved.includes('ANNA-PHONE-SESSION'), 'the session is not in the file as plain text');
+  assert.ok(lines.some((l) => l.includes('sealed by the key store')) && !lines.some((l) => /Windows/.test(l)), 'the log names no system: this also runs on a Mac');
   s.link.stop();
   const again = s.make();
   t.after(() => again.stop());
@@ -855,4 +943,11 @@ test('a phone keeps its own sealed session after a restart, and loses its pairin
   assert.strictEqual(again.status().devices.length, 0);
   const gone = await request(port2, { path: '/phone/v1/hello', headers, pin: q.get('f') });
   assert.strictEqual(gone.status, 401);
+});
+
+test("the certificate does not name the computer: with TLS 1.2 it is sent in the clear", async (t) => {
+  const s = await setup(t);
+  await s.link.setEnabled(true);
+  const cert = new crypto.X509Certificate(fs.readFileSync(path.join(s.dir, 'phone-link-cert.pem')));
+  assert.strictEqual(cert.subject, 'CN=StarkLLM phone link');
 });

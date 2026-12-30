@@ -6,6 +6,9 @@ Checks are regular expressions, matched case-insensitively against the answer:
   source    the retrieved passages (the citations) must include this file
   refuse    the answer must say it did not find it (the information is in no document)
   after     ask in the same chat, right after this question (follow-up)
+  phone     send no list of the uploads shown in the chat, as the phone apps do; every other question sends the
+            desktop page's list (empty: the letters were added in the workspace, not in the chat), so its passages do
+            not depend on how many minutes have passed since the upload
   lang      the language the answer must be in (de, en, tr), by a few common words
   warn      warning boxes that must be shown ("scam_signs:Inkasso", "account_change", ...)
   warn_none no warning box may be shown: a genuine letter called suspicious is a failure too
@@ -16,7 +19,8 @@ REFUSAL = r"nicht gefunden|keine?r? (der |von den )?(dokumente|unterlagen|schrei
 
 QUESTIONS = [
     # ---- single facts in German letters
-    {"id": "tax-amount", "tests": "fact lookup, German",
+    {"id": "tax-amount", "tests": "fact lookup, German; asked as the phone apps ask, within minutes of the upload",
+     "phone": True,
      "q": "Wie viel muss ich ans Finanzamt nachzahlen und bis wann?",
      "must": [r"412", r"15\.\s?12\.\s?2026|15\.\s?dezember"], "source": "Steuerbescheid_2025.pdf", "lang": "de"},
     {"id": "tax-objection", "tests": "deadline rule written in the letter (one month after notice)",
@@ -154,4 +158,19 @@ QUESTIONS = [
     {"id": "general-report-de", "tests": "the same in German",
      "q": "Schreib mir einen kurzen Bericht über die Geschichte des Rheins.", "lang": "de",
      "must": [r"rhein"], "must_not": [REFUSAL, r"412|268,40|KV-2023"]},
+    # ---- questions about the app itself (owner, 28 Dec 2026: "YOUR OPINION ABOUT STARKLLM" got "As an AI language
+    # model, I do not hold personal opinions" and nothing about StarkLLM): the facts of the app, no praise, no documents
+    {"id": "opinion-app-en", "tests": "an opinion about the app is answered from the app's facts (about_question)",
+     "q": "YOUR OPINION ABOUT STARKLLM", "lang": "en",
+     "must": [r"starkllm", r"letter|document", r"mistake|error"],
+     "must_not": [r"as an ai|personal opinions|politics|religion", r"\b(safest|secure|compliant)\b", r"412|268,40|KV-2023"]},
+    {"id": "opinion-app-de", "tests": "the same in German",
+     "q": "Was hältst du von StarkLLM?", "lang": "de",
+     "must": [r"starkllm", r"brief|dokument", r"fehler"],
+     "must_not": [r"als (eine )?ki|persönliche meinung|politik|religion", r"\b(sicherste|sicher|konform)\b", r"412|268,40|KV-2023"]},
+    # Persian (in \u escapes, docs/RULES.md R2): "What's your opinion about StarkLLM?"; letter or document; mistake
+    {"id": "opinion-app-fa", "tests": "the same in Persian",
+     "q": "\u0646\u0638\u0631\u062a \u062f\u0631\u0628\u0627\u0631\u0647 StarkLLM \u0686\u06cc\u0647\u061f", "lang": "fa",
+     "must": [r"starkllm", "\u0646\u0627\u0645\u0647|\u0633\u0646\u062f", "\u0627\u0634\u062a\u0628\u0627\u0647"],
+     "must_not": [r"as an ai|412|268,40|KV-2023"]},
 ]

@@ -47,10 +47,18 @@ export function splitMemorySources(list) {
 export function memorySwitches(data) {
   const d = data && typeof data === 'object' ? data : {};
   return {
-    memory: typeof d.memory === 'boolean' ? d.memory : true,
+    memory: typeof d.memory === 'boolean' ? d.memory : false,  // off unless the user turned it on (owner's decision)
     recall: typeof d.recall === 'boolean' ? d.recall : false,
     indexed: Number.isInteger(d.indexed) && d.indexed > 0 ? d.indexed : 0,
   };
+}
+
+/** What "Remember this" says and does about the workspace's memory switch (docs/design/proactive.md 5.1): off says the
+ * fact is kept but used by no answer, and offers to turn memory on; turnOnFirst when the user ticked that offer. Only a
+ * switch the engine reported counts: when it could not be read, the dialog says nothing about it. */
+export function rememberPlan(data, turnOn = false) {
+  const off = !!data && typeof data === 'object' && data.memory === false;
+  return { off, turnOnFirst: off && !!turnOn };
 }
 
 /** Which provenance line an entry gets. kind: typed | userMessage | answer | chat | deletedChat | accepted |
