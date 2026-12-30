@@ -42,3 +42,17 @@ Si **Protección** muestra **Bloqueado**, haga clic en **Desbloquear con el alma
 > **Nota:** Sin la clave de recuperación y sin su cuenta de Windows, nadie puede abrir los documentos protegidos.
 
 **Desactivar la protección** vuelve a guardar sus documentos y conversaciones como archivos y texto normales.
+
+## Bloquear StarkLLM con Windows Hello {#app-lock}
+
+En la aplicación de escritorio puede bloquear el propio StarkLLM, para que sus chats y documentos queden ocultos cuando otra persona se siente ante su ordenador. Viene desactivado.
+
+1. Abra **Ajustes** > **Protección y copia de seguridad** > **Protección**.
+2. Active **Bloquear StarkLLM con Windows Hello**. Se abre Windows Hello y le pide que confirme. Para desactivarlo también hay que confirmar.
+3. En **Volver a bloquear después de** elija **1 minuto**, **5 minutos**, **15 minutos** o **1 hora**.
+
+StarkLLM pide Windows Hello al arrancar y después de que usted se haya ausentado: cuando no ha usado el ordenador durante el tiempo elegido o la ventana estaba minimizada o cerrada. Cuando el ordenador se bloquea o pasa a suspensión, StarkLLM se bloquea de inmediato. Hasta que confirme, StarkLLM sigue bloqueado; el botón de la página de bloqueo vuelve a pedirlo.
+
+Mientras StarkLLM está bloqueado, una página con el título «StarkLLM está bloqueado» cubre toda la ventana: «Los chats y documentos permanecen ocultos hasta que se desbloquee.» Pulse **Desbloquear con Windows Hello** para seguir. La aplicación sigue funcionando bajo la página y no se pierde nada de lo que había escrito. Su teléfono emparejado no puede usar StarkLLM durante ese tiempo: avisa de que StarkLLM en el ordenador está bloqueado y de que debe desbloquearlo allí, y conserva una pregunta en espera.
+
+StarkLLM nunca guarda su PIN, su contraseña ni su huella; quien pregunta es Windows Hello. Si Windows Hello no está configurado en este ordenador, el ajuste explica cómo hacerlo y sigue desactivado. Este bloqueo oculta StarkLLM y deja fuera al teléfono; no cifra nada. El cifrado de sus datos es la **Protección** descrita más arriba.

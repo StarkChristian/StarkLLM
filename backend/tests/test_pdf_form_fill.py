@@ -147,6 +147,70 @@ def test_boxes_about_a_child_a_partner_or_other_people_get_none_of_the_users_own
     assert lines["child"]["other_person"] and not lines["me"]["other_person"]
 
 
+def test_the_users_name_is_asked_once_and_a_plain_name_box_later_is_someone_elses():
+    # as a housing form: the applicant's boxes first, later tables of the household's income or of a member who died
+    # ask "Familienname" / "Vorname(n)" again, with nothing printed that says whose
+    fields = [{"id": "last", "kind": "text", "printed": "Familienname", "name": "PersAngFamilienname"},
+              {"id": "first", "kind": "text", "printed": "Vorname(n)", "name": "PersAngVornamen"},
+              {"id": "born", "kind": "text", "printed": "Geburtsdatum", "name": "PersAngGeburtsdatum"},
+              {"id": "income", "kind": "text", "printed": "Familienname", "name": "EinnahmeHHM1Familienname"},
+              {"id": "died", "kind": "text", "printed": "Vorname(n)", "name": "VerändHHMTodVorname"},
+              {"id": "keep", "kind": "text", "printed": "Geburtsdatum", "name": "UnterhHHM1FürGeburtsdatum"},
+              {"id": "signed", "kind": "text", "printed": "Familienname der antragstellenden Person"},
+              {"id": "home", "kind": "text", "printed": "Straße", "name": "WohnungAnschriftStraße"},
+              {"id": "payer", "kind": "text", "printed": "Anschrift (Straße, Hausnummer, Postleitzahl, Ort)",
+               "name": "DrittStaatKostentragenWerAnschrift"}]
+    lines = {line["id"]: line for line in pdf_form_fill.proposals(fields, MINE)}
+    assert lines["home"]["value"] == "Heidestraße 17"
+    assert lines["payer"]["value"] is None and lines["payer"]["asked_again"]   # a third person's address
+    assert [lines[i]["value"] is not None for i in ("last", "first", "born")] == [True, True, True]
+    assert [lines[i]["other_person"] for i in ("income", "died", "keep")] == [True, True, True]
+    assert [lines[i]["value"] for i in ("income", "died", "keep")] == [None, None, None]
+    assert lines["income"]["asked_again"] and not lines["last"]["asked_again"]   # the app says "Not known" there
+    assert lines["signed"]["value"] is not None and not lines["signed"]["other_person"]   # it says whose
+
+
+def _row_of_boxes(prefix, count, left, y, page=12, label="IBAN Ziffer"):
+    return [{"id": f"{prefix}{n}", "kind": "text", "page": page, "printed": f"{label} {n + 1}", "name": f"AN_IBAN{n + 1}",
+             "rect": (left + 11 * n, y, left + 11 * n + 12, y + 17)} for n in range(count)]
+
+
+def test_an_iban_in_one_box_per_character_goes_one_character_to_a_box():
+    # as a housing form: 22 boxes for a German IBAN, then 11 more for a longer foreign one, without a length limit
+    fields = _row_of_boxes("i", 22, 112, 393) + _row_of_boxes("x", 11, 112 + 11 * 22 + 20, 393, label="IBAN Zusatzfeld")
+    mine = [{"id": "m", "content": "Meine IBAN: DE02 1203 0000 0000 2020 51"}]
+    lines = pdf_form_fill.proposals(fields, mine)
+    assert "".join(line["value"] or "" for line in lines[:22]) == "DE02120300000000202051"
+    assert all(line["check"] for line in lines) and [line["value"] for line in lines[22:]] == [None] * 11
+    assert all(line["source"]["type"] == "memory" for line in lines[:22])
+    # a row whose number of boxes is not the number of characters: nothing, the user types it
+    short = pdf_form_fill.proposals(_row_of_boxes("s", 20, 112, 393), mine)
+    assert [line["value"] for line in short] == [None] * 20 and all(line["check"] for line in short)
+
+
+def test_an_iban_box_next_to_the_account_holder_choice_gets_the_iban_and_fits_its_length():
+    mine = [{"id": "m", "content": "Meine IBAN: DE02 1203 0000 0000 2020 51"}]
+    # a housing form: 22 characters at most, and the choice of who holds the account printed next to it
+    short = {"id": "s", "kind": "text", "printed": "IBAN", "max_len": 22,
+             "near": "IBAN / BIC / Die Bankverbindung lautet: / Haushaltsmitglied / Kontoinhaber: / Antragsteller/in"}
+    # a benefit form: the account holder's box right above
+    plain = {"id": "p", "kind": "text", "printed": "18 IBAN (22-stellig)",
+             "near": "18 IBAN (22-stellig) / 17 Kontoinhaberin/Kontoinhaber / Geben Sie bitte Ihre Bankverbindung an."}
+    landlord = {"id": "l", "kind": "text", "printed": "IBAN des Vermieters"}
+    lines = {line["id"]: line for line in pdf_form_fill.proposals([short, plain, landlord], mine)}
+    assert lines["s"]["value"] == "DE02120300000000202051" and lines["s"]["check"]
+    assert lines["p"]["value"] == "DE02 1203 0000 0000 2020 51" and lines["p"]["check"]
+    assert lines["l"]["value"] is None and lines["l"]["other_person"]   # the box's own words still decide
+
+
+def test_a_row_of_a_household_table_named_by_the_tables_key_is_about_that_member():
+    fields = [{"id": "me", "kind": "text", "printed": "Antragsteller/in: Familienname"},
+              {"id": "member", "kind": "text", "printed": "2. Haushaltsmitglied: Familienname"},
+              {"id": "born", "kind": "text", "printed": "3. Haushaltsmitglied: Geburtsdatum/Geburtsort"}]
+    values = _proposed(fields)
+    assert values["me"] == "Mustermann" and values["member"] is None and values["born"] is None
+
+
 def test_on_a_form_about_a_child_only_the_boxes_of_the_applicant_get_the_users_data():
     near = "KG 1 Anlage Kind - 01.25"
     fields = [{"id": "head", "kind": "text", "tooltip": "Familienname und Vorname der antragstellenden Person",

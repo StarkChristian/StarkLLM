@@ -32,7 +32,7 @@ The **Dashboard** is the first page you see. It shows what needs your attention 
 Below that are three small cards about this computer:
 
 - **System Time**: the clock.
-- **System Status**: whether the StarkLLM engine and its models are ready.
+- **System Status**: whether the StarkLLM engine and its models are ready. If the engine stops by itself or stops answering, the desktop app starts it again: the window says **Restarting the engine…** and the dot is grey until it answers. If three tries do not help, the window says so and offers **Retry**.
 - **Live Market Indicators**: prices of gold, oil, currencies and crypto. This is off by default. When you press **Turn on live prices**, StarkLLM contacts CoinGecko and Yahoo Finance to fetch prices. Press **Turn off live prices** to stop.
 
 **Recent Chats** lists your last five chats. Click one to continue it, or press **View All** to open the chat page.
