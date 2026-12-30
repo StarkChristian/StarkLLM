@@ -149,3 +149,14 @@ test('a date of the Persian panel is Solar Hijri', async () => {
   const { formatDay } = await import('../src/i18n/locales.js');
   assert.match(formatDay('2026-12-20', 'fa', { dateStyle: 'medium' }), /\u06f1\u06f4\u06f0\u06f5/);   // 1405
 });
+
+test('"Remember this" in a workspace with memory off says so and offers to turn it on (design 5.1)', async () => {
+  const { rememberPlan } = await import('../src/utils/memory.js');
+  assert.deepEqual(rememberPlan({ memory: false, recall: false }), { off: true, turnOnFirst: false }, 'off stays off unless ticked');
+  assert.deepEqual(rememberPlan({ memory: false }, true), { off: true, turnOnFirst: true });
+  assert.deepEqual(rememberPlan({ memory: true }, true), { off: false, turnOnFirst: false }, 'nothing to turn on');
+  // a switch that could not be read is not taken for "off"
+  for (const unknown of [null, undefined, {}, { memory: 'no' }, 'off']) {
+    assert.deepEqual(rememberPlan(unknown, true), { off: false, turnOnFirst: false }, String(unknown));
+  }
+});

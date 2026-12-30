@@ -1872,6 +1872,7 @@
   "This answer is still being written.": "この回答はまだ作成中です。",
   "StarkLLM is writing the answer…": "StarkLLM が回答を作成中…",
   "The model is loading…": "モデルを読み込んでいます…",
+  "The model is loading… ({minutes} min so far)": "モデルを読み込んでいます…（{minutes} 分経過）",
   "Starting Ollama (the local AI runtime)…": "Ollama（ローカルの AI 実行環境）を起動しています…",
   "Answer: {answer}": "回答: {answer}",
   "To the newest": "最新へ移動",
@@ -3480,5 +3481,8 @@
   "Shall I read the rest?": "続きも読み上げますか？",
   "Read the rest": "続きを読み上げる",
   "Scanner": "スキャナー",
-  "Search for scanners": "スキャナーの検索"
+  "Search for scanners": "スキャナーの検索",
+  "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "テキストを確認するか短くしてください。このワークスペースの記憶に保存され、いつでもそこで変更・削除できます。",
+  "Memory is off in this workspace: no answer uses this fact until you turn it on.": "このワークスペースでは記憶がオフです。オンにするまで、この事実はどの回答にも使われません。",
+  "Also turn on memory in this workspace": "このワークスペースの記憶もオンにする"
 }

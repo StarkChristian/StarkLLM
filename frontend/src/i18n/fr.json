@@ -1872,6 +1872,7 @@
   "This answer is still being written.": "Cette réponse est encore en cours de rédaction.",
   "StarkLLM is writing the answer…": "StarkLLM écrit la réponse…",
   "The model is loading…": "Le modèle est en cours de chargement…",
+  "The model is loading… ({minutes} min so far)": "Le modèle est en cours de chargement… (depuis {minutes} min)",
   "Starting Ollama (the local AI runtime)…": "Démarrage d'Ollama (le moteur d'IA local)…",
   "Answer: {answer}": "Réponse : {answer}",
   "To the newest": "Aller au plus récent",
@@ -3480,5 +3481,8 @@
   "Shall I read the rest?": "Voulez-vous que je lise la suite ?",
   "Read the rest": "Lire la suite",
   "Scanner": "Scanner",
-  "Search for scanners": "Recherche de scanners"
+  "Search for scanners": "Recherche de scanners",
+  "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "Vérifiez ou raccourcissez le texte. Il est gardé dans la mémoire de cet espace de travail ; vous pouvez l’y modifier ou le supprimer à tout moment.",
+  "Memory is off in this workspace: no answer uses this fact until you turn it on.": "La mémoire est désactivée dans cet espace de travail : aucune réponse n’utilise ce fait tant que vous ne l’activez pas.",
+  "Also turn on memory in this workspace": "Activer aussi la mémoire dans cet espace de travail"
 }
