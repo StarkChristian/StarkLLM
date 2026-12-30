@@ -8,7 +8,8 @@ import { isolate } from '../src/utils/bidi.js';
 
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
 const HOOK = read('../src/hooks/useTalkMode.js');
-const PANEL = read('../src/components/TalkPanel.jsx');
+// the strip and its options (TalkOptions.jsx: the "Talk settings" popover and Settings)
+const PANEL = read('../src/components/TalkPanel.jsx') + read('../src/components/TalkOptions.jsx');
 const run = (events, tap = false) => {
   let step = 'idle';
   const actions = [];

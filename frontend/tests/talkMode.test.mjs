@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import { nextTurn, stepText, answerAfter, talkSettings, saveTalkSettings, engineNote, STEPS } from '../src/utils/voiceTurn.js';
 
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
-const PANEL = read('../src/components/TalkPanel.jsx');
+// the strip and its options (TalkOptions.jsx: the "Talk settings" popover and Settings)
+const PANEL = read('../src/components/TalkPanel.jsx') + read('../src/components/TalkOptions.jsx');
 const HOOK = read('../src/hooks/useTalkMode.js');
 const INPUT = read('../src/components/InputBar.jsx');
 

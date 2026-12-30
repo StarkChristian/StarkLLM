@@ -3545,5 +3545,6 @@
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "La mémoire est désactivée dans cet espace de travail : aucune réponse n’utilise ce fait tant que vous ne l’activez pas.",
   "Also turn on memory in this workspace": "Activer aussi la mémoire dans cet espace de travail",
   "The deadline is marked done.": "L'échéance est marquée comme terminée.",
-  "Hints for this letter are off.": "Les rappels sont désactivés pour ce courrier."
+  "Hints for this letter are off.": "Les rappels sont désactivés pour ce courrier.",
+  "Talk settings": "Paramètres de la conversation vocale"
 }

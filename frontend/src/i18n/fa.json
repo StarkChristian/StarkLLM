@@ -3545,5 +3545,6 @@
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "حافظه در این فضای کاری خاموش است: تا وقتی آن را روشن نکنید هیچ پاسخی از این نکته استفاده نمی‌کند.",
   "Also turn on memory in this workspace": "روشن کردن حافظه در این فضای کاری",
   "The deadline is marked done.": "این مهلت انجام‌شده علامت خورد.",
-  "Hints for this letter are off.": "یادآوری برای این نامه خاموش است."
+  "Hints for this letter are off.": "یادآوری برای این نامه خاموش است.",
+  "Talk settings": "تنظیمات گفتگوی صوتی"
 }

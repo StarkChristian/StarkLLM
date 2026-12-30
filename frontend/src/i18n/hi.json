@@ -3545,5 +3545,6 @@
   "The scanner sent an answer StarkLLM cannot use.": "स्कैनर ने ऐसा जवाब भेजा जिसे StarkLLM इस्तेमाल नहीं कर सकता।",
   "Scan {date} {time}": "स्कैन {date} {time}",
   "The deadline is marked done.": "अंतिम तारीख़ को पूरा हुआ मार्क कर दिया गया है।",
-  "Hints for this letter are off.": "इस पत्र की सूचनाएँ बंद हैं।"
+  "Hints for this letter are off.": "इस पत्र की सूचनाएँ बंद हैं।",
+  "Talk settings": "बात करने की सेटिंग्स"
 }

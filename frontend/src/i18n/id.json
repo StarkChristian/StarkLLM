@@ -3545,5 +3545,6 @@
   "The scanner sent an answer StarkLLM cannot use.": "Pemindai mengirim jawaban yang tidak bisa dipakai StarkLLM.",
   "Scan {date} {time}": "Pindaian {date} {time}",
   "The deadline is marked done.": "Tenggat ditandai selesai.",
-  "Hints for this letter are off.": "Pengingat untuk surat ini nonaktif."
+  "Hints for this letter are off.": "Pengingat untuk surat ini nonaktif.",
+  "Talk settings": "Pengaturan Bicara"
 }

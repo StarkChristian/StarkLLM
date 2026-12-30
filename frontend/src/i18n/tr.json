@@ -3545,5 +3545,6 @@
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "Bu çalışma alanında hafıza kapalı: siz açana kadar hiçbir yanıt bu bilgiyi kullanmaz.",
   "Also turn on memory in this workspace": "Bu çalışma alanında belleği de aç",
   "The deadline is marked done.": "Son tarih tamamlandı olarak işaretlendi.",
-  "Hints for this letter are off.": "Bu mektup için hatırlatmalar kapalı."
+  "Hints for this letter are off.": "Bu mektup için hatırlatmalar kapalı.",
+  "Talk settings": "Sesli sohbet ayarları"
 }
