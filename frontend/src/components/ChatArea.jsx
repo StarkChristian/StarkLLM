@@ -700,14 +700,22 @@ export default function ChatArea({
   // screen readers: one line when an answer starts, the answer once when it is finished (not every streamed token)
   const [announcement, setAnnouncement] = useState('');
   const wasGenerating = useRef(isGenerating);
+  const announcedChat = useRef(chatId);
   useEffect(() => {
+    // another chat: what the line said belongs to the chat before (its answer goes on there)
+    if (announcedChat.current !== chatId) {
+      announcedChat.current = chatId;
+      wasGenerating.current = isGenerating;
+      setAnnouncement(isGenerating ? t('StarkLLM is writing the answer…') : '');
+      return;
+    }
     const said = chatAnnouncement(wasGenerating.current, isGenerating, messages[messages.length - 1], {
       writing: t('StarkLLM is writing the answer…'),
       answer: t('Answer: {answer}'),
     }, answerReadAloud());   // not over Talk mode's own voice
     wasGenerating.current = isGenerating;
-    if (said) setAnnouncement(said);
-  }, [isGenerating, messages]);
+    if (said !== null) setAnnouncement(said);
+  }, [isGenerating, messages, chatId]);
   // the end stays in view while an answer grows, until the reader scrolls up; follow.goTo(key) goes to one message
   const follow = useChatFollow({ messages, chatId });
   const [finding, setFinding] = useState(false); // find in this chat (Ctrl+F, ChatFind.jsx)

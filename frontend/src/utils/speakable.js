@@ -79,13 +79,17 @@ export function spelledIban(iban) {
   return compact.match(/.{1,4}/g).map((group) => group.split('').join(' ')).join(', ');
 }
 
+// a web address is not read: with https:// or http://, and one that starts with www. (the end of the sentence after it
+// stays, so the voice still stops there)
+const LINK = /(?:\bhttps?:\/\/|(?<![\p{L}\p{N}@./])www\.)\S*[^\s.,;:!?)\]»"'’”]/giu;
+
 /** What is spoken of an answer: its words laid out for a voice, every fact as written. */
 export function spokenText(markdown) {
   const text = String(markdown || '')
     .replace(/\r\n?/g, '\n')
     .replace(/```[\s\S]*?(?:```|$)/g, '\n')
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/https?:\/\/\S+/g, ' ');
+    .replace(LINK, ' ');
   return lineByLine(text)
     .replace(/\*\*|__|`/g, '')
     .replace(/(?<![\p{L}\p{N}*])\*(?=\S)|(?<=\S)\*(?![\p{L}\p{N}*])/gu, '')
