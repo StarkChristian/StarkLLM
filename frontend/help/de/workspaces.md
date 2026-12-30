@@ -33,7 +33,7 @@ Ordner halten die Chats eines Arbeitsbereichs in Ordnung.
 
 ### Ordner der Wissensdatenbank
 
-Ihre Wissensdatenbank ist eine Reihe von Ordnern auf diesem PC, die alle Arbeitsbereiche nutzen können. Sie legen fest, welche davon ein Arbeitsbereich durchsucht:
+Ihre Wissensdatenbank ist eine Reihe von Ordnern auf diesem Computer, die alle Arbeitsbereiche nutzen können. Sie legen fest, welche davon ein Arbeitsbereich durchsucht:
 
 1. Schalten Sie im Chat die **Wissensdatenbank** im Eingabefeld ein.
 2. Drücken Sie auf die Schaltfläche daneben, die zeigt, welche Ordner durchsucht werden (zum Beispiel **Sucht in allen Wissensordnern**).
@@ -43,14 +43,14 @@ Wie Sie Ordner hinzufügen, lesen Sie unter [Wissensdatenbank](help:knowledge-ba
 
 ## Gemeinsame Arbeitsbereiche {#shared}
 
-Ein gemeinsamer Arbeitsbereich enthält die Briefe eines Haushalts. Andere Konten auf diesem PC sehen seine Briefe, seinen Posteingang, seine Fristen und Vorgänge, sobald sie Ihre Einladung annehmen. Ihre Chats bleiben privat, ebenso Ihre anderen Arbeitsbereiche, Gedächtniseinträge, Erinnerungen und Ihre Wissensdatenbank.
+Ein gemeinsamer Arbeitsbereich enthält die Briefe eines Haushalts. Andere Konten auf diesem Computer sehen seine Briefe, seinen Posteingang, seine Fristen und Vorgänge, sobald sie Ihre Einladung annehmen. Ihre Chats bleiben privat, ebenso Ihre anderen Arbeitsbereiche, Gedächtniseinträge, Erinnerungen und Ihre Wissensdatenbank.
 
 1. Drücken Sie im Chat in der Seitenleiste neben **Arbeitsbereich** auf das Personensymbol (**Gemeinsame Arbeitsbereiche**).
 2. Tippen Sie einen Namen ein, zum Beispiel „Unser Zuhause“, und drücken Sie auf **Gemeinsamen Arbeitsbereich anlegen**.
-3. Tippen Sie unter dem Arbeitsbereich bei **Kontoname** den Namen eines anderen Kontos auf diesem PC ein und drücken Sie auf **Einladen**.
+3. Tippen Sie unter dem Arbeitsbereich bei **Kontoname** den Namen eines anderen Kontos auf diesem Computer ein und drücken Sie auf **Einladen**.
 
 Die eingeladene Person sieht eine Zahl am Personensymbol. Sie öffnet **Gemeinsame Arbeitsbereiche** und drückt auf **Annehmen** oder **Ablehnen**.
 
 Der Besitzer kann Mitglieder entfernen, Einladungen zurückziehen und **Arbeitsbereich löschen**. Ein Mitglied kann **Verlassen**. Wird ein gemeinsamer Arbeitsbereich gelöscht, werden alle seine Briefe und die Chats aller Mitglieder darin entfernt, und das lässt sich nicht rückgängig machen. **Wer hat was getan** zeigt, wer welchen Brief hinzugefügt, gelöscht oder markiert hat.
 
-> **Hinweis:** Sie können nur Konten einladen, die auf diesem PC existieren. Bevor jemand annimmt, sieht er nichts von dem Arbeitsbereich.
+> **Hinweis:** Sie können nur Konten einladen, die auf diesem Computer existieren. Bevor jemand annimmt, sieht er nichts von dem Arbeitsbereich.

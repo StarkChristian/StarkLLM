@@ -19,7 +19,7 @@ OFFICIAL START ORDER:
    Click the address bar in File Explorer, type 'cmd', and press Enter.
 
 5. Run the launcher:
-   Run: start.exe
+   Run: start.exe (only if the package contains it; see PACKAGING.md), otherwise start.cmd
    If Windows SmartScreen warns: click "More info" -> "Run anyway"
 
    Fallback launcher: start.cmd

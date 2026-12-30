@@ -27,7 +27,7 @@
 .sub { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; margin: 8px 0 0; color: var(--text-primary); }
 .newKey { display: flex; gap: 8px; flex-wrap: wrap; }
 .newKey input {
-  flex: 1; min-width: 200px; padding: 8px 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color);
+  flex: 1; min-width: 200px; padding: 8px 12px; border-radius: var(--radius-md); border: 1px solid var(--field-edge);
   background: var(--bg-tertiary); color: var(--text-primary);
 }
 .error { color: var(--danger-text, var(--danger)); margin: 0; }

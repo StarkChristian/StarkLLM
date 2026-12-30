@@ -163,6 +163,24 @@ struct ChatTests {
         #expect(chat.lines.last?.text == "52 euros" && chat.lines.last?.failed == false && pc.notice == nil)
     }
 
+    /// the network comes back while the chat stays open: nobody has to leave the app or the chat first
+    @Test func aCutOffAnswerOnTheScreenIsReadWhenThePcIsBack() async {
+        let service = FakeChat()
+        service.mode = .cutOff
+        service.sessionFails = true
+        let pc = model(service)
+        let chat = pc.newChat(in: letters)
+        pc.shownChat = chat
+        chat.input = "How much?"
+        chat.send()
+        await until { !chat.isAnswering && !chat.settling && chat.lines.last?.failed == true }
+        #expect(pc.hello == nil)
+        service.sessionFails = false
+        await pc.checkConnection()
+        await until { chat.lines.last?.text == "52 euros" && chat.lines.last?.failed == false }
+        #expect(service.asked.count == 1, "the question is not sent again")
+    }
+
     @Test func onlyNotPairedRemovesThePairing() async {
         for (problem, gone) in [(Problem.unpaired, true), (.wrongPC, false), (.unreachable, false), (.server, false)] {
             let service = FakeChat()
@@ -259,6 +277,8 @@ class FakeChat: ChatService, @unchecked Sendable {
     }
     var statuses: [String] = []
     var uploadFails: Problem?
+    var uploadReason: String?
+    var reindexHelps = false
     var uploadHangs = false
     var fileLost = false
     var uploaded: [String] { lock.withLock { _uploaded } }
@@ -314,11 +334,12 @@ class FakeChat: ChatService, @unchecked Sendable {
         if let deadlinesFail { throw APIError(deadlinesFail) }
         return try JSONDecoder().decode(Deadlines.self, from: Data(deadlineList.utf8))
     }
+    func deadlinesAhead() async throws -> DeadlinesAhead? { nil }
     func upload(workspaceID: Int, file: URL, fileName: String, mimeType: String,
                 onProgress: @escaping @Sendable (Double) -> Void) async throws -> UploadResult {
         lock.withLock { _uploaded.append("\(workspaceID) \(fileName) \(mimeType)") }
         if fileLost { throw LinkError.fileUnreadable }
-        if let uploadFails { throw APIError(uploadFails) }
+        if let uploadFails { throw APIError(uploadFails, reason: uploadReason) }
         onProgress(0.5)
         if uploadHangs { try await Task.sleep(for: .seconds(60)) }
         return UploadResult(id: 7, status: "uploading")
@@ -326,7 +347,8 @@ class FakeChat: ChatService, @unchecked Sendable {
     func documentStatus(workspaceID: Int, documentID: Int) async throws -> UploadResult {
         lock.withLock {
             _statusCalls += 1
-            return UploadResult(id: documentID, status: statuses.isEmpty ? "indexed" : statuses.removeFirst())
+            return UploadResult(id: documentID, status: statuses.isEmpty ? "indexed" : statuses.removeFirst(),
+                                reason: uploadReason, reindexHelps: reindexHelps)
         }
     }
     func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?, phoneLanguages: String) async throws -> Transcription {
@@ -373,6 +395,13 @@ class FakeChat: ChatService, @unchecked Sendable {
         lock.withLock { _done.append("\(key) \(done)") }
     }
     func deleteChat(chatID: Int) async throws { if deleteFails { throw APIError(.notAllowed) } }
+    private var _reports: [String] = []
+    var reports: [String] { lock.withLock { _reports } }
+    var reported: Result<Reported, APIError> = .success(.done)
+    func reportAnswer(messageID: Int, report: AnswerReport?) async throws -> Reported {
+        lock.withLock { _reports.append("\(messageID) " + (report.map { "\($0.reason) \($0.note ?? "")" } ?? "-")) }
+        return try reported.get()
+    }
 
     func ask(_ request: ChatRequest, onChat: @Sendable (Int) -> Void, onText: @Sendable (String) -> Void) async throws -> Int {
         lock.withLock { _asked.append(request) }

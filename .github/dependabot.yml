@@ -40,3 +40,5 @@ updates:
     ignore:
       # raised only together with tests/test_native_network.py (see the comment in backend/requirements.txt)
       - dependency-name: onnxruntime
+      # versions above 1.7.4 are published by another project than the passlib this app was built on; moved only after a review by the owner
+      - dependency-name: passlib

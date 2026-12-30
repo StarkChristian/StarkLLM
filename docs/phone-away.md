@@ -28,9 +28,22 @@ port on the router for direct connections (UPnP / NAT-PMP)" (off until the user 
                     (encrypted only)                                                          levels, accounts
 ```
 
-1. **Introduction.** The PC keeps one WebSocket to the relay (`/v1/pc`) while at least one phone may be used away from
-   home. Its relay id is a random 128-bit value made by the PC; it is in the pairing QR code (`r=` relay address,
-   `i=` id). The PC proves it owns the id with a secret only it knows (the relay keeps a SHA-256 of it; the first PC
+1. **Introduction.** The PC keeps one WebSocket to the relay (`/v1/pc`) per phone that may be used away from home
+   (`desktop/phone-relay-ids.js`). Each pairing has a relay id of its own, a random 128-bit value made by the PC; it is
+   in that pairing's QR code (`r=` relay address, `i=` id). A phone that is removed or no longer allowed away from home
+   loses its relay connection at once, so the relay refuses it; one phone's id takes no other phone's token
+   (`wrong-device`). The QR code names a pairing's id only once the relay keeps it for this PC: it is registered with a
+   short connection before the code is shown, and only while "Phones away from home" is on. Without that switch, or if
+   the relay does not answer in time, the QR code has no relay part; the phone pairs for home, and once the switch is
+   on the PC gives it an id, registers it and names it in `hello` together with the relay's address (`relay_url`).
+   If the relay no longer takes a phone's registered id as this PC's, the PC gives that phone a new id the same way.
+   Phones paired before 2.10 share the PC's older id, which stays open only while one of them is
+   allowed away from home ([design](design/phone-anywhere.md), 5.1). They move to an id of their own without pairing
+   again: the PC gives each one an id and registers it, `hello` names it (`relay_id`) once the relay has it, and the
+   shared id takes that phone until its first request on its own id; then the shared id closes when no phone needs it.
+   A phone app that does not know `relay_id` yet keeps using the shared id. How a phone app takes it (store it, keep
+   the shared id as the fallback for a 404 from the relay, drop that after the first answer on its own id) is written
+   out with cases in `desktop/test/fixtures/relay-id-move.json`, for the phone tests. The PC proves it owns the id with a secret only it knows (the relay keeps a SHA-256 of it; the first PC
    that registers an id keeps it).
 2. **A phone connects.** The phone opens `/v1/phone?id=…`. The relay tells the PC, the PC opens a second WebSocket for
    this phone (`/v1/pc-stream`) and connects it to its own phone-link server on 127.0.0.1. The relay pipes the two.
@@ -39,7 +52,9 @@ port on the router for direct connections (UPnP / NAT-PMP)" (off until the user 
    no question, answer, document, device token or account. It stores no content and logs no content.
 4. **Rules on the PC.** A connection that came through the relay is accepted only for a phone with "Also away from
    home"; everything else (device token, level, account, cloud models never, web search never) is as at home. Pairing is
-   never possible through the relay (`pair-at-home`). Wrong tokens through the relay are counted for the relay together.
+   never possible through the relay (`pair-at-home`); it needs "Allow" at the PC, and a new phone starts at "Ask only"
+   (no documents sent) until the PC raises its level in Settings > Phone. Wrong tokens through the relay are counted
+   for the relay together.
    Fully offline closes the relay connection.
 5. **Limits on the relay** (`relay/server.js`, after the independent review of 23 Nov 2026): per PC 16 phone connections,
    8 phones waiting for the PC, 60 new connections per minute, 200 MB per minute; 2000 waiting phones in all; new PC
@@ -82,8 +97,8 @@ and **the relay needs no change** for option 15 (`relay/server.js` is the same; 
 
 IPv6 needs no address translation, so the two sides know their addresses themselves. For IPv4 behind NAT see
 [Direct over UDP](#direct-over-udp-ipv4-through-nat) below: each side learns its public address and port from a public
-STUN server (Cloudflare's), because the relay is reached through the Cloudflare tunnel, which carries TCP only and hides
-the public port.
+STUN server (the relay's own when its operator turned it on, else Cloudflare's), because the relay is reached through
+the Cloudflare tunnel, which carries TCP only and hides the public port.
 
 **The ways, in the phone's order** (`StarkApi.kt`, `routeOrder` in `Direct.kt`): the PC's home addresses, then the
 direct way (when one worked), then the relay. The way that answered last goes first; after a minute away from home the
@@ -147,18 +162,27 @@ sides send to each other at the same moment, each router sees the other side's p
  phone ⇄ PC: reliable stream over that UDP path ─▶ 68 bytes "SLD1" ─▶ PC answers 0x01 ─▶ the same pinned TLS as at home
 ```
 
-1. **The public address: a STUN request to Cloudflare.** Each side sends a plain STUN binding request (RFC 8489,
-   20 bytes, no attribute, so it names no app) to `stun.cloudflare.com:3478`, Cloudflare's free public STUN server, and
-   takes the XOR-MAPPED-ADDRESS of the answer: only an answer to its own transaction id, only from the address it asked,
-   and never the plain MAPPED-ADDRESS. One request per UDP ask, repeated at most twice (3 tries, 0.7 s apart) when no
-   answer comes. **Cloudflare sees the public IP address and port of the PC and of the phone for that request** (as any
-   server one talks to does), nothing else: no id, no content, nothing that ties the two together. Cloudflare, Inc.
-   already processes the relay's traffic (the tunnel). StarkLLM runs no STUN server of its own. There is no second
-   server: when Cloudflare does not answer, the phone simply stays on the relay. The list is `DEFAULT_STUN` in
-   `desktop/udp-direct.js` and `STUN_SERVERS` in `Udp.kt`; `STARKLLM_STUN` (`host:port,…`) overrides it on the PC for
+1. **The public address: a STUN request.** Each side sends a plain STUN binding request (RFC 8489, 20 bytes, no
+   attribute, so it names no app) and takes the XOR-MAPPED-ADDRESS of the answer: only an answer to its own transaction
+   id, only from the address it asked, and never the plain MAPPED-ADDRESS. The servers, in order:
+   - **The relay's own STUN server**, only when the relay's operator turned it on (`relay/deploy/install.sh --stun`):
+     the relay then names a port in its hello (`"stun": 3478`), a port only, never a host, so the PC asks the relay's
+     own name on that port and a relay can never send it to another server. Without it (every relay today) this entry
+     is not there.
+   - **`stun.cloudflare.com:3478`**, Cloudflare's free public STUN server (`DEFAULT_STUN` in `desktop/udp-direct.js`,
+     `STUN_SERVERS` in `Udp.kt`).
+
+   Each name is looked up right before it is asked, and only a public IPv4 address is asked (a name that resolves to a
+   private, loopback or shared address, or not at all, is skipped). Two tries 0.7 s apart for each server but the last,
+   three for the last, within one budget for the whole question (at most 3.5 s with both servers, 2.1 s with one); when
+   none answers, the phone simply stays on the relay. **The server asked sees the public IP address and port of the PC
+   and of the phone for that request** (as any server one talks to does), nothing else: no id, no content, nothing that
+   ties the two together. The relay's server already sees those addresses for the relay connection; Cloudflare, Inc.
+   already processes the relay's traffic (the tunnel). `STARKLLM_STUN` (`host:port,…`) replaces the list on the PC for
    tests and the lab.
 2. **The introduction stays inside the encryption.** The phone gets the offer through the relay as before (pinned TLS;
-   `udp: true` when the PC has a STUN server configured), asks the STUN server for its own public address and port, and
+   `udp: true` when the PC has a STUN server configured, and `stun`: the PC's list as names and ports, never addresses,
+   at most 3; a phone that does not read it uses its built-in list), asks the STUN server for its own public address and port, and
    sends a random session id (used once), the key id of the offer and that address in `POST /phone/v1/direct/udp`, again
    inside the TLS through the relay. The PC asks the STUN server for its own, answers it and starts probing. The relay
    never sees an address, a port, a session or a key.
@@ -209,7 +233,8 @@ both routers' UDP mappings as proof of the two kinds of NAT.
 
 ## Deploying (relay)
 
-Nothing new on the relay's server and no new DNS record: the UDP way uses Cloudflare's public STUN server. Updating the
+No new DNS record: the UDP way uses Cloudflare's public STUN server, and the relay's own only when `install.sh --stun`
+set it up (relay/deploy/README.md). Updating the
 relay's code (`server.js`) adds only the switch below; a relay without it never sends the switch, and the PCs treat that
 as "allowed".
 
@@ -237,6 +262,9 @@ for tests). Two ways, both need the owner:
 
 - **On the home server behind the existing Cloudflare tunnel:** run the relay as a service on 127.0.0.1:8787 and add the
   public hostname `relay.starkllm.com` → `http://127.0.0.1:8787` to the tunnel in the Cloudflare Zero Trust dashboard.
+- **On a rented server in the EU** (decided 9 Dec 2026): the kit in `relay/deploy/` (sandboxed systemd service, Caddy
+  with its own certificate and no access log, firewall, health check, updates, a journal kept 7 days) and the owner's
+  steps `relay/deploy/OWNER-STEPS.md`.
 - **As a Cloudflare Worker with a Durable Object** (no home server needed): a port of `server.js`; the Cloudflare login on
   the server can only write Pages, not Workers, so this needs the owner's permission or token.
 

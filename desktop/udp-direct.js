@@ -37,7 +37,8 @@ const ROLE = { phone: 0, pc: 1 };
 
 const STUN_COOKIE = 0x2112a442;
 const STUN_TRY_MS = 700;
-const STUN_TRIES = 3;
+const STUN_TRIES = 3;        // for the last server in the list
+const STUN_TRIES_EARLY = 2;  // for each server before it, so a silent first server costs 1.4 s, not 2.1 s
 
 const PROBE_FAST_MS = 100;       // a probe to each candidate this often in the first second
 const PROBE_SLOW_MS = 250;       // then this often
@@ -54,6 +55,7 @@ const TICK_MS = 50;
 const KEEPALIVE_MS = 15000;      // an ACK when nothing was sent for this long (keeps both routers' mappings)
 const DEAD_MS = 45000;           // nothing heard for this long: the path is gone
 const LINGER_MS = 10000;         // a closed session still acknowledges the peer's last packets
+const CLOSE_WAIT_MS = 1000;      // stop(): the longest wait for queued packets before the socket closes
 const BUFFER_LIMIT = 1024 * 1024; // bytes waiting to be sent before write() waits
 const READ_LIMIT = 1024 * 1024;   // bytes delivered but not read yet before the stream stops acknowledging
 
@@ -235,7 +237,7 @@ class UdpStream extends Duplex {
 
   out(type, body) {
     this.lastSent = this.now();
-    try { this.sendRaw(packet(type, this.session, this.skey, body)); } catch (e) { /* the socket is gone; the timer ends it */ }
+    try { this.sendRaw(packet(type, this.session, this.skey, body)); } catch { /* the socket is gone; the timer ends it */ }
   }
 
   _write(chunk, _enc, cb) {
@@ -416,8 +418,9 @@ class UdpStream extends Duplex {
 // ---------- the endpoint: one UDP socket, the STUN request, punching and the streams on it ----------
 
 /**
- * role: 'pc' or 'phone'. stun: [{ host, port }] (names are looked up once per request; only IPv4). peerAllowed(host):
- * where probes may go (public IPv4; tests: loopback). onStream(stream, info): a stream the other side opened (PC).
+ * role: 'pc' or 'phone'. stun: [{ host, port }], or a function giving that list, read at each request (each name is
+ * looked up right before it is asked; only IPv4). peerAllowed(host): where probes and STUN requests may go (public IPv4;
+ * tests: loopback). onStream(stream, info): a stream the other side opened (PC).
  * record(what): the network log (guard.record on the PC).
  */
 function createUdpEndpoint({ role = 'pc', stun = [], peerAllowed = isPublicV4, onStream = () => {}, log = () => {}, record = () => {},
@@ -486,9 +489,22 @@ function createUdpEndpoint({ role = 'pc', stun = [], peerAllowed = isPublicV4, o
     if (s.resolve) { const r = s.resolve; s.resolve = null; r(stream); }
   }
 
+  // packets handed to the socket and not yet sent: the socket is closed only after them, because on Windows a packet
+  // still queued when its socket closes is dropped (the other side would never hear a stream's last packets or reset)
+  let queued = 0;
+  let closing = null;   // { socket, timer } while stop() waits for the queue
+  function closeNow() {
+    if (!closing) return;
+    const c = closing;
+    closing = null;
+    clearTimeout(c.timer);
+    try { c.socket.close(); } catch { /* closed */ }
+  }
+
   function send(buf, to) {
     if (!socket || stopped) return;
-    socket.send(buf, to.port, to.host, () => {});
+    queued += 1;
+    socket.send(buf, to.port, to.host, () => { queued -= 1; if (closing && queued <= 0) closeNow(); });
   }
 
   function ensure() {
@@ -506,19 +522,28 @@ function createUdpEndpoint({ role = 'pc', stun = [], peerAllowed = isPublicV4, o
     return bound;
   }
 
-  function resolveHost(host) {
+  // a name that does not resolve before the deadline counts as a server that does not answer
+  function resolveHost(host, until) {
     if (net.isIP(host) === 4) return Promise.resolve(host);
-    return new Promise((resolve) => lookup(host, { family: 4 }, (e, a) => resolve(e ? null : a)));
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => resolve(null), Math.max(0, until - now()));
+      lookup(host, { family: 4 }, (e, a) => { clearTimeout(timer); resolve(e ? null : a); });
+    });
   }
 
-  /** this side's address and port as the STUN server sees them, or null */
+  /** this side's address and port as the first STUN server that answers sees them, or null */
   async function reflexive() {
     await ensure();
-    for (const server of stun) {
-      const host = await resolveHost(server.host);
-      if (!host) continue;
+    const list = (typeof stun === 'function' ? stun() : stun) || [];
+    // one budget for the whole question: 2 tries for each server but the last, 3 for the last
+    const until = now() + STUN_TRY_MS * (STUN_TRIES_EARLY * Math.max(0, list.length - 1) + STUN_TRIES);
+    for (const [n, server] of list.entries()) {
+      if (stopped || now() >= until) break;
+      const host = await resolveHost(server.host, until);
+      if (!host || !peerAllowed(host)) continue;   // never a private, loopback or shared address (tests: loopback)
       record({ host: server.host, port: server.port });
-      for (let i = 0; i < STUN_TRIES && !stopped; i += 1) {
+      const tries = n === list.length - 1 ? STUN_TRIES : STUN_TRIES_EARLY;
+      for (let i = 0; i < tries && !stopped && now() < until; i += 1) {
         const req = stunRequest();
         const tid = req.subarray(8, 20).toString('hex');
         const got = await new Promise((resolve) => {
@@ -588,11 +613,17 @@ function createUdpEndpoint({ role = 'pc', stun = [], peerAllowed = isPublicV4, o
     taken,
     sessions: () => sessions.size,
     stop() {
-      stopped = true;
+      if (stopped) return;
+      // the streams first, while the socket still sends: each tells its other side with a reset
       for (const s of sessions.values()) { clearTimeout(s.timer); if (s.stream) s.stream.destroy(); if (s.resolve) s.resolve(null); }
+      stopped = true;
       sessions.clear();
       lingering.clear();
-      if (socket) { try { socket.close(); } catch (e) { /* closed */ } socket = null; }
+      if (!socket) return;
+      closing = { socket, timer: setTimeout(closeNow, CLOSE_WAIT_MS) };
+      if (closing.timer.unref) closing.timer.unref();
+      socket = null;
+      if (queued <= 0) closeNow();
     }
   };
 }
