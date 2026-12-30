@@ -43,6 +43,8 @@ ALLOWED = {
     ("system.py", "raw socket"): "list of forbidden modules for the code runner",
     # part of the network layer: takes hold of a connection that is open already, to end it
     ("transfers.py", "raw socket"): "socket.socket(fileno=...): closing the privacy switch ends what runs",
+    # one mDNS question to the home network for scanners: recorded as scanner_search, not asked while offline
+    ("escl_discovery.py", "raw socket"): "UDP to 224.0.0.251:5353 only (test_escl_scanner.py)",
 }
 
 

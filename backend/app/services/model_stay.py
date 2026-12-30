@@ -4,13 +4,14 @@ Ollama unloads a model 5 minutes after its last request; the next question then 
 a Mac with qwen3:8b). While a chat is open in the app's window, the window says so every few minutes (POST
 /chat/{id}/open) and the model is kept for HOLD more. Nothing has to be undone: when the window is closed, the chat is
 left or the user asked nothing for IDLE_SECONDS, nobody asks for more time and the model goes after HOLD, a little over
-Ollama's own 5 minutes. When memory is short, nothing is asked for and Ollama's 5 minutes hold.
+Ollama's own 5 minutes. When memory is short, nothing is asked for and Ollama's 5 minutes hold, except on a small PC
+without a graphics card, where the answer request itself asks for small_cpu.CHAT_HOLD (2.10, F3).
 
 The request has no text and is sent only for a model that is loaded, with the window it is loaded with: it never loads one."""
 import logging
 import time
 
-from app.services import context_budget, model_window
+from app.services import context_budget, model_window, small_cpu
 
 logger = logging.getLogger(__name__)
 
@@ -52,8 +53,10 @@ def keep(now: float = None) -> bool:
         if not mine or memory_is_short(context_budget._hardware(), model_fit._memory()[1], mine):
             return False
         window = mine.get("context_length") or last["window"]
+        # a small PC asked for longer with the answer itself (small_cpu.hold): a shorter wish here would undo that
+        hold = small_cpu.CHAT_HOLD if small_cpu.active() else HOLD
         netguard.post(f"{llm_service.base_url}/api/generate", feature="ollama", timeout=10,
-                      json={"model": model, "keep_alive": HOLD, "stream": False, "options": {"num_ctx": window}}).close()
+                      json={"model": model, "keep_alive": hold, "stream": False, "options": {"num_ctx": window}}).close()
         return True
     except Exception as e:
         logger.debug(f"model not kept loaded: {type(e).__name__}")

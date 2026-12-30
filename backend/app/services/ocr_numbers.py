@@ -9,7 +9,8 @@ references. So a number is marked instead, and the person compares it with the o
   page does not say which. One thing proves an order: the check digits of an account number. When the groups of an IBAN
   give a right one from one side only, they are put in that order (in_reading_order); nothing else is moved.
 * Digits. The confidence Tesseract gives each word is the cheapest sign of a wrong one, and the best one measured (below
-  UNSURE). Two kinds of digits in one number, a month 36 and wrong check digits are signs too. The Arabic reading file
+  UNSURE). Two kinds of digits in one number, a month 36 (or 21 in the middle of a date that begins with its year) and
+  wrong check digits are signs too. The Arabic reading file
   knows no Arabic-Indic digits and the Persian one takes 4, 5 and 6 for others: on an Arabic page they are all unsure.
 
 The doubted numbers go with the passage ("unsure_numbers"); the app names them under an answer that uses them
@@ -232,7 +233,9 @@ def _impossible_date(text: str) -> bool:
     m = _DATE.search(normalize_digits(text))
     if not m:
         return False
-    a, b = (int(m.group(2)), int(m.group(3))) if m.group(1) else (int(m.group(4)), int(m.group(6)))
+    if m.group(1):      # year first (Persian, Chinese, Japanese, ISO): always year, month, day, never day before month
+        return not (1 <= int(m.group(2)) <= 12 and 1 <= int(m.group(3)) <= 31)
+    a, b = int(m.group(4)), int(m.group(6))
     return not (1 <= a <= 31 and 1 <= b <= 31 and min(a, b) <= 12)
 
 

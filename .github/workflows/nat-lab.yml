@@ -1,0 +1,58 @@
+name: NAT lab (phones away from home)
+
+# The NAT lab of relay/lab/nat (docs/phone-away.md, "Direct over UDP"): a PC and a phone, each behind a simulated home
+# or carrier router, the relay and a stand-in STUN server on a simulated internet, all in Docker networks that are
+# closed to the real internet. It shows that the direct way over UDP works behind a common router, that the relay takes
+# over at once behind a carrier NAT, and that the relay's switch turns the direct way off. Five containers run at once,
+# so it runs here on GitHub's machine and only when started by hand (Actions tab), one run at a time.
+
+on:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: 'cone (common router), symmetric (carrier NAT), off (relay switch off), or all three'
+        type: choice
+        options: [all, cone, symmetric, off]
+        default: all
+
+permissions:
+  contents: read
+
+# one run at a time; a second start waits until the first has finished
+concurrency:
+  group: nat-lab
+  cancel-in-progress: false
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Relay dependencies
+        working-directory: relay
+        run: npm ci --no-audit --no-fund
+      - name: Desktop dependencies the lab loads (phone link, direct ways)
+        working-directory: desktop
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: The lab
+        env:
+          SCENARIO: ${{ inputs.scenario }}
+          LAB_LOGS: ${{ runner.temp }}/nat-lab
+        run: |
+          mkdir -p "$LAB_LOGS"
+          bash relay/lab/nat/run.sh "$SCENARIO"
+      - name: Logs of the last scenario (relay, STUN stand-in, PC), when it failed
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: nat-lab-logs
+          path: |
+            ${{ runner.temp }}/nat-lab/*.log
+          retention-days: 7
+          if-no-files-found: ignore

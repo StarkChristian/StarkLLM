@@ -93,9 +93,11 @@ test('a yes of the page alone runs nothing', { skip: process.platform === 'win32
   await run(['touch two.txt'], yes(false));
   assert.equal(ran('two.txt'), true);
 
-  // "allow for this task": shown in the dialog, for the same command only
-  await run(['touch three.txt', 'touch three.txt', 'touch four.txt'], yes(true));
-  assert.deepEqual(asked.map((x) => [x.command, x.again]), [['touch three.txt', true], ['touch four.txt', true]]);
+  // "allow for this task": shown in the dialog for a looking git command, for the same command only; any other command
+  // is asked every time (terminal-core.js, mayRemember)
+  await run(['git status', 'git status', 'touch three.txt', 'touch three.txt'], yes(true));
+  assert.deepEqual(asked.map((x) => [x.command, x.again]), [['git status', true], ['touch three.txt', false], ['touch three.txt', false]]);
+  assert.equal(ran('three.txt'), true);
 
   assert.equal(folders.length, 2, 'not asked again in this run');
 
