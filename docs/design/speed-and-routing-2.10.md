@@ -1,6 +1,6 @@
 # Speed on slow PCs and model choice by language (2.10)
 
-Status: **design**, 25 December 2026, with the state of each part on 29 December in section 10. Line K. Every fix below is its own small pull request
+Status: **design**, 25 December 2026, with the state of each part on 30 December in section 10. Line K. Every fix below is its own small pull request
 with tests, and every speed fix is measured on the test PC (RTX 3060, and its 8 GB sandbox without a graphics card)
 before and after, before it is merged.
 
@@ -279,18 +279,18 @@ the test PC are written separately with exact commands, data and what to record.
   global Ollama setting and is measured (speed on the CPU, quality) before it is proposed.
 - `num_thread` for hybrid Intel processors: unknown gain; measured only if the test PC has such a processor.
 
-## 10. State on 29 December 2026
+## 10. State on 30 December 2026
 
 | Part | Pull request | State |
 |---|---|---|
-| K1 numbers per request and per turn | #997 | main merged; ready |
-| F1 side requests (K2) | #1028 | main merged; recall before/after on the test server (long chat L01, same machine and image) |
-| F2 one embedding per question (K3) | #1022 | main merged; ready (every search gets the same vector as before: answers unchanged) |
-| F3 keep the model loaded (K4) | #1023 | main merged; ready (only how long Ollama keeps the model) |
+| K1 numbers per request and per turn | #997 | ready |
+| F1 side requests (K2) | #1028 | ready; recall before/after on the test server (long chat L01, same machine and image): 6.5/7 both, all 20 answers the same |
+| F2 one embedding per question (K3) | #1022 | ready (every search gets the same vector as before: answers unchanged) |
+| F3 keep the model loaded (K4) | #1023 | ready (only how long Ollama keeps the model) |
 | F4 token count per family (K5) | not opened yet | local branch, waits for the test PC's after-run |
-| S1 page wait (K6) | #1001 | main merged, with the minutes of loading in the note; ready |
+| S1 page wait (K6) | #1001 | main merged, with the minutes of loading in the note |
 | K7 model choice by message language | #1025, #1032 | merged |
-| K8 embedding test | #1029 | main merged; ready |
+| K8 embedding test | #1029 | merged |
 | Prompt read anew per turn (K11, K12) | #1121 | merged |
 | Summary before the answer on small PCs | #1134 | merged |
 
