@@ -2,7 +2,7 @@
 
 ## Version 2.10.0 — Talk with StarkLLM, go back in a chat, and a message box that asks first
 
-- **Talk.** Hold a button, speak, and hear the answer. StarkLLM writes down what you said, shows it for a moment so you can cancel, and reads the answer aloud while it is written. You can stop the voice by speaking. At the start StarkLLM says that it is an AI, and the panel shows "AI voice" while it speaks. Talk reads the same answer as the chat, with every number as written. It also works with a keyboard and a screen reader. The voice runs on your computer.
+- **Talk.** Hold a button, speak, and hear the answer. StarkLLM writes down what you said, shows it for a moment so you can cancel, and reads the answer aloud while it is written. You can stop the voice by speaking. At the start StarkLLM says that it is an AI, and the panel shows "Computer voice" while it speaks. Talk reads the same answer as the chat, with every number as written. It also works with a keyboard and a screen reader. The voice runs on your computer.
 - **Go back in a chat.** "Rewind to here" moves the later messages to the trash, and "Undo" brings them back. "New chat from here" copies the chat up to a message and goes on from there.
 - **Temporary chat.** A chat that is not saved. It is in no list, search or backup, it never reads or writes the memory, and it is removed for good when you close it.
 - **A password in the chat.** When a message holds a password, a PIN, a code or a card number, the message box asks before it sends it. "Remember this" asks before it keeps such a text. An IBAN does not stop a message, and it is never kept in memory.
