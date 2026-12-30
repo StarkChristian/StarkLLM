@@ -12,6 +12,8 @@ import PrivacySwitch, { usePrivacyLevel, levelName, levelHelp } from './PrivacyS
 import { webTaskBridge } from '../utils/webTask';
 import { terminalEnabled, setTerminalEnabled } from '../utils/terminalSetting';
 import ScheduledWebTasks from './ScheduledWebTasks';
+import PermissionsPage from './PermissionsPage';
+import { permissionsBridge } from '../utils/permissions';
 
 // Settings > Privacy and permissions (roadmap phase 3, "provable privacy"): the privacy switch (Connected, Offline =
 // fully offline, Confidential) with the table of what each level blocks, and the list of every
@@ -271,6 +273,7 @@ export default function PrivacyPanel({ token }) {
               ))}
             </fieldset>
           )}
+          {permissionsBridge() ? <PermissionsPage /> : (<>
           <p className={styles.summary} data-setting="site-rules">
             {t('Banks, payment, health and government sites: StarkLLM asks before it works there. Adult sites are blocked. Your answers "always" and "never" are listed here.')}
           </p>
@@ -286,6 +289,7 @@ export default function PrivacyPanel({ token }) {
               ))}
             </ul>
           )}
+          </>)}
           {/* the terminal of the "+" menu: off by default, it changes files on this PC (chat page F, issue #575) */}
           <h3 className={styles.sub}>{t('Terminal')}</h3>
           <label className={styles.liveLabel}>

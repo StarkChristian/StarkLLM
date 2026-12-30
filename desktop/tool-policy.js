@@ -8,6 +8,8 @@
 //    delete tool in that chat needs a second, explicit tick: the content might carry hidden instructions. The content
 //    stays in the chat, so this is remembered: "Stop all connections", the offline switch and a restart do not end it;
 //  * every call is written to an audit log (time, connection, tool, arguments, size of the result, outcome).
+//  * the user's standing level for a connection (permissions-core.js, `standing`): 'never' closes all its tools of that kind,
+//    'allow' lets its reading tools run without the card in every chat (still not after content of another source).
 // No Electron here: desktop/test/connections.test.js tests it.
 const fs = require('fs');
 const path = require('path');
@@ -16,7 +18,7 @@ const MAX_ARGS_CHARS = 4000;
 
 const MAX_TAINTED = 5000;
 
-function createPolicy({ auditFile = null, taintFile = null, now = () => new Date(), maxKeep = 5000, maxBytes = 4 * 1024 * 1024 } = {}) {
+function createPolicy({ auditFile = null, taintFile = null, now = () => new Date(), maxKeep = 5000, maxBytes = 4 * 1024 * 1024, standing = () => '' } = {}) {
   const session = new Set(); // "<server>/<tool>" allowed for this session (read tools only)
   const tainted = new Map(); // chat id -> { server, tool, time }
   let memory = [];
@@ -41,10 +43,12 @@ function createPolicy({ auditFile = null, taintFile = null, now = () => new Date
   function check({ serverId, tool, tier, chatId }) {
     const taint = tainted.get(chatKey(chatId)) || null;
     const others = Boolean(taint) && (taint.mixed === true || !taint.serverId || taint.serverId !== String(serverId || ''));
-    const allowed = tier === 'read' && session.has(key(serverId, tool, chatId)) && !others;
+    let level = '';
+    try { level = String(standing(String(serverId || ''), tier) || ''); } catch { level = ''; }
+    const allowed = tier === 'read' && (session.has(key(serverId, tool, chatId)) || level === 'allow') && !others && level !== 'never';
     return {
       tier,
-      blocked: tier === 'blocked',
+      blocked: tier === 'blocked' || level === 'never',
       sessionAllowed: allowed,
       ask: !allowed,
       canAllowSession: tier === 'read',
@@ -67,6 +71,7 @@ function createPolicy({ auditFile = null, taintFile = null, now = () => new Date
   function authorize({ serverId, tool, tier, chatId, approval = {} }) {
     if (tier === 'blocked') return { ok: false, error: 'tool-blocked' };
     const c = check({ serverId, tool, tier, chatId });
+    if (c.blocked) return { ok: false, error: 'tool-blocked' };
     if (tier === 'read' && c.sessionAllowed) return { ok: true, auto: !approval.confirmed };
     if (approval.confirmed !== true) return { ok: false, error: 'needs-approval' };
     if (c.needsCheck && approval.checked !== true) return { ok: false, error: 'needs-check' };
