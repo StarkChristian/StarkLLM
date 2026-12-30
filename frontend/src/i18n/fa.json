@@ -3281,13 +3281,17 @@
   "The lid or the feeder of the scanner is open.": "درِ اسکنر یا ورودی خودکار برگه باز است.",
   "The scanner sent no page.": "اسکنر هیچ صفحه‌ای نفرستاد.",
   "A page was too large.": "یک صفحه بیش از اندازه بزرگ بود.",
-  "This scan has the most pages a letter can have. Add it first.": "این اسکن بیشترین تعداد صفحه‌ای را دارد که یک نامه می‌تواند داشته باشد. نخست آن را اضافه کنید.",
-  "The scanner identifies itself differently than before. If you replaced or reset it, remove it and add it again.": "اسکنر خودش را به شکل دیگری از قبل معرفی می‌کند. اگر آن را عوض یا بازنشانی کرده‌اید، آن را بردارید و دوباره اضافه کنید.",
+  "This scan has the most pages a letter can have. Add it first.": "این اسکن بیشترین تعداد صفحه‌ای را دارد که یک نامه می‌تواند داشته باشد. اول آن را اضافه کنید.",
+  "The scanner identifies itself differently than before. If you replaced or reset it, remove it and add it again.": "اسکنر خودش را متفاوت با قبل معرفی می‌کند. اگر آن را عوض یا بازنشانی کرده‌اید، آن را بردارید و دوباره اضافه کنید.",
   "Only the administrator of this StarkLLM can add a scanner.": "فقط مدیر این StarkLLM می‌تواند اسکنر اضافه کند.",
   "This scan has ended. Please start again.": "این اسکن به پایان رسیده است. لطفاً دوباره از اول شروع کنید.",
   "The scanner sent an answer StarkLLM cannot use.": "اسکنر پاسخی فرستاد که StarkLLM نمی‌تواند از آن استفاده کند.",
   "Scan {date} {time}": "اسکن {date} {time}",
   "Pages scanned: {count}": "صفحه‌های اسکن‌شده: {count}",
+  "Remove scanner": "برداشتن اسکنر",
+  "Only the administrator of this StarkLLM can add or remove a scanner.": "فقط مدیر این StarkLLM می‌تواند اسکنر اضافه کند یا آن را بردارد.",
+  "StarkLLM is set to Offline or Confidential. Switch to Connected to use the scanner on your home network.": "StarkLLM روی «آفلاین» یا «محرمانه» است. برای استفاده از اسکنر شبکهٔ خانگی‌تان به حالت «متصل» بروید.",
+  "No scanner found. Check that the scanner is switched on and on the same home network, or type its address below.": "اسکنری پیدا نشد. بررسی کنید که اسکنر روشن و در یک شبکهٔ خانگی با این رایانه باشد، یا نشانی آن را پایین بنویسید.",
   "List": "فهرست",
   "Previous month": "ماه قبل",
   "Next month": "ماه بعد",
@@ -3540,5 +3544,6 @@
   "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "متن را بررسی یا کوتاه کنید. در حافظه این فضای کاری نگه داشته می‌شود و شما هر زمان می‌توانید آن را آنجا تغییر دهید یا حذف کنید.",
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "حافظه در این فضای کاری خاموش است: تا وقتی آن را روشن نکنید هیچ پاسخی از این نکته استفاده نمی‌کند.",
   "Also turn on memory in this workspace": "روشن کردن حافظه در این فضای کاری",
-  "The deadline is marked done.": "این مهلت انجام‌شده علامت خورد."
+  "The deadline is marked done.": "این مهلت انجام‌شده علامت خورد.",
+  "Hints for this letter are off.": "یادآوری برای این نامه خاموش است."
 }

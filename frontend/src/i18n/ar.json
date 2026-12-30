@@ -3288,6 +3288,10 @@
   "The scanner sent an answer StarkLLM cannot use.": "أرسل جهاز المسح الضوئي ردًا لا يستطيع StarkLLM استخدامه.",
   "Scan {date} {time}": "مسح ضوئي {date} {time}",
   "Pages scanned: {count}": "الصفحات الممسوحة ضوئيًا: {count}",
+  "Remove scanner": "إزالة جهاز المسح الضوئي",
+  "Only the administrator of this StarkLLM can add or remove a scanner.": "لا يستطيع إضافة جهاز مسح ضوئي أو إزالته إلا مسؤول StarkLLM هذا.",
+  "StarkLLM is set to Offline or Confidential. Switch to Connected to use the scanner on your home network.": "StarkLLM مضبوط على «دون اتصال» أو «سرّي». انتقل إلى «متصل» لاستخدام جهاز المسح الضوئي في شبكة منزلك.",
+  "No scanner found. Check that the scanner is switched on and on the same home network, or type its address below.": "لم يُعثر على جهاز مسح ضوئي. تأكد أن الجهاز مشغَّل وعلى شبكة المنزل نفسها، أو اكتب عنوانه أدناه.",
   "List": "قائمة",
   "Previous month": "الشهر السابق",
   "Next month": "الشهر التالي",
@@ -3535,10 +3539,11 @@
   "Only with “Tap to start and stop”.": "فقط مع «اضغط للبدء والإيقاف».",
   "Shall I read the rest?": "هل أقرأ الباقي؟",
   "Read the rest": "اقرأ الباقي",
-  "Scanner": "الماسح الضوئي",
+  "Scanner": "جهاز المسح الضوئي",
   "Search for scanners": "البحث عن ماسحات ضوئية",
   "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "راجع النص أو اختصره. يُحفظ في ذاكرة مساحة العمل هذه، ويمكنك تغييره أو حذفه هناك في أي وقت.",
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "الذاكرة متوقفة في مساحة العمل هذه: لا تستخدم أي إجابة هذه الحقيقة حتى تشغّلها.",
   "Also turn on memory in this workspace": "تشغيل الذاكرة أيضًا في مساحة العمل هذه",
-  "The deadline is marked done.": "تم تحديد الموعد النهائي كمنجز."
+  "The deadline is marked done.": "تم تحديد الموعد النهائي كمنجز.",
+  "Hints for this letter are off.": "التنبيهات متوقفة لهذه الرسالة."
 }

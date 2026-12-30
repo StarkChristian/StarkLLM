@@ -57,3 +57,23 @@ test('a typed address may carry a port, brackets or a whole link', () => {
   assert.deepEqual(parseAddress('https://printer.local'), { host: 'printer.local', port: 443, https: true });
   assert.deepEqual(parseAddress('fe80::1'), { host: 'fe80::1' });   // a bare IPv6 address is not host:port
 });
+
+test('a saved scanner can be removed from the list, with the route the engine has', () => {
+  const dialog = read('frontend/src/components/ScanDialog.jsx');
+  const api = read('backend/app/api/scanner.py');
+  assert.match(api, /@router\.delete\("\/devices\/\{scanner_id\}"\)/);
+  assert.match(dialog, /call\(`\/devices\/\$\{device\.id\}`, \{ method: 'DELETE' \}\)/);
+  assert.match(dialog, /onClick=\{\(\) => forget\(d\)\}/);
+  assert.match(dialog, /aria-label=\{`\$\{t\('Remove scanner'\)\}: /);   // says which scanner it removes
+});
+
+test('the Scan window opens its help article, and the article is there in every help language', () => {
+  const dialog = read('frontend/src/components/ScanDialog.jsx');
+  assert.match(dialog, /<HelpButton topic="scanning#scan"/);
+  const features = JSON.parse(read('frontend/help/features.json'));
+  assert.ok(features.order.includes('scanning'));
+  for (const lang of features.languages) {
+    const page = read(`frontend/help/${lang}/scanning.md`);
+    for (const anchor of ['{#scan}', '{#find}', '{#messages}', '{#folder}', '{#phone}', '{#tips}']) assert.ok(page.includes(anchor), `${lang} ${anchor}`);
+  }
+});
