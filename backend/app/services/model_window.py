@@ -80,6 +80,11 @@ def note_embed(model: str, texts: int, data: dict = None, kind: str = "embed") -
     return data
 
 
+def used_by_chats(model: str) -> bool:
+    """The model answers chats (a chat chose its window): not a picture or embedding model."""
+    return _name(model) in _smallest
+
+
 def last_chat_call() -> dict:
     return dict(_last_chat)
 
