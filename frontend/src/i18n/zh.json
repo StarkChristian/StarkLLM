@@ -284,7 +284,7 @@
   "Next": "下一步",
   "Show Lucy, the helper robot": "显示助手机器人 Lucy",
   "Lucy explains the first steps and shows up on empty pages. She never covers buttons and never appears in error messages.": "Lucy 会讲解入门步骤，并出现在空白页面上。她从不遮挡按钮，也不会出现在错误消息中。",
-  "Last day to give notice": "最后通知解约日",
+  "Last day to give notice": "解约通知最后一天",
   "counted back from the end of the contract on {date}": "从合同于 {date} 结束时倒推计算",
   "Unclear date: {literal}": "日期不明确：{literal}",
   "The letter does not say which comes first. Choose how to read it; until then this date is used for no reminder and no calendar entry.": "信件中没有说明哪个在前。请选择读法；在此之前，该日期不会用于任何提醒或日历条目。",
