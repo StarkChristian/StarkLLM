@@ -24,7 +24,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, execFile, execFileSync } from 'node:child_process';
-import { parsePs, descendants, toStop, runningStarkLLM, refusedApp } from './mac-talk-core.mjs';
+import { parsePs, descendants, toStop, runningStarkLLM, refusedApp, TALK_BUTTON, TO_CHAT } from './mac-talk-core.mjs';
 
 const [appArg, outArg = 'out-talk', part = 'check'] = process.argv.slice(2);
 if (!appArg || !fs.existsSync(path.join(appArg, 'Contents', 'MacOS', 'StarkLLM'))) {
@@ -224,8 +224,10 @@ function talk(w) {
     step, panelText, sent, box, until: waitFor,
     focus: () => w.js("document.querySelector('[data-jt=hold]').focus()"),
     open: async () => {
-      // the Talk button of the message box: the one with the sound-wave icon (its bars, so in every language)
-      await w.js(`[...document.querySelectorAll('button')].find((b) => b.querySelector('path[d="M10 3v18"]') && b.querySelector('path[d="M6 6v11"]')).click()`);
+      // the app may start on the Dashboard: go to the Chat page first, where the message box is
+      must((await w.js(TO_CHAT)) !== 'no chat item', 'the Chat item of the sidebar was not found');
+      await until('the message box of the Chat page', 15, () => w.js(`!!${TALK_BUTTON}`), 200);
+      await w.js(`${TALK_BUTTON}.click()`);
       await until('the Talk panel', 15, async () => (await step()) !== 'closed', 200);
       await sleep(400);
       must(await w.js("(() => { const a = document.activeElement; if (!a || a.tagName !== 'BUTTON') return false; a.dataset.jt = 'hold'; return true; })()"), 'the Talk button of the panel has no focus');

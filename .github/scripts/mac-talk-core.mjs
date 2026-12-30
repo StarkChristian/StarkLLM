@@ -52,3 +52,12 @@ export function refusedApp(realPath, home) {
   if (apps.some((dir) => p === dir || p.startsWith(`${dir}/`))) return 'an installed app in an Applications folder (the user\'s own); use the test build from its own folder';
   return null;
 }
+
+/** In the page: the Talk button of the message box, the one with the sound-wave icon (its bars, so in every language). */
+export const TALK_BUTTON = `[...document.querySelectorAll('button')].find((b) => b.querySelector('path[d="M10 3v18"]') && b.querySelector('path[d="M6 6v11"]'))`;
+
+/**
+ * In the page: opens the Chat page when the message box is not shown (the app may start on the Dashboard), with the
+ * Chat item of the sidebar (data-tour="chat", the same in every language). Gives 'here', 'opened' or 'no chat item'.
+ */
+export const TO_CHAT = `(() => { if (${TALK_BUTTON}) return 'here'; const b = document.querySelector('nav button[data-tour="chat"]'); if (!b) return 'no chat item'; b.click(); return 'opened'; })()`;
