@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useId, useRef } from 'react';
 import { CalendarClock, CalendarPlus, CalendarDays, List, Bell, BellRing, Check, RotateCcw } from 'lucide-react';
 import EmptyState from './EmptyState';
 import DeadlineCalendar from './DeadlineCalendar';
@@ -10,7 +10,7 @@ import { isolate } from '../utils/bidi';
 import { downloadFile } from '../utils/download';
 import { savedFileName } from '../utils/givenNames';
 import { scopeQuery, withLookBack } from '../utils/deadlineScope';
-import { withoutHinted } from '../utils/deadlineHints';
+import { withoutHinted, hintsOffKey, hintsBackOn } from '../utils/deadlineHints';
 import { t, language } from '../i18n';
 import styles from './Deadlines.module.css';
 
@@ -81,6 +81,28 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
   const [selected, setSelected] = useState(() => new Set());
   const [failed, setFailed] = useState(false);
   const [showDone, setShowDone] = useState(false);
+  const [hintsOff, setHintsOff] = useState([]);   // deadlines with "Not for this letter" (DeadlineHints)
+  useEffect(() => {
+    if (!token) return;
+    fetch('/api/v1/hints/off', { headers }).then((r) => (r.ok ? r.json() : null))
+      .then((b) => setHintsOff(b?.keys || [])).catch(() => {});
+  }, [token, data]);
+  const uid = useId();
+  const backFocus = useRef(null);   // the row whose "Turn them back on" went away: the focus goes to its letter
+  const [said, setSaid] = useState('');
+  useEffect(() => {
+    if (!backFocus.current) return;
+    document.getElementById(backFocus.current)?.focus();
+    backFocus.current = null;
+  }, [hintsOff]);
+  const hintsBack = async (key, rowId) => {
+    backFocus.current = rowId;
+    setSaid(t('Hints are on again.'));
+    await fetch('/api/v1/hints/state', {
+      method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(hintsBackOn(key)),
+    }).catch(() => {});
+    setHintsOff((keys) => keys.filter((k) => k !== key));
+  };
 
   const showView = (next) => {
     setView(next);
@@ -141,6 +163,7 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
 
   return (
     <div className={styles.wrap}>
+      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{said}</p>
       {scopeNote && <p className={styles.note}>{scopeNote}</p>}
       <IndexProblem index={data.index} />
       <NotInThisList files={data.index?.read_by_model} />
@@ -201,12 +224,19 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
                 {d.amount && <strong><bdi>{letterAmount(d.amount)}</bdi></strong>}
                 {d.reminder_active && <span className={styles.bell} title={t('Reminder is on')}><BellRing size={13} /> {t('Reminder due')}</span>}
               </div>
-              <div className={styles.who}><bdi>{d.title || d.sender || d.filename}</bdi></div>
+              <div className={styles.who} id={`${uid}${d.key}who`}><bdi>{d.title || d.sender || d.filename}</bdi></div>
               {d.notice && <div className={styles.copies}>{t('counted back from the end of the contract on {date}', { date: fmtDate(d.notice.base) })}</div>}
+              {!d.done && hintsOffKey(d, hintsOff) && (
+                <div className={styles.copies}>
+                  <span id={`${uid}${d.key}off`}>{t('Hints for this letter are off.')}</span>
+                  <button className={styles.source} onClick={() => hintsBack(hintsOffKey(d, hintsOff), `${uid}${d.key}open`)}
+                    aria-describedby={`${uid}${d.key}who ${uid}${d.key}off`}>{t('Turn them back on')}</button>
+                </div>
+              )}
               <button className={styles.text} dir="auto" onClick={() => onOpen(d)} title={t('Show on page {page}: {text}', { page: d.page, text: isolate(d.text) })}>
                 {d.text}
               </button>
-              <button className={styles.source} onClick={() => onOpen(d)}>
+              <button className={styles.source} onClick={() => onOpen(d)} id={`${uid}${d.key}open`}>
                 <bdi>{d.filename}</bdi> · {t('Page {page}', { page: d.page })}{d.line ? `, ${t('line {line}', { line: d.line })}` : ''}
               </button>
               {(d.sources || []).length > 1 && (

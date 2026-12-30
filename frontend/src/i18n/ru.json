@@ -3544,5 +3544,6 @@
   "This scan has ended. Please start again.": "Это сканирование завершено. Начните заново.",
   "The scanner sent an answer StarkLLM cannot use.": "Сканер прислал ответ, который StarkLLM не может использовать.",
   "Scan {date} {time}": "Скан {date} {time}",
-  "The deadline is marked done.": "Срок отмечен как выполненный."
+  "The deadline is marked done.": "Срок отмечен как выполненный.",
+  "Hints for this letter are off.": "Напоминания для этого письма выключены."
 }

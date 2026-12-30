@@ -3544,5 +3544,6 @@
   "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "请检查或缩短文本。它会保存在此工作区的记忆中，您可以随时在那里更改或删除它。",
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "此工作区的记忆已关闭：在您打开之前，任何回答都不会使用这条事实。",
   "Also turn on memory in this workspace": "同时打开此工作区的记忆",
-  "The deadline is marked done.": "截止日期已标记为已完成。"
+  "The deadline is marked done.": "截止日期已标记为已完成。",
+  "Hints for this letter are off.": "已对这封信关闭提示。"
 }

@@ -3544,5 +3544,6 @@
   "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "Vérifiez ou raccourcissez le texte. Il est gardé dans la mémoire de cet espace de travail ; vous pouvez l’y modifier ou le supprimer à tout moment.",
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "La mémoire est désactivée dans cet espace de travail : aucune réponse n’utilise ce fait tant que vous ne l’activez pas.",
   "Also turn on memory in this workspace": "Activer aussi la mémoire dans cet espace de travail",
-  "The deadline is marked done.": "L'échéance est marquée comme terminée."
+  "The deadline is marked done.": "L'échéance est marquée comme terminée.",
+  "Hints for this letter are off.": "Les rappels sont désactivés pour ce courrier."
 }
