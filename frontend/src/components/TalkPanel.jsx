@@ -20,7 +20,7 @@ import styles from './TalkPanel.module.css';
 // "Show the words while I speak" is the same setting as for dictating in the message box.
 const CLICK_AFTER_MS = 600;   // a click this soon after a pointer or the space bar let go belongs to that press
 
-export default function TalkPanel({ talk, focusAsk = 0, onClose }) {
+export default function TalkPanel({ talk, focusAsk = 0, onClose, otherAnswer = false, onStopOtherAnswer = () => {} }) {
   const button = useRef(null);
   const { step, settings, change, heard, live, note, engines, opened, press, release, cancel, sendNow, leave, rest, readRest, micOn, speakInterrupts, interruptsNow, echo, announcing, noticeShown, turns, pauseLost } = talk;
   // every place on the internet the words can reach in this chat, for the notice (none is left out)
@@ -137,6 +137,13 @@ export default function TalkPanel({ talk, focusAsk = 0, onClose }) {
       {noticeShown === 'reminder' && <p className={styles.notice} role="note" dir="auto">{t('This is still StarkLLM, a computer program.')}</p>}
       {talkShowsLive(step, heard) && <LiveTranscript live={live} />}
       {heard && !checking && <p className={styles.heard} dir="auto">{heard}</p>}
+      {/* the question waits while another chat's answer is still written (the model answers one after the other) */}
+      {otherAnswer && step === 'thinking' && (
+        <div className={styles.check}>
+          <p className={styles.notice} role="status" dir="auto">{t('StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.')}</p>
+          <button type="button" className={styles.checkCancel} onClick={() => onStopOtherAnswer()}>{t('Stop that answer')}</button>
+        </div>
+      )}
       {checking && (
         <div className={styles.check}>
           {settings.confirm && <button ref={sendButton} type="button" className={styles.checkSend} onClick={() => sendNow()}>{t('Send')}</button>}

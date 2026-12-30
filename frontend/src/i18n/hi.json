@@ -3546,5 +3546,7 @@
   "Scan {date} {time}": "स्कैन {date} {time}",
   "The deadline is marked done.": "अंतिम तारीख़ को पूरा हुआ मार्क कर दिया गया है।",
   "Hints for this letter are off.": "इस पत्र की सूचनाएँ बंद हैं।",
-  "Talk settings": "बात करने की सेटिंग्स"
+  "Talk settings": "बात करने की सेटिंग्स",
+  "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM अभी किसी दूसरी चैट में जवाब लिख रहा है। हो सकता है आपके सवाल को उसके पूरा होने तक इंतज़ार करना पड़े।",
+  "Stop that answer": "वह जवाब रोकें"
 }

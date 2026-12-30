@@ -3546,5 +3546,7 @@
   "Also turn on memory in this workspace": "Bu çalışma alanında belleği de aç",
   "The deadline is marked done.": "Son tarih tamamlandı olarak işaretlendi.",
   "Hints for this letter are off.": "Bu mektup için hatırlatmalar kapalı.",
-  "Talk settings": "Sesli sohbet ayarları"
+  "Talk settings": "Sesli sohbet ayarları",
+  "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM başka bir sohbette hâlâ bir yanıt yazıyor. Sorunuz, o yanıt bitene kadar beklemek zorunda kalabilir.",
+  "Stop that answer": "O yanıtı durdur"
 }
