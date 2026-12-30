@@ -38,6 +38,8 @@ function setAccount(user) {
   tellEngine();
 }
 
+// the rows "Search the web" and "Read web pages" of the permissions page, kept by the engine for deep research:
+// main.js hands over fn(account, web), which sends them to the engine
 function setWebPush(fn) {
   pushWeb = typeof fn === 'function' ? fn : null;
   tellEngine();
