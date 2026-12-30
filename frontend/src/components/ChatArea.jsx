@@ -61,6 +61,7 @@ import { answerReadAloud, chatAnnouncement } from '../utils/announce';
 import { menuKeys } from '../utils/menuKeys';
 import { letterInAnswer } from '../utils/letterInAnswer';
 import { openSideQuestions } from '../utils/sideQuestion';
+import { opensDown } from '../utils/menuPlace';
 import MemoryCard from './MemoryCard';
 import { useMemoryCard } from '../hooks/useMemoryCard';
 
@@ -251,6 +252,7 @@ const ChatMessageRenderer = React.memo(({
 }) => {
   const msg = withTimeoutEnd(given); // a timed-out answer: its own note, not "You stopped this answer"
   const [exportOpen, setExportOpen] = useState(false);
+  const [exportDown, setExportDown] = useState(false);   // utils/menuPlace.js
   // the answer of a web task is text of the web and never a tool call
   const contentSegments = msg.role === 'assistant' && !msg.webTask && !(msg.sources && msg.sources.web_task) ? parseContentWithToolCalls(msg.content) : null;
   const [localFeedback, setLocalFeedback] = useState(msg.feedback || null);
@@ -597,7 +599,7 @@ const ChatMessageRenderer = React.memo(({
                 <span style={{ position: 'relative', display: 'inline-flex' }}>
                   <HintButton
                     className={styles.actionBtn}
-                    onClick={() => setExportOpen(!exportOpen)}
+                    onClick={(e) => { setExportDown(opensDown(e.currentTarget, 160)); setExportOpen(!exportOpen); }}
                     name={t('Save this answer as Word or PDF')}
                     aria-haspopup="menu"
                     aria-expanded={exportOpen}
@@ -605,7 +607,7 @@ const ChatMessageRenderer = React.memo(({
                     <FileDown size={14} />
                   </HintButton>
                   {exportOpen && (
-                    <span className={styles.answerExportMenu} role="menu" aria-label={t('Save this answer as Word or PDF')} onKeyDown={(e) => menuKeys(e, () => setExportOpen(false))}>
+                    <span className={`${styles.answerExportMenu} ${exportDown ? styles.answerMenuDown : ''}`} role="menu" aria-label={t('Save this answer as Word or PDF')} onKeyDown={(e) => menuKeys(e, () => setExportOpen(false))}>
                       <button role="menuitem" onClick={() => { setExportOpen(false); onExportAnswer(i, 'docx'); }}>{t('Word document (.docx)')}</button>
                       <button role="menuitem" onClick={() => { setExportOpen(false); onExportAnswer(i, 'pdf'); }}>{t('PDF (.pdf)')}</button>
                       {letterInAnswer(msg.content) && (
