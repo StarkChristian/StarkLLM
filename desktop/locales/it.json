@@ -465,5 +465,6 @@
   "Then the models it needs, from {host}": "Poi i modelli di cui ha bisogno, da {host}",
   "Download about {download}; about {disk} on this computer": "Download di circa {download}; circa {disk} su questo computer",
   "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "In questo documento non è stato trovato testo. Le sue pagine forse sono scansioni o immagini: aggiunga il file direttamente a StarkLLM, che può leggerle.",
-  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "Questo indirizzo è su internet, non nella Sua rete domestica. Il programma vi si collega lì, solo con https."
+  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "Questo indirizzo è su internet, non nella Sua rete domestica. Il programma vi si collega lì, solo con https.",
+  "Your morning brief is ready.": "Il Suo riepilogo del mattino è pronto."
 }

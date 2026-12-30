@@ -3597,5 +3597,7 @@
   "Time of the morning brief": "Время утренней сводки",
   "Pause all routines": "Приостановить все регулярные задачи",
   "Last runs": "Последние запуски",
-  "New letter": "Новое письмо"
+  "New letter": "Новое письмо",
+  "Tell me with a notice when it is ready": "Сообщать уведомлением, когда она готова",
+  "The notice only says that the brief is ready: no names, days, amounts or numbers, because it can be seen on the lock screen.": "В уведомлении сказано только, что сводка готова: без имён, дат, сумм и чисел, потому что его могут увидеть на экране блокировки."
 }

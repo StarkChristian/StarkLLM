@@ -3,7 +3,7 @@ import { Sunrise } from 'lucide-react';
 import styles from './Settings.module.css';
 import { useToast } from './Toast';
 import { t } from '../i18n';
-import { atFromInput, FIRST_START } from '../utils/routines';
+import { atFromInput, briefNotice, FIRST_START } from '../utils/routines';
 import { RUN_NOW_EVENT } from './RoutineRunner';
 
 // Settings > Privacy and permissions > Routines (docs/design/safe-agent.md section 8): the morning brief, when it
@@ -54,6 +54,12 @@ export default function RoutineSettings({ token }) {
           <label className={styles.formGroup}>
             <span><input type="checkbox" checked={brief.state === 'on'} onChange={(e) => change({ state: e.target.checked ? 'on' : 'paused' })} /> {t('Show the morning brief')}</span>
           </label>
+          {briefNotice() && (
+            <label className={styles.formGroup}>
+              <span><input type="checkbox" checked={brief.notify} onChange={(e) => { if (e.target.checked) briefNotice().allow(); change({ notify: e.target.checked }); }} /> {t('Tell me with a notice when it is ready')}</span>
+              <span className={styles.hint}>{t('The notice only says that the brief is ready: no names, days, amounts or numbers, because it can be seen on the lock screen.')}</span>
+            </label>
+          )}
           <div className={styles.formGroup}>
             <label htmlFor="brief-at">{t('When')}</label>
             <select id="brief-at" value={brief.at === FIRST_START ? FIRST_START : 'time'}

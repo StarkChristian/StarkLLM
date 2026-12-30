@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { dueBrief, briefSections, runReport, atFromInput, briefQuery, FIRST_START } from '../src/utils/routines.js';
+import { dueBrief, briefSections, runReport, atFromInput, briefQuery, FIRST_START, wantsNotice, briefNotice } from '../src/utils/routines.js';
 
 const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
 
@@ -48,4 +48,12 @@ test('wired into the app and Settings; the card says what it did not use', () =>
   assert.match(src('components/MorningBriefCard.jsx'), /Not used: memory, the internet, an AI model\./);
   for (const k of ['notice_ahead', 'objection_ahead', 'payment_ahead', 'appointment_ahead']) assert.match(src('components/MorningBriefCard.jsx'), new RegExp(`${k}: \\(\\) => t\\('`));
   assert.doesNotMatch(src('components/RoutineRunner.jsx'), /title|filename/);   // the report carries no content
+});
+
+test('the notice: asked for, something to show, and the page passes no text', () => {
+  assert.equal(wantsNotice({ notify: true }, { outcome: 'done' }), true);
+  assert.equal(wantsNotice({ notify: false }, { outcome: 'done' }), false);
+  assert.equal(wantsNotice({ notify: true }, { outcome: 'nothing_new' }), false);
+  assert.equal(briefNotice(), null);                                         // in a browser there is none
+  assert.match(src('components/RoutineRunner.jsx'), /notice\.briefReady\(\)/); // called without any argument
 });

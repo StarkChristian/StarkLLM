@@ -26,6 +26,15 @@ export function runReport(cause, sections) {
   return { cause: cause === 'run_now' ? 'run_now' : cause, outcome: sections.length ? 'done' : 'nothing_new', parts: sections.length };
 }
 
+// the desktop app's notice of the morning brief: one fixed, neutral text (desktop/answer-notice.js); null in a browser
+export function briefNotice() {
+  const a = typeof window !== 'undefined' && window.starkllmDesktop && window.starkllmDesktop.answers;
+  return a && typeof a.briefReady === 'function' ? a : null;
+}
+
+// a notice only when the user asked for it and the brief has something to show
+export const wantsNotice = (routine, report) => Boolean(routine && routine.notify && report && report.outcome === 'done');
+
 // "first_start" or "HH:MM" from the time field ('' means the first start of the day)
 export function atFromInput(value) {
   const v = String(value || '').trim();

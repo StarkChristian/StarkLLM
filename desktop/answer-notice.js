@@ -49,6 +49,24 @@ function createAnswerNotice({ Notification, getWindow, openWindow, log = () => {
         return false;
       }
     },
+    // The morning brief is ready (docs/design/safe-agent.md section 8). One fixed text with no kind, day, sender,
+    // amount or count, as the owner decided for every notice that can stand on a lock screen; the page cannot pass
+    // any text. A click brings the window back, where the card is.
+    brief() {
+      const win = getWindow();
+      if ((usable(win) && win.isFocused()) || !Notification.isSupported()) return false;
+      try {
+        if (shown.has('brief')) shown.get('brief').close();
+        const notice = new Notification({ title: t('Your morning brief is ready.') });
+        notice.on('click', () => { if (shown.get('brief') === notice) shown.delete('brief'); openWindow(); });
+        shown.set('brief', notice);
+        notice.show();
+        return true;
+      } catch (e) {
+        log(`notice of the morning brief: ${e.message}`);
+        return false;
+      }
+    },
   };
 }
 
@@ -58,6 +76,7 @@ function register(ipcMain, { app, fromApp, platform = process.platform, ...parts
   const notice = createAnswerNotice(parts);
   ipcMain.on('answer:allow', (event) => { if (fromApp(event)) notice.allow(); });
   ipcMain.on('answer:ready', (event, place) => { if (fromApp(event)) notice.ready(place); });
+  ipcMain.on('brief:ready', (event) => { if (fromApp(event)) notice.brief(); }); // no argument: the text is fixed
 }
 
 module.exports = { APP_ID, createAnswerNotice, register };

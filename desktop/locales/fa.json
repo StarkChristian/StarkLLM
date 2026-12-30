@@ -465,5 +465,6 @@
   "Then the models it needs, from {host}": "سپس مدل‌هایی که لازم دارد، از {host}",
   "Download about {download}; about {disk} on this computer": "دانلود حدود {download}؛ حدود {disk} روی این رایانه",
   "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "در این سند هیچ متنی پیدا نشد. شاید صفحه‌های آن اسکن یا تصویر باشند: فایل را مستقیماً به StarkLLM اضافه کنید که می‌تواند آن‌ها را بخواند.",
-  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "این نشانی در اینترنت است، نه در شبکهٔ خانگی شما. برنامه در آنجا به آن وصل می‌شود، فقط با https."
+  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "این نشانی در اینترنت است، نه در شبکهٔ خانگی شما. برنامه در آنجا به آن وصل می‌شود، فقط با https.",
+  "Your morning brief is ready.": "خلاصهٔ صبح شما آماده است."
 }

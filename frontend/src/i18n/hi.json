@@ -3597,5 +3597,7 @@
   "Time of the morning brief": "सुबह के सारांश का समय",
   "Pause all routines": "सभी रूटीन रोकें",
   "Last runs": "हाल में कब चले",
-  "New letter": "नया पत्र"
+  "New letter": "नया पत्र",
+  "Tell me with a notice when it is ready": "तैयार होने पर सूचना देकर बताएँ",
+  "The notice only says that the brief is ready: no names, days, amounts or numbers, because it can be seen on the lock screen.": "सूचना में सिर्फ़ इतना होता है कि सारांश तैयार है: कोई नाम, दिन, रकम या संख्या नहीं, क्योंकि यह लॉक स्क्रीन पर दिख सकती है।"
 }

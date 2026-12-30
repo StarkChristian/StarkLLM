@@ -3597,5 +3597,7 @@
   "Time of the morning brief": "Waktu ringkasan pagi",
   "Pause all routines": "Jeda semua rutinitas",
   "Last runs": "Terakhir dijalankan",
-  "New letter": "Surat baru"
+  "New letter": "Surat baru",
+  "Tell me with a notice when it is ready": "Beri tahu saya lewat notifikasi saat siap",
+  "The notice only says that the brief is ready: no names, days, amounts or numbers, because it can be seen on the lock screen.": "Notifikasi hanya mengatakan bahwa ringkasan sudah siap: tanpa nama, hari, jumlah uang, atau angka, karena bisa terlihat di layar kunci."
 }
