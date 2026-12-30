@@ -186,6 +186,12 @@ function createRelayPool({ createRelay, opts, onState = () => {}, onDirect = () 
     isRelayedPort: (port) => ports.has(port),
     state: () => shown,
     size: () => clients.size,
+    // the UDP port of the relay's own STUN server, as the first client that heard one names it (all go to the same
+    // relay), else null
+    stunPort() {
+      for (const c of clients.values()) { const p = c.client.stunPort ? c.client.stunPort() : null; if (p) return p; }
+      return null;
+    },
   };
 }
 

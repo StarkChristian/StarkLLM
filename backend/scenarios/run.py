@@ -97,6 +97,19 @@ class Api:
                          content_type=f"multipart/form-data; boundary={boundary}")
 
 
+def chat_body(question, ws_id, model=None, chat_id=None):
+    """The request of one question. The desktop page sends the uploads it showed in the chat (none here: the letters were
+    added in the workspace); a question marked "phone" sends no list, as the phone apps do."""
+    body = {"workspace_id": ws_id, "message": question["q"], "stream": False}
+    if model:
+        body["model"] = model
+    if chat_id:
+        body["chat_id"] = chat_id
+    if not question.get("phone"):
+        body["fresh_document_ids"] = []
+    return body
+
+
 def check(question, answer, sources, warnings=()):
     a = answer or ""
     failed, notes = [], []
@@ -190,11 +203,7 @@ def main():
     for q in QUESTIONS:
         if only and q["id"] not in only and not (q.get("after") in only):
             continue
-        body = {"workspace_id": ws_id, "message": q["q"], "stream": False}
-        if args.model:
-            body["model"] = args.model
-        if q.get("after") in chats:
-            body["chat_id"] = chats[q["after"]]
+        body = chat_body(q, ws_id, args.model, chats.get(q.get("after")))
         t0 = time.time()
         try:
             r = api.call("POST", "/api/v1/chat/", body)
