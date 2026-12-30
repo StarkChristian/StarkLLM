@@ -1,11 +1,11 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Lightbulb, PenLine, FileText } from 'lucide-react';
+import { Lightbulb, PenLine, FileText, Check } from 'lucide-react';
 import ReplyLetterModal from './ReplyLetterModal';
 import HintButton from './HoverHint';
 import { whenText } from './Deadlines';
 import { day, gregorian } from '../utils/locale';
 import { scopeQuery } from '../utils/deadlineScope';
-import { hintSentence, hintOffer, hintLetter, hintOpen, hintChoice } from '../utils/deadlineHints';
+import { hintSentence, hintOffer, hintLetter, hintOpen, hintChoice, hintDone } from '../utils/deadlineHints';
 import { t } from '../i18n';
 import styles from './DeadlineHints.module.css';
 
@@ -20,7 +20,8 @@ const dateText = (iso) => {
 // with its source and an offered next step. Nothing is written or sent by a hint: "Prepare ... letter" opens the reply
 // dialog, where the user reads, edits, saves or prints the draft. On the start page (all letters) and in the deadline
 // tab (the open workspace); the tab also has the switch "Show hints before deadlines".
-export default function DeadlineHints({ token, onOpen, workspaceId = null, includeKb = false, withSwitch = false }) {
+// onShown gets the hints on the card each time they are loaded (the start page shows no reminder row for them).
+export default function DeadlineHints({ token, onOpen, onShown, workspaceId = null, includeKb = false, withSwitch = false }) {
   const headers = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
   const scope = scopeQuery(workspaceId, includeKb);
   const [data, setData] = useState(null);
@@ -30,6 +31,7 @@ export default function DeadlineHints({ token, onOpen, workspaceId = null, inclu
   const headRef = useRef(null);
   const focusAt = useRef(null);        // the place of a card that an action took away: the focus goes on from there
   const [said, setSaid] = useState(''); // what the last action did, in the status line (read out by screen readers)
+  const [doneHere, setDoneHere] = useState([]); // deadlines marked done on this card: no reminder row comes back for them
 
   const load = async () => {
     try {
@@ -43,6 +45,9 @@ export default function DeadlineHints({ token, onOpen, workspaceId = null, inclu
     const timer = setInterval(load, 60000);
     return () => clearInterval(timer);
   }, [token, scope]);
+  useEffect(() => {
+    if (onShown) onShown([...(data?.hints || []), ...doneHere.map((k) => ({ deadline_key: k }))]);
+  }, [data, doneHere]);
 
   // the focused button went with its card: the next card's first button, or the heading when no card is left
   useEffect(() => {
@@ -69,6 +74,14 @@ export default function DeadlineHints({ token, onOpen, workspaceId = null, inclu
     return send('PUT', '/state', hintChoice(h, state));
   };
   const turnBackOn = () => { setSaid(t('Hints are on again.')); focusAt.current = 0; return send('POST', '/turn-back-on'); };
+  const markDone = async (h) => {
+    goneAt(h, t('The deadline is marked done.'));
+    await fetch('/api/v1/dashboard/deadlines/done', {
+      method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(hintDone(h)),
+    }).catch(() => {});
+    setDoneHere((keys) => [...keys, h.deadline_key]);
+    load();
+  };
 
   if (!data) return null;
   const hints = data.hints || [];
@@ -103,6 +116,10 @@ export default function DeadlineHints({ token, onOpen, workspaceId = null, inclu
                     <FileText size={14} /> {t('Open the letter')}
                   </button>
                   {/* what these do is shown on pointing, on Tab and on a long press, not only to a mouse (HoverHint) */}
+                  <HintButton className={styles.button} onClick={() => markDone(h)} aria-describedby={about}
+                    name={t('Done')} text={t('Mark this deadline done; the letter stays in the inbox')}>
+                    <Check size={14} /> {t('Done')}
+                  </HintButton>
                   <HintButton className={styles.button} onClick={() => choose(h, 'later')} aria-describedby={about}
                     name={t('Not now')} text={t('Hide this hint until the date comes closer')}>
                     {t('Not now')}

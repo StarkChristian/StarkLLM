@@ -3210,6 +3210,10 @@
   "From your memory: {text}": "Dalla Sua memoria: {text}",
   "Not known: please type it": "Non noto: lo scriva Lei",
   "About another person: please type it": "Riguarda un'altra persona: lo scriva Lei",
+  "Print": "Stampa",
+  "Preparing the pages for printing…": "Preparazione delle pagine per la stampa…",
+  "The form could not be printed.": "Non è stato possibile stampare il modulo.",
+  "Only the first {count} pages are printed.": "Vengono stampate solo le prime {count} pagine.",
   "Asking the model on this computer about the other boxes…": "Il modello su questo computer esamina le altre caselle…",
   "The model on this computer thinks this box asks for this.": "Il modello su questo computer ritiene che questa casella chieda questo dato.",
   "Remember for the next form?": "Ricordarlo per il prossimo modulo?",
@@ -3484,5 +3488,6 @@
   "Search for scanners": "Ricerca di scanner",
   "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "Controlli o accorci il testo. Viene salvato nella memoria di questo spazio di lavoro e Lei può modificarlo o eliminarlo lì in qualsiasi momento.",
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "La memoria è spenta in questo spazio di lavoro: nessuna risposta usa questo fatto finché non la accende.",
-  "Also turn on memory in this workspace": "Accendere anche la memoria in questo spazio di lavoro"
+  "Also turn on memory in this workspace": "Accendere anche la memoria in questo spazio di lavoro",
+  "The deadline is marked done.": "La scadenza è segnata come completata."
 }

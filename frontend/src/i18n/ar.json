@@ -3210,6 +3210,10 @@
   "From your memory: {text}": "من ذاكرتك: {text}",
   "Not known: please type it": "غير معروف: يرجى كتابته",
   "About another person: please type it": "يخص شخصًا آخر: يرجى كتابته",
+  "Print": "طباعة",
+  "Preparing the pages for printing…": "جارٍ تجهيز الصفحات للطباعة…",
+  "The form could not be printed.": "تعذّرت طباعة النموذج.",
+  "Only the first {count} pages are printed.": "تُطبع أول {count} صفحة فقط.",
   "Asking the model on this computer about the other boxes…": "جارٍ سؤال النموذج الموجود على هذا الكمبيوتر عن الخانات الأخرى…",
   "The model on this computer thinks this box asks for this.": "يرى النموذج الموجود على هذا الكمبيوتر أن هذه الخانة تطلب هذه المعلومة.",
   "Remember for the next form?": "هل تريد تذكّر ذلك للنموذج التالي؟",
@@ -3484,5 +3488,6 @@
   "Search for scanners": "البحث عن ماسحات ضوئية",
   "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "راجع النص أو اختصره. يُحفظ في ذاكرة مساحة العمل هذه، ويمكنك تغييره أو حذفه هناك في أي وقت.",
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "الذاكرة متوقفة في مساحة العمل هذه: لا تستخدم أي إجابة هذه الحقيقة حتى تشغّلها.",
-  "Also turn on memory in this workspace": "تشغيل الذاكرة أيضًا في مساحة العمل هذه"
+  "Also turn on memory in this workspace": "تشغيل الذاكرة أيضًا في مساحة العمل هذه",
+  "The deadline is marked done.": "تم تحديد الموعد النهائي كمنجز."
 }

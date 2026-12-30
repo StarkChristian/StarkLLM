@@ -3480,9 +3480,14 @@
   "Only with “Tap to start and stop”.": "Hanya dengan “Ketuk untuk mulai dan berhenti”.",
   "Shall I read the rest?": "Perlu saya bacakan sisanya?",
   "Read the rest": "Bacakan sisanya",
+  "Print": "Cetak",
+  "Preparing the pages for printing…": "Halaman sedang disiapkan untuk dicetak…",
+  "The form could not be printed.": "Formulir tidak dapat dicetak.",
+  "Only the first {count} pages are printed.": "Hanya {count} halaman pertama yang dicetak.",
   "Scanner": "Pemindai",
   "Search for scanners": "Cari pemindai",
   "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "Periksa atau persingkat teksnya. Teks ini disimpan di memori ruang kerja ini, dan Anda dapat mengubah atau menghapusnya di sana kapan saja.",
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "Memori nonaktif di ruang kerja ini: tidak ada jawaban yang menggunakan fakta ini sampai Anda mengaktifkannya.",
-  "Also turn on memory in this workspace": "Aktifkan juga memori di ruang kerja ini"
+  "Also turn on memory in this workspace": "Aktifkan juga memori di ruang kerja ini",
+  "The deadline is marked done.": "Tenggat ditandai selesai."
 }
