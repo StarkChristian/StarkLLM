@@ -1,0 +1,170 @@
+name: Ukrainian R4 under the 3-seed gate, base against i18n/ukrainian (CPU)
+
+# R4 of the Ukrainian engine part (Line D): base = the merge base of the Ukrainian branch with main (MAIN_REF), base2 =
+# the same again with other seeds (the noise of base), uk = the Ukrainian branch (UK_REF: whole backend, its own image,
+# it also brings the Ukrainian OCR reading file). Every question once per seed, the chat model unloaded before each
+# question, at the product's temperatures (eval/tools/seed_patch.py, eval/tools/gate.py). All arms of one part in the
+# same job (eval/tools/arm_loop.sh). StarkEval-1 dev (fa, de, en; gemma3:4b) in 10 parts per language, the scenarios
+# (qwen2.5:1.5b, gemma3:4b) in 10 parts, and the OCR of the Cyrillic test pages with rus+eng, rus+ukr+eng and ukr+eng
+# (eval/tools/ocr_cyrillic.py). Nothing is secret: the engine key is made in the job and thrown away. Only on this
+# eval branch.
+
+on:
+  push:
+    branches: ['eval/lineb-r4']
+    paths: ['.github/workflows/eval-r4-ukrainian-cpu.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  MAIN_REF: d7c2718316a6743418cef546008e6056d814a204
+  UK_REF: c023d760fe9dd6466a2d63ff094fe9d369e3ad85
+  ARMS: base:1,2,3 base2:4,5,6 uk:1,2,3
+  EVAL_TEMPERATURE: model
+
+jobs:
+  starkeval:
+    name: starkeval gemma3:4b ${{ matrix.lang }} part ${{ matrix.part }} R4 base base2 uk
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        lang: [fa, de, en]
+        part: ['1/10', '2/10', '3/10', '4/10', '5/10', '6/10', '7/10', '8/10', '9/10', '10/10']
+    env:
+      MODEL: gemma3:4b
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Engine commit and name of this part
+        run: |
+          git fetch --no-tags origin "$MAIN_REF" "$UK_REF"
+          echo "PART_TAG=${{ matrix.lang }}-p$(echo '${{ matrix.part }}' | cut -d/ -f1)" >> "$GITHUB_ENV"
+
+      - name: Ollama with the model (CPU)
+        run: |
+          docker run -d --name ollama --network host -e OLLAMA_KEEP_ALIVE=30m \
+            ollama/ollama@sha256:0e59999e0e8f9fd4e704bd788a89b7e4cad399367fb1365f8c102ac662288761
+          for i in $(seq 60); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          docker exec ollama ollama pull "$MODEL"
+          docker exec ollama ollama pull nomic-embed-text
+
+      - name: Arms of part ${{ matrix.part }} of ${{ matrix.lang }}, one after the other
+        env:
+          ARM_OUT: eval/starkeval-1-public/runs
+          ARM_PATCH: >-
+            case "$ARM" in uk) rm -rf backend && git checkout "$UK_REF" -- backend;; *) true;; esac
+          ARM_RUN: >-
+            cd eval/starkeval-1-public &&
+            python3 -I tools/run_app.py --api "$API" --ollama http://127.0.0.1:11434 --model "$MODEL"
+            --langs "${{ matrix.lang }}" --split dev --part "${{ matrix.part }}" --config "arm$ARM" --settle 0
+            --cold --seed "$SEED" --out "runs/gemma3-4b-arm$ARM-s$SEED-$PART_TAG.jsonl" 2>&1 | tee "runs/arm$ARM-s$SEED-$PART_TAG.log";
+            exit "${PIPESTATUS[0]}"
+        run: bash eval/tools/arm_loop.sh "$ARMS"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: r4-starkeval-${{ env.PART_TAG }}
+          path: eval/starkeval-1-public/runs/
+          retention-days: 14
+
+  scenarios:
+    name: scenarios ${{ matrix.model }} part ${{ matrix.part }} R4 base base2 uk
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        model: ['qwen2.5:1.5b', 'gemma3:4b']
+        part: ['1/10', '2/10', '3/10', '4/10', '5/10', '6/10', '7/10', '8/10', '9/10', '10/10']
+    env:
+      MODEL: ${{ matrix.model }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - name: Scenario kit of main, the letters and the questions of this part
+        run: |
+          git fetch --no-tags origin "$MAIN_REF" "$UK_REF"
+          mkdir -p kit
+          git archive "$MAIN_REF" backend/scenarios backend/tools | tar -x -C kit
+          pip install --quiet Pillow==13.0.0
+          (cd kit/backend && python -m scenarios.make_documents "$GITHUB_WORKSPACE/scenario-docs")
+          echo "ONLY=$(python3 -I eval/starkeval-1-public/tools/parts.py scenarios kit/backend '${{ matrix.part }}')" >> "$GITHUB_ENV"
+          echo "PART_TAG=$(echo "$MODEL" | tr ':.' '--')-p$(echo '${{ matrix.part }}' | cut -d/ -f1)" >> "$GITHUB_ENV"
+
+      - name: Ollama with the model (CPU)
+        run: |
+          docker run -d --name ollama --network host -e OLLAMA_KEEP_ALIVE=30m \
+            ollama/ollama@sha256:0e59999e0e8f9fd4e704bd788a89b7e4cad399367fb1365f8c102ac662288761
+          for i in $(seq 60); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          docker exec ollama ollama pull "$MODEL"
+          docker exec ollama ollama pull nomic-embed-text
+
+      - name: Arms of part ${{ matrix.part }}, one after the other
+        env:
+          ARM_OUT: scenario-runs
+          ARM_PATCH: >-
+            case "$ARM" in uk) rm -rf backend && git checkout "$UK_REF" -- backend;; *) true;; esac
+          ARM_RUN: >-
+            cd kit/backend &&
+            python3 "$GITHUB_WORKSPACE/eval/tools/scenario_trace.py" --api "$API" --secret "$STARKLLM_EVAL_SECRET" --model "$MODEL"
+            --docs "$GITHUB_WORKSPACE/scenario-docs" --only "$ONLY" --no-fresh --cold --quick --seed "$SEED"
+            --out "$GITHUB_WORKSPACE/scenario-runs/$PART_TAG-arm$ARM-s$SEED.json" 2>&1 | tee "$GITHUB_WORKSPACE/scenario-runs/$PART_TAG-arm$ARM-s$SEED.log";
+            exit "${PIPESTATUS[0]}"
+        run: bash eval/tools/arm_loop.sh "$ARMS"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: r4-scenarios-${{ env.PART_TAG }}
+          path: scenario-runs/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  ocr:
+    name: OCR of the Cyrillic test pages (uk image)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Engine image of the Ukrainian branch and its test pages
+        run: |
+          git fetch --no-tags origin "$UK_REF"
+          rm -rf backend && git checkout "$UK_REF" -- backend
+          docker build -q -t starkllm-backend:eval-uk ./backend >/dev/null
+
+      - name: Every page with rus+eng, rus+ukr+eng and ukr+eng
+        run: |
+          mkdir -p ocr-out
+          docker run --rm --network none -v "$GITHUB_WORKSPACE:/w" starkllm-backend:eval-uk \
+            python /w/eval/tools/ocr_cyrillic.py /w/backend/tests/fixtures/ocr_cyrillic --out /w/ocr-out/ocr.json --md /w/ocr-out/ocr.md
+          cat ocr-out/ocr.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: r4-ocr
+          path: ocr-out/
+          if-no-files-found: ignore
+          retention-days: 14
