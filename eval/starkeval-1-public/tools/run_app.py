@@ -11,6 +11,8 @@ config (the label of the engine's switches, given by the caller), warnings and s
 
 Resumable: (lang, id) already in --out is skipped; the workspace ids are kept in <out>.ws.json and reused.
 --part K/N asks only part K of N (tools/parts.py); every row records the part and the CPU model it ran on.
+--cold unloads the chat model before every question (an empty prompt cache: the same question and seed then give the
+same answer again); --seed is the label of the engine's seed (STARKLLM_EVAL_SEED), written into every row.
 Only the standard library; the hidden split is never used here (public documents and dev/train questions only).
 The engine's secret is read from an environment variable and never printed.
 """
@@ -126,6 +128,21 @@ def loaded_models(ollama):
     return sorted(n for n in names if "embed" not in n.lower() and "bge-" not in n.lower())
 
 
+def unload(ollama, model, timeout=120):
+    """Ollama drops the model and its prompt cache now; True once /api/ps no longer lists it."""
+    req = urllib.request.Request(ollama.rstrip("/") + "/api/generate", method="POST",
+                                 data=json.dumps({"model": model, "keep_alive": 0}).encode(),
+                                 headers={"Content-Type": "application/json"})
+    urllib.request.urlopen(req, timeout=60).read()
+    want = model if ":" in model else model + ":latest"
+    end = time.time() + timeout
+    while time.time() < end:
+        if want not in loaded_models(ollama):
+            return True
+        time.sleep(1)
+    return False
+
+
 def model_gate(ollama, model):
     """None when exactly the wanted model is loaded, else why not (the answer was made by another model)."""
     want = model if ":" in model else model + ":latest"
@@ -149,6 +166,8 @@ def main(argv=None):
     ap.add_argument("--ollama", default="http://127.0.0.1:11434",
                     help="the Ollama the engine uses; after every answer /api/ps must show exactly --model, else stop")
     ap.add_argument("--no-model-gate", action="store_true", help="only for a model server without /api/ps")
+    ap.add_argument("--cold", action="store_true", help="unload the chat model before every question (cold cache)")
+    ap.add_argument("--seed", default="", help="label of the engine's seed, written into every row")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     P.parse_part(a.part)
@@ -186,7 +205,12 @@ def main(argv=None):
                     body["chat_id"] = chats[q["followup_of"]]
                 row = {"lang": lang, "id": q["id"], "set": "bank", "split": q["split"], "model": a.model,
                        "config": a.config, "question": q["question"], "run_date": run_date, "err": "",
-                       "part": a.part or "1/1", "cpu": cpu}
+                       "part": a.part or "1/1", "cpu": cpu, "seed": a.seed, "cold": a.cold}
+                if a.cold:
+                    try:
+                        row["unload_ok"] = unload(a.ollama, a.model)
+                    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+                        row["unload_ok"] = False
                 t0 = time.time()
                 try:
                     r = api.call("POST", "/api/v1/chat/", body)

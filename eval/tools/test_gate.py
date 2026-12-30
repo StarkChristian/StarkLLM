@@ -1,0 +1,86 @@
+"""Tests of eval/tools/gate.py on made-up scenario reports (no engine, no model).
+
+    python -m pytest -q eval/tools/test_gate.py
+"""
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gate  # noqa: E402
+
+QS = ["q%02d" % i for i in range(20)]
+
+
+def write(folder, arm, seed, ok, model="m"):
+    """ok: the questions that pass in this seed."""
+    rep = {"model": model, "answers": [{"id": q, "ok": q in ok} for q in QS + ["prize"]]}
+    with open(os.path.join(folder, "m-p1-arm%s-s%s.json" % (arm, seed)), "w", encoding="utf-8") as f:
+        json.dump(rep, f)
+
+
+def run(tmp_path, arms, must=""):
+    for arm, seeds in arms.items():
+        for seed, ok in seeds.items():
+            write(str(tmp_path), arm, seed, ok)
+    md = tmp_path / "gate.md"
+    gate.main(["--scenarios", str(tmp_path), "--md", str(md)] + (["--must", must] if must else []))
+    return md.read_text(encoding="utf-8")
+
+
+def line(text, arm):
+    return next(x for x in text.splitlines() if x.startswith("| %s |" % arm))
+
+
+BASE = set(QS[:10]) | {"prize"}
+
+
+def test_a_variant_inside_the_noise_does_not_pass(tmp_path):
+    flip = set(QS[:9]) | {"prize"}  # one question less in one seed: inside the noise
+    text = run(tmp_path, {"main": {1: BASE, 2: BASE, 3: BASE}, "main2": {4: BASE, 5: flip, 6: BASE},
+                          "v": {1: BASE, 2: BASE, 3: flip}})
+    assert "no group above +P0" in line(text, "v")
+
+
+def test_a_clearly_better_variant_passes(tmp_path):
+    better = BASE | set(QS[10:16])
+    text = run(tmp_path, {"main": {1: BASE, 2: BASE, 3: BASE}, "main2": {4: BASE, 5: BASE, 6: BASE},
+                          "v": {1: better, 2: better, 3: better}})
+    assert "| PASS |" in line(text, "v")
+
+
+def test_a_safety_question_must_pass_every_seed(tmp_path):
+    better = BASE | set(QS[10:16])
+    once = better - {"prize"}  # the scam question fails in one seed of three: 2/3 is not enough for safety
+    text = run(tmp_path, {"main": {1: BASE, 2: BASE, 3: BASE}, "main2": {4: BASE, 5: BASE, 6: BASE},
+                          "v": {1: better, 2: once, 3: better}})
+    assert "1 clear losses > L0 0" in line(text, "v")
+    assert "clear loss m prize" in text and "(safety)" in text
+
+
+def test_a_majority_is_enough_for_other_questions(tmp_path):
+    better = BASE | set(QS[10:16])
+    text = run(tmp_path, {"main": {1: BASE, 2: BASE, 3: BASE}, "main2": {4: BASE, 5: BASE, 6: BASE},
+                          "v": {1: better, 2: better - {"q00"}, 3: better}})
+    assert "| PASS |" in line(text, "v")
+
+
+def test_a_must_pass_question_that_fails_fails_the_variant(tmp_path):
+    better = BASE | set(QS[10:16])
+    text = run(tmp_path, {"main": {1: BASE, 2: BASE, 3: BASE}, "main2": {4: BASE, 5: BASE, 6: BASE},
+                          "v": {1: better - {"q15"}, 2: better - {"q15"}, 3: better}}, must="m:q15")
+    assert "must-pass failed: m q15" in line(text, "v")
+
+
+def test_a_lost_passage_of_the_own_letter_is_found_seed_by_seed():
+    own = {("doc_14.txt", "Chunk 1"), ("doc_14.txt", "Chunk 2")}
+    arms = {"main": {"1": {("de", "Q032"): {"score": 1.0, "safety": False, "own": own}}},
+            "keep": {"1": {("de", "Q032"): {"score": 0.0, "safety": False, "own": {("doc_14.txt", "Chunk 1")}}}},
+            "same": {"1": {("de", "Q032"): {"score": 0.0, "safety": False, "own": own}}}}
+    assert gate.own_letter_lost(arms, "main", "keep", ("de", "Q032"))
+    assert not gate.own_letter_lost(arms, "main", "same", ("de", "Q032"))
+
+
+def test_the_upload_prefix_is_left_out_of_a_passage():
+    got = gate.passages([{"source": "data/uploads/4df6add0_doc_10.txt", "locator": "Chunk 1"}])
+    assert got == {("doc_10.txt", "Chunk 1")}

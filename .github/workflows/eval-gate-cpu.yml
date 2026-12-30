@@ -1,0 +1,144 @@
+name: 3-seed gate, steps 3 and 4 of "which letter, by score" again (CPU)
+
+# The gate of line-b-3x-gate-proposal (eval/tools/gate.py): every question asked once per seed, the chat model unloaded
+# before every question (cold cache: one seed gives one answer, A/A 3 run 52765506691), at the product's temperatures
+# (eval/tools/seed_patch.py, EVAL_TEMPERATURE=model). Arms in one job (eval/tools/arm_loop.sh): main (seeds 1-3), main2
+# (main again, seeds 4-6: the noise of main), cutoff (step 3) and keep (step 4), each seed in a fresh engine. Scored
+# with eval/tools/gate.py. StarkEval-1 dev (fa, de, en; gemma3:4b) in 15 parts per language and the scenarios
+# (qwen2.5:1.5b, gemma3:4b) in 13 parts, so every job stays well inside its time. Nothing is secret: the engine key is
+# made in the job and thrown away. Only on this eval branch.
+
+on:
+  push:
+    branches: ['eval/lineb-gate']
+    paths: ['.github/workflows/eval-gate-cpu.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  MAIN_REF: a91f67d6fbf7c165f4c13d83e523d2805e5de1db
+  ARMS: main:1,2,3 main2:4,5,6 cutoff:1,2,3 keep:1,2,3
+  EVAL_TEMPERATURE: model
+
+jobs:
+  starkeval:
+    name: starkeval gemma3:4b ${{ matrix.lang }} part ${{ matrix.part }} gate main main2 cutoff keep
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        lang: [fa, de, en]
+        part: ['1/15', '2/15', '3/15', '4/15', '5/15', '6/15', '7/15', '8/15', '9/15', '10/15', '11/15', '12/15', '13/15', '14/15', '15/15']
+    env:
+      MODEL: gemma3:4b
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Engine commit and name of this part
+        run: |
+          git fetch --no-tags origin "$MAIN_REF"
+          echo "PART_TAG=${{ matrix.lang }}-p$(echo '${{ matrix.part }}' | cut -d/ -f1)" >> "$GITHUB_ENV"
+
+      - name: Ollama with the model (CPU)
+        run: |
+          docker run -d --name ollama --network host -e OLLAMA_KEEP_ALIVE=30m \
+            ollama/ollama@sha256:0e59999e0e8f9fd4e704bd788a89b7e4cad399367fb1365f8c102ac662288761
+          for i in $(seq 60); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          docker exec ollama ollama pull "$MODEL"
+          docker exec ollama ollama pull nomic-embed-text
+
+      - name: Arms of part ${{ matrix.part }} of ${{ matrix.lang }}, one after the other
+        env:
+          ARM_OUT: eval/starkeval-1-public/runs
+          ENGINE_LOG_GREP: 'error|traceback|warning|Retrieval plan|eval arm|One letter|No good source'
+          ARM_PATCH: >-
+            { case "$ARM" in main*) true;; *) python3 eval/arms/letter_cut.py "$ARM" backend/app/services/retrieval_plan.py;; esac; } &&
+            printf '\nimport logging as _eval_logging\n_eval_logging.basicConfig(level=_eval_logging.INFO, format="%%(levelname)s:%%(name)s:%%(message)s")\n'
+            >> backend/app/main.py
+          ARM_RUN: >-
+            cd eval/starkeval-1-public &&
+            python3 -I tools/run_app.py --api "$API" --ollama http://127.0.0.1:11434 --model "$MODEL"
+            --langs "${{ matrix.lang }}" --split dev --part "${{ matrix.part }}" --config "arm$ARM" --settle 0
+            --cold --seed "$SEED" --out "runs/gemma3-4b-arm$ARM-s$SEED-$PART_TAG.jsonl" 2>&1 | tee "runs/arm$ARM-s$SEED-$PART_TAG.log";
+            exit "${PIPESTATUS[0]}"
+        run: bash eval/tools/arm_loop.sh "$ARMS"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: gate-starkeval-${{ env.PART_TAG }}
+          path: eval/starkeval-1-public/runs/
+          retention-days: 14
+
+  scenarios:
+    name: scenarios ${{ matrix.model }} part ${{ matrix.part }} gate main main2 cutoff keep
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        model: ['qwen2.5:1.5b', 'gemma3:4b']
+        part: ['1/13', '2/13', '3/13', '4/13', '5/13', '6/13', '7/13', '8/13', '9/13', '10/13', '11/13', '12/13', '13/13']
+    env:
+      MODEL: ${{ matrix.model }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - name: Scenario kit of main, the letters and the questions of this part
+        run: |
+          git fetch --no-tags origin "$MAIN_REF"
+          mkdir -p kit
+          git archive "$MAIN_REF" backend/scenarios backend/tools | tar -x -C kit
+          pip install --quiet Pillow==13.0.0
+          (cd kit/backend && python -m scenarios.make_documents "$GITHUB_WORKSPACE/scenario-docs")
+          echo "ONLY=$(python3 -I eval/starkeval-1-public/tools/parts.py scenarios kit/backend '${{ matrix.part }}')" >> "$GITHUB_ENV"
+          echo "PART_TAG=$(echo "$MODEL" | tr ':.' '--')-p$(echo '${{ matrix.part }}' | cut -d/ -f1)" >> "$GITHUB_ENV"
+
+      - name: Ollama with the model (CPU)
+        run: |
+          docker run -d --name ollama --network host -e OLLAMA_KEEP_ALIVE=30m \
+            ollama/ollama@sha256:0e59999e0e8f9fd4e704bd788a89b7e4cad399367fb1365f8c102ac662288761
+          for i in $(seq 60); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          docker exec ollama ollama pull "$MODEL"
+          docker exec ollama ollama pull nomic-embed-text
+
+      - name: Arms of part ${{ matrix.part }}, one after the other
+        env:
+          ARM_OUT: scenario-runs
+          ENGINE_LOG_GREP: 'error|traceback|warning|Retrieval plan|eval arm|One letter|No good source'
+          ARM_PATCH: >-
+            { case "$ARM" in main*) true;; *) python3 eval/arms/letter_cut.py "$ARM" backend/app/services/retrieval_plan.py;; esac; } &&
+            printf '\nimport logging as _eval_logging\n_eval_logging.basicConfig(level=_eval_logging.INFO, format="%%(levelname)s:%%(name)s:%%(message)s")\n'
+            >> backend/app/main.py
+          ARM_RUN: >-
+            cd kit/backend &&
+            python3 "$GITHUB_WORKSPACE/eval/tools/scenario_trace.py" --api "$API" --secret "$STARKLLM_EVAL_SECRET" --model "$MODEL"
+            --docs "$GITHUB_WORKSPACE/scenario-docs" --only "$ONLY" --no-fresh --cold --quick --seed "$SEED"
+            --out "$GITHUB_WORKSPACE/scenario-runs/$PART_TAG-arm$ARM-s$SEED.json" 2>&1 | tee "$GITHUB_WORKSPACE/scenario-runs/$PART_TAG-arm$ARM-s$SEED.log";
+            exit "${PIPESTATUS[0]}"
+        run: bash eval/tools/arm_loop.sh "$ARMS"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: gate-scenarios-${{ env.PART_TAG }}
+          path: scenario-runs/
+          if-no-files-found: ignore
+          retention-days: 14

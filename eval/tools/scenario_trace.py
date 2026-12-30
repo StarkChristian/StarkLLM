@@ -9,6 +9,8 @@ uploads the letters, waits until they are read and asks the questions of --only;
     restart of the engine (does a missing date come back by itself, or only after a restart?);
   - per answer the passages it was given (X-Eval-Retrieved of the eval build).
 --sequential uploads one letter and waits until it is read before the next one (the scenario run uploads all first).
+--quick (for the 3-seed gate) keeps only the answers and their passages: no pause, no index dumps, no restart.
+--seed is the label of the engine's seed (STARKLLM_EVAL_SEED), written into the report.
 --cold unloads the chat model from Ollama before every question (keep_alive 0, then waits until /api/ps no longer lists
 it), so no answer starts from what an earlier request left in Ollama's prompt cache (A/A 3: warm against cold cache).
 
@@ -104,9 +106,13 @@ def main():
     ap.add_argument("--ollama", default="http://127.0.0.1:11434")
     ap.add_argument("--repeat", default="",
                     help="after the questions, these question ids again, each in a new chat, in this order")
+    ap.add_argument("--quick", action="store_true", help="answers and passages only: no pause, dumps or restart")
+    ap.add_argument("--seed", default="", help="label of the engine's seed, written into the report")
     a = ap.parse_args()
+    if a.quick:
+        a.pause = 0
     api = Api(a.api, a.secret)
-    report = {"model": a.model, "sequential": a.sequential, "cold": a.cold, "unload_failed": 0, "started": time.strftime("%Y-%m-%d %H:%M:%S"),
+    report = {"model": a.model, "seed": a.seed, "sequential": a.sequential, "cold": a.cold, "unload_failed": 0, "started": time.strftime("%Y-%m-%d %H:%M:%S"),
               "uploads": [], "documents": [], "home": {}, "chunks": {}, "answers": []}
     out = Path(a.out)
 
@@ -125,11 +131,12 @@ def main():
             wait_read(api, ws_id, pending, report, t0)
     wait_read(api, ws_id, pending, report, t0)
     report["home"]["read"] = home(api)
-    report["chunks"]["read"] = dump()
-    save()
-    time.sleep(a.pause)
-    report["home"]["pause"] = home(api)
-    report["chunks"]["pause"] = dump()
+    if not a.quick:
+        report["chunks"]["read"] = dump()
+        save()
+        time.sleep(a.pause)
+        report["home"]["pause"] = home(api)
+        report["chunks"]["pause"] = dump()
     save()
 
     def ask(q, chat_id):
@@ -185,6 +192,9 @@ def main():
         save()
 
     report["home"]["questions"] = home(api)
+    save()
+    if a.quick:
+        return
     report["chunks"]["questions"] = dump()
     save()
     # the same engine started again (its data stays in the container): a date the home missed, back or not?
