@@ -26,6 +26,15 @@ def _the_docker_engines_code_runner(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_question_embedding_kept():
+    """Every test asks Ollama itself: no embedding of an earlier test is used again (services/question_embed.py)."""
+    from app.services import question_embed
+    question_embed.clear()
+    yield
+    question_embed.clear()
+
+
+@pytest.fixture(autouse=True)
 def _no_model_always_thinks(monkeypatch):
     """The tests have no Ollama to ask for a model's template (test_always_thinks.py gives the real ones)."""
     from app.services import always_thinks
@@ -41,6 +50,18 @@ def _where_models_run(monkeypatch):
     from app.services import llm_service
     monkeypatch.setattr(llm_service, "_local_seen", {})
     monkeypatch.setattr(llm_service, "host_of", lambda model: "ollama.com" if netguard.is_cloud_model(model) else "")
+
+
+@pytest.fixture(autouse=True)
+def _no_chat_prefix_or_waiting_work_kept(monkeypatch):
+    """The summary's shared prefix and the work waiting for a quiet chat belong to one test (F1). The fake models of the
+    tests know a summary request by its first message (chat_compaction.MARKER), so the summary keeps its own prompt
+    there; test_side_requests_keep_cache.py turns the shared prefix on."""
+    from app.services import idle_work, summary_prefix
+    monkeypatch.setattr(summary_prefix, "SHARE", False)
+    yield
+    summary_prefix.forget()
+    idle_work.clear()
 
 
 def wait_for_speech_threads(timeout=30.0):
