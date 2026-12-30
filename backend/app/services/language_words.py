@@ -91,7 +91,7 @@ WORDS = {
         ocak şubat mart nisan mayıs haziran temmuz ağustos eylül ekim kasım aralık
         pazartesi salı çarşamba perşembe cuma cumartesi pazar
         tam ses ad adı a et adında yeniden yalnızca hiçbir şey geri izin yerel edin ayarlar açın tamamen arama
-        bilgi zaten araç sohbet seçin kez kapalı görev deneyin devam açık telefon soru gizli bağlı tekrar aynı
+        bilgi zaten araç sohbet seçin kez kapalı görev deneyin devam açık telefon adres soru gizli bağlı tekrar aynı
         görevleri girin büyük iş anahtar olmadan kullanın önceki sonraki örneğin ancak küçük hızlı hata birlikte
         dosyalarımda komşuma uzakta server renk adres
         senden benden sizden bizden neyden asla istedim istedin""",

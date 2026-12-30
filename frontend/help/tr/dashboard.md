@@ -32,7 +32,7 @@ keywords: gösterge paneli, ana sayfa, başlangıç sayfası, genel bakış, yak
 Bunların altında bu bilgisayarla ilgili üç küçük kart vardır:
 
 - **Sistem Saati**: saat.
-- **Sistem Durumu**: StarkLLM motorunun ve modellerinin hazır olup olmadığı.
+- **Sistem Durumu**: StarkLLM motorunun ve modellerinin hazır olup olmadığı. Motor kendiliğinden durursa veya yanıt vermeyi bırakırsa masaüstü uygulaması onu yeniden başlatır: Pencerede **Motor yeniden başlatılıyor…** yazar ve motor yanıt verene kadar nokta gri kalır. Üç deneme işe yaramazsa pencere bunu söyler ve **Yeniden dene** seçeneğini sunar.
 - **Canlı Piyasa Göstergeleri**: altın, petrol, döviz ve kripto para fiyatları. Bu özellik varsayılan olarak kapalıdır. **Canlı fiyatları aç** düğmesine bastığınızda StarkLLM fiyatları almak için CoinGecko ve Yahoo Finance'e bağlanır. Durdurmak için **Canlı fiyatları kapat** düğmesine basın.
 
 **Son Sohbetler** son beş sohbetinizi listeler. Devam etmek için birine tıklayın veya sohbet sayfasını açmak için **Tümünü Gör** düğmesine basın.
