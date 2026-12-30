@@ -1,4 +1,7 @@
-FROM python:3.11-slim
+# The base is pinned by digest (python:3.11-slim on Debian 13, of 24 Nov 2026): a new base system is a change of its own,
+# measured with eval/poor-scans. apt still installs Debian 13's current packages; the check after them stops the build
+# when Tesseract leaves 5.5 or a reading file is not the pinned one.
+FROM python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
 
 WORKDIR /app
 
@@ -26,6 +29,14 @@ RUN apt-get update && apt-get install -y \
     tesseract-ocr-jpn \
     libgomp1 \
     && rm -rf /var/lib/apt/lists/*
+
+# Tesseract 5.5 as in the macOS engine, and its reading files: the same tessdata_fast files, byte for byte, as
+# packaging/macos/build-tesseract.sh (which names Russian, Hindi and Indonesian by their git id) (tessdata.sha256).
+# The build stops on any other.
+COPY tessdata.sha256 /tmp/tessdata.sha256
+RUN cd /usr/share/tesseract-ocr/5/tessdata && tr -d "\r" < /tmp/tessdata.sha256 | sha256sum --strict -c - \
+    && tesseract --version 2>&1 | head -n 1 | grep -E '^tesseract 5\.5\.' \
+    && rm /tmp/tessdata.sha256
 
 # onnxruntime reports nothing to its maker (app/core/onnx_quiet.py), also while the image is built
 ENV ORT_DISABLE_TELEMETRY=1
