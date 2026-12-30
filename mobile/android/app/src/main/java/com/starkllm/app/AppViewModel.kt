@@ -712,7 +712,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     internal val uploads = PhoneUploads(_state, api = { api }, scope = viewModelScope, watch = { launchForPc(it) }, onRead = { loadDashboard(it) }) { a, e ->
         if (a === api) failed(e) else _state.update { it.copy(notice = it.noticeAfter(Notice((e as? ApiException)?.problem ?: Problem.UNREACHABLE))) }
     }
-    fun upload(ws: Workspace, fileName: String, body: RequestBody, onDone: () -> Unit = {}, chat: Long? = null) = uploads.send(ws, fileName, body, chat, onDone)
+    fun upload(ws: Workspace, fileName: String, body: RequestBody, chat: Long? = null, onDone: () -> Unit = {}) = uploads.send(ws, fileName, body, chat, onDone)
     fun cancelUpload() = uploads.cancel()
 
     // ---- dictation (PhoneDictation.kt); reports of answers (AnswerReports.kt)
