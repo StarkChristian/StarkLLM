@@ -4,17 +4,21 @@
 // {name} placeholders: t('Updated: {time}', { time }).
 // The language is the user's choice in Settings, else the language of the system when there is a file for it, else
 // English. Changing it reloads the page, so every component simply calls t() while rendering.
-// Adding a language: add the file, nothing else (docs/adding-a-language.md).
+// Adding a language: add the file, nothing else (docs/adding-a-language.md). A new feature's texts go into
+// src/i18n/parts/<feature>/<code>.json (parts.js).
 import { SOURCE_LANGUAGE, CALENDARS, languageList, pickLanguage, localeFor, applyLanguage, formatValues, noticeLanguage } from './locales.js';
 import { macWords } from './thisComputer.js';
 import MAC_TEXTS from './mac/texts.json';
+import { withParts } from './parts.js';
 
 const FILES = import.meta.glob('./*.json', { eager: true, import: 'default' });
-const DICTIONARIES = {};
+const PARTS = import.meta.glob('./parts/*/*.json', { eager: true, import: 'default' });
+const SHARED = {};
 for (const [path, dictionary] of Object.entries(FILES)) {
   const code = path.match(/\.\/([\w-]+)\.json$/)?.[1];
-  if (code && code !== SOURCE_LANGUAGE) DICTIONARIES[code] = dictionary;
+  if (code && code !== SOURCE_LANGUAGE) SHARED[code] = dictionary;
 }
+const DICTIONARIES = withParts(SHARED, PARTS);
 
 export const LANGUAGES = languageList(Object.keys(DICTIONARIES));
 const CODES = LANGUAGES.map((l) => l.code);

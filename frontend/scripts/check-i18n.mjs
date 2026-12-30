@@ -10,10 +10,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hardCodedEnglish, featureKeys, unnamedFeatures, unlocalizedCatalog } from './i18n-gaps.mjs';
 import { wrongAddress } from './i18n-address.mjs';
+import { readDictionaries } from './i18n-files.mjs';
 
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
-const dictionaries = fs.readdirSync(path.join(SRC, 'i18n')).filter((f) => /^[a-z]{2,3}(-[A-Za-z]+)?\.json$/.test(f) && f !== 'en.json')
-  .map((f) => [f.replace('.json', ''), JSON.parse(fs.readFileSync(path.join(SRC, 'i18n', f), 'utf8'))]);
+// with the feature parts, src/i18n/parts/<feature>/<code>.json (i18n-files.mjs)
+const dictionaries = readDictionaries(path.join(SRC, 'i18n'));
+const desktopTexts = Object.fromEntries(readDictionaries(path.join(SRC, '..', '..', 'desktop', 'locales')));
 
 const files = [];
 const walk = (d) => {
@@ -86,7 +88,7 @@ for (const [code, dict] of dictionaries) {
   if (missing.length || badPlaceholders.length) failed = true;
 }
 for (const [code, dict] of dictionaries) {
-  const desktop = JSON.parse(read(`desktop/locales/${code}.json`) || '{}');
+  const desktop = desktopTexts[code] || {};
   // the help articles, line by line
   const help = path.join(SRC, '..', 'help', code);
   const lines = !fs.existsSync(help) ? [] : fs.readdirSync(help).flatMap((f) => fs.readFileSync(path.join(help, f), 'utf8').split(/\r?\n/));
