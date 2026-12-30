@@ -68,6 +68,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_EVAL_BUILD` | (none) | `1`: the eval build, only for the measurement workflows (backend/app/core/eval_build.py): every model call with temperature 0 and a fixed seed, and the chat answer names its passages (ids, places and scores, never text). The desktop app always starts its engine without it. |
 | `STARKLLM_CHAT_REWIND` | `1` | `0`: no "Rewind to here" and no "New chat from here" in chats. |
 | `STARKLLM_RAG_PIECES` | (none) | `1`: the list of passages of each answer is logged at INFO (tests). |
+| `STARKLLM_SECRET_GUARD` | `on` | `off`: the engine no longer keeps passwords, PINs, codes, card and account numbers out of memory and of "Look into earlier chats". |
 | `STARKLLM_ANSWER_REPAIR` | (none) | `on`: one second try when a check after the answer finds a concrete mistake (an amount or account number no letter holds, a wrong date or weekday); without it only the note under the answer, as before (eval switch, off until measured). |
 | `STARKLLM_REPAIR_SECONDS` | `45` | How long that one second try may take (at least 5); after that the first answer stays. |
 | `STARKLLM_ANSWER_TEMPLATES` | (none) | `on`: questions about letters (deadline, amount, summary, what to do, scam check) get a short guide to the points of the answer (eval switch, off until measured). |
