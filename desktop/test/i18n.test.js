@@ -37,7 +37,7 @@ test('every desktop text has a translation in every language, with the same plac
   const keys = collectKeys();
   assert.ok(keys.length > 60, `found only ${keys.length} texts`);
   for (const code of CODES) {
-    const dict = JSON.parse(fs.readFileSync(path.join(ROOT, 'locales', `${code}.json`), 'utf8'));
+    const dict = i18n.readDictionary(path.join(ROOT, 'locales'), code); // with the feature parts
     const missing = keys.filter((k) => !(k in dict));
     const unused = Object.keys(dict).filter((k) => !keys.includes(k));
     const badPlaceholders = keys.filter((k) => k in dict && placeholders(k) !== placeholders(dict[k]));
@@ -136,4 +136,25 @@ test('the calendar of dates is the language\'s own until the user chooses one', 
   i18n.setCalendar('auto');
   i18n.setLanguage('en');
   assert.equal(i18n.dateLocale(), 'en');
+});
+
+test('a feature part adds its texts to its language; a missing or broken file gives no texts', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'desktop-parts-'));
+  try {
+    const write = (rel, text) => {
+      fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+      fs.writeFileSync(path.join(dir, rel), text);
+    };
+    write('de.json', JSON.stringify({ Quit: 'Beenden' }));
+    write('parts/voice/de.json', JSON.stringify({ Talk: 'Sprechen' }));
+    write('parts/voice/ru.json', JSON.stringify({ Talk: 'Говорить' }));
+    write('parts/broken/de.json', '{ not json');
+    assert.deepEqual(i18n.readDictionary(dir, 'de'), { Quit: 'Beenden', Talk: 'Sprechen' });
+    assert.deepEqual(i18n.readDictionary(dir, 'ru'), { Talk: 'Говорить' });
+    assert.deepEqual(i18n.readDictionary(dir, 'fa'), {});
+    fs.rmSync(path.join(dir, 'parts'), { recursive: true });
+    assert.deepEqual(i18n.readDictionary(dir, 'de'), { Quit: 'Beenden' });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

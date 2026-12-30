@@ -2,7 +2,8 @@
 // Same idea as the web UI (frontend/src/i18n): the English text is the key, and a missing translation shows English.
 //   t('StarkLLM {version} is available.', { version })
 // The language is the one the user chose in Settings (the page tells the desktop app through the preload bridge) or,
-// before that, the language of Windows when there is a file for it. Adding a language: add locales/<code>.json and
+// before that, the language of Windows when there is a file for it. A new feature's texts: locales/parts/<feature>/<code>.json
+// (readDictionary). Adding a language: add locales/<code>.json and
 // the code to LANGUAGES (docs/adding-a-language.md). Texts that are drafted by an AI need a native speaker's review.
 const fs = require('fs');
 const path = require('path');
@@ -17,15 +18,34 @@ let current = 'en';
 let onMac = false;
 const cache = {};
 
+const readJson = (file) => {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return {};
+  }
+};
+
+/**
+ * The texts of one language: dir/<code>.json plus the texts of each feature, dir/parts/<feature>/<code>.json (a new
+ * feature's texts go there instead of the end of the shared file, docs/adding-a-language.md). A missing or broken file
+ * gives no texts, so the text shows in English.
+ */
+function readDictionary(dir, code) {
+  const out = readJson(path.join(dir, `${code}.json`));
+  let features = [];
+  try {
+    features = fs.readdirSync(path.join(dir, 'parts'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
+  } catch {
+    /* no parts yet */
+  }
+  for (const feature of features) Object.assign(out, readJson(path.join(dir, 'parts', feature, `${code}.json`)));
+  return out;
+}
+
 function dictionary(code) {
   if (code === 'en') return null;
-  if (!cache[code]) {
-    try {
-      cache[code] = JSON.parse(fs.readFileSync(path.join(__dirname, 'locales', `${code}.json`), 'utf8'));
-    } catch {
-      cache[code] = {};
-    }
-  }
+  if (!cache[code]) cache[code] = readDictionary(path.join(__dirname, 'locales'), code);
   return cache[code];
 }
 
@@ -123,4 +143,4 @@ function tIn(code, text, values) {
   return format(textIn(supported(code) || 'en', text), values);
 }
 
-module.exports = { t, tIn, format, init, save, savedChoice, language, direction, setLanguage, supported, LANGUAGES, setCalendar, dateLocale, setPlatform };
+module.exports = { t, tIn, format, readDictionary, init, save, savedChoice, language, direction, setLanguage, supported, LANGUAGES, setCalendar, dateLocale, setPlatform };
