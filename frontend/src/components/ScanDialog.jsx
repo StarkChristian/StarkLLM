@@ -6,6 +6,7 @@ import { useEscape } from '../utils/useEscape';
 import { count } from '../utils/locale';
 import { errorCode, startChoices, moved, parseAddress, POLL_MS } from '../utils/scanWindow';
 import { errorText, defaultName } from '../utils/scanTexts';
+import HelpButton from './HelpButton';
 import styles from './ScanDialog.module.css';
 
 // Inbox > "Scan a letter" (docs/design/eyes.md 2.2): a scanner on the home network (eSCL, no driver) scans the pages,
@@ -108,6 +109,15 @@ export default function ScanDialog({ token, workspace = null, onClose, onAdded }
     } catch (e) { fail(e); setBusy(false); }
   };
 
+  const forget = async (device) => {
+    setBusy(true);
+    setError('');
+    try {
+      await call(`/devices/${device.id}`, { method: 'DELETE' });
+      setDevices((d) => ({ ...(d || {}), saved: ((d && d.saved) || []).filter((x) => x.id !== device.id) }));
+    } catch (e) { fail(e); } finally { setBusy(false); }
+  };
+
   const scan = async () => {
     setError('');
     try {
@@ -144,6 +154,7 @@ export default function ScanDialog({ token, workspace = null, onClose, onAdded }
       <div className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="scan-title" onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
           <h3 id="scan-title" className={styles.title}><ScanLine size={18} /> {t('Scan a letter')}</h3>
+          <HelpButton topic="scanning#scan" label={t('Scan a letter')} className={styles.close} size={18} />
           <button className={styles.close} onClick={close} aria-label={t('Close')}><X size={18} /></button>
         </div>
 
@@ -160,7 +171,11 @@ export default function ScanDialog({ token, workspace = null, onClose, onAdded }
               {devices?.offline && <p className={styles.note}>{errorText('offline')}</p>}
               <ul className={styles.devices}>
                 {(devices?.saved || []).map((d) => (
-                  <li key={d.id}><button className={styles.device} disabled={busy} onClick={() => choose(d.id)}><bdi>{d.name || d.host}</bdi></button></li>
+                  <li key={d.id} className={styles.savedRow}>
+                    <button className={styles.device} disabled={busy} onClick={() => choose(d.id)}><bdi>{d.name || d.host}</bdi></button>
+                    <button className={styles.forget} disabled={busy} onClick={() => forget(d)}
+                      aria-label={`${t('Remove scanner')}: ${d.name || d.host}`} title={t('Remove scanner')}><Trash2 size={15} /></button>
+                  </li>
                 ))}
                 {(devices?.found || []).map((d) => (
                   <li key={`${d.host}:${d.port}`}><button className={styles.device} disabled={busy} onClick={() => add(d)}><bdi>{d.name || d.host}</bdi> <span className={styles.muted}>{t('found on the network')}</span></button></li>
@@ -171,7 +186,7 @@ export default function ScanDialog({ token, workspace = null, onClose, onAdded }
               ) : (
                 <>
                   {devices && !devices.saved.length && !devices.found.length && (
-                    <p className={styles.note}>{t('No scanner found. The scanner and this computer must be on the same home network.')}</p>
+                    <p className={styles.note}>{t('No scanner found. Check that the scanner is switched on and on the same home network, or type its address below.')}</p>
                   )}
                   <button className="btn-secondary" onClick={search} disabled={busy || devices?.offline}><Search size={15} /> {t('Search again')}</button>
                 </>

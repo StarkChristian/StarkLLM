@@ -270,3 +270,28 @@ def test_a_hint_choice_goes_with_its_letter(tmp_path):
             db.close()
     finally:
         _drop(ids)
+
+
+def test_hints_turned_off_for_a_letter_are_listed_and_can_come_back(tmp_path):
+    ids, headers, _ = _user(tmp_path, [("Stadtwerke.pdf", BILL_SOON)])
+    ids2, headers2, _ = _user(tmp_path, [("Stadtwerke.pdf", BILL_SOON)])
+    try:
+        h = _hints(headers)["hints"][0]
+        assert client.get(f"{HINTS}/off", headers=headers).json() == {"keys": []}
+        client.put(f"{HINTS}/state", headers=headers, json={"deadline_key": h["deadline_key"], "kind": h["kind"],
+                                                            "stage": h["stage"], "state": "later"})
+        assert client.get(f"{HINTS}/off", headers=headers).json() == {"keys": []}, "Not now is not off for good"
+        client.put(f"{HINTS}/state", headers=headers, json={"deadline_key": h["deadline_key"], "kind": h["kind"],
+                                                            "stage": h["stage"], "state": "never"})
+        assert client.get(f"{HINTS}/off", headers=headers).json() == {"keys": [h["deadline_key"]]}
+        assert client.get(f"{HINTS}/off", headers=headers2).json() == {"keys": []}, "another account's choice"
+        # the deadline list's "Turn them back on": the same call the app sends (utils/deadlineHints.js hintsBackOn)
+        back = client.put(f"{HINTS}/state", headers=headers, json={"deadline_key": h["deadline_key"], "kind": "*",
+                                                                   "stage": None, "state": "clear"})
+        assert back.status_code == 200
+        assert client.get(f"{HINTS}/off", headers=headers).json() == {"keys": []}
+        assert [x["deadline_key"] for x in _hints(headers)["hints"]] == [h["deadline_key"]]
+        assert client.get(f"{HINTS}/off").status_code == 401
+    finally:
+        _drop(ids)
+        _drop(ids2)
