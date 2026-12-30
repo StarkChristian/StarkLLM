@@ -37,3 +37,27 @@ decision for the owner.
 The tessdata_best files were used only inside the test container on the test machine and deleted afterwards. Every fact
 of K: `scored-E8.json`. To repeat: `measure.py --japanese-once` (A), no flag (K), `TESSDATA_PREFIX=<folder with best
 data>` (B), plus `--psm 6 --dpi400` (C).
+
+## Measured again on main of 30 Dec 2026 (after the contrast step #1242 and the logo step)
+
+Same 130 pictures, engine image (Tesseract 5.5.0), `--network none`; before (`--japanese-once`) and after in the same
+run, with main merged in (971e5c69a).
+
+| | before | after |
+|---|---|---|
+| facts right in a reading the app keeps (of 632) | 329 | **423** |
+| right facts lost from a reading the app keeps | | **0** |
+| plausible but wrong in a reading the app keeps | 3 | 3 |
+| pages read by Tesseract (not sent to the picture model) | 79 | **100** |
+| Chinese letters: facts right, all text (of 280) | 162 (57.9%) | **192 (68.6%)** |
+| Chinese letters: plausible but wrong, all text | 28 | **10** |
+| Chinese receipts: facts right (of 36) | 22 | 25 |
+| Japanese letters and receipts | | identical, fact by fact |
+| sender / amount / date right (of 130) | 61 / 65 / 112 | **77 / 83** / 112 |
+| struck-out amount (4 pages) | refused | refused |
+| seconds per Chinese page (median / 90%) | 4.3 / 9.1 | 5.3 / 10.9 |
+
+25 pictures change, all Chinese. Counting all text read (also on pages the app does not keep), one right fact changes:
+on `zh2__coffee_mild` the phone 021-5555-0168 is read as 02125555-0168. Before, that page's reading was not kept
+(confidence 58, sent to the picture model), so its phone number never reached an answer; after, the page is kept with
+its amount, date and deadline right. Every fact: `scored-E8-20261230-before.json`, `scored-E8-20261230-after.json`.
