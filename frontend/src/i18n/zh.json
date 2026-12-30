@@ -3233,8 +3233,6 @@
   "This form cannot be read here. Please open it in a PDF program.": "这里无法读取这份表格。请用 PDF 程序打开它。",
   "This PDF has a password. Its boxes cannot be read.": "这个 PDF 有密码，无法读取其中的填写框。",
   "Only the first {count} boxes are shown.": "只显示前 {count} 个填写框。",
-  "Scanner": "扫描仪",
-  "Search for scanners": "查找扫描仪",
   "Scan a letter": "扫描信件",
   "This letter is already in the workspace.": "这封信已在工作区中。",
   "The letter was added to the inbox. StarkLLM is reading it now.": "信件已添加到收件箱。StarkLLM 正在阅读它。",

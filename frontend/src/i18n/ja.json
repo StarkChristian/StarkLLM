@@ -3233,8 +3233,6 @@
   "This form cannot be read here. Please open it in a PDF program.": "この書類はここでは読めません。PDF ソフトで開いてください。",
   "This PDF has a password. Its boxes cannot be read.": "この PDF にはパスワードがあります。記入欄を読めません。",
   "Only the first {count} boxes are shown.": "最初の {count} か所だけを表示しています。",
-  "Scanner": "スキャナー",
-  "Search for scanners": "スキャナーの検索",
   "Scan a letter": "手紙をスキャン",
   "This letter is already in the workspace.": "この手紙はすでにワークスペースにあります。",
   "The letter was added to the inbox. StarkLLM is reading it now.": "手紙を受信箱に追加しました。StarkLLM が今読み取っています。",

@@ -3233,8 +3233,6 @@
   "This form cannot be read here. Please open it in a PDF program.": "Dieses Formular kann hier nicht gelesen werden. Bitte öffnen Sie es in einem PDF-Programm.",
   "This PDF has a password. Its boxes cannot be read.": "Diese PDF hat ein Passwort. Ihre Felder können nicht gelesen werden.",
   "Only the first {count} boxes are shown.": "Nur die ersten {count} Felder werden gezeigt.",
-  "Scanner": "Scanner",
-  "Search for scanners": "Suche nach Scannern",
   "Scan a letter": "Brief scannen",
   "This letter is already in the workspace.": "Dieser Brief ist bereits im Arbeitsbereich.",
   "The letter was added to the inbox. StarkLLM is reading it now.": "Der Brief wurde in den Posteingang gelegt. StarkLLM liest ihn gerade.",

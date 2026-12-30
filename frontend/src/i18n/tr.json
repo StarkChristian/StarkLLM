@@ -3233,8 +3233,6 @@
   "This form cannot be read here. Please open it in a PDF program.": "Bu form burada okunamıyor. Lütfen bir PDF programında açın.",
   "This PDF has a password. Its boxes cannot be read.": "Bu PDF'in parolası var. Kutuları okunamıyor.",
   "Only the first {count} boxes are shown.": "Yalnızca ilk {count} kutu gösteriliyor.",
-  "Scanner": "Belge tarayıcı",
-  "Search for scanners": "Belge tarayıcı arama",
   "Scan a letter": "Mektup tara",
   "This letter is already in the workspace.": "Bu mektup zaten çalışma alanında.",
   "The letter was added to the inbox. StarkLLM is reading it now.": "Mektup gelen kutusuna eklendi. StarkLLM şu anda onu okuyor.",

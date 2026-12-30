@@ -3233,8 +3233,6 @@
   "This form cannot be read here. Please open it in a PDF program.": "این فرم اینجا خوانده نمی‌شود. لطفاً آن را در یک برنامهٔ PDF باز کنید.",
   "This PDF has a password. Its boxes cannot be read.": "این PDF رمز دارد. خانه‌های آن خوانده نمی‌شود.",
   "Only the first {count} boxes are shown.": "فقط {count} خانهٔ اول نشان داده می‌شود.",
-  "Scanner": "اسکنر",
-  "Search for scanners": "جستجوی اسکنر",
   "Scan a letter": "اسکن نامه",
   "This letter is already in the workspace.": "این نامه از قبل در فضای کاری هست.",
   "The letter was added to the inbox. StarkLLM is reading it now.": "نامه به صندوق ورودی افزوده شد. StarkLLM اکنون آن را می‌خواند.",
