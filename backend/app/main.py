@@ -200,8 +200,10 @@ async def phone_requests(request: Request, call_next):
                                or is_phone_session(request.headers.get("authorization", "")))
     response = await call_next(request)
     from app.services import audit_routes   # the activity log: a line for what succeeded (services/audit_routes.py)
-    await run_in_threadpool(audit_routes.after, request.method, request.url.path, response.status_code,
-                            request_account.current(), settings.API_V1_STR)
+    # Only a logged request goes to a thread: /alive and every other route stay on the event loop.
+    if response.status_code < 300 and audit_routes.match(request.method, request.url.path, settings.API_V1_STR):
+        await run_in_threadpool(audit_routes.after, request.method, request.url.path, response.status_code,
+                                request_account.current(), settings.API_V1_STR)
     return response
 
 
