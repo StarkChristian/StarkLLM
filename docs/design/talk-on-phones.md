@@ -1,7 +1,8 @@
 # Talk mode on phones and tablets: design
 
 Status: draft for review, 30 December 2026. The owner asked for this design on the same day. Nothing here is built, no
-version is set, and nothing comes before 2.10. Building it is a separate decision (section 11).
+version is set, and nothing comes before 2.10. Building it is a separate decision (section 11). On the evening of
+30 December the owner agreed with the proposals; which questions that answers is in section 11.
 
 Base: the plan for live voice on the computer (`docs/design/live-voice.md`, pull request #978) and Talk mode as it is
 in main. That plan leaves voice on the phones out; this document fills the gap. Related:
@@ -61,16 +62,22 @@ sheet at the bottom with a large button. The latest text stays visible above it.
 
 **Decision proposed: the PC.** A 5-second question is about 15 to 20 KB, so the network is not the slow part.
 
-On-device recognition stays a possible later step for live words. The conditions are strict: Android only through
-`SpeechRecognizer.createOnDeviceSpeechRecognizer` (Android 12 and later; the app supports Android 10), and iOS only with
-`requiresOnDeviceRecognition` and `supportsOnDeviceRecognition`. A recogniser that may send sound to a server is never used.
+**Live words** (the text appears while the user speaks) are a later step. There are two ways:
+
+1. On the PC, which already makes them for the computer (`voice_live.py`, a WebSocket). The phone link drops `Upgrade`
+   today (`phonelink.js`, `HOP_HEADERS`), so it would have to learn to carry that connection. Speech stays on the
+   user's own devices and every phone gets the same result. This way is looked at first.
+2. On the phone, under strict conditions. Android: `SpeechRecognizer.createOnDeviceSpeechRecognizer` (Android 12 and
+   later; the app supports Android 10). Its documentation already marks it as due to be replaced by
+   `EXTRA_PREFER_OFFLINE`, whose name speaks of a preference and not of a promise. iOS: `requiresOnDeviceRecognition`
+   together with `supportsOnDeviceRecognition`. A recogniser that may send sound to a server is never used.
 
 ## 5. The voice of the answer: phone or PC?
 
 | | The PC's voice (chosen first) | The phone's own voice |
 |---|---|---|
 | Privacy | made on the user's PC | iOS: the system's voices. Android: the text goes to the phone's speech program, a separate app that may be online |
-| Languages | English and German in the setup; others after the user fetched them; no Portuguese and Japanese yet; Persian not offered yet | what the phone has; differs per phone |
+| Languages | English and German in the setup; Chinese, Spanish, Arabic, French, Italian and Turkish after the user fetched them; none for the other six | what the phone has; differs per phone |
 | Sound | the same voice as on the computer | differs per phone |
 | Mark "made by AI" in the sound | yes (`mark_ai_generated`) | not possible; the label on the screen remains |
 | Data away from home | about 44 KB per second, 2.6 MB per minute as WAV | none |
@@ -85,8 +92,19 @@ On-device recognition stays a possible later step for live words. The conditions
    voice reads, and on Android which program that is. The user can turn it off.
 3. No voice: the answer stays text, with one sentence that says why.
 
-What Android's flag proves has a limit: it is what the speech program says about itself. That is why the PC's voice
-comes first and the phone's voice is announced.
+**For six of the fourteen app languages the PC has no voice to offer:** Portuguese, Japanese, Russian, Hindi and
+Indonesian have none, and the Persian one is built but not offered. There, step 2 or 3 is the normal case and not the
+exception.
+
+**How sure "without the internet" is:**
+
+- Android: `isNetworkConnectionRequired()` and the "not installed" mark are what the speech program says about itself.
+  The app can name the program (`getDefaultEngine()`), but cannot check it.
+- iOS: Apple's pages on `AVSpeechSynthesizer` and `AVSpeechSynthesisVoice` do not say whether speech is made on the
+  device, and we found no property that tells. Before iOS uses this step, it is tested in flight mode, and the text
+  the user sees promises no more than we know.
+
+That is why the PC's voice comes first and the phone's voice is announced.
 
 **Less data.** 2.6 MB per minute is too much for a mobile connection that is paid by volume. Before Talk works away from
 home, the PC should send compressed speech (Opus or AAC, about 24 to 32 kbit/s, some 0.2 MB per minute). The engine has
@@ -112,7 +130,9 @@ New calls for a phone (`desktop/phonelink.js`, `ALLOWED`), all at the level "ask
 | `POST /voice/prepare` | load the speech model when Talk opens | must not start a download: today it loads "base" even when that model is not on the PC yet, which may fetch it |
 
 "Ask" is enough: a phone at that level already reads the answers and sends recordings. The limits protect the PC, because
-the engine sets none for the length of a text today. Fetching voices or speech models stays on the computer.
+the engine sets none for the length of a text today. They fit what Talk sends: a part has at most about 320 characters,
+and one part is made ahead while another plays. Each call writes a short temporary file on the PC, so there is also a
+limit for each account; two phones of one account must not double the load. Fetching voices or speech models stays on the computer.
 
 **Which way.** At home the phone uses the home network. Away from home it prefers the direct connection; the relay is
 the fallback, as for everything else. The relay sees only encrypted bytes. Its limits (200 MB per minute and 60 new
@@ -152,8 +172,10 @@ The microphone texts that the systems show ("only while you record with the micr
 
 - **Recording:** the existing `Dictation` recorder. Hold to speak needs no change to it.
 - **Playing:** Media3 or `MediaPlayer` from memory; parts are queued without gaps. Audio focus is requested; a call or
-  another player pauses or ends the voice. Bluetooth and wired headphones follow the system.
-- **The phone's voice:** `TextToSpeech`, only with the check of section 5.
+  another player pauses or ends the voice. Since the app targets Android 15 or later, it gets the focus only while it
+  is in front or runs a foreground service, which fits "only while the app is open". Bluetooth and wired headphones follow the system.
+- **The phone's voice:** `TextToSpeech`, only with the check of section 5. Long parts are cut at
+  `getMaxSpeechInputLength()`.
 - **Staying alive:** Talk ends when the app leaves the front. The running answer still arrives through `AnswerService`.
   A microphone service in the background is not planned.
 - **Interrupting by speaking (later):** recording with `VOICE_COMMUNICATION` and `AcousticEchoCanceler` where the phone
@@ -166,19 +188,29 @@ The microphone texts that the systems show ("only while you record with the micr
 
 - **Recording:** the existing recorder. Its audio session is record-only today; Talk needs `playAndRecord`, held for the
   whole conversation, so that no part is lost while switching.
-- **Playing:** `AVAudioEngine` or a queue of `AVAudioPlayer`; loudspeaker by default, headphones when connected.
+- **Playing:** `AVAudioEngine` or a queue of `AVAudioPlayer`; the loudspeaker without headphones,
+  otherwise the headphones. The option `defaultToSpeaker` alone is not enough: by Apple's description it stays on the
+  loudspeaker even with headphones connected. The app has to follow the connected device itself.
 - **The silent switch:** with `playAndRecord` the voice is heard although the phone is on silent. The user opened Talk on
   purpose, so this is accepted, but the panel has a visible button to mute the voice.
 - **The phone's voice:** `AVSpeechSynthesizer`, for the languages that have a voice installed.
-- **Interruptions:** calls, Siri and alarms end the recording and stop the voice; the panel returns to rest and does not
-  go on by itself.
+- **Interruptions:** a call or another interruption by the system ends the recording and stops the voice; the panel
+  returns to rest and does not go on by itself. iOS 27 reports this in a new way and calls the old notification
+  outdated; the app supports iOS 17 and later, so it needs both.
 - **Staying alive:** Talk ends when the app leaves the front. No `audio` background mode is requested.
 - **Interrupting by speaking (later):** Apple's voice processing (`setVoiceProcessingEnabled`), tested on real devices;
-  the simulator says nothing about echo.
+  the simulator says nothing about echo. Apple's page does not say whether it can be switched while sound is running.
 - **VoiceOver:** as TalkBack above. `HoldToTalk` already has start and stop actions.
 - **iPad:** the strip layout, the space bar of a connected keyboard to speak, Esc to stop.
 - **App Store:** the microphone text and the privacy answers are checked again. The iPhone app on a Mac offers no Talk;
   the computer has its own.
+
+**Interrupting by speaking, for both systems.** On the computer StarkLLM compares the microphone with the loudness of
+its own voice, which it knows for every 20 ms before it plays (`voiceEcho.js`). On a phone this works with the PC's voice,
+and with compressed sound if the loudness is taken from the decoded sound. It does not work with the phone's own voice;
+there only the plain level rule is left (`voiceLevel.js`), which in practice needs headphones. The systems' echo
+cancellation is a separate layer. Whether it also removes sound that is played as ordinary media differs between phones
+and is part of the tests on real devices.
 
 ## 10. Speed and tests
 
@@ -225,12 +257,17 @@ PC that returns the parts; it adds a step in the connection.
 | P6 | Compressed speech, then Talk away from home for everyone | the choice of an encoder |
 | P7 | Later: interrupting by speaking, live words | tests on real phones |
 
-Decisions for the owner:
+Agreed by the owner on 30 December 2026 ("I agree with you"):
+
+- The PC's voice first, the phone's own voice second.
+- A phone at "Ask only" may have answers read by the PC. The change to the phone link still comes as its own pull
+  request with the limits of section 6.
+
+Open, because the draft made no proposal for them:
 
 1. Whether and for which version it is built.
-2. The PC's voice first, the phone's own voice second (proposed), or the other way round.
-3. Whether a phone at "Ask only" may have answers read by the PC (proposed: yes).
-4. Whether the first version works only at home (simpler) or also away from home (needs P6).
+2. Whether the first version works only at home or also away from home. Proposal now: **at home first**, away from home
+   as soon as the speech is compressed (P6).
 
 Not planned: a wake word, listening in the background, phone calls, voices that imitate a person, any cloud service for
 speech.
@@ -240,9 +277,12 @@ speech.
 - Code read on main 914894d2f: `desktop/phonelink.js`, `backend/app/api/voice.py`, `voice_live.py`, `relay/server.js`,
   the recorders of both phone apps, `useTalkMode.js`, `playParts.js`.
 - The choice of a chain instead of one speech model: `live-voice.md` 2.0 (#978). Line R's research on open full-duplex
-  models was not at hand for this draft. Echo handling on the computer: Line J (`voiceEcho.js`, `voiceLevel.js`).
+  models was not at hand for this draft. Echo handling on the computer: Line J (`voiceEcho.js`, `voiceLevel.js`), who
+  also reviewed sections 4 to 6.
 - Points on the connection: Line N.
-- **Not tested:** everything about the phones' own voices, echo cancellation and audio sessions comes from general
-  knowledge of the platforms, not from a test or a fresh look at their documentation. It is checked before P4 and P5.
+- Android and Apple: the statements on voices, recognisers, audio focus, the silent switch and interruptions were
+  compared with the official reference pages on 30 December 2026. Where a page does not settle a point, the text says so.
+- **Not tested:** nothing here was tried on a phone, neither the phones' own voices nor echo cancellation nor the audio
+  sessions.
 - The sizes are calculated from the settings: 22,050 samples per second with 16 bits for the PC's voice, 24 and
   32 kbit/s for the recordings.
