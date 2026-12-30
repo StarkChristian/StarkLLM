@@ -210,3 +210,23 @@ test('back to the defaults: one question when that widens anything; the levels o
   assert.deepEqual(c, { key: '', levels: null });
   assert.equal(p.levelsOf('nope').length, 0);
 });
+
+test('the two rows of the web: reading only, ask by default, loosening needs the dialog', () => {
+  const { createPermissions: make, decideIn: decide, keyOf: key } = require('../permissions-core');
+  assert.equal(key({ kind: 'web', what: 'search' }), 'web:search');
+  assert.equal(key({ kind: 'web', what: 'read' }), 'web:read');
+  assert.equal(key({ kind: 'web', what: 'post' }), '');
+  const search = { kind: 'web', what: 'search' };
+  assert.equal(decide({}, { subject: search, cls: 'read' }).level, 'ask');
+  assert.equal(decide({}, { subject: search, cls: 'read', unattended: true }).level, 'never');
+  assert.deepEqual(decide({}, { subject: search, cls: 'outward' }), { level: 'never', fixed: true, why: 'read-only' });
+  assert.deepEqual(decide({}, { subject: search, cls: 'prepare' }), { level: 'never', fixed: true, why: 'read-only' });
+  const p = make({});
+  assert.deepEqual(p.web(), { search: 'ask', read: 'ask' });
+  assert.deepEqual(p.set(search, 'read', 'allow'), { needsConfirm: true, before: 'ask', after: 'allow' });
+  assert.equal(p.set(search, 'read', 'allow', { confirmed: true }).ok, true);
+  assert.equal(p.set({ kind: 'web', what: 'read' }, 'read', 'never').ok, true);   // tightening: no question
+  assert.deepEqual(p.web(), { search: 'allow', read: 'never' });
+  assert.deepEqual(p.set(search, 'prepare', 'never'), { error: 'fixed' });
+  assert.equal(p.decide({ subject: search, cls: 'read', unattended: true }).level, 'allow');
+});

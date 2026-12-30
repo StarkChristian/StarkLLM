@@ -6,7 +6,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.api.auth import get_current_user
 from app.api.system import is_admin
@@ -83,6 +83,30 @@ def put_level_desktop(body: LevelSwitch, _app=Depends(require_app)):
     """The privacy switch of the desktop app on this PC (see /offline/desktop)."""
     netguard.set_level(body.level, set_by=None)
     return netguard.status()
+
+
+class WebAccessIn(BaseModel):
+    account: str = Field(..., min_length=1, max_length=150)
+    search: Literal["never", "ask", "allow"]
+    read: Literal["never", "ask", "allow"]
+
+
+@router.put("/web-access/desktop")
+def put_web_access_desktop(body: WebAccessIn, _app=Depends(require_app), db=Depends(get_db)):
+    """The rows "Search the web" and "Read web pages" of the desktop app's permissions page for one account
+    (services/web_access.py). Only the desktop app on this PC sets them; a page of the app cannot."""
+    from app.services import web_access
+    user = db.query(models.User).filter(models.User.username == body.account).first()
+    if user is None:
+        raise HTTPException(status_code=404, detail="No such account.")
+    return web_access.store(db, user.id, body.search, body.read)
+
+
+@router.get("/web-access")
+def get_web_access(current_user: models.User = Depends(get_current_user)):
+    from app.services import web_access
+    return {w: web_access.level(current_user.id, w) for w in web_access.WHAT} | {
+        "research": web_access.research_web_allowed(current_user.id)}
 
 
 @router.get("/network-log")

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import styles from './PermissionsPage.module.css';
 import { t } from '../i18n';
-import { permissionsBridge, CLASSES, choicesFor, fixedWhy, hostFromText, rowsOf } from '../utils/permissions';
+import { permissionsBridge, CLASSES, choicesFor, fixedWhy, hostFromText, rowsOf, WEB_SUBJECTS } from '../utils/permissions';
 
 // Settings > Privacy and permissions > "Who may do what" (docs/design/safe-agent.md, section 5): one table of what Lucy
 // may do on each website and with each connection: allow (without asking), ask first, never. The desktop app decides;
@@ -28,6 +28,29 @@ function Cell({ row, cls, onChange }) {
         {choices.map((c) => <option key={c} value={c}>{levelName(c)}</option>)}
       </select>
     </td>
+  );
+}
+
+// "Search the web" and "Read web pages": one level each, for research (the search words are shown before they go out)
+function WebTable({ rows, onChange }) {
+  const name = (what) => (what === 'search' ? t('Search the web') : t('Read web pages'));
+  return (
+    <table className={styles.table}>
+      <caption className={styles.caption}>{t('The web')}</caption>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.key}>
+            <th scope="row">{name(row.subject.what)}</th>
+            <td>
+              <select value={row.level} onChange={(e) => onChange(row.subject, 'read', e.target.value)} aria-label={name(row.subject.what)} className={styles.select}>
+                {choicesFor('web', 'read').map((c) => <option key={c} value={c}>{levelName(c)}</option>)}
+              </select>
+            </td>
+          </tr>
+        ))}
+        <tr><td colSpan={2} className={styles.muted}>{t('Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.')}</td></tr>
+      </tbody>
+    </table>
   );
 }
 
@@ -61,6 +84,7 @@ export default function PermissionsPage() {
   const bridge = permissionsBridge();
   const [list, setList] = useState({ rows: [], persistent: true, unreadable: false });
   const [connections, setConnections] = useState([]);
+  const [web, setWeb] = useState([]);
   const [typed, setTyped] = useState([]);
   const [hostText, setHostText] = useState('');
   const [message, setMessage] = useState('');
@@ -75,12 +99,20 @@ export default function PermissionsPage() {
     setConnections(servers.map((s, i) => ({ key: levels[i] && levels[i].key, subject: subjects[i], name: s.name, levels: levels[i] && levels[i].levels })));
   }, [bridge]);
 
+  const loadWeb = useCallback(async () => {
+    if (!bridge) return;
+    const r = await bridge.levels(WEB_SUBJECTS).catch(() => null);
+    const levels = (r && r.levels) || [];
+    setWeb(WEB_SUBJECTS.map((s, i) => ({ key: levels[i] && levels[i].key, subject: s, level: levels[i] && levels[i].levels ? levels[i].levels.read : 'ask' })).filter((x) => x.key));
+  }, [bridge]);
+
   const load = useCallback(async () => {
     if (!bridge) return;
     const r = await bridge.list().catch(() => null);
     if (r && Array.isArray(r.rows)) setList(r);
     await loadConnections();
-  }, [bridge, loadConnections]);
+    await loadWeb();
+  }, [bridge, loadConnections, loadWeb]);
   useEffect(() => { load(); }, [load]);
 
   const answered = async (r) => {
@@ -88,6 +120,7 @@ export default function PermissionsPage() {
       setMessage('');
       if (Array.isArray(r.rows)) setList(r);
       await loadConnections();
+      await loadWeb();
       setTyped((prev) => prev.filter((x) => !(r.rows || []).some((row) => row.key === x.key)));
     } else {
       setMessage(r && r.error === 'cancelled' ? t('Nothing was changed.') : t('This could not be changed.'));
@@ -134,6 +167,7 @@ export default function PermissionsPage() {
         <button type="submit" className={styles.btn} disabled={!hostText.trim()}>{t('Add a website')}</button>
       </form>
       <Table title={t('Connections')} rows={conns} onChange={change} onReset={reset} empty={t('No connection is set up.')} />
+      {web.length > 0 && <WebTable rows={web} onChange={change} />}
     </section>
   );
 }

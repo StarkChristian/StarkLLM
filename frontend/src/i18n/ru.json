@@ -3459,5 +3459,9 @@
   "Websites": "Сайты",
   "Address of the website": "Адрес сайта",
   "Add a website": "Добавить сайт",
-  "No connection is set up.": "Подключения не настроены."
+  "No connection is set up.": "Подключения не настроены.",
+  "The web": "Интернет",
+  "Search the web": "Искать в интернете",
+  "Read web pages": "Читать веб-страницы",
+  "Used by research. The search words are always shown to you before anything is sent, and nothing goes out unless StarkLLM is connected.": "Для исследований. Слова для поиска всегда показываются вам до отправки, и ничего не уходит, пока StarkLLM не подключён к интернету."
 }

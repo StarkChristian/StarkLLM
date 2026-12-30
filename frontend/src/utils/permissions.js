@@ -8,7 +8,7 @@ export const CLASSES = ['read', 'prepare', 'outward'];
 
 // the levels a cell offers; an empty list: the cell is fixed in this version and shown as text
 export function choicesFor(kind, cls) {
-  if (cls === 'read') return kind === 'site' || kind === 'connection' ? ['allow', 'ask', 'never'] : [];
+  if (cls === 'read') return kind === 'site' || kind === 'connection' || kind === 'web' ? ['allow', 'ask', 'never'] : [];
   if (cls === 'prepare') return kind === 'connection' ? ['ask', 'never'] : [];
   if (cls === 'outward') return kind === 'site' || kind === 'connection' ? ['ask', 'never'] : [];
   return [];
@@ -20,6 +20,9 @@ export function fixedWhy(kind, cls, levels) {
   if (kind === 'site' && cls === 'prepare') return 'fields';
   return '';
 }
+
+// the two rows of the web that are not about one site (deep research): reading only
+export const WEB_SUBJECTS = [{ kind: 'web', what: 'search' }, { kind: 'web', what: 'read' }];
 
 // a site the user typed: "https://www.Example.org/x" or "example.org" -> "example.org"; '' when it is no site address
 export function hostFromText(text) {
