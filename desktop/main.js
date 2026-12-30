@@ -157,16 +157,14 @@ function initApp() {
   i18n.setPlatform(process.platform);
   i18n.init(app.getPath('userData'), app.getLocale());  // the language the user chose in Settings, else Windows's
   guard = initShared(app.getPath('userData'));
-  // the rows "Search the web" and "Read web pages" of the permissions page, kept by the engine for deep research
-  require('./permissions').setWebPush((account, web) => appRequest({ apiUrl: apiUrl(), secret: engineSecret(), path: '/api/v1/privacy/web-access/desktop', method: 'PUT', body: { account, ...web }, fetchImpl: engineFetch('Web research permissions for the engine on this PC') }));
+  require('./permissions').setWebPush((account, web) => appRequest({ apiUrl: apiUrl(), secret: engineSecret(), path: '/api/v1/privacy/web-access/desktop', method: 'PUT', body: { account, ...web }, fetchImpl: engineFetch('Web research permissions for the engine on this computer') }));
   guard.attachSession(session.defaultSession, {
     gate: engineGate,
     // a connection to the engine broke: it proves itself again before the next request
     failed: (d) => { if (/ERR_(CONNECTION|SOCKET|EMPTY_RESPONSE|ADDRESS)/.test(String(d.error)) && sameOrigin(onThisPc(d.url), onThisPc(APP_URL))) trust.forget(); }
   });
   applyOffline();
-  updater = createUpdater({ app, dialog, shell, net, autoUpdater, nativeUpdater: macNativeUpdater(() => { isQuitting = true; }, { log: logLine }), getWindow: () => mainWindow, log: logLine, onChange: () => refreshTrayMenu(),
-    onStatus: (s) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('updates:status', s); } });
+  updater = createUpdater({ app, dialog, shell, net, autoUpdater, nativeUpdater: macNativeUpdater(() => { isQuitting = true; }, { log: logLine }), getWindow: () => mainWindow, log: logLine, onChange: () => refreshTrayMenu(), onStatus: (s) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('updates:status', s); } });
   // the page's language and calendar, for dialogs, the tray menu and the browser window (language-ipc.js)
   require('./language-ipc').register({ ipcMain, i18n, userData: () => app.getPath('userData'), fromAppPage,
     ownPage: (event) => Boolean(event.senderFrame && sameOrigin(event.senderFrame.url, APP_URL)),
