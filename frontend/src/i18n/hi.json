@@ -3442,6 +3442,7 @@
   "Home network or internet": "घरेलू नेटवर्क या इंटरनेट",
   "on the internet": "इंटरनेट पर",
   "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "यह कनेक्शन इस कंप्यूटर से बाहर जाता है: यह आपके घर के नेटवर्क के एक डिवाइस से या इंटरनेट पर आपके अपने सर्वर से बात करता है। यह सेटिंग्स › गोपनीयता और अनुमतियाँ में दिखता है।",
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM कभी आपकी ओर से भुगतान नहीं करता। अगर यह कदम भुगतान करता है, कुछ खरीदता है या साइन इन करता है, तो “अनुमति न दें” दबाएँ और यह काम ख़ुद करें।",
   "Translate": "अनुवाद करें",
   "Translation is turned off.": "अनुवाद बंद है।",
   "Translation needs a model that runs on this computer.": "अनुवाद के लिए ऐसा मॉडल चाहिए जो इसी कंप्यूटर पर चलता हो।",

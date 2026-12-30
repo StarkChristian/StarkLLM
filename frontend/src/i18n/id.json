@@ -3442,6 +3442,7 @@
   "Home network or internet": "Jaringan rumah atau internet",
   "on the internet": "di internet",
   "This connection leaves this computer: it talks to a device on your home network or to your own server on the internet. It is listed in Settings › Privacy and permissions.": "Koneksi ini keluar dari komputer ini: koneksi ini berkomunikasi dengan perangkat di jaringan rumah Anda atau dengan server Anda sendiri di internet. Koneksi ini tercantum di Pengaturan › Privasi dan izin.",
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM tidak pernah membayar untuk Anda. Jika langkah ini membayar, membeli, atau masuk ke akun, tekan “Jangan izinkan” dan lakukan sendiri.",
   "Translate": "Terjemahkan",
   "Translation is turned off.": "Terjemahan dimatikan.",
   "Translation needs a model that runs on this computer.": "Terjemahan memerlukan model yang berjalan di komputer ini.",
