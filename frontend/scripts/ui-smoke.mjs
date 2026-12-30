@@ -195,13 +195,25 @@ function inspect({ lang, rtl, english, data }) {
     const side = document.querySelector('#app-nav > aside');
     if (side && shown(side) && side.getBoundingClientRect().left < W / 2) problems.push(['rtl', 'the side bar is on the left']);
   }
-  // 4. buttons on top of each other
+  // 4. buttons on top of each other; only the part that can be seen counts (a card scrolled out of its box is hidden
+  // by the box, not drawn over the next one)
+  const seen = (e) => {
+    const r = e.getBoundingClientRect();
+    let box = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    for (let up = e.parentElement; up && up !== document.documentElement; up = up.parentElement) {
+      const s = getComputedStyle(up);
+      if (!/auto|scroll|hidden|clip/.test(s.overflowX + s.overflowY)) continue;
+      const c = up.getBoundingClientRect();
+      box = { left: Math.max(box.left, c.left), top: Math.max(box.top, c.top), right: Math.min(box.right, c.right), bottom: Math.min(box.bottom, c.bottom) };
+    }
+    return box;
+  };
   const hits = [...root.querySelectorAll('button,a[href],input,select,textarea,[role="button"],[role="switch"],[role="tab"],[role="menuitem"]')].filter(shown);
   for (let i = 0; i < hits.length; i++) {
     for (let j = i + 1; j < hits.length; j++) {
       const a = hits[i]; const b = hits[j];
       if (a.contains(b) || b.contains(a)) continue;
-      const p = a.getBoundingClientRect(); const q = b.getBoundingClientRect();
+      const p = seen(a); const q = seen(b);
       const w = Math.min(p.right, q.right) - Math.max(p.left, q.left); const h = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
       if (w <= 3 || h <= 3) continue;
       // which one is seen at the middle of the shared part: an open menu or list lying over the page is meant
