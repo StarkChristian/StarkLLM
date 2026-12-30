@@ -32,7 +32,7 @@ O **Painel** é a primeira página que você vê. Ele mostra o que precisa da su
 Abaixo disso há três pequenos cartões sobre este computador:
 
 - **Hora do sistema**: o relógio.
-- **Status do sistema**: se o mecanismo do StarkLLM e seus modelos estão prontos.
+- **Status do sistema**: se o mecanismo do StarkLLM e seus modelos estão prontos. Se o mecanismo parar sozinho ou deixar de responder, o app para computador o inicia de novo: a janela mostra **Reiniciando o mecanismo…** e o ponto fica cinza até ele responder. Se três tentativas não resolverem, a janela avisa e oferece **Tentar novamente**.
 - **Indicadores de mercado ao vivo**: preços de ouro, petróleo, moedas e criptomoedas. Isso fica desativado por padrão. Quando você clica em **Ativar cotações em tempo real**, o StarkLLM contata o CoinGecko e o Yahoo Finance para buscar os preços. Clique em **Desativar cotações em tempo real** para parar.
 
 **Chats recentes** lista seus cinco últimos chats. Clique em um para continuá-lo ou clique em **Ver tudo** para abrir a página de chats.

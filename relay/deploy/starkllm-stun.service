@@ -1,0 +1,41 @@
+# The optional STUN responder (stun-server.js) on UDP 3478, installed only with "install.sh --stun". Same sandbox as
+# the relay; unlike the relay it answers everyone, so the firewall (nftables.conf) and the program both limit it.
+[Unit]
+Description=StarkLLM STUN responder (tells a device its public address; logs and stores nothing)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+Environment=STUN_PORT=3478
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /usr/local/lib/starkllm-relay/stun-server.js
+Restart=always
+RestartSec=3
+MemoryMax=256M
+TasksMax=16
+RestrictAddressFamilies=AF_INET AF_INET6
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
