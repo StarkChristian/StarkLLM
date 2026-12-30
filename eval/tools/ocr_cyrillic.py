@@ -4,7 +4,9 @@
 
 Run inside the engine image (its Tesseract and reading files, its own reading path: ocr_service.OcrService.read_image
 with a fixed language list, no vision model). Every page (ruNN = Russian, ukNN = Ukrainian, the exact text beside it
-as .txt) is read with rus+eng, rus+ukr+eng and ukr+eng. Per set and page group (Russian, Ukrainian without uk04,
+as .txt) is read with exactly rus+eng, rus+ukr+eng and ukr+eng (the engine's switch to every installed language of a
+page's script is turned off for these), and once as the engine reads it for a user who chose rus+eng ("auto": a page
+Tesseract takes for Cyrillic is read with every installed Cyrillic language, ocr_service.script_languages). Per set and page group (Russian, Ukrainian without uk04,
 uk04 alone): character error rate (edit distance / characters of the exact text, spaces folded), how many of the
 letters that only one language has came out (ы э ъ ё; і ї є ґ), dates and amounts read exactly, seconds per page
 (median, p90). Question it answers: may a Cyrillic page be read with Ukrainian added (rus+ukr+eng) without Russian
@@ -18,7 +20,7 @@ import sys
 import time
 from pathlib import Path
 
-SETS = ("rus+eng", "rus+ukr+eng", "ukr+eng")
+SETS = ("rus+eng", "rus+ukr+eng", "ukr+eng", "auto rus+eng")
 LETTERS = {"ru": "ыэъё", "uk": "іїєґ"}
 DATE = re.compile(r"\b\d{1,2}\.\d{1,2}\.\d{2,4}\b")
 AMOUNT = re.compile(r"\b\d{1,3}(?:[ \u00a0.]\d{3})*,\d{2}\b")
@@ -101,14 +103,18 @@ def main(argv=None):
     pages = sorted(p for p in Path(a.folder).iterdir() if p.suffix in (".png", ".jpg") and p.with_suffix(".txt").exists())
     rows = []
     for s in SETS:
-        svc = OcrService(s)
-        print("%s: reads with %s" % (s, svc.status().get("languages")), flush=True)
+        svc = OcrService(s.split()[-1])
+        if not s.startswith("auto"):
+            svc.script_languages = lambda script: []  # exactly these languages, whatever the page's script
+        print("%s: reads with %s, installed %s" % (s, svc.status().get("languages"), svc.status().get("installed")),
+              flush=True)
         for p in pages:
             ref = p.with_suffix(".txt").read_text(encoding="utf-8")
             t0 = time.time()
-            text = svc.read_image(Image.open(p)).text
+            result = svc.read_image(Image.open(p))
+            text = result.text
             row = {"set": s, "page": p.name, "group": group(p.name), "seconds": round(time.time() - t0, 2),
-                   **score(ref, text, p.name[:2]), "text": text}
+                   **score(ref, text, p.name[:2]), "text": text, "read_with": result.languages, "script": result.script}
             rows.append(row)
             print("%-12s %-22s CER %5.2f %%  %4.1fs" % (s, p.name, 100 * row["cer"], row["seconds"]), flush=True)
     summ = summary(rows)
