@@ -87,6 +87,16 @@ export const CHECK_MS = 1500;
 export const SHORTEST_MS = 300;
 export const LONGEST_SECONDS = 120;       // the time the engine keeps a recording (dictation.HOLD_SECONDS)
 
+// The microphone may never open (a locked screen, a stuck device): after this long Talk stops waiting and says so.
+// A question of the system about the microphone ends a hold anyway (the window loses the focus).
+export const MIC_START_MS = 10000;
+// let go before the microphone was open (hold mode): after a press this long the microphone was too slow, a shorter
+// one did not mean to speak
+export const MIC_SLOW_MS = 1000;
+
+/** What the panel says when the button is let go before the microphone was open: 'microphone' or 'hold'. */
+export const earlyRelease = (heldMs) => (heldMs >= MIC_SLOW_MS ? 'microphone' : 'hold');
+
 /** The text the panel shows for a step. t: the translation function. */
 export function stepText(step, t, tap = false) {
   switch (step) {
