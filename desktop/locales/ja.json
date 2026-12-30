@@ -463,7 +463,7 @@
   "Download: {package} from {host}": "ダウンロード: {package}（{host} から）",
   "Nothing is downloaded: StarkLLM connects to the address below.": "何もダウンロードされません。StarkLLM は下のアドレスに接続します。",
   "Then the models it needs, from {host}": "続いて、必要なモデルを {host} から",
-  "Download about {download}; about {disk} on this computer": "ダウンロードは約 {download}、このコンピューターで約 {disk}",
+  "Download about {download}; about {disk} on this computer": "ダウンロードは約 {download}、このパソコンで約 {disk}",
   "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "この文書にはテキストが見つかりませんでした。ページはスキャンや画像かもしれません。ファイルを StarkLLM に直接追加してください。StarkLLM なら読み取れます。",
   "This address is on the internet, not in your home network. The program connects to it there, only with https.": "このアドレスはホームネットワークではなくインターネット上にあります。プログラムは https のみでそこに接続します。"
 }
