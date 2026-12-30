@@ -1,15 +1,19 @@
-name: A/A of the scenario run with a trace (CPU)
+name: Second A/A of the scenario run, the model's repeatability (CPU)
 
-# Why two engine starts of the same commit give other scenario answers. The same main (MAIN_REF, eval build) three times
-# in one job: s1 and s2 as the scenario run does it (all letters uploaded at once), seq one letter at a time, each read
-# before the next. eval/tools/scenario_trace.py keeps the index pieces (hashes of text and vector), the dates of the
-# document home (after reading, after a pause, after the questions, after a restart of the engine) and the passages of
-# every answer. Nothing is secret: the engine key is made in the job and thrown away. Only on this eval branch.
+# The first A/A (run 52619406855) found the index bit-identical in every start, the home's dates moved by the date only,
+# and two causes of other answers: the passages of a question asked within 10 minutes of the upload (the uploads of the
+# last 10 minutes count as the letters of the question when the client sends no fresh_document_ids), and other words of
+# the model for the same passages. Here, the same main (MAIN_REF, eval build, the date fixed for the job) three times in
+# one job: s1 and s2 send fresh_document_ids [] as the desktop page does, "phone" sends none as the phone apps do. After
+# the questions, each start asks tax-amount three times, rent-notice, and tax-amount again, each in a new chat: equal
+# words for equal passages, or not. The engine logs at INFO, and its lines of the retrieval plan, the one-letter choice
+# and the no-good-source check are kept. Nothing is secret: the engine key is made in the job and thrown away. Only on
+# this eval branch.
 
 on:
   push:
-    branches: ['eval/lineb-scenarios-aa']
-    paths: ['.github/workflows/eval-aa-scenarios-cpu.yml']
+    branches: ['eval/lineb-scenarios-aa2']
+    paths: ['.github/workflows/eval-aa2-scenarios-cpu.yml']
   workflow_dispatch:
 
 permissions:
@@ -21,11 +25,11 @@ concurrency:
 
 env:
   MAIN_REF: a91f67d6fbf7c165f4c13d83e523d2805e5de1db
-  ARMS: s1 s2 seq
+  ARMS: s1 s2 phone
 
 jobs:
   scenarios:
-    name: scenarios ${{ matrix.model }} part ${{ matrix.part }} A/A s1 s2 seq
+    name: scenarios ${{ matrix.model }} part ${{ matrix.part }} A/A s1 s2 phone
     runs-on: ubuntu-latest
     timeout-minutes: 355
     strategy:
@@ -66,11 +70,15 @@ jobs:
       - name: Arms of part ${{ matrix.part }}, one after the other
         env:
           ARM_OUT: scenario-runs
-          ARM_PATCH: 'true'
+          ENGINE_LOG_GREP: 'error|traceback|warning|Retrieval plan|One letter|No good source'
+          ARM_PATCH: >-
+            printf '\nimport logging as _eval_logging\n_eval_logging.basicConfig(level=_eval_logging.INFO, format="%%(levelname)s:%%(name)s:%%(message)s")\n'
+            >> backend/app/main.py
           ARM_RUN: >-
             cd kit/backend &&
             python3 "$GITHUB_WORKSPACE/eval/tools/scenario_trace.py" --api "$API" --secret "$STARKLLM_EVAL_SECRET" --model "$MODEL"
-            --docs "$GITHUB_WORKSPACE/scenario-docs" --only "$ONLY" $([ "$ARM" = seq ] && echo --sequential)
+            --docs "$GITHUB_WORKSPACE/scenario-docs" --only "$ONLY" $([ "$ARM" = phone ] || echo --no-fresh)
+            --repeat tax-amount,tax-amount,tax-amount,rent-notice,tax-amount
             --out "$GITHUB_WORKSPACE/scenario-runs/$PART_TAG-arm$ARM.json" 2>&1 | tee "$GITHUB_WORKSPACE/scenario-runs/$PART_TAG-arm$ARM.log";
             exit "${PIPESTATUS[0]}"
         run: bash eval/tools/arm_loop.sh "$ARMS"
@@ -78,7 +86,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: aa-scenarios-${{ env.PART_TAG }}
+          name: aa2-scenarios-${{ env.PART_TAG }}
           path: scenario-runs/
           if-no-files-found: ignore
           retention-days: 14

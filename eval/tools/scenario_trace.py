@@ -81,6 +81,10 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--sequential", action="store_true")
     ap.add_argument("--pause", type=int, default=120)
+    ap.add_argument("--no-fresh", action="store_true",
+                    help="send fresh_document_ids: [] as the desktop page does (no upload shown in the chat)")
+    ap.add_argument("--repeat", default="",
+                    help="after the questions, these question ids again, each in a new chat, in this order")
     a = ap.parse_args()
     api = Api(a.api, a.secret)
     report = {"model": a.model, "sequential": a.sequential, "started": time.strftime("%Y-%m-%d %H:%M:%S"),
@@ -109,14 +113,12 @@ def main():
     report["chunks"]["pause"] = dump()
     save()
 
-    only = set(a.only.split(","))
-    chats = {}
-    for q in QUESTIONS:
-        if q["id"] not in only and q.get("after") not in only:
-            continue
+    def ask(q, chat_id):
         body = {"workspace_id": ws_id, "message": q["q"], "stream": False, "model": a.model}
-        if q.get("after") in chats:
-            body["chat_id"] = chats[q["after"]]
+        if chat_id:
+            body["chat_id"] = chat_id
+        if a.no_fresh:
+            body["fresh_document_ids"] = []
         t = time.time()
         try:
             r, retrieved = chat(api, body)
@@ -124,7 +126,6 @@ def main():
         except Exception as e:
             answer, chat_id, retrieved = f"ERROR {e}", None, None
         seconds = round(time.time() - t)
-        chats[q["id"]] = chat_id
         sources, warnings = [], []
         if chat_id:
             msgs = api.call("GET", f"/api/v1/chat/session/{chat_id}").get("messages", [])
@@ -137,10 +138,24 @@ def main():
                 except (ValueError, AttributeError):
                     pass
         failed, notes = check(q, answer, sources, warnings)
-        report["answers"].append({"id": q["id"], "q": q["q"], "answer": answer, "sources": sources, "warnings": warnings,
-                                  "retrieved": retrieved, "seconds": seconds, "ok": not failed, "failed": failed,
-                                  "notes": notes})
         print(f"{'PASS' if not failed else 'FAIL'} {seconds:4}s {q['id']}", flush=True)
+        return ({"id": q["id"], "q": q["q"], "answer": answer, "sources": sources, "warnings": warnings,
+                 "retrieved": retrieved, "seconds": seconds, "at": time.strftime("%H:%M:%S"), "ok": not failed,
+                 "failed": failed, "notes": notes}, chat_id)
+
+    only = set(a.only.split(","))
+    chats = {}
+    for q in QUESTIONS:
+        if q["id"] not in only and q.get("after") not in only:
+            continue
+        row, chats[q["id"]] = ask(q, chats.get(q.get("after")))
+        report["answers"].append(row)
+        save()
+    # the same questions again in new chats: equal answers with equal passages, or not (the model's own repeatability)
+    by_id = {q["id"]: q for q in QUESTIONS}
+    report["repeat"] = []
+    for qid in [x for x in a.repeat.split(",") if x in by_id]:
+        report["repeat"].append(ask(by_id[qid], None)[0])
         save()
 
     report["home"]["questions"] = home(api)

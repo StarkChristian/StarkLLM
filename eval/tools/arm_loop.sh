@@ -15,11 +15,18 @@
 #              out another ref into it) and may write extra engine settings (NAME=value lines) to "$ARM_ENV_FILE"
 #   ARM_RUN    shell command run per arm with $ARM, $API and $STARKLLM_EVAL_SECRET set
 #   ARM_OUT    folder for cpu-<arm>.txt and engine-<arm>.log (default eval-runs)
+#   ENGINE_LOG_GREP  the lines of the engine's log kept in engine-<arm>.log (grep -E, case ignored; default
+#              error|traceback|warning)
+#   EVAL_TODAY the engine's date, YYYY-MM-DD (default: the UTC date when this loop starts). Every arm's engine starts
+#              its clock at 00:05 of that day (libfaketime in the container only), so all arms see the same "today"
+#              in the home's dates and the chat's "Today is", also when the run goes past midnight. "off": the real
+#              clock.
 # Every arm runs even when an earlier one failed; the exit code is 1 if any arm failed.
 set -u
 arms=${1:?usage: arm_loop.sh "A B C"}
 : "${MAIN_REF:?}" "${MODEL:?}" "${ARM_PATCH:?}" "${ARM_RUN:?}"
 out=${ARM_OUT:-eval-runs}
+today=${EVAL_TODAY:-$(date -u +%F)}
 mkdir -p "$out"
 export API=http://127.0.0.1:8000
 failed=""
@@ -35,16 +42,24 @@ for ARM in $arms; do
   [ "$ok" = 1 ] && { bash -c "$ARM_PATCH" || ok=0; }
   [ "$ok" = 1 ] && git diff --stat "$MAIN_REF" -- backend
   [ "$ok" = 1 ] && { docker build -q -t "starkllm-backend:eval-$ARM" ./backend >/dev/null || ok=0; }
+  clock=()
+  if [ "$ok" = 1 ] && [ "$today" != off ]; then
+    printf 'FROM starkllm-backend:eval-%s\nRUN apt-get update -qq && apt-get install -y -qq --no-install-recommends faketime >/dev/null && rm -rf /var/lib/apt/lists/*\n' "$ARM" \
+      | docker build -q -t "starkllm-backend:eval-$ARM" - >/dev/null || ok=0
+    clock=(-e LD_PRELOAD=/usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1 -e "FAKETIME=@$today 00:05:00"
+           -e FAKETIME_DONT_FAKE_MONOTONIC=1)
+  fi
   if [ "$ok" = 1 ]; then
     key=$(openssl rand -hex 32)
     echo "::add-mask::$key"
     docker run -d --name engine --network host --env-file "$ARM_ENV_FILE" \
       -e SECRET_KEY="$key" -e OLLAMA_BASE_URL=http://127.0.0.1:11434 -e STARKLLM_EVAL_BUILD=1 \
-      -e DEFAULT_TEXT_MODEL="$MODEL" "starkllm-backend:eval-$ARM" >/dev/null || ok=0
+      -e DEFAULT_TEXT_MODEL="$MODEL" "${clock[@]}" "starkllm-backend:eval-$ARM" >/dev/null || ok=0
+    [ "$ok" = 1 ] && [ "$today" != off ] && echo "engine clock: $(docker exec engine date -u +%F 2>/dev/null) (asked $today)"
     for _ in $(seq 120); do curl -fs "$API/health" >/dev/null && break; sleep 3; done
     curl -fs "$API/health" >/dev/null || ok=0
     [ "$ok" = 1 ] && { STARKLLM_EVAL_SECRET="$key" bash -c "$ARM_RUN" || ok=0; }
-    docker logs engine 2>&1 | grep -iE "error|traceback|warning" | tail -n 200 > "$out/engine-$ARM.log" || true
+    docker logs engine 2>&1 | grep -iE "${ENGINE_LOG_GREP:-error|traceback|warning}" | tail -n 2000 > "$out/engine-$ARM.log" || true
     docker rm -f engine >/dev/null 2>&1 || true
   fi
   [ "$ok" = 1 ] || failed="$failed $ARM"
