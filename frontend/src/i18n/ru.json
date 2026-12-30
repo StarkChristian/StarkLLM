@@ -1868,6 +1868,7 @@
   "This answer is still being written.": "Этот ответ еще пишется.",
   "StarkLLM is writing the answer…": "StarkLLM пишет ответ…",
   "The model is loading…": "Модель загружается…",
+  "The model is loading… ({minutes} min so far)": "Модель загружается… (уже {minutes} мин)",
   "Starting Ollama (the local AI runtime)…": "Запуск Ollama (локальной среды для моделей ИИ)…",
   "Answer: {answer}": "Ответ: {answer}",
   "To the newest": "К последнему",

@@ -1867,6 +1867,7 @@
   "This answer is still being written.": "Jawaban ini masih ditulis.",
   "StarkLLM is writing the answer…": "StarkLLM sedang menulis jawaban…",
   "The model is loading…": "Model sedang dimuat…",
+  "The model is loading… ({minutes} min so far)": "Model sedang dimuat… (sudah {minutes} menit)",
   "Starting Ollama (the local AI runtime)…": "Memulai Ollama (runtime AI lokal)…",
   "Answer: {answer}": "Jawaban: {answer}",
   "To the newest": "Ke yang terbaru",

@@ -1867,6 +1867,7 @@
   "This answer is still being written.": "यह जवाब अभी लिखा जा रहा है।",
   "StarkLLM is writing the answer…": "StarkLLM जवाब लिख रहा है…",
   "The model is loading…": "मॉडल लोड हो रहा है…",
+  "The model is loading… ({minutes} min so far)": "मॉडल लोड हो रहा है… ({minutes} मिनट से)",
   "Starting Ollama (the local AI runtime)…": "Ollama (लोकल AI रनटाइम) शुरू हो रहा है…",
   "Answer: {answer}": "जवाब: {answer}",
   "To the newest": "सबसे नए पर जाएँ",
