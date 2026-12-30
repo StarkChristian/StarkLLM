@@ -9,7 +9,10 @@ birth date and address belong only in the boxes about the user. `about` tells th
 3. The technical name of the box names another person ("Vorname-Partner", "Name-and-Person", "HHM3"), or the text
    printed right around it opens a section about others ("Angaben zu den Kindern"): another person.
 4. The whole form is about a child (the "Anlage Kind" of the Familienkasse): another person.
-5. Else: the user.
+5. Else: the user. But a form asks for the user's own name, birth and address once: a later box of the same kind
+   that does not say it is the applicant's ("Familienname" in a table of the household's income, "Anschrift" of a
+   third person who pays, the flat one moves into) is not sure (`says_self`, used by pdf_form_fill.proposals), so it
+   counts as another person's.
 
 When it is not sure, a box counts as another person's: then no value is proposed and the user types it, which is
 safer than the user's own data in the wrong box.
@@ -155,8 +158,15 @@ def names_a_person(text: str) -> bool:
     return bool(_SELF_RE.search(words) or _OTHER_RE.search(words) or _BOX_OTHER_RE.search(words))
 
 
-def about(field: Dict, about_child: bool = False) -> str:
-    """"self" when the box is about the user, "other" when it is about another person (or it is not sure)."""
+def says_self(field: Dict) -> bool:
+    """True when the words of the box name the person who applies ("Vorname der antragstellenden Person")."""
+    return bool(_SELF_RE.search(_words(f"{field.get('tooltip') or ''} / {field.get('printed') or field.get('label') or ''}")))
+
+
+def about(field: Dict, about_child: bool = False, headings: bool = True) -> str:
+    """"self" when the box is about the user, "other" when it is about another person (or it is not sure).
+    headings=False: short lines near the box do not count (an IBAN box next to the choice "Kontoinhaber:
+    Haushaltsmitglied / Antragsteller" is about the account, whose it is the choice says)."""
     words = _words(f"{field.get('tooltip') or ''} / {field.get('printed') or field.get('label') or ''}")
     if _OTHER_RE.search(words) or _BOX_OTHER_RE.search(words) or _PERSON.search(words):   # "des 2. Antragstellers"
         return "other"
@@ -166,6 +176,6 @@ def about(field: Dict, about_child: bool = False) -> str:
     if row and int(row.group(1)) >= 2:
         return "other"
     near = _words(field.get("near"))
-    if _NAME_OTHER.search(_name_words(field.get("name"))) or _SECTION_OTHER.search(near) or _other_heading(near):
+    if _NAME_OTHER.search(_name_words(field.get("name"))) or _SECTION_OTHER.search(near) or (headings and _other_heading(near)):
         return "other"
     return "other" if about_child else "self"

@@ -89,6 +89,9 @@
   animation: fadeIn 0.25s ease-out;
 }
 
+/* Persian and Arabic: the monospace font has no Arabic letters, the browser would fall back to a thin one */
+:global([dir="rtl"]) .speedBadge { font-family: inherit; }
+
 .speedZap {
   color: #f59e0b;
 }

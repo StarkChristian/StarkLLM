@@ -48,6 +48,7 @@ Im Eingabefeld:
 - `Enter`: die Nachricht senden
 - `Shift+Enter` oder `Ctrl+Enter`: eine neue Zeile beginnen
 - `Ctrl+Z`: Eingabe rückgängig machen
+- `Ctrl+Shift+Space`: **Sprechen** öffnen; ist es offen, geht der Fokus zurück auf seine Taste
 
 In **Überall suchen…**:
 

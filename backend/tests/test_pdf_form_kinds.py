@@ -7,14 +7,14 @@ import pytest
 from app.services import pdf_form_fill, pdf_form_kinds
 from pdf_form_samples import form
 
-FIELDS = [{"id": "a", "kind": "text", "printed": "Straße und Hausnummer"},
+FIELDS = [{"id": "a", "kind": "text", "printed": "Vorname"},
           {"id": "b", "kind": "text", "printed": "Anschrift der Wohnung, für die Sie den Antrag stellen"},
           {"id": "c", "kind": "text", "tooltip": "Erreichbar tagsüber unter"},
           {"id": "d", "kind": "text", "printed": "Betrag in Euro"},
           {"id": "e", "kind": "text", "name": "Text17"},
           {"id": "f", "kind": "check", "printed": "ledig"}]
 MEMORIES = [{"id": "m1", "content": "Meine Straße: Lindenweg 7"}, {"id": "m2", "content": "Mein Telefon: 0221 123456"},
-            {"id": "m3", "content": "Meine IBAN: DE02120300000000202051"}]
+            {"id": "m3", "content": "Meine IBAN: DE02120300000000202051"}, {"id": "m4", "content": "Mein Vorname: Erika"}]
 
 
 def _lines(guessed=None):
@@ -30,14 +30,18 @@ def test_only_unknown_boxes_with_some_text_are_asked_and_the_answer_is_used_with
     guessed = pdf_form_kinds.guess(FIELDS, list(_lines().values()), ask)
     data = asked[0][1]["content"]
     assert "Anschrift der Wohnung" in data and "Erreichbar" in data and "Betrag" in data
-    assert "Straße und Hausnummer" not in data, "the rules know it"
+    assert "Vorname" not in data, "the rules know it"
     assert "Text17" not in data, "a box that shows no text is not asked"
     assert guessed == {"b": "street", "c": "phone"}
     lines = _lines(guessed)
     assert lines["b"]["value"] == "Lindenweg 7" and lines["b"]["guessed"] and lines["b"]["check"]
     assert lines["c"]["value"] == "0221 123456" and lines["c"]["check"]
-    assert lines["a"]["value"] == "Lindenweg 7" and not lines["a"]["check"] and not lines["a"]["guessed"]
+    assert lines["a"]["value"] == "Erika" and not lines["a"]["check"] and not lines["a"]["guessed"]
     assert lines["d"]["kind"] is None and lines["d"]["value"] is None
+    # after a street the rules know, a second (guessed) street is not sure: nothing (pdf_form_person, 5.)
+    known = [{"id": "s", "kind": "text", "printed": "Straße und Hausnummer"}] + FIELDS
+    again = {p["id"]: p for p in pdf_form_fill.proposals(known, MEMORIES, guessed)}
+    assert again["s"]["value"] == "Lindenweg 7" and again["b"]["value"] is None and again["b"]["asked_again"]
 
 
 def test_the_model_cannot_name_a_personal_number_an_unknown_kind_or_another_box():
