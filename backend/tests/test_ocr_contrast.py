@@ -28,9 +28,10 @@ def _letter():
 def test_little_print_keeps_the_paper_light():
     slip = _receipt()
     assert ocr_contrast.print_share(slip) < ocr_contrast.CUT
-    old = ImageOps.autocontrast(slip, cutoff=1)
-    assert old.getpixel((400, 160)) < 60          # the old cut turned the slip's paper black, like its print
-    new = ocr_contrast.stretch(slip)
+    old = ocr_contrast.stretch(slip)              # the usual stretch is the 1% cut, as always
+    assert old.getpixel((400, 160)) < 60          # it turns the slip's paper black, like its print
+    assert ImageChops.difference(old, ImageOps.autocontrast(slip, cutoff=1)).getbbox() is None
+    new = ocr_contrast.stretch(slip, gentle=True)
     assert new.getpixel((400, 160)) > 200         # paper stays paper
     assert new.getpixel((300, 181)) < 40          # print stays print
 
@@ -38,12 +39,12 @@ def test_little_print_keeps_the_paper_light():
 def test_pages_with_more_print_are_stretched_as_before():
     letter = _letter()
     assert ocr_contrast.print_share(letter) >= ocr_contrast.CUT
-    same = ImageChops.difference(ocr_contrast.stretch(letter), ImageOps.autocontrast(letter, cutoff=1))
+    same = ImageChops.difference(ocr_contrast.stretch(letter, gentle=True), ImageOps.autocontrast(letter, cutoff=1))
     assert same.getbbox() is None
 
 
 def test_prepare_uses_the_contrast_step():
-    out = ocr_service.OcrService().prepare(_receipt().convert("RGB"))
+    out = ocr_service.OcrService().prepare(_receipt().convert("RGB"), gentle=True)
     assert out.mode == "L"
     assert max(out.size) >= ocr_service.MIN_LONG_SIDE
     scale = out.height / 1754
@@ -53,7 +54,7 @@ def test_prepare_uses_the_contrast_step():
 def test_blank_and_black_pictures_do_not_fail():
     for colour in (0, 128, 255):
         img = Image.new("L", (300, 400), colour)
-        assert ocr_contrast.stretch(img).size == img.size
+        assert ocr_contrast.stretch(img, gentle=True).size == img.size
 
 
 def test_blurred_print_is_stretched_as_before():
@@ -66,5 +67,47 @@ def test_blurred_print_is_stretched_as_before():
         d.rectangle((250, y, 250 + 300, y + 1), fill=60)          # its core
     assert ocr_contrast.print_share(page) < ocr_contrast.CUT
     assert not ocr_contrast.cut_on_paper(page)
-    same = ImageChops.difference(ocr_contrast.stretch(page), ImageOps.autocontrast(page, cutoff=1))
+    same = ImageChops.difference(ocr_contrast.stretch(page, gentle=True), ImageOps.autocontrast(page, cutoff=1))
     assert same.getbbox() is None
+
+
+class _Reader(ocr_service.OcrService):
+    """The service with Tesseract replaced: the first reading gives `first`, the gentle one `gentle`."""
+    def __init__(self, first, gentle):
+        super().__init__()
+        self.texts, self.calls = {False: first, True: gentle}, []
+
+    @property
+    def available(self):
+        return True
+
+    def status(self):
+        return {"available": True, "languages": ["eng"], "installed": ["eng"]}
+
+    def read_image(self, img, gentle=False):
+        self.calls.append(gentle)
+        return ocr_service.OcrResult(text=self.texts[gentle], confidence=90.0, languages=["eng"])
+
+    def _describe(self, img, prompt):
+        return ""
+
+
+WORDS = "Total amount due 12.40 EUR paid by card thank you for your visit " * 3
+
+
+def test_a_page_read_today_is_read_once_and_as_before():
+    reader = _Reader(first=WORDS, gentle="other words entirely")
+    page = reader._text_of_frame(_receipt(), 1, "slip")
+    assert reader.calls == [False] and page.text == WORDS
+
+
+def test_the_gentle_stretch_reads_again_only_a_page_with_little_print_that_gave_nothing():
+    reader = _Reader(first="", gentle=WORDS)
+    page = reader._text_of_frame(_receipt(), 1, "slip")
+    assert reader.calls == [False, True] and page.text == WORDS
+    letter = _Reader(first="", gentle=WORDS)
+    assert letter._text_of_frame(_letter(), 1, "letter") is None     # more print: the cut never reaches the paper
+    assert letter.calls == [False]
+    nothing = _Reader(first="", gentle="")
+    assert nothing._text_of_frame(_receipt(), 1, "slip") is None     # neither reading helps: as before
+    assert nothing.calls == [False, True]

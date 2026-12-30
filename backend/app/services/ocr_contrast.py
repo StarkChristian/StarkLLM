@@ -2,12 +2,14 @@
 
 The darkest and the lightest 1% of the pixels are cut off before the grey levels are stretched, so that a few specks do
 not decide the range. On a page with very little print, such as a till receipt or a short note scanned alone on a flatbed
-scanner, the print covers less than 1% of the picture: the darkest 1% is then the paper itself, and the cut would turn
-the whole slip black, print included, so that Tesseract finds no text at all. There the dark cut-off shrinks to half the
-share of the print, which always stays inside the print. Only where the 1% level lies close to the paper (at least
-NEAR_PAPER of the way from the darkest print to the paper) does this happen: where it lies halfway, the cut still
-falls on blurred or thin print and helps (hard blur, handwritten forms; measured on 694 pictures, 26 Dec 2026).
-Pages with more print are stretched exactly as before.
+scanner, the print covers less than 1% of the picture: the darkest 1% is then the paper itself, and the cut turns the
+whole slip black, print included, so that Tesseract finds no text at all. For such a page a gentler stretch exists: the
+dark cut-off shrinks to half the share of the print, which always stays inside the print. Only where the 1% level lies
+close to the paper (at least NEAR_PAPER of the way from the darkest print to the paper) can this happen: where it lies
+halfway, the cut still falls on blurred or thin print and helps (hard blur, handwritten forms).
+
+The gentle stretch is used only for a second reading, when the first one (stretched as always) gave no usable text
+(ocr_service._text_of_frame): a page read today is read exactly as before (measured on 694 pictures, 30 Dec 2026).
 """
 from PIL import Image, ImageOps
 
@@ -45,8 +47,8 @@ def cut_on_paper(img: Image.Image) -> bool:
     return print_share(img) < CUT and cut - darkest >= NEAR_PAPER * (paper - darkest) and paper > darkest
 
 
-def stretch(img: Image.Image) -> Image.Image:
-    """The grey picture with stretched contrast (see the module text)."""
-    if not cut_on_paper(img):
+def stretch(img: Image.Image, gentle: bool = False) -> Image.Image:
+    """The grey picture with stretched contrast; `gentle` keeps the paper light on a page where the cut would reach it."""
+    if not (gentle and cut_on_paper(img)):
         return ImageOps.autocontrast(img, cutoff=CUT)
     return ImageOps.autocontrast(img, cutoff=(print_share(img) / 2, CUT))
