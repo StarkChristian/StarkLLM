@@ -3481,5 +3481,8 @@
   "Shall I read the rest?": "Perlu saya bacakan sisanya?",
   "Read the rest": "Bacakan sisanya",
   "Scanner": "Pemindai",
-  "Search for scanners": "Cari pemindai"
+  "Search for scanners": "Cari pemindai",
+  "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "Periksa atau persingkat teksnya. Teks ini disimpan di memori ruang kerja ini, dan Anda dapat mengubah atau menghapusnya di sana kapan saja.",
+  "Memory is off in this workspace: no answer uses this fact until you turn it on.": "Memori nonaktif di ruang kerja ini: tidak ada jawaban yang menggunakan fakta ini sampai Anda mengaktifkannya.",
+  "Also turn on memory in this workspace": "Aktifkan juga memori di ruang kerja ini"
 }

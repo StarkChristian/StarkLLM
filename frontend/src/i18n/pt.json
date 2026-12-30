@@ -3481,5 +3481,8 @@
   "Shall I read the rest?": "Quer que eu leia o resto?",
   "Read the rest": "Ler o resto",
   "Scanner": "Scanner",
-  "Search for scanners": "Busca de scanners"
+  "Search for scanners": "Busca de scanners",
+  "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "Confira ou encurte o texto. Ele fica guardado na memória deste espaço de trabalho, e você pode alterá-lo ou excluí-lo lá a qualquer momento.",
+  "Memory is off in this workspace: no answer uses this fact until you turn it on.": "A memória está desligada neste espaço de trabalho: nenhuma resposta usa este fato até você ligá-la.",
+  "Also turn on memory in this workspace": "Ligar também a memória neste espaço de trabalho"
 }
