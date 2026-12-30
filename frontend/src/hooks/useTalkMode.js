@@ -1,26 +1,39 @@
 import { useEffect, useRef, useState } from 'react';
 import { language, t } from '../i18n';
 import { microphoneProblem, outcome, recordingFile } from '../utils/dictation';
-import { listVoices, localVoice, pickVoice, spokenText, textLanguage, UNKNOWN } from '../utils/speech';
+import { listVoices, localVoice, pickVoice, speechParts, spokenText, textLanguage, UNKNOWN } from '../utils/speech';
 import { partsOf, playParts } from '../utils/playParts';
-import { LONGEST_SECONDS, SHORTEST_MS, answerAfter, nextTurn, noAnswerYet, questionAt, quietSince, sameConversation, saveTalkSettings, talkSettings } from '../utils/voiceTurn';
-import { createDetector, createSilence, echoCancels, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
-import { freshNotice, noticeDue, noticeSaid, talked, wentAway } from '../utils/aiNotice';
+import { firstPart, wordsOf } from '../utils/readRest';
+import { CHECK_MS, LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, noAnswerYet, questionAt, quietSince, sameConversation, saveTalkSettings, talkSettings, turnsOffered } from '../utils/voiceTurn';
+import { cancelAllEcho, createDetector, createSilence, echoCancels, interruptsVoice, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
+import { PLACE_WAIT_MS, answerMadeOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, toolsOn, wentAway } from '../utils/aiNotice';
 import { createEchoDetector, createReference, wavEnvelope } from '../utils/voiceEcho';
+import { mcpBridge } from '../utils/mcpBridge';
+import { currentCloudHost, currentProvider } from '../utils/cloud';
+import { setAnswerReader } from '../utils/announce';
+import useLiveDictation from './useLiveDictation';
 
 // Talk mode (components/TalkPanel.jsx, docs/design/live-voice.md): hold to speak, the words are written down on this
 // PC (/voice/transcribe, the dictation of the message box) and sent as a message; the answer is read aloud while it is
 // written, by StarkLLM's voice for its language, else the computer's voice, else it stays text. Pressing again while
 // the answer is spoken stops it and listens; with "Interrupt by speaking" talking over the voice does the same, and the
 // turn then ends after a pause. Nothing of the recording is kept: the engine drops it after /voice/done.
-// A session starts with "You are talking to a computer program (AI), not a person. Your voice stays on this computer." (utils/aiNotice.js), written in the panel
-// and spoken when answers are read aloud; it is said again after a long pause or a time in the background.
-export default function useTalkMode({ token, workspaceId, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast }) {
+// A session starts with the spoken "Hello, this is StarkLLM. I am an AI voice, not a person. ..." and the written
+// "You are talking to a computer program (AI). ..." (utils/aiNotice.js); after a long pause or a time in the background
+// "This is still StarkLLM, a computer program." is said and written, and also after half an hour of unbroken talk.
+// No setting turns this off.
+// With "Show the words while I speak" on, the words appear while the button is held (hooks/useLiveDictation.js, the
+// same microphone); they are only a preview: what is sent is the text written down once the button is let go.
+export default function useTalkMode({ token, workspaceId, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast, cloudModel = false, reach = {} }) {
   const [step, setStep] = useState('idle');
   const [settings, setSettings] = useState(talkSettings);
   const [heard, setHeard] = useState('');
   const [note, setNote] = useState('');
+  // a long answer read up to a point (utils/readRest.js): { base, question, before, from }, or null
+  const [rest, setRest] = useState(null);
   const [engines, setEngines] = useState(null);
+  const [turns, setTurns] = useState(false);      // the engine can say where a turn ends (GET /voice/live)
+  const [pauseLost, setPauseLost] = useState(false);  // this turn's live session could not start or ended early
   const [announcing, setAnnouncing] = useState(false);
   const [noticeShown, setNoticeShown] = useState(false);
   const notice = useRef(freshNotice(Date.now()));
@@ -37,20 +50,52 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const speaking = useRef(null);     // AbortController of the answer being read
   const audio = useRef(null);
   const shown = useRef({});
+  const checked = useRef(null);      // { text, timer } of the text shown before it is sent
+  const liveText = useLiveDictation({ token, workspaceId });
   // while the voice plays: the microphone's loudness only, never a recording (utils/voiceLevel.js)
   const monitor = useRef(null);    // { stream, context, timer, start, detector, echo, silence }
   // how loud StarkLLM's voice is at each moment, while it reads (utils/voiceEcho.js); null for the computer's voice
   const reference = useRef(null);
   const [micOn, setMicOn] = useState(false);   // the panel shows "Microphone on" exactly while the monitor holds it open
-  shown.current = { messages, isGenerating, settings };
+  const systemVoice = useRef(false);   // the answer is read by the system's voice (speechSynthesis), not StarkLLM's own
+  const echoMode = useRef(null);       // the echo cancellation the microphone had last time: 'all', 'page' or 'none'
+  const [notOver, setNotOver] = useState(false);   // speaking does not interrupt the voice that plays now
+  const [tools, setTools] = useState(false);   // tools of other apps (MCP servers, n8n) are on: a question can reach them
+  const reachAll = { ...reach, tools };
+  shown.current = { messages, isGenerating, settings, cloudModel, turns, reach: reachAll };
   const auth = token ? { Authorization: `Bearer ${token}` } : {};
   const synth = typeof window === 'undefined' ? null : window.speechSynthesis;
 
   const go = (event) => {
-    const [next, action] = nextTurn(stepRef.current, event, shown.current.settings.tap);
+    const was = stepRef.current;
+    const [next, action] = nextTurn(was, event, shown.current.settings.tap);
     stepRef.current = next;
     setStep(next);
+    // the text shown before sending is dropped by any way out of the check but sending (Esc, Cancel, closing,
+    // another chat, speaking again)
+    if (was === 'checking' && next !== 'checking' && action !== 'send') dropChecked(event === 'cancel');
     return action;
+  };
+  const dropChecked = (cancelled) => {
+    if (checked.current) clearTimeout(checked.current.timer);
+    checked.current = null;
+    if (cancelled) { setHeard(''); setNote(t('Not sent.')); }
+  };
+  // the text was shown long enough, or "Send" was pressed
+  const sendChecked = () => {
+    const pending = checked.current;
+    if (!pending || stepRef.current !== 'checking') return;
+    clearTimeout(pending.timer);
+    checked.current = null;
+    if (shown.current.isGenerating) {      // one answer at a time in a chat: the question would not be taken
+      setNote(t('An answer is still being written. Ask again when it is finished.'));
+      go('empty');
+      return;
+    }
+    if (go('send') !== 'send') return;
+    const base = (shown.current.messages || []).length;
+    onSendMessage(pending.text);
+    speakAnswer(base, pending.text);
   };
 
   const stopMonitor = () => {
@@ -63,6 +108,9 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     if (!m.handedOver) m.stream.getTracks().forEach((track) => track.stop());
   };
   const startMonitor = async (gone) => {
+    const over = (echo) => interruptsVoice(shown.current.settings, echo, systemVoice.current);
+    // known from last time: the microphone would hear the system voice, so it is not opened at all
+    if (echoMode.current && !over(echoMode.current)) { setNotOver(true); return; }
     let media;
     try {
       media = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
@@ -70,6 +118,13 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       return;       // no microphone now: interrupting by key still works
     }
     if (gone()) { media.getTracks().forEach((track) => track.stop()); return; }
+    const [track] = media.getAudioTracks();
+    echoMode.current = track ? await cancelAllEcho(track) : 'none';
+    if (gone() || !over(echoMode.current)) {
+      media.getTracks().forEach((track) => track.stop());
+      if (!gone()) setNotOver(true);
+      return;
+    }
     let context;
     let analyser;
     try {
@@ -102,6 +157,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   };
   const closeMicrophone = () => {
     stopMonitor();
+    liveText.stop();     // the words heard so far stay shown until the written-down text replaces them
     if (limit.current) { clearTimeout(limit.current); limit.current = null; }
     stream.current?.getTracks().forEach((track) => track.stop());
     stream.current = null;
@@ -120,19 +176,22 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     recorder.current = null;
     if (r && r.state !== 'inactive') { r.onstop = null; try { r.stop(); } catch { /* stopped */ } }
     closeMicrophone();
+    liveText.clear();
   };
   const interrupt = () => {
     silence();
     if (shown.current.isGenerating) onStopGeneration?.();
   };
-  useEffect(() => () => { discard(); silence(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { dropChecked(false); discard(); silence(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // another chat: nothing goes on in the one that was left (a new chat getting its id with the answer is not another)
   const lastChat = useRef(chatId);
   useEffect(() => {
     const before = lastChat.current;
     lastChat.current = chatId;
     if (sameConversation(before, chatId, speaking.current)) return;
+    dropChecked(false);   // a text shown before sending never goes to the other chat
     discard(); silence(); stepRef.current = 'idle'; setStep('idle');
+    setRest(null);
   }, [chatId]); // eslint-disable-line react-hooks/exhaustive-deps
   // the window is left while the button is held: the letting go would never arrive
   useEffect(() => {
@@ -159,11 +218,28 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   })[result] || t('The text could not be written down. Please try again.');
 
   // the panel opens: the speech model is loaded now, and the engines for the user's languages are looked up
+  // whether tools of other apps are on: App.jsx sends them with every question (with Ollama), so the notice names them
+  const lookTools = () => {
+    const bridge = mcpBridge();
+    if (!bridge || currentProvider() !== 'ollama') { setTools(false); return; }
+    Promise.resolve(bridge.enabledTools({ model: '' })).then((answer) => setTools(toolsOn(answer))).catch(() => setTools(false));
+  };
+
   const opened = () => {
+    lookTools();
     const query = `ui_language=${encodeURIComponent(language())}`;
     fetch(`/api/v1/voice/prepare?${query}`, { method: 'POST', headers: auth }).catch(() => {});
     fetch(`/api/v1/voice/engines?${query}`, { headers: auth })
       .then((r) => (r.ok ? r.json() : null)).then((found) => setEngines(found)).catch(() => {});
+    fetch('/api/v1/voice/live', { headers: auth })
+      .then((r) => (r.ok ? r.json() : null)).then((answer) => setTurns(turnsOffered(answer))).catch(() => setTurns(false));
+    // answers read aloud: StarkLLM's voice for the language is loaded now, so the first sentence is heard sooner
+    if (shown.current.settings.voice) {
+      fetch('/api/v1/voice/speak/prepare', {
+        method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: '', language: language() }),
+      }).catch(() => {});
+    }
     if (noticeDue(notice.current, Date.now())) sayNotice();
   };
 
@@ -215,13 +291,26 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       }),
   });
 
-  // "You are talking to a computer program (AI), not a person. Your voice stays on this computer.": always written in the panel, spoken when answers are read
-  // aloud; with no voice for the language the sentence stays written and a short note says why it is not heard
+  // the AI notice (EU AI Act Art. 50(1)): always written in the panel; spoken whenever StarkLLM speaks in this
+  // session (answers read aloud); with no voice for the language it stays written and a short note says why
   const sayNotice = async () => {
+    const kind = noticeKind(notice.current);
     notice.current = noticeSaid(notice.current, Date.now());
-    setNoticeShown(true);
+    setNoticeShown(kind);
     if (!shown.current.settings.voice) return;
-    const text = t('You are talking to a computer program (AI), not a person. Your voice stays on this computer.');
+    // the engine says where the chat's model runs a moment after the app opens: the sentence waits for it (not longer
+    // than PLACE_WAIT_MS; still not said, the model counts as maybe online)
+    const mine = closings.current;
+    for (let waited = 0; shown.current.reach.placePending && waited < PLACE_WAIT_MS; waited += 100) {
+      await new Promise((done) => { setTimeout(done, 100); });
+    }
+    if (closings.current !== mine) return;                          // closed or cancelled meanwhile
+    // "I run on your computer" only when the answer is made here; with an online provider it says where answers come from
+    const online = answerMadeOnline({ cloudHost: currentCloudHost(), cloudModel: shown.current.cloudModel, ...shown.current.reach });
+    const start = online
+      ? t('Hello, this is StarkLLM. I am an AI voice, not a person. My answers come from an online AI service.')
+      : t('Hello, this is StarkLLM. I am an AI voice, not a person. I run on your computer.');
+    const text = kind === 'start' ? start : t('This is still StarkLLM, a computer program.');
     const stopped = new AbortController();
     speaking.current = stopped;
     setAnnouncing(true);
@@ -240,14 +329,15 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     }
   };
 
-  const speakAnswer = async (base, question) => {
+  // from: the part to begin with (the rest of a long answer); earlier: the chat before that answer's question was sent
+  const speakAnswer = async (base, question, from = 0, earlier = null) => {
     const stopped = new AbortController();
     speaking.current = stopped;
     // the question shows in the chat a moment after it is sent; once it was there and is gone, another chat was
     // opened before the answer came, and that chat's messages are not the answer to this question
     let seen = false;
     const before = new Set(shown.current.messages || []);   // the chat before the send: not the new question
-    const at = () => questionAt(shown.current.messages, base, question, before);
+    const at = () => questionAt(shown.current.messages, base, question, earlier || before);
     const here = () => { const asked = at() >= 0; seen = seen || asked; return asked; };
     const reply = () => answerAfter(shown.current.messages, at() + 1);   // the answer after the question's own place
     const left = () => !here() && seen;
@@ -257,7 +347,12 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       // until the answer is there, it counts as still being written
       return { content: answer ? answer.content : '', writing: !answer || Boolean(shown.current.isGenerating) };
     };
-    const partAt = partsOf(latest, stopped.signal);
+    // the words still to read from part n on, as far as the answer is written, and whether more is coming
+    const restOf = (n) => {
+      const { content, writing } = latest();
+      return { words: wordsOf(speechParts(spokenText(content)).slice(n).join(' ')), writing };
+    };
+    const { at: partAt, stop } = firstPart(partsOf(latest, stopped.signal), from, restOf);
     const done = () => {
       notice.current = talked(notice.current, Date.now());
       if (speaking.current === stopped) { speaking.current = null; go('finished'); }
@@ -287,16 +382,40 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
         done();
         return;
       }
+      systemVoice.current = !voice;
       reference.current = voice ? createReference() : null;
       go('speaks');
       const { make, play } = players(voice, own, code);
       await playParts(partAt, make, play, stopped.signal);
+      if (stop.at != null && !stopped.signal.aborted) await offerRest({ base, question, before: earlier || before, from: stop.at }, stopped.signal);
       done();
-    } catch (error) {
+    } catch {
       if (stopped.signal.aborted) return;
       done();
-      toast?.error(t('Failed to play audio: ') + error.message);
+      toast?.error(t('The answer could not be read aloud.'));     // the browser's own message is technical English
     }
+  };
+
+  // a long answer stopped after its first part: the voice asks, the panel offers "Read the rest"
+  const offerRest = async (offer, signal) => {
+    const ask = t('Shall I read the rest?');
+    setRest(offer);
+    setNote(ask);
+    try {
+      const { voice, own, code } = await voiceFor(ask);
+      if (signal.aborted || (!voice && !own)) return;
+      const { make, play } = players(voice, own, code);
+      await play(await make(ask, signal), signal);
+    } catch { /* the question stays written in the panel */ }
+  };
+  const readRest = () => {
+    if (!rest || stepRef.current !== 'idle') return;
+    const { base, question, before, from } = rest;
+    setRest(null);
+    setNote('');
+    silence();
+    go('rest');
+    speakAnswer(base, question, from, before);
   };
 
   const writeDown = async (blob) => {
@@ -313,6 +432,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       const body = await response.json().catch(() => null);
       if (request.current !== controller) return;
       request.current = null;
+      liveText.clear();
       const result = outcome(response.status, body);
       if (result !== 'ok') {
         setNote(problemText(result));
@@ -329,12 +449,12 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
         go('empty');
         return;
       }
-      if (go('heard') !== 'send') return;
-      const base = (shown.current.messages || []).length;
-      onSendMessage(text);
-      speakAnswer(base, text);
+      // shown a moment (Esc or "Cancel" stops it), or until "Send" with "Always confirm before sending"
+      if (go('heard') !== 'check') return;
+      checked.current = { text, timer: shown.current.settings.confirm ? null : setTimeout(sendChecked, CHECK_MS) };
     } catch {
       if (controller.signal.aborted) return;
+      liveText.clear();
       setNote(t('The text could not be written down. Please try again.'));
       go('failed');
     }
@@ -344,6 +464,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const openMicrophone = async (given = null) => {
     setNote('');
     setHeard('');
+    liveText.clear();
     try {
       const media = given || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
       if (!given && stepRef.current !== 'starting') { media.getTracks().forEach((track) => track.stop()); return; }
@@ -359,6 +480,15 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       };
       recorder.current = r;
       r.start();
+      // live words if the user turned them on; with "Send when I stop speaking" the engine says when the turn is over
+      setPauseLost(false);
+      liveText.start(media, {
+        turns: endsOnPause(shown.current.settings, shown.current.turns),
+        onSpeech: (event) => {
+          if (event.state === 'end' && endsOnPause(shown.current.settings, shown.current.turns) && go('silence') === 'stop') stopRecording();
+        },
+        onLost: () => setPauseLost(true),    // no end of speech will come: the second tap ends the turn
+      });
       limit.current = setTimeout(() => { if (go('limit') === 'stop') stopRecording(); }, LONGEST_SECONDS * 1000);
       if (!given) go('ready');
     } catch (error) {
@@ -387,6 +517,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
 
   const press = async () => {
     held.current = true;
+    lookTools();         // turned on or off since the panel opened
     // after a long pause or a time in the background the session starts again with the sentence
     if (stepRef.current === 'idle' && !saying.current && noticeDue(notice.current, Date.now())) {
       const mine = closings.current;
@@ -402,6 +533,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     if (stepRef.current === 'idle') silence();     // the opening sentence may still be playing: talking stops it
     notice.current = talked(notice.current, Date.now());
     pressedAt.current = Date.now();
+    setRest(null);       // a new question: the rest of the last answer is no longer offered
     act(go('press'));
   };
   const release = () => {
@@ -422,8 +554,11 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     closings.current += 1;
     held.current = false;
     if (stepRef.current === 'idle') silence();       // the opening sentence stops with the panel
+    setRest(null);
     act(go('cancel'));
   };
+  // the chat's screen-reader line does not read an answer over this voice (utils/announce.js)
+  useEffect(() => setAnswerReader(() => Boolean(speaking.current && !speaking.current.signal.aborted && shown.current.settings?.voice)), []);
   useEffect(() => {
     const away = () => { if (document.hidden) notice.current = wentAway(notice.current); };
     document.addEventListener('visibilitychange', away);
@@ -436,6 +571,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     startMonitor(() => gone);
     return () => {
       gone = true;
+      setNotOver(false);
       if (monitor.current && !monitor.current.handedOver) stopMonitor();
     };
   }, [step, settings.speak]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -457,6 +593,6 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     if (next.voice === false && stepRef.current === 'speaking') { silence(); go('finished'); }
   };
 
-  return { step, settings, change, heard, note, engines, opened, press, release, cancel, leave, micOn, announcing, noticeShown,
-    speakInterrupts: speakingInterrupts(settings), echo: echoCancels() };
+  return { step, settings, change, heard, note, engines, live: liveText.live, opened, press, release, cancel, sendNow: sendChecked, leave, rest: Boolean(rest), readRest, micOn, announcing, noticeShown, cloudModel, reach: reachAll, turns, pauseLost,
+    speakInterrupts: speakingInterrupts(settings), interruptsNow: speakingInterrupts(settings) && !notOver, echo: echoCancels() };
 }
