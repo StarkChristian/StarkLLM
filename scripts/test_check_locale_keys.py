@@ -47,6 +47,15 @@ def test_all():
             for f in (root / "i18n" / "parts" / name).iterdir():
                 f.unlink()
         assert check.part_gaps(root / "i18n") == []
+        # a key written twice in one file (a squash merge of two branches adding the same text), also in a part
+        assert check.duplicate_gaps([root / "i18n"]) == []
+        write(root / "i18n" / "ru.json", '{"E-mail": "Почта", "Save": "Сохранить", "E-mail": "Эл. почта"}')
+        write(root / "i18n" / "parts" / "voice" / "ru.json", '{"Talk": "Говорить", "Talk": "Сказать"}')
+        write(root / "mac.json", '{"Tray": {"en": "Menu bar", "en": "Menu"}}')
+        assert check.duplicate_gaps([root / "i18n", root / "mac.json", root / "absent.json"]) == [
+            ("i18n/parts/voice/ru.json", "has twice Talk"), ("i18n/ru.json", "has twice E-mail"), ("mac.json", "has twice en")]
+        (root / "i18n" / "ru.json").unlink()
+        (root / "i18n" / "parts" / "voice" / "ru.json").unlink()
         # one file, every language per entry
         write(root / "mac.json", json.dumps({"Tray": {"en": "Menu bar", "de": "Menüleiste"}}))
         assert check.per_text_gaps(root / "mac.json", ["en", "de", "pt"]) == [("mac.json", "lacks Tray [pt]")]

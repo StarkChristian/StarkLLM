@@ -7,6 +7,8 @@ English has there are all keys any language has. A text that only one language l
 - a feature part, <folder>/parts/<feature>/<code>.json, lacks a key another language of that part has, a language of the
   folder has no file in the part, or a part has a language the folder has not;
 - a key is in a part and also in the shared files or in another part (two translations of one text);
+- a key appears twice inside one JSON file of frontend/src/i18n or desktop/locales (a JSON reader keeps the last one
+  without a word, so the other translation is lost silently), also in the parts and the Mac files;
 - an entry of frontend/src/i18n/mac/texts.json or desktop/locales-mac.json lacks one of the UI languages;
 - an Android values-<code>[-sw600dp]/strings.xml lacks a text of values[-sw600dp]/strings.xml (not app_name and not
   translatable="false");
@@ -59,6 +61,32 @@ def part_gaps(folder):
                 gaps.append((rel, f"also in {owner[key]}: {key}"))
             else:
                 owner[key] = rel
+    return gaps
+
+
+def duplicate_keys(path):
+    """The keys that appear more than once in one object of the JSON file, at any depth, in file order."""
+    found = []
+
+    def pairs(items):
+        seen = set()
+        for key, _value in items:
+            if key in seen:
+                found.append(key)
+            seen.add(key)
+        return dict(items)
+
+    json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=pairs)
+    return found
+
+
+def duplicate_gaps(folders):
+    """[(file, what)] for each key written twice in one JSON file of the folders, their parts and subfolders."""
+    gaps = []
+    for folder in folders:
+        for path in sorted(folder.rglob("*.json")) if folder.is_dir() else ([folder] if folder.is_file() else []):
+            rel = path.relative_to(ROOT).as_posix()
+            gaps += [(rel, f"has twice {key}") for key in duplicate_keys(path)]
     return gaps
 
 
@@ -124,14 +152,15 @@ def all_gaps():
     return (json_gaps(i18n) + json_gaps(desktop) + part_gaps(i18n) + part_gaps(desktop)
             + per_text_gaps(i18n / "mac" / "texts.json", languages)
             + per_text_gaps(ROOT / "desktop" / "locales-mac.json", languages)
-            + android_gaps(ANDROID_RES) + help_gaps(ROOT / "frontend" / "help"))
+            + android_gaps(ANDROID_RES) + help_gaps(ROOT / "frontend" / "help")
+            + duplicate_gaps([i18n, desktop, ROOT / "desktop" / "locales-mac.json"]))
 
 
 def main():
     gaps = all_gaps()
     for where, what in gaps:
         print(f"{where}: {what}")
-    print(f"{len(gaps)} texts missing in a language" if gaps else "every language has every text")
+    print(f"{len(gaps)} translation problems (a text missing in a language, or written twice)" if gaps else "every language has every text")
     return 1 if gaps else 0
 
 
