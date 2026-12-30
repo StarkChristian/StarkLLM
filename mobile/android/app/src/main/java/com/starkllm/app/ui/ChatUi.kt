@@ -229,7 +229,7 @@ internal fun PhotoLetterButton(state: UiState) {
     val target = state.workspace
     val enabled = state.canSend && target != null
     Surface(
-        onClick = { if (target != null) takePhoto(target) },
+        onClick = { if (target != null) takePhoto(target, null) },      // outside a chat: for no particular question
         enabled = enabled,
         shape = CardShape,
         color = MaterialTheme.colorScheme.primaryContainer,

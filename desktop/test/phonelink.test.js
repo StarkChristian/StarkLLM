@@ -281,6 +281,22 @@ test('a chat request cannot choose an online provider, and the answer streams th
   assert.deepStrictEqual(sent, { workspace_id: 3, message: 'Who is Effi?', use_knowledge_base: true });
 });
 
+test('a chat request may name the uploads it just showed (fresh_document_ids), in the engine\'s shape only', async (t) => {
+  const s = await paired(t);
+  const ask = async (ids) => {
+    const body = { workspace_id: 3, message: 'What does it say?', fresh_document_ids: ids };
+    assert.strictEqual((await sendAs(s.port, s.token, '/api/v1/chat/', body)).status, 200);
+    return JSON.parse(s.engine.seen.at(-1).body);
+  };
+  const twenty = Array.from({ length: 20 }, (_, i) => i + 1);
+  for (const ids of [[7], [12, 13], twenty, []]) {
+    assert.deepStrictEqual(await ask(ids), { workspace_id: 3, message: 'What does it say?', fresh_document_ids: ids }, JSON.stringify(ids));
+  }
+  for (const ids of [[...twenty, 21], [0], [-4], [1.5], ['7'], [true], [null], [2 ** 60], 7, '7', { 0: 7 }, null]) {
+    assert.deepStrictEqual(await ask(ids), { workspace_id: 3, message: 'What does it say?' }, JSON.stringify(ids));
+  }
+});
+
 test('a phone never chooses the session; a 401 renews the local one', async (t) => {
   const s = await paired(t, { engine: (r, res) => { res.writeHead(401); res.end('{}'); } });
   const r = await request(s.port, { path: '/api/v1/auth/me', headers: { [DEVICE_HEADER]: s.token, authorization: 'Bearer USER-B' } });

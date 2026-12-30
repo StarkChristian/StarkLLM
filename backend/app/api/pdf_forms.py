@@ -227,19 +227,22 @@ def _remember(workspace_id: int, document_id: int, values: Dict, db: Session, us
 
 class PreviewRequest(FillRequest):
     page: int = Field(default=1, ge=1, le=10_000)
+    for_print: bool = False    # a sharper picture, for paper (the app prints the pages the user filled in)
 
 
 @router.post("/{workspace_id}/documents/{document_id}/form/preview")
 def preview_form(workspace_id: int, document_id: int, req: PreviewRequest, db: Session = Depends(get_db),
                  current_user: models.User = Depends(get_current_user)):
-    """A picture of one page with the values in place, before anything is saved. Nothing is written to disk."""
+    """A picture of one page with the values in place, before anything is saved; for_print: sharp enough for paper.
+    Nothing is written to disk."""
     from app.services import pdf_form_preview, pdf_reader
     doc = _document(workspace_id, document_id, db, current_user)
     if (doc.file_type or "").lower().strip(".") != "pdf" or not doc.filepath or not os.path.exists(doc.filepath):
         raise HTTPException(status_code=404, detail="File missing from disk")
     try:
         with vault.plain_path(doc.filepath) as readable:
-            picture = pdf_form_preview.preview(readable, req.values, req.page)
+            longest = pdf_form_preview.PRINT_LONGEST if req.for_print else pdf_form_preview.LONGEST
+            picture = pdf_form_preview.preview(readable, req.values, req.page, longest)
     except ProtectionLocked:
         raise
     except pdf_reader.PdfBusy:
