@@ -25,3 +25,6 @@ dist-ssr
 
 # the report of scripts/theme-contrast.mjs
 contrast-report
+
+# screenshots of scripts/ui-smoke.mjs
+ui-smoke
