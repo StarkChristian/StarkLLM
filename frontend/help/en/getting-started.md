@@ -44,7 +44,7 @@ The Help centre explains every part of StarkLLM. There are three ways to open it
 - the **?** button on a page or in a dialog, which opens the help for exactly that place,
 - the `F1` key.
 
-The Help centre is part of the app and works without an internet connection. Use its search box to find an article: type a few words, for example "deadline" or "backup".
+The start page of the Help centre also has a card **What else can I do?**: besides your documents, StarkLLM can do tasks on websites, work with your n8n, and answer on your phone. Each title opens its help article. The Help centre is part of the app and works without an internet connection. Use its search box to find an article: type a few words, for example "deadline" or "backup".
 
 You can also [ask Lucy](help:support#ask-lucy) a "How do I…?" question, or [send a question to support](help:support#support).
 
