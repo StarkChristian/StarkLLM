@@ -20,7 +20,7 @@ starts, mode = sys.argv[1], sys.argv[2]
 open(starts, "a").write("x")
 if mode == "die":
     sys.exit(3)
-print(json.dumps({"ready": True, "ms": 5}), flush=True)
+print(json.dumps({"ready": True, "ms": 5, "mb": 40}), flush=True)
 for line in sys.stdin:
     request = json.loads(line)
     if mode == "silent":
@@ -30,7 +30,7 @@ for line in sys.stdin:
         continue
     with wave.open(request["output"], "wb") as f:
         f.setframerate(22050); f.setsampwidth(2); f.setnchannels(1); f.writeframes(b"\0\0" * len(request["text"]))
-    print(json.dumps({"ok": True, "ms": 7}), flush=True)
+    print(json.dumps({"ok": True, "ms": 7, "mb": 41}), flush=True)
 '''
 
 
@@ -65,7 +65,7 @@ def test_the_voice_is_loaded_once_for_many_parts(fake, pool, tmp_path):
     assert pool.speak(fake(), "Die Frist endet am 31. März.", str(tmp_path / "2.wav"), 30, second)
     assert fake.starts() == 1
     assert frames(tmp_path / "1.wav") == len("Gern, ich schaue mir den Brief an.")
-    assert first == {"path": "worker", "loaded": True, "load_ms": 5, "speak_ms": 7}
+    assert first == {"path": "worker", "loaded": True, "load_ms": 5, "speak_ms": 7, "worker_mb": 41}
     assert second["loaded"] is False and second["load_ms"] == 0
 
 
@@ -108,6 +108,25 @@ def test_unused_workers_close_and_at_most_two_run(fake, tmp_path):
         assert all(not worker.alive() for worker in old)
     finally:
         pool.close_all()
+
+
+def test_every_worker_ends_with_the_engine(fake, pool, tmp_path):
+    """Stopping: close_all (run when the engine ends) closes stdin, and each worker ends by itself; nothing stays."""
+    for name in ("a", "b"):
+        assert pool.speak(fake(name=name), "Hallo", str(tmp_path / f"{name}.wav"), 30)
+    workers = list(pool._workers.values())
+    assert len(workers) == 2 and all(w.alive() for w in workers)
+    pool.close_all()
+    assert pool._workers == {} and not any(w.alive() for w in workers)
+    assert all(w.process.returncode == 0 for w in workers), "ended by itself on closed stdin, not killed"
+    assert "atexit.register(POOL.close_all)" in Path(W.__file__).read_text(encoding="utf-8")
+
+
+def test_the_worker_says_how_much_memory_it_uses(fake, pool, tmp_path):
+    assert S.memory_mb() > 0, "this platform's peak memory is read (Linux, macOS, Windows)"
+    timing = {}
+    assert pool.speak(fake(), "Hallo", str(tmp_path / "a.wav"), 30, timing)
+    assert pool._workers[tuple(fake())].memory_mb == 41 and timing["worker_mb"] == 41
 
 
 def test_warming_loads_the_voice_before_the_first_part(fake, pool, tmp_path):
@@ -198,6 +217,7 @@ def test_the_real_worker_speaks_with_a_built_in_voice(pool, tmp_path):
     assert pool.speak(command, "Sure, I will look at the letter.", str(tmp_path / "1.wav"), 120, first)
     assert pool.speak(command, "Shall I draft a short reply?", str(tmp_path / "2.wav"), 120, second)
     assert first["loaded"] and not second["loaded"]
+    assert first["worker_mb"] > 0
     assert frames(tmp_path / "1.wav") > 22050 * 0.5 and frames(tmp_path / "2.wav") > 22050 * 0.5
 
 
@@ -210,6 +230,7 @@ def test_the_timing_tool_compares_the_three_ways_without_the_network(monkeypatch
     monkeypatch.setattr(V.subprocess, "run", lambda cmd, **kw: made.append(cmd) or open(cmd[cmd.index("--output_file") + 1], "wb").close())
     run = M.measure("de_DE-thorsten-medium", M.PARTS["de"], "process")
     assert run["paths"] == ["process"] * 3 and len(run["next_ms"]) == 2 and len(made) == 3
+    assert run["worker_mb"] == 0, "nothing stays running with a process per part"
 
 
 def test_the_worker_loads_piper_under_the_name_the_engine_starts_it_with_and_the_older_one():

@@ -46,14 +46,15 @@ def measure(voice: str, parts: list, way: str) -> dict:
     if way == "warmed":
         service.prepare_voice(voice)
         loaded()
-    times, paths = [], []
+    times, paths, memory = [], [], 0
     with tempfile.TemporaryDirectory() as folder:
         for n, part in enumerate(parts):
             service.synthesize(part, os.path.join(folder, f"{n}.wav"), voice)
             times.append(service.last_timing["total_ms"])
             paths.append(service.last_timing["path"])
+            memory = max(memory, service.last_timing.get("worker_mb") or 0)
     piper_worker.POOL.close_all()
-    return {"voice": voice, "way": way, "first_ms": times[0], "next_ms": times[1:], "paths": paths}
+    return {"voice": voice, "way": way, "first_ms": times[0], "next_ms": times[1:], "paths": paths, "worker_mb": memory}
 
 
 def main() -> int:
@@ -70,10 +71,11 @@ def main() -> int:
             for run in runs:
                 print(json.dumps(run))
             rows.append((voice, way, statistics.median(r["first_ms"] for r in runs),
-                         statistics.median(t for r in runs for t in r["next_ms"])))
-    print(f"\n{'voice':28} {'way':8} {'first part ms':>14} {'next parts ms':>14}")
-    for voice, way, first, rest in rows:
-        print(f"{voice:28} {way:8} {first:14.0f} {rest:14.0f}")
+                         statistics.median(t for r in runs for t in r["next_ms"]), max(r["worker_mb"] for r in runs)))
+    # worker MB: the most memory one kept-running voice used (0 for "process", where nothing stays running)
+    print(f"\n{'voice':28} {'way':8} {'first part ms':>14} {'next parts ms':>14} {'worker MB':>10}")
+    for voice, way, first, rest, memory in rows:
+        print(f"{voice:28} {way:8} {first:14.0f} {rest:14.0f} {memory:10d}")
     return 0
 
 

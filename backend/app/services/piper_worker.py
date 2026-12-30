@@ -39,6 +39,7 @@ class Worker:
         self.busy = threading.Lock()
         self.used = time.monotonic()
         self.load_ms = None
+        self.memory_mb = 0         # the most memory the worker has used, as it last said (0: not known)
         self._answers: "queue.Queue[Optional[dict]]" = queue.Queue()
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)      # no console window on Windows
         self.process = start(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -67,6 +68,7 @@ class Worker:
             if not ready.get("ready"):
                 raise RuntimeError("the worker did not load the voice")
             self.load_ms = ready.get("ms")
+            self.memory_mb = ready.get("mb") or 0
 
     def speak(self, text: str, output: str, seconds: float) -> dict:
         self.process.stdin.write(json.dumps({"text": text, "output": output}) + "\n")
@@ -75,6 +77,7 @@ class Worker:
         if not answer.get("ok"):
             raise RuntimeError(answer.get("error") or "the worker could not speak")
         self.used = time.monotonic()
+        self.memory_mb = answer.get("mb") or self.memory_mb
         return answer
 
     def alive(self) -> bool:
@@ -141,7 +144,8 @@ class Pool:
             finally:
                 worker.busy.release()
             if timing is not None:
-                timing.update(path="worker", loaded=fresh, load_ms=worker.load_ms if fresh else 0, speak_ms=answer.get("ms"))
+                timing.update(path="worker", loaded=fresh, load_ms=worker.load_ms if fresh else 0, speak_ms=answer.get("ms"),
+                              worker_mb=worker.memory_mb)
             return True
         except Exception as error:
             logger.warning("Piper worker: %s; this part is spoken by a process of its own", type(error).__name__)

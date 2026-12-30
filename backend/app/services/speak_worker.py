@@ -2,9 +2,10 @@
 speaks. Started by the engine with Piper's own arguments (--model, --noise-scale, ...; --chinese for a Chinese voice);
 one request per line on stdin, one answer per line on stdout, both JSON:
 
-    {"text": "...", "output": "/path/part.wav"}   ->   {"ok": true, "ms": 312}   or   {"error": "..."}
+    {"text": "...", "output": "/path/part.wav"}   ->   {"ok": true, "ms": 312, "mb": 180}   or   {"error": "..."}
 
-The first line it writes is {"ready": true, "ms": <load time>}. It ends when stdin closes, so it never outlives the
+The first line it writes is {"ready": true, "ms": <load time>, "mb": <memory>}; "mb" is the most memory the worker
+has used so far, in MB (0 where it cannot tell). It ends when stdin closes, so it never outlives the
 engine. Run as a file of its own through onnx_quiet.RUN_QUIET, like speak_chinese.py: the engine's `app` package is
 not needed by the Python that speaks.
 """
@@ -27,6 +28,34 @@ def settings(argv):
     parser.add_argument("--length-scale", "--length_scale", type=float)
     parser.add_argument("--chinese", action="store_true")
     return parser.parse_args(argv)
+
+
+def memory_mb():
+    """The most memory this process has used so far (peak resident set), in MB; 0 where it cannot tell."""
+    try:
+        if sys.platform == "win32":
+            import ctypes
+            from ctypes import wintypes
+
+            class Counters(ctypes.Structure):
+                _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD)] + [
+                    (name, ctypes.c_size_t) for name in ("PeakWorkingSetSize", "WorkingSetSize", "QuotaPeakPagedPoolUsage",
+                                                         "QuotaPagedPoolUsage", "QuotaPeakNonPagedPoolUsage",
+                                                         "QuotaNonPagedPoolUsage", "PagefileUsage", "PeakPagefileUsage")]
+            counters = Counters()
+            counters.cb = ctypes.sizeof(counters)
+            kernel = ctypes.windll.kernel32
+            kernel.GetCurrentProcess.restype = wintypes.HANDLE
+            read = kernel.K32GetProcessMemoryInfo
+            read.argtypes, read.restype = [wintypes.HANDLE, ctypes.POINTER(Counters), wintypes.DWORD], wintypes.BOOL
+            if not read(kernel.GetCurrentProcess(), ctypes.byref(counters), counters.cb):
+                return 0
+            return round(counters.PeakWorkingSetSize / 1e6)
+        import resource
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        return round(peak / 1e6) if sys.platform == "darwin" else round(peak / 1e3)     # bytes on macOS, KB on Linux
+    except Exception:
+        return 0
 
 
 def lines(text):
@@ -63,7 +92,7 @@ def serve(voice, config, requests, answer):
         try:
             request = json.loads(line)
             speak(voice, config, str(request["text"]), str(request["output"]))
-            answer({"ok": True, "ms": round((time.perf_counter() - started) * 1000)})
+            answer({"ok": True, "ms": round((time.perf_counter() - started) * 1000), "mb": memory_mb()})
         except Exception as error:      # this request fails; the voice stays loaded for the next one
             answer({"error": type(error).__name__})
 
@@ -98,7 +127,7 @@ def main():
         phonemize_chinese.ChinesePhonemizer = speak_chinese.phonemizer(phonemize_chinese.ChinesePhonemizer)
     voice = piper.PiperVoice.load(args.model)
     config = piper.SynthesisConfig(noise_scale=args.noise_scale, noise_w_scale=args.noise_w_scale, length_scale=args.length_scale)
-    answer({"ready": True, "ms": round((time.perf_counter() - started) * 1000)})
+    answer({"ready": True, "ms": round((time.perf_counter() - started) * 1000), "mb": memory_mb()})
     serve(voice, config, sys.stdin, answer)
 
 
