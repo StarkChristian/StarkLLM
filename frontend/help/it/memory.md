@@ -41,12 +41,21 @@ Quando una risposta ha usato un ricordo, sotto di essa compare una riga **Memori
 
 Una frase in alto spiega che cos’è la memoria. Prima vengono le voci fissate, poi le altre. Sotto ogni voce vede perché è lì (per esempio «Ha scelto “Ricorda questo” su una risposta in ...»), quante risposte l’hanno usata e quando l’ultima volta. **Apri la chat** la porta alla chat da cui proviene.
 
+### Che cosa sa StarkLLM di Lei {#about-you}
+
+La finestra della memoria si chiama **Che cosa sa StarkLLM di Lei**. Oltre alle Sue voci, mostra sotto **Usato in tutte le Sue aree di lavoro** che cosa StarkLLM usa su di Lei in ogni area di lavoro:
+
+- **Su di Lei e come rispondere**: la **Lingua delle risposte**, come vuole essere chiamato o chiamata (**Come chiamarmi**) e il breve testo su di Lei.
+- **I Suoi dati per le lettere**: i dati che finiscono nelle Sue lettere, per esempio il Suo indirizzo.
+
+Ciò che non è indicato mostra "Non indicato". Qui non si cambia nulla: prema **Cambia nelle impostazioni** accanto a un blocco per cambiarlo dove si trova. I Suoi documenti e le Sue chat non sono conservati in questa pagina, e i promemoria delle scadenze leggono le Sue lettere, mai questa pagina.
+
 ## Attivare o disattivare la memoria {#memory-switches}
 
 Ogni area di lavoro ha due interruttori. Li trova in alto nella memoria e in **Impostazioni > Istruzioni per questa area di lavoro**. Valgono solo per lei, anche in un’area di lavoro condivisa.
 
-- **Usa la memoria** (attivo finché non lo disattiva): le voci salvate accompagnano le sue domande. Se è disattivato, nessuna viene usata dalla domanda successiva. L’elenco resta e può riattivarlo.
-- **Consulta le chat precedenti** (disattivato finché non lo attiva): vedi sotto.
+- **Usa la memoria**: le voci salvate accompagnano le Sue domande. In una nuova area di lavoro è **disattivato** finché non lo attiva; un’area che esisteva già lo tiene attivo dove non ha mai scelto. La Sua scelta vale sempre. Se è disattivato, dalla domanda successiva non viene usata nessuna voce, e StarkLLM non fa suggerimenti e non mostra la scheda a fine chat in quell’area. L’elenco resta, e la memoria dice: «La memoria è spenta in questo spazio di lavoro. I fatti qui sotto restano salvati, ma nessuna risposta li usa finché non la accende.»
+- **Consulta le chat precedenti** (disattivato finché non lo attiva): vedi sotto. Attivare solo questa opzione non attiva **Usa la memoria**.
 
 ## Consultare le chat precedenti {#earlier-chats}
 

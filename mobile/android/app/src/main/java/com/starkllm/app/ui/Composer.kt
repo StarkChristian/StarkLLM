@@ -345,7 +345,7 @@ internal fun AttachSheet(state: UiState, vm: AppViewModel, target: Workspace?, o
     val takePhoto = LocalTakePhoto.current
     var models by remember { mutableStateOf(false) }
     val send: (Uri, String?, String) -> Unit = { uri, mime, fallback ->
-        if (target != null) vm.upload(target, nameOf(context, uri) ?: fallback, UriBody(context, uri, mime))
+        if (target != null) vm.upload(target, nameOf(context, uri) ?: fallback, UriBody(context, uri, mime), chat = (state.screen as? Screen.Chat)?.nonce)
         onClose()
     }
     val photoFallback = stringResource(R.string.photo_file_prefix) + ".jpg"
@@ -359,7 +359,7 @@ internal fun AttachSheet(state: UiState, vm: AppViewModel, target: Workspace?, o
                 // the sheet closes; the photo is received at the top of the app (rememberPhotoCamera)
                 if (target != null) {
                     onClose()
-                    takePhoto(target)
+                    takePhoto(target, (state.screen as? Screen.Chat)?.nonce)
                 }
             },
             photos = { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },

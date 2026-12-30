@@ -32,6 +32,7 @@ Vous pouvez revoir la visite à tout moment : ouvrez le Centre d'aide et appuyez
 
 - **Il vous faut** : un Mac avec puce Apple (M1 ou plus récent), macOS 15 ou plus récent, 8 Go de mémoire (16 Go ou plus, c'est mieux), 15 Go d'espace libre et Ollama, qui fait fonctionner les modèles d'IA. Les Mac Intel ne sont pas pris en charge.
 - **Installer** : ouvrez le fichier .dmg et faites glisser StarkLLM dans le dossier Applications.
+- **Le premier démarrage** : macOS peut indiquer que StarkLLM est une app téléchargée sur Internet et demander si vous voulez l'ouvrir. Il ajoute qu'Apple a vérifié l'app à la recherche de logiciels malveillants et n'en a trouvé aucun. Cliquez sur **Ouvrir**. macOS ne le demande que la première fois. StarkLLM est signée et vérifiée par Apple ; vous n'avez aucun réglage de macOS à modifier.
 - **Le trousseau** : macOS peut demander si StarkLLM peut utiliser sa clé dans le trousseau (« StarkLLM Safe Storage »). StarkLLM s'ouvre sans attendre votre réponse. Tant que vous n'avez pas choisi « Autoriser », il ne peut ni ouvrir ni enregistrer les mots de passe et les clés, et il vous le dit.
 - **Pas encore disponible sur Mac** : les tâches web dans la fenêtre de navigateur propre à StarkLLM, le terminal, les connexions qui démarrent un programme, l'enregistrement du son du Mac lui-même pendant une réunion et l'installation automatique des mises à jour. StarkLLM vous signale une nouvelle version et propose d'ouvrir la page de téléchargement.
 

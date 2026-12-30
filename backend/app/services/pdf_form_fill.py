@@ -21,6 +21,8 @@ from typing import Dict, List, Optional, Tuple
 from app.services import pdf_form_person, pdf_form_write
 
 PERSONAL = {"iban", "tax_number", "social_number", "health_number", "id_number"}
+# asked once about the user (pdf_form_person, 5.); a later one is another person's, a new or earlier flat, an office
+ONCE = {"last_name", "first_name", "birth_date", "birth_place", "street", "postcode", "city"}
 
 # kind -> words for it (lower case; matched as the start of a word). The word that stands first in the label wins;
 # at the same place the kind listed first ("first name" before "name").
@@ -222,7 +224,7 @@ def iban_ok(text: str) -> bool:
 def _valid(kind: str, value: str, field: Dict) -> bool:
     if not value or not pdf_form_write.drawable(value):
         return False
-    if field.get("max_len") and len(value) > field["max_len"]:
+    if field.get("max_len") and len(re.sub(r"\s", "", value) if kind == "iban" else value) > field["max_len"]:
         return False
     if field.get("kind") == "choice" and value not in (field.get("options") or []):
         return False
@@ -304,20 +306,70 @@ def proposals(fields: List[Dict], memories: List[Dict], guessed: Optional[Dict[s
     know (pdf_form_kinds); such a line says `guessed` and always needs a check."""
     out = []
     about_child = pdf_form_person.child_form(fields)
+    asked = set()   # the kinds of ONCE already asked about the user
     for field in fields:
+        again = False
         if field.get("kind") in ("signature", "button") or field.get("read_only"):
             continue
         kind = kind_of(field)
         by_model = kind is None and (guessed or {}).get(field["id"]) in KINDS and guessed[field["id"]] not in PERSONAL
         kind = guessed[field["id"]] if by_model else kind
-        other = kind is not None and pdf_form_person.about(field, about_child) == "other"
+        # an IBAN is always checked; the account-holder choice next to it is not a heading about another person
+        other = kind is not None and pdf_form_person.about(field, about_child, headings=kind != "iban") == "other"
+        if kind in ONCE and not other:
+            other = again = kind in asked and not pdf_form_person.says_self(field)
+            asked.add(kind)
         line = {"id": field["id"], "kind": kind, "value": None, "source": None, "check": kind in PERSONAL or by_model,
-                "other_person": other, "guessed": by_model}
+                "other_person": other, "guessed": by_model, "asked_again": again}
         found = value_from(memories, kind, field) if kind and not other else None
+        if found and kind == "iban" and field.get("max_len") and len(found["value"]) > field["max_len"]:
+            found["value"] = re.sub(r"\s", "", found["value"])   # "IBAN (22-stellig)": the groups without spaces
         if found:
             line.update(found)
         out.append(line)
+    _spread(fields, out, memories)
     return out
+
+
+def single_boxes(fields: List[Dict]) -> List[List[Dict]]:
+    """Rows of boxes for one character each that together take one value ("IBAN" in 22 small boxes): at least four
+    boxes of the same kind side by side on one row, each for one character (MaxLen 1) or not wider than it is tall."""
+    rows, row = [], []
+    for field in fields:
+        x0, y0, x1, y1 = field.get("rect") or (0, 0, 0, 0)
+        narrow = field.get("kind") == "text" and (field.get("max_len") == 1 or 0 < x1 - x0 <= 1.2 * (y1 - y0))
+        if row:
+            last = row[-1]
+            lx0, ly0, lx1, _ly1 = last["rect"]
+            beside = (narrow and field.get("page") == last.get("page") and abs(y0 - ly0) <= 2
+                      and -2 <= x0 - lx1 <= 0.5 * (lx1 - lx0) and kind_of(field) == kind_of(last))
+            if beside:
+                row.append(field)
+                continue
+            if len(row) >= 4:
+                rows.append(row)
+            row = []
+        if narrow and kind_of(field):
+            row = [field]
+    if len(row) >= 4:
+        rows.append(row)
+    return rows
+
+
+def _spread(fields: List[Dict], out: List[Dict], memories: List[Dict]) -> None:
+    """A value for a row of one-character boxes goes one character to a box, without its spaces; when the number of
+    boxes is not the number of characters, nothing is proposed there (the user types it)."""
+    by_id = {line["id"]: line for line in out}
+    for row in single_boxes(fields):
+        lines = [by_id[f["id"]] for f in row if f["id"] in by_id]
+        if len(lines) != len(row) or any(line["other_person"] for line in lines):
+            continue
+        found = value_from(memories, lines[0]["kind"], dict(row[0], max_len=None))
+        chars = re.sub(r"\s+", "", found["value"]) if found else ""
+        for n, line in enumerate(lines):
+            line.update(value=None, source=None, check=True, group=row[0]["id"])   # the app shows the row as one box
+            if chars and len(chars) == len(row):
+                line.update(value=chars[n], source=found["source"])
 
 
 def remember_lines(fields: List[Dict], values: Dict, lines: List[Dict]) -> List[Dict]:
@@ -331,7 +383,8 @@ def remember_lines(fields: List[Dict], values: Dict, lines: List[Dict]) -> List[
     for field in fields:
         line = by_id.get(field.get("id"))
         value = values.get(field.get("id"))
-        if not line or line.get("other_person") or not isinstance(value, str) or _secret_box(field):
+        again = bool(line and line.get("asked_again"))   # whose it is was not sure: counted below, never offered
+        if not line or (line.get("other_person") and not again) or not isinstance(value, str) or _secret_box(field):
             continue
         value = " ".join(value.split())
         found = _match(field)
@@ -339,6 +392,8 @@ def remember_lines(fields: List[Dict], values: Dict, lines: List[Dict]) -> List[
             continue
         kind, word = found
         typed.setdefault(kind, set()).add(value)
+        if again:
+            continue
         text = f"{word[:1].upper()}{word[1:]}: {value}"
         if value == line.get("value") or len(value) > 200 or not _valid(kind, value, dict(field, max_len=None)):
             continue

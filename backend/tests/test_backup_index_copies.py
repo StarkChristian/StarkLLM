@@ -75,8 +75,11 @@ def test_a_saved_index_keeps_its_vectors_and_loses_the_rest(world, tmp_path):  #
     assert open(index_files(copy)[0], "rb").read() == before
     again = chroma_store.open_chroma(copy).get_collection("big")
     assert again.count() == 2400
-    for i in (0, 999, 2399):
-        assert again.query(query_embeddings=[[float(i), 1.0, 0.5]], n_results=1)["ids"] == [[str(i)]]
+    # An exact check of the stored vectors: a nearest-match query asks the approximate index and may return a neighbour.
+    wanted = (0, 999, 1200, 2399)
+    got = again.get(ids=[str(i) for i in wanted], include=["embeddings"])
+    stored = {k: [float(x) for x in e] for k, e in zip(got["ids"], got["embeddings"])}
+    assert stored == {str(i): [float(i), 1.0, 0.5] for i in wanted}
     bk.close_vector_stores(copy)
 
 

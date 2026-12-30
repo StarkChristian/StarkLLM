@@ -1,0 +1,128 @@
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  white-space: normal;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.8rem;
+  color: #fbbf24;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #d4d4d8;
+  border-radius: 6px;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  background: rgba(140, 20, 252, 0.18);
+  color: #fff;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.82rem;
+  color: #a1a1aa;
+}
+
+.progress progress {
+  flex: 0 0 160px;
+  accent-color: #8c14fc;
+}
+
+.problem {
+  margin: 0;
+  color: #f87171;
+  font-size: 0.85rem;
+}
+
+/* original and translation side by side, row by row: a paragraph and its translation always start on the same line */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.head {
+  padding: 0.45rem 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #d4bbff;
+  background: rgba(140, 20, 252, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cell {
+  padding: 0.6rem 0.8rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: start;
+}
+
+.cell:nth-child(even) {
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.check {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.78rem;
+  color: #fbbf24;
+}
+
+.failed {
+  color: #f87171;
+  font-style: italic;
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .head:nth-child(2) {
+    display: none;
+  }
+
+  .cell:nth-child(even) {
+    border-inline-start: none;
+  }
+}

@@ -57,7 +57,7 @@ import VoiceOffer from './VoiceOffer';
 import { blockRemoteImages, escapeHtml } from '../utils/markdown';
 import { cjkEmphasis } from '../utils/markdownCjk';
 import { boundLinkify } from '../utils/boundLinkify';
-import { chatAnnouncement } from '../utils/announce';
+import { answerReadAloud, chatAnnouncement } from '../utils/announce';
 import { menuKeys } from '../utils/menuKeys';
 import { letterInAnswer } from '../utils/letterInAnswer';
 import { openSideQuestions } from '../utils/sideQuestion';
@@ -128,7 +128,10 @@ answerDirections(md);
 
 // what the engine does before the first word of the answer (utils/streamStatus.js); null: it is only writing
 function waitingFor(msg, t) {
-  if (msg.streamStatus === 'model_loading') return t('The model is loading…');
+  // after a minute it says how long it has been loading: the page waits up to ten (utils/streamStatus.js, 2.10 S1)
+  if (msg.streamStatus === 'model_loading') {
+    return msg.loadingMinutes >= 1 ? t('The model is loading… ({minutes} min so far)', { minutes: msg.loadingMinutes }) : t('The model is loading…');
+  }
   // the older messages are summarised first, when they would leave what the model reads (long chats)
   if (msg.streamStatus === 'summarizing') return t('Summarizing… This takes about as long as an answer.');
   // Ollama stopped while the app was open: the engine starts it once and asks again (backend ollama_restart.py)
@@ -699,7 +702,7 @@ export default function ChatArea({
     const said = chatAnnouncement(wasGenerating.current, isGenerating, messages[messages.length - 1], {
       writing: t('StarkLLM is writing the answer…'),
       answer: t('Answer: {answer}'),
-    });
+    }, answerReadAloud());   // not over Talk mode's own voice
     wasGenerating.current = isGenerating;
     if (said) setAnnouncement(said);
   }, [isGenerating, messages]);
