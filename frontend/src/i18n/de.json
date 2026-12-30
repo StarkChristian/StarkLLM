@@ -3488,5 +3488,6 @@
   "Search for scanners": "Suche nach Scannern",
   "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "Prüfen oder kürzen Sie den Text. Er wird im Gedächtnis dieses Arbeitsbereichs gespeichert; Sie können ihn dort jederzeit ändern oder löschen.",
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "Das Gedächtnis ist in diesem Arbeitsbereich aus: Keine Antwort nutzt diesen Fakt, bis Sie es einschalten.",
-  "Also turn on memory in this workspace": "Gedächtnis in diesem Arbeitsbereich auch einschalten"
+  "Also turn on memory in this workspace": "Gedächtnis in diesem Arbeitsbereich auch einschalten",
+  "The deadline is marked done.": "Die Frist ist als erledigt markiert."
 }

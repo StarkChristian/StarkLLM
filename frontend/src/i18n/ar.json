@@ -3488,5 +3488,6 @@
   "Search for scanners": "البحث عن ماسحات ضوئية",
   "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "راجع النص أو اختصره. يُحفظ في ذاكرة مساحة العمل هذه، ويمكنك تغييره أو حذفه هناك في أي وقت.",
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "الذاكرة متوقفة في مساحة العمل هذه: لا تستخدم أي إجابة هذه الحقيقة حتى تشغّلها.",
-  "Also turn on memory in this workspace": "تشغيل الذاكرة أيضًا في مساحة العمل هذه"
+  "Also turn on memory in this workspace": "تشغيل الذاكرة أيضًا في مساحة العمل هذه",
+  "The deadline is marked done.": "تم تحديد الموعد النهائي كمنجز."
 }

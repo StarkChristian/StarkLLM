@@ -131,6 +131,7 @@ export default function Dashboard({ token, username, onViewChange, chats = [], o
   const fileRef = useRef(null);
   const [home, setHome] = useState(null);
   const [viewing, setViewing] = useState(null);
+  const [hints, setHints] = useState([]);
 
   const loadHome = async () => {
     try {
@@ -220,10 +221,11 @@ export default function Dashboard({ token, username, onViewChange, chats = [], o
       </div>
 
       {/* ── Hints before deadlines: at most three, each an offer (nothing is shown when there are none) ── */}
-      <DeadlineHints token={token} onOpen={openDoc} />
+      <DeadlineHints token={token} onOpen={openDoc} onShown={setHints} />
       {/* ── Reminders that have begun, and overdue deadlines (nothing is shown when there are none) ── */}
       <DueReminders
         token={token}
+        hints={hints}
         onOpen={openDoc}
         onShowAll={() => {
           try { sessionStorage.setItem('starkllm_inbox_tab', 'deadlines'); } catch { /* private mode */ }
