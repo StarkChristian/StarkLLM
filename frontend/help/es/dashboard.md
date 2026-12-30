@@ -32,7 +32,7 @@ El **Panel** es la primera página que ve. Muestra lo que requiere su atención 
 Debajo hay tres pequeñas tarjetas sobre este ordenador:
 
 - **Hora del sistema**: el reloj.
-- **Estado del sistema**: si el motor de StarkLLM y sus modelos están listos.
+- **Estado del sistema**: si el motor de StarkLLM y sus modelos están listos. Si el motor se detiene solo o deja de responder, la aplicación de escritorio lo vuelve a iniciar: la ventana muestra **Reiniciando el motor…** y el punto queda gris hasta que responda. Si tres intentos no bastan, la ventana lo dice y ofrece **Reintentar**.
 - **Indicadores de mercado en vivo**: precios del oro, el petróleo, las divisas y las criptomonedas. Está desactivado de forma predeterminada. Cuando pulsa **Activar los precios en vivo**, StarkLLM se conecta a CoinGecko y Yahoo Finance para obtener los precios. Pulse **Desactivar los precios en vivo** para detenerlo.
 
 **Conversaciones recientes** muestra sus cinco últimas conversaciones. Haga clic en una para continuarla, o pulse **Ver todo** para abrir la página de conversaciones.
