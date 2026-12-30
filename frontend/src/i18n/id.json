@@ -3480,6 +3480,10 @@
   "Only with “Tap to start and stop”.": "Hanya dengan “Ketuk untuk mulai dan berhenti”.",
   "Shall I read the rest?": "Perlu saya bacakan sisanya?",
   "Read the rest": "Bacakan sisanya",
+  "Print": "Cetak",
+  "Preparing the pages for printing…": "Halaman sedang disiapkan untuk dicetak…",
+  "The form could not be printed.": "Formulir tidak dapat dicetak.",
+  "Only the first {count} pages are printed.": "Hanya {count} halaman pertama yang dicetak.",
   "Scanner": "Pemindai",
   "Search for scanners": "Cari pemindai",
   "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "Periksa atau persingkat teksnya. Teks ini disimpan di memori ruang kerja ini, dan Anda dapat mengubah atau menghapusnya di sana kapan saja.",
@@ -3528,5 +3532,6 @@
   "Only the administrator of this StarkLLM can add or remove a scanner.": "Hanya administrator StarkLLM ini yang dapat menambahkan atau menghapus pemindai.",
   "This scan has ended. Please start again.": "Pindaian ini sudah berakhir. Silakan mulai lagi.",
   "The scanner sent an answer StarkLLM cannot use.": "Pemindai mengirim jawaban yang tidak bisa dipakai StarkLLM.",
-  "Scan {date} {time}": "Pindaian {date} {time}"
+  "Scan {date} {time}": "Pindaian {date} {time}",
+  "The deadline is marked done.": "Tenggat ditandai selesai."
 }

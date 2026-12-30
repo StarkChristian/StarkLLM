@@ -37,6 +37,12 @@ in the order of the form:
 Nothing is written until the user presses **Save filled copy**. Then StarkLLM writes a new file next to the original
 ("<name> (filled).pdf", or the documents folder if the original is in the inbox), opens it, and offers to print it.
 
+**Print** prints what the user sees: the engine draws each page with the values on screen at about 200 dots per inch
+(`POST .../form/preview` with `for_print`, from a copy kept in memory), and the system's print dialog opens for these
+pictures in a hidden frame of the window, as the browser version of "Save as PDF" does. The pictures stay in the
+window's memory and are dropped after printing; no file is written and nothing is opened in another program. Printing
+the PDF itself with sharp text (a desktop print step) can follow if paper quality asks for it.
+
 What StarkLLM never does when filling in:
 
 - it never fills a signature field and never places a signature picture;
@@ -156,6 +162,8 @@ this text is left out of the explanation. On the 16 test forms (3005 boxes) no b
 
 ## Tests
 
+- Open check for the desktop round (Topol/MSI): in the real Electron app, "Print" opens the system print dialog, the
+  pages come out one per sheet with the values in place, and the window is unchanged afterwards.
 - Engine: small forms made in the tests (pypdf can make fields): text, comb, checkbox, radio, choice, signature,
   read-only, required; a German and a Persian label; a form with a signature (incremental save keeps the signature's
   byte range); an XFA-only form (clear message); limits (too many fields). Proposals: no value without a source; a

@@ -359,7 +359,7 @@ internal fun AttachSheet(state: UiState, vm: AppViewModel, target: Workspace?, o
                 // the sheet closes; the photo is received at the top of the app (rememberPhotoCamera)
                 if (target != null) {
                     onClose()
-                    takePhoto(target)
+                    takePhoto(target, (state.screen as? Screen.Chat)?.nonce)
                 }
             },
             photos = { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
