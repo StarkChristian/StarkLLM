@@ -81,7 +81,7 @@ export function spelledIban(iban) {
 
 // a web address is not read: with https:// or http://, and one that starts with www. (the end of the sentence after it
 // stays, so the voice still stops there)
-const LINK = /(?:\bhttps?:\/\/|(?<![\p{L}\p{N}@.\/])www\.)\S*[^\s.,;:!?)\]»"'’”]/giu;
+const LINK = /(?:\bhttps?:\/\/|(?<![\p{L}\p{N}@./])www\.)\S*[^\s.,;:!?)\]»"'’”]/giu;
 
 /** What is spoken of an answer: its words laid out for a voice, every fact as written. */
 export function spokenText(markdown) {

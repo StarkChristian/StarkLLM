@@ -19,7 +19,7 @@ function factsOf(markdown) {
   const text = String(markdown)
     .replace(/```[\s\S]*?(?:```|$)/g, ' ')
     .replace(/\]\([^)]*\)/g, ']')
-    .replace(/(?:\bhttps?:\/\/|(?<![\p{L}\p{N}@.\/])www\.)\S*[^\s.,;:!?)\]»"'’”]/giu, ' ');
+    .replace(/(?:\bhttps?:\/\/|(?<![\p{L}\p{N}@./])www\.)\S*[^\s.,;:!?)\]»"'’”]/giu, ' ');
   const ibans = text.match(IBAN) || [];
   const numbers = text.replace(IBAN, ' ').match(NUMBER) || [];
   return { ibans: ibans.map((i) => i.replace(/[ \u00a0]/g, '')), numbers };
