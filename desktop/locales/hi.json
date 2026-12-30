@@ -1,6 +1,6 @@
 {
   "StarkLLM — Local AI Desktop": "StarkLLM — आपके कंप्यूटर पर चलने वाला AI",
-  "Desktop": "Desktop",
+  "Desktop": "डेस्कटॉप",
   "Private, local-first AI for your documents": "आपके दस्तावेज़ों के लिए निजी AI, जो आपके कंप्यूटर पर ही चलता है",
   "Unexpected error: {error}": "अचानक गड़बड़ी हुई: {error}",
   "Ollama could not be installed.": "Ollama इंस्टॉल नहीं हो सका।",

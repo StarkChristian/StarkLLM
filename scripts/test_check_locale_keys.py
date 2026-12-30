@@ -27,6 +27,17 @@ def test_all():
         assert check.json_gaps(root / "i18n") == [("i18n/pt.json", "lacks Attachment of {name}")]
         write(root / "i18n" / "pt.json", json.dumps({"E-mail": "E-mail", "Attachment of {name}": "Anexo de {name}"}))
         assert check.json_gaps(root / "i18n") == []
+        # a text left in English in a language with its own script; names and shortcuts may stay
+        write(root / "loc" / "ru.json", json.dumps({"Desktop": "Desktop", "GitHub": "GitHub", "Save": "Сохранить"}))
+        write(root / "loc" / "de.json", json.dumps({"Desktop": "Desktop", "GitHub": "GitHub", "Save": "Speichern"}))
+        assert check.english_left_gaps(root / "loc") == [("loc/ru.json", "still English: Desktop")]
+        # the approved word for the computer; a computer voice may stay コンピューター in Japanese
+        write(root / "pc" / "ja.json", json.dumps({"On this computer": "\u3053\u306e\u30b3\u30f3\u30d4\u30e5\u30fc\u30bf\u30fc\u3067",
+                                                   "Computer voice": "\u30b3\u30f3\u30d4\u30e5\u30fc\u30bf\u30fc\u97f3\u58f0"}))
+        write(root / "pc" / "ar.json", json.dumps({"On this computer": "\u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062d\u0627\u0633\u0648\u0628"}))
+        write(root / "pc" / "zh.json", json.dumps({"On this computer": "\u5728\u8fd9\u53f0\u7535\u8111\u4e0a"}))
+        assert check.computer_word_gaps(root / "pc") == [("pc/ar.json", "other word for computer: On this computer"),
+                                                         ("pc/ja.json", "other word for computer: On this computer")]
         # one file, every language per entry
         write(root / "mac.json", json.dumps({"Tray": {"en": "Menu bar", "de": "Menüleiste"}}))
         assert check.per_text_gaps(root / "mac.json", ["en", "de", "pt"]) == [("mac.json", "lacks Tray [pt]")]
