@@ -41,12 +41,21 @@ Quando uma resposta usou uma memória, aparece uma linha **Memória** abaixo del
 
 Uma frase no topo explica o que é a memória. As memórias fixadas vêm primeiro, depois as outras. Abaixo de cada memória você vê por que ela está ali (por exemplo “Você escolheu “Lembrar isto” em uma resposta em ...”), quantas respostas a usaram e quando foi a última vez. **Abrir o chat** leva você ao chat de onde ela veio.
 
+### O que o StarkLLM sabe sobre você {#about-you}
+
+A janela da memória se chama **O que o StarkLLM sabe sobre você**. Além das suas memórias, ela mostra, em **Usado em todos os seus espaços de trabalho**, o que o StarkLLM usa sobre você em cada espaço de trabalho:
+
+- **Sobre você e como responder**: o **Idioma das respostas**, como você quer ser chamado (**Como me chamar**) e o texto curto sobre você.
+- **Seus dados para cartas**: os dados que vão para as suas cartas, por exemplo o seu endereço.
+
+O que não foi informado aparece como “Não informado”. Nada é alterado aqui: clique em **Alterar nas configurações** ao lado de um bloco para alterá-lo onde ele fica. Seus documentos e chats não ficam guardados nesta página, e os lembretes de prazos leem as suas cartas, nunca esta página.
+
 ## Ativar ou desativar a memória {#memory-switches}
 
 Cada espaço de trabalho tem dois interruptores. Eles ficam no topo da memória e em **Configurações > Instruções para este espaço de trabalho**. Valem só para você, também em um espaço de trabalho compartilhado.
 
-- **Usar memória** (ativada, a menos que você a desative): suas memórias salvas acompanham as suas perguntas. Quando está desativada, nenhuma delas é usada, a partir da próxima pergunta. A lista continua lá, e você pode ativá-la de novo.
-- **Consultar chats anteriores** (desativada, a menos que você a ative): veja abaixo.
+- **Usar memória**: suas memórias salvas acompanham as suas perguntas. Num espaço de trabalho novo ela fica **desativada** até você ativar; um espaço que já existia continua com ela ativada onde você nunca escolheu. A sua escolha sempre vale. Quando está desativada, nenhuma memória é usada a partir da próxima pergunta, e o StarkLLM não faz sugestões nem mostra o cartão no fim do chat nesse espaço. A lista continua lá, e a memória diz: “A memória está desligada neste espaço de trabalho. Os fatos abaixo ficam guardados, mas nenhuma resposta os usa até você ligá-la.”
+- **Consultar chats anteriores** (desativada, a menos que você a ative): veja abaixo. Ativar só este ajuste não ativa **Usar memória**.
 
 ## Consultar chats anteriores {#earlier-chats}
 

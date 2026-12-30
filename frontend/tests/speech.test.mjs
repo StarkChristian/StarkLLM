@@ -153,7 +153,7 @@ test('a language without a voice is not read by the voice of another one', () =>
 });
 
 test('what is spoken has no marks of the formatting', () => {
-  assert.equal(spokenText('## Title\n\n- **Pay** the [bill](https://x.y) by *Friday*\n```js\nx()\n```'), 'Title\n\nPay the bill by Friday');
+  assert.equal(spokenText('## Title\n\n- **Pay** the [bill](https://x.y) by *Friday*\n```js\nx()\n```'), 'Title.\n\nPay the bill by Friday.');
   assert.equal(spokenText('| a | b |\n|---|---|\n| 1 | 2 |').includes('---'), false);
   assert.equal(spokenText('2 * 3 = 6 and file_name_x'), '2 * 3 = 6 and file_name_x');
 });

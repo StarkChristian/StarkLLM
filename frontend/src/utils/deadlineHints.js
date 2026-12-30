@@ -37,6 +37,27 @@ export function hintOpen(h) {
   return { scope: s.scope, document_id: s.document_id, id: s.document_id, workspace_id: s.workspace_id, page: s.page, text: h?.text };
 }
 
+// The deadlines a reminder row is still shown for: one with a hint on the page is shown as the hint only
+// (docs/design/proactive.md 7.2: one card per deadline, not two). A deadline may answer to older keys as well (keys).
+export function withoutHinted(list, hints) {
+  const hinted = new Set((hints || []).map((h) => h.deadline_key));
+  if (hinted.size === 0) return list;
+  return list.filter((d) => !hinted.has(d.key) && !(d.keys || []).some((k) => hinted.has(k)));
+}
+
+// the body of PUT /api/v1/dashboard/deadlines/done for the deadline of a hint
+export const hintDone = (h) => ({ key: h.deadline_key, done: true });
+
+// The key under which the hints of a deadline were turned off ("Not for this letter"), or null. The choice may be
+// stored under an older key of the deadline (keys).
+export function hintsOffKey(d, offKeys) {
+  const off = new Set(offKeys || []);
+  return [d.key, ...(d.keys || [])].find((k) => off.has(k)) || null;
+}
+
+// the body of PUT /api/v1/hints/state that turns the hints of that deadline back on
+export const hintsBackOn = (key) => ({ deadline_key: key, kind: '*', stage: null, state: 'clear' });
+
 // the body of PUT /api/v1/hints/state
 export const hintChoice = (h, state) => ({ deadline_key: h.deadline_key, kind: h.kind, stage: h.stage, state });
 

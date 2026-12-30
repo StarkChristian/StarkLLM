@@ -60,6 +60,7 @@ import { useToast } from './components/Toast';
 import { usePhotoCoach } from './components/PhotoCoach';
 import { useChatFolders } from './hooks/useChatFolders';
 import { useInstalledModel } from './hooks/useInstalledModel';
+import { placeOf } from './utils/modelPlace';
 import { saveChatModel } from './utils/accountModel';
 import { useDraftKeeper } from './hooks/useDraft';
 import { useTemporaryChat } from './hooks/useTemporaryChat';
@@ -73,7 +74,7 @@ import { webTaskEndText, webTaskFactParts, modelNoToolsText, smallModelQuestion 
 import { webSourcesOf } from './utils/citedSources';
 import { deliverSearchKey, forgetSearchSession, webServiceOf } from './utils/searchKey';
 import { engineSpeed, estimatedSpeed } from './utils/speedStats';
-import { streamAnswer } from './utils/streamStatus';
+import { streamAnswer, loadingWatch } from './utils/streamStatus';
 import { streamPace } from './utils/streamPace';
 import { endedTooSlow, slowNote } from './utils/slowAnswer';
 import { UI_LOCALE, list } from './utils/locale';
@@ -249,6 +250,8 @@ export default function App() {
   // desktop app downloads). A hard-coded name here made every chat on a fresh install ask for a model that is not installed.
   const [currentModel, setCurrentModel] = useState(localStorage.getItem('default_model') || '');
   const [modelPlace, setModelPlace] = useState('unknown');   // 'cloud': the chat's model runs on Ollama's servers
+  const [modelPlaces, setModelPlaces] = useState({});        // { name: place } of the installed models, as the engine said
+  const [placesKnown, setPlacesKnown] = useState(false);     // the engine has said it (before, 'unknown' means "not asked yet")
 
   // Generation state (for stop button)
   const [, setAnswersChanged] = useState(0);
@@ -453,7 +456,7 @@ export default function App() {
   };
 
   useInstalledModel({
-    token, model: currentModel, hubOpen: showModelHub, getHeaders, onPlace: setModelPlace,
+    token, model: currentModel, hubOpen: showModelHub, getHeaders, onPlace: setModelPlace, onPlaces: (places) => { setModelPlaces(places); setPlacesKnown(true); },
     onReplace: (wanted, model) => {
       setCurrentModel(model);
       toast.info(t('The AI model {wanted} is not installed. {model} is used instead, the best installed model for this computer.', { wanted: isolate(wanted), model: isolate(model) }), 12000);
@@ -1202,7 +1205,7 @@ export default function App() {
       if (full.trim()) refreshAnswerSources(imageChatId, full, turnId);
       // the next question in this chat is about the same image, until the user removes it or leaves the chat
       if (full.trim() && imageChatId) {
-        setImageFollowUp({ file, name: file.name || '', chatId: imageChatId, question: question || t('Describe this image.'), answer: full });
+        setImageFollowUp({ file, name: file.name || '', chatId: imageChatId, question: question || t('Describe this image.'), answer: full, cloudHost: imageCloudHost });
       }
     } catch (err) {
       if (!answer.stopped) {
@@ -1408,6 +1411,7 @@ export default function App() {
       const ruleAnswer = response.headers.get('X-Answer-Kind') === 'rule'; // a fixed notice: no speed line
       let firstPieceAt = null; // the speed counts from the first piece of the answer: loading the model is not in it
       let lastPieceAt = null, fullText = '', streamStatus = null; const addPiece = streamAnswer(); // without status notes
+      const tooLongLoading = loadingWatch(); // "the model is loading" for ever on a slow PC (utils/streamStatus.js)
       // the newest text at most every 50 ms, not with every word (utils/streamPace.js); nothing after Stop
       shown = streamPace((fields) => { if (!answer.stopped) setMessages(prev => patchTurn(prev, answer.turnId, fields)); });
 
@@ -1418,6 +1422,7 @@ export default function App() {
         if (answer.stopped) return; // what is stored of it is shown by onStopped
         ({ text: fullText, status: streamStatus } = addPiece(decoder.decode(value, { stream: true })));
         if (fullText.trim()) { lastPieceAt = performance.now(); if (firstPieceAt === null) firstPieceAt = lastPieceAt; }
+        if (tooLongLoading(streamStatus, Boolean(fullText.trim()))) { answers.stop(answer, slowNote(answer, t)); return; }
         answer.text = fullText;
         answer.fields = {
           kbUsed: kbUsedHeader,
@@ -1432,7 +1437,7 @@ export default function App() {
           answerLanguage: response.headers.get('X-Answer-Language') || null,
           webProblem: searchProblem(response.headers, useWebSearch && !offline && !page) ? { question: text } : null
         };
-        shown.push({ ...answer.fields, content: fullText, streamStatus });
+        shown.push({ ...answer.fields, content: fullText, streamStatus, loadingMinutes: tooLongLoading.minutes() });
       }
       shown.flush();
       if (answer.stopped) return;
@@ -1916,7 +1921,7 @@ export default function App() {
         )}
 
         {activeView === 'inbox' && (
-          <Inbox token={token} onViewChange={setActiveView} onCountChange={setInboxCount} workspace={activeWorkspace} includeKb={useKb} />
+          <Inbox token={token} onViewChange={setActiveView} onCountChange={setInboxCount} workspace={activeWorkspace} includeKb={useKb} onUpload={activeWorkspace ? handleFileUpload : null} />
         )}
 
         {activeView === 'knowledge-base' && (
@@ -1996,8 +2001,11 @@ export default function App() {
             <InputBar 
               onSendImage={handleImageQuestion}
               imageFollowUp={imageFollowUp && String(imageFollowUp.chatId) === String(activeChatId) ? imageFollowUp.name || 'image.png' : ''}
+              imageFollowUpCloud={(imageFollowUp && String(imageFollowUp.chatId) === String(activeChatId) && imageFollowUp.cloudHost) || ''}
               onClearImageFollowUp={() => setImageFollowUp(null)}
               compareModel={compareModel}
+              compareCloud={Boolean(compareModel) && placeOf(compareModel, modelPlaces) === 'cloud'}
+              compareUnsure={Boolean(compareModel) && placesKnown && placeOf(compareModel, modelPlaces) === 'unknown'}
               onSetCompareModel={setCompareModel}
               comparePicking={comparePicking}
               onSetComparePicking={setComparePicking}
@@ -2019,6 +2027,8 @@ export default function App() {
               onClearTerminalFolder={() => setTerminalFolder(null)}
               cloudHost={currentCloudHost()}
               cloudModel={modelPlace === 'cloud'}
+              modelUnsure={placesKnown && modelPlace === 'unknown'}
+              placePending={!placesKnown && modelPlace !== 'cloud'}
               // the cloud badge: the model provider is chosen on Settings › Model settings
               onOpenSettings={() => { setSettingsSection('model'); setSettingsKey((k) => k + 1); setActiveView('settings'); }}
               isGenerating={busy}

@@ -55,14 +55,34 @@ export function formUrl(workspaceId, documentId) {
 
 // ---- Filling in (docs/design/pdf-forms.md, part 2) -------------------------------------------------------------
 
-// One row per box that can be written, in the order of the form; the buttons of a radio group share one row.
+// One row per box that can be written, in the order of the form; the buttons of a radio group share one row, and so
+// do the small boxes that take one value a character each ("IBAN" in 22 boxes: the engine's proposals say `group`).
 // A proposal (from the user's memory) is put in only when it needs no check; a personal number waits for "Use".
 export function fillRows(fields, proposals) {
   const byId = new Map((proposals || []).map((p) => [p.id, p]));
   const rows = [];
   const groups = new Map();
+  const splits = new Map();
   for (const f of listedFields({ fields })) {
     if (f.kind === 'signature' || f.read_only) continue;
+    const p = byId.get(f.id);
+    if (f.kind === 'text' && p?.group) {
+      const row = splits.get(p.group);
+      if (row) {
+        row.members.push(f.id);
+        row.memberOriginals.push(f.value || '');
+        row.original += f.value || '';
+        row.proposal.value = row.proposal.value && p.value ? row.proposal.value + p.value : null;
+        continue;
+      }
+      // the label without the number of the first box ("IBAN Ziffer 1" -> "IBAN Ziffer"); no length limit of one box
+      const label = String(f.label || '').replace(/\s*\d+\.?(?=\s|$)/g, '').trim() || f.label;
+      const created = { id: f.id, field: { ...f, label, max_len: null }, options: [], original: f.value || '',
+        members: [f.id], memberOriginals: [f.value || ''], proposal: { ...p, value: p.value || null } };
+      splits.set(p.group, created);
+      rows.push(created);
+      continue;
+    }
     if (f.kind === 'radio') {
       const row = groups.get(f.name);
       if (row) {
@@ -95,13 +115,23 @@ export function fillRequest(rows, values) {
   for (const row of rows) {
     const value = values[row.id];
     if (value === undefined) continue;
-    if (row.field.kind === 'check') {
+    if (row.members) {
+      // one character to a box, without spaces; too long for the boxes: nothing is written, the row says so
+      if (splitTooLong(row, value)) continue;
+      const chars = String(value).replace(/\s/g, '');
+      row.members.forEach((id, n) => { if ((chars[n] || '') !== row.memberOriginals[n]) out[id] = chars[n] || ''; });
+    } else if (row.field.kind === 'check') {
       if (Boolean(value) !== Boolean(row.original)) out[row.id] = Boolean(value);
     } else if (String(value) !== String(row.original)) {
       out[row.id] = String(value);
     }
   }
   return { values: out };
+}
+
+// A row of one-character boxes whose value has more characters (without spaces) than there are boxes.
+export function splitTooLong(row, value) {
+  return Boolean(row?.members) && String(value ?? '').replace(/\s/g, '').length > row.members.length;
 }
 
 // Why a box was not written, in plain words.
@@ -160,4 +190,31 @@ export function shouldGuess(data, fields) {
   if (!data?.memory) return false;
   const text = new Set((fields || []).filter((f) => f.kind === 'text').map((f) => f.id));
   return (data.proposals || []).some((p) => !p.kind && text.has(p.id));
+}
+
+// ---- Printing (docs/design/pdf-forms.md, part 2: "offers to print it") ----------------------------------------
+// The app prints pictures of the pages with the values the user sees, drawn by the engine from a copy it keeps in
+// memory (POST .../form/preview with for_print). The pictures stay in this window's memory: no file is written.
+export const MAX_PRINT_PAGES = 50;
+
+export function printPages(count) {
+  const n = Math.min(Math.max(0, Math.floor(Number(count) || 0)), MAX_PRINT_PAGES);
+  return Array.from({ length: n }, (_, i) => i + 1);
+}
+
+export function printRequest(rows, values, page) {
+  return { ...previewRequest(rows, values, page), for_print: true };
+}
+
+const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+
+// The page to print: one picture per sheet, as large as the sheet allows, nothing else on it.
+export function printableForm(urls, title) {
+  const pages = (urls || []).map((u) => `<img src="${escHtml(u)}" alt="">`).join('');
+  return '<!DOCTYPE html><html><head><meta charset="utf-8">'
+    + `<title>${escHtml(title || 'Form')}</title>`
+    + '<style>@page{margin:0}html,body{margin:0;padding:0;background:#fff}'
+    + 'img{display:block;width:100vw;height:100vh;object-fit:contain;break-after:page;page-break-after:always}'
+    + 'img:last-child{break-after:auto;page-break-after:auto}</style>'
+    + `</head><body>${pages}</body></html>`;
 }
