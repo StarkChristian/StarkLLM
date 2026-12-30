@@ -12,6 +12,7 @@ Android için StarkLLM uygulamasıyla telefonunuzdan belgeleriniz hakkında soru
 2. Telefonu bu bilgisayarla aynı Wi-Fi ağına bağlayın.
 3. Bilgisayarda **Ayarlar** > **Telefon** bölümünü açın. **Ev ağında bir telefona izin ver** seçeneğinin yanındaki **Aç** düğmesine tıklayın. Windows, StarkLLM'e ağlardan erişilip erişilemeyeceğini sorarsa yalnızca özel ağlar (eviniz) için izin verin.
 4. **Telefon eşle** bölümünde **QR kodunu göster** düğmesine tıklayın ve kodu StarkLLM uygulamasıyla tarayın. Kod yalnızca bir kez ve kısa bir süre için geçerlidir; süresi dolduysa yenisini gösterin.
+5. Telefon ve bilgisayar artık aynı altı rakamı gösterir. Rakamlar aynıysa bilgisayarda **İzin ver** düğmesine tıklayın. Bir telefon ancak siz izin verdikten sonra eşlenir; **İzin verme** onu reddeder. İki dakika boyunca hiçbir şey yapmazsanız eşleme durur.
 
 QR kodunu yalnızca kendi telefonunuza gösterin: onu tarayan herkes ev ağınızdan StarkLLM'i kullanabilir. En fazla on telefon eşlenebilir.
 
@@ -34,6 +35,10 @@ Telefon bu bilgisayara bir belge veya fotoğraf gönderir, bilgisayar da onu oku
 - 100 MB'tan büyük bir dosya gönderilmez. Uygulama bunu hemen söyler: “Bu dosya 100 MB'tan büyük; bilgisayar kabul etmiyor.”
 
 Fotoğraflar bilgisayarda, [Fotoğrafları ve taramaları okuma](help:letters-in#ocr) altında ayarlanan dillerde okunur. Bir yanıttaki rakamlar bir fotoğraftan veya taramadan gelmiş olabilirse, uygulama bununla ilgili ilk yanıtın altında ve kaynaklarının sayfasında bir satır gösterir: “Bir görselden okundu: lütfen tutarları, tarihleri ve numaraları aslıyla karşılaştırın.”
+
+### Telefonda son tarihler ve hatırlatıcılar
+
+Telefon, bilgisayarın bulduğu son tarihleri gösterir. Ayrıca bilgisayar kapalıyken de hatırlatıcılar gelebilsin diye önümüzdeki 30 günün son tarihlerini saklar. Belge göndermesine izin verilen bir telefonda, telefondaki **Tamamlandı** son tarihi bilgisayarda da tamamlandı olarak işaretler. Uygulamada **Son tarih hatırlatıcıları** altında hatırlatıcıları açabilirsiniz. Telefon evdeyken birkaç saatte bir bilgisayara sorar. Bilgisayar kapalıyken hatırlatıcılar, telefonun en son okuduğu listeye göre yine gelir. Hiçbir bulut hesabı kullanılmaz.
 
 ### Evden uzaktayken
 

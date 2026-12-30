@@ -52,6 +52,8 @@ StarkLLM böyle bir modeli kendiliğinden asla seçmez ve önermez. Bu türden b
 
 Modeli **Yapay zekâ modeli** altında seçin; liste her modelin bu bilgisayara ne kadar uygun olduğunu gösterir.
 
+**Modeli mesajımın diline göre seç** anahtarı varsayılan olarak açıktır. Bu durumda StarkLLM, bu bilgisayardaki yapay zekâ modelleri arasından mesajınızın dilini en iyi yazanla yanıt verir. Yalnızca burada zaten bulunan modeller arasından seçer, hiçbir şey indirmez ve kendiniz seçtiğiniz bir model korunur. Modeliniz sohbetin dilinde çok hata yaptığında sohbetin üstündeki sade bir satır bunu söyler ve daha iyi bir model önerir.
+
 Diğer her şey, başta kapalı olan **Uzmanlar için** bölümündedir. **Yapay zekânın çalıştığı yer** altında seçin:
 
 - **Bu bilgisayarda**: model bu bilgisayarda çalışır.

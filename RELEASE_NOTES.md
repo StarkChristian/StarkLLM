@@ -1,5 +1,42 @@
 # StarkLLM Release Notes
 
+## Version 2.10.0 — Talk with StarkLLM, go back in a chat, and a message box that asks first
+
+- **Talk.** Hold a button, speak, and hear the answer. StarkLLM writes down what you said, shows it for a moment so you can cancel, and reads the answer aloud while it is written. You can stop the voice by speaking. At the start StarkLLM says that it is an AI, and the panel shows "AI voice" while it speaks. Talk reads the same answer as the chat, with every number as written. It also works with a keyboard and a screen reader. The voice runs on your computer.
+- **Go back in a chat.** "Rewind to here" moves the later messages to the trash, and "Undo" brings them back. "New chat from here" copies the chat up to a message and goes on from there.
+- **Temporary chat.** A chat that is not saved. It is in no list, search or backup, it never reads or writes the memory, and it is removed for good when you close it.
+- **A password in the chat.** When a message holds a password, a PIN, a code or a card number, the message box asks before it sends it. "Remember this" asks before it keeps such a text. An IBAN does not stop a message, and it is never kept in memory.
+- **Scan from a network scanner.** StarkLLM finds a scanner on your home network (eSCL), checks it, and scans a letter straight into the inbox. A saved scanner can be removed. Several pages become one PDF. The scanner texts are plainer, in every language.
+- **Phone: a letter with several pages.** The computer can turn the photos of one letter into one PDF. The phone apps will use this in a later version.
+- **Phone: the right letter.** A question from the phone is answered from the letter you just sent or showed, not from another one. This also holds when you attach a letter in a chat or photograph it there, and when several new letters arrive together.
+- **Phone: more.** The phone shows the next 30 days of deadlines and hints, and reminders also come when the computer is off. A new phone is paired only after you press "Allow" on the computer, and the phone and the computer show the same six digits. The computer's certificate is renewed without pairing again. Away from home, "Not reachable" shows within 15 seconds and says why.
+- **Hints before deadlines.** The start page shows one card for each deadline with a "Done" button. StarkLLM also hints at the last day to cancel a contract and counts working days before the last stage. You can turn the hints back on for one letter from the deadline list.
+- **A calendar of deadlines.** The deadlines can be shown as a list or as a calendar. The calendar looks back up to two months. Persian uses the Solar Hijri calendar.
+- **"Remember this" fixes.** A saved memory keeps the workspace and the chat of its message, also when you open another chat before you save it. When memory is off, "Remember this" says so and offers to turn it on. In a new workspace, memory is off until you turn it on.
+- **Receipts and dates.** A receipt that is alone on a scanner is read a second time with a gentle contrast stretch, and StarkLLM finds many more facts on it. A date that begins with its year and has no month in the middle, such as 1305/21/06, is named as hard to read. The lines beside a solid logo are read, so the sender is no longer dropped. More letters in French, Spanish, Italian, Chinese and Japanese, and shop receipts, are in the reading tests.
+- **Faster answers on small computers.** A small computer keeps the chat model loaded between questions, makes one search request per question for documents, memories and earlier chats, and reuses the chat for side requests. The chat summary is made before the answer. Many requests at once no longer wait for each other. If a model says nothing for ten minutes while it loads, the page stops and says so.
+- **The model that suits your language.** StarkLLM answers with the AI model on your computer that writes the language of your message best. It only chooses between models that are already there and downloads nothing. A switch in the settings turns this off, and a model you chose yourself stays. A one-time tip names a better model that is not installed. New installations on small computers get a model that writes Arabic and Japanese better.
+- **Translate a letter.** The original and a translation in plain words stand side by side. StarkLLM checks amounts, dates and names in every paragraph.
+- **PDF forms.** StarkLLM shows the boxes of a PDF form and explains "What do I put here?". Details it knows fill the boxes, and you can print the filled-in form.
+- **Lock StarkLLM.** The app can ask for Windows Hello (Touch ID on a Mac) when it starts and after you were away. It is off by default.
+- **New languages.** Russian, Hindi and Indonesian, in the app, in the help and on Android. Android also speaks Portuguese of Portugal.
+- **Say "computer", not "PC".** The app, the phone apps and the help now say "computer". The privacy line says: "StarkLLM sends nothing unless you turn on an online feature."
+- **Report this answer.** You can report an answer from the computer and from Android. The report stays on the computer.
+- **Help.** "What else can I do?" in the Help centre points to web tasks, n8n and your phone. New help pages for Talk, the keyboard and the screen reader, forms, memory, the temporary chat, scanning, terminal questions and n8n versions.
+- **Connections.** One page with a checked list: each entry shows its platforms. Paperless-ngx, Nextcloud and Time are new, and MarkItDown and Docling can be installed. A tool gets only the files in the folders you chose. Every installation asks you first. A Nextcloud on the internet needs https.
+- **Questions before steps.** Web tasks and tools use one confirmation card for risky steps. The question about a terminal command shows the command itself, its parts and hidden characters. "Allow for this task" is offered only for commands that only look at a Git project. Web tasks are more careful with web pages.
+- **n8n.** StarkLLM asks you to use a current n8n version and to keep it up to date.
+- **Better answers.** An answer that goes wrong gets one more targeted try. An answer about a scam letter never advises what the letter asks. An amount comes only from the letter you asked about, and the short name of an office finds its full name. Amounts follow the language of the app. An opinion about StarkLLM is answered from its own facts, without a web search. Persian and Arabic subject words name the letter.
+- **Long chats.** Your standing instructions stay in the background and are not repeated in answers.
+- **Everyday safety of your data.** StarkLLM copies an older database before this version changes it. A backup test checks the stored search data exactly. There is never a second engine on the same data. The tray says that "Confidential" sends no documents out.
+- **Source code of the GPL parts.** The exact versions, the written offer and the source files come with every release.
+- **Themes.** The contrast of every theme is checked as it is drawn, and fixed where it was low.
+- Many smaller fixes.
+
+Your documents and chats stay as they are.
+
+**Update from 2.0.7 or later:** Settings → About → "Check for updates" → "Download and install".
+
 ## Version 2.9.2 — n8n runs always ask, and web tasks say which steps are yours
 
 - **n8n workflows.** StarkLLM now asks before it runs an n8n workflow and before it test-runs one, every time, as it already did before switching one on or deleting one. The question says what will happen: a run uses the real services and can send, post, pay or change data; a test run uses test data for triggers, sign-ins and web requests, and its other steps run for real. The yes for creating a workflow does not start a run.

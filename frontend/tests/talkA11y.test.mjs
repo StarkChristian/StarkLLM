@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import { answerReadAloud, chatAnnouncement, setAnswerReader } from '../src/utils/announce.js';
 
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
-const PANEL = read('../src/components/TalkPanel.jsx');
+// the strip and its options (TalkOptions.jsx: the "Talk settings" popover and Settings)
+const PANEL = read('../src/components/TalkPanel.jsx') + read('../src/components/TalkOptions.jsx');
 const LIVE = read('../src/components/LiveTranscript.jsx');
 const HOOK = read('../src/hooks/useTalkMode.js');
 const BAR = read('../src/components/InputBar.jsx');

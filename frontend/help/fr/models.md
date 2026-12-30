@@ -52,6 +52,8 @@ Ouvrez **Paramètres** > **Réponses et modèle d'IA**.
 
 Le modèle se choisit sous **Modèle d'IA** ; la liste indique dans quelle mesure chaque modèle convient à cet ordinateur.
 
+L'option **Choisir le modèle selon la langue de mon message** est activée par défaut. StarkLLM répond alors avec le modèle d'IA de cet ordinateur qui écrit le mieux la langue de votre message. Il choisit seulement parmi les modèles déjà présents, ne télécharge rien, et un modèle que vous avez choisi vous-même est conservé. Quand votre modèle fait beaucoup d'erreurs dans la langue de la conversation, une ligne discrète au-dessus de la conversation le signale et en nomme un meilleur.
+
 Le reste se trouve dans la partie **Pour les experts**, fermée au départ. Sous **Où l'IA fonctionne**, choisissez :
 
 - **Sur cet ordinateur** : le modèle fonctionne sur cet ordinateur.

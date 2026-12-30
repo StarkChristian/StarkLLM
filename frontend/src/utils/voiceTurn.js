@@ -146,7 +146,11 @@ export function saveTalkSettings(settings, store = globalThis.localStorage) {
   if (settings.ends === true) out.ends = true;
   if (settings.confirm === true) out.confirm = true;
   try { store.setItem(KEY, JSON.stringify(out)); } catch { /* private window */ }
+  // the other place that shows them (the Talk strip's popover, Settings) reads them again (TALK_SETTINGS_EVENT)
+  if (typeof globalThis.dispatchEvent === 'function' && typeof globalThis.Event === 'function') globalThis.dispatchEvent(new Event(TALK_SETTINGS_EVENT));
 }
+
+export const TALK_SETTINGS_EVENT = 'starkllm-talk-settings';
 
 /** "Send when I stop speaking": with "Tap to start and stop", the turn ends when the engine hears that the speaker
  *  is done (backend services/turn_detection.py) instead of a second tap. Holding the button always ends with letting go. */

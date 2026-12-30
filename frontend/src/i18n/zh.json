@@ -294,7 +294,7 @@
   "Choose again": "重新选择",
   "Routing number": "路由号码",
   "Account number": "账号",
-  "Sort code": "Sort Code",
+  "Sort code": "Sort Code（英国）",
   "BSB": "BSB",
   "BIC / SWIFT": "BIC / SWIFT",
   "Could not load the reading languages.": "无法加载识别语言。",
@@ -630,7 +630,7 @@
   "{count} days ago": "{count} 天前",
   "Downloading update: {percent} %": "正在下载更新：{percent} %",
   "You can keep working. When the download is done, StarkLLM asks whether to restart now.": "您可以继续工作。下载完成后，StarkLLM 会询问是否立即重启。",
-  "Made by AI on this computer, read by computer voices. Check important details in the original document.": "由这台电脑上的 AI 生成，由计算机语音朗读。请在原始文档中核对重要细节。",
+  "Made by AI on this computer, read by computer voices. Check important details in the original document.": "由这台电脑上的 AI 生成，由电脑语音朗读。请在原始文档中核对重要细节。",
   "Made by AI on this computer. Check important details in the original document.": "由这台电脑上的 AI 生成。请在原始文档中核对重要细节。",
   "External image not loaded": "未加载外部图片",
   "Output ({time})": "输出（{time}）",
@@ -3545,5 +3545,6 @@
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "此工作区的记忆已关闭：在您打开之前，任何回答都不会使用这条事实。",
   "Also turn on memory in this workspace": "同时打开此工作区的记忆",
   "The deadline is marked done.": "截止日期已标记为已完成。",
-  "Hints for this letter are off.": "已对这封信关闭提示。"
+  "Hints for this letter are off.": "已对这封信关闭提示。",
+  "Talk settings": "语音对话设置"
 }

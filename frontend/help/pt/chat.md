@@ -115,4 +115,12 @@ Depois de voltar atrás, o chat mostra a nota “Algumas mensagens foram removid
 
 O que pertencia às mensagens removidas (perguntas à parte, mensagens fixadas, sugestões para a memória) vai com elas e volta com elas. **Consultar chats anteriores** nunca encontra a parte removida.
 
+## Senhas e números de cartão {#secrets}
+
+Antes de uma mensagem ser enviada, o StarkLLM olha o que você digitou. Se parecer uma senha, um PIN, um código ou um número de cartão, uma janela diz “Isto parece uma senha, um PIN ou um código”. O StarkLLM não precisa disso no chat: o que você envia aqui vai para o modelo de IA e é salvo com o chat. Se um site pedir isso, digite somente na janela do site. Clique em **Alterar a mensagem** para voltar à caixa, ou em **Enviar mesmo assim** para enviá-la.
+
+Um número de conta bancária (IBAN) não impede o envio de uma mensagem, porque as pessoas perguntam sobre o número impresso em uma fatura, mas o StarkLLM nunca o guarda na memória. A verificação não consegue encontrar todos os segredos, então confira sua mensagem antes de enviá-la.
+
+Abaixo da caixa de mensagem, uma linha diz: “Você está falando com uma IA, não com uma pessoa. As respostas podem conter erros.”
+
 > **Observação:** As respostas são geradas por IA e podem conter erros. Confira detalhes importantes no documento original.
