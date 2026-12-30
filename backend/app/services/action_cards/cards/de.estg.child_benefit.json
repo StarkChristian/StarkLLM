@@ -1,7 +1,7 @@
 {
  "id": "de.estg.child_benefit",
- "version": 1,
- "checked_on": "2026-12-23",
+ "version": 2,
+ "checked_on": "2026-12-26",
  "jurisdiction": "DE",
  "mode": "act",
  "rule": "child_benefit",
@@ -52,13 +52,13 @@
   },
   "it": {
    "title": "Chiedere l'assegno per i figli (Kindergeld)",
-   "do": "Faccia domanda alla cassa per la famiglia (Familienkasse), online o su carta firmata da lei. Le modifiche successive vanno comunicate subito.",
+   "do": "Faccia domanda alla cassa per la famiglia (Familienkasse), online o su carta firmata da Lei. Le modifiche successive vanno comunicate subito.",
    "why": "L'assegno spetta dal mese di nascita, ma gli arretrati coprono al massimo sei mesi prima del mese in cui arriva la domanda."
   },
   "pt": {
-   "title": "Pedir o abono de família (Kindergeld)",
-   "do": "Faça o pedido à caixa de família (Familienkasse), online ou em papel assinado por si. As alterações posteriores devem ser comunicadas sem demora.",
-   "why": "O abono é devido desde o mês do nascimento, mas o pagamento retroativo cobre no máximo seis meses antes do mês em que o pedido chega."
+   "title": "Pedir o auxílio para filhos (Kindergeld)",
+   "do": "Faça o pedido na caixa de família (Familienkasse), online ou em papel assinado por você. As alterações posteriores precisam ser comunicadas sem demora.",
+   "why": "O auxílio é devido desde o mês do nascimento, mas o pagamento retroativo cobre no máximo seis meses antes do mês em que o pedido chega."
   },
   "tr": {
    "title": "Çocuk parası için başvurun (Kindergeld)",
@@ -84,7 +84,22 @@
    "title": "درخواست کمک‌هزینهٔ فرزند (Kindergeld)",
    "do": "درخواست را به صندوق خانواده (Familienkasse) بدهید، آنلاین یا روی کاغذ با امضای خودتان. تغییرات بعدی را باید فوراً اطلاع دهید.",
    "why": "کمک‌هزینه از ماه تولد تعلق می‌گیرد، اما پرداخت عطف به ماسبق حداکثر ۶ ماه پیش از ماهی است که درخواست می‌رسد."
+  },
+  "ru": {
+   "title": "Подать заявление на пособие на ребёнка (Kindergeld)",
+   "do": "Подайте заявление в семейную кассу (Familienkasse) онлайн или на бумаге с вашей подписью. О последующих изменениях нужно сообщать без промедления.",
+   "why": "Пособие на ребёнка выплачивается с месяца рождения, но задним числом — не более чем за шесть месяцев до месяца, в котором поступило ваше заявление."
+  },
+  "hi": {
+   "title": "बच्चे के भत्ते के लिए आवेदन करें (Kindergeld)",
+   "do": "फ़ैमिली बेनिफ़िट्स ऑफ़िस (Familienkasse) में आवेदन करें, ऑनलाइन या अपने हस्ताक्षर वाले काग़ज़ पर। बाद में होने वाले बदलाव बिना देर किए बताने होंगे।",
+   "why": "बच्चे का भत्ता जन्म के महीने से मिलता है, लेकिन पिछला पैसा ज़्यादा से ज़्यादा उस महीने से छह महीने पहले तक का मिलता है, जिस महीने आपका आवेदन पहुँचता है।"
+  },
+  "id": {
+   "title": "Ajukan tunjangan anak (Kindergeld)",
+   "do": "Ajukan ke kantor tunjangan keluarga (Familienkasse), secara online atau di atas kertas yang Anda tanda tangani. Perubahan di kemudian hari wajib segera dilaporkan.",
+   "why": "Tunjangan anak dibayarkan sejak bulan kelahiran, tetapi pembayaran mundur paling lama mencakup enam bulan sebelum bulan permohonan Anda diterima."
   }
  },
- "text_hash": "sha256:2ff33b5ae153cb8bad301b634e65dfed59255b8e120981354c971f71b15697f2"
+ "text_hash": "sha256:f045085309803c6c7451f9ec19c043acf980789afeed6898ac19b100d987ff91"
 }

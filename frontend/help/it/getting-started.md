@@ -4,7 +4,7 @@ summary: Che cosa succede al primo avvio, come funziona la visita guidata, dove 
 keywords: avvio, primo avvio, configurazione, benvenuto, visita guidata, tour, guida, aiuto, centro assistenza, F1, Lucy, robot, introduzione, principianti
 ---
 
-StarkLLM è un assistente privato per le Sue lettere e i Suoi documenti. Funziona su questo PC: i Suoi file, le chat e le risposte restano qui.
+StarkLLM è un assistente privato per le Sue lettere e i Suoi documenti. Funziona su questo computer: i Suoi file, le chat e le risposte restano qui.
 
 ## Il primo avvio {#first-start}
 
@@ -13,7 +13,7 @@ Quando StarkLLM si apre per la prima volta, la pagina **Benvenuto in StarkLLM** 
 - **Ricontrolla stato** ripete il controllo.
 - **Salta / Procedi comunque** apre l'app anche se una parte non è ancora pronta.
 
-StarkLLM crea poi la Sua prima area di lavoro, chiamata "I miei documenti", così può aggiungere subito una lettera. Una breve scheda, **Modello IA scelto per questo PC**, spiega una sola volta quale modello di IA è stato scelto per il Suo computer. Più tardi può sceglierne un altro nell'Hub dei modelli.
+StarkLLM crea poi la Sua prima area di lavoro, chiamata "I miei documenti", così può aggiungere subito una lettera. Una breve scheda, **Modello IA scelto per questo computer**, spiega una sola volta quale modello di IA è stato scelto per il Suo computer. Più tardi può sceglierne un altro nell'Hub dei modelli.
 
 ## La visita guidata {#tour}
 
@@ -32,6 +32,7 @@ Dalla versione 2.9.0 esiste StarkLLM per Mac. È la prima versione per Mac.
 
 - **Che cosa serve**: un Mac con chip Apple (M1 o successivo), macOS 15 o successivo, 8 GB di memoria (meglio 16 GB o più), 15 GB di spazio libero e Ollama, che esegue i modelli di IA. I Mac con Intel non sono supportati.
 - **Installazione**: apra il file .dmg e trascini StarkLLM nella cartella Applicazioni.
+- **Il primo avvio**: macOS può avvisare che StarkLLM è un'app scaricata da internet e chiedere se desidera aprirla. Aggiunge che Apple ha controllato l'app alla ricerca di software dannoso e non ne ha trovato. Faccia clic su **Apri**. macOS lo chiede solo la prima volta. StarkLLM è firmata e controllata da Apple, quindi non deve modificare alcuna impostazione di macOS.
 - **Il portachiavi**: macOS può chiedere se StarkLLM può usare la sua chiave nel portachiavi («StarkLLM Safe Storage»). StarkLLM si apre senza aspettare la Sua risposta. Finché non sceglie «Consenti», non può aprire né salvare password e chiavi, e glielo dice.
 - **Non ancora disponibile sul Mac**: le attività web nella finestra del browser di StarkLLM, il terminale, le connessioni che avviano un programma, la registrazione dell'audio del Mac stesso in una riunione e l'installazione automatica degli aggiornamenti. StarkLLM La avvisa di una nuova versione e propone di aprire la pagina di download.
 

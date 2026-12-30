@@ -59,3 +59,25 @@ def test_a_new_password_ends_the_phone_session_and_the_windows_one(db):
             auth.get_current_user(token=ended, db=db)
         assert e.value.status_code == 401
     assert auth.get_current_user(token=new["access_token"], db=db).username == "anna"
+
+
+def test_a_phone_session_lasts_90_days_and_the_desktop_app_renews_it_with_the_phone_session(db):
+    import time
+    import jwt
+    anna = _user(db)
+    from fastapi.testclient import TestClient
+    from app.main import app
+    client = TestClient(app)
+    url = "/api/v1/auth/phone-session"
+    app.dependency_overrides[get_db] = lambda: db
+    try:
+        first = app_request(client, "POST", url, headers={"Authorization": "Bearer " + auth.session_token(anna)}).json()["access_token"]
+        renewed = app_request(client, "POST", url, headers={"Authorization": "Bearer " + first}).json()["access_token"]
+        assert client.post(url, headers={"Authorization": "Bearer " + first}).status_code == 403, "only the desktop app renews it"
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+    for tok in (first, renewed):
+        claims = jwt.decode(tok, options={"verify_signature": False})
+        assert claims["kind"] == auth.PHONE_KIND
+        assert abs(claims["exp"] - time.time() - 90 * 86400) < 120
+    assert auth.get_current_user(token=renewed, db=db).username == "anna"

@@ -109,20 +109,24 @@ await scenario(out, async (start) => {
   must(!app.exited && engineProcesses().length === 1, 'the second start disturbed the first');
   say(`second start: ${other.exited}; one app, one engine`);
 
-  // 5. the engine killed: the app stays, and starts it again on the next start; the app killed: the engine left over is replaced
+  // 5. the engine killed: the app stays, and starts it again after 2 s (engine-watch-core.js). The app killed at exactly that
+  // moment and opened again: the engine that is still starting has the port, and there is never a second one on the data
   const again = await s.upload(ws, big, 'lang2.txt', 'text/plain');
   await sleep(2000);
-  process.kill(engineProcesses()[0].pid, 'SIGKILL');
-  await sleep(2000);
-  app.alive();
+  const killed = engineProcesses()[0].pid;
+  process.kill(killed, 'SIGKILL');
+  await until('the killed engine is gone', 10, () => !engineProcesses().some((p) => p.pid === killed), 100);
   must(integrity() === 'ok', `database after kill -9 of the engine in an indexing: ${integrity()}`);
+  const next = await until('the app starts the engine again', 60, () => { app.alive(); return engineProcesses()[0]; }, 100);
   app.child.kill('SIGKILL');
   await until('the killed app is gone', 20, () => app.exited);
   app = start(appPath, { name: 'app-3' });
   await app.ready();
   s = await session();
+  const running = engineProcesses();
+  must(running.length === 1 && running[0].pid === next.pid, `one engine, the one that was starting (${next.pid}): ${JSON.stringify(running)}`);
   await s.indexed(ws, again.id, INDEX_WAIT_S);
-  say('engine killed in an indexing: the app lives on, database ok, indexed after the next start');
+  say('engine killed in an indexing: the app lives on, database ok; app killed while the engine started again: the next app took that engine, no second one, indexed');
   app.child.kill('SIGKILL');
   await until('the killed app is gone', 20, () => app.exited);
   await sleep(1500);

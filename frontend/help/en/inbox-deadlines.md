@@ -4,7 +4,7 @@ summary: See what StarkLLM read in your letters, mark them done, keep track of d
 keywords: inbox, letters, mail, deadlines, due date, payment, reminder, calendar, ics, cases, scam, reply letter, tax advisor, export, zip
 ---
 
-The **Inbox** shows what StarkLLM read in each new letter or document: sender, kind, date, reference numbers, amounts and dates. Everything is read on this PC by fixed rules, word for word from your documents. Check the letter before you act on it.
+The **Inbox** shows what StarkLLM read in each new letter or document: sender, kind, date, reference numbers, amounts and dates. Everything is read on this computer by fixed rules, word for word from your documents. Check the letter before you act on it.
 
 ## Work through your inbox {#inbox}
 
@@ -36,4 +36,19 @@ The **Deadlines** tab lists every deadline, payment date, notice date and appoin
 
 You can also ask in the chat until when you can cancel a contract. When the contract states one clear end and one clear notice period, the answer shows the end, the period and the last day, so you can check them. When the contract leaves room for doubt, StarkLLM names no day and points to the clause in the contract. The list of deadlines does not show the end of a contract as the last day to give notice. The answer can be wrong, so check an important deadline against the contract.
 
-Reminders and calendar files stay on this PC until you open or share them yourself.
+Reminders and calendar files stay on this computer until you open or share them yourself.
+
+## Check my letter {#check-letter}
+
+**Check my letter** looks over a letter that you write or paste yourself, before you send it. It only points to places to look at again: it never changes your letter, and it never says that a letter is right.
+
+1. In the inbox, click **Check my letter**.
+2. Paste or write your letter into the box.
+3. If your letter answers one in your inbox, choose that one under **The letter you are answering**. With **None: only the weekdays are checked**, StarkLLM only looks at whether each weekday fits its date.
+4. Click **Check the letter**. Nothing is checked before you click.
+
+The **Second check** panel lists the places to look at: a date, an amount, an IBAN or a number that is not in the letter you answer, or a weekday that does not fit its date. Each place has two buttons. **Show** selects its words in your letter. **I checked it** only hides the hint; StarkLLM never confirms that a text is right. If nothing is found, the panel says that this does not mean that everything is right.
+
+**Read it once more** adds a second reading by an AI model on this computer. What it notices is marked "A second reading noticed this; please check." If the letter is too long, the computer is too slow or no model can do it, the panel says so and keeps the quick check.
+
+The same hints also appear under the draft of a [reply letter](help:inbox-deadlines#inbox).

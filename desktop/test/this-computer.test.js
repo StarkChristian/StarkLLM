@@ -43,11 +43,11 @@ test('Windows and Linux show every text as it stands in the language file', () =
   }
 });
 
-test('on a Mac t() and tIn() change the text, never a value in it', () => {
+test('on a Mac t() and tIn() keep "computer" and never change a value in it', () => {
   i18n.setPlatform('darwin');
   i18n.setLanguage('de');
-  assert.strictEqual(i18n.t('{name} can run programs or change your PC.', { name: 'PC Tools' }), 'PC Tools kann Programme ausführen oder Ihren Mac verändern.');
-  assert.match(i18n.tIn('en', '{name} can run programs or change your PC.', { name: 'PC Tools' }), /^PC Tools .* your Mac\.$/);
+  assert.strictEqual(i18n.t('{name} can run programs or change your computer.', { name: 'PC Tools' }), 'PC Tools kann Programme ausführen oder Ihren Computer verändern.');
+  assert.match(i18n.tIn('en', '{name} can run programs or change your computer.', { name: 'PC Tools' }), /^PC Tools .* your computer\.$/);
 });
 
 test('the window of the app follows the same rule', async () => {
@@ -63,7 +63,7 @@ test('the help pages on a Mac: the word, and lines of their own where they were 
   const help = path.join(ROOT, 'frontend', 'help');
   const own = JSON.parse(fs.readFileSync(path.join(help, 'mac.json'), 'utf8'));
   // these lines name both systems and are right on a Mac as they are
-  const BOTH = ['chat:76', 'web-tasks:7'];
+  const BOTH = ['chat:76', 'web-tasks:7', 'talk:74'];
   const shape = (lang) => JSON.stringify(Object.entries(own[lang]).map(([a, edits]) => [a, edits.map((e) => e[0])]));
   assert.deepStrictEqual(Object.keys(own).sort(), [...i18n.LANGUAGES].sort());
   for (const lang of i18n.LANGUAGES) {

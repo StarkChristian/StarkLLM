@@ -8,7 +8,7 @@ StarkLLM can read letters you photograph or scan, and it can collect new letters
 
 ## Reading photos and scans {#ocr}
 
-Open **Reading photos and scans**. StarkLLM reads photos and scans on this PC. Ten languages come with the program: English, Chinese, Spanish, Arabic, French, German, Japanese, Turkish, Persian and Italian. Until you choose, English, German and the language of the app are ticked.
+Open **Reading photos and scans**. StarkLLM reads photos and scans on this computer. Ten languages come with the program: English, Chinese, Spanish, Arabic, French, German, Japanese, Turkish, Persian and Italian. Until you choose, English, German and the language of the app are ticked.
 
 1. Tick the languages of your letters, up to four at once. More make reading slower and less sure.
 2. If a language is not installed, choose **Download** next to it first. Only this download uses the internet, and nothing about you or your documents is sent.
@@ -48,4 +48,4 @@ Only e-mails that arrive after you add the account are imported. **Import older 
 
 ## Your details for letters {#details}
 
-Open **Your details for letters** and fill in **Full name**, **Street and house number**, **Postcode**, **Town or city** and, if you like, **Country (optional)**. Choose **Save**. Reply letters from the [inbox](help:inbox-deadlines#inbox) use these as the sender. They are stored only on this PC, encrypted when protection is on. StarkLLM never sends letters.
+Open **Your details for letters** and fill in **Full name**, **Street and house number**, **Postcode**, **Town or city** and, if you like, **Country (optional)**. Choose **Save**. Reply letters from the [inbox](help:inbox-deadlines#inbox) use these as the sender. They are stored only on this computer, encrypted when protection is on. StarkLLM never sends letters.
