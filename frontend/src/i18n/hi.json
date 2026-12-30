@@ -3450,6 +3450,7 @@
   "This text looks like a password, PIN, code, card number or bank account number (IBAN). If you save it, StarkLLM keeps it in memory and uses it in later chats.": "यह पाठ पासवर्ड, पिन, कोड, कार्ड नंबर या बैंक खाता नंबर (IBAN) जैसा लगता है। अगर आप इसे सहेजते हैं, तो StarkLLM इसे मेमोरी में रखेगा और आगे की चैट में इसका उपयोग करेगा।",
   "Save anyway": "फिर भी सहेजें",
   "Do not save": "न सहेजें",
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM कभी आपकी ओर से भुगतान नहीं करता। अगर यह कदम भुगतान करता है, कुछ खरीदता है या साइन इन करता है, तो “अनुमति न दें” दबाएँ और यह काम ख़ुद करें।",
   "Translate": "अनुवाद करें",
   "Translation is turned off.": "अनुवाद बंद है।",
   "Translation needs a model that runs on this computer.": "अनुवाद के लिए ऐसा मॉडल चाहिए जो इसी कंप्यूटर पर चलता हो।",

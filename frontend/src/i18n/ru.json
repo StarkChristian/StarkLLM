@@ -3450,6 +3450,7 @@
   "This text looks like a password, PIN, code, card number or bank account number (IBAN). If you save it, StarkLLM keeps it in memory and uses it in later chats.": "Этот текст похож на пароль, PIN-код, код, номер карты или номер банковского счёта (IBAN). Если вы его сохраните, StarkLLM будет хранить его в памяти и использовать в следующих чатах.",
   "Save anyway": "Всё равно сохранить",
   "Do not save": "Не сохранять",
+  "StarkLLM never pays for you. If this pays, buys or signs in, press “Do not allow” and do it yourself.": "StarkLLM никогда не платит за вас. Если этот шаг оплачивает, покупает или входит в аккаунт, нажмите «Не разрешать» и сделайте это сами.",
   "Translate": "Перевести",
   "Translation is turned off.": "Перевод выключен.",
   "Translation needs a model that runs on this computer.": "Для перевода нужна модель, которая работает на этом компьютере.",
