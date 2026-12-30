@@ -12,6 +12,7 @@ Con la aplicación StarkLLM para Android puede preguntar por sus documentos y en
 2. Conecte el teléfono a la misma red wifi que este ordenador.
 3. En el ordenador, abra **Ajustes** > **Teléfono**. Junto a **Permitir un teléfono en la red doméstica**, haga clic en **Activar**. Si Windows pregunta si se puede acceder a StarkLLM desde las redes, permítalo solo para redes privadas (su casa).
 4. En **Vincular un teléfono**, haga clic en **Mostrar código QR** y escanéelo con la aplicación StarkLLM. El código solo funciona una vez y durante poco tiempo; si ha caducado, muestre uno nuevo.
+5. El teléfono y el ordenador muestran ahora los mismos seis dígitos. Si coinciden, pulse **Permitir** en el ordenador. Un teléfono solo queda vinculado después de que usted lo permita, y **No permitir** lo rechaza. Si no hace nada durante dos minutos, la vinculación se detiene.
 
 Muestre el código QR solo a su propio teléfono: quien lo escanee puede usar StarkLLM desde su red doméstica. Se pueden vincular hasta diez teléfonos.
 
@@ -34,6 +35,10 @@ El teléfono envía un documento o una foto a este ordenador, y el ordenador lo 
 - Un archivo de más de 100 MB no se envía. La aplicación lo dice enseguida: «Este archivo supera los 100 MB; el ordenador no lo acepta.»
 
 Las fotos se leen en el ordenador, en los idiomas configurados en [Lectura de fotos y escaneos](help:letters-in#ocr). Cuando las cifras de una respuesta pueden proceder de una foto o un escaneo, la aplicación muestra una línea bajo la primera respuesta sobre ello y en la página de sus fuentes: «Leído de una imagen: compruebe los importes, las fechas y los números en el original.»
+
+### Plazos y recordatorios en el teléfono
+
+El teléfono muestra los plazos que encontró el ordenador. También guarda los plazos de los próximos 30 días, para que los recordatorios lleguen aunque el ordenador esté apagado. **Hecho** en el teléfono marca el plazo como resuelto también en el ordenador, en un teléfono que pueda enviar documentos. En la aplicación, en **Recordatorios de plazos**, puede activar los recordatorios. Cuando el teléfono está en casa, consulta al ordenador cada pocas horas. Cuando el ordenador está apagado, los recordatorios siguen llegando, a partir de la última lista que leyó el teléfono. No se usa ninguna cuenta en la nube.
 
 ### Fuera de casa
 

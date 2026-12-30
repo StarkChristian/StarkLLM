@@ -115,4 +115,12 @@ Setelah kembali ke titik sebelumnya, chat menampilkan catatan “Beberapa pesan 
 
 Apa yang menjadi bagian dari pesan yang dihapus (pertanyaan sampingan, sematan, saran untuk memori) ikut pergi bersamanya dan ikut kembali bersamanya. **Lihat chat sebelumnya** tidak pernah menemukan bagian yang dihapus.
 
+## Kata sandi dan nomor kartu {#secrets}
+
+Sebelum pesan dikirim, StarkLLM melihat apa yang Anda ketik. Jika terlihat seperti kata sandi, PIN, kode, atau nomor kartu, sebuah jendela menampilkan “Ini terlihat seperti kata sandi, PIN, atau kode”. StarkLLM tidak memerlukannya di chat: apa yang Anda kirim di sini masuk ke model AI dan disimpan bersama chat. Jika sebuah situs web memintanya, ketik hanya di jendela situs web itu. Tekan **Ubah pesan** untuk kembali ke kotak, atau **Tetap kirim** untuk mengirimnya.
+
+Nomor rekening bank (IBAN) tidak menahan pesan, karena orang sering bertanya tentang nomor yang tercetak di tagihan, tetapi StarkLLM tidak pernah menyimpannya di memori. Pemeriksaan ini tidak dapat menemukan setiap rahasia, jadi periksa pesan Anda sebelum mengirimnya.
+
+Di bawah kotak pesan ada satu baris: “Anda sedang berbicara dengan AI, bukan dengan manusia. Jawaban bisa mengandung kesalahan.”
+
 > **Catatan:** Jawaban dibuat oleh AI dan bisa mengandung kesalahan. Periksa detail penting di dokumen asli.

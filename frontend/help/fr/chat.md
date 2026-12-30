@@ -115,4 +115,12 @@ Après un retour en arrière, la conversation affiche la note « Des messages o
 
 Ce qui appartenait aux messages retirés (questions en marge, messages épinglés, suggestions pour la mémoire) part avec eux et revient avec eux. **Consulter les conversations précédentes** ne trouve jamais la partie retirée.
 
+## Mots de passe et numéros de carte {#secrets}
+
+Avant l'envoi d'un message, StarkLLM regarde ce que vous avez tapé. Si cela ressemble à un mot de passe, un code PIN, un code ou un numéro de carte, une fenêtre affiche « Cela ressemble à un mot de passe, un code PIN ou un code ». StarkLLM n'en a pas besoin dans la conversation : ce que vous envoyez ici va au modèle d'IA et est enregistré avec la conversation. Si un site web vous le demande, tapez-le uniquement dans la fenêtre du site web. Appuyez sur **Modifier le message** pour revenir à la zone de saisie, ou sur **Envoyer quand même** pour l'envoyer.
+
+Un numéro de compte bancaire (IBAN) ne bloque pas un message, car on pose souvent des questions sur celui imprimé sur une facture, mais StarkLLM ne le garde jamais dans la mémoire. La vérification ne peut pas trouver tous les secrets : relisez donc votre message avant de l'envoyer.
+
+Sous la zone de message, une ligne indique : « Vous parlez à une IA, pas à une personne. Les réponses peuvent contenir des erreurs. »
+
 > **Note :** Les réponses sont générées par une IA et peuvent contenir des erreurs. Vérifiez les détails importants dans le document original.

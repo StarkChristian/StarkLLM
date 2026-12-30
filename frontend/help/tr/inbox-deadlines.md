@@ -38,6 +38,18 @@ Bir sözleşmeyi ne zamana kadar feshedebileceğinizi sohbette de sorabilirsiniz
 
 Hatırlatıcılar ve takvim dosyaları, siz kendiniz açana veya paylaşana kadar bu bilgisayarda kalır.
 
+Son tarihlerin üstünde **Liste** veya **Takvim** seçeneğini seçin. Takvim bir ayı gösterir: **Önceki ay**, **Sonraki ay** ve **Bugün** düğmelerini kullanın ve son tarihlerini görmek için bir güne tıklayın. Takvim en fazla iki ay geriye bakabilir. İşaretler bir **Son tarih**, bir **Fesih bildiriminin son günü** ve **Bitti** olan bir son tarihi gösterir. Takvimde **Bitti**, **Tamamlanmadı** ve **Takvime ekle** listedeki gibi çalışır. Takvim, **Görünüm ve dil** altında seçtiğiniz takvime uyar; Farsça için bu, Hicri Şemsi (İran) takvimidir.
+
+## Son tarihlerden önce hatırlatmalar {#hints}
+
+Bir son tarih yaklaştığında StarkLLM, geldiği dosya, sayfa ve satırla birlikte bir hatırlatma gösterir; örneğin “… için fesih bildirimi son günü … (12 gün sonra).”, “… için bir ödemenin son günü … (…).”, “… tarihinde … ile randevunuz var (…).” veya “… mektubundaki bir son tarih geçti: … (…).”. Hatırlatmalar yapay zekâ modelinden değil, mektuplarınızda sabit kurallarla bulunan tarihlerden gelir; bu yüzden harekete geçmeden önce mektubu kontrol edin. Bir son tarihten önceki son aşama iş günlerini sayar.
+
+- **Gösterge Paneli**'nde, **Son tarihlerden önce hatırlatmalar** altında her son tarihin kendi kartı vardır. Aynı anda en fazla üç kart görünür ve bir satır kaç tane daha olduğunu söyler.
+- **Mektubu aç** mektubu gösterir. **Bitti** son tarihi bitti olarak işaretler; mektup gelen kutusunda kalır.
+- **Şimdi değil** hatırlatmayı tarih yaklaşana kadar gizler. **Bu mektup için değil** bu son tarihin hatırlatmalarını durdurur.
+- Bir mektup fesih veya itiraz imkânı tanıyorsa kart ayrıca **Fesih mektubunu hazırla** veya **İtiraz mektubunu hazırla** seçeneğini sunar. Taslağı kontrol etmek ve değiştirmek size kalmıştır.
+- **Son tarihler** sekmesinde **Son tarihlerden önce hatırlatmaları göster** tüm hatırlatmaları kapatıp açar. Hatırlatmaları kapalı olan bir son tarihte “Bu mektup için hatırlatmalar kapalı.” yazar ve **Yeniden aç** düğmesi bulunur.
+
 ## Mektubumu kontrol et {#check-letter}
 
 **Mektubumu kontrol et**, kendinizin yazdığı veya yapıştırdığı bir mektubu göndermeden önce gözden geçirir. Yalnızca yeniden bakılacak yerleri gösterir: mektubunuzu asla değiştirmez ve bir mektubun doğru olduğunu asla söylemez.

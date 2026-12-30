@@ -38,6 +38,18 @@ Anda juga dapat bertanya di chat sampai kapan Anda bisa mengakhiri sebuah kontra
 
 Pengingat dan file kalender tetap di komputer ini sampai Anda sendiri membukanya atau membagikannya.
 
+Di atas daftar tenggat, pilih **Daftar** atau **Kalender**. Kalender menampilkan satu bulan: pakai **Bulan sebelumnya**, **Bulan berikutnya**, dan **Hari ini**, lalu klik sebuah hari untuk melihat tenggatnya. Kalender dapat melihat ke belakang hingga dua bulan. Tanda menunjukkan **Tenggat**, **Hari terakhir untuk mengakhiri kontrak**, dan tenggat yang sudah **Selesai**. Di kalender, **Selesai**, **Belum selesai**, dan **Tambahkan ke kalender** bekerja seperti di daftar. Kalender mengikuti kalender yang Anda pilih di **Tampilan dan bahasa**; untuk bahasa Persia, ini adalah kalender Hijriah Syamsiah.
+
+## Pengingat sebelum tenggat {#hints}
+
+Saat sebuah tenggat sudah dekat, StarkLLM menampilkan pengingat beserta file, halaman, dan baris asalnya, misalnya “Hari terakhir untuk mengakhiri kontrak dengan … adalah … (12 hari lagi).”, “Pembayaran kepada … jatuh tempo pada … (…).”, “Anda memiliki janji temu dengan … pada … (…).” atau “Tenggat dari … sudah lewat: … (…).”. Pengingat ini berasal dari tanggal yang ditemukan dengan aturan tetap dalam surat Anda, bukan dari model AI, jadi periksa suratnya sebelum Anda bertindak. Tahap terakhir sebelum tenggat menghitung hari kerja.
+
+- Di **Dasbor**, di bawah **Pengingat sebelum tenggat**, setiap tenggat memiliki kartunya sendiri. Paling banyak tiga kartu ditampilkan sekaligus, dan sebuah baris menyebutkan berapa banyak lagi yang ada.
+- **Buka surat** menampilkan surat itu. **Selesai** menandai tenggat sebagai selesai; suratnya tetap di kotak masuk.
+- **Nanti saja** menyembunyikan pengingat sampai tanggalnya lebih dekat. **Bukan untuk surat ini** menghentikan pengingat untuk tenggat ini.
+- Jika sebuah surat memungkinkan pengakhiran kontrak atau keberatan, kartu itu juga menawarkan **Siapkan surat pengakhiran kontrak** atau **Siapkan surat keberatan**. Drafnya untuk Anda periksa dan ubah.
+- Di tab **Tenggat**, **Tampilkan pengingat sebelum tenggat** mematikan dan menyalakan semua pengingat. Tenggat yang pengingatnya nonaktif menampilkan “Pengingat untuk surat ini nonaktif.” dengan **Aktifkan lagi**.
+
 ## Periksa surat saya {#check-letter}
 
 **Periksa surat saya** menelaah surat yang Anda tulis atau tempel sendiri, sebelum Anda mengirimnya. Fitur ini hanya menunjukkan bagian yang perlu dilihat lagi: surat Anda tidak pernah diubah, dan tidak pernah dinyatakan bahwa sebuah surat sudah benar.

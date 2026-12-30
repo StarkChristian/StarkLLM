@@ -52,6 +52,8 @@ Abra **Configurações** > **Respostas e modelo de IA**.
 
 Escolha o modelo em **Modelo de IA**; a lista mostra o quanto cada modelo é adequado para este computador.
 
+O interruptor **Escolher o modelo pelo idioma da minha mensagem** vem ativado por padrão. Assim, o StarkLLM responde com o modelo de IA deste computador que escreve melhor o idioma da sua mensagem. Ele só escolhe entre modelos que já estão aqui, não baixa nada, e um modelo que você mesmo escolheu é mantido. Quando o seu modelo comete muitos erros no idioma do chat, uma linha discreta acima do chat avisa isso e indica um modelo melhor.
+
 Todo o resto fica na parte **Para especialistas**, que começa fechada. Em **Provedor de IA**, escolha:
 
 - **Neste computador**: o modelo roda neste computador.
