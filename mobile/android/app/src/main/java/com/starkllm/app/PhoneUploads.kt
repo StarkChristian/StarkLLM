@@ -39,10 +39,15 @@ internal class PhoneUploads(
     private val failed: (StarkApi, Exception) -> Unit,
 ) {
     private val jobs = mutableSetOf<Job>()
+    /** what went out from a chat's attach sheet: for its next question */
+    val fresh = FreshUploads()
     private val one = Mutex()
 
-    /** onDone: after the upload, sent, cancelled or failed (a photo taken for it is deleted then) */
-    fun send(ws: Workspace, fileName: String, body: RequestBody, onDone: () -> Unit) {
+    /**
+     * chat: the mark of the chat whose attach sheet sent it, for [fresh]. onDone: after the upload, sent, cancelled or
+     * failed (a photo taken for it is deleted then)
+     */
+    fun send(ws: Workspace, fileName: String, body: RequestBody, chat: Long? = null, onDone: () -> Unit = {}) {
         val a = api() ?: return onDone()
         state.update { it.copy(uploading = true, notice = null, info = null) }
         lateinit var job: Job
@@ -56,6 +61,7 @@ internal class PhoneUploads(
                     state.update { it.copy(uploadPart = null) }
                     a.upload(ws.id, fileName, body) { part -> state.update { it.copy(uploadPart = part) } }
                 }
+                chat?.let { fresh.add(it, sent.id) }
                 state.update { it.copy(info = Info(R.string.uploaded, ws.name)) }
                 // not one of the jobs: the next document can go out meanwhile, and Cancel is not about this one
                 if (a === api()) watch { sayWhenRead(a, ws.id, sent.id, sent.readable) }
