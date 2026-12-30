@@ -32,8 +32,10 @@ export function answerReadAloud() {
 }
 
 /**
- * The status line for the chat, from the state before and now: null when nothing is to be said.
+ * The status line for the chat, from the state before and now: null when it stays as it is.
  * busy: an answer is being written; last: the newest message; readAloud: Talk mode is reading this answer aloud.
+ * When an answer ends with nothing to say (Talk mode reads it, an empty answer), the line is emptied (''): else
+ * "StarkLLM is writing the answer…" would stay in it after the answer.
  */
 export function chatAnnouncement(wasBusy, busy, last, text, readAloud = false) {
   if (busy && !wasBusy) return text.writing;
@@ -41,8 +43,9 @@ export function chatAnnouncement(wasBusy, busy, last, text, readAloud = false) {
     if (last.isError) return spokenText(last.content);
     if (last.role === 'assistant' && !readAloud) {
       const said = spokenText(last.content);
-      return said ? text.answer.replace('{answer}', said) : null;
+      return said ? text.answer.replace('{answer}', said) : '';
     }
+    return '';
   }
   return null;
 }
