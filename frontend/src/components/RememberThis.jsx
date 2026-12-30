@@ -10,8 +10,11 @@ import { rejectionText } from '../utils/memoryTexts';
 // can repeat documents, web pages or mail, so the window says so; the engine refuses text that addresses an AI. In a
 // workspace with memory off (the default of a new one) the window says that no answer uses the fact and offers to turn
 // memory on; it stays off unless the user ticks that.
-export default function RememberThis({ msg, workspaceId, chatId, token, onClose, onSaved }) {
+export default function RememberThis({ msg, workspaceId: openIn, chatId: openChat, token, onClose, onSaved }) {
   useEscape(onClose, true);
+  // the workspace and chat of the message when "Remember this" was clicked: if another chat is opened while the window
+  // is open (Ctrl+K search), the fact still goes with its message, and the switch shown is that workspace's
+  const [{ workspaceId, chatId }] = useState(() => ({ workspaceId: openIn, chatId: openChat }));
   const [text, setText] = useState(() => rememberText(msg.content));
   const [saving, setSaving] = useState(false);
   const [warning, setWarning] = useState(null);
@@ -24,7 +27,7 @@ export default function RememberThis({ msg, workspaceId, chatId, token, onClose,
     fetch(settingsUrl, { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => (r.ok ? r.json() : null)).then((d) => { if (!gone) setSwitches(d); }).catch(() => {});
     return () => { gone = true; };
-  }, [settingsUrl, token]);
+  }, [workspaceId, settingsUrl, token]);
   const plan = rememberPlan(switches, turnOn);
 
   const save = async (e) => {
