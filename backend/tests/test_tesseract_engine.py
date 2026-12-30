@@ -1,6 +1,6 @@
 """The engine's Tesseract is the one the reading measurements were made with: version 5.5 (the macOS engine and the
-engine image), with the pinned tessdata_fast reading files (backend/tessdata.sha256, the same files as the Windows and
-macOS packages). Between two Tesseract versions single facts on Arabic, Persian and handwritten pages move
+engine image), with the pinned tessdata_fast reading files (backend/tessdata.sha256: the same files as the macOS
+engine; the 11 languages also as the Windows package, whose eng and osd come with its Tesseract installer). Between two Tesseract versions single facts on Arabic, Persian and handwritten pages move
 (eval/poor-scans/results/baseline.md), so a change of version must be a change of its own.
 
 Skipped where Tesseract is not required (a developer PC); CI sets STARKLLM_REQUIRE_OCR, in the engine image and in the

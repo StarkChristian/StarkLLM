@@ -30,8 +30,8 @@ RUN apt-get update && apt-get install -y \
     libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
-# Tesseract 5.5 as in the macOS engine, and the reading files of every engine: the same tessdata_fast files, byte for byte,
-# as packaging/macos/build-tesseract.sh and the Windows package (tessdata.sha256). The build stops on any other.
+# Tesseract 5.5 as in the macOS engine, and its reading files: the same tessdata_fast files, byte for byte, as
+# packaging/macos/build-tesseract.sh (the 11 languages also as the Windows package) (tessdata.sha256). The build stops on any other.
 COPY tessdata.sha256 /tmp/tessdata.sha256
 RUN cd /usr/share/tesseract-ocr/5/tessdata && tr -d "\r" < /tmp/tessdata.sha256 | sha256sum --strict -c - \
     && tesseract --version 2>&1 | head -n 1 | grep -E '^tesseract 5\.5\.' \
