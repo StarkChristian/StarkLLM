@@ -1,7 +1,7 @@
 ---
 title: Sesli sohbet
 summary: StarkLLM ile konuşun ve yanıtı dinleyin. Ses bir bilgisayar sesidir ve bilgisayarınızda çalışır.
-keywords: sesli sohbet, konuşmak, ses, mikrofon, sesli oku, yanıtı sesli oku, bilgisayar sesi, kesmek, dokunmak, boşluk tuşu, konuşmayı bitirdiğimde gönder, eller serbest
+keywords: sesli sohbet, konuşmak, ses, mikrofon, sesli oku, yanıtı sesli oku, bilgisayar sesi, kesmek, dokunmak, boşluk tuşu, konuşmayı bitirdiğimde gönder, eller serbest, kalanını oku
 ---
 
 **Sesli sohbet** ile StarkLLM'ye konuşur ve yanıtı dinlersiniz. İstediğinizi söylersiniz, StarkLLM bunu yazıya döker, sohbette yanıtlar ve yanıtı yazılırken sesli okur. Konuşma, yazılmış bir sohbet gibi kaydedilir.
@@ -54,3 +54,26 @@ Bu bildirimler kapatılamaz.
 - Söylediğiniz sözler sohbette, yazılmış bir mesaj gibi metin olarak durur. Yazılmış bir mesajın gideceği yere giderler: seçtiğiniz modele ve Ayarlar'da bir bulut sağlayıcısı seçtiyseniz o hizmete. Bir bildirim hangisi olduğunu söyler. **Web Araması** açıksa soru arama hizmetine gider; bir web görevi veya bağlı araçlar varsa sorunuz onların web sitelerine ve araçlarına da ulaşabilir. Panel bu yerlerin her birini adıyla söyler.
 - Konuşma modeli sizin dilinizde çok hata yapıyorsa panel bunu söyler; daha iyisini nasıl alacağınız [Dikte etme](help:chat#dictation) bölümünde yazar. Dilinizde henüz bir ses yoksa yanıt yalnızca yazılır.
 - Konuşma modeli ve ses yalnızca siz kabul ettiğinizde indirilir ve her dosya kullanılmadan önce denetlenir.
+
+## Yanıt nasıl okunur {#reading}
+
+StarkLLM, sohbette yazılı olan yanıtın aynısını okur. Yanıtı kısaltmaz ve yapay zekâ modeline başka sözcüklerle yeniden söyletmez. Böylece duyduğunuz yanıt, gördüğünüz yanıtla aynı bilgileri içerir.
+
+- Tutarlar, tarihler, dosya numaraları ve telefon numaraları yanıtta yazıldığı gibi okunur.
+- Bir hesap numarası (IBAN), not alabilmeniz için dörtlü gruplar hâlinde okunur.
+- Bir tablo satır satır okunur: önce ilk sütun, sonra her değer kendi sütununun adıyla.
+- Listeler cümle olarak okunur, biçim işaretleri okunmaz.
+- Bağlantılar ve program kodu okunmaz. Bunlar sohbette kalır.
+
+Uzun bir yanıt, durmak için uygun bir yere kadar okunur. Sonra StarkLLM **Kalanını da okuyayım mı?** diye sorar ve panelde **Kalanını oku** görünür. Yanıtın kalanını dinlemek için buna basın. Başka bir şey sormak için düğmeyi basılı tutun. Yanıtın tamamı her zaman sohbette yazılıdır.
+
+StarkLLM, yanıtın dili için kendi sesi bu bilgisayarda varsa onu, yoksa bilgisayarın kendi sesini kullanır. O dil için hiç ses yoksa yanıt yazılı kalır ve panel bunu söyler. Sesleri **Ayarlar** > **Görünüm ve dil** > **Diller** bölümünden ekleyebilirsiniz.
+
+## Bir şey çalışmazsa {#problems}
+
+- Panel, StarkLLM'in mikrofonu kullanamadığını söylüyor: Windows ayarlarında (Gizlilik > Mikrofon) ya da Mac'in Sistem Ayarları'nda (Gizlilik ve Güvenlik > Mikrofon) StarkLLM'in mikrofonu kullanmasına izin verin.
+- Mikrofon bulunamadı: bir mikrofon takın ve yeniden deneyin.
+- Hiçbir şey duyulmadı: mikrofona biraz daha yakın konuşun.
+- Konuşma modeli henüz bu bilgisayarda değil: StarkLLM'in internete çıkmasına izin verildiği bir sırada ilk kez konuştuğunuzda bir kez indirilir.
+- Bir yanıt hâlâ yazılıyor: bitmesini bekleyin, sonra yeniden sorun.
+- Yanıt gelmedi: lütfen yeniden deneyin.

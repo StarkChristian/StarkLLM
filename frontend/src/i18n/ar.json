@@ -1872,6 +1872,7 @@
   "This answer is still being written.": "لا تزال هذه الإجابة قيد الكتابة.",
   "StarkLLM is writing the answer…": "StarkLLM يكتب الإجابة…",
   "The model is loading…": "يجري تحميل النموذج…",
+  "The model is loading… ({minutes} min so far)": "يجري تحميل النموذج… (منذ {minutes} دقيقة)",
   "Starting Ollama (the local AI runtime)…": "جارٍ بدء Ollama (محرك الذكاء الاصطناعي المحلي)…",
   "Answer: {answer}": "الإجابة: {answer}",
   "To the newest": "إلى الأحدث",
@@ -3525,5 +3526,8 @@
   "Shall I read the rest?": "هل أقرأ الباقي؟",
   "Read the rest": "اقرأ الباقي",
   "Scanner": "الماسح الضوئي",
-  "Search for scanners": "البحث عن ماسحات ضوئية"
+  "Search for scanners": "البحث عن ماسحات ضوئية",
+  "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "راجع النص أو اختصره. يُحفظ في ذاكرة مساحة العمل هذه، ويمكنك تغييره أو حذفه هناك في أي وقت.",
+  "Memory is off in this workspace: no answer uses this fact until you turn it on.": "الذاكرة متوقفة في مساحة العمل هذه: لا تستخدم أي إجابة هذه الحقيقة حتى تشغّلها.",
+  "Also turn on memory in this workspace": "تشغيل الذاكرة أيضًا في مساحة العمل هذه"
 }
