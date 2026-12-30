@@ -16,8 +16,8 @@ test('a referral card names the court day neutrally, also on the last day', () =
   assert.match(card, /\(refer \? labels\.refer_due_today : labels\.due_today\)/);
 });
 
-test('the neutral names exist in all fourteen languages', () => {
-  assert.equal(Object.keys(TEXTS).length, 14);
+test('the neutral names exist in all fifteen languages', () => {
+  assert.equal(Object.keys(TEXTS).length, 15);
   for (const [lang, t] of Object.entries(TEXTS)) {
     assert.ok(t.refer_due && t.refer_due_today, lang);
   }

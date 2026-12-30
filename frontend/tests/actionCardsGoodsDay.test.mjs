@@ -17,8 +17,8 @@ test('the date box has one field per day the card asks for and sends only the fi
   assert.match(CARDS, /Object\.entries\(values\)\.filter\(\(\[, v\]\) => v\)/);
 });
 
-test('the goods and contract days have a hint and labels in all fourteen languages', () => {
-  assert.equal(Object.keys(TEXTS).length, 14);
+test('the goods and contract days have a hint and labels in all fifteen languages', () => {
+  assert.equal(Object.keys(TEXTS).length, 15);
   for (const [lang, t] of Object.entries(TEXTS)) {
     for (const key of ['goods_hint', 'input_goods', 'basis_fourteen_days_goods', 'input_contract', 'basis_fourteen_days_contract']) {
       assert.ok(t[key] && t[key].trim(), `${lang}.${key}`);
