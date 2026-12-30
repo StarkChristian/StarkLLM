@@ -5,7 +5,8 @@ name: Eval of the letter cutoff and the letter groups by score (CPU)
 # letters). On the eval build of main (MAIN_REF: temperature 0, a fixed seed, the passages with their scores in
 # X-Eval-Retrieved). All arms of one part run in the same job (eval/tools/arm_loop.sh), so they share the CPU.
 # StarkEval-1 dev (fa, de, en; gemma3:4b) and the scenarios (qwen2.5:1.5b, gemma3:4b). Nothing is secret: the engine key
-# is made in the job and thrown away. Only on this eval branch.
+# is made in the job and thrown away. Only on this eval branch. Each job fixes the engine's date for all its arms
+# (EVAL_TODAY in eval/tools/arm_loop.sh), so a run past midnight UTC does not change the dates between arms.
 
 on:
   push:
