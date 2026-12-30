@@ -10,6 +10,7 @@ import { isolate } from '../utils/bidi';
 import { downloadFile } from '../utils/download';
 import { savedFileName } from '../utils/givenNames';
 import { scopeQuery, withLookBack } from '../utils/deadlineScope';
+import { withoutHinted } from '../utils/deadlineHints';
 import { t, language } from '../i18n';
 import styles from './Deadlines.module.css';
 
@@ -261,9 +262,11 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
 }
 
 // Reminders that have begun, and what is overdue, on the dashboard. Shows nothing when there is nothing to do.
-export function DueReminders({ token, onOpen, onShowAll }) {
+// hints: the hint cards on the same page; their deadlines get no second row here
+export function DueReminders({ token, onOpen, onShowAll, hints = [] }) {
   const { data, headers, load } = useDeadlines(token, 60000);
-  const list = (data?.deadlines || []).filter((d) => !d.done && (d.reminder_active || d.state === 'overdue'));
+  const due = (data?.deadlines || []).filter((d) => !d.done && (d.reminder_active || d.state === 'overdue'));
+  const list = withoutHinted(due, hints);
   if (list.length === 0) return null;
   const markDone = async (d) => {
     await fetch('/api/v1/dashboard/deadlines/done', {
