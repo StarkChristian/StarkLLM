@@ -52,3 +52,25 @@ en 19 → 56, es 42 → 86, fr 25 → 61, it 36 → 64, tr 22 → 58, ja 28 → 
 
 Every fact of the 165 pictures with the new step: `scored-E7.json`. To repeat: `measure.py --stretch cut1|app|skip
 --only list.txt` (cut1 = before, app = the app's step, skip = no stretching on pages with under 1% print).
+
+## Measured again on main of 30 Dec 2026 (5dc2a4702, after the logo re-read #1117)
+
+Same engine image (Tesseract 5.5.0), `--network none`, one container under the lock, before and after in the same run.
+Which pictures the change can touch was worked out first with the engine's own steps (`frames`, `prepare`, then
+`ocr_contrast.cut_on_paper` on the prepared picture; the stretch runs once per page, on the whole page): **42 of the 694
+pictures** (40 receipts, the Arabic and the Persian page tilted 8°). On every other picture the stretch is the same as
+on main, so it is read exactly as before. Those 42, plus 21 pictures close to the limits (under 1.2% print and the 1%
+level at least 0.7 of the way to the paper), were read with main's step (`--stretch cut1`) and with the new one (`app`).
+
+| 42 changed pictures | before (main) | after |
+|---|---|---|
+| receipts (40 pictures, 160 facts) right | 0 | **141** (88%) |
+| receipts plausible but wrong | 0 | 4 (all shop phone numbers; no amount, no date) |
+| read by Tesseract instead of going to the picture model | 2 | **42** |
+| Arabic page, 8° tilt (6 facts) | 3 right | 3 right (IBAN now right; date now damaged, amount missing) |
+| Persian page, 8° tilt | 4 right | 4 right, identical |
+| the 21 pictures near the limits | 38 right, 2 plausible | identical, picture by picture |
+
+Receipts by state (32 facts each): sharp 0 → 28, mild faint 0 → 30, mild fold 0 → 28, mild JPEG 0 → 27 (3 plausible),
+tilted 3° 0 → 28 (1 plausible). By language (20 facts each): de 0 → 16, en 0 → 14, es 0 → 20, fr 0 → 16, it 0 → 20,
+ja 0 → 20, tr 0 → 19, zh 0 → 16. Every fact: `scored-E7-20261230-before.json`, `scored-E7-20261230-after.json`.
