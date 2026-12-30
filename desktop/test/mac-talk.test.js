@@ -113,3 +113,25 @@ test('the Talk button is found by its icon, in every language', async () => {
   assert.ok(find(page({ chat: true })));
   assert.strictEqual(find(page({ chat: false })), undefined);
 });
+
+test('a guided tour that is still open is skipped before the Talk button is clicked', async () => {
+  const { CLOSE_TOUR } = await core();
+  const run = (document) => new Function('document', `return ${CLOSE_TOUR};`)(document);
+  const clicks = [];
+  const skip = { click: () => clicks.push('skip') };
+  const card = { querySelector: (s) => (s === 'button[aria-label]' ? skip : null) };
+  const title = { closest: (s) => (s === '[role=dialog]' ? card : null) };
+  assert.strictEqual(run({ getElementById: (id) => (id === 'tour-title' ? title : null) }), 'closed');
+  assert.deepStrictEqual(clicks, ['skip']);
+  assert.strictEqual(run({ getElementById: () => null }), 'none');
+});
+
+test('the test copy turns the tour off together with the English texts', () => {
+  const script = fs.readFileSync(path.join(SCRIPTS, 'mac-talk.mjs'), 'utf8');
+  assert.match(script, /localStorage\.setItem\('starkllm_tour_off', '1'\)/);
+  const tour = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'src', 'utils', 'tour.js'), 'utf8');
+  assert.match(tour, /OFF_KEY = 'starkllm_tour_off'/, 'the key the script sets is the one the app reads');
+  const card = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'src', 'components', 'GuidedTour.jsx'), 'utf8');
+  assert.match(card, /id="tour-title"/);
+  assert.match(card, /className=\{styles\.close\}.*aria-label=/);
+});

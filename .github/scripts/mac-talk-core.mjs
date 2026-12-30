@@ -61,3 +61,9 @@ export const TALK_BUTTON = `[...document.querySelectorAll('button')].find((b) =>
  * Chat item of the sidebar (data-tour="chat", the same in every language). Gives 'here', 'opened' or 'no chat item'.
  */
 export const TO_CHAT = `(() => { if (${TALK_BUTTON}) return 'here'; const b = document.querySelector('nav button[data-tour="chat"]'); if (!b) return 'no chat item'; b.click(); return 'opened'; })()`;
+
+/**
+ * In the page: skips the guided tour when it is open (its card, named by the heading #tour-title, lies over the page),
+ * with the card's x button (its aria-label is "Skip" in the page's language). Gives 'none', 'closed' or 'no skip'.
+ */
+export const CLOSE_TOUR = `(() => { const h = document.getElementById('tour-title'); if (!h) return 'none'; const card = h.closest('[role=dialog]'); const x = card && card.querySelector('button[aria-label]'); if (!x) return 'no skip'; x.click(); return 'closed'; })()`;
