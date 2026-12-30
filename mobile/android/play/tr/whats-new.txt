@@ -1,7 +1,7 @@
 Yenilikler
 • Yanıt, sohbete az önce eklediğiniz veya fotoğrafını çektiğiniz mektupla ilgilidir (bilgisayarda StarkLLM 2.10)
 • Eşleme: telefona bilgisayarda izin verin; ikisi de aynı altı rakamı gösterir
-• Evden uzakta: "Ulaşılamıyor" daha erken ve nedeniyle
+• Evden uzakta: "Ulaşılamıyor" artık daha erken ve nedeniyle birlikte görünür
 • Son tarih hatırlatıcıları bilgisayar kapalıyken de gelir
 • Bir yanıtı bildirin; bildirim bilgisayarınızda kalır
 • Fotoğraf kontrolü: kesik sayfa veya gölge de
