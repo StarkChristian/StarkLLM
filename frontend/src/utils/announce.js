@@ -39,7 +39,8 @@ export function answerReadAloud() {
  */
 export function chatAnnouncement(wasBusy, busy, last, text, readAloud = false) {
   if (busy && !wasBusy) return text.writing;
-  if (!busy && wasBusy && last) {
+  if (!busy && wasBusy && !last) return '';
+  if (!busy && wasBusy) {
     if (last.isError) return spokenText(last.content);
     if (last.role === 'assistant' && !readAloud) {
       const said = spokenText(last.content);
