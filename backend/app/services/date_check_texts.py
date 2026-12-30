@@ -1,6 +1,9 @@
 """The correction lines of date_check.py in every language of the app: moved out of date_check.py to keep it within
 its size budget (scripts/check-architecture.py). Arabic script in escapes (docs/RULES.md, R2)."""
 
+# Ukrainian: the weekday and the missing-date correction (date_check.WEEKDAY_TEXTS, MISSING_TEXTS)
+UK_WEEKDAY = "**Виправлення:** {date} — це {weekday}."
+UK_MISSING = "**Виправлення:** дати «{date}» не існує; кількість днів у місяці {month}: {days}."
 # (the notice period of the documents, a period of the question)
 TEXTS = {
     "en": ("**Correction:** by the dates in your documents, the notice period ends on {date}.",
@@ -18,6 +21,8 @@ TEXTS = {
     # the Russian date ends in "г.": the line has no full stop of its own
     "ru": ("**Исправление:** по датам в ваших документах последний день срока уведомления о расторжении — {date}",
            "**Исправление:** если считать по календарю, последний день этого срока — {date}"),
+    "uk": ("**Виправлення:** за датами у ваших документах останній день строку повідомлення про розірвання — {date}.",
+           "**Виправлення:** якщо рахувати за календарем, останній день цього строку — {date}."),
     "hi": ("**सुधार:** आपके दस्तावेज़ों की तारीख़ों के अनुसार नोटिस अवधि का आख़िरी दिन {date} है।",
            "**सुधार:** कैलेंडर के हिसाब से गिनने पर इस अवधि का आख़िरी दिन {date} है।"),
     "id": ("**Koreksi:** menurut tanggal dalam dokumen Anda, hari terakhir masa pemberitahuan pengakhiran adalah {date}.",
@@ -52,6 +57,7 @@ LETTER_TEXTS = {
     "it": "**Nota:** contato sul calendario dalla data della lettera, questo termine scade {date}.",
     "pt": "**Observação:** contado no calendário a partir da data da carta, o último dia deste prazo é {date}.",
     "ru": "**Примечание:** если считать по календарю от даты письма, последний день этого срока — {date}",
+    "uk": "**Примітка:** якщо рахувати за календарем від дати листа, останній день цього строку — {date}.",
     "hi": "**ध्यान दें:** पत्र की तारीख़ से कैलेंडर के हिसाब से गिनने पर इस अवधि का आख़िरी दिन {date} है।",
     "id": "**Catatan:** dihitung menurut kalender sejak tanggal surat, hari terakhir jangka waktu ini adalah {date}.",
     "tr": "**Not:** Mektubun tarihinden itibaren takvime göre sayıldığında bu süre {date} tarihinde sona erer.",

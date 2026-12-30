@@ -38,6 +38,8 @@ _SHOW = {
     "it": ("mostrami|mostra|dammi|fammi|vedere|mandami"),
     "pt": ("mostre|mostra|mostrar|dê|mande|manda|envie|passe|passa|ver"),
     "ru": ("покажи|покажите|показать|дай|дайте|пришли|пришлите|отправь|отправьте|выведи|выведите|увидеть|посмотреть"),
+    "uk": ("покажи|покажіть|показати|дай|дайте|надішли|надішліть|пришли|пришліть|відправ|відправте|виведи|виведіть|"
+           "побачити|подивитися|переглянути"),
     "hi": ("दिखाओ|दिखाएँ|दिखाएं|दिखाइए|दिखा|दो|दें|दीजिए|दे|भेजो|भेजें|भेजिए|भेज|देखना|देखनी|देखूँ|देखूं"),
     "id": ("tunjukkan|tampilkan|perlihatkan|kirim|kirimkan|kirimi|berikan|beri|kasih|lihat|liat|melihat"),
     "tr": ("göster|gösterir|ver|verir|gönder"),
@@ -58,6 +60,8 @@ _WHOLE = {
     "it": ("intero|intera|completo|completa|tutto|tutta|attuale|com'è|così com'è"),
     "pt": ("inteiro|inteira|completo|completa|todo|toda|atual|como está|do jeito que está"),
     "ru": ("целиком|полностью|весь|всю|все|всё|полный|полную|полное|текущий|текущую|текущее|как она есть|как он есть|как оно есть|как есть|в нынешнем виде"),
+    "uk": ("повністю|цілком|увесь|весь|всю|усю|все|усе|цілий|цілу|повний|повну|повне|поточний|поточну|поточне|"
+           "як є|як вона є|як він є|як воно є|у нинішньому вигляді"),
     "hi": ("पूरा|पूरी|पूरे|संपूर्ण|सारा|सारी|मौजूदा|वर्तमान|जैसा है|जैसी है|जैसा अभी है|जैसी अभी है|ज्यों का त्यों|अभी का|अभी की|अब तक का|अब तक की"),
     "id": ("seluruh|seluruhnya|lengkap|selengkapnya|utuh|keseluruhan|saat ini|terbaru|terkini|terakhir|apa adanya|"
            "seperti sekarang|seperti adanya|yang sekarang"),
@@ -87,6 +91,8 @@ _TEXT = {
            "proposta|contrato|recurso|redação"),
     "ru": ("речь|письмо|текст|имейл|сообщение|рассказ|историю|история|статью|статья|стихотворение|стих|заявление|"
            "отчет|отчёт|предложение|договор|жалобу|жалоба|сочинение|резюме"),
+    "uk": ("промову|промова|лист|листа|текст|імейл|повідомлення|оповідання|історію|історія|статтю|стаття|вірш|"
+           "заяву|заява|звіт|пропозицію|пропозиція|договір|скаргу|скарга|твір|резюме"),
     "hi": ("भाषण|पत्र|चिट्ठी|टेक्स्ट|पाठ|ईमेल|मेल|संदेश|कहानी|लेख|कविता|आवेदन|रिपोर्ट|प्रस्ताव|अनुबंध|शिकायत|निबंध|रेज़्यूमे|रिज़्यूमे|बायोडाटा"),
     "id": ("pidato|pidatonya|pidatoku|sambutan|sambutannya|sambutanku|surat|suratnya|suratku|teks|teksnya|teksku|naskah|naskahnya|naskahku|email|emailnya|emailku|e-mail|e-mailnya|e-mailku|surel|surelnya|surelku|pesan|pesannya|pesanku|cerita|ceritanya|ceritaku|artikel|artikelnya|artikelku|puisi|puisinya|puisiku|lamaran|lamarannya|lamaranku|laporan|laporannya|laporanku|proposal|proposalnya|proposalku|kontrak|kontraknya|kontrakku|keluhan|keluhannya|keluhanku|pengaduan|pengaduannya|pengaduanku|esai|esainya|esaiku|resume|resumenya|resumeku"),
     "tr": ("konuşma|konuşmayı|konuşmanın|konuşmamı|mektup|mektubu|mektubun|metin|metni|metnin|hikaye|"
@@ -124,6 +130,8 @@ _FILL = {
            "palavra por palavra|obrigado|obrigada|ok"),
     "ru": ("пожалуйста|мне|нам|его|ее|её|мой|мою|мое|моё|наш|нашу|наше|сейчас|теперь|еще раз|ещё раз|снова|опять|раз|"
            "можешь|можете|вы|ты|слово в слово|спасибо|ок|хорошо|этот|эту|это"),
+    "uk": ("будь ласка|мені|нам|його|її|мій|мою|моє|наш|нашу|наше|зараз|тепер|ще раз|знову|раз|можеш|можете|ви|ти|"
+           "слово в слово|дякую|ок|добре|цей|цю|це"),
     "hi": ("कृपया|मुझे|हमें|इसे|उसे|मेरा|मेरी|मेरे|हमारा|हमारी|अब|अभी|फिर से|दोबारा|एक बार|बार|क्या|आप|तुम|सकते हैं|सकते हो|हैं|है|हो|"
            "शब्दशः|धन्यवाद|ठीक है|ठीक|ओके|यह|ये|वह|को|का|की|के|ज़रा|जरा|तो|भी"),
     "id": ("tolong|mohon|saya|aku|kami|kita|ke|kepada|pada|itu|ini|tersebut|lagi|sekali lagi|sekali|sekarang|bisa|bisakah|boleh|bolehkah|"
@@ -153,6 +161,8 @@ _CHANGE = {
            r"mud\w*|troqu\w*|troca\w*|substitu\w*|encurt\w*|reescrev\w*|faça|faz|em vez"),
     "ru": (r"добав\w*|встав\w*|убер\w*|убра\w*|удал\w*|вычеркн\w*|измен\w*|помен\w*|замен\w*|сократ\w*|перепиш\w*|"
            r"переписа\w*|сдела\w*|вместо"),
+    "uk": (r"дода\w*|встав\w*|прибер\w*|прибра\w*|видали\w*|викресли\w*|змін\w*|поміня\w*|замін\w*|скорот\w*|"
+           r"перепиш\w*|переписа\w*|зроби\w*|замість"),
     "hi": (r"जोड़[\u0900-\u0963\u0971-\u097f]*|डाल[\u0900-\u0963\u0971-\u097f]*|हटा[\u0900-\u0963\u0971-\u097f]*|निकाल[\u0900-\u0963\u0971-\u097f]*|मिटा[\u0900-\u0963\u0971-\u097f]*|बदल[\u0900-\u0963\u0971-\u097f]*|"
            r"छोट[ाेी]|बना[\u0900-\u0963\u0971-\u097f]*|बजाय|जगह"),
     "id": (r"tambah\w*|menambah\w*|ditambah\w*|sisip\w*|menyisip\w*|disisip\w*|masukkan|hapus\w*|menghapus\w*|dihapus\w*|hilangkan|buang|"
@@ -177,6 +187,8 @@ _WISH = {
     "it": ("voglio|vorrei|mi piacerebbe|deve|dovrebbe"),
     "pt": ("quero|queria|gostaria|deve|deveria|tem que|precisa"),
     "ru": ("я хочу|я хотел бы|я хотела бы|мне хотелось бы|хочу|хотел бы|хотела бы|хотелось бы|должно|должен|должна|нужно|надо"),
+    "uk": ("я хочу|я хотів би|я хотіла б|мені хотілося б|хочу|хотів би|хотіла б|хотілося б|має|повинен|повинна|"
+           "потрібно|треба"),
     "hi": ("मैं चाहता हूँ|मैं चाहती हूँ|चाहता हूँ|चाहती हूँ|चाहता हूं|चाहती हूं|होना चाहिए|होनी चाहिए|चाहिए|ज़रूरी है|जरूरी है"),
     "id": ("saya ingin|saya mau|aku ingin|aku mau|aku pengin|aku pengen|saya harap|ingin|seharusnya|sebaiknya|harusnya|harus ada|perlu ada"),
     "tr": ("istiyorum|isterim|olsun|olmalı"),
@@ -196,6 +208,7 @@ NOTE = {
     "it": ("Non ancora in questo testo: {}. Vuole che lo inserisca?", "«»"),
     "pt": ("Ainda não está neste texto: {}. Quer que eu inclua?", "“”"),
     "ru": ("Этого в тексте пока нет: {}. Добавить?", "«»"),
+    "uk": ("Цього в тексті ще немає: {}. Додати?", "«»"),
     "hi": ("यह अभी इस टेक्स्ट में नहीं है: {}। क्या इसे जोड़ दूँ?", "“”"),
     "id": ("Ini belum ada dalam teks: {}. Perlu saya tambahkan?", "“”"),
     "tr": ("Henüz bu metinde yok: {}. Ekleyeyim mi?", "“”"),

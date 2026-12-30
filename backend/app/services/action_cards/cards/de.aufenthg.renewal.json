@@ -82,6 +82,11 @@
    "do": "Подайте заявление в ведомство по делам иностранцев (Ausländerbehörde), пока срок разрешения не истёк. Запишитесь на приём заранее и сохраните подтверждение того, что вы подали заявление.",
    "why": "Если вы подали заявление вовремя, ваше разрешение считается действующим, пока ведомство не примет решение (Fiktion). Ведомство выдаёт вам об этом справку (Fiktionsbescheinigung). Это не относится к шенгенской визе. Если вы опоздали, обратитесь в консультационную службу."
   },
+  "uk": {
+   "title": "Продовжити дозвіл на перебування (Verlängerung des Aufenthaltstitels)",
+   "do": "Подайте заяву до відомства у справах іноземців (Ausländerbehörde), доки строк дозволу не минув. Запишіться на прийом заздалегідь і збережіть підтвердження того, що ви подали заяву.",
+   "why": "Якщо ви подали заяву вчасно, ваш дозвіл вважається чинним, доки відомство не ухвалить рішення (Fiktion). Відомство видає вам про це довідку (Fiktionsbescheinigung). Це не стосується шенгенської візи. Якщо ви спізнилися, зверніться до консультаційної служби."
+  },
   "hi": {
    "title": "अपना निवास परमिट बढ़वाएँ (Verlängerung des Aufenthaltstitels)",
    "do": "परमिट ख़त्म होने से पहले अपने विदेशी नागरिक कार्यालय (Ausländerbehörde) में आवेदन करें। जल्दी अपॉइंटमेंट लें और आवेदन करने का सबूत संभालकर रखें।",
@@ -93,5 +98,5 @@
    "why": "Jika Anda mengajukan tepat waktu, izin Anda dianggap tetap berlaku sampai kantor tersebut memutuskan (Fiktion). Kantor memberi Anda surat keterangan untuk ini (Fiktionsbescheinigung). Ini tidak berlaku untuk visa Schengen. Jika Anda terlambat, tanyakan kepada layanan konsultasi."
   }
  },
- "text_hash": "sha256:b2d1d6d6dc6bec42099abaf7c6528a26f87a08090ac7417dfb5c55c8e1d2c78a"
+ "text_hash": "sha256:da3fab0811974fff8cdfbf177b69aae9a5ca3052cd7bdabff751c569b2430b60"
 }

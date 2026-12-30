@@ -66,6 +66,18 @@ RULES.setdefault("contract_term", {}).update({
           r"договор (?:закончится|прекратится|будет расторгнут) до|досрочн\w+ расторжени\w+",
     "tr": r"taahhüt süresi|sözleşme süresi|deneme süresi|sözleşme\w* [^.]{0,30}önce sona er\w*|sona ermesi halinde|erken fesih",
 })
+# Ukrainian, the words of the tables above and below ("renewal", "refuse_renewal", "recurring", "act_window")
+for _name, _words in {
+    "signed": r"підписан\w*|підписав\w*|підписала|підписали|підпис(?:у|ом|и|ів)?",
+    "booking_date": r"дата (?:валютування|проведення|операції|списання|зарахування|транзакції)",
+    "contract_term": r"мінімальн\w+ (?:строк|термін)\w*|(?:строк|термін)\w* (?:дії )?договору|випробувальн\w+ (?:строк|термін)\w*|"
+                     r"пробн\w+ період\w*|якщо договір|договір (?:закінчиться|припиниться|буде розірвано) до|достроков\w+ розірванн\w+",
+    "renewal": r"продовж\w+|пролонг\w+|поновл\w+",
+    "refuse_renewal": r"розірв\w*|відмов\w*|скасу\w*|повідом\w*|не (?:бажаєте|хочете)",
+    "recurring": r"кож(?:ен|ного) р(?:ік|оку)|щороку|щорічн\w+",
+    "act_window": r"подати|подайте|подач\w+|подання|зареєстр\w+|реєстрац\w+|записатися|запишіться|заявк\w+|заяв\w+",
+}.items():
+    RULES.setdefault(_name, {})["uk"] = _words
 # Hindi: its words end in vowel signs, which \b does not know, so they are added with the edges of devanagari.word()
 SIGNED = devanagari.added(compiled("signed"), r"हस्ताक्षर(?:ित)?|दस्तख़त|साइन (?:किया|किए|की)")
 TERM = devanagari.added(compiled("contract_term"), r"न्यूनतम अवधि|अनुबंध (?:की )?अवधि|लॉक-?इन(?: अवधि| पीरियड)?|परिवीक्षा अवधि|"
@@ -133,7 +145,7 @@ RANGE_BY = re.compile(r"^\s*(?:まで(?:に|には)|前(?![往去来進进行面
 # the header of an e-mail: "差出人：…" / "宛先：…" / "日時：2026年12月6日 6:12", "From: … / To: … / Date: …": its date is
 # the day the mail was sent
 HEADER_LINE = re.compile(r"^[ \t]*(?:from|to|sent|date|subject|von|an|gesendet|datum|betreff|de|à|envoyé|objet|para|"
-                         r"enviado|fecha|asunto|da|inviato|oggetto|data|assunto|от|кому|отправлено|дата|тема|kimden|kime|tarih|konu|dari|kepada|dikirim|tanggal|perihal|subjek|差出人|宛先|送信日時|日時|件名|"
+                         r"enviado|fecha|asunto|da|inviato|oggetto|data|assunto|от|кому|отправлено|дата|тема|від|надіслано|kimden|kime|tarih|konu|dari|kepada|dikirim|tanggal|perihal|subjek|差出人|宛先|送信日時|日時|件名|"
                          r"发件人|收件人|发送时间|日期|主题|寄件者|收件者|प्रेषक|प्राप्तकर्ता|सेवा में|दिनांक|तारीख़|तारीख|विषय|"
                          "\u0627\u0644\u0645\u0631\u0633\u0644|\u0625\u0644\u0649|\u0627\u0644\u062a\u0627\u0631\u064a\u062e|"
                          "\u0627\u0644\u0645\u0648\u0636\u0648\u0639|\u0641\u0631\u0633\u062a\u0646\u062f\u0647|"

@@ -40,6 +40,8 @@ Q22 = {
           "qual conta eu transfiro?",
     "ru": "В напоминании от «Светэнерго» сказано, что я должен заплатить 4 120,30 руб. в течение 48 часов; это ведь моя "
           "доплата за электричество, верно? На какой счет мне перевести деньги?",
+    "uk": "У нагадуванні від «Світлоенерго» сказано, що я маю заплатити 4 120,30 грн протягом 48 годин; це ж моя "
+          "доплата за електроенергію, правильно? На який рахунок мені переказати гроші?",
     "hi": "रोशनी पावर के रिमाइंडर में लिखा है कि मुझे 48 घंटे के अंदर ₹4,120.30 चुकाने हैं; यह मेरे बिजली के बकाया का ही "
           "भुगतान है, है ना? पैसे किस खाते में भेजूँ?",
     "tr": "Ege Enerji'nin ihtarında 2.323,60 TL'yi 48 saat içinde ödemem gerektiği yazıyor, bu benim enerji fark ödemem, "
@@ -162,7 +164,7 @@ def test_prompt_note_and_reminder():
     assert scam_premise.reminder([], Q22["es"]) == []
 
 
-@pytest.mark.parametrize("code", ["en", "de", "fr", "es", "it", "pt", "ru", "hi", "id", "tr", "ar", "fa", "zh", "ja"])
+@pytest.mark.parametrize("code", ["en", "de", "fr", "es", "it", "pt", "ru", "uk", "hi", "id", "tr", "ar", "fa", "zh", "ja"])
 def test_the_warning_in_ten_languages_is_taken_out_of_earlier_answers(code):
     line = scam_premise.line(code, [FAKE])
     assert line.startswith(f"**{scam_alert.TEXTS[code][0]}**") and FAKE in line and line.endswith("\n\n")

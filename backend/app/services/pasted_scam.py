@@ -32,6 +32,7 @@ LABELS: Dict[str, str] = {
     "it": "Il messaggio della sua domanda",
     "pt": "A mensagem da sua pergunta",
     "ru": "Сообщение из вашего вопроса",
+    "uk": "Повідомлення з вашого запитання",
     "hi": "आपके सवाल में दिया गया संदेश",
     "id": "Pesan dalam pertanyaan Anda",
     "tr": "Sorunuzdaki mesaj",

@@ -134,6 +134,7 @@ TEXTS = {
     "it": "Il modello di IA {wanted} non è installato. Questa risposta è di {model}, il miglior modello installato per questo computer.",
     "pt": "O modelo de IA {wanted} não está instalado. Esta resposta é do {model}, o melhor modelo instalado para este computador.",
     "ru": "Модель ИИ {wanted} не установлена. Этот ответ написала {model} — лучшая из установленных моделей для этого компьютера.",
+    "uk": "Модель ШІ {wanted} не встановлена. Цю відповідь написала {model} — найкраща зі встановлених моделей для цього комп’ютера.",
     "hi": "AI मॉडल {wanted} इंस्टॉल नहीं है। यह जवाब {model} ने लिखा है, जो इस कंप्यूटर के लिए इंस्टॉल किए गए मॉडलों में सबसे अच्छा है।",
     "id": "Model AI {wanted} tidak terinstal. Jawaban ini ditulis oleh {model}, model terinstal terbaik untuk komputer ini.",
     "tr": "{wanted} yapay zekâ modeli kurulu değil. Bu yanıtı, bu bilgisayar için kurulu en iyi model olan {model} verdi.",

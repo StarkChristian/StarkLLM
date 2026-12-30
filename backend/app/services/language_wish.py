@@ -12,7 +12,8 @@ from typing import Dict, List
 
 # language: its name in English, German, French, Spanish, Italian, Turkish, Persian, Arabic (no article), Chinese, Japanese,
 # Portuguese, Russian, Hindi, Indonesian (Russian: the forms behind "на" and "по-": "на русском", "на русский", "по-русски";
-# Indonesian: a name that is a country or a people in another language of the app only with "bahasa": "bahasa Italia")
+# Indonesian: a name that is a country or a people in another language of the app only with "bahasa": "bahasa Italia";
+# Ukrainian is added below from the stems)
 _NAMES = {
     "English": ("english", "englisch", "anglais", "inglés", "inglese", "ingilizce", "\u0627\u0646\u06af\u0644\u06cc\u0633\u06cc", "\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629|\u0627\u0646\u062c\u0644\u064a\u0632\u064a\u0629", "英语|英文", "英語", "inglês|ingles", "английском|английский|по-английски", "अंग्रेज़ी|अंग्रेजी|इंग्लिश", "inggris"),
     "German": ("german", "deutsch", "allemand", "alemán", "tedesco", "almanca", "\u0622\u0644\u0645\u0627\u0646\u06cc", "\u0623\u0644\u0645\u0627\u0646\u064a\u0629|\u0627\u0644\u0645\u0627\u0646\u064a\u0629", "德语|德文", "ドイツ語", "alemão|alemao", "немецком|немецкий|по-немецки", "जर्मन", "jerman"),
@@ -33,6 +34,16 @@ _NAMES = {
     "Hindi": ("hindi", "hindi", "hindi", "hindi", "hindi", "hintçe", "\u0647\u0646\u062f\u06cc", "\u0647\u0646\u062f\u064a\u0629", "印地语|印地文", "ヒンディー語", "hindi", "хинди", "हिन्दी|हिंदी", "hindi"),
     "Indonesian": ("indonesian", "indonesisch", "indonésien", "indonesio", "indonesiano", "endonezce", "\u0627\u0646\u062f\u0648\u0646\u0632\u06cc\u0627\u06cc\u06cc", "\u0625\u0646\u062f\u0648\u0646\u064a\u0633\u064a\u0629|\u0627\u0646\u062f\u0648\u0646\u064a\u0633\u064a\u0629", "印尼语|印尼文|印度尼西亚语", "インドネシア語", "indonésio|indonesio", "индонезийском|индонезийский|по-индонезийски", "इंडोनेशियाई|इन्डोनेशियाई", "bahasa indonesia|bhs indonesia"),
 }
+
+# column 14, Ukrainian: the stem of "англійською", "на англійську", "по-англійськи"
+_UK = {"English": "англійськ", "German": "німецьк", "French": "французьк", "Spanish": "іспанськ", "Italian": "італійськ",
+       "Turkish": "турецьк", "Persian": "перськ", "Arabic": "арабськ", "Chinese": "китайськ", "Japanese": "японськ",
+       "Russian": "російськ", "Portuguese": "португальськ", "Dutch": "нідерландськ|голландськ", "Polish": "польськ",
+       "Korean": "корейськ", "Ukrainian": "українськ", "Hindi": "", "Indonesian": "індонезійськ"}
+_UK_MORE = {"Persian": "|фарсі", "Hindi": "гінді|хінді"}
+for _language, _stems in _UK.items():
+    _NAMES[_language] += ("|".join(f"{s}ою|{s}у|{s}ій|по-{s}и|по-{s}ому" for s in _stems.split("|") if s)
+                          + _UK_MORE.get(_language, ""),)
 
 
 def _any(k: int) -> str:
@@ -55,7 +66,8 @@ _QUESTION = re.compile(r"^\W*(?:which|what|who|whose|when|where|why|did|does|do|
                        r"welche\w*|was|wer|wann|wo|warum|hat|haben|ist|sind|quel\w*|qui|quand|où|pourquoi|"
                        r"qu[ée]|cu[aá]l\w*|qui[eé]n|d[oó]nde|quale|quali|chi|dove|perch[eé]|"
                        r"o que|qual|quais|quem|onde|quando|por que|"
-                       r"как\w*|что|кто|чь?[еяёи]й?|когда|где|почему|зачем|сколько|есть ли)\b", re.I)
+                       r"как\w*|что|кто|чь?[еяёи]й?|когда|где|почему|зачем|сколько|есть ли|"
+                       r"як(?:ий|а|е|і|ого|ій|им|ими|их)?|що|хто|чий|чия|чиє|чиї|коли|де|чому|навіщо|скільки|чи є)\b", re.I)
 
 _VERBS = {
     "en": r"(?:^|[.!?;:,\n]\s*|\b(?:please|you|and|then|to|just|also|now|me)\s+)(?:write|answer|reply|respond|translate|give|"
@@ -70,6 +82,9 @@ _VERBS = {
     "ru": r"(?<!\w)(?:напиш\w*|написа\w*|пиши(?:те)?|ответь(?:те)?|отвечай(?:те)?|ответит[ье]|перевед\w*|перевести|объясни\w*|"
           r"поясни\w*|расскажи\w*|опиши\w*|изложи\w*|перескажи\w*|сформулируй\w*|составь\w*|сделай\w*|дай(?:те)?|"
           r"продолж\w*|перечисли\w*|резюмируй\w*)(?!\w)",
+    "uk": r"(?<!\w)(?:напиш\w*|написати|пиши|пишіть|відповідай(?:те)?|відповісти|дай(?:те)? відповідь|переклад\w*|переклас\w*|"
+          r"поясни\w*|розкажи|розкажіть|опиши|опишіть|виклади|викладіть|перекажи\w*|сформулюй\w*|склади|складіть|"
+          r"зроби|зробіть|дай(?:те)?|продовж\w*|перелічи\w*|перерахуй\w*|підсумуй\w*)(?!\w)",
 }
 _IN = {"en": r"(?:in|into|to)", "de": r"(?:auf|ins|in)", "fr": r"en", "es": r"(?:en|al)", "it": r"(?:in|al)", "pt": r"(?:em|para(?:\s+o)?|pro)"}
 _AND = {"en": r"and|&|or", "de": r"und|&|oder", "fr": r"et|&", "es": r"y|e|&", "it": r"e|ed|&", "pt": r"e(?:\s+o)?|ou(?:\s+o)?|&"}
@@ -90,6 +105,14 @@ _LATIN["ru"] = (re.compile(_VERBS["ru"] + r"(?P<rest>[^.?!\n]{0,160})", re.I),
                            rf"(?:\s*(?:,|и|или|&)\s*(?:на\s+)?(?:{_any(11)}))*)(?!\w)"
                            r"(?!\s+(?:сч[её]т|рын\w+|сайт\w*|канал\w*|завод\w*|адрес\w*|номер\w*|банк\w*|форум\w*))", re.I),
                 re.compile(_any(11), re.I))
+
+# Ukrainian: "українською", "простою німецькою мовою", "по-англійськи"; "на англійську" only for a translation
+_UK_NAMES = _any(14)
+_LATIN["uk"] = (re.compile(_VERBS["uk"] + r"(?P<rest>[^.?!\n]{0,160})", re.I),
+                re.compile(rf"(?<!\w)((?:(?:на|простою|зрозумілою|доброю|чистою)\s+)?(?:{_UK_NAMES})"
+                           rf"(?:\s*(?:,|і|й|та|або|&)\s*(?:на\s+)?(?:{_UK_NAMES}))*)(?!\w)"
+                           r"(?!\s+(?:рахун\w+|рин\w+|сайт\w*|канал\w*|завод\w*|адрес\w*|номер\w*|банк\w*|форум\w*))", re.I),
+                re.compile(_UK_NAMES, re.I))
 
 _SENTENCE = re.compile(r"[^.?!\n\u3002\uff01\uff1f\u061f\u0964]+")
 _TURKISH = (re.compile(rf"\b({_any(5)})(?:'?y[ae]|\s+olarak)?\b(?=[^.?!\n]*\b(?:yaz|yanıtla|cevapla|cevap ver|yanıt ver|çevir|özetle|açıkla|anlat)\w*)", re.I),)
@@ -156,6 +179,9 @@ def asked_languages(message: str) -> List[str]:
                         continue
                     # the same in Russian: "ответь на немецкий запрос" is no wish, "переведи на немецкий" is one
                     if re.match(r"на\s+[а-яё]+ий(?!\w)", w.group(0), re.I) and "перев" not in sentence.lower():
+                        continue
+                    # the same in Ukrainian: "на німецьку фірму" is no wish, "переклади на німецьку" is one
+                    if re.match(r"на\s+[а-яіїєґ]+[уі]й?(?!\w)", w.group(0), re.I) and not re.search(r"перев|переклад|переклас", sentence, re.I):
                         continue
                     for n in name.finditer(w.group(1)):
                         _add(out, n.group(0).lower())

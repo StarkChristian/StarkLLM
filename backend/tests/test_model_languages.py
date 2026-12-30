@@ -168,7 +168,7 @@ def test_the_other_languages_keep_the_model_with_tools_on_a_small_pc():
 
 
 BY_LANGUAGE = {"fa": "gemma3:4b", "tr": "gemma3:4b", "pt": "gemma3:4b", "hi": "gemma3:4b", "id": "gemma3:4b",
-               "ru": "gemma3:4b"}
+               "ru": "gemma3:4b", "uk": "gemma3:4b"}
 SMALL_PCS = {"cpu": SMALL, "gpu_8": {"ram_total": 16 * GIB, "disk_free": None, "gpus": [{"kind": "discrete", "vram_total": 8 * GIB}]},
              "unified": {"ram_total": 8 * GIB, "disk_free": None, "gpus": [{"kind": "unified", "vram_total": int(5.3 * GIB)}]}}
 
@@ -179,7 +179,7 @@ def test_the_small_tiers_name_the_model_measured_as_the_better_writer_and_the_la
 
 
 @pytest.mark.parametrize("tier", sorted(SMALL_PCS))
-@pytest.mark.parametrize("language", ["pt", "pt_BR", "hi", "hi-IN", "id", "fa", "tr", "ru", "ru-RU"])
+@pytest.mark.parametrize("language", ["pt", "pt_BR", "hi", "hi-IN", "id", "fa", "tr", "ru", "ru-RU", "uk"])
 def test_a_small_pc_gets_the_model_measured_as_the_better_writer_of_the_language(tier, language):
     sizes = {m["name"]: model_fit.parse_size(m["size"]) for m in RECOMMENDED_MODELS}
     rec = model_fit.recommendation(SMALL_PCS[tier], sizes, language=language)

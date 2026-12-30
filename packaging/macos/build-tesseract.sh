@@ -28,6 +28,7 @@ TESSDATA_FILES=(  # name sha256 (size in bytes); Russian, Hindi and Indonesian: 
   "ita b8f89e1e785118dac4d51ae042c029a64edb5c3ee42ef73027a6d412748d8827"      # 2701314
   "por c4932b937207a9514b7514d518b931a99938c02a28a5a5a553f8599ed58b7deb"      # 1982756
   "rus git:b146cb2263acbc6383f8e92ea0ce759537687bb8:3861738"                  # its SHA-256 is printed by the build and replaces this
+  "ukr git:d02cf90b2911a3da66dac6ae380bcefb18dd7663:3825102"                  # its SHA-256 is printed by the build and replaces this
   "hin git:a8f0aaec09378115b12a2c6287c57695d082aea2:1122751"                  # its SHA-256 is printed by the build and replaces this
   "ind git:3013f50cd2af9aceca00e865ed889144865f0848:1122661"                  # its SHA-256 is printed by the build and replaces this
   "tur 7393381111e1152420fc4092cb44eef4237580d21b92bf30d7d221aad192c6b7"      # 4550554

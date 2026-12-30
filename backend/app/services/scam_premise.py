@@ -51,6 +51,8 @@ REST = {
           "नए खाते में भुगतान नहीं माँगतीं; कंपनी से ऐसे फ़ोन नंबर या वेबसाइट से पूछ लें जिसे आप पहले से जानते हैं।",
     "ru": "Не платите и не пользуйтесь указанными там банковским счетом, ссылкой или номером телефона. Настоящие компании не "
           "требуют срочно платить на новый счет; проверьте это в компании по телефону или на сайте, которые вы уже знаете.",
+    "uk": "Не платіть і не користуйтеся вказаними там банківським рахунком, посиланням чи номером телефону. Справжні компанії "
+          "не вимагають термінової оплати на новий рахунок; перевірте це в компанії за телефоном або на сайті, які ви вже знаєте.",
     "id": "Jangan membayarnya dan jangan gunakan rekening bank, tautan atau nomor telepon di dalamnya. Perusahaan resmi tidak "
           "meminta Anda membayar ke rekening baru secara mendadak; tanyakan kepada perusahaan itu melalui nomor telepon atau "
           "situs web yang sudah Anda kenal.",
@@ -76,6 +78,7 @@ REST_DETAILS = {
     "pt": "Não digite o número do cartão, o código de segurança, o PIN nem senhas na página indicada, e não use o link nem o telefone dela. Órgãos públicos e empresas de verdade nunca pedem isso por e-mail, carta ou SMS; confirme com eles por um telefone ou site que você já conhece.",
     "hi": "उस पेज पर कार्ड नंबर, सुरक्षा कोड, PIN या पासवर्ड दर्ज न करें, और उसके लिंक या फ़ोन नंबर का इस्तेमाल न करें। असली सरकारी विभाग और कंपनियाँ ये चीज़ें कभी ईमेल, चिट्ठी या SMS से नहीं माँगतीं; उनसे ऐसे फ़ोन नंबर या वेबसाइट से पूछें जिसे आप पहले से जानते हैं।",
     "ru": "Не вводите номер карты, код безопасности, ПИН-код или пароль на указанной странице и не пользуйтесь её ссылкой или номером телефона. Настоящие ведомства и компании никогда не просят этого по электронной почте, в письме или SMS; проверьте это у них по телефону или на сайте, которые вы уже знаете.",
+    "uk": "Не вводьте номер картки, код безпеки, ПІН-код чи пароль на вказаній сторінці й не користуйтеся її посиланням чи номером телефону. Справжні установи та компанії ніколи не просять цього електронною поштою, листом чи SMS; перевірте це в них за телефоном або на сайті, які ви вже знаєте.",
     "id": "Jangan memasukkan nomor kartu, kode keamanan, PIN atau kata sandi di halaman yang ditautkan, dan jangan gunakan tautan atau nomor teleponnya. Kantor pemerintah dan perusahaan resmi tidak pernah memintanya lewat email, surat atau SMS; tanyakan kepada mereka melalui nomor telepon atau situs web yang sudah Anda kenal.",
     "tr": "Bağlantı verilen sayfaya kart numarası, güvenlik kodu, PIN veya şifre girmeyin; bağlantısını ve telefon numarasını kullanmayın. Gerçek kurumlar ve şirketler bunları asla e-posta, mektup veya SMS ile istemez; onlarla zaten bildiğiniz bir telefon numarası veya web sitesi üzerinden kontrol edin.",
     "ar": "\u0644\u0627 \u062a\u064f\u062f\u062e\u0644 \u0631\u0642\u0645 \u0627\u0644\u0628\u0637\u0627\u0642\u0629 \u0623\u0648 \u0631\u0645\u0632 \u0627\u0644\u0623\u0645\u0627\u0646 \u0623\u0648 \u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0633\u0631\u064a \u0623\u0648 \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0641\u064a \u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0645\u0630\u0643\u0648\u0631\u0629\u060c \u0648\u0644\u0627 \u062a\u0633\u062a\u062e\u062f\u0645 \u0631\u0627\u0628\u0637\u0647\u0627 \u0623\u0648 \u0631\u0642\u0645 \u0647\u0627\u062a\u0641\u0647\u0627. \u0627\u0644\u062c\u0647\u0627\u062a \u0627\u0644\u0631\u0633\u0645\u064a\u0629 \u0648\u0627\u0644\u0634\u0631\u0643\u0627\u062a \u0627\u0644\u062d\u0642\u064a\u0642\u064a\u0629 \u0644\u0627 \u062a\u0637\u0644\u0628 \u0630\u0644\u0643 \u0623\u0628\u062f\u064b\u0627 \u0639\u0628\u0631 \u0627\u0644\u0628\u0631\u064a\u062f \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a \u0623\u0648 \u0627\u0644\u0631\u0633\u0627\u0626\u0644\u061b \u062a\u062d\u0642\u0642 \u0645\u0646\u0647\u0627 \u0639\u0628\u0631 \u0631\u0642\u0645 \u0647\u0627\u062a\u0641 \u0623\u0648 \u0645\u0648\u0642\u0639 \u062a\u0639\u0631\u0641\u0647 \u0645\u0633\u0628\u0642\u064b\u0627.",
@@ -107,6 +110,7 @@ _LEADING = re.compile(
     r"\b(?:giusto|vero|corretto|no|non è vero|è così)\s*\?|"
     r"\b(?:certo|né|n[ãa]o [ée]|n[ãa]o|verdade|correto|n[ãa]o [ée] mesmo|[ée] isso)\s*\?|"
     r"\b(?:верно|правда|правильно|так|да|нет|не так ли|не правда ли|так ведь|ведь так)\s*\?|"
+    r"\b(?:вірно|чи не так|чи не правда|хіба ні|хіба не так|еге ж|авжеж|ні)\s*\?|"
     r"\b(?:kan|bukan|betul|benar|bener|iya|toh|bukankah begitu)\s*\?|,\s*ya\s*\?|\bbukankah\b|"
     r"(?<![\u0900-\u0963\u0971-\u097f])(?:है|हैं|हूँ|हूं|था|थी|थे|होगा|होगी) ?ना?\s*[?？]|,\s*(?:सही|ठीक|हाँ|हां)\s*[?？]|"
     r"(?<![\u0900-\u0963\u0971-\u097f])(?:सही|ठीक) (?:है|कहा|समझा)(?: ना?)?\s*[?？]|"
@@ -128,6 +132,7 @@ _AGREES = re.compile(_LEAD + (
     r"(?:sì|esatto|esattamente|corretto|giusto)\b|si,|proprio così\b|ha ragione\b|"
     r"(?:sim|exatamente|isso mesmo|correto|certo)\b(?!\s+(?:que não|que nao))|[ée] isso\b|(?:voc[êe] )?tem raz[ãa]o\b|"
     r"(?:да|верно|именно|точно|совершенно верно|правильно|конечно)\b(?!\s+(?:не|нет)\b)|вы правы\b|это так\b|так и есть\b|"
+    r"так(?=\s*[,.!])(?!,\s+(?:не|ні)\b)|(?:вірно|саме так|звичайно|звісно|авжеж|цілком правильно)\b(?!\s+(?:не|ні)\b)|ви маєте рацію\b|ви праві\b|це правда\b|"
     r"(?:iya|betul|benar|tepat)(?: sekali)?\b(?!-)(?!\s+(?:tidak|bukan)\b)|ya,\s+(?:itu|ini|anda|benar|betul|tepat)\b|anda benar\b|itu (?:benar|betul)\b|"
     r"(?:जी हाँ|जी हां|हाँ|हां|जी|बिल्कुल|बिलकुल|सही कहा|आप सही (?:हैं|कह रहे)|यह सही है|सही है|ठीक है|सही[,\u0964!]|ठीक[,\u0964!])(?![\u0900-\u0963\u0971-\u097f])(?!,?\s+(?:नहीं|यह सही नहीं))|"
     r"(?:evet|aynen|kesinlikle)\b|doğru(?:dur)?[,.!]|haklısınız\b|"
@@ -156,6 +161,8 @@ _GENUINE = {
           r"[ée] verdade(?=\s*\?)",
     "ru": r"настоящ(?:ее|ий|ая|ие)(?=\s*(?:\?|,?\s*или\b))|подлинн\w+|достоверн\w+(?=\s*\?)|над[её]жн\w+(?=\s*\?)|"
           r"(?:это|не) (?:мошенничество|мошенники|обман|развод|фишинг)|правда(?=\s*\?)|можно (?:ли )?(?:этому |ему )?(?:доверять|верить)",
+    "uk": r"чи (?:це )?(?:справді )?справжн\w+|справжн(?:є|ій|я|і)(?=\s*(?:\?|,?\s*чи\b))|автентичн\w+|справжн\w+(?=\s*\?)|достовірн\w+(?=\s*\?)|надійн\w+(?=\s*\?)|"
+          r"(?:це|не) (?:шахрайство|шахраї|обман|розвод|фішинг)|шахрайськ\w+(?=\s*\?)|можна (?:чи )?(?:цьому |йому )?(?:довіряти|вірити)",
     "tr": r"gerçek mi|gerçek(?:\s+bir)?\s+\w+\s+mi|resmi mi|meşru mu|güvenilir mi|orijinal mi",
     "id": r"asli(?:kah)?(?=\s*(?:\?|,?\s*(?:atau|apa)\b))|palsu(?:kah)?(?=\s*\?)|resmi(?:kah)?(?=\s*\?)|(?:tepercaya|terpercaya|dipercaya)(?=\s*\?)|"
           r"(?:bisa|dapat|boleh) (?:saya |kita )?(?:dipercaya|percaya)|(?:ini|itu|apakah|termasuk|bukan) (?:\w+ ){0,2}?(?:penipuan|tipuan|phishing|hoaks)|"

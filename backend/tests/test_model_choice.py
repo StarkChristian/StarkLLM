@@ -62,7 +62,7 @@ def test_the_memory_of_a_mac_and_of_integrated_graphics():
 
 
 def test_the_notice_in_ten_languages_is_taken_out_again():
-    assert sorted(model_choice.TEXTS) == sorted(["en", "de", "fr", "es", "it", "pt", "ru", "hi", "id", "tr", "ar", "fa", "zh", "ja"])
+    assert sorted(model_choice.TEXTS) == sorted(["en", "de", "fr", "es", "it", "pt", "ru", "uk", "hi", "id", "tr", "ar", "fa", "zh", "ja"])
     assert model_choice.notice("a:1b", "b:2b", "pt").startswith("O modelo de IA a:1b não está instalado")
     assert model_choice.notice("a:1b", "b:2b", "ru").startswith("Модель ИИ a:1b не установлена")
     assert model_choice.notice("a:1b", "b:2b", "hi").startswith("AI मॉडल a:1b इंस्टॉल नहीं है")

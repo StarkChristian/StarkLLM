@@ -191,7 +191,7 @@ def test_the_user_reads_why_under_the_answer(env, monkeypatch, stream):
 
 
 def test_the_line_in_ten_languages():
-    assert set(endless_answer.TEXTS) == {"en", "de", "fr", "es", "it", "pt", "ru", "hi", "id", "tr", "zh", "ja", "ar", "fa"}
+    assert set(endless_answer.TEXTS) == {"en", "de", "fr", "es", "it", "pt", "ru", "uk", "hi", "id", "tr", "zh", "ja", "ar", "fa"}
     assert all(endless_answer.note(why, code).startswith("\n\n") and "StarkLLM" in endless_answer.note(why, code)
                for code in endless_answer.TEXTS for why in (REPEATS, LONG))
     assert endless_answer.note(None, "fa") == ""

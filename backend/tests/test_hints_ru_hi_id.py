@@ -16,9 +16,10 @@ from test_document_inbox import _drop, _user
 MONTHS = {
     "ru": "\u044f\u043d\u0432\u0430\u0440\u044f \u0444\u0435\u0432\u0440\u0430\u043b\u044f \u043c\u0430\u0440\u0442\u0430 \u0430\u043f\u0440\u0435\u043b\u044f \u043c\u0430\u044f \u0438\u044e\u043d\u044f \u0438\u044e\u043b\u044f \u0430\u0432\u0433\u0443\u0441\u0442\u0430 \u0441\u0435\u043d\u0442\u044f\u0431\u0440\u044f \u043e\u043a\u0442\u044f\u0431\u0440\u044f \u043d\u043e\u044f\u0431\u0440\u044f \u0434\u0435\u043a\u0430\u0431\u0440\u044f".split(),
     "hi": "\u091c\u0928\u0935\u0930\u0940 \u092b\u093c\u0930\u0935\u0930\u0940 \u092e\u093e\u0930\u094d\u091a \u0905\u092a\u094d\u0930\u0948\u0932 \u092e\u0908 \u091c\u0942\u0928 \u091c\u0941\u0932\u093e\u0908 \u0905\u0917\u0938\u094d\u0924 \u0938\u093f\u0924\u0902\u092c\u0930 \u0905\u0915\u094d\u091f\u0942\u092c\u0930 \u0928\u0935\u0902\u092c\u0930 \u0926\u093f\u0938\u0902\u092c\u0930".split(),
+    "uk": "січня лютого березня квітня травня червня липня серпня вересня жовтня листопада грудня".split(),
     "id": "Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember".split(),
 }
-WORDS = {"ru": "{d} {m} {y} \u0433.", "hi": "{d} {m} {y}", "id": "{d} {m} {y}"}
+WORDS = {"ru": "{d} {m} {y} \u0433.", "hi": "{d} {m} {y}", "id": "{d} {m} {y}", "uk": "{d} {m} {y} р."}
 HINDI_DIGITS = str.maketrans("0123456789", "\u0966\u0967\u0968\u0969\u096a\u096b\u096c\u096d\u096e\u096f")
 # (letter, a word of its sentence, the currency of its amount)
 BILLS = {
@@ -28,6 +29,9 @@ BILLS = {
     "ru_rub": ("\u041c\u043e\u0441\u044d\u043d\u0435\u0440\u0433\u043e\u0441\u0431\u044b\u0442\n\u0421\u0447\u0451\u0442 \u0437\u0430 \u044d\u043b\u0435\u043a\u0442\u0440\u043e\u044d\u043d\u0435\u0440\u0433\u0438\u044e\n\u0421\u0443\u043c\u043c\u0430 \u043a \u043e\u043f\u043b\u0430\u0442\u0435: 1 250 \u0440\u0443\u0431.\n\u0421\u0440\u043e\u043a \u043e\u043f\u043b\u0430\u0442\u044b: {date}\n", "\u0421\u0440\u043e\u043a", "RUB"),
     # "Tata Power", "Electricity bill", "Amount: \u20b91,250", "Please pay by {date}."
     "hi": ("\u091f\u093e\u091f\u093e \u092a\u093e\u0935\u0930\n\u092c\u093f\u091c\u0932\u0940 \u0915\u093e \u092c\u093f\u0932\n\u0930\u093e\u0936\u093f: \u20b91,250\n\u0915\u0943\u092a\u092f\u093e {date} \u0924\u0915 \u092d\u0941\u0917\u0924\u093e\u0928 \u0915\u0930\u0947\u0902\u0964\n", "\u092d\u0941\u0917\u0924\u093e\u0928", "INR"),
+    # "Kyivenergozbut", "Bill for electricity", "Amount: 1 250 \u20b4", "Pay by {date}."; the same in hryvnia, "due date"
+    "uk": ("КиївЕнергоЗбут\nРахунок за електроенергію\nСума: 1 250 ₴\nСплатити до {date}.\n", "Сплатити", "UAH"),
+    "uk_uah": ("КиївЕнергоЗбут\nРахунок за електроенергію\nСума до сплати: 1 250 грн\nСтрок сплати: {date}\n", "Строк", "UAH"),
     # "PLN", "Electricity bill", "Amount: Rp 1.250.000", "Please pay before {date}."
     "id": ("PLN Persero\nTagihan listrik\nJumlah: Rp 1.250.000\nHarap bayar sebelum {date}.\n", "bayar", "IDR"),
     # "Due date: {date}", "Total: IDR 1.250.000"
@@ -51,10 +55,11 @@ def _slashes(days, hindi_digits=False):
 
 FORMS = [  # (bill, how the date is written)
     ("ru", lambda days: _words("ru", days)), ("ru", _dots), ("ru_rub", _dots),
+    ("uk", lambda days: _words("uk", days)), ("uk", _dots), ("uk_uah", _dots),
     ("hi", lambda days: _words("hi", days)), ("hi", _slashes), ("hi", lambda days: _slashes(days, hindi_digits=True)),
     ("id", lambda days: _words("id", days)), ("id", _slashes), ("id_idr", lambda days: _words("id", days)),
 ]
-IDS = ["ru-words", "ru-figures", "ru-rub", "hi-words", "hi-figures", "hi-digits", "id-words", "id-figures", "id-idr"]
+IDS = ["ru-words", "ru-figures", "ru-rub", "uk-words", "uk-figures", "uk-uah", "hi-words", "hi-figures", "hi-digits", "id-words", "id-figures", "id-idr"]
 
 
 def _letter(bill, days, form):
@@ -94,7 +99,7 @@ def test_a_bill_due_in_two_days_gives_a_payment_hint_on_the_right_day(tmp_path, 
     assert word in (hints[0].get("text") or ""), "the line of the date, for the viewer to mark"
 
 
-@pytest.mark.parametrize("bill", ["ru", "hi", "id"])
+@pytest.mark.parametrize("bill", ["ru", "uk", "hi", "id"])
 def test_a_month_ahead_no_hint_yet_and_two_days_after_it_has_passed(tmp_path, bill):
     pytest.importorskip("app.services.hints_service", reason="the hints come with #1021")
     form = lambda days: _words(bill, days)

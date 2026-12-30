@@ -61,24 +61,44 @@ _CYRILLIC_WORDS = {
                          "до от как мне нас вам".split()),
     "Ukrainian": frozenset("дякую це що як але або чи вже також добре немає треба коли хто щоб дуже зараз ви ми мене вона "
                            "вони цей ця якщо можу маю буде був була було будь ласка можна може рахунок сплатити доброго "
-                           "ранку та до від".split()),
+                           "ранку та до від який яка яке які чому скільки як де мій моя моє лист потрібно щодо".split()),
     "Bulgarian": frozenset("благодаря това този тази тези какво защо кога сте са ще няма има моля здравейте здравей днес "
                            "утре аз ние вие който която което след преди през трябва искам мога също сега защото ако "
                            "беше бяха се си че той тя го му може добре ден писмо сметка плащане всичко наред до от".split()),
 }
 
 
+# one of these is enough: neither Russian nor Bulgarian has them
+_UKRAINIAN_ONLY = frozenset("що це який яка яке щоб дякую".split())
+# Russian words that Ukrainian text does not use as well
+_RUSSIAN_ONLY = _CYRILLIC_WORDS["Russian"] - _CYRILLIC_WORDS["Ukrainian"] - frozenset("вам нас ваш день до от".split())
+# a capitalised word with a Ukrainian letter behind another word: a name ("Київ", "Київстар")
+_UKRAINIAN_NAME = re.compile(r"(?<=[^\s.!?:]\s)[«\"„]?[А-ЯІЇЄҐ][\w’']*(?<=\w)")
+
+
+def _russian_with_names(text: str) -> bool:
+    """Russian text that quotes Ukrainian words or names them: without quotes and names, more speaks for Russian."""
+    own = _QUOTED.sub(" ", text)
+    own = _UKRAINIAN_NAME.sub(lambda m: " " if _UKRAINIAN.search(m.group(0).lower()) else m.group(0), own).lower()
+    words = _TOKEN.findall(own)
+    russian = len(_RUSSIAN_LETTERS.findall(own)) + sum(w in _RUSSIAN_ONLY for w in words)
+    ukrainian = len(_UKRAINIAN.findall(own)) + sum(w in _CYRILLIC_WORDS["Ukrainian"] - _CYRILLIC_WORDS["Russian"] for w in words)
+    return russian > ukrainian
+
+
 def cyrillic_language(text: str) -> Optional[str]:
     """"Ukrainian" or "Bulgarian" for Cyrillic text that clearly is one of them; None for Russian and for text that
     does not tell (a name, one word of all three): then it counts as Russian, as before."""
+    if _UKRAINIAN.search((text or "").lower()):
+        return None if _russian_with_names(text) else "Ukrainian"
     text = (text or "").lower()
-    if _UKRAINIAN.search(text):
-        return "Ukrainian"
     if _RUSSIAN_LETTERS.search(text):
         return None
     words = _TOKEN.findall(text)
     score = {name: sum(w in known for w in words) for name, known in _CYRILLIC_WORDS.items()}
     score["Bulgarian"] += 2 * len(_BULGARIAN_MARKS.findall(text))
+    if not score["Russian"] and not _BULGARIAN_MARKS.search(text) and not _UKRAINIAN_ONLY.isdisjoint(words):
+        return "Ukrainian"
     for name, other in (("Ukrainian", "Bulgarian"), ("Bulgarian", "Ukrainian")):
         if score[name] >= 2 and score[name] > score["Russian"] and score[name] > score[other]:
             return name

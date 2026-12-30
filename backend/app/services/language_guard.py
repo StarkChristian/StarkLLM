@@ -15,7 +15,7 @@ did not follow it. A prompt alone cannot rule that out, so the answer itself is 
   translation, or an earlier message asked for answers in
   one and the user has not gone back since ("OK, back to English please", long chat L03). A message that is itself partly in the language of the answer is no reason to ask again either (mixed_in).
 
-Rules only; the twelve languages of the app (a Ukrainian or Bulgarian answer is not taken for Russian:
+Rules only; the languages of LANGUAGES (Ukrainian and Bulgarian are told apart from Russian:
 language_detect.cyrillic_language) and Hindi (a Marathi or Nepali answer is not
 taken for Hindi when its words say so: language_detect.devanagari_language). Indonesian is known by its common words (Malay is not told apart). Text from documents never decides anything but "does not count".
 """
@@ -24,7 +24,7 @@ import re
 from typing import Iterable, List, Optional, Tuple
 
 from app.services import answer_reminders
-from app.services.language_detect import _ARABIC, _PERSIAN, apart, hint_scores, language_of, script_weights, words_apart
+from app.services.language_detect import _ARABIC, _PERSIAN, _RUSSIAN_LETTERS, apart, hint_scores, language_of, script_weights, words_apart
 from app.services.language_detect import written_language as script_language  # with Russian for Cyrillic text
 from app.services.language_wish import _NAMES, asked_languages
 from app.services.refused_calls import TOOL_CALL
@@ -32,7 +32,7 @@ from app.services.refused_calls import TOOL_CALL
 logger = logging.getLogger(__name__)
 
 LATIN = ("English", "German", "Spanish", "French", "Italian", "Turkish", "Portuguese", "Indonesian")
-LANGUAGES = LATIN + ("Arabic", "Persian", "Chinese", "Japanese", "Russian", "Hindi")
+LANGUAGES = LATIN + ("Arabic", "Persian", "Chinese", "Japanese", "Russian", "Ukrainian", "Hindi")
 
 MIN_HINTS = 5         # common words (and letters, counted twice) of the other language before an answer is called wrong
 MIN_HINTS_WHOLE = 3   # ... for a whole short answer, when not one word is of the expected language
@@ -148,6 +148,9 @@ def other_language(text: str, language: str, whole: bool = False) -> Optional[st
             return None
         if {by_script, language} == {"Arabic", "Persian"}:  # the same script: a whole sentence, not one word
             return by_script if weights.get("Arabic", 0) >= 40 and _only_letters_of(by_script, text) else None
+        # Ukrainian words without і, ї, є look Russian: a letter only Russian has must be there as well
+        if (language, by_script) == ("Ukrainian", "Russian") and not _RUSSIAN_LETTERS.search(text.lower()):
+            return None
         # Japanese is found by one kana, Chinese by Han alone: names of the other language are no answer in it
         if {by_script, language} == {"Chinese", "Japanese"}:
             kana, han = weights.get("Kana", 0), weights.get("Han", 0)

@@ -50,6 +50,11 @@ TEXTS = {
            "Órgãos públicos e empresas de verdade nunca pedem pagamento com cartões-presente, vales ou criptomoedas, nem "
            "em conta de pessoa física. Não pague e não envie nenhum código; confira pelo canal oficial, com um telefone "
            "ou site que você já conhece, e não com os da cobrança."),
+    "uk": ("Попередження:", "{files}: схоже на шахрайство.", "Ця вимога схожа на шахрайство.",
+           "Справжні державні органи та компанії ніколи не вимагають оплати подарунковими картками, ваучерами чи "
+           "криптовалютою і не просять переказувати гроші на рахунок приватної особи. Не платіть і не надсилайте жодних "
+           "кодів; перевірте це офіційним шляхом — за телефоном або на сайті, які ви вже знаєте, а не за тими, що "
+           "вказані у вимозі."),
     "hi": ("चेतावनी:", "{files} धोखाधड़ी जैसा लगता है।", "यह माँग धोखाधड़ी जैसी लगती है।",
            "असली सरकारी दफ़्तर और कंपनियाँ कभी भी गिफ़्ट कार्ड, वाउचर या क्रिप्टोकरेंसी से भुगतान नहीं माँगतीं और न ही किसी "
            "निजी व्यक्ति के खाते में पैसे भेजने को कहती हैं। भुगतान न करें और कोई कोड न भेजें; इसकी जाँच आधिकारिक तरीक़े से "
@@ -131,6 +136,9 @@ _AUTHORITY_WORDS = (
     r"minist[ée]rio|embaixada|governo|oficial de justi[çc]a|inss|detran|"
     r"налогов\w+|фнс|полици\w+|суд(?:а|е|у|ом|ы|ов)?|судебн\w+|пристав\w*|таможн\w+|администраци\w+|мэри\w+|министерств\w+|"
     r"посольств\w+|правительств\w+|прокуратур\w+|следственн\w+ комитет\w*|мвд|фсб|госуслуг\w*|"
+    r"податков\w+|дпс|поліці\w+|суд(?:і|ів)|судов\w+|виконавч\w+ служб\w+|виконавц\w+|митниц\w+|митн\w+ служб\w+|"
+    r"міськрад\w*|адміністраці\w+|міністерств\w+|уряд\w*|сбу|кіберполіці\w+|пенсійн\w+ фонд\w*|нбу|"
+    r"національн\w+ банк\w*|служб\w+ безпеки|"
     r"vergi\w*|polis\w*|mahkeme\w*|gümrük\w*|belediye\w*|bakanlık\w*|büyükelçilik\w*|devlet\w*"
 )
 _AUTHORITY_SCRIPT = (
@@ -163,6 +171,7 @@ _PRIVATE_ACCOUNT = (
     r"konto einer privatperson|compte (?:personnel|privé|d['’]un particulier)|cuenta (?:personal|privada|de un particular)|"
     r"conto (?:personale|privato|di un privato)|conta (?:pessoal|particular|de (?:uma )?pessoa f[íi]sica)|"
     r"(?:личн\w+|частн\w+) (?:банковск\w+ )?сч[её]т\w*|(?:сч[её]т\w*|карт\w+) (?:частного|физического) лица|"
+    r"(?:особист\w+|приватн\w+) (?:банківськ\w+ )?(?:рахун\w+|картк\w+)|(?:рахун\w+|картк\w+) (?:приватної|фізичної) особи|"
     r"(?:kişisel|özel|şahsi) hesab\w*"
 )
 _HI_PRIVATE = "(?<![\u0900-\u0963\u0971-\u097f])(?:निजी|व्यक्तिगत|पर्सनल) (?:बैंक )?(?:खात[ेा]|अकाउंट)|(?:किसी |एक )?(?:निजी )?व्यक्ति के (?:बैंक )?खात[ेा]"
@@ -178,6 +187,7 @@ _DEMAND_WORDS = (
     r"chied\w*|vuole|vogliono|esige\w*|pretend\w*|"
     r"quer|querem|exig\w*|pede|pedem|pediu|pediram|cobr(?:a|am|ou|aram|ando)|solicit\w*|mandou|mandaram|"
     r"требу\w+|потребовал\w*|прос[ия]т|попросил\w*|хочет|хотят|велел\w*|сказал\w*|говорит|говорят|настаива\w+|"
+    r"вимага\w+|вимог\w+|проси(?:ть)?|прос[яі]ть|просять|попросив\w*|попросил\w+|хоче|хочуть|веліл\w+|велів|сказав|каже|кажуть|наполяга\w+|"
     r"istiyor\w*|istedi\w*|talep\w*"
 )
 DEMAND = re.compile(bounded(_DEMAND_WORDS) + "|" + bounded(_ID_DEMAND) + "|" + (
@@ -189,7 +199,7 @@ DEMAND = re.compile(bounded(_DEMAND_WORDS) + "|" + bounded(_ID_DEMAND) + "|" + (
 # "\u0628\u0627 \u062a\u062a\u0631", Arabic "bi-" in front of the word, Chinese "用", Japanese "で" and Turkish "ile" behind it
 _WITH_BEFORE = re.compile(
     r"(?:^|\W)(?:in|with|by|via|using|through|as|mit|per|über|als|durch|en|avec|par|con|por|mediante|tramite|"
-    r"com|em|pelo|pela|através de|atraves de|в|через|с помощью|при помощи|посредством)"
+    r"com|em|pelo|pela|através de|atraves de|в|через|с помощью|при помощи|посредством|за допомогою|шляхом)"
     r"(?:\W+\w+){0,2}\W*$" + "|" + "(?:\u0628\u0627|\u0628\u0647 \u0635\u0648\u0631\u062a|\u0628\u0635\u0648\u0631\u062a|\u0627\u0632 \u0637\u0631\u06cc\u0642|\u0639\u0628\u0631|\u0639\u0646 \u0637\u0631\u064a\u0642|\u0628\u0648\u0627\u0633\u0637\u0629)(?:\\W+\\w+){0,2}\\W*$"
     + "|(?:用|以|通过|拿)\\w{0,4}$", re.IGNORECASE)
 # Hindi: the word stands behind ("गिफ़्ट कार्ड से", "बिटकॉइन में", "वाउचर के ज़रिए")
@@ -204,11 +214,15 @@ _ID_PAID_WITH = re.compile(
     r"western union|moneygram|saldo (?:gopay|ovo|dana|shopeepay))\b", re.IGNORECASE)
 _ID_NOT = re.compile(r"\b(?:tidak|tdk|nggak|enggak|gak|bukan|jangan|tanpa|tak (?:pernah|akan|mungkin))\b", re.IGNORECASE)
 _ARABIC_BI = "\u0628"
+# Ukrainian says "pay with gift cards" without a preposition (instrumental case)
+_UK_WITH = re.compile(r"(?:картками|карткою|сертифікатами|сертифікатом|ваучерами|ваучером|криптовалютою|біткоїнами|біткоїном)$", re.IGNORECASE)
 
 
 def _paid_with(sentence: str, m) -> bool:
     if PRIVATE_ACCOUNT.fullmatch(m.group(0)) or _ID_PAID_WITH.fullmatch(m.group(0)):
         return True  # "to his personal account"
+    if _UK_WITH.search(m.group(0)):
+        return True
     if m.start() and sentence[m.start() - 1] == _ARABIC_BI:
         return True
     return bool(_WITH_BEFORE.search(sentence[max(0, m.start() - 30):m.start()])

@@ -61,6 +61,8 @@ _PERSONAL = {
     "pt": r"\b(meu|minha|meus|minhas|nosso|nossa|nossos|nossas)\b",
     "ru": r"\b(мо[йяеёию]|моего|моей|моему|мо[её]м|моим|моими|моих|наш|наша|наше|наши|нашу|нашего|нашей|нашему|нашем|нашим|нашими|наших|"
           r"у меня|у нас)\b",
+    "uk": r"\b(мій|моя|моє|мої|мою|мого|моєї|моєму|моїй|моїм|моїми|моїх|наш|наша|наше|наші|нашу|нашого|нашої|нашому|нашій|"
+          r"нашим|нашими|наших|у мене|в мене|у нас|в нас)\b",
     "hi": r"(?<![\u0900-\u0963\u0971-\u097f])(मेर[ाेी]|हमार[ाेी])(?![\u0900-\u0963\u0971-\u097f])",
     # the owner stands after its thing ("sewa saya", "tagihan listrik kami", "kontrakku"); "saya" in front of a verb is
     # "I" ("bagaimana cara saya membuat roti?"). Only for Indonesian text (about_documents): "-ku" ends words elsewhere.
@@ -87,6 +89,7 @@ _DOCUMENT_WORDS = (
     r"documenti|lettera|fattura|bolletta|contratto|polizza|busta|"
     r"arquivo|arquivos|boleto|apólice|apolice|holerite|contracheque|extrato|"
     r"документ\w*|файл\w*|письм\w+|сч[её]т\w*|квитанци\w+|договор\w*|полис\w*|выписк\w+|справк\w+|"
+    r"лист(?:а|і|ом|у|ів|ами|ах|и)?|рахун(?:ок|ку|ки|ків|ком|ках)|квитанці\w+|догов[іо]р\w*|поліс\w*|виписк\w+|довідк\w+|платіжк\w+|"
     r"belge|belgeler|dosya|mektup|fatura|sözleşme|poliçe|bordro|"
     # Indonesian; not bare "polis" (Turkish: police), not "surat asmak" (Turkish: to sulk)
     r"dokumen|berkas|surat(?!\s+asm)|tagihan|faktur|kontrak|polis asuransi|slip gaji|rekening koran|ku[iw]tansi|struk)\b"
@@ -106,6 +109,7 @@ _QUESTION = re.compile(
     r"che|cosa|quando|dove|chi|come|quant\w*|qual\w*|perché|"
     r"o que|onde|quem|como|quais|por que|devo|posso|preciso|"
     r"что|когда|где|кто|как(?:ой|ая|ое|ие|ую|ого)?|сколько|почему|зачем|нужно ли|можно ли|должен ли|должна ли|"
+    r"що|коли|де|хто|як(?:ий|а|е|і|ого|ому|у|им)?|скільки|чому|навіщо|чи|"
     r"ne|ne zaman|nerede|kim|nasıl|kaç|hangi|neden|"
     r"apa|apakah|kapan|di ?mana|siapa|bagaimana|gimana|berapa|mengapa|kenapa|haruskah|bisakah|bolehkah|perlukah|adakah)\b"
     r"|(?<![\u0900-\u0963\u0971-\u097f])(?:क्या|कब|कहाँ|कहां|कौन|कैसे|कितन[ाेी]|क्यों|किस|किसे|किसको)(?![\u0900-\u0963\u0971-\u097f])",  # Hindi: the question word stands anywhere

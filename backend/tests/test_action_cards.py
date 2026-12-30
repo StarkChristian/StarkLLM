@@ -191,11 +191,11 @@ def test_every_text_in_every_language():
                 or card["mode"] == "refer" or card["id"] == "refer.de.tenancy", (card["id"], lang)
 
 
-def test_russian_hindi_and_indonesian_cards():
-    """The app window speaks ru, hi and id: the cards and the words around them do too, not English instead."""
-    assert {"ru", "hi", "id"} <= set(catalog.LANGS)
-    script = {"ru": re.compile("[\u0400-\u04ff]"), "hi": re.compile("[\u0900-\u097f]")}
-    for lang in ("ru", "hi", "id"):
+def test_russian_ukrainian_hindi_and_indonesian_cards():
+    """The app window speaks ru, uk, hi and id: the cards and the words around them do too, not English instead."""
+    assert {"ru", "uk", "hi", "id"} <= set(catalog.LANGS)
+    script = {"ru": re.compile("[\u0400-\u04ff]"), "uk": re.compile("[\u0400-\u04ff]"), "hi": re.compile("[\u0900-\u097f]")}
+    for lang in ("ru", "uk", "hi", "id"):
         assert ac._lang(lang) == lang and ac._lang(lang + "-XX") == lang
         assert ac.labels(lang)["disclaimer"] != ac.labels("en")["disclaimer"], lang
         for card in catalog.cards().values():
@@ -207,6 +207,11 @@ def test_russian_hindi_and_indonesian_cards():
                 assert term in t["title"] or card["mode"] == "refer", (card["id"], lang, term)
     cards = ac.build(DISMISSAL, facts("2026-12-15"), "ru", TODAY)
     assert cards and all(script["ru"].search(c["title"]) for c in cards)
+    cards = ac.build(DISMISSAL, facts("2026-12-15"), "uk", TODAY)
+    assert cards and all(script["uk"].search(c["title"]) for c in cards)
+    assert not re.search("[ыэёъ]", " ".join([*catalog.texts()["uk"].values(), *(t for c in catalog.cards().values()
+                                                                             for t in c["texts"]["uk"].values())]))
+    assert "ШІ" in ac.labels("uk")["draft_note"]
     assert "\u0418\u0418" in ac.labels("ru")["draft_note"] and "AI" in ac.labels("hi")["draft_note"] \
         and "AI" in ac.labels("id")["draft_note"]
 

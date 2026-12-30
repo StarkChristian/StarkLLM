@@ -18,7 +18,7 @@ from app.services.locale_rules import (
     normalize_digits, rule, type_patterns,
 )
 from app.services import (
-    cancel_day, cjk_dates, date_math, date_roles, hijri_dates, letter_periods, locale_hi, locale_ru, notice_periods, replaced_dates,
+    cancel_day, cjk_dates, date_math, date_roles, hijri_dates, letter_periods, locale_hi, locale_ru, locale_uk, notice_periods, replaced_dates,
 )
 
 _MONTH_NAMES = MONTH_PATTERN
@@ -90,7 +90,7 @@ BY_DATE = compiled("by_date", WB + r"(?:{})\s*$")
 BY_DATE_AFTER = re.compile(rf"^\s*(?:{rule('by_date_after')}){_END}", re.IGNORECASE)
 _DAY_NAMES = (r"(?:mon|tues|wednes|thurs|fri|satur|sun)day|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonnabend|sonntag|lundi|"
               r"mardi|mercredi|jeudi|vendredi|samedi|dimanche|lunes|martes|miércoles|jueves|viernes|sábado|domingo|lunedì|"
-              r"martedì|mercoledì|giovedì|venerdì|sabato|domenica|" + locale_ru.WEEKDAYS + "|" + locale_hi.WEEKDAYS + r"|(?:hari\s+)?(?:senin|selasa|rabu|kamis|jum['’]?at|sabtu|ahad|minggu(?=,))")
+              r"martedì|mercoledì|giovedì|venerdì|sabato|domenica|" + locale_ru.WEEKDAYS + "|" + locale_uk.WEEKDAYS + "|" + locale_hi.WEEKDAYS + r"|(?:hari\s+)?(?:senin|selasa|rabu|kamis|jum['’]?at|sabtu|ahad|minggu(?=,))")
 # a weekday between the word of a deadline (or of a new day) and its date: "by Friday, ", "bis Freitag, den ", "avant le vendredi ",
 # "\u0642\u0628\u0644 \u064a\u0648\u0645 \u0627\u0644\u062c\u0645\u0639\u0629 ", "\u062a\u0627 \u062c\u0645\u0639\u0647 "; behind a date: "（金）", " Cuma"
 _WEEKDAY_BEFORE = re.compile(rf"(?:(?<!\w)(?:the )?(?:{_DAY_NAMES}),?\s+(?:den |dem |le |the )?|"
@@ -415,7 +415,7 @@ NOTICE_SENTENCE = re.compile(r"\b(?:" + "|".join(NOTICE_WORDS.values()) + r")", 
 NOTICE_BEFORE = re.compile(_COUNT + r"[\s-]*" + _UNIT + r"(?:['’]s?)?\s+(?:(?:written\s+)?notice\s+)?(?:" + "|".join(PERIOD_BEFORE.values())
                            + r")\b(?P<tail>[^\d]{0,50})$", re.IGNORECASE)
 # "ein Monat vor Ablauf, also bis 30.11.2026": the letter already names the last day, nothing is counted back
-EXPLICIT_DAY = re.compile(r"\b(?:bis|sp[äa]testens|also|d\.\s?h\.|by|until|i\.e\.|namely|jusqu\w*|hasta|es decir|entro|cio[èe]|yani|" + locale_ru.EXPLICIT_DAY + r")\b|c.est-[àa]-dire",
+EXPLICIT_DAY = re.compile(r"\b(?:bis|sp[äa]testens|also|d\.\s?h\.|by|until|i\.e\.|namely|jusqu\w*|hasta|es decir|entro|cio[èe]|yani|" + locale_ru.EXPLICIT_DAY + "|" + locale_uk.EXPLICIT_DAY + r")\b|c.est-[àa]-dire",
                           re.IGNORECASE)
 # Turkish puts it behind the date: "31 Mart 2027 tarihinden en az 30 gün önce"
 NOTICE_AFTER = re.compile(r"^\s*(?:tarihinden\s+|tarihine\s+)?(?:en az\s+)?" + _COUNT + r"\s*" + _UNIT + r"\s+önce", re.IGNORECASE)
@@ -1575,7 +1575,7 @@ STANDING_LINES, STANDING_HEAD = 40, 12
 
 def _date_alone(line: str, order: str) -> Optional[date]:
     """The date a line consists of ("23 November 2026", "Montag, 23. November 2026", "Fernley, 23 November 2026")."""
-    body = re.sub(r"^[«“\"](?=\d)|(?<=\d{4})\s*г(?:ода)?$", "", line[_ALONE_LEAD.match(line).end():].strip(" ."))  # «12» января 2027 г.
+    body = re.sub(r"^[«“\"](?=\d)|(?<=\d{4})\s*(?:г(?:ода)?|р(?:оку)?)$", "", line[_ALONE_LEAD.match(line).end():].strip(" ."))  # «12» января 2027 г.
     for p in DATE_PATTERNS:
         m = p.fullmatch(body) or p.fullmatch(line.strip(" ."))
         when = _parse(m, order) if m else None

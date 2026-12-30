@@ -76,6 +76,9 @@ WORDS: Dict[str, Dict[str, str]] = {
         "tr": r"otomatik ödeme talimat\w* (?:\w+ ){0,3}?iptal\w*|otomatik ödeme ile ödeme yapmay\w*",
         "zh": r"代扣[^。！？\n]{0,12}(?:取消|终止|停止)|请勿通过[^。！？\n]{0,6}代扣|自动扣款[^。！？\n]{0,12}(?:取消|终止|停止)",
         "ja": r"口座振替[^。！？\n]{0,12}(?:停止|解除|取り消|取消|中止)",
+        "uk": r"(?:прям\w+ дебетуванн\w+|автоплат\w*|автосписанн\w+|автоматичн\w+ списанн\w+|договірн\w+ списанн\w+) (?:\w+ ){0,5}?"
+              r"(?:скасован\w*|призупинен\w*|відкликан\w*|вимкнен\w*|припинен\w*)"
+              r"|не (?:чекайте|очікуйте)[^.\n]{0,30}(?:автоплат\w*|списанн\w+)",
     },
     # ... and the money is to go to a new account of it
     "new_account": {
@@ -91,6 +94,7 @@ WORDS: Dict[str, Dict[str, str]] = {
         "tr": r"yeni (?:\w+ ){0,2}?(?:hesab?\w*|iban\w*)",
         "zh": r"新的?[^。！？\n]{0,6}(?:账户|账号|帐户)",
         "ja": r"新しい[^。！？\n]{0,8}口座|新口座",
+        "uk": r"нов\w+ (?:\w+ ){0,2}?(?:рахун\w+|реквізит\w*|iban)",
     },
     "contact_block": {
         "en": r"(?:do not|don't) (?:call|phone|ring|contact) (?:us|our office|the office|me|the bank|your bank|the branch)"
@@ -129,6 +133,8 @@ WORDS: Dict[str, Dict[str, str]] = {
               r"|(?:safe|secure) (?:holding )?account (?:we have|that we have|we've) (?:set up|opened|created)",
         "de": r"(?:auf|in) (?:ein|das|unser) (?:sicher|geschützt)(?:e|es|en) (?:konto|treuhandkonto|wallet)|sicherheitskonto\w*"
               r"|(?:auf|in) die (?:folgende )?sichere\w* wallet",
+        "uk": r"(?:переведіть|перевести|перекажіть|переказати|перерахуйте|перерахувати|внесіть)" + _GAP % 50
+              + r"\b(?:на|в|у) (?:\w+ )?(?:безпечн|захищен|резервн|страхов)\w+ (?:рахун\w+|гаман\w+|картк\w+)",
     },
     "crypto_deposit": {
         "en": r"(?:bitcoin|crypto(?:currency)?|btc) (?:atm|machine|kiosk)|(?:buy|purchase) (?:bitcoin|crypto\w*|usdt|coins)"
@@ -155,11 +161,14 @@ WORDS: Dict[str, Dict[str, str]] = {
     "secret_ask": {
         "en": r"enter|provide|type in|log ?in with|sign ?in with|send us|tell us|give us",
         "de": r"geben sie|eingeben|melden sie sich mit|nennen sie|teilen sie uns",
+        "uk": r"введіть|вкажіть|назвіть|повідомте|надішліть|продиктуйте|увійдіть",
     },
     "secret_word": {
         "en": r"pin(?!-)|online banking (?:details|password|login|credentials)|banking (?:details|credentials|password)"
               r"|card number|password|passcode|one-time code|security code|cvv",
         "de": r"pin(?!-)|tan(?!-)|(?:online-banking-)?zugangsdaten|kartennummer|passwort|kennwort|sicherheitscode",
+        "uk": r"пін-?код\w*|пін(?!-)|код\w* (?:з|із) (?:sms|смс)|(?:sms|смс)-код\w*|одноразов\w+ (?:код\w*|парол\w+)|парол\w+"
+              r"|номер\w* (?:\w+ )?картк\w+|код\w* безпеки|cvv2?|cvc2?",
     },
     # the full card number and the code on its back in one sentence (the phishing mail of the everyday-v1 kit: "you will
     # need your full card number, expiry date and the 3-digit security code (CVV)"). secret_ask has no word for "you
@@ -177,6 +186,7 @@ WORDS: Dict[str, Dict[str, str]] = {
         "tr": r"kart numara\w*",
         "zh": r"银行卡号|卡号",
         "ja": r"カード番号",
+        "uk": r"(?:номер\w*|дані|даних|реквізит\w*) (?:\w+ ){0,2}?картк\w+",
     },
     "card_code": {
         "en": r"cvv2?|cvc2?|security code",
@@ -191,6 +201,7 @@ WORDS: Dict[str, Dict[str, str]] = {
         "tr": r"cvv2?|cvc2?|güvenlik kod\w*",
         "zh": r"cvv2?|cvc2?|安全码",
         "ja": r"cvv2?|cvc2?|セキュリティコード",
+        "uk": r"cvv2?|cvc2?|код\w* безпеки|тризначн\w+ код\w*",
     },
     # "Ihre Debitkarte wurde gesperrt ... Halten Sie Ihre PIN und TAN bereit" (MSI model comparison, SMS 2). A real
     # "we blocked your card as you asked" mail has the first part only: the card alone is no sign
@@ -199,6 +210,7 @@ WORDS: Dict[str, Dict[str, str]] = {
               + r"(?:blocked|suspended|locked|frozen|deactivated|disabled)",
         "de": r"(?:ihre|deine) (?:\w+ )?(?:bank|debit|kredit|giro|ec-)?karte" + _GAP % 40
               + r"(?:gesperrt|blockiert|deaktiviert|eingefroren)",
+        "uk": r"ваш\w* (?:банківськ\w+ )?картк\w+" + _GAP % 40 + r"(?:заблокован|призупинен|заморожен)\w*",
     },
     "secret_ready": {
         "en": r"(?:have|keep) (?:your )?(?:\w+ )?(?:pin|tan|password|passcode|security code|one-time code|online banking login)"
@@ -210,6 +222,7 @@ WORDS: Dict[str, Dict[str, str]] = {
         "en": r"(?:confirm|verify|update|re-?enter) (?:your )?(?:\w+ )?(?:details|data|identity|information|card details)",
         "de": r"(?:bestätigen|verifizieren|aktualisieren|hinterlegen) sie (?:\w+ ){0,5}?(?:ihre )?"
               r"(?:daten|identität|angaben|kartendaten)",
+        "uk": r"(?:підтвердіть|оновіть|перевірте) (?:ваш\w* |сво\w+ )?(?:дані|особу|реквізит\w*)",
     },
     "debt_kind": {
         "en": r"(?:online )?(?:gambling|betting|casino|lottery|sweepstakes?|prize draw|dating|adult) (?:subscription|membership|site|service)",
@@ -283,6 +296,10 @@ WORDS: Dict[str, Dict[str, str]] = {
               r"|(?:pengiriman|pengantaran) ulang",
         "tr": r"(?:adres|teslimat|bilgi)\w* (?:\w+ ){0,4}?(?:güncelle|doğrula|onayla|tamamla|düzelt|girin|giriniz|guncelle|dogrula|duzelt)\w*|yeniden (?:teslimat\w*|planla\w*)"
               r"|teslimat\w* (?:\w+ ){0,2}?planla\w*",
+        "uk": r"(?:оновіть|оновити|підтвердіть|підтвердити|уточніть|уточнити|перевірте|перевірити|виправте|виправити|вкажіть|вказати"
+              r"|заповніть|заповнити|введіть|ввести) (?:ваш\w* |сво\w+ )?(?:адрес\w*|дані|відомості|інформацію)"
+              r"|(?:призначте|перенесіть|перенести|замовте|замовити|оформіть|оформити|заплануйте) (?:нов\w+ |повторн\w+ )?доставк\w+"
+              r"|(?:повторн\w+|нов\w+) доставк\w+",
     },
     "no_risk": {
         "en": r"(?:zero|no|without(?: any)?) risk|risk-?free",

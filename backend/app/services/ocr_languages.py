@@ -57,7 +57,7 @@ CATALOG: Dict[str, str] = {
 # delivered with the program, the languages of the app's interface (frontend/src/i18n/locales.js); osd (page orientation)
 # comes with them. Where Tesseract's folder has a file, it counts as installed and is not offered for download
 # (native-engine-package.yml, packaging/macos/build-tesseract.sh, backend/Dockerfile).
-BUNDLED = ("eng", "deu", "fra", "spa", "ita", "por", "rus", "hin", "ind", "tur", "ara", "fas", "chi_sim", "jpn")
+BUNDLED = ("eng", "deu", "fra", "spa", "ita", "por", "rus", "ukr", "hin", "ind", "tur", "ara", "fas", "chi_sim", "jpn")
 MAX_PACK_BYTES = 80 * 1024 * 1024
 MIN_PACK_BYTES = 50 * 1024
 MAX_LANGUAGES = 4  # more languages at once make reading slow and less sure
@@ -110,7 +110,7 @@ def clean(languages) -> List[str]:
 
 
 # The reading language of each language of the app; all of them come with the program (BUNDLED).
-OF_APP = {"en": "eng", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "pt": "por", "ru": "rus", "hi": "hin", "id": "ind", "tr": "tur", "ar": "ara", "fa": "fas",
+OF_APP = {"en": "eng", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "pt": "por", "ru": "rus", "uk": "ukr", "hi": "hin", "id": "ind", "tr": "tur", "ar": "ara", "fa": "fas",
           "zh": "chi_sim", "ja": "jpn"}
 
 

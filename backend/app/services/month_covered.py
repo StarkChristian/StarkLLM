@@ -29,6 +29,7 @@ _MONEY = re.compile(
     r"\bpag\w*|\bgast\w*|cobr|abon|ingres|\bspes\w*|\bspend\w*|\bvers\w*|costat|ricevut|addebit|"
     r"\bpaguei|\bgastei|\brecebi|\bdebitad|\bdescontad|\bcust\w*|"
     r"\b\u043f\u043b\u0430\u0442\u0438\w*|\b\u0437\u0430\u043f\u043b\u0430\u0442\w*|\b\u043e\u043f\u043b\u0430\u0442\w*|\b\u043f\u043e\u0442\u0440\u0430\u0442\w*|\b\u043f\u043e\u043b\u0443\u0447\u0438\w*|\b\u0441\u043f\u0438\u0441\u0430\w*|\b\u0441\u0442\u043e\u0438[\u043b\u0442]\w*|\b\u0437\u0430\u0440\u0430\u0431\u043e\u0442\u0430\w*|"
+    r"\bсплат\w*|\bплат[иі]\w*|\bвитрат\w*|\bотрима\w*|\bсписа\w*|\bкошту\w*|\bзароб\w*|"
     r"\u00f6de|harca|yat[\u0131i]r|\u00e7ekil|kazan|\bbayar|\w+bayar\w*|belanja|pengeluaran|menerima|diterima|\bgaji|\bbiaya|ditagih|dipotong|didebit|चुका|भुगतान|ख़?र्च|अदा\s+क|कमा[ईय]|"
     "\u062f\u0641\u0639|\u0633\u062f\u062f|\u0623\u0646\u0641\u0642|\u0635\u0631\u0641|\u0627\u0633\u062a\u0644\u0645|\u067e\u0631\u062f\u0627\u062e\u062a|\u062e\u0631\u062c|\u0647\u0632\u06cc\u0646\u0647|\u062f\u0631\u06cc\u0627\u0641\u062a|\u062f\u0627\u062f\u0645|"
     "\u4ea4\u4e86|\u4ed8|\u82b1\u4e86|\u652f|\u6536\u5230|\u7f34|\u6263|\u6255|\u4f7f\u3063|\u53d7\u3051\u53d6|\u5f15\u304d\u843d\u3068", re.IGNORECASE)
@@ -38,13 +39,14 @@ _YEAR = re.compile(r"(?<!\d)(1[34]\d\d|20\d\d)(?!\d)")
 
 def _names() -> List[Tuple[re.Pattern, int, str]]:
     """(pattern, month, calendar) of every month name; an ending may follow in Turkish ("Ekim'de", "ekimde")."""
-    from app.services import date_check, locale_rules, reply_letters
+    from app.services import date_check, locale_rules, locale_uk, reply_letters
     out = []
     lists = [(reply_letters.MONTHS[c], "", "gregorian") for c in ("en", "fr", "es", "it", "pt")]
     lists.append(([locale_rules.strip_accents(n) for n in reply_letters.MONTHS["pt"]], "", "gregorian"))  # "marco"
     # Russian: the name, the form of a date and the form behind "in" (nominative, genitive, prepositional)
     lists += [(reply_letters.RU_MONTH_NAMES, "", "gregorian"), (reply_letters.MONTHS["ru"], "", "gregorian"),
               ([n[:-1] + "\u0435" for n in reply_letters.MONTHS["ru"]], "", "gregorian")]
+    lists += [(forms, "", "gregorian") for forms in (locale_uk.MONTH_NOMINATIVE, locale_uk.MONTH_GENITIVE, locale_uk.MONTH_LOCATIVE)]
     lists += [(date_check._DE_MONTHS, "s?", "gregorian"), (date_check._TR_MONTHS, r"(?:['\u2019]?[dt][ea](?:n|ki)?)?", "gregorian")]
     lists += [(reply_letters.REPLY[c]["months"], "", "gregorian") for c in ("ar", "fa")]
     lists.append((date_facts.PERSIAN_MONTHS, "", "solar"))

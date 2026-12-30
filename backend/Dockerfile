@@ -17,6 +17,7 @@ RUN apt-get update && apt-get install -y \
     tesseract-ocr-ita \
     tesseract-ocr-por \
     tesseract-ocr-rus \
+    tesseract-ocr-ukr \
     tesseract-ocr-hin \
     tesseract-ocr-ind \
     tesseract-ocr-tur \

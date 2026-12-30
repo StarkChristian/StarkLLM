@@ -161,8 +161,8 @@ def test_the_language_of_a_russian_answer_is_checked():
     assert language_guard.other_language(english, "Russian") == "English"
     assert language_guard.other_language(russian, "English") == "Russian"
     assert language_guard.other_language(russian, "Russian") is None and language_guard.right_language(russian, "Russian")
-    # a Ukrainian answer is not called Russian, and nothing is said about a language the check does not know
+    # a Ukrainian answer is not called Russian: it is a wrong-language answer, and Ukrainian is a language of the app
     ukrainian = "Рахунок треба сплатити до 25 січня, всю суму повністю."
-    assert not language_guard.right_language(ukrainian, "Russian") and language_guard.other_language(ukrainian, "Russian") is None
+    assert not language_guard.right_language(ukrainian, "Russian") and language_guard.other_language(ukrainian, "Russian") == "Ukrainian"
     assert language_guard.right_language("Спасибо, всё хорошо.", "Russian")
     assert not language_guard.right_language("Дякую, все добре, до зустрічі.", "Russian")

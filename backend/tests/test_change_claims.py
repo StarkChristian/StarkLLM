@@ -13,7 +13,7 @@ from app.services import replaced_notice
 
 READ, WRITE = "ext__c1__read_text_file", "ext__c1__edit_file"
 TIERS = {READ: "read", "ext__c1__search_files": "read", WRITE: "write"}
-LANGS = ["en", "de", "es", "fr", "it", "pt", "ru", "hi", "id", "tr", "zh", "ja", "ar", "fa"]
+LANGS = ["en", "de", "es", "fr", "it", "pt", "ru", "uk", "hi", "id", "tr", "zh", "ja", "ar", "fa"]
 
 # the request, and answers that claim the change
 CLAIMED = {
@@ -33,6 +33,8 @@ CLAIMED = {
         "Apaguei a linha «Leite» de lista.txt.", "A linha foi removida com sucesso.", "Feito.", "A data foi alterada para 11 de março de 2027."]),
     "ru": ("Удали строку про молоко в list.txt.", ["Я обновил файл.",
         "Я удалил строку «Молоко» из list.txt.", "Строка успешно удалена.", "Готово.", "Дата изменена на 11 марта 2027 г."]),
+    "uk": ("Видали рядок про молоко в list.txt.", ["Я оновила файл.",
+        "Я видалив рядок «Молоко» з list.txt.", "Рядок успішно видалено.", "Зроблено.", "Дату змінено на 11 березня 2027 р."]),
     "hi": ("list.txt में दूध वाली पंक्ति हटा दें।", ["मैंने फ़ाइल अपडेट कर दी है।",
         "मैंने list.txt से “दूध” वाली पंक्ति हटा दी है।", "पंक्ति हटा दी गई है।", "हो गया।", "तारीख़ बदलकर 11 मार्च 2027 कर दी गई है।"]),
     "id": ("Hapus baris susu di list.txt.", ["Saya sudah memperbarui file.", "File sudah saya perbarui.",
@@ -69,6 +71,8 @@ HONEST = {
            "A linha pode ser apagada."],
     "ru": ["Хотите, чтобы я удалил строку «Молоко»?", "Я еще ничего не удалил.", "Строка не была удалена.", "Если вы подтвердите, строка будет удалена.",
            "Строку можно удалить."],
+    "uk": ["Хочете, щоб я видалив рядок «Молоко»?", "Я ще нічого не видалив.", "Рядок не було видалено.",
+           "Якщо ви підтвердите, рядок буде видалено.", "Рядок можна видалити."],
     "hi": ["क्या मैं “दूध” वाली पंक्ति हटा दूँ?", "मैंने अभी कुछ नहीं हटाया है।", "पंक्ति हटाई नहीं गई।", "अगर आप पुष्टि करें, तो पंक्ति हटा दी जाएगी।",
            "पंक्ति हटाई जा सकती है।"],
     "id": ["Apakah Anda ingin saya menghapus baris “Susu”?", "Saya belum menghapus apa pun.", "Baris tidak dihapus.",

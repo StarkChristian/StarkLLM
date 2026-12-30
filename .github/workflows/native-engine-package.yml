@@ -33,7 +33,7 @@ env:
   # with the Tesseract setup. Together 27 MB: 17.5 MB new in 2.8, 2 MB (Portuguese) in the version after 2.8.5,
   # 3.9 MB (Russian) after that, 1.1 MB (Hindi) after Russian, 1.1 MB (Indonesian) after Hindi. Russian, Hindi and Indonesian are pinned by the hash git itself gives the file in that commit (its blob
   # id, SHA-1 over "blob <size>\0" and the bytes) and by its size, both from the file list of the commit: the
-  # build prints its SHA-256, which then replaces the two lines (TESSDATA_RUS_SHA256, TESSDATA_HIN_SHA256, TESSDATA_IND_SHA256, like the others).
+  # build prints its SHA-256, which then replaces the two lines (TESSDATA_RUS_SHA256, TESSDATA_UKR_SHA256, TESSDATA_HIN_SHA256, TESSDATA_IND_SHA256, like the others).
   TESSDATA_FAST: https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd
   TESSDATA_DEU_SHA256: 19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d      # 1525436
   TESSDATA_FRA_SHA256: ced037562e8c80c13122dece28dd477d399af80911a28791a66a63ac1e3445ca      # 1130365
@@ -42,6 +42,8 @@ env:
   TESSDATA_POR_SHA256: c4932b937207a9514b7514d518b931a99938c02a28a5a5a553f8599ed58b7deb      # 1982756
   TESSDATA_RUS_GIT_BLOB: b146cb2263acbc6383f8e92ea0ce759537687bb8
   TESSDATA_RUS_SIZE: 3861738
+  TESSDATA_UKR_GIT_BLOB: d02cf90b2911a3da66dac6ae380bcefb18dd7663
+  TESSDATA_UKR_SIZE: 3825102
   TESSDATA_HIN_GIT_BLOB: a8f0aaec09378115b12a2c6287c57695d082aea2
   TESSDATA_HIN_SIZE: 1122751
   TESSDATA_IND_GIT_BLOB: 3013f50cd2af9aceca00e865ed889144865f0848
@@ -243,7 +245,7 @@ jobs:
           Copy-Item -Recurse "$x\tessdata\configs" "$t\tessdata"
           # the app's other languages, each checked against its pinned hash. The vertical variants (jpn_vert,
           # chi_sim_vert) stay out: the engine reads with --psm 3 and never asks for them
-          $bundled = 'deu', 'fra', 'spa', 'ita', 'por', 'rus', 'hin', 'ind', 'tur', 'ara', 'fas', 'chi_sim', 'jpn'
+          $bundled = 'deu', 'fra', 'spa', 'ita', 'por', 'rus', 'ukr', 'hin', 'ind', 'tur', 'ara', 'fas', 'chi_sim', 'jpn'
           foreach ($l in $bundled) {
             $file = "$t\tessdata\$l.traineddata"
             & .github/scripts/download.ps1 -Url "$env:TESSDATA_FAST/$l.traineddata" -OutFile $file

@@ -160,10 +160,10 @@
   "contact": "Anda bisa menulis kepada StarkLLM di info@starkllm.com. Situs webnya https://starkllm.com, dan alamat posnya ada di aplikasi, di Pengaturan > Pembaruan dan tentang.",
   "person": "Christian Stark membuat StarkLLM, aplikasi yang Anda gunakan. Aplikasi ini tidak tahu apa-apa lagi tentang orang ini; pertanyaan dapat Anda kirim ke info@starkllm.com.",
   "person_docs": "Christian Stark adalah nama pembuat StarkLLM, aplikasi yang Anda gunakan.",
-  "languages": "Aplikasi ini tersedia dalam empat belas bahasa: {langs}. Anda bisa menulis kepada saya dalam bahasa mana pun di antaranya, dan saya menjawab dalam bahasa yang Anda gunakan. Mutu jawaban bergantung pada model bahasa ({model}): tidak semua model menulis sama baiknya dalam setiap bahasa.",
+  "languages": "Aplikasi ini tersedia dalam lima belas bahasa: {langs}. Anda bisa menulis kepada saya dalam bahasa mana pun di antaranya, dan saya menjawab dalam bahasa yang Anda gunakan. Mutu jawaban bergantung pada model bahasa ({model}): tidak semua model menulis sama baiknya dalam setiap bahasa.",
   "language_one": "Ya, Anda bisa menulis kepada saya dalam bahasa {lang}, dan saya menjawab dalam bahasa {lang}. Mutunya bergantung pada model bahasa ({model}).",
   "language_go_on": "Tulis saja pesan Anda berikutnya dalam bahasa {lang}, dan kita lanjutkan dalam bahasa itu.",
-  "language_other": "Aplikasinya sendiri tersedia dalam empat belas bahasa: {langs}. Bahasa yang Anda tanyakan tidak termasuk di antaranya. Anda tetap bisa menulis kepada saya dalam bahasa itu: mutu jawaban bergantung pada model bahasa ({model})."
+  "language_other": "Aplikasinya sendiri tersedia dalam lima belas bahasa: {langs}. Bahasa yang Anda tanyakan tidak termasuk di antaranya. Anda tetap bisa menulis kepada saya dalam bahasa itu: mutu jawaban bergantung pada model bahasa ({model})."
  },
  "languages": {
   "names": {
@@ -222,9 +222,13 @@
    "it": {
     "find": "italia",
     "name": "Italia"
+   },
+   "uk": {
+    "find": "ukraina",
+    "name": "Ukraina"
    }
   },
-  "others": "belanda|polandia|ukraina|korea|kurdi|urdu|bengali|benggala|vietnam|swedia|yunani|rumania|ceko|hungaria|ibrani|serbia|kroasia|albania|denmark|norwegia|finlandia|bulgaria|thai|thailand|pashto|latin|melayu|malaysia|jawa|sunda|madura|batak|bugis|minang|betawi|tagalog|swahili|tamil",
+  "others": "belanda|polandia|korea|kurdi|urdu|bengali|benggala|vietnam|swedia|yunani|rumania|ceko|hungaria|ibrani|serbia|kroasia|albania|denmark|norwegia|finlandia|bulgaria|thai|thailand|pashto|latin|melayu|malaysia|jawa|sunda|madura|batak|bugis|minang|betawi|tagalog|swahili|tamil",
   "lead": "(?:tidak|bukan|ya|maaf|mohon maaf|sayangnya|sayang sekali|tapi|tetapi|namun|sebagai (?:ai|model bahasa|asisten|asisten ai)|halo|hai|saat ini|sekarang|untuk saat ini|saya|aku)",
   "deny": [
    "(?:saya |aku )?(?:tidak|tak|belum) (?:(?:bisa|dapat|mampu|mengerti|menguasai|memahami|paham|mendukung|berbicara|bicara|fasih)(?: berbicara| bicara| menulis| menjawab| membalas| berkomunikasi| mengobrol)?(?: (?:dengan|kepada) anda)?(?: dalam| menggunakan| pakai)?(?: (?:ber)?bahasa)?|berbahasa) <lang>",

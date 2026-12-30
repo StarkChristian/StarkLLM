@@ -20,6 +20,7 @@ TEXTS = {
     "it": ("{file} è stato sostituito da [{by}].", "Chiedeva {amount} entro il {date}; non è più da pagare."),
     "pt": ("{file} foi substituído por [{by}].", "Ele cobrava {amount} até {date}; isso não precisa mais ser pago."),
     "ru": ("Вместо {file} теперь действует [{by}].", "В нем требовалось заплатить {amount} до {date}; платить это больше не нужно."),
+    "uk": ("Замість {file} тепер діє [{by}].", "У ньому вимагалося сплатити {amount} до {date}; платити це більше не потрібно."),
     "hi": ("{file} की जगह अब [{by}] मान्य है।", "उसमें {date} तक {amount} चुकाने को कहा गया था; अब यह भुगतान नहीं करना है।"),
     "id": ("{file} telah digantikan oleh [{by}].", "Surat itu menagih {amount} paling lambat {date}; jumlah itu tidak perlu dibayar lagi."),
     "tr": ("{file} belgesinin yerine [{by}] geçti.", "Bu belgede {date} tarihine kadar {amount} isteniyordu; artık ödenmesi gerekmiyor."),

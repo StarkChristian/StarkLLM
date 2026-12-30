@@ -32,11 +32,11 @@ CALL_ME_LIMIT = 60
 # code: the name the prompts use
 LANGUAGES = {"en": "English", "de": "German", "zh": "Chinese", "ar": "Arabic", "fa": "Persian", "es": "Spanish",
              "fr": "French", "it": "Italian", "pt": "Portuguese", "ru": "Russian", "tr": "Turkish", "ja": "Japanese",
-             "hi": "Hindi", "id": "Indonesian"}
+             "hi": "Hindi", "id": "Indonesian", "uk": "Ukrainian"}
 _CODE_OF = {name: code for code, name in LANGUAGES.items()}
 # the column of _NAMES with the names in that language
 _COLUMN = {"en": 0, "de": 1, "fr": 2, "es": 3, "it": 4, "tr": 5, "fa": 6, "ar": 7, "zh": 8, "ja": 9, "pt": 10, "ru": 11, "hi": 12,
-           "id": 13}
+           "id": 13, "uk": 14}
 
 
 def _names(column: int) -> dict:
@@ -65,6 +65,7 @@ _ALWAYS = {
     "it": r"\b(?:sempre|d'ora in poi|da ora in poi|d'ora in avanti|d'ora innanzi|ogni volta)\b",
     "pt": r"\b(?:sempre|de agora em diante|a partir de agora|daqui para frente|daqui pra frente|toda vez|todas as vezes)\b",
     "ru": r"\b(?:всегда|отныне|впредь|с этого момента|с этой минуты|с сегодняшнего дня|каждый раз|по умолчанию)\b",
+    "uk": r"\b(?:завжди|відтепер|віднині|надалі|з цього моменту|з цієї хвилини|з сьогоднішнього дня|щоразу|кожного разу|за замовчуванням)\b",
     "hi": r"(?<![\u0900-\u0963\u0971-\u097f])(?:हमेशा|अब से|आगे से|आज से|आइंदा|हर बार|हर समय|हर वक़्त|हर वक्त)(?![\u0900-\u0963\u0971-\u097f])",
     "id": r"\b(?:selalu|senantiasa|mulai (?:sekarang|saat ini|hari ini)|seterusnya|ke ?depannya|(?:se)?tiap kali|secara default)\b",
     "tr": r"\b(?:her zaman|hep|bundan sonra|artık|daima|her seferinde)\b",
@@ -83,6 +84,8 @@ _VERB = {
     "pt": r"responda|responde|responder|escreva|escreve|escrever|fale|fala|falar|converse|conversa|conversar",
     "ru": r"отвечай(?:те)?|ответь(?:те)?|отвечать|пиши(?:те)?|напиши(?:те)?|писать|говори(?:те)?|говорить|"
           r"разговаривай(?:те)?|разговаривать|общайся|общайтесь|общаться",
+    "uk": r"відповідай(?:те)?|відповідати|відповісти|пиши|пишіть|напиши|напишіть|писати|говори|говоріть|говорити|"
+          r"розмовляй(?:те)?|розмовляти|спілкуйся|спілкуйтеся|спілкуйтесь|спілкуватися",
     "hi": r"जवाब|उत्तर|लिख|बोल|बात|बता",
     "id": r"jawab(?:lah|an|annya)?|menjawab|balas(?:lah|an)?|membalas|tulis(?:lah)?|menulis|bicara(?:lah)?|berbicara|ngomong|ngobrol|gunakan|pakai|pake",
     "tr": r"cevap\w*|yanıt\w*|yaz\w*|konuş\w*",
@@ -99,6 +102,7 @@ _FILL = {
     "it": r"mi|sempre|solo|soltanto|per favore|d'ora in poi|da ora in poi|d'ora in avanti|ora|adesso",
     "pt": r"me|comigo|sempre|só|somente|apenas|por favor|a partir de agora|de agora em diante|agora",
     "ru": r"мне|со мной|с нами|всегда|только|лишь|пожалуйста|с этого момента|отныне|впредь|теперь|сейчас",
+    "uk": r"мені|зі мною|з нами|завжди|тільки|лише|будь ласка|з цього моменту|відтепер|надалі|тепер|зараз",
     "hi": r"मुझे|मुझसे|हमें|हमसे|मेरे साथ|कृपया|प्लीज़|हमेशा|सिर्फ़|सिर्फ|केवल|ही|अब से|अब|आगे से",
     "id": r"saya|aku|kami|(?:ke|kepada|dengan|sama|untuk) (?:saya|aku|kami)|pertanyaan saya|tolong|mohon|harap|selalu|hanya|cuma|saja|aja|ya|dong|"
           r"mulai (?:sekarang|saat ini|hari ini)|seterusnya|ke ?depannya|sekarang",
@@ -120,6 +124,9 @@ def _language_rules(code: str) -> list:
     if code == "ru":  # "отвечай на русском", "пиши по-русски"; also "по-русски отвечай"
         return [re.compile(rf"\b(?:{_VERB[code]})\b(?:[\s,]+(?:{fill})\b)*[\s,]+(?:на\s+)?(?P<name>{name})\b", re.I),
                 re.compile(rf"(?<!\w)(?:на\s+)?(?P<name>{name})\b(?:\s+языке)?(?:[\s,]+(?:{fill})\b)*[\s,]+(?:{_VERB[code]})\b", re.I)]
+    if code == "uk":  # "відповідай українською", "пиши англійською мовою"; also "українською відповідай"
+        return [re.compile(rf"\b(?:{_VERB[code]})\b(?:[\s,]+(?:{fill})\b)*[\s,]+(?:на\s+)?(?P<name>{name})(?!\w)", re.I),
+                re.compile(rf"(?<!\w)(?:на\s+)?(?P<name>{name})(?!\w)(?:\s+мовою)?(?:[\s,]+(?:{fill})\b)*[\s,]+(?:{_VERB[code]})\b", re.I)]
     if code == "hi":  # the language, "में", then the verb: "हमेशा हिन्दी में जवाब दो"; also "जवाब हमेशा हिन्दी में दें"
         edge, last = r"(?<![\u0900-\u0963\u0971-\u097f])", r"(?![\u0900-\u0963\u0971-\u097f])"
         return [re.compile(rf"{edge}(?P<name>{name})\s+(?:भाषा\s+)?में{last}(?:[\s,]+(?:{fill}){last})*[\s,]+(?:{_VERB[code]})"),
@@ -150,6 +157,7 @@ _NOT_FOR_ME = re.compile(
     r"padrone|proprietario|lettera|quando|se|capo|"
     r"senhorio|locador|propriet[aá]rio|mensagem para|chefe|"
     r"арендодател\w*|хозяин\w*|хозяйк\w*|письм[оае]|начальник\w*|клиент\w*|если|когда|"
+    r"орендодав\w*|власни(?:к|ц)\w*|господар\w*|лист(?:а|і|ом|ів|и|у)?|клієнт\w*|якщо|коли|"
     r"ev sahib\w*|mektup\w*|e-?posta\w*|eğer|patron\w*|müşteri\w*|"
     r"pemilik (?:rumah|kontrakan|kos)|induk semang|(?:ibu|bapak) kos|(?:surat|email|surel|pesan) (?:untuk|kepada|ke)|(?:dalam|di) surat|"
     r"instansi|atasan|pelanggan|klien|kalau|jika|apabila|ketika|kepada (?:dia|beliau|mereka))\b|"
@@ -188,6 +196,7 @@ def standing_language(text: str) -> Optional[str]:
 # ---- "call me <name>"
 _LATIN_NAME = r"(?P<name>[A-ZÀ-ÖØ-ÞİŞĞ][\w'’.-]*(?: [A-ZÀ-ÖØ-ÞİŞĞ][\w'’.-]*){0,3})"
 _RU_NAME = r"(?P<name>[A-ZА-ЯЁ][\w'’.-]*(?: [A-ZА-ЯЁ][\w'’.-]*){0,3})"
+_UK_NAME = r"(?P<name>[A-ZА-ЯІЇЄҐ][\w'’.-]*(?: [A-ZА-ЯІЇЄҐ][\w'’.-]*){0,3})"
 _WORD = "[^\\s\u060c.!\u061f?,:;«»\"]+"
 _CALL_ME = [re.compile(r, re.I if i >= 9 else 0) for i, r in enumerate([
     rf"\b(?:[Cc]all|[Aa]ddress) me(?: as)?\s+(?:(?:just|simply|always|please)\s+)*{_LATIN_NAME}",
@@ -209,13 +218,16 @@ _CALL_ME = [re.compile(r, re.I if i >= 9 else 0) for i, r in enumerate([
     # Indonesian (read without regard to case, like the rules from the tenth on: the name itself keeps its capital letter)
     rf"(?<!jangan )(?<!usah )(?<!perlu )\b(?:panggil(?:lah)?(?:\s+saja)?|memanggil|sapa(?:lah)?|menyapa)\s+(?:saya|aku|gue|gw)\s+"
     rf"(?:(?:dengan(?:\s+(?:nama|sebutan|panggilan))?|selalu|saja|aja|cukup|hanya)\s+)*(?-i:{_LATIN_NAME})",
+    # Ukrainian (the name keeps its capital letter, as above)
+    rf"(?<!не )\b(?:(?:називай(?:те)?|зви|звіть|клич(?:те)?)\s+мене|звертай(?:ся|тесь|теся)\s+до\s+мене)\s+"
+    rf"(?:(?:завжди|просто|будь ласка|як|на\s+ім[’']я)\s+)*(?-i:{_UK_NAME})",
 ])]
 # words that follow "call me" without being a name: "call me Monday", "nenne mich Morgen", "叫我起床"
 _NO_NAME = re.compile(
     r"^(?:back|later|tomorrow|today|tonight|now|again|anytime|soon|maybe|when|if|at|on|in|after|before|please|"
     r"monday|tuesday|wednesday|thursday|friday|saturday|sunday|morgen|heute|später|bitte|nicht|nie|wenn|"
     r"montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|demain|ce|plus|mañana|luego|más|domani|dopo|più|yarın|"
-    r"amanhã|amanha|depois|hoje|mais|завтра|сегодня|потом|позже|когда|если|пожалуйста|"
+    r"amanhã|amanha|depois|hoje|mais|завтра|сегодня|потом|позже|когда|если|пожалуйста|пізніше|потім|сьогодні|коли|якщо|будь|"
     r"senin|selasa|rabu|kamis|jumat|jum'at|sabtu|minggu|ahad|besok|nanti|kalau|jika|setelah|sebelum|pukul|kembali|lagi)\b|"
     "^(?:\u0641\u0631\u062f\u0627|\u0635\u0628\u062d|\u0628\u0639\u062f\u0627|\u0628\u0639\u062f\u0627\u064b|\u0633\u0627\u0639\u062a|\u063a\u062f\u0627|\u0644\u0627\u062d\u0642\u0627|\u0644\u0627\u062d\u0642\u0627\u064b|\u0628\u0639\u062f|\u0639\u0646\u062f\u0645\u0627)(?:\\s|$)|"
     "^(?:कल|आज|परसों|बाद|अभी|फिर|सुबह|शाम|रात|जब|अगर|वापस|ऐसा|ऐसे|वैसा|यह|ये|वह|वो|क्या|कुछ|सब|सच|झूठ)(?:\\s|$)|(?:^|\\s)(?:मत|नहीं|ना|न)(?:\\s|$)|"

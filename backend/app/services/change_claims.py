@@ -41,6 +41,7 @@ TEXTS = {
     "it": ("Nota:", "Non è stato modificato nulla. Per questa risposta nessuno strumento in grado di modificare qualcosa è stato eseguito con successo."),
     "pt": ("Observação:", "Nada foi alterado. Nesta resposta, nenhuma ferramenta capaz de alterar algo foi executada com sucesso."),
     "ru": ("Примечание:", "Ничего не изменено. Для этого ответа ни один инструмент, который может что-то изменить, не сработал успешно."),
+    "uk": ("Примітка:", "Нічого не змінено. Для цієї відповіді жоден інструмент, який може щось змінити, не спрацював успішно."),
     "hi": ("ध्यान दें:", "कुछ भी नहीं बदला गया। इस जवाब के लिए ऐसा कोई टूल सफलतापूर्वक नहीं चला, जो कुछ बदल सके।"),
     "id": ("Catatan:", "Tidak ada yang diubah. Untuk jawaban ini, tidak ada alat yang dapat mengubah sesuatu yang berhasil dijalankan."),
     "tr": ("Not:", "Hiçbir şey değiştirilmedi. Bu yanıt için değişiklik yapabilen hiçbir araç başarıyla çalışmadı."),
@@ -105,6 +106,12 @@ ASKS = {
     "ru": _rx(r"\b(?:удал|сотр|стер|убер|убр|измен|помен|замен|обнов|отредактир|редактир|исправ|добав|встав|сохран|переимен"
               r"|перемест|перенес|скопир|копир|созда|отправ|напиш|напис|запиш|запис|выключ|включ|постав)"
               r"(?:и(?:те|ть|шь)?|ь(?:те)?|й(?:те)?|ю|у|ть|ать|еть|ять|ти|яй(?:те)?|уй(?:те)?|овать)\b"),
+    "uk": _rx(r"\b(?:(?:видали|вилучи|зміни|заміни|онови|перемісти|створи|надішли|напиши|запиши|вимкни|увімкни|збережи)(?:ти|ть)?"
+              r"|(?:видалі|вилучі|змені|змині|змі?ні|замі?ні|оно?ві|перемісті|створі|надішлі|напиші|запиші|вимкні|увімкні|збережі)ть"
+              r"|зітри|зітріть|стерти|прибери|приберіть|прибрати|зберегти|видалити|змінити|замінити|оновити|перемістити|створити"
+              r"|надіслати|відправ(?:те|ити)?|написати|записати|вимкнути|увімкнути|відредагу(?:й|йте|вати)|виправ(?:те|ити)?"
+              r"|дода(?:й|йте|ти)|встав(?:те|ити)?|переймену(?:й|йте|вати)|перенеси|перенесіть|перенести|скопію(?:й|йте)|скопіювати"
+              r"|копію(?:й|йте|вати)|постав(?:те|ити)?)\b"),
     "id": _rx(r"\b(?:hapus|buang|hilangkan|ubah|ganti|perbarui|sunting|tambah|sisipkan|simpan|ganti nama|pindah|salin|perbaiki|betulkan|koreksi"
               r"|buat|tulis|atur|setel|kirim|nyalakan|matikan|aktifkan|nonaktifkan|coret|masukkan|taruh|letakkan)(?:kan|lah|i)?\b"
               rf"|\b(?:{_ID_ME}|membuat(?:kan)?|menulis(?:kan)?)(?:nya)?\b"),
@@ -127,7 +134,7 @@ ASKS = {
 }
 # a question about something, not an order: "Which change was made?", "Did you delete it?"
 _INFO = _rx(r"^\W*(?:what|which|when|who|whose|why|how|was|welche\w*|wann|wer|warum|wieso|wie|qué|cuál\w*|cuándo|quién|por qué|cómo"
-            r"|quel\w*|quand|qui|pourquoi|comment|che cosa|cosa|quale|quali|quando|chi|perché|come|o que|qua(?:l|is)|quem|por que|что|как(?:ой|ая|ое|ие|ую|ого|их)?|когда|кто|ч(?:ей|ья|ь[её]|ьи)|почему|зачем|сколько|hangi|ne zaman|kim|neden|nasıl|ne"
+            r"|quel\w*|quand|qui|pourquoi|comment|che cosa|cosa|quale|quali|quando|chi|perché|come|o que|qua(?:l|is)|quem|por que|что|как(?:ой|ая|ое|ие|ую|ого|их)?|когда|кто|ч(?:ей|ья|ь[её]|ьи)|почему|зачем|сколько|що|як(?:ий|а|е|і|у|ого|их)?|коли|хто|чи(?:й|я|є|ї)|чому|навіщо|скільки|hangi|ne zaman|kim|neden|nasıl|ne"
             r"|apa(?!kah)|siapa|kapan|mengapa|kenapa|bagaimana|gimana|berapa)\b"
             r"|什么|哪|谁|何时|为什么|多少|何が|何を|どの|どれ|いつ|誰|なぜ|いくら"
             r"|^\W*(?:कौन|कब|क्यों|कैसे|किसने|कितन[ाीे])(?![\u0900-\u0963\u0971-\u097f])"
@@ -163,6 +170,13 @@ _RU_V = (r"(?:удал[её]н|ст[её]рт|убран|измен[её]н|по
 _RU_1 = (r"(?:удалил|ст[её]р|убрал|изменил|поменял|заменил|обновил|отредактировал|исправил|добавил|вставил|сохранил"
          r"|переименовал|переместил|перен[её]с|скопировал|отправил|включил|выключил|записал)(?:а|ла)?")
 _RU_I = r"(?<!\w)(?:я\s+(?:(?:уже|успешно|только что)\s+)*|(?:готово|сделано)\W+)"
+# Ukrainian: "видалено" says it is done; "видалений", "збережена" say so only at the end of a clause
+_UK_V = (r"(?:видален|вилучен|стерт|прибран|змінен|замінен|оновлен|відредагован|виправлен|додан|вставлен|збережен|перейменован"
+         r"|переміщен|перенесен|скопійован|надіслан|відправлен|увімкнен|вимкнен|записан)(?:о|(?:ий|а|і)(?=\s*(?:[.!,;]|$)))")
+_UK_1 = (r"(?:(?:видали|вилучи|зміни|заміни|онови|виправи|вистави|відправи|перемісти)(?:в|ла)|стер(?:ла)?|прибра(?:в|ла)|відредагува(?:в|ла)"
+         r"|дода(?:в|ла)|встави(?:в|ла)|зберіг|зберегла|перейменува(?:в|ла)|переніс|перенесла|скопіюва(?:в|ла)|надісла(?:в|ла)"
+         r"|увімкну(?:в|ла)|вимкну(?:в|ла)|записа(?:в|ла))")
+_UK_I = r"(?<!\w)(?:я\s+(?:(?:вже|уже|успішно|щойно)\s+)*|(?:готово|зроблено)\W+)"
 _WORDS = r"(?:[^\W\d_]+\s+){0,3}"
 _ZH_V = r"(?:删除|删掉|删去|移除|去掉|修改|更改|更新|替换|添加|加入|加上|保存|重命名|移动|移到|复制|更正|改正|纠正|改为|改成|换成|发送|写入)"
 _JA_V = r"(?:削除|消去|変更|修正|更新|置換|追加|保存|移動|コピー|編集|送信|訂正)"
@@ -189,6 +203,8 @@ DONE = {
            _rx(rf"\b(?:foi|foram|sido)\s+{_WORDS}(?:criad|escrit)[oa]s?\b|(?<!\w)(?:criei|escrevi)(?!\w)")),
     "ru": (_rx(rf"(?<!\w){_RU_V}(?!\w)|{_RU_I}{_RU_1}(?!\w)"),
            _rx(rf"(?<!\w)(?:создан|написан)[аоы]?(?!\w)|{_RU_I}(?:создал|написал)а?(?!\w)")),
+    "uk": (_rx(rf"(?<!\w){_UK_V}(?!\w)|{_UK_I}{_UK_1}(?!\w)"),
+           _rx(rf"(?<!\w)(?:створен|написан)(?:о|(?:ий|а|і)(?=\s*(?:[.!,;]|$)))(?!\w)|{_UK_I}(?:створи(?:в|ла)|написа(?:в|ла))(?!\w)")),
     "hi": (_hi(rf"{_HI_STEM}\s+{_HI_GIVEN}|(?:हटाय[ाे]|हटाई|मिटाय[ाे]|मिटाई|बदल[ाीे]|जोड़[ाीे]|सुधार[ाीे]|निकाल[ाीे]|सहेज[ाीे]|भेज[ाीे])\s+{_HI_BEEN}"
                rf"|{_HI_NOUN}\s+(?:कर\s+{_HI_GIVEN}|किया\s+गया|की\s+गई|किए\s+गए|हो\s+{_HI_BEEN}|हो\s+चुक[ाीे])"
                rf"|बदलकर\s[^।.!?\n]{{1,40}}?\sकर\s+{_HI_GIVEN}"),
@@ -212,7 +228,7 @@ DONE = {
            _rx(rf"(?<![{_AR}])(?:(?:\u0627\u06cc\u062c\u0627\u062f|\u0633\u0627\u062e\u062a\u0647|\u0646\u0648\u0634\u062a\u0647)\s+{_FA_DONE}|(?:\u0633\u0627\u062e\u062a\u0645|\u0646\u0648\u0634\u062a\u0645)(?![{_AR}]))")),
 }
 # a whole sentence that only says "done"
-_JUST_DONE = _rx(r"^\W*(?:(?:all )?done|erledigt|fertig|listo|hecho|c'est fait|fatto|feito|pronto|готово|сделано|выполнено|tamamlandı|selesai|beres|sudah(?: selesai| beres| saya lakukan| dilakukan)?|berhasil|已完成|完成了|完了しました|हो गया(?: है)?|कर दिया(?: है)?|पूरा हो गया(?: है)?|\u062a\u0645|\u0627\u0646\u062c\u0627\u0645 \u0634\u062f)\W*$")
+_JUST_DONE = _rx(r"^\W*(?:(?:all )?done|erledigt|fertig|listo|hecho|c'est fait|fatto|feito|pronto|готово|сделано|выполнено|зроблено|виконано|tamamlandı|selesai|beres|sudah(?: selesai| beres| saya lakukan| dilakukan)?|berhasil|已完成|完成了|完了しました|हो गया(?: है)?|कर दिया(?: है)?|पूरा हो गया(?: है)?|\u062a\u0645|\u0627\u0646\u062c\u0627\u0645 \u0634\u062f)\W*$")
 # in the same clause: it was not done, or only could be
 _NOT = {
     "en": _rx(r"\b(?:not|never|no|nothing|none|cannot|will|would|should|could|can|may|might|must|to be)\b|n't\b"),
@@ -222,6 +238,7 @@ _NOT = {
     "it": _rx(r"\b(?:non|mai|nulla|niente|può|posso|potr\w+|sar(?:à|anno|ebbe)|dev\w+|avrei)\b"),
     "pt": _rx(r"\b(?:n[ãa]o|nunca|nada|nenhu\w*|sem|pode\w*|posso|poder\w*|ser[áa]|ser[ãa]o|seria\w*|dev\w+|teria)\b"),
     "ru": _rx(r"\b(?:не|ни|нет|никогда|ничего|нельзя|без|мог\w*|может|можете|можно|смог\w*|буд\w+|должн\w*|нужно|надо|бы)\b"),
+    "uk": _rx(r"\b(?:не|ні|немає|нема|ніколи|нічого|без|мож\w+|зможу|зможе\w*|міг|могл\w+|буд\w+|повинн\w*|потрібно|треба|слід|би)\b"),
     "id": _rx(r"\b(?:tidak|tak|tdk|nggak|gak|enggak|bukan|belum|blm|jangan|tanpa|akan|bakal|dapat|bisa|boleh|harus|perlu|mau|ingin|hendak|mungkin"
               r"|seharusnya|sebaiknya|agar|supaya|gagal|silakan|tolong|mohon)\b"),
     "tr": _rx(r"\b(?:değil|henüz|hiçbir|olsaydı)\b"),
@@ -236,7 +253,7 @@ _IF = {
     "en": _rx(r"\b(?:if|once|whenever|until|as soon as|would you like)\b"), "de": _rx(r"\b(?:wenn|falls|sobald|bis|sofern)\b"),
     "es": _rx(r"\b(?:si|cuando|una vez|hasta que)\b"), "fr": _rx(r"\b(?:si|quand|une fois|lorsque|dès que)\b|\bs'il"),
     "it": _rx(r"\b(?:se|quando|una volta|appena)\b"),
-    "pt": _rx(r"\b(?:se|quando|assim que|depois que|at[ée] que|caso)\b"), "ru": _rx(r"\b(?:если|когда|как только|после того как|пока|хотите)\b"), "tr": _rx(r"\b(?:eğer|ise|isterseniz)\b"),
+    "pt": _rx(r"\b(?:se|quando|assim que|depois que|at[ée] que|caso)\b"), "ru": _rx(r"\b(?:если|когда|как только|после того как|пока|хотите)\b"), "uk": _rx(r"\b(?:якщо|коли|як тільки|після того як|поки|доки|хочете|бажаєте)\b"), "tr": _rx(r"\b(?:eğer|ise|isterseniz)\b"),
     "id": _rx(r"\b(?:jika|kalau|bila|apabila|begitu|asalkan|seandainya|setelah (?:anda|kamu))\b"), "zh": _rx(r"如果|一旦|若|的话|当"),
     "hi": _hi(r"अगर|यदि|जब|जैसे ही|एक बार|चाहें तो|चाहते हैं"),
     "ja": _rx(r"もし|場合|たら|れば"), "ar": _rx(_ar(r"\u0625\u0630\u0627|\u0625\u0646|\u0644\u0648|\u0639\u0646\u062f\u0645\u0627|\u0628\u0645\u062c\u0631\u062f")), "fa": _rx(_ar(r"\u0627\u06af\u0631|\u0648\u0642\u062a\u06cc|\u0647\u0631\u06af\u0627\u0647|\u067e\u0633 \u0627\u0632 \u0627\u06cc\u0646\u06a9\u0647|\u0628\u0639\u062f \u0627\u0632 \u0627\u06cc\u0646\u06a9\u0647")),
@@ -245,7 +262,7 @@ _IF = {
 # ── 4. files and folders ──
 _FILE_NAME = re.compile(r"[\w()\-]+(?:\.[\w()\-]+)*\.[A-Za-z][A-Za-z0-9]{1,4}\b")
 _FILE_WORD = _rx(r"\b(?:files?|folders?|director(?:y|ies)|datei\w*|ordner\w*|archivos?|ficheros?|carpetas?|fichiers?|dossiers?|cartell[ae]"
-                 r"|arquivos?|pastas?|файл\w*|папк\w*|каталог\w*|dosya\w*|klasör\w*|berkas|direktori)\b|文件|文档|资料夹|ファイル|フォルダ|फ़ाइल|फाइल|फ़ोल्डर|फोल्डर|\u0645\u0644\u0641|\u0645\u062c\u0644\u062f|\u0641\u0627\u06cc\u0644|\u067e\u0648\u0634\u0647")
+                 r"|arquivos?|pastas?|файл\w*|папк\w*|папц\w+|каталог\w*|dosya\w*|klasör\w*|berkas|direktori)\b|文件|文档|资料夹|ファイル|フォルダ|फ़ाइल|फाइल|फ़ोल्डर|फोल्डर|\u0645\u0644\u0641|\u0645\u062c\u0644\u062f|\u0641\u0627\u06cc\u0644|\u067e\u0648\u0634\u0647")
 
 _FENCE = re.compile(r"```.*?(?:```|\Z)|`[^`\n]*`", re.S)
 _QUOTED = re.compile(r"“[^”\n]{0,300}”|„[^“”\n]{0,300}[“”]|«[^»\n]{0,300}»|\"[^\"\n]{0,300}\"|「[^」\n]{0,300}」|『[^』\n]{0,300}』|^[ \t]*>[^\n]*$", re.M)

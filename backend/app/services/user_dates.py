@@ -47,6 +47,10 @@ _OTHER = {
           "alter* cada todos todas mês meses mensal* ano anos anual* novamente lembr* prorrog* renov* anterior* últim* antes "
           "entre período* ou não nunca se suger* propo* exemplo* plano* parcela* prestaç* corrig* erro* errad* trimestr* "
           "calcul* segundo terceir* outro* outra* vez lugar invés",
+    "uk": "пізніше після наступн* найближч* до протягом строк* термін* крайн* замість нов* перен* відклад* відтерм* зсун* затрим* змін* "
+          "кожн* місяц* щомісяч* рік року роки років щорічн* знову повтор* нагад* продовж* попередн* минул* останн* раніше назад перед між "
+          "період* або чи не ні ніколи якщо пропон* наприклад приклад* план* розстрочк* внес* виправ* помил* неправильн* квартал* розрах* "
+          "порах* друг* трет* інш* інакше",
     "hi": "बाद अगल* आगे तक भीतर अंदर अंतिम आख़िरी आखिरी बजाय जगह नय* नई नए बदल* टाल* स्थगित देर हर प्रति महीन* माह मासिक साल सालों वर्ष "
           "वर्षों सालाना वार्षिक फिर दोबारा याद रिमाइंडर बढ़ा* बढ़* पिछल* पहले बीच अवधि या नहीं न ना मत कभी अगर यदि सुझाव* उदाहरण* जैसे "
           "योजना* किस्त* क़िस्त* सुधार* ग़लत* गलत* तिमाही हिसाब गिन* दूसर* तीसर* अन्य वरना",
@@ -77,6 +81,7 @@ _END = {
     "fr": "fin finit termin* expir* résili* retour* départ* prend", "es": "fin final* termin* venc* expir* cancel* vuelta regres* salida*",
     "it": "fine finisc* termin* scad* disdett* ritorno* partenza*",
     "pt": "fim final* termin* venc* expir* cancel* rescis* volta regress* retorno* saída* partida*", "ru": "конец конца конце оконч* заканч* законч* истек* истеч* отмен* расторг* расторж* возвращ* возврат* вернус* вернут* отъезд* уезж* уеха* вылет* заверш*",
+    "uk": "кінець кінця кінці закінч* сплив* скасув* розірва* розірв* поверн* виїзд* виліт* вильот* заверш*",
     "hi": "अंत समाप्त* समाप्ति ख़त्म* खत्म* रद्द* कैंसिल* वापसी वापस लौट* रवानगी प्रस्थान छोड़* ख़ाली खाली",
     "id": "akhir berakhir* habis selesai batal* dibatalkan membatalkan pembatalan mengakhiri diakhiri pengakhiran pulang kembali kepulangan "
           "keberangkatan berangkat keluar pindah",
@@ -85,17 +90,17 @@ _END = {
     "zh": "结束 到期 终止 取消 解约 返回 回程", "ja": "終 満了 解約 キャンセル 帰 戻",
 }
 # what might be ("you could also come on ..."): looked for in the answer alone, "What should I bring?" is no other date
-_MAY = {"en": "would could", "de": "würde* könnte*", "fr": "serait pourrait", "es": "sería podría", "it": "sarebbe potrebbe", "pt": "seria poderia", "id": "bisa dapat mungkin boleh", "ru": "мог* можно бы", "hi": "सकते सकता सकती शायद"}
+_MAY = {"en": "would could", "de": "würde* könnte*", "fr": "serait pourrait", "es": "sería podría", "it": "sarebbe potrebbe", "pt": "seria poderia", "id": "bisa dapat mungkin boleh", "ru": "мог* можно бы", "uk": "міг могл* мож* би", "hi": "सकते सकता सकती शायद"}
 # a day that comes back every year: another year of it is another day
-_YEARLY = re.compile("birth|जन्म|शादी|विवाह|सालगिरह|वर्षगा[ँं]ठ|рожден|родил|свадьб|\\bborn\\b|geburt|geboren|naiss|\\bnée?\\b|cumplea|naci|complean|nascit|\\bnat[oa]\\b|doğ[ud]|\u0645\u064a\u0644\u0627\u062f|\u0648\u0644\u062f|\u062a\u0648\u0644\u062f|生日|出生|誕生|生まれ|"
+_YEARLY = re.compile("birth|जन्म|शादी|विवाह|सालगिरह|वर्षगा[ँं]ठ|рожден|родил|свадьб|народж|весілл|річниц|\\bborn\\b|geburt|geboren|naiss|\\bnée?\\b|cumplea|naci|complean|nascit|\\bnat[oa]\\b|doğ[ud]|\u0645\u064a\u0644\u0627\u062f|\u0648\u0644\u062f|\u062a\u0648\u0644\u062f|生日|出生|誕生|生まれ|"
                      "wedding|hochzeit|mariage|boda|matrimonio|evlen|\u0632\u0641\u0627\u0641|\u0632\u0648\u0627\u062c|\u0627\u0632\u062f\u0648\u0627\u062c|\u0639\u0631\u0648\u0633\u06cc|结婚|結婚", re.IGNORECASE)
 # the user speaks of something of their own: a question with a date may otherwise ask about any day of the world
 _OWN = {
     "en": "i i'm i've my our we", "de": "ich mein* unser* wir", "fr": "je j'ai mon ma mes notre nos nous", "es": "mi mis tengo nuestr* tenemos",
-    "it": "mio mia miei mie ho nostr* abbiamo", "pt": "eu meu minha meus minhas tenho nosso* nossa* temos", "id": "saya aku gue gua kami kita", "ru": "я мой моя мое моё мои меня мне наш* мы нас нам", "hi": "मैं मैंने मेरा मेरी मेरे मुझे मुझको हम हमने हमारा हमारी हमारे हमें", "tr": "benim bizim *ımız* *imiz* *umuz* *ümüz* randevum* uçuşum* toplantım* sınavım* seyahatim* sözleşmem*", "ar": "\u0644\u062f\u064a \u0644\u062f\u064a\u0646\u0627 \u0639\u0646\u062f\u064a \u0639\u0646\u062f\u0646\u0627 \u0623\u0646\u0627 \u0646\u062d\u0646 *\u0645\u0648\u0639\u062f\u064a *\u0645\u0648\u0639\u062f\u0646\u0627 *\u0631\u062d\u0644\u062a\u064a *\u0631\u062d\u0644\u062a\u0646\u0627 *\u062d\u0641\u0644\u062a\u064a *\u0627\u0645\u062a\u062d\u0627\u0646\u064a *\u0627\u062c\u062a\u0645\u0627\u0639\u064a *\u0639\u0642\u062f\u064a", "fa": "\u0645\u0646 \u0645\u0627 \u062f\u0627\u0631\u0645 \u062f\u0627\u0631\u06cc\u0645 \u0648\u0642\u062a\u0645 \u0646\u0648\u0628\u062a\u0645 \u0642\u0631\u0627\u0631\u0645 \u067e\u0631\u0648\u0627\u0632\u0645 \u0633\u0641\u0631\u0645 \u062c\u0644\u0633\u0647\u200c\u0627\u0645 \u0627\u0645\u062a\u062d\u0627\u0646\u0645",
+    "it": "mio mia miei mie ho nostr* abbiamo", "pt": "eu meu minha meus minhas tenho nosso* nossa* temos", "id": "saya aku gue gua kami kita", "ru": "я мой моя мое моё мои меня мне наш* мы нас нам", "uk": "я мій моя моє мої мене мені наш* ми нас нам", "hi": "मैं मैंने मेरा मेरी मेरे मुझे मुझको हम हमने हमारा हमारी हमारे हमें", "tr": "benim bizim *ımız* *imiz* *umuz* *ümüz* randevum* uçuşum* toplantım* sınavım* seyahatim* sözleşmem*", "ar": "\u0644\u062f\u064a \u0644\u062f\u064a\u0646\u0627 \u0639\u0646\u062f\u064a \u0639\u0646\u062f\u0646\u0627 \u0623\u0646\u0627 \u0646\u062d\u0646 *\u0645\u0648\u0639\u062f\u064a *\u0645\u0648\u0639\u062f\u0646\u0627 *\u0631\u062d\u0644\u062a\u064a *\u0631\u062d\u0644\u062a\u0646\u0627 *\u062d\u0641\u0644\u062a\u064a *\u0627\u0645\u062a\u062d\u0627\u0646\u064a *\u0627\u062c\u062a\u0645\u0627\u0639\u064a *\u0639\u0642\u062f\u064a", "fa": "\u0645\u0646 \u0645\u0627 \u062f\u0627\u0631\u0645 \u062f\u0627\u0631\u06cc\u0645 \u0648\u0642\u062a\u0645 \u0646\u0648\u0628\u062a\u0645 \u0642\u0631\u0627\u0631\u0645 \u067e\u0631\u0648\u0627\u0632\u0645 \u0633\u0641\u0631\u0645 \u062c\u0644\u0633\u0647\u200c\u0627\u0645 \u0627\u0645\u062a\u062d\u0627\u0646\u0645",
     "zh": "我", "ja": "私 僕 俺 うち わたし",
 }
-_AND = {"en": "and", "de": "und", "fr": "et", "es": "y|e", "it": "e|ed", "pt": "e", "ru": "и", "id": "dan|serta", "hi": "और|तथा|एवं", "tr": "ve", "ar": "\u0648\\w*", "fa": "\u0648", "zh": "和|以及", "ja": "と"}
+_AND = {"en": "and", "de": "und", "fr": "et", "es": "y|e", "it": "e|ed", "pt": "e", "ru": "и", "uk": "і|та|й", "id": "dan|serta", "hi": "और|तथा|एवं", "tr": "ve", "ar": "\u0648\\w*", "fa": "\u0648", "zh": "和|以及", "ja": "と"}
 # words that stand in any sentence: no sign of the same matter
 _PLAIN = {
     "en": "this that that's have with your yours from will there here about what when where which date day time please thank hello also just they "
@@ -113,6 +118,8 @@ _PLAIN = {
     "ru": "это этот эта эти тот для дата время день есть будет когда какой какая привет спасибо также тоже запланирован* "
           "назначен* состоится место как но вы ваш ваша наш наша утро утром днем днём вечер вечером с о об пожалуйста просто "
           "очень хорошо",
+    "uk": "це цей ця ці той для дата час день є буде коли який яка привіт дякую також теж запланован* призначен* відбудеться "
+          "місце як але ви ваш ваша наш наша ранок вранці вдень вечір увечері про будь ласка просто дуже добре",
     "hi": "यह ये वह इस उस का की के को में से पर है हैं था थी होगा होगी तारीख़ तारीख तिथि दिनांक दिन समय बजे कब कौन क्या नमस्ते धन्यवाद भी "
           "तय निर्धारित होना लेकिन आप आपका आपकी आपके हमारा सुबह शाम दोपहर कृपया बहुत अच्छा लिए साथ एक और",
     "id": "ini itu tersebut yang untuk dengan dari pada tanggal hari jam pukul waktu adalah akan sudah telah ada punya kapan mana "
@@ -130,12 +137,12 @@ _DE = "Januar Februar März April Mai Juni Juli August September Oktober Novembe
 _TR = "Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split()
 _ID = "Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember".split()
 _NAMES = {  # how a month is written in the answer: only these names are replaced
-    **{c: list(reply_letters.MONTHS[c]) for c in ("en", "fr", "es", "it", "pt", "ru", "hi")}, "de": _DE, "tr": _TR, "id": _ID,
+    **{c: list(reply_letters.MONTHS[c]) for c in ("en", "fr", "es", "it", "pt", "ru", "uk", "hi")}, "de": _DE, "tr": _TR, "id": _ID,
     "ar": list(reply_letters.REPLY["ar"]["months"]), "fa": list(reply_letters.REPLY["fa"]["months"]),
 }
 _SHORT = rf"(?:{locale_rules.SHORT_MONTH_PATTERN})\.?"
 _WORD = (rf"(?:{locale_rules.JALALI_MONTH_PATTERN}|{locale_rules.JALALI_LATIN_PATTERN}|{locale_rules.MONTH_PATTERN}|"
-         rf"{reply_letters.PT_MONTH_PATTERN}|{reply_letters.RU_MONTH_PATTERN}|{reply_letters.HI_MONTH_PATTERN}|{_SHORT})")
+         rf"{reply_letters.PT_MONTH_PATTERN}|{reply_letters.RU_MONTH_PATTERN}|{reply_letters.UK_MONTH_PATTERN}|{reply_letters.HI_MONTH_PATTERN}|{_SHORT})")
 _DAY = r"(?<![\d.,:/\-\u2013])(?P<d>\d{1,2})"
 _DATES = [re.compile(p, re.IGNORECASE) for p in (
     rf"{_DAY}(?:\.|er|st|nd|rd|th|º|°)?{_GAP}{{0,3}}(?:(?:de|of){_GAP}+)?(?P<name>{_WORD})(?!\w)"

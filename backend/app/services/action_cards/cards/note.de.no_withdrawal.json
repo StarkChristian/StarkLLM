@@ -82,6 +82,11 @@
    "do": "В письме сказано, что права на отказ здесь нет. Вы можете проверить это в разъяснении о праве на отказ (Widerrufsbelehrung) или в общих условиях (AGB) либо спросить в центре защиты прав потребителей (Verbraucherzentrale).",
    "why": "У некоторых договоров по закону нет права на отказ (§ 312g Abs. 2 BGB). StarkLLM не оценивает, относится ли это к вашему договору."
   },
+  "uk": {
+   "title": "У листі сказано, що права на відмову немає (Widerrufsrecht)",
+   "do": "У листі сказано, що права на відмову тут немає. Ви можете перевірити це в роз’ясненні про право на відмову (Widerrufsbelehrung) чи в загальних умовах (AGB) або запитати в центрі захисту прав споживачів (Verbraucherzentrale).",
+   "why": "Деякі договори за законом не мають права на відмову (§ 312g Abs. 2 BGB). StarkLLM не оцінює, чи стосується це вашого договору."
+  },
   "hi": {
    "title": "पत्र के अनुसार वापसी का अधिकार नहीं है (Widerrufsrecht)",
    "do": "पत्र में लिखा है कि यहाँ वापसी का अधिकार नहीं है। आप इसे Widerrufsbelehrung या शर्तों (AGB) में जाँच सकते हैं, या किसी उपभोक्ता सलाह केंद्र (Verbraucherzentrale) से पूछ सकते हैं।",
@@ -93,5 +98,5 @@
    "why": "Menurut undang-undang, beberapa kontrak tidak memiliki hak pembatalan (§ 312g Abs. 2 BGB). StarkLLM tidak menilai apakah ini berlaku untuk kontrak Anda."
   }
  },
- "text_hash": "sha256:a34a710c5c3096509b87d4d87cfb17b01f672b1dbc1f8b81f9e18ca3c539edfa"
+ "text_hash": "sha256:71121307b080d9307e8072a37329ed889a6fa1f5f6ad039035943c7b3826193a"
 }

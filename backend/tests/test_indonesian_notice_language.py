@@ -8,7 +8,7 @@ from app.services.language_wish import _NAMES, asked_languages
 def test_indonesian_is_an_app_language():
     assert "id" in APP_LANGUAGES and APP_LANGUAGES.index("id") == APP_LANGUAGES.index("ru") + 1
     assert current_info.APP_LANGUAGES == APP_LANGUAGES
-    assert answer_persona.LANGUAGES["id"] == "Indonesian" and all(len(names) == 14 for names in _NAMES.values())
+    assert answer_persona.LANGUAGES["id"] == "Indonesian" and all(len(names) == 15 for names in _NAMES.values())
 
 
 def test_notices_of_an_indonesian_answer_are_indonesian():

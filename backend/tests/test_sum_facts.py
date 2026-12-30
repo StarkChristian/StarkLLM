@@ -91,6 +91,7 @@ def test_in_the_whole_bank_a_total_is_right_or_not_given(lang):
     ("Quanto dá o aluguel e a van juntos?", "O aluguel é R$ 1.305,50.", "A van custa R$ 74.", "R$ 1.305,50 + R$ 74 = R$ 1.379,50", "pt"),
     ("Сколько вместе аренда и фургон?", "Аренда — 1\u00a0305,50 €.", "Фургон стоит 74 €.", "1\u00a0305,50 € + 74 € = 1\u00a0379,50 €", "ru"),
     ("Сколько стоят аренда и фургон вместе?", "Аренда составляет 13050 EUR.", "Фургон стоит 740 EUR.", "13050 EUR + 740 EUR = 13\u00a0790 EUR", "ru"),
+    ("Скільки разом оренда і фургон?", "Оренда — 1\u00a0305,50 €.", "Фургон коштує 74 €.", "1\u00a0305,50 € + 74 € = 1\u00a0379,50 €", "uk"),
     ("किराया और गाड़ी मिलाकर कितना हुआ?", "किराया ₹95,000 है।", "गाड़ी का ख़र्च ₹7,400 है।", "₹95,000 + ₹7,400 = ₹1,02,400", "hi"),
     ("房租和面包车一共多少钱？", "房租是13,050元。", "面包车是740元。", "13,050元 + 740元 = 13,790元", "zh"),
     ("家賃とバンで、合わせていくらですか？", "家賃は130,500円です。", "バンは7,400円です。", "130,500円 + 7,400円 = 137,900円", "ja"),
@@ -165,7 +166,7 @@ def test_the_line_under_an_answer_that_does_not_show_it():
     for code in sum_facts.TEXTS:
         text = sum_facts.line(monthly, "", code)
         assert "StarkLLM" in text and "£895 + £215 = £1,110" in text and sum_facts.PER_MONTH[code] in text
-    assert set(sum_facts.TEXTS) == set(sum_facts.PER_MONTH) == set(sum_facts.PER_YEAR) and len(sum_facts.TEXTS) == 14
+    assert set(sum_facts.TEXTS) == set(sum_facts.PER_MONTH) == set(sum_facts.PER_YEAR) and len(sum_facts.TEXTS) == 15
     assert sum_facts.line(monthly, "", "pt").startswith("\n\n**Calculado pelo StarkLLM:**") and "por mês" in sum_facts.line(monthly, "", "pt")
     assert sum_facts.line(monthly, "", "ru").startswith("\n\n**Рассчитано StarkLLM:**") and "в месяц" in sum_facts.line(monthly, "", "ru")
     assert sum_facts.line(monthly, "", "hi").startswith("\n\n**StarkLLM ने जोड़ा:**") and "हर महीने" in sum_facts.line(monthly, "", "hi")

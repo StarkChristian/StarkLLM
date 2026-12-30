@@ -13,8 +13,9 @@ the list in the app are in the language itself.
 from typing import Dict
 
 from app.services import locale_rules
+from app.services.tax_pack_texts_uk import UK, UK_WORDS
 
-LANGS = ("en", "de", "es", "fr", "it", "pt", "ru", "hi", "id", "tr", "zh", "ja", "ar", "fa")
+LANGS = ("en", "de", "es", "fr", "it", "pt", "ru", "uk", "hi", "id", "tr", "zh", "ja", "ar", "fa")
 CATEGORIES = ("tax", "insurance", "housing", "work", "health", "other")
 
 CATEGORY_NAMES = {
@@ -390,12 +391,12 @@ TEXTS_ONE = {
 
 # the languages written in Latin letters: their names are used for files and folders; "," as the decimal sign
 LATIN = ("en", "de", "es", "fr", "it", "pt", "id", "tr")
-COMMA_DECIMAL = ("de", "es", "fr", "it", "pt", "ru", "id", "tr")
+COMMA_DECIMAL = ("de", "es", "fr", "it", "pt", "ru", "uk", "id", "tr")
 # how a date is written in the overview (day.month.year, day/month/year, year/month/day; else ISO)
 DATE_FORMS = {"de": "{d}.{m}.{y}", "tr": "{d}.{m}.{y}", "es": "{d}/{m}/{y}", "fr": "{d}/{m}/{y}", "it": "{d}/{m}/{y}",
-              "pt": "{d}/{m}/{y}", "ru": "{d}.{m}.{y}", "hi": "{d}/{m}/{y}", "id": "{d}/{m}/{y}", "ar": "{d}/{m}/{y}", "fa": "{y}/{m}/{d}"}
+              "pt": "{d}/{m}/{y}", "ru": "{d}.{m}.{y}", "uk": "{d}.{m}.{y}", "hi": "{d}/{m}/{y}", "id": "{d}/{m}/{y}", "ar": "{d}/{m}/{y}", "fa": "{y}/{m}/{d}"}
 EXCEL_DATE_FORMS = {"de": "DD.MM.YYYY", "tr": "DD.MM.YYYY", "es": "DD/MM/YYYY", "fr": "DD/MM/YYYY", "it": "DD/MM/YYYY",
-                    "pt": "DD/MM/YYYY", "ru": "DD.MM.YYYY", "hi": "DD/MM/YYYY", "id": "DD/MM/YYYY", "ar": "DD/MM/YYYY", "fa": "YYYY/MM/DD"}
+                    "pt": "DD/MM/YYYY", "ru": "DD.MM.YYYY", "uk": "DD.MM.YYYY", "hi": "DD/MM/YYYY", "id": "DD/MM/YYYY", "ar": "DD/MM/YYYY", "fa": "YYYY/MM/DD"}
 
 # the words of the categories, receipts and totals in the languages of other scripts and in Portuguese (tax_pack._RULES
 # has the others), in the accent-free lower case text tax_pack reads (locale_rules.strip_accents)
@@ -670,8 +671,9 @@ def _add(code: str, data: dict) -> None:
     WORDS[code] = {k: locale_rules._frag(code, v) for k, v in (data.get("words") or {}).items()}
 
 
-for _code, _data in [*_OWN.items(), *((c, d["tax_pack"]) for c, d in locale_rules.DATA.items() if d.get("tax_pack"))]:
+for _code, _data in [*_OWN.items(), ("uk", UK), *((c, d["tax_pack"]) for c, d in locale_rules.DATA.items() if d.get("tax_pack"))]:
     _add(_code, _data)
+WORDS["uk"] = {k: locale_rules.strip_accents(v) for k, v in UK_WORDS.items()}
 
 
 def file_lang(lang: str) -> str:

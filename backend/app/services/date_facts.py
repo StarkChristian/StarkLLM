@@ -25,7 +25,7 @@ import re
 from datetime import date, timedelta
 from typing import List, Optional, Tuple
 
-from app.services import date_math, devanagari, locale_hi, locale_rules, reply_letters, solar_hijri
+from app.services import date_math, devanagari, locale_hi, locale_rules, locale_uk, reply_letters, solar_hijri
 from app.services.dates_service import DATE_PATTERNS, _parse, date_order
 from app.services.locale_rules import gregorian_to_jalali, jalali_month_length, jalali_to_gregorian, normalize_digits
 
@@ -34,11 +34,11 @@ FAR = 400  # days from today: a date further away is history, not for counting
 _DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 # "today" in the ten languages (Arabic and Persian escaped)
-_TODAY = re.compile(r"(?<!\w)(?:today|heute|aujourd['’]hui|hoy|oggi|hoje|сегодня|bug[üu]n|hari\s+ini)(?!\w)|今天|今日|本日|(?<![\u0900-\u0963\u0971-\u097f])आज(?![\u0900-\u0963\u0971-\u097f])|"
+_TODAY = re.compile(r"(?<!\w)(?:today|heute|aujourd['’]hui|hoy|oggi|hoje|сегодня|сьогодні|bug[üu]n|hari\s+ini)(?!\w)|今天|今日|本日|(?<![\u0900-\u0963\u0971-\u097f])आज(?![\u0900-\u0963\u0971-\u097f])|"
                     "\u0627\u0644\u064a\u0648\u0645|\u0627\u0645\u0631\u0648\u0632", re.IGNORECASE)
 # a word that makes the date behind "today" the other end of a span ("from today until 1 February", "between today and
 # ..."), not the day the question calls today (Topol, 22 Dec 2026: the end of the span was taken for today)
-_SPAN = re.compile(r"(?<!\w)(?:until|till|to|through|thru|and|bis|und|y|hasta|jusqu\w*|et|fino|e|at[\u00e9e]|ve|ile|до|по|и)(?!\w)|"
+_SPAN = re.compile(r"(?<!\w)(?:until|till|to|through|thru|and|bis|und|y|hasta|jusqu\w*|et|fino|e|at[\u00e9e]|ve|ile|до|по|и|і|та)(?!\w)|"
                    r"(?<![\u0900-\u097f])(?:से|और)(?![\u0900-\u097f])|"
                    "\u304b\u3089|\u307e\u3067|\u5230|\u81f3|\u548c|\u4e0e|\u8207|"
                    "(?<![\u0621-\u06d3])(?:\u062a\u0627|\u0648|\u0625\u0644\u0649|\u0627\u0644\u0649|\u062d\u062a\u0649)(?![\u0621-\u06d3])",
@@ -46,9 +46,9 @@ _SPAN = re.compile(r"(?<!\w)(?:until|till|to|through|thru|and|bis|und|y|hasta|ju
 
 # periods in the languages written in Latin letters: units and the number words letters use (1-12, 15, 20, 30, 60, 90)
 _UNITS = {
-    "days": r"days?|calendar days?|tage?n?|kalendertage?n?|jours?|d[ií]as?|giorni|giorno|g[üu]n|день|дн(?:я|ей|ям|ями|ях)?|календарн\w+\s+дн(?:я|ей)|суток|дневн\w+|दिनों|दिन(?!ा)|दिवस",
-    "weeks": r"weeks?|wochen?|semaines?|semanas?|settimane|settimana|hafta|недел\w+|हफ़्त(?:ों|[ेा])|हफ्त(?:ों|[ेा])|सप्ताह",
-    "months": r"months?|monate?n?|mois|m[eê]s(?:es)?|mesi|mese|ay|месяц\w*|мес|महीन(?:ों|[ेा])|माह",
+    "days": r"days?|calendar days?|tage?n?|kalendertage?n?|jours?|d[ií]as?|giorni|giorno|g[üu]n|день|дн(?:я|ей|ям|ями|ях)?|календарн\w+\s+дн(?:я|ей)|суток|дневн\w+|дні|днів|доби|діб|календарн\w+\s+дн\w+|दिनों|दिन(?!ा)|दिवस",
+    "weeks": r"weeks?|wochen?|semaines?|semanas?|settimane|settimana|hafta|недел\w+|тиж\w+|हफ़्त(?:ों|[ेा])|हफ्त(?:ों|[ेा])|सप्ताह",
+    "months": r"months?|monate?n?|mois|m[eê]s(?:es)?|mesi|mese|ay|месяц\w*|мес|місяц\w*|міс|महीन(?:ों|[ेा])|माह",
 }
 _NUMBER_WORDS = {  # 1 to 12, then 14, 15, 20, 30, 60, 90
     "en": "one two three four five six seven eight nine ten eleven twelve fourteen fifteen twenty thirty sixty ninety",
@@ -58,6 +58,7 @@ _NUMBER_WORDS = {  # 1 to 12, then 14, 15, 20, 30, 60, 90
     "it": "un due tre quattro cinque sei sette otto nove dieci undici dodici quattordici quindici venti trenta sessanta novanta",
     "pt": "um dois três quatro cinco seis sete oito nove dez onze doze catorze quinze vinte trinta sessenta noventa",
     "ru": "один два три четыре пять шесть семь восемь девять десять одиннадцать двенадцать четырнадцать пятнадцать двадцать тридцать шестьдесят девяносто",
+    "uk": "один два три чотири п’ять шість сім вісім дев’ять десять одинадцять дванадцять чотирнадцять п’ятнадцять двадцять тридцять шістдесят дев’яносто",
     "tr": "bir iki üç dört beş altı yedi sekiz dokuz on onbir oniki ondört onbeş yirmi otuz altmış doksan",
 }
 _VALUES = list(range(1, 13)) + [14, 15, 20, 30, 60, 90]
@@ -69,6 +70,10 @@ _WORDS.update({"одного": 1, "одной": 1, "одна": 1, "одну": 1,
                "четырёх": 4, "пяти": 5, "шести": 6, "семи": 7, "восьми": 8, "девяти": 9, "десяти": 10, "одиннадцати": 11,
                "двенадцати": 12, "четырнадцати": 14, "пятнадцати": 15, "двадцати": 20, "тридцати": 30,
                "шестидесяти": 60, "девяноста": 90})
+# Ukrainian: the forms behind "протягом" and "не пізніше", and the apostrophe in its three ways
+_WORDS.update({"однієї": 1, "дві": 2, "двох": 2, "трьох": 3, "чотирьох": 4, "п’яти": 5, "дев’яти": 9, "одинадцяти": 11,
+               "чотирнадцяти": 14, "п’ятнадцяти": 15, "двадцяти": 20, "тридцяти": 30, "шістдесяти": 60, "дев’яноста": 90})
+_WORDS.update({w.replace("’", mark): n for w, n in list(_WORDS.items()) if "’" in w for mark in ("'", "\u02bc")})
 _WORDS.update(locale_hi.NUMBER_WORDS)  # Hindi: 1 to 31, 45, 60, 90 and their other spellings
 
 
@@ -119,7 +124,7 @@ _ID = re.compile(rf"(?<![\w.,/])(?:(?P<n>\d{{1,3}}|{_ID_WORD})(?:\s*\((?:\d{{1,3
 _DATA = _data_rules()
 # a period of working days is counted by other rules (holidays, the weekend of the country): left to the letter; one
 # the question itself asks about is counted by date_tool.py, with the weekend of the language and without holidays
-_WORKING = re.compile(r"business|working|werk|arbeits|ouvr|h[aá]bil|lavorativ|[úu]te(?:is|l)|рабоч|i[sş] g[üu]n|\bkerja\b|工作日|営業日|कार्य|कामकाजी|वर्किंग|"
+_WORKING = re.compile(r"business|working|werk|arbeits|ouvr|h[aá]bil|lavorativ|[úu]te(?:is|l)|рабоч|робоч|i[sş] g[üu]n|\bkerja\b|工作日|営業日|कार्य|कामकाजी|वर्किंग|"
                       "\u0639\u0645\u0644|\u06a9\u0627\u0631\u06cc", re.IGNORECASE)
 
 
@@ -194,13 +199,13 @@ def pt_dates(text: str) -> List[Tuple[int, int, date]]:
     return out
 
 
-# Russian dates ("15 января 2027 г.", "1-го марта 2027 года"), like the Portuguese ones
-RU_DATE = re.compile(rf"(?<![\w.])(?P<d>\d{{1,2}})(?:-?го)?\s+(?P<m>{reply_letters.RU_MONTH_PATTERN})\s+(?P<y>\d{{4}})(?!\d)"
-                     r"(?:\s*(?:года\b|г\.|г\b))?", re.IGNORECASE)
+# Russian and Ukrainian dates ("15 січня 2027 р.", "15 января 2027 г.", "1-го марта 2027 года"), like the Portuguese ones
+RU_DATE = re.compile(rf"(?<![\w.])(?P<d>\d{{1,2}})(?:-?го)?\s+(?P<m>{reply_letters.RU_MONTH_PATTERN}|{'|'.join(locale_uk.MONTHS)})\s+(?P<y>\d{{4}})(?!\d)"
+                     r"(?:\s*(?:года\b|г\.|г\b|року\b|р\.|р\b))?", re.IGNORECASE)
 
 
 def ru_dates(text: str) -> List[Tuple[int, int, date]]:
-    """(start, end, date) of the Russian dates of the text."""
+    """(start, end, date) of the Russian and Ukrainian dates of the text."""
     out = []
     for m in RU_DATE.finditer(text or ""):
         try:
