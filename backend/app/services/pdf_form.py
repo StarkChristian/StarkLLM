@@ -19,7 +19,7 @@ from typing import Dict, List, Optional, Tuple
 
 import pypdfium2.raw as c
 
-from app.services import pdf_reader
+from app.services import pdf_form_legend, pdf_form_question, pdf_reader
 
 MAX_FIELDS = 1000         # fields listed from one file (a 13-page Wohngeld form has 722); more are read in part
 MAX_WIDGETS = 5000        # widgets looked at in one file, push buttons included
@@ -147,8 +147,9 @@ def _weak(text: str) -> bool:
 def label_for(rect, lines, right_to_left: bool = False, tick: bool = False) -> str:
     """The printed label of a field: the nearest line before it on its row (left of it; right of it in a right-to-left
     form), else the nearest line above it (also one that starts further left, as a heading over a box). In a table,
-    where the line before the box is only a row number or letter, the heading of the box's own column (the nearest
-    line above that stands over the box) and the row: "Family name (2)". A box to tick is labelled by the words just
+    where the line before the box is only a row number or letter, the meaning of that letter from the table's key
+    ("c) Vorname/n", see pdf_form_legend), else the heading of the box's own column (the nearest line above that stands
+    over the box) and the row: "Family name (2)". A box to tick is labelled by the words just
     after it, as in "[ ] yes  [ ] no", when there are any."""
     x0, y0, x1, y1 = rect
     height = max(y1 - y0, 1.0)
@@ -158,7 +159,7 @@ def label_for(rect, lines, right_to_left: bool = False, tick: bool = False) -> s
         if overlap >= LABEL_ROW * min(height, t - b):
             gap = (left - x1) if right_to_left else (x0 - r)
             if gap >= -2:
-                row.append((gap, text))
+                row.append((gap, text, (left, b, r, t)))
             behind = (x0 - r) if right_to_left else (left - x1)
             if tick and -2 <= behind <= max(2 * height, 12.0) and _LETTERS.search(text):
                 after.append((behind, text))
@@ -173,6 +174,10 @@ def label_for(rect, lines, right_to_left: bool = False, tick: bool = False) -> s
     near_row = min(row)[1] if row else ""
     if near_row and not _weak(near_row):
         return near_row
+    if near_row:
+        keyed = pdf_form_legend.label(rect, near_row, min(row)[2], lines)
+        if keyed:
+            return keyed
     if near_row and column:
         return f"{min(column)[1]} ({near_row.strip(' .)')})"
     if near_row:
@@ -239,6 +244,38 @@ def disagree(tooltip: str, printed: str) -> bool:
     return bool(a and b and not a & b)
 
 
+def _shared(a: str, b: str) -> int:
+    return len({w[:5].lower() for w in _WORD.findall(a or "")} & {w[:5].lower() for w in _WORD.findall(b or "")})
+
+
+def _copied_answers(found: List[Dict], lines, rtl: bool) -> None:
+    """Boxes to tick printed "Ja"/"Nein" on several rows (several questions) that all carry one help text: it belongs
+    to the row whose question shares the most words with it ("Ja, mein letzter Antrag war ein Kurzantrag." and "Mein
+    letzter Antrag ... war ein Kurzantrag?"). On the other rows it was copied there by the form program and says
+    something else, so it is left out; the box is then labelled by what is printed ("Ja") and its question."""
+    groups: Dict[str, List[Dict]] = {}
+    for field in found:
+        if field["kind"] in ("check", "radio") and field["tooltip"] and pdf_form_question.is_answer(field["printed"]):
+            groups.setdefault(field["tooltip"], []).append(field)
+    taken = {f["printed"] for f in found if f["kind"] in ("text", "choice") and f["printed"]}
+    for tooltip, group in groups.items():
+        rows = {round(f["rect"][1] / 4) for f in group}
+        if len(rows) < 2:
+            continue
+        score = {}
+        for field in group:
+            asked = pdf_form_question.question(field["rect"], lines, rtl, taken) or ""
+            row = round(field["rect"][1] / 4)
+            score[row] = max(score.get(row, 0), _shared(tooltip, asked))
+        best = max(score.values())
+        if best < 2:
+            continue
+        for field in group:
+            if score[round(field["rect"][1] / 4)] < best:
+                field["tooltip"] = ""
+                field["label"] = field["printed"]
+
+
 def _mark_unsure(found: List[Dict], lines) -> None:
     """`label_unsure`: the form gives one help text to several boxes of this page; on one of them it matches the text
     printed around it, and this box has a printed label of its own that shares no word with it. Then the help text
@@ -255,6 +292,16 @@ def _mark_unsure(found: List[Dict], lines) -> None:
         others = agree.get(field["tooltip"], [])
         field["label_unsure"] = bool(not agrees and len(others) > 1 and any(others)
                                      and _LETTERS.search(field["printed"] or ""))
+
+
+def _with_question(found: List[Dict], lines, rtl: bool) -> None:
+    """A box to tick labelled only "Ja" or "Nein" gets the question it answers before its label."""
+    taken = {field["printed"] for field in found if field["kind"] in ("text", "choice") and field["printed"]}
+    for field in found:
+        if field["kind"] in ("check", "radio") and pdf_form_question.is_answer(field["label"]):
+            asked = pdf_form_question.question(field["rect"], lines, rtl, taken)
+            if asked:
+                field["label"] = _clip(f"{whole_words(asked, lines)}: {field['label'].strip()}")
 
 
 def _close(rect, lines, label: str) -> str:
@@ -324,7 +371,9 @@ def read(path: str) -> Dict:
                 _from_column(found)
                 for field in found:
                     field["label"] = field["tooltip"] or field["printed"] or field["name"]
+                _copied_answers(found, lines, rtl)
                 _mark_unsure(found, lines)
+                _with_question(found, lines, rtl)
                 found.sort(key=lambda f: (-round(f["rect"][3] / 4), f["rect"][2] * -1 if rtl else f["rect"][0]))
                 fields += found
                 if not result.get("title"):

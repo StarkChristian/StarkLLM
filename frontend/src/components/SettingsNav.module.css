@@ -61,6 +61,7 @@
 }
 .searchInput:placeholder-shown { padding-inline-end: 8px; }   /* no "clear" button yet: room for long placeholders */
 .searchInput::placeholder { color: var(--text-secondary); opacity: 1; }
+.searchInput { text-overflow: ellipsis; }
 .searchInput::-webkit-search-cancel-button { display: none; }
 .searchInput:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 1px; }
 .clear {

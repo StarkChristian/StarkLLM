@@ -32,6 +32,7 @@ Mulai versi 2.9.0 StarkLLM tersedia untuk Mac. Ini adalah versi pertamanya.
 
 - **Yang Anda perlukan**: Mac dengan Apple silicon (M1 atau lebih baru), macOS 15 atau lebih baru, memori 8 GB (16 GB atau lebih lebih baik), ruang kosong 15 GB, dan Ollama, yang menjalankan model AI. Mac Intel tidak didukung.
 - **Pasang**: buka file .dmg dan seret StarkLLM ke folder Applications.
+- **Saat pertama kali dimulai**: macOS mungkin menyatakan bahwa StarkLLM adalah aplikasi yang diunduh dari internet dan bertanya apakah Anda ingin membukanya. macOS menambahkan bahwa Apple sudah memeriksa aplikasi itu dari perangkat lunak berbahaya dan tidak menemukan apa pun. Tekan **Buka**. macOS hanya bertanya pada kali pertama. StarkLLM ditandatangani dan diperiksa oleh Apple, sehingga Anda tidak perlu mengubah pengaturan macOS apa pun.
 - **Keychain**: macOS dapat bertanya apakah StarkLLM boleh memakai kuncinya di Keychain (“StarkLLM Safe Storage”). StarkLLM terbuka tanpa menunggu jawaban Anda. Sampai Anda memilih “Izinkan”, StarkLLM tidak dapat membuka atau menyimpan kata sandi dan kunci, dan memberi tahu Anda soal itu.
 - **Belum ada di Mac**: tugas web di jendela browser StarkLLM sendiri, terminal, koneksi yang menjalankan program, merekam suara Mac itu sendiri dalam rapat, dan memasang pembaruan secara otomatis. StarkLLM memberi tahu Anda tentang versi baru dan menawarkan untuk membuka halaman unduhan.
 

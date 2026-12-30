@@ -48,6 +48,7 @@ Na caixa de mensagem:
 - `Enter`: enviar a mensagem
 - `Shift+Enter` ou `Ctrl+Enter`: começar uma nova linha
 - `Ctrl+Z`: desfazer o que foi digitado
+- `Ctrl+Shift+Space`: abrir **Falar**; se já estiver aberto, o foco volta ao botão dele
 
 Em **Pesquisar tudo…**:
 

@@ -32,7 +32,7 @@ keywords: dasbor, beranda, halaman awal, halaman utama, ikhtisar, tanggal pentin
 Di bawahnya ada tiga kartu kecil tentang komputer ini:
 
 - **Waktu Sistem**: jam.
-- **Status Sistem**: apakah mesin StarkLLM dan modelnya sudah siap.
+- **Status Sistem**: apakah mesin StarkLLM dan modelnya sudah siap. Jika mesin berhenti sendiri atau tidak menjawab lagi, aplikasi desktop memulainya lagi: jendela menampilkan **Mesin StarkLLM sedang dimulai ulang…** dan titiknya abu-abu sampai mesin menjawab. Jika tiga kali percobaan tidak berhasil, jendela memberitahukannya dan menawarkan **Coba lagi**.
 - **Indikator Pasar Terkini**: harga emas, minyak, mata uang, dan kripto. Ini nonaktif secara bawaan. Saat Anda menekan **Aktifkan harga terkini**, StarkLLM menghubungi CoinGecko dan Yahoo Finance untuk mengambil harga. Tekan **Nonaktifkan harga terkini** untuk berhenti.
 
 **Chat Terbaru** mencantumkan lima chat terakhir Anda. Klik salah satu untuk melanjutkannya, atau tekan **Lihat Semua** untuk membuka halaman chat.

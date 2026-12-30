@@ -32,7 +32,7 @@ Le **Tableau de bord** est la première page que vous voyez. Il montre ce qui de
 En dessous se trouvent trois petites cartes concernant cet ordinateur :
 
 - **Heure du système** : l'horloge.
-- **État du système** : indique si le moteur de StarkLLM et ses modèles sont prêts.
+- **État du système** : indique si le moteur de StarkLLM et ses modèles sont prêts. Si le moteur s'arrête de lui-même ou ne répond plus, l'application de bureau le redémarre : la fenêtre affiche **Redémarrage du moteur…** et le point reste gris jusqu'à ce qu'il réponde. Si trois essais ne suffisent pas, la fenêtre le dit et propose **Réessayer**.
 - **Indicateurs de marché en direct** : les cours de l'or, du pétrole, des devises et des cryptomonnaies. Cette carte est désactivée par défaut. Lorsque vous appuyez sur **Activer les cours en direct**, StarkLLM contacte CoinGecko et Yahoo Finance pour récupérer les cours. Appuyez sur **Désactiver les cours en direct** pour arrêter.
 
 **Conversations récentes** liste vos cinq dernières conversations. Cliquez sur l'une d'elles pour la reprendre, ou appuyez sur **Tout voir** pour ouvrir la page des conversations.
