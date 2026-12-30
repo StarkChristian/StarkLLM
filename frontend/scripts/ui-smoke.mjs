@@ -197,6 +197,17 @@ function inspect({ lang, rtl, english, data }) {
   }
   // 4. buttons on top of each other; only the part that can be seen counts (a card scrolled out of its box is hidden
   // by the box, not drawn over the next one)
+  // the nearest parent that makes its own layer (z-index, opacity, transform, ...): what keeps a covered menu below
+  const layer = (e) => {
+    for (let up = e.parentElement; up && up !== document.documentElement; up = up.parentElement) {
+      const s = getComputedStyle(up);
+      const why = [s.position !== 'static' && s.zIndex !== 'auto' && `z-index ${s.zIndex}`, Number(s.opacity) < 1 && 'opacity', s.transform !== 'none' && 'transform',
+        s.filter !== 'none' && 'filter', s.backdropFilter && s.backdropFilter !== 'none' && 'backdrop-filter', s.isolation === 'isolate' && 'isolation',
+        /paint|layout|strict|content/.test(s.contain) && `contain ${s.contain}`, s.willChange !== 'auto' && `will-change ${s.willChange}`].filter(Boolean);
+      if (why.length) return `${up.tagName.toLowerCase()}.${String(up.className).slice(0, 40)} (${why.join(', ')})`;
+    }
+    return 'the page';
+  };
   const seen = (e) => {
     const r = e.getBoundingClientRect();
     let box = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
@@ -222,7 +233,7 @@ function inspect({ lang, rtl, english, data }) {
       const above = top && a.contains(top) ? a : top && b.contains(top) ? b : null;
       const below = above === a ? b : above === b ? a : null;
       if (above && popup(above) && popup(above) !== popup(below)) continue;
-      problems.push(['overlap', `"${label(a)}" / "${label(b)}" (on top: ${above ? `"${label(above)}"` : top ? `${top.tagName.toLowerCase()}.${String(top.className).slice(0, 40)}` : 'nothing'})`]);
+      problems.push(['overlap', `"${label(a)}" / "${label(b)}" (on top: ${above ? `"${label(above)}"` : top ? `${top.tagName.toLowerCase()}.${String(top.className).slice(0, 40)}` : 'nothing'}${below ? `; the one below is in the layer of ${layer(below)}` : ''})`]);
     }
   }
   return { problems, dialog: root !== document.body };
