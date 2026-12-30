@@ -286,7 +286,7 @@ the test PC are written separately with exact commands, data and what to record.
 | K1 numbers per request and per turn | #997 | ready |
 | F1 side requests (K2) | #1028 | merged; recall before/after on the test server (long chat L01, same machine and image): 6.5/7 both, all 20 answers the same |
 | F2 one embedding per question (K3) | #1022 | merged (every search gets the same vector as before: answers unchanged) |
-| F3 keep the model loaded (K4) | #1023 | ready (only how long Ollama keeps the model) |
+| F3 keep the model loaded (K4) | #1023 | merged (only how long Ollama keeps the model) |
 | F4 token count per family (K5) | not opened yet | local branch, waits for the test PC's after-run |
 | S1 page wait (K6) | #1001 | merged, with the minutes of loading in the note |
 | K7 model choice by message language | #1025, #1032 | merged |
