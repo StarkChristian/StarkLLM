@@ -3488,5 +3488,6 @@
   "Search for scanners": "جستجوی اسکنر",
   "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "متن را بررسی یا کوتاه کنید. در حافظه این فضای کاری نگه داشته می‌شود و شما هر زمان می‌توانید آن را آنجا تغییر دهید یا حذف کنید.",
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "حافظه در این فضای کاری خاموش است: تا وقتی آن را روشن نکنید هیچ پاسخی از این نکته استفاده نمی‌کند.",
-  "Also turn on memory in this workspace": "روشن کردن حافظه در این فضای کاری"
+  "Also turn on memory in this workspace": "روشن کردن حافظه در این فضای کاری",
+  "The deadline is marked done.": "این مهلت انجام‌شده علامت خورد."
 }

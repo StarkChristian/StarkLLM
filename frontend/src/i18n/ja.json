@@ -3488,5 +3488,6 @@
   "Search for scanners": "スキャナーの検索",
   "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "テキストを確認するか短くしてください。このワークスペースの記憶に保存され、いつでもそこで変更・削除できます。",
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "このワークスペースでは記憶がオフです。オンにするまで、この事実はどの回答にも使われません。",
-  "Also turn on memory in this workspace": "このワークスペースの記憶もオンにする"
+  "Also turn on memory in this workspace": "このワークスペースの記憶もオンにする",
+  "The deadline is marked done.": "この期限を完了にしました。"
 }
