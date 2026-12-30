@@ -6,6 +6,7 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { FileText, Save } from 'lucide-react';
 import styles from './FormFields.module.css';
 import FormPreview from './FormPreview';
+import FormPrint from './FormPrint';
 import FormRemember from './FormRemember';
 import { t } from '../i18n';
 import { fieldLabel, fillRequest, fillRows, formUrl, nextValues, shouldGuess, skipText, splitTooLong } from '../utils/pdfForm';
@@ -165,6 +166,7 @@ export default function FormFill({ form, workspaceId, documentId, token, onOpen 
         <button type="button" className={styles.askBtn} onClick={save} aria-disabled={state === 'saving'}>
           <Save size={14} aria-hidden="true" /> {t('Save filled copy')}
         </button>
+        <FormPrint rows={rows} values={values} pages={form?.pages} title={form?.title} workspaceId={workspaceId} documentId={documentId} token={token} />
       </div>
       {state === 'failed' && <p className={styles.failed} role="alert">{t('The filled copy could not be saved.')}</p>}
       {state === 'saved' && result && (
