@@ -16,7 +16,7 @@
   "dependencies": {
     "highlight.js": "^11.13.0",
     "lucide-react": "^1.94.0",
-    "markdown-it": "^14.3.3",
+    "markdown-it": "^15.2.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zustand": "^5.1.0"
