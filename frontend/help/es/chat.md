@@ -115,4 +115,12 @@ Tras volver atrás, el chat muestra la nota «Aquí se quitaron mensajes. Están
 
 Lo que pertenecía a los mensajes retirados (preguntas al margen, mensajes fijados, sugerencias para la memoria) se va con ellos y vuelve con ellos. **Consultar chats anteriores** nunca encuentra la parte retirada.
 
+## Contraseñas y números de tarjeta {#secrets}
+
+Antes de enviar un mensaje, StarkLLM mira lo que ha escrito. Si parece una contraseña, un PIN, un código o un número de tarjeta, una ventana muestra «Esto parece una contraseña, un PIN o un código». StarkLLM no lo necesita en la conversación: lo que envía aquí va al modelo de IA y se guarda con la conversación. Si un sitio web se lo pide, escríbalo solo en la ventana del sitio web. Pulse **Cambiar el mensaje** para volver al cuadro, o **Enviar de todos modos** para enviarlo.
+
+Un número de cuenta bancaria (IBAN) no detiene un mensaje, porque mucha gente pregunta por el que aparece en una factura, pero StarkLLM nunca lo guarda en la memoria. La comprobación no puede encontrar todos los secretos, así que revise su mensaje antes de enviarlo.
+
+Debajo del cuadro de mensaje, una línea dice: «Está hablando con una IA, no con una persona. Las respuestas pueden contener errores.»
+
 > **Nota:** Las respuestas las genera una IA y pueden contener errores. Compruebe los datos importantes en el documento original.

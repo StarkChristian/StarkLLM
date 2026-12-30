@@ -8,7 +8,7 @@ StarkLLM può collaborare con altri programmi su questo computer. A questo servo
 
 ## Collegare un'app {#connections}
 
-**Connessioni** elenca connessioni pronte per le app più diffuse. StarkLLM installa da solo ciò che serve.
+**Connessioni** elenca connessioni pronte per le app più diffuse. StarkLLM installa da solo ciò che serve. Ogni voce mostra i sistemi su cui funziona, e l'elenco comprende, per esempio, Paperless-ngx, Nextcloud, Time, MarkItDown e Docling. Una connessione che legge file riceve solo i file delle cartelle che ha scelto Lei. Un Nextcloud su Internet è consentito solo con https.
 
 1. Apra **Impostazioni** > **App e strumenti** > **Connessioni**.
 2. Trovi l'app e clicchi su **Installa**. Legga **Prima di iniziare**: alcune app richiedono prima un passaggio dalla loro parte.

@@ -44,7 +44,7 @@ A Central de ajuda explica cada parte do StarkLLM. Há três formas de abri-la:
 - o botão **?** em uma página ou em uma caixa de diálogo, que abre a ajuda exatamente daquele lugar,
 - a tecla `F1`.
 
-A Central de ajuda faz parte do aplicativo e funciona sem conexão com a internet. Use a caixa de pesquisa dela para encontrar um artigo: digite algumas palavras, por exemplo “prazo” ou “backup”.
+A página inicial da Central de ajuda também tem um cartão **O que mais posso fazer?**: além dos seus documentos, o StarkLLM pode fazer tarefas em sites, trabalhar com o seu n8n e responder no seu celular. Cada título abre o artigo de ajuda correspondente. A Central de ajuda faz parte do aplicativo e funciona sem conexão com a internet. Use a caixa de pesquisa dela para encontrar um artigo: digite algumas palavras, por exemplo “prazo” ou “backup”.
 
 Você também pode [perguntar à Lucy](help:support#ask-lucy) algo como “Como faço…?” ou [enviar uma pergunta ao suporte](help:support#support).
 
