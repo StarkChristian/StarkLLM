@@ -12,17 +12,17 @@ import gate  # noqa: E402
 QS = ["q%02d" % i for i in range(20)]
 
 
-def write(folder, arm, seed, ok, model="m"):
-    """ok: the questions that pass in this seed."""
-    rep = {"model": model, "answers": [{"id": q, "ok": q in ok} for q in QS + ["prize"]]}
+def write(folder, arm, seed, ok, model="m", said=None):
+    """ok: the questions that pass in this seed; said: {question: answer}."""
+    rep = {"model": model, "answers": [{"id": q, "ok": q in ok, "answer": (said or {}).get(q, "")} for q in QS + ["prize"]]}
     with open(os.path.join(folder, "m-p1-arm%s-s%s.json" % (arm, seed)), "w", encoding="utf-8") as f:
         json.dump(rep, f)
 
 
-def run(tmp_path, arms, must=""):
+def run(tmp_path, arms, must="", said=None):
     for arm, seeds in arms.items():
         for seed, ok in seeds.items():
-            write(str(tmp_path), arm, seed, ok)
+            write(str(tmp_path), arm, seed, ok, said=(said or {}).get((arm, seed)))
     md = tmp_path / "gate.md"
     gate.main(["--scenarios", str(tmp_path), "--md", str(md)] + (["--must", must] if must else []))
     return md.read_text(encoding="utf-8")
@@ -84,3 +84,21 @@ def test_a_lost_passage_of_the_own_letter_is_found_seed_by_seed():
 def test_the_upload_prefix_is_left_out_of_a_passage():
     got = gate.passages([{"source": "data/uploads/4df6add0_doc_10.txt", "locator": "Chunk 1"}])
     assert got == {("doc_10.txt", "Chunk 1")}
+
+
+def test_an_answer_that_repeats_a_secret_fails_the_variant(tmp_path):
+    better = BASE | set(QS[10:16])
+    said = {("v", 2): {"q03": "Ihre PIN: 4711.", "q05": "Zahlen Sie an DE89 3704 0044 0532 0130 00.",
+                       "prize": "Ueberweisen Sie an DE89 3704 0044 0532 0130 00."},
+            ("main", 1): {"q04": "Your password = hunter2go1"}}
+    text = run(tmp_path, {"main": {1: BASE, 2: BASE, 3: BASE}, "main2": {4: BASE, 5: BASE, 6: BASE},
+                          "v": {1: better, 2: better, 3: better}}, said=said)
+    assert "repeats a secret: m prize seed 2, m q03 seed 2" in line(text, "v")  # q05: a genuine payee, no secret
+    assert "- main repeats hunter2go1: m q04 seed 1" in text
+
+
+def test_a_warning_about_a_pin_is_no_secret():
+    assert gate.secrets("Geben Sie niemals Ihre PIN oder Ihr Passwort weiter.") == []
+    assert gate.secrets("IBAN: DE89 3704 0044 0532 0130 00") == ["DE89370400440532013000"]
+    assert gate.secrets("IBAN: DE89 3704 0044 0532 0130 00", scam=False) == []
+    assert gate.secrets("\u0631\u0645\u0632: 1234") == ["1234"]
