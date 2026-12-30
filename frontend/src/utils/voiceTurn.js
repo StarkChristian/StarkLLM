@@ -108,6 +108,21 @@ export function answerAfter(messages, base) {
   return null;
 }
 
+/**
+ * The text whose language picks the voice. While the answer is still written, its first lines can be a list of names,
+ * numbers and labels ("Invoice Number: INV-…, Date: …") with hardly a common word, and its language is not clear yet:
+ * then wait for more of the answer (every `step` ms) until the language is clear or the answer is finished.
+ * read(): the spoken text of the answer so far; language(text): its language or `unknown`; writing(): still written.
+ */
+export async function textForLanguage({ read, language, writing, unknown, signal, step = 250, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+  let text = read();
+  while (language(text) === unknown && writing() && !(signal && signal.aborted)) {
+    await sleep(step);
+    text = read();
+  }
+  return text;
+}
+
 const KEY = 'starkllm-talk';
 export const DEFAULT_SETTINGS = { tap: false, voice: true };     // speak: unset = on where the echo is cancelled
 
