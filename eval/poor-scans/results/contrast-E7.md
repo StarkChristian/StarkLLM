@@ -1,11 +1,17 @@
-# A receipt alone on a scanner is read again (E7, 26 Dec 2026)
+# A receipt alone on a scanner is read again (E7, 26 and 30 Dec 2026)
+
+**What ships (30 Dec):** every page is read first with the usual 1% cut, exactly as before. Only when that reading is not
+usable (too little text, or signs instead of words) and the page has so little print that the cut reaches the paper
+(`ocr_contrast.cut_on_paper`), it is read a second time with the gentle stretch. A page read today keeps its reading. The
+first version (below, 26 Dec) used the gentle stretch at once; on main of 30 Dec it cost the tilted Arabic page its date,
+so it was limited. The measurement of what ships is at the end.
 
 **Problem** (found with the E6 bank, `bank-E6.md`): a sharp receipt scanned alone on a flatbed scanner gave no text at
 all. Before Tesseract, the reading step cut off the darkest 1% of the pixels and stretched the rest. On a page where the
 print covers less than 1% (a narrow slip of grey thermal paper on a white lid: about 0.5%), the darkest 1% is the paper
 itself, so the whole slip turned black, print included.
 
-**Change** (`backend/app/services/ocr_contrast.py`, used by `ocr_service.prepare`): the dark cut-off shrinks to half the
+**First version, 26 Dec** (`backend/app/services/ocr_contrast.py`, used by `ocr_service.prepare`): the dark cut-off shrinks to half the
 print's share, but only where the 1% level lies close to the paper (at least 0.8 of the way from the darkest print to
 the paper's median). Every other page is stretched exactly as before.
 
@@ -50,27 +56,34 @@ JPEG 0 → 72%, tilted 0 → 59%, blur 56 → 59%. Perspective, shadow and hard 
 en 19 → 56, es 42 → 86, fr 25 → 61, it 36 → 64, tr 22 → 58, ja 28 → 75, zh 25 → 58%. Plausible-but-wrong grows from
 3.7% to 4.3%: more receipts are read, and of those some figures are wrong. Every fact: `scored-E7-holdout.json`.
 
-Every fact of the 165 pictures with the new step: `scored-E7.json`. To repeat: `measure.py --stretch cut1|app|skip
---only list.txt` (cut1 = before, app = the app's step, skip = no stretching on pages with under 1% print).
+Every fact of the 165 pictures with the first version: `scored-E7.json`.
 
-## Measured again on main of 30 Dec 2026 (5dc2a4702, after the logo re-read #1117)
+## What ships, measured on main of 30 Dec 2026 (5dc2a4702, after the logo re-read #1117)
 
-Same engine image (Tesseract 5.5.0), `--network none`, one container under the lock, before and after in the same run.
-Which pictures the change can touch was worked out first with the engine's own steps (`frames`, `prepare`, then
-`ocr_contrast.cut_on_paper` on the prepared picture; the stretch runs once per page, on the whole page): **42 of the 694
-pictures** (40 receipts, the Arabic and the Persian page tilted 8°). On every other picture the stretch is the same as
-on main, so it is read exactly as before. Those 42, plus 21 pictures close to the limits (under 1.2% print and the 1%
-level at least 0.7 of the way to the paper), were read with main's step (`--stretch cut1`) and with the new one (`app`).
+Same engine image (Tesseract 5.5.0), `--network none`, one container under the lock; before (`--stretch cut1`: no second
+reading) and after (`app`) in the same run. Which pictures the gentle stretch can touch was worked out first with the
+engine's own steps (`frames`, `prepare`, then `cut_on_paper`; the stretch runs once per page, on the whole page): 42 of
+the 694 pictures (40 receipts, the Arabic and the Persian page tilted 8°); every other picture cannot change. Those 42 and
+21 more close to the limits (under 1.2% print, the 1% level at least 0.7 of the way to the paper) were read both ways.
 
-| 42 changed pictures | before (main) | after |
+| 63 pictures (260 facts) | before (main) | after |
 |---|---|---|
-| receipts (40 pictures, 160 facts) right | 0 | **141** (88%) |
-| receipts plausible but wrong | 0 | 4 (all shop phone numbers; no amount, no date) |
-| read by Tesseract instead of going to the picture model | 2 | **42** |
-| Arabic page, 8° tilt (6 facts) | 3 right | 3 right (IBAN now right; date now damaged, amount missing) |
-| Persian page, 8° tilt | 4 right | 4 right, identical |
-| the 21 pictures near the limits | 38 right, 2 plausible | identical, picture by picture |
+| facts read right | 46 | **187** |
+| right facts lost | | **0** |
+| receipts (59 pictures, 236 facts) right | 30 | **171** |
+| plausible but wrong | 2 | 6 (the 4 new ones are shop phone numbers, see below) |
+| read by Tesseract instead of going to the picture model | 13 | **53** |
+| read a second time with the gentle stretch | | 40 (all receipts) |
+| every letter page, the tilted Arabic and Persian ones included | | identical, fact by fact |
 
-Receipts by state (32 facts each): sharp 0 → 28, mild faint 0 → 30, mild fold 0 → 28, mild JPEG 0 → 27 (3 plausible),
-tilted 3° 0 → 28 (1 plausible). By language (20 facts each): de 0 → 16, en 0 → 14, es 0 → 20, fr 0 → 16, it 0 → 20,
-ja 0 → 20, tr 0 → 19, zh 0 → 16. Every fact: `scored-E7-20261230-before.json`, `scored-E7-20261230-after.json`.
+The 40 receipts that are read again went from no usable text to 141 of 160 facts right: sharp 0 → 28, mild faint 0 → 30,
+mild fold 0 → 28, mild JPEG 0 → 27, tilted 3° 0 → 28 (32 facts each); by language (20 facts each) de 16, en 14, es 20,
+fr 16, it 20, ja 20, tr 19, zh 16.
+
+**The 4 new wrong values** are shop phone numbers whose leading 0 was read as 8 ("Tel. 8711 5550 288" for 0711 5550 288;
+de twice, fr, tr). No amount and no date is wrong. A phone number is never taken for an amount or a date: the app's
+amount pattern (`dates_service.AMOUNT`) needs a currency beside the number, and none of its date patterns
+(`dates_service.DATE_PATTERNS`) matches these lines, misread or right (checked in the engine image).
+
+Every fact: `scored-E7-20261230-before.json`, `scored-E7-20261230-after.json`. To repeat: `measure.py --stretch cut1|app
+--only list.txt`.

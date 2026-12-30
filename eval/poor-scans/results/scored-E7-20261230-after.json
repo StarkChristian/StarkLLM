@@ -8,15 +8,15 @@
 "strength": "hard",
 "font": "",
 "outcome": "accepted",
-"confidence": 83.5,
+"confidence": 87.4,
 "little_text": false,
 "readable": true,
 "facts": {
 "sender": "right",
-"amount": "missing",
-"date": "damaged",
+"amount": "damaged",
+"date": "right",
 "deadline": "right",
-"iban": "right",
+"iban": "damaged",
 "phone": "reordered"
 }
 },
@@ -29,7 +29,7 @@
 "strength": "hard",
 "font": "",
 "outcome": "accepted",
-"confidence": 88.5,
+"confidence": 89.1,
 "little_text": false,
 "readable": true,
 "facts": {
