@@ -311,7 +311,7 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
   const fromRelay = () => {
     const r = relayStun();
     if (!r || !Number.isInteger(r.port) || r.port < 1 || r.port > 65535) return null;
-    try { return { host: new URL(r.url).hostname, port: r.port }; } catch (e) { return null; }
+    try { return { host: new URL(r.url).hostname, port: r.port }; } catch { return null; }
   };
   const same = (a, b) => a.host.toLowerCase() === b.host.toLowerCase() && a.port === b.port;
   const stunList = () => {
