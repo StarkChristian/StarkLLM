@@ -3288,6 +3288,10 @@
   "The scanner sent an answer StarkLLM cannot use.": "El escáner envió una respuesta que StarkLLM no puede usar.",
   "Scan {date} {time}": "Escaneo {date} {time}",
   "Pages scanned: {count}": "Páginas escaneadas: {count}",
+  "Remove scanner": "Quitar escáner",
+  "Only the administrator of this StarkLLM can add or remove a scanner.": "Solo el administrador de este StarkLLM puede añadir o quitar un escáner.",
+  "StarkLLM is set to Offline or Confidential. Switch to Connected to use the scanner on your home network.": "StarkLLM está en «Sin conexión» o «Confidencial». Cambie a «Conectado» para usar el escáner de su red doméstica.",
+  "No scanner found. Check that the scanner is switched on and on the same home network, or type its address below.": "No se encontró ningún escáner. Compruebe que el escáner está encendido y en la misma red doméstica, o escriba su dirección abajo.",
   "List": "Lista",
   "Previous month": "Mes anterior",
   "Next month": "Mes siguiente",
@@ -3540,5 +3544,6 @@
   "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "Revise o acorte el texto. Se guarda en la memoria de este espacio de trabajo, y usted puede cambiarlo o eliminarlo allí en cualquier momento.",
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "La memoria está desactivada en este espacio de trabajo: ninguna respuesta usa este dato hasta que la active.",
   "Also turn on memory in this workspace": "Activar también la memoria en este espacio de trabajo",
-  "The deadline is marked done.": "El plazo está marcado como completado."
+  "The deadline is marked done.": "El plazo está marcado como completado.",
+  "Hints for this letter are off.": "Los avisos están desactivados para esta carta."
 }

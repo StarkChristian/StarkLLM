@@ -158,6 +158,22 @@ def _session(session_id: str, user: models.User) -> scan_session.Session:
     return s
 
 
+def save_pdf(db, workspace_id: int, user_id: int, display: str, data: bytes):
+    """A PDF made on this PC (a scan, the photos of a letter: api/document_pages.py) as a document of the workspace,
+    read like an upload. Returns (document, duplicate)."""
+    from app.api import documents
+    from app.core.config import settings
+    os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
+    path = os.path.join(settings.UPLOAD_DIR, documents._disk_name(documents._new_prefix(), display))
+    try:
+        vault.write_bytes(path, data, workspace_id)   # encrypted on disk while protection is on
+    except Exception:
+        if os.path.exists(path):
+            os.remove(path)
+        raise
+    return documents._register_saved_file(db, workspace_id, user_id, path, display, "pdf", vault.size(path))
+
+
 def file_name(name: Optional[str]) -> str:
     """The name of the scanned letter: the one the app suggests in the user's language, without folders or
     characters that are not allowed in file names; else "Scan <date> <time>.pdf"."""
@@ -201,8 +217,6 @@ def edit_session(session_id: str, req: EditSession, current_user: models.User = 
 @router.post("/sessions/{session_id}/finish")
 def finish_session(session_id: str, req: FinishSession, current_user: models.User = Depends(get_current_user),
                    db=Depends(get_db)):
-    from app.api import documents
-    from app.core.config import settings
     s = _session(session_id, current_user)
     if s.state == "scanning":
         raise HTTPException(status_code=409, detail={"code": "busy"})
@@ -211,17 +225,7 @@ def finish_session(session_id: str, req: FinishSession, current_user: models.Use
         data = scan_session.to_pdf(s)
     except escl_client.ScannerError as e:
         _error(e, status=409)
-    display = file_name(req.name)
-    os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
-    path = os.path.join(settings.UPLOAD_DIR, documents._disk_name(documents._new_prefix(), display))
-    try:
-        vault.write_bytes(path, data, s.workspace_id)   # encrypted on disk while protection is on
-    except Exception:
-        if os.path.exists(path):
-            os.remove(path)
-        raise
-    doc, duplicate = documents._register_saved_file(db, s.workspace_id, current_user.id, path, display, "pdf",
-                                                    vault.size(path))
+    doc, duplicate = save_pdf(db, s.workspace_id, current_user.id, file_name(req.name), data)
     scan_session.end(session_id, current_user.id)
     return {"document_id": doc.id, "filename": doc.filename, "duplicate": duplicate, "pages": len(s.pages)}
 

@@ -3288,6 +3288,10 @@
   "The scanner sent an answer StarkLLM cannot use.": "Belge tarayıcı, StarkLLM'in kullanamayacağı bir yanıt gönderdi.",
   "Scan {date} {time}": "Tarama {date} {time}",
   "Pages scanned: {count}": "Taranan sayfa: {count}",
+  "Remove scanner": "Belge tarayıcıyı kaldır",
+  "Only the administrator of this StarkLLM can add or remove a scanner.": "Belge tarayıcıyı yalnızca bu StarkLLM'in yöneticisi ekleyebilir veya kaldırabilir.",
+  "StarkLLM is set to Offline or Confidential. Switch to Connected to use the scanner on your home network.": "StarkLLM “Çevrimdışı” veya “Gizli” moduna ayarlı. Ev ağınızdaki belge tarayıcıyı kullanmak için “Bağlı” moduna geçin.",
+  "No scanner found. Check that the scanner is switched on and on the same home network, or type its address below.": "Belge tarayıcı bulunamadı. Belge tarayıcının açık ve aynı ev ağında olduğunu kontrol edin ya da adresini aşağıya yazın.",
   "List": "Liste",
   "Previous month": "Önceki ay",
   "Next month": "Sonraki ay",
@@ -3540,5 +3544,6 @@
   "Check or shorten the text. It is kept in the memory of this workspace, and you can change or delete it there at any time.": "Metni kontrol edin veya kısaltın. Bu çalışma alanının belleğinde saklanır; istediğiniz zaman orada değiştirebilir veya silebilirsiniz.",
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "Bu çalışma alanında hafıza kapalı: siz açana kadar hiçbir yanıt bu bilgiyi kullanmaz.",
   "Also turn on memory in this workspace": "Bu çalışma alanında belleği de aç",
-  "The deadline is marked done.": "Son tarih tamamlandı olarak işaretlendi."
+  "The deadline is marked done.": "Son tarih tamamlandı olarak işaretlendi.",
+  "Hints for this letter are off.": "Bu mektup için hatırlatmalar kapalı."
 }

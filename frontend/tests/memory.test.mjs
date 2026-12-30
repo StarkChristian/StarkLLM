@@ -160,3 +160,14 @@ test('"Remember this" in a workspace with memory off says so and offers to turn 
     assert.deepEqual(rememberPlan(unknown, true), { off: false, turnOnFirst: false }, String(unknown));
   }
 });
+
+test('"Remember this" keeps the workspace and chat of its message when another chat is opened meanwhile', () => {
+  const jsx = fs.readFileSync(path.join(src, 'components', 'RememberThis.jsx'), 'utf8').replace(/\r\n/g, '\n');
+  // the props are read once, when the window opens; every later use reads the pinned values
+  assert.match(jsx, /export default function RememberThis\(\{ msg, workspaceId: openIn, chatId: openChat,/);
+  assert.match(jsx, /const \[\{ workspaceId, chatId \}\] = useState\(\(\) => \(\{ workspaceId: openIn, chatId: openChat \}\)\);/);
+  assert.equal((jsx.match(/\bopenIn\b/g) || []).length, 2, 'openIn is read only to pin it');
+  assert.equal((jsx.match(/\bopenChat\b/g) || []).length, 2, 'openChat is read only to pin it');
+  // the switch is read for that workspace, and the effect names everything it uses
+  assert.match(jsx, /\}, \[workspaceId, settingsUrl, token\]\);/);
+});
