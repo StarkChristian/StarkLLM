@@ -1,7 +1,7 @@
 ---
 title: Bicara
 summary: Berbicara dengan StarkLLM dan dengarkan jawabannya. Suaranya adalah suara komputer, dan berjalan di komputer Anda.
-keywords: bicara, suara, berbicara, berkata, mikrofon, bacakan, jawab dengan suara, suara komputer, sela, ketuk, tombol spasi, kirim saat saya berhenti berbicara, tanpa tangan
+keywords: bicara, suara, berbicara, berkata, mikrofon, bacakan, jawab dengan suara, suara komputer, sela, ketuk, tombol spasi, kirim saat saya berhenti berbicara, tanpa tangan, bacakan sisanya
 ---
 
 Dengan **Bicara**, Anda berbicara kepada StarkLLM dan mendengarkan jawabannya. Anda mengatakan apa yang Anda inginkan, StarkLLM menuliskannya, menjawab di chat, dan membacakan jawaban selagi ditulis. Percakapan itu disimpan seperti chat yang diketik.
@@ -54,3 +54,26 @@ Pemberitahuan ini tidak dapat dinonaktifkan.
 - Kata-kata yang Anda ucapkan menjadi teks di chat, seperti pesan yang diketik. Kata-kata itu dikirim ke tempat yang sama seperti pesan yang diketik: ke model yang Anda pilih, dan, jika Anda memilih penyedia cloud di Pengaturan, ke layanan itu. Sebuah pemberitahuan menyebutkan yang mana. Saat **Pencarian web** aktif, pertanyaan dikirim ke layanan pencarian; dengan tugas web atau alat yang terhubung, pertanyaan juga bisa sampai ke situs web dan alatnya. Panel menyebutkan setiap tempat ini.
 - Jika model pengenalan suara membuat banyak kesalahan dalam bahasa Anda, panel menyatakannya; [mendikte](help:chat#dictation) menjelaskan cara mendapatkan model yang lebih baik. Jika belum ada suara untuk bahasa Anda, jawaban hanya ditulis.
 - Model pengenalan suara dan suara komputer hanya diunduh jika Anda setuju, dan setiap file diperiksa sebelum dipakai.
+
+## Cara jawaban dibacakan {#reading}
+
+StarkLLM membacakan jawaban yang sama dengan yang tertulis di chat. StarkLLM tidak memendekkannya dan tidak meminta model AI mengatakannya lagi dengan kata-kata lain. Jadi jawaban yang Anda dengar berisi fakta yang sama dengan jawaban yang Anda lihat.
+
+- Jumlah uang, tanggal, nomor referensi, dan nomor telepon dibacakan persis seperti tertulis dalam jawaban.
+- Nomor rekening (IBAN) dibacakan dalam kelompok empat, agar Anda dapat mencatatnya.
+- Tabel dibacakan baris demi baris: kolom pertama, lalu setiap nilai dengan nama kolomnya.
+- Daftar dibacakan sebagai kalimat, dan tanda format dilewati.
+- Tautan dan kode program tidak dibacakan. Keduanya tetap ada di chat.
+
+Jawaban yang panjang dibacakan sampai titik yang pas untuk berhenti. Lalu StarkLLM bertanya **Perlu saya bacakan sisanya?**, dan panel menampilkan **Bacakan sisanya**. Tekan untuk mendengar sisa jawabannya. Untuk menanyakan hal lain, tahan tombol bicara saja. Seluruh jawaban selalu tertulis di chat.
+
+StarkLLM memakai suaranya sendiri untuk bahasa jawaban jika suara itu ada di komputer ini, jika tidak, suara bawaan komputer. Jika tidak ada suara untuk bahasa itu, jawabannya tetap hanya tertulis dan panel memberitahukannya. Anda dapat menambahkan suara di **Pengaturan** > **Tampilan dan bahasa** > **Bahasa**.
+
+## Jika ada yang tidak berfungsi {#problems}
+
+- Panel mengatakan StarkLLM tidak boleh memakai mikrofon: izinkan mikrofon untuk StarkLLM di pengaturan Windows (Privasi > Mikrofon) atau Mac (Privasi & Keamanan > Mikrofon).
+- Mikrofon tidak ditemukan: sambungkan mikrofon, lalu coba lagi.
+- Tidak ada yang terdengar: bicaralah sedikit lebih dekat ke mikrofon.
+- Model ucapan belum ada di komputer ini: model itu diunduh sekali, saat pertama kali Anda berbicara ketika StarkLLM boleh online.
+- Jawaban masih ditulis: tunggu sampai selesai, lalu tanyakan lagi.
+- Tidak ada jawaban: silakan coba lagi.
