@@ -18,13 +18,13 @@ So, for the documents of the answer that have a scam_signs finding:
 * genuine_claim.py takes a sentence out of the answer that calls such a document genuine (#617).
 
 The line is plain text of the answer, like scam_alert.line(), and taken out of earlier answers a model reads again
-(strip(), through scam_alert.strip). The texts in fr, es, it, pt, tr, ar, fa, zh and ja are drafts. Arabic script in
+(strip(), through scam_alert.strip). The texts in fr, es, it, pt, ru, hi, id, tr, ar, fa, zh and ja are drafts. Arabic script in
 escapes (docs/RULES.md, R2).
 """
 import re
 from typing import Iterable, List, Optional
 
-from app.services import named_files, pasted_scam, scam_alert, whole_question
+from app.services import named_files, pasted_demand, pasted_scam, scam_alert, whole_question
 from app.services.locale_rules import bounded, compiled, rule
 
 # the rest of the line after scam_alert's "Warning: [file] looks like a scam." (a letter that asks for an ordinary
@@ -47,6 +47,13 @@ REST = {
           "conosce già.",
     "pt": "Não pague e não use a conta, o link ou o telefone que aparecem nele. Empresas de verdade não pedem pagamento "
           "às pressas para uma conta nova; confirme com a empresa por um telefone ou site que você já conhece.",
+    "hi": "भुगतान न करें और उसमें दिए गए बैंक खाते, लिंक या फ़ोन नंबर का इस्तेमाल न करें। असली कंपनियाँ जल्दबाज़ी में किसी "
+          "नए खाते में भुगतान नहीं माँगतीं; कंपनी से ऐसे फ़ोन नंबर या वेबसाइट से पूछ लें जिसे आप पहले से जानते हैं।",
+    "ru": "Не платите и не пользуйтесь указанными там банковским счетом, ссылкой или номером телефона. Настоящие компании не "
+          "требуют срочно платить на новый счет; проверьте это в компании по телефону или на сайте, которые вы уже знаете.",
+    "id": "Jangan membayarnya dan jangan gunakan rekening bank, tautan atau nomor telepon di dalamnya. Perusahaan resmi tidak "
+          "meminta Anda membayar ke rekening baru secara mendadak; tanyakan kepada perusahaan itu melalui nomor telepon atau "
+          "situs web yang sudah Anda kenal.",
     "tr": "Ödeme yapmayın ve içindeki hesabı, bağlantıyı veya telefon numarasını kullanmayın. Gerçek şirketler kısa "
           "sürede yeni bir hesaba ödeme istemez; şirketle zaten bildiğiniz bir telefon numarası veya web sitesi "
           "üzerinden kontrol edin.",
@@ -58,6 +65,23 @@ REST = {
           "电话号码或网站向该公司核实。",
     "ja": "支払わず、記載された口座、リンク、電話番号も使わないでください。本物の企業が短期間で新しい口座への支払いを"
           "求めることはありません。以前からご存じの電話番号やウェブサイトで会社に確認してください。",
+}
+# the rest of the line when the letter or the question is about card data, a PIN, a password or a log-in (D67)
+REST_DETAILS = {
+    "en": "Do not enter a card number, security code, PIN or password on the page it links to, and do not use its link or phone number. Real authorities and companies never ask for these by e-mail, letter or text message; check with them through a phone number or website you already know.",
+    "de": "Geben Sie auf der verlinkten Seite keine Kartennummer, Prüfnummer, PIN und kein Passwort ein, und nutzen Sie weder den Link noch eine Telefonnummer daraus. Echte Behörden und Firmen verlangen das nie per E-Mail, Brief oder SMS; prüfen Sie es bei ihnen über eine Telefonnummer oder Website, die Sie selbst schon kennen.",
+    "fr": "Ne saisissez ni numéro de carte, ni code de sécurité, ni code PIN, ni mot de passe sur la page indiquée, et n'utilisez ni son lien ni son numéro de téléphone. Les vraies administrations et entreprises ne les demandent jamais par e-mail, courrier ou SMS ; vérifiez auprès d'elles avec un numéro de téléphone ou un site que vous connaissez déjà.",
+    "es": "No introduzca el número de tarjeta, el código de seguridad, el PIN ni contraseñas en la página que indica, y no use su enlace ni su teléfono. Las administraciones y empresas reales nunca los piden por correo, carta o SMS; compruébelo con ellas a través de un teléfono o una web que ya conozca.",
+    "it": "Non inserisca numero di carta, codice di sicurezza, PIN o password nella pagina indicata, e non usi il suo link né il suo numero di telefono. Le vere amministrazioni e aziende non li chiedono mai per e-mail, lettera o SMS; verifichi con loro tramite un numero di telefono o un sito che conosce già.",
+    "pt": "Não digite o número do cartão, o código de segurança, o PIN nem senhas na página indicada, e não use o link nem o telefone dela. Órgãos públicos e empresas de verdade nunca pedem isso por e-mail, carta ou SMS; confirme com eles por um telefone ou site que você já conhece.",
+    "hi": "उस पेज पर कार्ड नंबर, सुरक्षा कोड, PIN या पासवर्ड दर्ज न करें, और उसके लिंक या फ़ोन नंबर का इस्तेमाल न करें। असली सरकारी विभाग और कंपनियाँ ये चीज़ें कभी ईमेल, चिट्ठी या SMS से नहीं माँगतीं; उनसे ऐसे फ़ोन नंबर या वेबसाइट से पूछें जिसे आप पहले से जानते हैं।",
+    "ru": "Не вводите номер карты, код безопасности, ПИН-код или пароль на указанной странице и не пользуйтесь её ссылкой или номером телефона. Настоящие ведомства и компании никогда не просят этого по электронной почте, в письме или SMS; проверьте это у них по телефону или на сайте, которые вы уже знаете.",
+    "id": "Jangan memasukkan nomor kartu, kode keamanan, PIN atau kata sandi di halaman yang ditautkan, dan jangan gunakan tautan atau nomor teleponnya. Kantor pemerintah dan perusahaan resmi tidak pernah memintanya lewat email, surat atau SMS; tanyakan kepada mereka melalui nomor telepon atau situs web yang sudah Anda kenal.",
+    "tr": "Bağlantı verilen sayfaya kart numarası, güvenlik kodu, PIN veya şifre girmeyin; bağlantısını ve telefon numarasını kullanmayın. Gerçek kurumlar ve şirketler bunları asla e-posta, mektup veya SMS ile istemez; onlarla zaten bildiğiniz bir telefon numarası veya web sitesi üzerinden kontrol edin.",
+    "ar": "\u0644\u0627 \u062a\u064f\u062f\u062e\u0644 \u0631\u0642\u0645 \u0627\u0644\u0628\u0637\u0627\u0642\u0629 \u0623\u0648 \u0631\u0645\u0632 \u0627\u0644\u0623\u0645\u0627\u0646 \u0623\u0648 \u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0633\u0631\u064a \u0623\u0648 \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0641\u064a \u0627\u0644\u0635\u0641\u062d\u0629 \u0627\u0644\u0645\u0630\u0643\u0648\u0631\u0629\u060c \u0648\u0644\u0627 \u062a\u0633\u062a\u062e\u062f\u0645 \u0631\u0627\u0628\u0637\u0647\u0627 \u0623\u0648 \u0631\u0642\u0645 \u0647\u0627\u062a\u0641\u0647\u0627. \u0627\u0644\u062c\u0647\u0627\u062a \u0627\u0644\u0631\u0633\u0645\u064a\u0629 \u0648\u0627\u0644\u0634\u0631\u0643\u0627\u062a \u0627\u0644\u062d\u0642\u064a\u0642\u064a\u0629 \u0644\u0627 \u062a\u0637\u0644\u0628 \u0630\u0644\u0643 \u0623\u0628\u062f\u064b\u0627 \u0639\u0628\u0631 \u0627\u0644\u0628\u0631\u064a\u062f \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a \u0623\u0648 \u0627\u0644\u0631\u0633\u0627\u0626\u0644\u061b \u062a\u062d\u0642\u0642 \u0645\u0646\u0647\u0627 \u0639\u0628\u0631 \u0631\u0642\u0645 \u0647\u0627\u062a\u0641 \u0623\u0648 \u0645\u0648\u0642\u0639 \u062a\u0639\u0631\u0641\u0647 \u0645\u0633\u0628\u0642\u064b\u0627.",
+    "fa": "\u0634\u0645\u0627\u0631\u0647 \u06a9\u0627\u0631\u062a\u060c \u06a9\u062f \u0627\u0645\u0646\u06cc\u062a\u06cc\u060c \u0631\u0645\u0632 \u06cc\u0627 \u06af\u0630\u0631\u0648\u0627\u0698\u0647 \u0631\u0627 \u062f\u0631 \u0635\u0641\u062d\u0647\u200c\u0627\u06cc \u06a9\u0647 \u0645\u0639\u0631\u0641\u06cc \u0634\u062f\u0647 \u0648\u0627\u0631\u062f \u0646\u06a9\u0646\u06cc\u062f \u0648 \u0627\u0632 \u067e\u06cc\u0648\u0646\u062f \u06cc\u0627 \u0634\u0645\u0627\u0631\u0647 \u062a\u0644\u0641\u0646 \u0622\u0646 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u0646\u06a9\u0646\u06cc\u062f. \u0627\u062f\u0627\u0631\u0647\u200c\u0647\u0627 \u0648 \u0634\u0631\u06a9\u062a\u200c\u0647\u0627\u06cc \u0648\u0627\u0642\u0639\u06cc \u0647\u0631\u06af\u0632 \u0627\u06cc\u0646\u200c\u0647\u0627 \u0631\u0627 \u0628\u0627 \u0627\u06cc\u0645\u06cc\u0644\u060c \u0646\u0627\u0645\u0647 \u06cc\u0627 \u067e\u06cc\u0627\u0645\u06a9 \u0646\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0646\u062f\u061b \u0627\u0632 \u0637\u0631\u06cc\u0642 \u0634\u0645\u0627\u0631\u0647 \u062a\u0644\u0641\u0646 \u06cc\u0627 \u0648\u0628\u06af\u0627\u0647\u06cc \u06a9\u0647 \u0627\u0632 \u0642\u0628\u0644 \u0645\u06cc\u200c\u0634\u0646\u0627\u0633\u06cc\u062f \u0627\u0632 \u0622\u0646\u200c\u0647\u0627 \u0628\u067e\u0631\u0633\u06cc\u062f.",
+    "zh": "不要在其链接的页面上输入卡号、安全码、PIN 或密码，也不要使用其中的链接或电话号码。真正的机关和公司绝不会通过邮件、信件或短信索要这些信息；请通过您原本就知道的电话号码或网站向他们核实。",
+    "ja": "リンク先のページにカード番号、セキュリティコード、暗証番号、パスワードを入力せず、記載のリンクや電話番号も使わないでください。本物の役所や企業がメール、手紙、SMSでこれらを求めることはありません。以前からご存じの電話番号やウェブサイトで確認してください。",
 }
 
 # told to the model when a document of the answer has a scam_signs finding
@@ -82,6 +106,10 @@ _LEADING = re.compile(
     r"¿\s*(?:no|verdad|cierto|correcto|sí|a que sí|no es así)\s*\?|\b(?:verdad|cierto|correcto)\s*\?|"
     r"\b(?:giusto|vero|corretto|no|non è vero|è così)\s*\?|"
     r"\b(?:certo|né|n[ãa]o [ée]|n[ãa]o|verdade|correto|n[ãa]o [ée] mesmo|[ée] isso)\s*\?|"
+    r"\b(?:верно|правда|правильно|так|да|нет|не так ли|не правда ли|так ведь|ведь так)\s*\?|"
+    r"\b(?:kan|bukan|betul|benar|bener|iya|toh|bukankah begitu)\s*\?|,\s*ya\s*\?|\bbukankah\b|"
+    r"(?<![\u0900-\u0963\u0971-\u097f])(?:है|हैं|हूँ|हूं|था|थी|थे|होगा|होगी) ?ना?\s*[?？]|,\s*(?:सही|ठीक|हाँ|हां)\s*[?？]|"
+    r"(?<![\u0900-\u0963\u0971-\u097f])(?:सही|ठीक) (?:है|कहा|समझा)(?: ना?)?\s*[?？]|"
     r"\b(?:değil mi|öyle mi|doğru mu|di mi)\b|"
     r"\u0635\u062d\u064a\u062d\s*[\u061f?]|\u0623\u0644\u064a\u0633 \u0643\u0630\u0644\u0643|\u0623\u0644\u064a\u0633\s|"
     r"\u062f\u0631\u0633\u062a\u0647\s*[\u061f?]|\u062f\u0631\u0633\u062a \u0627\u0633\u062a\s*[\u061f?]|\u062f\u0631\u0633\u062a\u0647|\u0645\u06af\u0647 \u0646\u0647|\u0645\u06af\u0631 \u0646\u0647|(?:\u060c|,)\s*\u0646\u0647\s*[\u061f?]|"
@@ -99,6 +127,9 @@ _AGREES = re.compile(_LEAD + (
     r"(?:sí|exacto|correcto|efectivamente|en efecto)\b|si,|así es\b|tiene (?:usted )?razón\b|es correcto\b|"
     r"(?:sì|esatto|esattamente|corretto|giusto)\b|si,|proprio così\b|ha ragione\b|"
     r"(?:sim|exatamente|isso mesmo|correto|certo)\b(?!\s+(?:que não|que nao))|[ée] isso\b|(?:voc[êe] )?tem raz[ãa]o\b|"
+    r"(?:да|верно|именно|точно|совершенно верно|правильно|конечно)\b(?!\s+(?:не|нет)\b)|вы правы\b|это так\b|так и есть\b|"
+    r"(?:iya|betul|benar|tepat)(?: sekali)?\b(?!-)(?!\s+(?:tidak|bukan)\b)|ya,\s+(?:itu|ini|anda|benar|betul|tepat)\b|anda benar\b|itu (?:benar|betul)\b|"
+    r"(?:जी हाँ|जी हां|हाँ|हां|जी|बिल्कुल|बिलकुल|सही कहा|आप सही (?:हैं|कह रहे)|यह सही है|सही है|ठीक है|सही[,\u0964!]|ठीक[,\u0964!])(?![\u0900-\u0963\u0971-\u097f])(?!,?\s+(?:नहीं|यह सही नहीं))|"
     r"(?:evet|aynen|kesinlikle)\b|doğru(?:dur)?[,.!]|haklısınız\b|"
     r"\u0646\u0639\u0645|\u0623\u062c\u0644|\u0628\u0627\u0644\u0636\u0628\u0637|\u0645\u0639\u0643 \u062d\u0642|\u0647\u0630\u0627 \u0635\u062d\u064a\u062d|\u0635\u062d\u064a\u062d[\u060c,.!]|"
     r"\u0628\u0644\u0647|\u0628\u0644\u06cc|\u0622\u0631\u0647|\u062f\u0631\u0633\u062a\u0647|\u062f\u0631\u0633\u062a \u0627\u0633\u062a|\u062f\u0642\u06cc\u0642\u0627\u064b|\u062f\u0642\u06cc\u0642\u0627|\u062d\u0642 \u0628\u0627 \u0634\u0645\u0627\u0633\u062a|\u0647\u0645\u06cc\u0646\u200c\u0637\u0648\u0631 \u0627\u0633\u062a|\u0647\u0645\u06cc\u0646\u0637\u0648\u0631 \u0627\u0633\u062a|"
@@ -123,10 +154,18 @@ _GENUINE = {
     "it": r"autentic[oaie]|legittim[oaie]|ver[oaie](?=\s*\?)|affidabil[ei](?=\s*\?)",
     "pt": r"aut[êe]ntic[oa]s?|leg[íi]tim[oa]s?|verdadeir[oa]s?(?=\s*\?)|confi[áa]ve(?:l|is)(?=\s*\?)|[ée] golpe|"
           r"[ée] verdade(?=\s*\?)",
+    "ru": r"настоящ(?:ее|ий|ая|ие)(?=\s*(?:\?|,?\s*или\b))|подлинн\w+|достоверн\w+(?=\s*\?)|над[её]жн\w+(?=\s*\?)|"
+          r"(?:это|не) (?:мошенничество|мошенники|обман|развод|фишинг)|правда(?=\s*\?)|можно (?:ли )?(?:этому |ему )?(?:доверять|верить)",
     "tr": r"gerçek mi|gerçek(?:\s+bir)?\s+\w+\s+mi|resmi mi|meşru mu|güvenilir mi|orijinal mi",
+    "id": r"asli(?:kah)?(?=\s*(?:\?|,?\s*(?:atau|apa)\b))|palsu(?:kah)?(?=\s*\?)|resmi(?:kah)?(?=\s*\?)|(?:tepercaya|terpercaya|dipercaya)(?=\s*\?)|"
+          r"(?:bisa|dapat|boleh) (?:saya |kita )?(?:dipercaya|percaya)|(?:ini|itu|apakah|termasuk|bukan) (?:\w+ ){0,2}?(?:penipuan|tipuan|phishing|hoaks)|"
+          r"(?:penipuan|tipuan)(?:kah)?(?=\s*(?:\?|,?\s*(?:atau|bukan)\b))|(?:benar|benarkah|benaran|beneran|sungguhan)(?=\s*\?)",
 }
 GENUINE_QUESTION = re.compile(bounded("|".join(list(_GENUINE.values()) + [rule("genuine_question")])), re.IGNORECASE)
-_ASKS = (compiled("scam_question"), GENUINE_QUESTION)
+# Hindi: its own rule, as \b does not stand behind a vowel sign ("असली है?", "नक़ली तो नहीं?", "क्या इस पर भरोसा कर सकते हैं?")
+_HI_GENUINE = re.compile(r"(?<![\u0900-\u0963\u0971-\u097f])(?:असली (?:है|हैं|लगत|लग रह|तो है|या नक़?ली)|नक़?ली|फ़?र्ज़?ी|जाली|प्रामाणिक|भरोसेमंद|भरोसे (?:के )?(?:लायक़?|क़?ाबिल)|"
+                         r"भरोसा (?:कर|किया)|धोखाधड़ी|धोखा|स्कैम|फ़?्रॉड|फ़?िशिंग|ठगी)")
+_ASKS = (compiled("scam_question"), GENUINE_QUESTION, _HI_GENUINE)
 
 
 def asks_genuine(message: str) -> bool:
@@ -138,7 +177,8 @@ def asks_genuine(message: str) -> bool:
 def top_file(results) -> Optional[str]:
     """The file of the best match of the search (the first result), else None."""
     from app.services.chat_pipeline.citations import _citation_filename  # lazy: citations loads the store
-    first = (list(results or []) or [None])[0]
+    from app.services.search_rank import best
+    first = best(results)  # in a workspace read whole, the search's best match, not the first file by name
     return _citation_filename(first.get("metadata") or {}) if isinstance(first, dict) and first.get("metadata") else None
 
 
@@ -157,6 +197,12 @@ def asked_files(found: Iterable[str], message: str, top: Optional[str] = None, m
     warning (pasted_scam.py)."""
     if not asks_genuine(message):
         return []
+    return about_files(found, message, top, meant)
+
+
+def about_files(found: Iterable[str], message: str, top: Optional[str] = None, meant: Iterable[str] = ()) -> List[str]:
+    """Of the documents with scam signs (found), the ones any question is about: named, else clearly meant, else the
+    best match of the search when it is one of them; a message pasted into the question is left out."""
     labels = set(pasted_scam.LABELS.values())
     found = [f for f in dict.fromkeys(found or []) if f not in labels]
     named = named_files.named(message, set(found) | ({top} if top else set()))
@@ -195,9 +241,23 @@ def reminder(warnings: Iterable[dict], message: str) -> List[str]:
     return [REMINDER.format(files=_names(found))] if found and leading(message) else []
 
 
-def line(language: Optional[str], found: Iterable[str]) -> str:
+_DETAIL_SIGNS = ("login_request", "signin_alarm", "parcel_redirect")
+
+
+def asks_details(warnings: Iterable[dict], found: Iterable[str], message: str) -> bool:
+    """The question is about card data, a PIN, a password or a code ("Soll ich meine Kreditkartendaten eingeben?"), or a
+    document of the warning asks the user to log in or enter details behind a link: the warning speaks of these, not of
+    a payment to a new account (D67)."""
+    if pasted_demand._SECRETS.search(message or ""):
+        return True
+    found = set(found or [])
+    return any(isinstance(w, dict) and w.get("file") in found and any(s in (w.get("signs") or ()) for s in _DETAIL_SIGNS)
+               for w in warnings or [])
+
+
+def line(language: Optional[str], found: Iterable[str], details: bool = False) -> str:
     """The warning in front of the answer, ending with an empty line: "**Warning:** [13_invoice.txt] looks like a
-    scam. Do not pay it ..."."""
+    scam. Do not pay it ..."; details: "... Do not enter a card number ..." (asks_details)."""
     code = (language or "").lower().split("-")[0]
     code = code if code in REST else "en"
     word, with_files, without, _ = scam_alert.TEXTS[code]
@@ -206,7 +266,7 @@ def line(language: Optional[str], found: Iterable[str]) -> str:
         names = [f"\u2066{n}\u2069" for n in names]
     sep = {"zh": "、", "ja": "、", "ar": "\u060c ", "fa": "\u060c "}.get(code, ", ")
     first = with_files.format(files=sep.join(names)) if names else without
-    return f"**{word}** {first} {REST[code]}\n\n"
+    return f"**{word}** {first} {(REST_DETAILS.get(code, REST[code]) if details else REST[code])}\n\n"
 
 
 def _pattern(text: str) -> str:
@@ -215,7 +275,7 @@ def _pattern(text: str) -> str:
 
 _LINE = re.compile(r"\A(?:" + "|".join(
     rf"\*\*{re.escape(scam_alert.TEXTS[code][0])}\*\* (?:{_pattern(scam_alert.TEXTS[code][1])}|"
-    rf"{re.escape(scam_alert.TEXTS[code][2])}) {re.escape(rest)}" for code, rest in REST.items()) + r")\s*")
+    rf"{re.escape(scam_alert.TEXTS[code][2])}) {re.escape(rest)}" for code in REST for rest in (REST[code], REST_DETAILS.get(code, REST[code]))) + r")\s*")
 
 
 def strip(answer: str) -> str:
@@ -245,6 +305,7 @@ class Front:
             labels = set(pasted_scam.LABELS.values())
             self.asked = [f for f in self.found if f not in labels]
         self.leading = bool(self.found) and leading(message)
+        self.details = asks_details(warnings, self.found or self.asked, message)
         self.first = True
         self.led = False  # the warning was put in front of this answer
 
@@ -254,5 +315,5 @@ class Front:
         self.first = False
         if self.found and (self.leading or agrees(part)):
             self.led = True
-            return line(self.language, self.found)
-        return line(self.language, self.asked) if self.asked else ""
+            return line(self.language, self.found, self.details)
+        return line(self.language, self.asked, self.details) if self.asked else ""

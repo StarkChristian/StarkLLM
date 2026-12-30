@@ -12,7 +12,8 @@ Which letter a turn is about (prepare):
 * the letter added to this chat after its last answer, when the question points at it (this_document.py); sure;
 * files the question names by name (named_files.py);
 * a letter added to this chat after its last answer and a short question in any language, also one this_document.py
-  has no words for;
+  has no words for; from a client that names no upload (the phone apps), only one new document, or several with a
+  question that points at "it" (a question about a subject keeps every letter);
 * the one document the answer before used (its only source chip), for a question that points at it ("Is this letter
   real?"; sure) or continues it (follow_up.py).
 
@@ -114,8 +115,15 @@ def prepare(ct, previous: Callable[[], List[str]]) -> None:
         if this_document.names_other(message):
             return
         chat_obj = getattr(ct, "chat_obj", None)
+        listed = getattr(req, "fresh_document_ids", None)
         fresh = this_document.fresh_documents(ct.db, getattr(chat_obj, "id", None), req.workspace_id,
-                                              ct.current_user.id, getattr(req, "fresh_document_ids", None))
+                                              ct.current_user.id, listed)
+        # a client that names no upload (the phone apps): its new documents are the letter of the question only when
+        # that is clear, one new document or a question about "it". Several new documents and a question about a
+        # subject keep every letter: the scenario run (30 Dec 2026) asked for the notice period of the flat within ten
+        # minutes of adding twenty letters, and the answer was held to the newest five, without the lease.
+        if fresh and listed is None and len(fresh) > 1 and not this_document.points_at_one(message):
+            fresh = []
         if fresh:
             ct.focus_names = {name for name, _ in fresh}
             ct.focus_paths = [path for _, path in fresh]

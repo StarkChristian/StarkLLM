@@ -39,6 +39,11 @@ def note_call(payload: dict, data: dict) -> None:
                    "load_seconds": round((data.get("load_duration") or 0) / 1e9, 2), "prompt_tokens": data.get("prompt_eval_count")})
 
 
+def used_by_chats(model: str) -> bool:
+    """The model answers chats (a chat chose its window): not a picture or embedding model."""
+    return _name(model) in _smallest
+
+
 def last_chat_call() -> dict:
     return dict(_last_chat)
 
