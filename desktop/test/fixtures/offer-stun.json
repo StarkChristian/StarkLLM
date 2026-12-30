@@ -1,0 +1,429 @@
+{
+  "about": "The STUN list in the direct offer (POST /phone/v1/direct/offer, \"stun\"; docs/phone-away.md, \"Direct over UDP\") and the list a phone asks, in order. Written by desktop/phone-direct.js (udpStun); read by desktop/test/relay-stun.test.js and meant for the phone tests (Android UdpTest.kt, iOS UdpWireTests.swift).",
+  "rules": [
+    "Keep only entries that are objects with a host and a port; the port is a whole number 1-65535 (a number, not a string), the host a string of 1-253 characters a-z, 0-9, '.' and '-' after lower-casing (a name or a literal IPv4; no IPv6, no port inside, no brackets).",
+    "Of the valid entries keep the first 3, in the offered order.",
+    "Then add the built-in list (builtIn below), and drop any entry already in the list (same lower-case host and port).",
+    "No name is resolved in this step. Each name is looked up right before it is asked; an address that is not public (peerAllowed) or does not resolve counts as a server that did not answer, and the next one is tried.",
+    "Tries: 2, 0.7 s apart, for every server but the last; 3 for the last; never past the caller's deadline."
+  ],
+  "builtIn": [
+    {
+      "host": "stun.cloudflare.com",
+      "port": 3478
+    }
+  ],
+  "cases": [
+    {
+      "name": "no stun field (an older PC)",
+      "offer": {
+        "udp": true
+      },
+      "use": [
+        {
+          "host": "stun.cloudflare.com",
+          "port": 3478
+        }
+      ]
+    },
+    {
+      "name": "the relay's own server, then Cloudflare (the PC's list)",
+      "offer": {
+        "udp": true,
+        "stun": [
+          {
+            "host": "relay.starkllm.com",
+            "port": 3478
+          },
+          {
+            "host": "stun.cloudflare.com",
+            "port": 3478
+          }
+        ]
+      },
+      "use": [
+        {
+          "host": "relay.starkllm.com",
+          "port": 3478
+        },
+        {
+          "host": "stun.cloudflare.com",
+          "port": 3478
+        }
+      ]
+    },
+    {
+      "name": "only Cloudflare (a relay without its own server)",
+      "offer": {
+        "udp": true,
+        "stun": [
+          {
+            "host": "stun.cloudflare.com",
+            "port": 3478
+          }
+        ]
+      },
+      "use": [
+        {
+          "host": "stun.cloudflare.com",
+          "port": 3478
+        }
+      ]
+    },
+    {
+      "name": "more than 3 valid entries: the first 3",
+      "offer": {
+        "udp": true,
+        "stun": [
+          {
+            "host": "a.example",
+            "port": 1
+          },
+          {
+            "host": "b.example",
+            "port": 2
+          },
+          {
+            "host": "c.example",
+            "port": 3
+          },
+          {
+            "host": "d.example",
+            "port": 4
+          }
+        ]
+      },
+      "use": [
+        {
+          "host": "a.example",
+          "port": 1
+        },
+        {
+          "host": "b.example",
+          "port": 2
+        },
+        {
+          "host": "c.example",
+          "port": 3
+        },
+        {
+          "host": "stun.cloudflare.com",
+          "port": 3478
+        }
+      ]
+    },
+    {
+      "name": "bad ports are dropped",
+      "offer": {
+        "udp": true,
+        "stun": [
+          {
+            "host": "a.example",
+            "port": 0
+          },
+          {
+            "host": "b.example",
+            "port": 65536
+          },
+          {
+            "host": "c.example",
+            "port": "3478"
+          },
+          {
+            "host": "d.example",
+            "port": 3478.5
+          },
+          {
+            "host": "e.example",
+            "port": -1
+          },
+          {
+            "host": "f.example"
+          },
+          {
+            "host": "g.example",
+            "port": 65535
+          }
+        ]
+      },
+      "use": [
+        {
+          "host": "g.example",
+          "port": 65535
+        },
+        {
+          "host": "stun.cloudflare.com",
+          "port": 3478
+        }
+      ]
+    },
+    {
+      "name": "bad hosts are dropped",
+      "offer": {
+        "udp": true,
+        "stun": [
+          {
+            "host": "",
+            "port": 3478
+          },
+          {
+            "host": "exa mple.org",
+            "port": 3478
+          },
+          {
+            "host": "relay.starkllm.com:3478",
+            "port": 3478
+          },
+          {
+            "host": "[::1]",
+            "port": 3478
+          },
+          {
+            "host": "2001:db8::1",
+            "port": 3478
+          },
+          {
+            "host": "ex_ample.org",
+            "port": 3478
+          },
+          {
+            "host": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "port": 3478
+          },
+          {
+            "host": 7,
+            "port": 3478
+          },
+          {
+            "port": 3478
+          },
+          "stun.example:3478",
+          null,
+          [
+            "x",
+            1
+          ]
+        ]
+      },
+      "use": [
+        {
+          "host": "stun.cloudflare.com",
+          "port": 3478
+        }
+      ]
+    },
+    {
+      "name": "invalid entries do not count towards the 3",
+      "offer": {
+        "udp": true,
+        "stun": [
+          {
+            "host": "",
+            "port": 1
+          },
+          {
+            "host": "a.example",
+            "port": 1
+          },
+          {
+            "host": "bad host",
+            "port": 2
+          },
+          {
+            "host": "b.example",
+            "port": 2
+          },
+          {
+            "host": "c.example",
+            "port": 3
+          },
+          {
+            "host": "d.example",
+            "port": 4
+          }
+        ]
+      },
+      "use": [
+        {
+          "host": "a.example",
+          "port": 1
+        },
+        {
+          "host": "b.example",
+          "port": 2
+        },
+        {
+          "host": "c.example",
+          "port": 3
+        },
+        {
+          "host": "stun.cloudflare.com",
+          "port": 3478
+        }
+      ]
+    },
+    {
+      "name": "a name in capitals is compared and used in lower case",
+      "offer": {
+        "udp": true,
+        "stun": [
+          {
+            "host": "Relay.StarkLLM.com",
+            "port": 3478
+          },
+          {
+            "host": "STUN.cloudflare.com",
+            "port": 3478
+          }
+        ]
+      },
+      "use": [
+        {
+          "host": "relay.starkllm.com",
+          "port": 3478
+        },
+        {
+          "host": "stun.cloudflare.com",
+          "port": 3478
+        }
+      ]
+    },
+    {
+      "name": "the same entry twice counts once",
+      "offer": {
+        "udp": true,
+        "stun": [
+          {
+            "host": "relay.starkllm.com",
+            "port": 3478
+          },
+          {
+            "host": "relay.starkllm.com",
+            "port": 3478
+          },
+          {
+            "host": "stun.cloudflare.com",
+            "port": 3478
+          }
+        ]
+      },
+      "use": [
+        {
+          "host": "relay.starkllm.com",
+          "port": 3478
+        },
+        {
+          "host": "stun.cloudflare.com",
+          "port": 3478
+        }
+      ]
+    },
+    {
+      "name": "Cloudflare on another port is another server",
+      "offer": {
+        "udp": true,
+        "stun": [
+          {
+            "host": "stun.cloudflare.com",
+            "port": 19302
+          }
+        ]
+      },
+      "use": [
+        {
+          "host": "stun.cloudflare.com",
+          "port": 19302
+        },
+        {
+          "host": "stun.cloudflare.com",
+          "port": 3478
+        }
+      ]
+    },
+    {
+      "name": "a literal IPv4 passes this step; a private one is skipped later, when it is tried (peerAllowed)",
+      "offer": {
+        "udp": true,
+        "stun": [
+          {
+            "host": "192.168.1.5",
+            "port": 3478
+          },
+          {
+            "host": "198.51.100.20",
+            "port": 3478
+          }
+        ]
+      },
+      "use": [
+        {
+          "host": "192.168.1.5",
+          "port": 3478
+        },
+        {
+          "host": "198.51.100.20",
+          "port": 3478
+        },
+        {
+          "host": "stun.cloudflare.com",
+          "port": 3478
+        }
+      ]
+    },
+    {
+      "name": "stun is not a list",
+      "offer": {
+        "udp": true,
+        "stun": "relay.starkllm.com:3478"
+      },
+      "use": [
+        {
+          "host": "stun.cloudflare.com",
+          "port": 3478
+        }
+      ]
+    },
+    {
+      "name": "stun is an object",
+      "offer": {
+        "udp": true,
+        "stun": {
+          "host": "relay.starkllm.com",
+          "port": 3478
+        }
+      },
+      "use": [
+        {
+          "host": "stun.cloudflare.com",
+          "port": 3478
+        }
+      ]
+    },
+    {
+      "name": "stun is null",
+      "offer": {
+        "udp": true,
+        "stun": null
+      },
+      "use": [
+        {
+          "host": "stun.cloudflare.com",
+          "port": 3478
+        }
+      ]
+    },
+    {
+      "name": "an empty list",
+      "offer": {
+        "udp": true,
+        "stun": []
+      },
+      "use": [
+        {
+          "host": "stun.cloudflare.com",
+          "port": 3478
+        }
+      ]
+    }
+  ]
+}

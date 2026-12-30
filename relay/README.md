@@ -9,3 +9,5 @@ The relay for phones away from home: it passes encrypted bytes between a paired 
 - `deploy/`: the kit for a rented server in the EU (one install script; sandboxed systemd service, Caddy with no access
   log, firewall, health check, update with the way back, a short journal). The owner's steps: `deploy/OWNER-STEPS.md`;
   `deploy.test.js` checks the kit.
+- `lab/nat/run.sh`: the NAT lab (simulated routers in Docker; five containers at once, so it runs as the GitHub workflow
+  `nat-lab.yml`, started by hand); `lab/real/`: the kit for checks on real networks.
