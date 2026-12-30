@@ -27,6 +27,26 @@ def test_all():
         assert check.json_gaps(root / "i18n") == [("i18n/pt.json", "lacks Attachment of {name}")]
         write(root / "i18n" / "pt.json", json.dumps({"E-mail": "E-mail", "Attachment of {name}": "Anexo de {name}"}))
         assert check.json_gaps(root / "i18n") == []
+        # feature parts: a language missing a key or a file, a part language without a shared file, a key kept twice
+        assert check.part_gaps(root / "i18n") == []
+        write(root / "i18n" / "parts" / "voice" / "de.json", json.dumps({"Talk": "Sprechen", "Stop": "Stopp"}))
+        write(root / "i18n" / "parts" / "voice" / "pt.json", json.dumps({"Talk": "Falar"}))
+        assert check.part_gaps(root / "i18n") == [("i18n/parts/voice/pt.json", "lacks Stop")]
+        write(root / "i18n" / "parts" / "voice" / "pt.json", json.dumps({"Talk": "Falar", "Stop": "Parar"}))
+        write(root / "i18n" / "parts" / "scan" / "de.json", json.dumps({"Scan": "Scannen", "E-mail": "E-Mail"}))
+        write(root / "i18n" / "parts" / "scan" / "xx.json", json.dumps({"Scan": "?", "E-mail": "?"}))
+        write(root / "i18n" / "parts" / "zoom" / "de.json", json.dumps({"Talk": "Reden"}))
+        write(root / "i18n" / "parts" / "zoom" / "pt.json", json.dumps({"Talk": "Falar"}))
+        assert check.part_gaps(root / "i18n") == [
+            ("i18n/parts/scan/pt.json", "lacks E-mail"), ("i18n/parts/scan/pt.json", "lacks Scan"),
+            ("i18n/parts/scan/xx.json", "language without i18n/xx.json"),
+            ("i18n/parts/scan", "also in the shared files: E-mail"),
+            ("i18n/parts/zoom", "also in i18n/parts/voice: Talk"),
+        ]
+        for name in ("scan", "zoom"):
+            for f in (root / "i18n" / "parts" / name).iterdir():
+                f.unlink()
+        assert check.part_gaps(root / "i18n") == []
         # one file, every language per entry
         write(root / "mac.json", json.dumps({"Tray": {"en": "Menu bar", "de": "Menüleiste"}}))
         assert check.per_text_gaps(root / "mac.json", ["en", "de", "pt"]) == [("mac.json", "lacks Tray [pt]")]

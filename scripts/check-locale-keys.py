@@ -4,6 +4,9 @@ English is the key in the JSON files (frontend/src/i18n, desktop/locales), so th
 English has there are all keys any language has. A text that only one language lacks is shown in English to its users
 (a mail-import text was missing in Portuguese this way). This fails when
 - a file of frontend/src/i18n/<code>.json or desktop/locales/<code>.json lacks a key another of them has;
+- a feature part, <folder>/parts/<feature>/<code>.json, lacks a key another language of that part has, a language of the
+  folder has no file in the part, or a part has a language the folder has not;
+- a key is in a part and also in the shared files or in another part (two translations of one text);
 - an entry of frontend/src/i18n/mac/texts.json or desktop/locales-mac.json lacks one of the UI languages;
 - an Android values-<code>[-sw600dp]/strings.xml lacks a text of values[-sw600dp]/strings.xml (not app_name and not
   translatable="false");
@@ -29,6 +32,34 @@ def json_gaps(folder):
     english = set().union(*(set(d) for d in files.values())) if files else set()
     return [(f"{folder.relative_to(ROOT).as_posix()}/{code}.json", f"lacks {key}")
             for code, texts in files.items() for key in sorted(english - set(texts))]
+
+
+def part_gaps(folder):
+    """[(file, what)] for the feature parts of a folder (<folder>/parts/<feature>/<code>.json; frontend/src/i18n/parts.js,
+    desktop/i18n.js): each part has every language of the folder with the same keys, and no key is kept twice."""
+    parts_dir = folder / "parts"
+    if not parts_dir.is_dir():
+        return []
+    shared = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.json"))}
+    shared_keys = set().union(*(set(d) for d in shared.values())) if shared else set()
+    gaps, owner = [], {}
+    for part in sorted(p for p in parts_dir.iterdir() if p.is_dir()):
+        rel = part.relative_to(ROOT).as_posix()
+        files = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(part.glob("*.json"))}
+        keys = set().union(*(set(d) for d in files.values())) if files else set()
+        for code in sorted(set(shared) | set(files)):
+            if code not in shared:
+                gaps.append((f"{rel}/{code}.json", f"language without {folder.relative_to(ROOT).as_posix()}/{code}.json"))
+                continue
+            gaps += [(f"{rel}/{code}.json", f"lacks {key}") for key in sorted(keys - set(files.get(code, {})))]
+        for key in sorted(keys):
+            if key in shared_keys:
+                gaps.append((rel, f"also in the shared files: {key}"))
+            elif key in owner:
+                gaps.append((rel, f"also in {owner[key]}: {key}"))
+            else:
+                owner[key] = rel
+    return gaps
 
 
 def per_text_gaps(path, languages):
@@ -89,7 +120,8 @@ def help_gaps(help_root):
 def all_gaps():
     i18n = ROOT / "frontend" / "src" / "i18n"
     languages = ["en"] + [p.stem for p in i18n.glob("*.json")]
-    return (json_gaps(i18n) + json_gaps(ROOT / "desktop" / "locales")
+    desktop = ROOT / "desktop" / "locales"
+    return (json_gaps(i18n) + json_gaps(desktop) + part_gaps(i18n) + part_gaps(desktop)
             + per_text_gaps(i18n / "mac" / "texts.json", languages)
             + per_text_gaps(ROOT / "desktop" / "locales-mac.json", languages)
             + android_gaps(ANDROID_RES) + help_gaps(ROOT / "frontend" / "help"))
