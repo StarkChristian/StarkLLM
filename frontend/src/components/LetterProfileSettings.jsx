@@ -27,7 +27,7 @@ export default function LetterProfileSettings({ token }) {
         const res = await fetch('/api/v1/letters/profile', { headers });
         if (!res.ok) throw new Error(String(res.status));
         setProfile(await res.json());
-      } catch (_) {
+      } catch {
         toast.error(t('Your details for letters could not be loaded.'));
         setProfile({});
       }
@@ -46,7 +46,7 @@ export default function LetterProfileSettings({ token }) {
       if (!res.ok) throw new Error(String(res.status));
       setProfile(await res.json());
       setSaved(true);
-    } catch (_) {
+    } catch {
       toast.error(t('Your details for letters could not be saved.'));
     } finally {
       setSaving(false);
@@ -76,7 +76,7 @@ export default function LetterProfileSettings({ token }) {
             />
           </div>
         ))}
-        <p className={styles.hint}><Lock size={12} /> {t('Stored only on this PC, and encrypted when protection is on (Settings, Protection). StarkLLM never sends letters.')}</p>
+        <p className={styles.hint}><Lock size={12} /> {t('Stored only on this computer, and encrypted when protection is on (Settings, Protection). StarkLLM never sends letters.')}</p>
         <button type="submit" className="btn-primary" disabled={saving}>
           {saving ? <Loader size={14} className="spinner" /> : saved ? <CheckCircle size={14} /> : <Save size={14} />}
           {' '}{saved ? t('Saved') : t('Save')}

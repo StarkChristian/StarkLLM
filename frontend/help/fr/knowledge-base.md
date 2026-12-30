@@ -1,10 +1,10 @@
 ---
 title: Base de connaissances
-summary: Laissez StarkLLM lire des dossiers entiers de documents sur ce PC, gardez-les consultables et utilisez-les dans vos réponses.
+summary: Laissez StarkLLM lire des dossiers entiers de documents sur cet ordinateur, gardez-les consultables et utilisez-les dans vos réponses.
 keywords: base de connaissances, dossier, dossiers, index, indexation, synchronisation, documents, fichiers, chercher dans mes fichiers, ajouter un dossier, types de fichiers, kb
 ---
 
-La Base de connaissances est un ensemble de dossiers sur ce PC que StarkLLM lit et garde consultables. Lorsque vous l'activez dans la conversation, les réponses peuvent s'appuyer sur le contenu de ces documents.
+La Base de connaissances est un ensemble de dossiers sur cet ordinateur que StarkLLM lit et garde consultables. Lorsque vous l'activez dans la conversation, les réponses peuvent s'appuyer sur le contenu de ces documents.
 
 ## Ajouter et gérer des dossiers {#kb}
 

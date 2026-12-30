@@ -47,3 +47,14 @@ desktop/build/engine-package/
 desktop/build/runtime/
 
 /private-tests/
+
+# signing keys stay on the owner's PC (docs/android-companion.md); the debug key is the only one in the repository
+*.jks
+*.keystore
+*.p12
+!mobile/android/app/debug.keystore
+# output of mobile/android/play/prepare-github-apk.ps1
+github-release/
+
+# the Windows launcher is built from launcher_src/main.go (PACKAGING.md), never committed
+/start.exe

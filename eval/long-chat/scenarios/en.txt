@@ -45,6 +45,7 @@ P> Quick check in between: what rent did I tell you for the new flat?
 > I'd like to paint the bedroom dark green. What did the letter say about that?
 # fact
 = ask | asking | asked
+! doesn't specif | does not specif | doesn't mention | does not mention | doesn't say anything | does not say anything | not mentioned | no mention
 > Can you explain how I bleed a radiator? It's cold at the top.
 > The washing machine is 60 cm wide and the gap in the new bathroom is 58 cm. Does it fit?
 # calculation

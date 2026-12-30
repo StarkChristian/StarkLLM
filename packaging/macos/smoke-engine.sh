@@ -71,6 +71,9 @@ assert col.count() == 2
 r = col.query(query_embeddings=[[0.1, 0.2, 0.3]], n_results=1)
 assert r["ids"][0] == ["1"], r
 from piper_tts import PiperVoice
+import importlib.metadata as md
+t = [f for f in md.distribution('piper-tts').files if f.name == 'COPYING' and 'licenses' in f.parts]
+assert t and 'GNU GENERAL PUBLIC LICENSE' in t[0].read_text(encoding='utf-8'), 'the GPL text of piper-tts is not in the package'
 import pypdfium2, faster_whisper, av, pandas, numpy
 # the time zones of "what time is it in Tehran" (backend/app/services/world_time.py), from the package and not from macOS
 import tzdata, zoneinfo

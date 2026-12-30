@@ -127,22 +127,31 @@ def weak_here(configured: str) -> Optional[dict]:
 TEXTS = {
     "en": ("Please note: the picture model {model} can describe a photo, but it can hardly read writing. Do not rely on "
            "names, dates or amounts in this answer. To have letters read, please install {better} in the Model Hub; "
-           "StarkLLM recommends it for this PC."),
+           "StarkLLM recommends it for this computer."),
     "de": ("Bitte beachten Sie: Das Bildmodell {model} kann ein Foto beschreiben, aber Schrift kann es kaum lesen. "
            "Verlassen Sie sich nicht auf Namen, Daten oder Beträge in dieser Antwort. Damit Briefe gelesen werden, "
-           "installieren Sie bitte {better} im Model Hub; StarkLLM empfiehlt es für diesen PC."),
+           "installieren Sie bitte {better} im Model Hub; StarkLLM empfiehlt es für diesen Computer."),
     "fr": ("À noter : le modèle d'images {model} peut décrire une photo, mais il ne sait presque pas lire l'écriture. "
            "Ne vous fiez pas aux noms, aux dates ni aux montants de cette réponse. Pour faire lire des lettres, "
-           "veuillez installer {better} dans le Model Hub ; StarkLLM le recommande pour ce PC."),
+           "veuillez installer {better} dans le Model Hub ; StarkLLM le recommande pour cet ordinateur."),
     "es": ("Tenga en cuenta: el modelo de imágenes {model} puede describir una foto, pero apenas puede leer texto. No "
            "se fíe de los nombres, las fechas ni los importes de esta respuesta. Para que se lean cartas, instale "
-           "{better} en el Model Hub; StarkLLM lo recomienda para este PC."),
+           "{better} en el Model Hub; StarkLLM lo recomienda para este ordenador."),
     "it": ("Attenzione: il modello per immagini {model} può descrivere una foto, ma non riesce quasi a leggere il "
            "testo. Non si affidi a nomi, date o importi di questa risposta. Per far leggere le lettere, installi "
-           "{better} nel Model Hub; StarkLLM lo consiglia per questo PC."),
+           "{better} nel Model Hub; StarkLLM lo consiglia per questo computer."),
     "pt": ("Atenção: o modelo de imagens {model} consegue descrever uma foto, mas quase não consegue ler texto. Não "
            "confie nos nomes, datas e valores desta resposta. Para que cartas sejam lidas, instale o {better} no "
-           "Model Hub; o StarkLLM o recomenda para este PC."),
+           "Model Hub; o StarkLLM o recomenda para este computador."),
+    "ru": ("Внимание: модель для изображений {model} может описать фото, но почти не умеет читать текст. Не "
+           "полагайтесь на имена, даты и суммы в этом ответе. Чтобы читать письма, установите {better} в разделе "
+           "«Каталог моделей»; StarkLLM рекомендует эту модель для этого компьютера."),
+    "hi": ("ध्यान दें: इमेज मॉडल {model} फ़ोटो का वर्णन कर सकता है, लेकिन लिखा हुआ टेक्स्ट लगभग नहीं पढ़ पाता। इस जवाब "
+           "में दिए गए नामों, तारीख़ों और राशियों पर भरोसा न करें। पत्र पढ़ने के लिए “मॉडल हब” में {better} इंस्टॉल करें; "
+           "StarkLLM इस कंप्यूटर के लिए यही मॉडल सुझाता है।"),
+    "id": ("Mohon perhatikan: model gambar {model} dapat mendeskripsikan foto, tetapi hampir tidak dapat membaca tulisan. "
+           "Jangan mengandalkan nama, tanggal, atau jumlah dalam jawaban ini. Agar surat dapat dibaca, instal {better} "
+           "di Pusat Model; StarkLLM merekomendasikannya untuk komputer ini."),
     "tr": ("Lütfen dikkat: {model} görsel modeli bir fotoğrafı anlatabilir, ancak yazıyı neredeyse hiç okuyamaz. Bu "
            "yanıttaki adlara, tarihlere ve tutarlara güvenmeyin. Mektupların okunması için lütfen Model Hub'dan "
            "{better} modelini kurun; StarkLLM bu bilgisayar için onu öneriyor."),
@@ -161,7 +170,7 @@ TEXTS = {
            "读取信件，请在模型中心安装 {better}；StarkLLM 推荐在这台电脑上使用它。"),
     "ja": ("ご注意ください：画像モデル {model} は写真の説明はできますが、文字はほとんど読み取れません。この回答の"
            "名前、日付、金額は当てにしないでください。手紙を読み取るには、モデルハブで {better} をインストールし"
-           "てください。StarkLLM がこの PC に推奨するモデルです。"),
+           "てください。StarkLLM がこのパソコンに推奨するモデルです。"),
 }
 _LRI, _PDI = "\u2066", "\u2069"
 

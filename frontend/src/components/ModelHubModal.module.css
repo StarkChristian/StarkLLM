@@ -13,15 +13,15 @@
 }
 
 .modal {
-  background: linear-gradient(145deg, #121722 0%, #0a0d14 100%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--grad-card, var(--bg-card));  /* the surface of the theme (it was dark in every theme) */
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-xl);
   width: 100%;
   max-width: 820px;
   max-height: 88vh;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 40px rgba(140, 20, 252, 0.15);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 40px color-mix(in srgb, var(--accent) 15%, transparent);
   overflow: hidden;
   animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -31,8 +31,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 20px 24px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid color-mix(in srgb, var(--text-primary) 8%, transparent);
+  background: color-mix(in srgb, var(--text-primary) 2%, transparent);
 }
 
 .titleGroup {
@@ -45,8 +45,8 @@
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: linear-gradient(135deg, rgba(140, 20, 252, 0.25) 0%, rgba(139, 92, 246, 0.25) 100%);
-  border: 1px solid rgba(140, 20, 252, 0.4);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 25%, transparent) 0%, color-mix(in srgb, var(--accent) 25%, transparent) 100%);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -56,7 +56,7 @@
 .title {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--text-primary);
   margin: 0;
   letter-spacing: -0.01em;
 }
@@ -68,8 +68,8 @@
 }
 
 .closeBtn {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 8%, transparent);
   color: var(--text-secondary);
   width: 34px;
   height: 34px;
@@ -82,8 +82,8 @@
 }
 
 .closeBtn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--text-primary) 12%, transparent);
+  color: var(--text-primary);
 }
 
 /* Tabs */
@@ -92,8 +92,8 @@
   align-items: center;
   gap: 8px;
   padding: 12px 24px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(0, 0, 0, 0.15);
+  border-bottom: 1px solid color-mix(in srgb, var(--text-primary) 6%, transparent);
+  background: color-mix(in srgb, var(--bg-primary) 50%, transparent);
 }
 
 .tabBtn {
@@ -112,19 +112,19 @@
 }
 
 .tabBtn:hover {
-  background: rgba(255, 255, 255, 0.04);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+  color: var(--text-primary);
 }
 
 .tabBtnActive {
-  background: rgba(140, 20, 252, 0.18);
-  border-color: rgba(140, 20, 252, 0.4);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
   color: var(--accent-bright);
   font-weight: 600;
 }
 
 .countBadge {
-  background: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--text-primary) 10%, transparent);
   padding: 2px 6px;
   border-radius: 99px;
   font-size: 0.72rem;
@@ -162,19 +162,20 @@
   gap: 10px;
   margin-bottom: 20px;
   padding: 14px 16px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: color-mix(in srgb, var(--text-primary) 3%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 8%, transparent);
   border-radius: var(--radius-md);
   align-items: center;
 }
 
 .customInput {
   flex: 1;
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  text-overflow: ellipsis;   /* a long placeholder ends in "…", not cut off */
+  background: color-mix(in srgb, var(--bg-primary) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 10%, transparent);
   border-radius: 8px;
   padding: 9px 12px;
-  color: #ffffff;
+  color: var(--text-primary);
   font-size: 0.88rem;
   outline: none;
   font-family: inherit;
@@ -190,8 +191,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  background: linear-gradient(135deg, #9a3cff 0%, #8c14fc 100%);
-  color: #ffffff;
+  background: var(--grad-accent, var(--accent));
+  color: var(--on-accent, #fff);
   border: none;
   border-radius: 8px;
   padding: 9px 18px;
@@ -226,8 +227,8 @@
 .catBtn {
   padding: 6px 12px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 7%, transparent);
   color: var(--text-secondary);
   font-size: 0.78rem;
   font-weight: 500;
@@ -237,13 +238,13 @@
 }
 
 .catBtn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  color: var(--text-primary);
 }
 
 .catBtnActive {
-  background: rgba(140, 20, 252, 0.15);
-  border-color: rgba(140, 20, 252, 0.35);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
   color: var(--accent-bright);
 }
 
@@ -255,8 +256,8 @@
 }
 
 .card {
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: color-mix(in srgb, var(--text-primary) 2.5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 7%, transparent);
   border-radius: var(--radius-md);
   padding: 16px;
   display: flex;
@@ -268,8 +269,8 @@
 }
 
 .card:hover {
-  background: rgba(255, 255, 255, 0.045);
-  border-color: rgba(140, 20, 252, 0.3);
+  background: color-mix(in srgb, var(--text-primary) 4.5%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
   transform: translateY(-2px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
@@ -284,7 +285,7 @@
 .cardName {
   font-size: 1rem;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--text-primary);
   margin: 0;
 }
 
@@ -332,7 +333,7 @@
 
 .card.pointedCard {
   border-color: var(--accent-bright);
-  background: rgba(140, 20, 252, 0.14);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 .tagline {
@@ -364,20 +365,20 @@
   border-radius: 4px;
   font-size: 0.72rem;
   font-weight: 500;
-  background: rgba(255, 255, 255, 0.06);
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
   color: var(--text-muted);
 }
 
 .ramBadge {
-  background: rgba(56, 189, 248, 0.1);
-  color: #38bdf8;
-  border: 1px solid rgba(56, 189, 248, 0.2);
+  background: color-mix(in srgb, var(--info) 10%, transparent);
+  color: var(--text-accent);
+  border: 1px solid color-mix(in srgb, var(--info) 20%, transparent);
 }
 
 .installedBadge {
-  background: rgba(34, 197, 94, 0.12);
-  color: #4ade80;
-  border: 1px solid rgba(34, 197, 94, 0.3);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success);
+  border: 1px solid color-mix(in srgb, var(--success) 30%, transparent);
 }
 
 .cardActions {
@@ -386,15 +387,15 @@
   justify-content: space-between;
   gap: 8px;
   padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid color-mix(in srgb, var(--text-primary) 5%, transparent);
 }
 
 .installBtn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(140, 20, 252, 0.15);
-  border: 1px solid rgba(140, 20, 252, 0.35);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
   color: var(--accent-bright);
   padding: 6px 14px;
   border-radius: 6px;
@@ -418,9 +419,9 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.25);
-  color: #ef4444;
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
+  color: var(--danger);
   padding: 6px 10px;
   border-radius: 6px;
   font-size: 0.8rem;
@@ -430,13 +431,13 @@
 }
 
 .deleteBtn:hover:not(:disabled) {
-  background: rgba(239, 68, 68, 0.2);
+  background: color-mix(in srgb, var(--danger) 20%, transparent);
 }
 
 /* Download Progress Banner */
 .progressBanner {
-  background: rgba(140, 20, 252, 0.1);
-  border: 1px solid rgba(140, 20, 252, 0.3);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
   border-radius: var(--radius-md);
   padding: 14px 18px;
   margin-bottom: 20px;
@@ -455,7 +456,7 @@
 .progressTitle {
   font-size: 0.88rem;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -470,14 +471,14 @@
 
 .progressBarTrack {
   height: 7px;
-  background: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--text-primary) 10%, transparent);
   border-radius: 99px;
   overflow: hidden;
 }
 
 .progressBarFill {
   height: 100%;
-  background: linear-gradient(90deg, #9a3cff 0%, #38bdf8 100%);
+  background: linear-gradient(90deg, var(--accent) 0%, var(--info) 100%);
   border-radius: 99px;
   transition: width 0.3s ease;
 }
@@ -512,9 +513,9 @@
 }
 
 @keyframes pulseGlow {
-  0% { box-shadow: 0 0 10px rgba(140, 20, 252, 0.1); }
-  50% { box-shadow: 0 0 25px rgba(140, 20, 252, 0.25); }
-  100% { box-shadow: 0 0 10px rgba(140, 20, 252, 0.1); }
+  0% { box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 10%, transparent); }
+  50% { box-shadow: 0 0 25px color-mix(in srgb, var(--accent) 25%, transparent); }
+  100% { box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 10%, transparent); }
 }
 
 /* The model picker: what this PC has and the model recommended for it */
@@ -522,8 +523,8 @@
   margin-bottom: 16px;
   padding: 14px 16px;
   border-radius: var(--radius-md);
-  background: rgba(140, 20, 252, 0.08);
-  border: 1px solid rgba(140, 20, 252, 0.25);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
   font-size: 0.85rem;
   line-height: calc(1.45 * var(--lh-scale, 1));
   color: var(--text-secondary);
@@ -541,8 +542,8 @@
 }
 
 .recommendedCard {
-  border-color: rgba(140, 20, 252, 0.55);
-  box-shadow: 0 0 0 1px rgba(140, 20, 252, 0.25);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 .recommendedBadge {
@@ -556,8 +557,8 @@
   font-size: 0.7rem;
   font-weight: 600;
   color: var(--accent-bright);
-  background: rgba(140, 20, 252, 0.12);
-  border: 1px solid rgba(140, 20, 252, 0.3);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 /* why the buttons that need the internet are off (a sentence, not only a greyed button) */
@@ -567,9 +568,9 @@
   gap: 8px;
   margin: 0 0 16px;
   padding: 8px 12px;
-  border: 1px dashed #6f7a91;
+  border: 1px dashed var(--text-muted);
   border-radius: 8px;
-  color: #e6e9f2; /* this dialog is dark in every theme */;
+  color: var(--text-primary); /* this dialog is dark in every theme */;
   font-size: 0.82rem;
 }
 .offlineNote svg { flex-shrink: 0; margin-top: 3px; }
@@ -589,19 +590,3 @@
 }
 .readIt input { width: 18px; height: 18px; accent-color: var(--accent); }
 
-/* The Model Hub window is dark in every theme (its own surface above). In the light themes the theme's dark grey text
-   colours and the darker status colours were drawn for light surfaces and had 1.2:1 to 3:1 on it. Here the window gets the
-   colours of the dark default for the text and status tokens (4.5:1 and more on the window), nothing else changes. */
-:global([data-scheme='light']) .modal {
-  --text-primary: #ffffff;
-  --text-secondary: #b2c0d4;
-  --text-muted: #8d98a8;
-  --text-accent: #b78cff;
-  --accent-bright: #b78cff;
-  --success: #22c55e;
-  --warning: #f59e0b;
-  --danger: #ef4444;
-  --danger-text: #f87171;
-  --info: #38bdf8;
-  --on-accent: #ffffff;
-}

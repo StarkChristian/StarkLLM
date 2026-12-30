@@ -21,7 +21,7 @@ export const n8nErrorText = (code) => ({
   invalid: t('This is not a web address such as http://127.0.0.1:5678.'),
   'binds-all': t('0.0.0.0 is not an address to connect to. Use http://127.0.0.1:5678.'),
   own: t('This is an address of StarkLLM itself, not of n8n.'),
-  'not-local': t('Only an address on this PC or in your home network, or a host you added below.'),
+  'not-local': t('Only an address on this computer or in your home network, or a host you added below.'),
   'needs-https': t('A host you added must use https://, so that the token is sent encrypted.'),
   'bad-json': t('This text has no n8n address with an access token. Copy it again from n8n.'),
   'bad-token': t('The token has spaces or line breaks. Copy it again from n8n.'),
@@ -164,7 +164,7 @@ export default function N8nPanel() {
         <HelpButton topic="connections#n8n" label={t('Your own n8n')} />
       </div>
       <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
-        {t('The assistant can list, explain, create, change and test your n8n workflows, through the MCP access of your own n8n. It does not click in n8n. Switching a workflow on and deleting one always wait for your yes in the chat. Before every change, StarkLLM saves a backup.')}
+        {t('The assistant can list, explain, create, change and test your n8n workflows, through the MCP access of your own n8n. It does not click in n8n. Running or testing a workflow, switching one on and deleting one always wait for your yes in the chat. Before every change, StarkLLM saves a backup.')}
       </p>
       <p style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>
         {t('n8n is a separate program of its own makers. StarkLLM does not include or install it; you run your own n8n.')}
@@ -195,7 +195,7 @@ export default function N8nPanel() {
         <label className={styles.label} htmlFor="n8n-hosts">{t('Other hosts (optional)')}</label>
         <textarea id="n8n-hosts" rows={2} spellCheck={false} dir="ltr" value={hosts} onChange={(e) => setHosts(e.target.value)} placeholder="n8n.example.org" />
         <span style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>
-          {t('Only if your n8n runs outside this PC and your home network: one host name per line. Such a host must use https://.')}
+          {t('Only if your n8n runs outside this computer and your home network: one host name per line. Such a host must use https://.')}
         </span>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           {oauthMode

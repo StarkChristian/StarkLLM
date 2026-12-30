@@ -1,9 +1,10 @@
 """Action cards for official letters (law & services phase 1, plan-2026-12-23/law-phase0.md): off by default, a closed
 list of situations, deadlines counted by code (with § 193 BGB weekends and holidays only where the law says so), the
 model only classifies and extracts dates that are in the letter, card files are reviewed data with a hash, every text
-exists in the eleven languages, drafts are marked as made by an AI app, and cases that need a legal opinion are
+exists in every language of catalog.LANGS, drafts are marked as made by an AI app, and cases that need a legal opinion are
 referred instead of judged."""
 import json
+import re
 import uuid
 from datetime import date
 
@@ -35,15 +36,15 @@ Vielen Dank für Ihre Bestellung Nr. 4471.
 Widerrufsbelehrung: Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen."""
 MOVE_IN = """Wohnungsgeberbestätigung nach § 19 BMG
 Hiermit wird bestätigt, dass Frau Beispiel am 01.12.2026 in die Wohnung Gartenweg 5 eingezogen ist (Einzugsdatum)."""
-PERMIT = """Landesamt für Einwanderung
+PERMIT = """Amt für Einwanderung Musterhausen
 02.12.2026
 Ihr Aufenthaltstitel ist gültig bis 30.06.2027. Bitte beantragen Sie die Verlängerung rechtzeitig."""
 BUERGERGELD = """Jobcenter Beispielstadt
 01.12.2026
 Bewilligungsbescheid Bürgergeld
 Ihnen werden Leistungen für den Bewilligungszeitraum vom 01.02.2026 bis zum 31.01.2027 bewilligt."""
-RAIL = """DB Fernverkehr AG
-Ihre Reise am 10.12.2026 mit ICE 597: Verspätung am Ziel 75 Minuten. Fahrgastrechte"""
+RAIL = """Beispielbahn AG
+Ihre Reise am 10.12.2026 mit ICE 9902: Verspätung am Ziel 75 Minuten. Fahrgastrechte"""
 LANDLORD = """Hausverwaltung Beispiel
 01.12.2026
 Kündigung des Mietverhältnisses wegen Eigenbedarf
@@ -161,7 +162,7 @@ def test_dates_are_read_from_the_letter():
 
 def test_every_situation_card_exists_and_every_card_is_reachable():
     loaded = catalog.cards()
-    wanted = {c for cards in matcher.SITUATIONS.values() for c in cards}
+    wanted = {c for cards in matcher.SITUATIONS.values() for c in cards} | {matcher.NO_WITHDRAWAL_NOTE}
     assert wanted == set(loaded)
 
 
@@ -176,18 +177,38 @@ def test_card_files_pass_and_a_changed_text_is_refused():
         assert any("text_hash" in p for p in catalog.problems(changed))
 
 
-def test_every_text_in_eleven_languages():
+def test_every_text_in_every_language():
     table = catalog.texts()
     assert set(table) == set(catalog.LANGS)
     for lang in catalog.LANGS:
         assert set(table[lang]) == set(table["en"]), lang
     for card in catalog.cards().values():
         assert set(card["texts"]) == set(catalog.LANGS)
-        assert card["checked_on"] in ("2026-12-23", "2026-12-24")
+        assert card["checked_on"] in ("2026-12-23", "2026-12-24", "2026-12-26")
         # the German legal term stays in brackets in the other languages (or in the title itself)
         for lang in ("en", "fa", "ja"):
             assert "(" in card["texts"][lang]["title"] or "\uff08" in card["texts"][lang]["title"] \
                 or card["mode"] == "refer" or card["id"] == "refer.de.tenancy", (card["id"], lang)
+
+
+def test_russian_hindi_and_indonesian_cards():
+    """The app window speaks ru, hi and id: the cards and the words around them do too, not English instead."""
+    assert {"ru", "hi", "id"} <= set(catalog.LANGS)
+    script = {"ru": re.compile("[\u0400-\u04ff]"), "hi": re.compile("[\u0900-\u097f]")}
+    for lang in ("ru", "hi", "id"):
+        assert ac._lang(lang) == lang and ac._lang(lang + "-XX") == lang
+        assert ac.labels(lang)["disclaimer"] != ac.labels("en")["disclaimer"], lang
+        for card in catalog.cards().values():
+            t = card["texts"][lang]
+            assert t["do"] != card["texts"]["en"]["do"], (card["id"], lang)
+            if lang in script:
+                assert script[lang].search(t["title"]), (card["id"], lang)
+            for term in re.findall(r"\(([A-Z][^()]*)\)", card["texts"]["de"]["title"]):
+                assert term in t["title"] or card["mode"] == "refer", (card["id"], lang, term)
+    cards = ac.build(DISMISSAL, facts("2026-12-15"), "ru", TODAY)
+    assert cards and all(script["ru"].search(c["title"]) for c in cards)
+    assert "\u0418\u0418" in ac.labels("ru")["draft_note"] and "AI" in ac.labels("hi")["draft_note"] \
+        and "AI" in ac.labels("id")["draft_note"]
 
 
 def test_unclear_facts_stay_out():
@@ -215,11 +236,11 @@ def test_build_dismissal_in_persian():
 
 def test_received_day_typed_by_the_user_counts():
     cards = ac.build(ORDER, facts("2026-12-12", "Shop Beispiel AG", ["4471"]), "en", TODAY,
-                     overrides={"received": "2026-12-20"})
+                     overrides={"goods": "2026-12-20"})
     assert cards[0]["deadline"]["due"] == "2027-01-03"
     assert cards[0]["deadline"]["legal_due"] == "2027-01-04"   # 3 Jan 2027 is a Sunday
-    # the text no longer says "counted from the letter date" once the user typed in the day it arrived
-    assert cards[0]["deadline_text"] == catalog.text("en", "basis_fourteen_days_received")
+    # the text no longer says "counted from the letter date" once the user typed in the day the goods arrived
+    assert cards[0]["deadline_text"] == catalog.text("en", "basis_fourteen_days_goods")
     assert ac.build(ORDER, facts("2026-12-12"), "en", TODAY)[0]["deadline_text"] == \
         catalog.text("en", "basis_fourteen_days")
     for text, basis in ((DISMISSAL, "three_days"), (DISMISSAL, "three_weeks")):
@@ -275,6 +296,64 @@ def test_withdrawal_draft_names_the_letter_and_the_day_it_arrived():
     assert "Bestellt am: [Datum]" in card["draft"]["text"]          # the order day is not in the letter for sure
 
 
+def test_goods_day_typed_by_the_user_starts_the_withdrawal_period():
+    """§ 356 Abs. 2 Nr. 1 BGB: for goods the 14 days start on the day they arrived. The card asks for that day, counts
+    from it, says so, and the draft fills "Erhalten am" with it."""
+    plain = ac.build(ORDER, facts("2026-12-12", "Shop Beispiel AG", ["4471"]), "de", TODAY)[0]
+    assert plain["asks"] == ["goods", "contract"] and plain["deadline"]["due"] == "2026-12-26"  # letter date: earlier
+    card = ac.build(ORDER, facts("2026-12-12", "Shop Beispiel AG", ["4471"]), "de", TODAY,
+                    overrides={"goods": "2026-12-18"})[0]
+    # 1 Jan 2027 is a holiday and a Friday, then the weekend: by law the last day moves to Monday
+    assert card["deadline"]["due"] == "2027-01-01" and card["deadline"]["legal_due"] == "2027-01-04"
+    assert card["deadline_text"] == catalog.text("de", "basis_fourteen_days_goods")
+    assert "Erhalten am: 18.12.2026" in card["draft"]["text"]
+    assert "Bestellt am: [Datum]" in card["draft"]["text"]
+    # only the user's own entry counts: a date the model read is never taken as the day the goods arrived
+    by_model = ac.build(ORDER, facts("2026-12-12"), "de", TODAY, model_answer={"dates": {"goods": D("2026-12-30")}})[0]
+    assert by_model["deadline"]["due"] == "2026-12-26" and "Erhalten am: [Datum]" in by_model["draft"]["text"]
+    assert all(c["asks"] is None for c in ac.build(DISMISSAL, facts("2026-12-15"), "de", TODAY))
+    for lang in catalog.LANGS:
+        for key in ("goods_hint", "input_goods", "basis_fourteen_days_goods"):
+            assert catalog.text(lang, key) != catalog.text("en", key) or lang == "en", (lang, key)
+
+
+def test_contract_day_typed_by_the_user_starts_the_withdrawal_period_for_services():
+    """§ 355 Abs. 2 Satz 2 BGB: for services the 14 days start on the day the contract was made, which is often days
+    before the confirmation letter. The card asks for that day too, counts from it, says so, and the draft fills
+    "Bestellt am" with it. With both days typed the earlier one counts (second agent review, W3)."""
+    card = ac.build(ORDER, facts("2026-12-12", "Shop Beispiel AG"), "de", TODAY,
+                    overrides={"contract": "2026-12-05"})[0]
+    # 19 Dec 2026 is a Saturday: by law the last day moves to Monday 21 Dec, the card asks to act by the 19th
+    assert card["deadline"]["due"] == "2026-12-19" and card["deadline"]["legal_due"] == "2026-12-21"
+    assert card["deadline_text"] == catalog.text("de", "basis_fourteen_days_contract")
+    assert "Bestellt am: 05.12.2026" in card["draft"]["text"] and "Erhalten am: [Datum]" in card["draft"]["text"]
+    both = ac.build(ORDER, facts("2026-12-12"), "de", TODAY,
+                    overrides={"contract": "2026-12-05", "goods": "2026-12-18"})[0]
+    assert both["deadline"]["due"] == "2026-12-19" and both["deadline_text"] == catalog.text("de",
+                                                                                            "basis_fourteen_days_contract")
+    assert "Bestellt am: 05.12.2026  /  Erhalten am: 18.12.2026" in both["draft"]["text"]
+    # only the user's own entry counts: a date the model read is never taken as the contract day
+    by_model = ac.build(ORDER, facts("2026-12-12"), "de", TODAY, model_answer={"dates": {"contract": D("2026-12-01")}})[0]
+    assert by_model["deadline"]["due"] == "2026-12-26" and "Bestellt am: [Datum]" in by_model["draft"]["text"]
+    for lang in catalog.LANGS:
+        for key in ("input_contract", "basis_fourteen_days_contract"):
+            assert catalog.text(lang, key) != catalog.text("en", key) or lang == "en", (lang, key)
+        assert catalog.text(lang, "goods_hint") != catalog.text(lang, "received_hint")
+
+
+def test_the_early_start_day_is_a_tip_not_advice():
+    """General information, not legal advice: the early start day is worded as a general tip, never as "our advice"
+    for the user's case (wording review 25 Dec 2026)."""
+    own_advice = {"en": "our advice", "de": "unser rat", "es": "nuestro consejo", "fr": "notre conseil",
+                  "it": "nostro consiglio", "pt": "nosso conselho", "tr": "tavsiyemiz", "zh": "\u6211\u4eec\u7684\u5efa\u8bae",
+                  "ar": "\u0646\u0635\u064a\u062d\u062a\u0646\u0627", "fa": "\u067e\u06cc\u0634\u0646\u0647\u0627\u062f \u0645\u0627"}
+    for lang in catalog.LANGS:
+        words = " ".join(catalog.texts()[lang].values()).lower()
+        assert own_advice.get(lang, "\0") not in words, lang
+    assert catalog.text("en", "start_from").startswith("Tip:")
+    assert catalog.text("de", "start_from").startswith("Tipp:")
+
+
 def test_a_passed_day_is_flagged():
     by_id = {c["id"]: c for c in ac.build(DISMISSAL, facts("2026-12-15"), "en", TODAY)}
     assert by_id["de.sgb3.job_seeking"]["deadline"]["due"] == "2026-12-18"
@@ -284,9 +363,9 @@ def test_a_passed_day_is_flagged():
     card = ac.build(DISMISSAL, facts("2026-12-15"), "en", D("2026-12-18"))[0]
     assert card["deadline"]["past"] is False
     # withdrawal: the earlier day passed, but by law the user still has the moved day (3 Jan 2027 is a Sunday)
-    card = ac.build(ORDER, facts("2026-12-12"), "en", D("2027-01-04"), overrides={"received": "2026-12-20"})[0]
+    card = ac.build(ORDER, facts("2026-12-12"), "en", D("2027-01-04"), overrides={"goods": "2026-12-20"})[0]
     assert card["deadline"]["due"] == "2027-01-03" and card["deadline"]["past"] is False
-    card = ac.build(ORDER, facts("2026-12-12"), "en", D("2027-01-05"), overrides={"received": "2026-12-20"})[0]
+    card = ac.build(ORDER, facts("2026-12-12"), "en", D("2027-01-05"), overrides={"goods": "2026-12-20"})[0]
     assert card["deadline"]["past"] is True
     # no date, no warning
     card = ac.build("Wohnungsgeberbestätigung\nDie Wohnung wurde bezogen.", facts(None), "en", TODAY)[0]
@@ -451,6 +530,8 @@ def test_api_is_off_without_the_switch(monkeypatch):
     assert body["enabled"] is True and body["cards"] == {} and body["labels"]["do_by"] == "Erledigen bis"
     assert client.get("/api/v1/action-cards/ws/999999", headers=headers).status_code == 404
     assert client.get("/api/v1/action-cards/ws/1?end=tomorrow", headers=headers).status_code == 422
+    assert client.get("/api/v1/action-cards/ws/1?goods=soon", headers=headers).status_code == 422
+    assert client.get("/api/v1/action-cards/ws/1?contract=soon", headers=headers).status_code == 422
 
 
 # ---------------------------------------------------------------- independent legal review, 24 Dec 2026
@@ -522,3 +603,165 @@ def test_card_texts_after_the_legal_review():
     assert "Grundsicherungsgeld" in sgb2["de"]["title"] and "Grundsicherungsgeld" in sgb2["en"]["title"]  # § 19 SGB II
     assert "Ersten des Monats" in sgb2["de"]["why"]                                                   # § 37 Abs. 2 S. 2
     assert "Grundsicherungsgeld" in drafts.broadcast_exemption({}, None, [], TODAY)
+
+
+# ---------------------------------------------------------------- second agent review, 25 Dec 2026: no later day
+def test_birth_and_moving_in_day_are_never_the_issue_day():
+    """K6, R2: "Geburtsurkunde, ausgestellt am ..." is no birth date and the day a confirmation was issued is no
+    moving-in day. A later day would give a deadline that is too late; of the days near the words the earliest counts."""
+    birth = matcher.inputs("Geburtsurkunde, ausgestellt am 10.06.2026.\nDas Kind ist geboren am 28.05.2026.", None)
+    assert birth["birth"] == D("2026-05-28")
+    assert matcher.inputs("Geburtsurkunde, ausgestellt am 10.06.2026.", None)["birth"] is None
+    moved = matcher.inputs("Wohnungsgeberbestätigung\nDatum des Einzugs: 1. Dezember 2026, ausgestellt am 05.12.2026",
+                           None)
+    assert moved["moved_in"] == D("2026-12-01")
+
+
+def test_withdrawal_counts_from_the_earlier_typed_day():
+    """W3: a service sold with a device (internet line and router) starts on the contract day. When the user types both
+    days, the card counts from the earlier one and says so."""
+    both = ac.build(ORDER, facts("2026-12-12"), "de", TODAY,
+                    overrides={"contract": "2026-12-05", "goods": "2026-12-18"})[0]
+    assert both["deadline"]["due"] == "2026-12-19"
+    assert both["deadline_text"] == catalog.text("de", "basis_fourteen_days_contract")
+    assert "Bestellt am: 05.12.2026  /  Erhalten am: 18.12.2026" in both["draft"]["text"]
+    goods = ac.build(ORDER, facts("2026-12-12"), "de", TODAY, overrides={"goods": "2026-12-18"})[0]
+    assert goods["deadline"]["due"] == "2027-01-01"
+
+
+def test_withdrawal_texts_name_subscriptions_and_earlier_contracts():
+    """W9: for regular deliveries (a subscription) the 14 days start at the first delivery. W4: without a typed day the
+    card counts from the letter date, and says that an earlier contract day gives an earlier day."""
+    for lang in catalog.LANGS:
+        assert catalog.text(lang, "goods_hint") != catalog.text("en", "goods_hint") or lang == "en"
+    assert "first" in catalog.text("en", "goods_hint") and "die erste" in catalog.text("de", "goods_hint")
+    assert "earlier" in catalog.text("en", "basis_fourteen_days")
+    assert "früher" in catalog.text("de", "basis_fourteen_days")
+
+
+def test_card_texts_name_the_steps_people_miss():
+    """W14: not every contract can be withdrawn (§ 312g Abs. 2 BGB). F3: the fee form must be signed. U4: the
+    unemployment money form is a step of its own. G2: the renewal card links the renewal page itself."""
+    cards = catalog.cards()
+    withdrawal = cards["de.bgb.withdrawal"]
+    assert "§ 312g Abs. 2 BGB" in [s["cite"] for s in withdrawal["sources"]]
+    assert "Not every contract" in withdrawal["texts"]["en"]["why"]
+    assert "Nicht jeder Vertrag" in withdrawal["texts"]["de"]["why"]
+    assert all(withdrawal["texts"][lang]["why"].count("Widerrufsbelehrung") == 2 for lang in catalog.LANGS)
+    sign = {"en": "sign it", "de": "unterschreiben", "es": "fírmelo", "fr": "signez-le", "it": "lo firmi",
+            "pt": "assine", "tr": "imzalayın", "zh": "\u7b7e\u540d", "ja": "\u7f72\u540d",
+            "ar": "\u0648\u0648\u0642\u0651\u0639\u0647", "fa": "\u0627\u0645\u0636\u0627"}
+    fee = cards["de.rundfunk.exemption"]["texts"]
+    assert all(word in fee[lang]["do"] for lang, word in sign.items())
+    money = cards["de.sgb3.unemployment"]["texts"]
+    assert "step of its own" in money["en"]["do"] and "eigenen Schritt" in money["de"]["do"]
+    assert all(len(money[lang]["do"].split(".")) > 4 for lang in ("en", "de", "es", "fr", "it", "pt", "tr"))
+    renewal = cards["de.sgb2.renewal"]
+    assert renewal["official"]["url"] == "https://www.arbeitsagentur.de/grundsicherung/weiterbewilligungsantrag"
+    assert not any("jobcenter.digital" in t["do"] for t in renewal["texts"].values())
+    assert "by phone" in renewal["texts"]["en"]["do"] and "telefonisch" in renewal["texts"]["de"]["do"]
+
+
+NO_RIGHT = ORDER.replace("Widerrufsbelehrung: Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen "
+                         "Vertrag zu widerrufen.", "Bei diesem Artikel (Maßanfertigung) besteht kein Widerrufsrecht.")
+
+
+@pytest.mark.parametrize("sentence", [
+    "Bei diesem Artikel besteht kein Widerrufsrecht.", "Ihr Widerrufsrecht ist ausgeschlossen.",
+    "Widerrufsrecht: ausgeschlossen", "Sie haben kein Widerrufsrecht.", "Ein Widerrufsrecht besteht nicht.",
+    "Ihr Widerrufsrecht ist erloschen, da die Leistung vollständig erbracht wurde."])
+def test_a_letter_that_says_there_is_no_withdrawal_right_gets_a_note_not_the_card(sentence):
+    """W14: when the letter plainly says there is no right of withdrawal, no withdrawal card with a counted day: one
+    neutral note says what the letter says and where to check it."""
+    cards = ac.build(f"Shop Beispiel AG\n12.12.2026\nIhre Bestellung Nr. 4471\n{sentence}", facts("2026-12-12"), "en", TODAY)
+    assert [c["id"] for c in cards] == ["note.de.no_withdrawal"]
+    note = cards[0]
+    assert note["mode"] == "note" and note["draft"] is None and not note["deadline"].get("due")
+    assert "the letter says" in note["do"].lower() and "Widerrufsbelehrung" in note["do"]
+    assert [r["name"] for r in note["refer_to"]] == ["Verbraucherzentrale"]
+
+
+@pytest.mark.parametrize("sentence", [
+    "Das Widerrufsrecht besteht.", "Ihnen steht ein Widerrufsrecht zu.", "Ihr Widerrufsrecht ist nicht ausgeschlossen.",
+    "Das Widerrufsrecht besteht nicht bei Verträgen zur Lieferung von Waren, die nach Kundenspezifikation angefertigt "
+    "werden.", "Das Widerrufsrecht erlischt vorzeitig, wenn wir die Dienstleistung vollständig erbracht haben.",
+    "Für Waren nach Maß besteht kein Widerrufsrecht für Verbraucher in der gesamten Europäischen Union.",
+    "Sie haben keine Widerrufsbelehrung erhalten."])
+def test_near_misses_keep_the_withdrawal_card(sentence):
+    """A right that exists, the general list of exceptions in a Widerrufsbelehrung, or a rule about other goods: the
+    withdrawal card stays (hiding it would hide a real deadline)."""
+    cards = ac.build(ORDER + "\n" + sentence, facts("2026-12-12"), "en", TODAY)
+    assert [c["id"] for c in cards] == ["de.bgb.withdrawal"]
+
+
+def test_the_note_also_replaces_a_withdrawal_card_the_model_picked():
+    text = "Shop Beispiel AG\n12.12.2026\nBei diesem Artikel besteht kein Widerrufsrecht."
+    assert matcher.situations(text) == []
+    cards = ac.build(text, facts("2026-12-12"), "de", TODAY, model_answer={"situation": "distance_contract"})
+    assert [c["id"] for c in cards] == ["note.de.no_withdrawal"] and cards[0]["found_by"] == "model"
+    assert [c["id"] for c in ac.build(NO_RIGHT, facts("2026-12-12"), "de", TODAY)] == ["note.de.no_withdrawal"]
+
+
+def test_chinese_and_japanese_have_no_space_after_a_full_stop_and_spanish_desistir_takes_de():
+    """Language review: Chinese and Japanese put no space after a full stop; "desistir" takes "de"."""
+    for card in catalog.cards().values():
+        for lang in ("zh", "ja"):
+            for key, value in card["texts"][lang].items():
+                assert not re.search("[\u3002\uff01\uff1f] ", value), (card["id"], lang, key)
+    why = catalog.cards()["de.bgb.withdrawal"]["texts"]["es"]["why"]
+    assert "No se puede desistir de todos los contratos" in why and "se pueden desistir," not in why
+
+
+def test_no_withdrawal_note_wording_after_language_review():
+    """Language review of the note: one checks a document but asks an advice centre; StarkLLM does not assess."""
+    texts = catalog.cards()["note.de.no_withdrawal"]["texts"]
+    assert texts["de"]["do"].endswith("prüfen oder bei einer Verbraucherzentrale nachfragen.")
+    assert "valora" in texts["es"]["why"] and "évalue" in texts["fr"]["why"]
+    assert "valuta" in texts["it"]["why"] and "avalia" in texts["pt"]["why"]
+
+
+def test_renewal_says_six_months_only_in_some_cases():
+    """G4: § 41 Abs. 3 SGB II: one year as a rule; six months only in some cases, not "often"."""
+    why = catalog.cards()["de.sgb2.renewal"]["texts"]
+    assert "in some cases six months" in why["en"]["why"] and "beträgt meist ein Jahr, in manchen Fällen sechs Monate" in why["de"]["why"]
+    assert not any(w in why["en"]["why"] + why["de"]["why"] for w in ("often", "oft "))
+
+
+def test_withdrawal_never_counts_from_the_day_the_letter_arrived():
+    """W8: the screen asks only for goods and contract days, but a "received" day sent to the API must not move the
+    withdrawal start later than the letter date (the letter came after the contract)."""
+    plain = ac.build(ORDER, facts("2026-12-12"), "en", TODAY)[0]
+    late = ac.build(ORDER, facts("2026-12-12"), "en", TODAY, overrides={"received": "2026-12-20"})[0]
+    assert late["deadline"]["due"] == plain["deadline"]["due"] == "2026-12-26"
+    assert late["deadline_text"] == plain["deadline_text"]
+    typed = ac.build(ORDER, facts("2026-12-12"), "en", TODAY, overrides={"received": "2026-12-20", "goods": "2026-12-15"})
+    assert typed[0]["deadline"]["due"] == "2026-12-29"
+
+
+def test_withdrawal_and_cancel_texts_name_contract_start_services_and_the_2022_rule():
+    """W10: electricity, gas, water, district heating and downloads start with the contract (§ 356 Abs. 2 Nr. 2 BGB).
+    C1: the one-month notice applies to contracts made since 1 March 2022 (§ 309 Nr. 9 BGB)."""
+    cards = catalog.cards()
+    assert "electricity, gas, water, district heating and downloads" in cards["de.bgb.withdrawal"]["texts"]["en"]["why"]
+    assert "Strom, Gas, Wasser, Fernwärme und Downloads" in cards["de.bgb.withdrawal"]["texts"]["de"]["why"]
+    cancel = cards["de.bgb.contract_cancel"]["texts"]
+    assert all("2022" in cancel[lang]["why"] or "\u06f2\u06f0\u06f2\u06f2" in cancel[lang]["why"] for lang in catalog.LANGS)
+
+
+def test_language_review_rail_company_and_polite_japanese():
+    """Language review: in Spanish the rail company pays, not "the train"; polite Japanese avoids "anata"."""
+    cards = catalog.cards()
+    assert "La compañía ferroviaria paga" in cards["de.eu.rail_compensation"]["texts"]["es"]["why"]
+    assert "\u3054\u81ea\u8eab\u306e\u72b6\u6cc1" in cards["refer.de.tenancy"]["texts"]["ja"]["why"]
+    assert all("\u3042\u306a\u305f" not in v for c in cards.values() for v in c["texts"]["ja"].values())
+
+
+def test_portuguese_is_brazilian_and_italian_capitalizes_the_user():
+    """Language review: the app's Portuguese is Brazilian, so the cards are too; Italian writes Suo/Sua/Lei for the
+    user, as the app does."""
+    cards = catalog.cards().values()
+    pt = [v for c in cards for v in c["texts"]["pt"].values()] + list(catalog.texts()["pt"].values())
+    assert not [v for v in pt if re.search(r"\btem de\b|\bRegiste|\bcomboio|\bencomenda", v)]
+    it = [v for c in cards for v in c["texts"]["it"].values()] + list(catalog.texts()["it"].values())
+    assert not [v for v in it if re.search(r"\b(?:il suo caso|la sua lettera|il suo contratto|inviarla lei)\b", v)]
+    assert "il Suo caso" in catalog.texts()["it"]["disclaimer"]

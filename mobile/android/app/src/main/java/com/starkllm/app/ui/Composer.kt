@@ -345,7 +345,7 @@ internal fun AttachSheet(state: UiState, vm: AppViewModel, target: Workspace?, o
     val takePhoto = LocalTakePhoto.current
     var models by remember { mutableStateOf(false) }
     val send: (Uri, String?, String) -> Unit = { uri, mime, fallback ->
-        if (target != null) vm.upload(target, nameOf(context, uri) ?: fallback, UriBody(context, uri, mime))
+        if (target != null) vm.upload(target, nameOf(context, uri) ?: fallback, UriBody(context, uri, mime), chat = (state.screen as? Screen.Chat)?.nonce)
         onClose()
     }
     val photoFallback = stringResource(R.string.photo_file_prefix) + ".jpg"
@@ -354,33 +354,21 @@ internal fun AttachSheet(state: UiState, vm: AppViewModel, target: Workspace?, o
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) send(uri, null, documentFallback) }
 
     ModalBottomSheet(onDismissRequest = onClose, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
-            Text(stringResource(R.string.attach_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp, bottom = 12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                val enabled = state.canSend && target != null
-                SheetTile(StarkIcons.Camera, stringResource(R.string.attach_camera), enabled, Modifier.weight(1f)) {
-                    // the sheet closes; the photo is received at the top of the app (rememberPhotoCamera)
-                    if (target != null) {
-                        onClose()
-                        takePhoto(target)
-                    }
+        AttachChoices(state, target,
+            camera = {
+                // the sheet closes; the photo is received at the top of the app (rememberPhotoCamera)
+                if (target != null) {
+                    onClose()
+                    takePhoto(target, (state.screen as? Screen.Chat)?.nonce)
                 }
-                SheetTile(StarkIcons.Image, stringResource(R.string.attach_photos), enabled, Modifier.weight(1f)) {
-                    pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                }
-                SheetTile(StarkIcons.UploadFile, stringResource(R.string.attach_files), enabled, Modifier.weight(1f)) {
-                    pickFile.launch(arrayOf("application/pdf", "image/*", "text/*", "application/epub+zip",
-                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                        "application/vnd.openxmlformats-officedocument.presentationml.presentation"))
-                }
-            }
-            Text(
-                if (!state.canSend) problemTextNotAllowed() else stringResource(R.string.attach_hint, workspaceName(target?.name.orEmpty())),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, top = 10.dp, bottom = 8.dp),
-            )
-            SheetRow(StarkIcons.Chip, stringResource(R.string.model), state.model ?: stringResource(R.string.model_default)) { models = true }
-        }
+            },
+            photos = { pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            files = {
+                pickFile.launch(arrayOf("application/pdf", "image/*", "text/*", "application/epub+zip",
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    "application/vnd.openxmlformats-officedocument.presentationml.presentation"))
+            },
+            model = { models = true })
     }
     if (models) {
         AlertDialog(
@@ -397,6 +385,26 @@ internal fun AttachSheet(state: UiState, vm: AppViewModel, target: Workspace?, o
             confirmButton = {},
             dismissButton = { TextButton(onClick = { models = false }) { Text(stringResource(R.string.cancel)) } },
         )
+    }
+}
+
+/** What the add sheet offers: take a photo, pictures, files, and the model; also drawn on its own for the store pictures */
+@Composable
+internal fun AttachChoices(state: UiState, target: Workspace?, camera: () -> Unit, photos: () -> Unit, files: () -> Unit, model: () -> Unit) {
+    Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
+        Text(stringResource(R.string.attach_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp, bottom = 12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val enabled = state.canSend && target != null
+            SheetTile(StarkIcons.Camera, stringResource(R.string.attach_camera), enabled, Modifier.weight(1f), camera)
+            SheetTile(StarkIcons.Image, stringResource(R.string.attach_photos), enabled, Modifier.weight(1f), photos)
+            SheetTile(StarkIcons.UploadFile, stringResource(R.string.attach_files), enabled, Modifier.weight(1f), files)
+        }
+        Text(
+            if (!state.canSend) problemTextNotAllowed() else stringResource(R.string.attach_hint, workspaceName(target?.name.orEmpty())),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 4.dp, top = 10.dp, bottom = 8.dp),
+        )
+        SheetRow(StarkIcons.Chip, stringResource(R.string.model), state.model ?: stringResource(R.string.model_default), model)
     }
 }
 
