@@ -38,3 +38,33 @@ that are read today (osd says Japanese, no kana); this change only touches pages
 exclude each other; measured together after both are in.
 
 Every fact: `scored-E10.json`.
+
+## Measured again on 31 Dec 2026, on top of the grainy-photo second look (E9) and today's main
+
+Same engine image (Tesseract 5.5.0 with chi_sim and jpn, `--network none`, one container under the lock), in one run:
+before = the branch of the grainy-photo second look (E9, with main of 31 Dec), after = that branch with this change.
+Pictures: all 130 Chinese and Japanese pictures of the bank (letters, receipts, every state) and the two other pages of
+the list above (a Turkish page, a handwritten note), 132 in all. A page can only change when it is not read today and its
+first reading has at least 100 signs.
+
+| 132 pictures | before | after |
+|---|---|---|
+| read by Tesseract (not sent to the picture model) | 82 | **113** |
+| facts right in pages the app keeps (of 644) | 343 | **477** |
+| right facts lost | - | **0** |
+| plausible but wrong, in pages the app keeps | 3 | 6 |
+| Chinese (65 pictures, 316 facts) | 27 read, 98 kept right | **57 read, 227 kept right** |
+| Japanese (65 pictures, 316 facts) | 55 read, 245 kept right | 56 read, 250 kept right |
+| receipts (18), Turkish page, handwritten note | 13 of 18 read, others not | unchanged |
+
+- **Pages already read are read exactly as before:** all 82 give the same text.
+- **The 3 new plausible values** are amounts: the sign for yuan after "4,800.00" or "1,716.00" was read as "7" or "7¢"
+  (2 Chinese letters). All three are on the list of numbers the app marks as hard to read.
+- Most of the 30 Chinese pages now read were plainly printed (control, tilt, fold, stain): osd took them for Japanese, the
+  page was read with jpn and gave signs. This is the case of `feat/ocr-chinese` (E8) too; E8 reads such a page again as
+  Chinese when it is read today, this change only when it could not be read. The two are measured together once both are
+  in.
+- **Time:** a median of 1.9 s more (at most 4.6 s) on the pages now read; at most 8 s more on the 19 pictures still sent to
+  the picture model (very blurred, faxed or upside-down pages, 5 receipts); nothing on the pages already read.
+
+Every fact: `scored-E10-20261231-before.json`, `scored-E10-20261231-after.json`.
