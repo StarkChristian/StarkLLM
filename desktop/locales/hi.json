@@ -465,5 +465,12 @@
   "Then the models it needs, from {host}": "फिर इसके लिए ज़रूरी मॉडल, {host} से",
   "Download about {download}; about {disk} on this computer": "डाउनलोड लगभग {download}; इस कंप्यूटर पर लगभग {disk}",
   "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "इस दस्तावेज़ में कोई टेक्स्ट नहीं मिला। इसके पन्ने शायद स्कैन या तस्वीरें हैं: फ़ाइल को सीधे StarkLLM में जोड़ें, वह उन्हें पढ़ सकता है।",
-  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "यह पता इंटरनेट पर है, आपके घरेलू नेटवर्क में नहीं। प्रोग्राम वहाँ इससे जुड़ता है, केवल https के साथ।"
+  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "यह पता इंटरनेट पर है, आपके घरेलू नेटवर्क में नहीं। प्रोग्राम वहाँ इससे जुड़ता है, केवल https के साथ।",
+  "Let Lucy do more here?": "Lucy को यहाँ और ज़्यादा करने दें?",
+  "Lucy by StarkLLM will be allowed to do more here than before. Say yes only if you changed this yourself just now in Settings.": "Lucy by StarkLLM को यहाँ पहले से ज़्यादा करने की अनुमति होगी। हाँ तभी कहें जब आपने इसे अभी-अभी ख़ुद सेटिंग्स में बदला हो।",
+  "Look and read": "देखना और पढ़ना",
+  "Fill in and prepare": "भरना और तैयार करना",
+  "Send, pay and delete": "भेजना, भुगतान करना और हटाना",
+  "Ask first": "पहले पूछें",
+  "Never": "कभी नहीं"
 }

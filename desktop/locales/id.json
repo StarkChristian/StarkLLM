@@ -465,5 +465,12 @@
   "Then the models it needs, from {host}": "Lalu model yang diperlukannya, dari {host}",
   "Download about {download}; about {disk} on this computer": "Unduhan sekitar {download}; sekitar {disk} di komputer ini",
   "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "Tidak ada teks yang ditemukan dalam dokumen ini. Halamannya mungkin hasil pindai atau gambar: tambahkan file langsung ke StarkLLM, yang dapat membacanya.",
-  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "Alamat ini ada di internet, bukan di jaringan rumah Anda. Program terhubung ke sana, hanya dengan https."
+  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "Alamat ini ada di internet, bukan di jaringan rumah Anda. Program terhubung ke sana, hanya dengan https.",
+  "Let Lucy do more here?": "Izinkan Lucy melakukan lebih banyak di sini?",
+  "Lucy by StarkLLM will be allowed to do more here than before. Say yes only if you changed this yourself just now in Settings.": "Lucy by StarkLLM akan boleh melakukan lebih banyak di sini daripada sebelumnya. Jawab ya hanya jika Anda sendiri baru saja mengubahnya di Pengaturan.",
+  "Look and read": "Melihat dan membaca",
+  "Fill in and prepare": "Mengisi dan menyiapkan",
+  "Send, pay and delete": "Mengirim, membayar, dan menghapus",
+  "Ask first": "Tanya dulu",
+  "Never": "Tidak pernah"
 }

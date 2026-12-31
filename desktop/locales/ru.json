@@ -465,5 +465,12 @@
   "Then the models it needs, from {host}": "Затем нужные ему модели, с {host}",
   "Download about {download}; about {disk} on this computer": "Загрузка около {download}; около {disk} на этом компьютере",
   "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "В этом документе не найден текст. Возможно, его страницы — сканы или картинки: добавьте файл прямо в StarkLLM, он умеет их читать.",
-  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "Этот адрес находится в интернете, а не в вашей домашней сети. Программа подключается к нему там, только по https."
+  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "Этот адрес находится в интернете, а не в вашей домашней сети. Программа подключается к нему там, только по https.",
+  "Let Lucy do more here?": "Разрешить Lucy здесь больше?",
+  "Lucy by StarkLLM will be allowed to do more here than before. Say yes only if you changed this yourself just now in Settings.": "Lucy by StarkLLM сможет делать здесь больше, чем раньше. Соглашайтесь, только если вы сами только что изменили это в настройках.",
+  "Look and read": "Смотреть и читать",
+  "Fill in and prepare": "Заполнять и готовить",
+  "Send, pay and delete": "Отправлять, платить и удалять",
+  "Ask first": "Сначала спросить",
+  "Never": "Никогда"
 }

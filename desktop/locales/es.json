@@ -465,5 +465,12 @@
   "Then the models it needs, from {host}": "Después, los modelos que necesita, desde {host}",
   "Download about {download}; about {disk} on this computer": "Descarga de unos {download}; unos {disk} en este ordenador",
   "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "No se encontró texto en este documento. Puede que sus páginas sean escaneos o imágenes: añada el archivo directamente a StarkLLM, que puede leerlas.",
-  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "Esta dirección está en internet, no en su red doméstica. El programa se conecta a ella allí, solo con https."
+  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "Esta dirección está en internet, no en su red doméstica. El programa se conecta a ella allí, solo con https.",
+  "Let Lucy do more here?": "¿Permitir que Lucy haga más aquí?",
+  "Lucy by StarkLLM will be allowed to do more here than before. Say yes only if you changed this yourself just now in Settings.": "Lucy by StarkLLM podrá hacer aquí más que antes. Acepte solo si lo acaba de cambiar usted mismo en los ajustes.",
+  "Look and read": "Ver y leer",
+  "Fill in and prepare": "Rellenar y preparar",
+  "Send, pay and delete": "Enviar, pagar y borrar",
+  "Ask first": "Preguntar antes",
+  "Never": "Nunca"
 }

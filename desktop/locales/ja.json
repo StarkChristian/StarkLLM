@@ -465,5 +465,12 @@
   "Then the models it needs, from {host}": "続いて、必要なモデルを {host} から",
   "Download about {download}; about {disk} on this computer": "ダウンロードは約 {download}、このパソコンで約 {disk}",
   "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "この文書にはテキストが見つかりませんでした。ページはスキャンや画像かもしれません。ファイルを StarkLLM に直接追加してください。StarkLLM なら読み取れます。",
-  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "このアドレスはホームネットワークではなくインターネット上にあります。プログラムは https のみでそこに接続します。"
+  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "このアドレスはホームネットワークではなくインターネット上にあります。プログラムは https のみでそこに接続します。",
+  "Let Lucy do more here?": "ここで Lucy にもっと許可しますか？",
+  "Lucy by StarkLLM will be allowed to do more here than before. Say yes only if you changed this yourself just now in Settings.": "Lucy by StarkLLM はここでこれまでより多くのことができるようになります。たった今ご自身で設定を変更した場合だけ許可してください。",
+  "Look and read": "見て読む",
+  "Fill in and prepare": "入力して準備する",
+  "Send, pay and delete": "送信・支払い・削除",
+  "Ask first": "先に確認する",
+  "Never": "許可しない"
 }
