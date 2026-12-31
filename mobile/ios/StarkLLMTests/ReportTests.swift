@@ -9,14 +9,15 @@ import UIKit
 /// "Report this answer" and "Write to StarkLLM" against a stand-in for the PC
 @MainActor
 struct ReportTests {
-    private func open(_ service: FakeChat = FakeChat(), features: [String] = ["answer_reports"]) async -> (PCModel, ChatModel, FakeChat) {
+    private func open(_ service: FakeChat = FakeChat(), features: [String] = ["answer_reports"], checks: Duration = .seconds(30), reportsEvery: Duration = .seconds(60)) async -> (PCModel, ChatModel, FakeChat) {
         service.features = features
         if service.messages == nil {
             service.messages = [SessionMessage(id: 1, role: "user", content: "How much?"), SessionMessage(id: 2, role: "assistant", content: "52 euros"),
                                 SessionMessage(id: 3, role: "user", content: "By when?"), SessionMessage(id: 4, role: "assistant", content: "Friday")]
         }
         let pc = PCModel(pc: PairedPC(pcName: "PC", addresses: ["10.0.0.5"], port: 1, fingerprint: "f", deviceID: "device-1"), service: service,
-                         prefs: UserDefaults(suiteName: UUID().uuidString)!, onUnpaired: {})
+                         prefs: UserDefaults(suiteName: UUID().uuidString)!, reportsEvery: reportsEvery,
+                         checkEvery: checks, checkLimit: checks, onUnpaired: {})
         await pc.refresh()
         let chat = ChatModel(pc: pc, workspace: Workspace(id: 1, name: "Letters"), chatID: 42)
         await chat.appear()
@@ -34,6 +35,53 @@ struct ReportTests {
         #expect(!pc.offersReports && !chat.lines.contains(where: chat.offersReport))
         let (_, old, _) = await open(features: ["web_search"])
         #expect(!old.lines.contains(where: old.offersReport))
+    }
+
+    private func saved(_ report: AnswerReport?) -> [SessionMessage] {
+        [SessionMessage(id: 1, role: "user", content: "How much?"), SessionMessage(id: 2, role: "assistant", content: "changed", report: report),
+         SessionMessage(id: 3, role: "user", content: "By when?"), SessionMessage(id: 4, role: "assistant", content: "Friday")]
+    }
+
+    private func until(_ done: () -> Bool) async {
+        for _ in 0..<300 where !done() { try? await Task.sleep(for: .milliseconds(10)) }
+        #expect(done())
+    }
+
+    /// reported on the PC (or another device) and taken back there, while the chat stays open here
+    @Test func anOpenChatFollowsReportsMadeElsewhere() async {
+        let (pc, chat, service) = await open(checks: .milliseconds(20), reportsEvery: .zero)
+        pc.shownChat = chat
+        let wrong = AnswerReport(reason: "wrong", note: "It was 25")
+        service.messages = saved(wrong)
+        await until { chat.lines[1].report == wrong }
+        #expect(chat.lines.map(\.reported) == [false, true, false, false] && chat.lines[1].text == "52 euros", "only the mark changes")
+        service.messages = saved(nil)
+        await until { !chat.lines[1].reported }
+        #expect(pc.notice == nil && pc.info == nil && service.reports.isEmpty)
+    }
+
+    @Test func theChatIsNotReadForReportsAtEveryCheckButWhenTheAppIsOpenAgain() async {
+        let (pc, chat, service) = await open(checks: .milliseconds(20))
+        pc.shownChat = chat
+        service.messages = saved(AnswerReport(reason: "other"))
+        let read = service.calls.filter { $0 == "session" }.count, hellos = service.calls.filter { $0 == "hello" }.count
+        await until { service.calls.filter { $0 == "hello" }.count > hellos + 2 }
+        #expect(service.calls.filter { $0 == "session" }.count == read && !chat.lines[1].reported)
+        pc.setActive(false)
+        pc.setActive(true)
+        await until { chat.lines[1].reported }
+    }
+
+    @Test func aReportMadeHereIsNotUndoneByAnOlderReading() async {
+        let (pc, chat, service) = await open()
+        service.messages = saved(nil)
+        service.sessionWaits = true
+        let older = Task { await chat.syncReports() }
+        await until { service.sessionWaiting }
+        #expect(await chat.report(chat.lines[1], AnswerReport(reason: "wrong")) == .done)
+        service.sessionWaits = false
+        await older.value
+        #expect(chat.lines[1].reported && pc.notice == nil)
     }
 
     @Test func aReportIsKeptWithTheAnswerAndTakenBack() async throws {

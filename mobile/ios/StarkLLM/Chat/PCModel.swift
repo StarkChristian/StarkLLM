@@ -116,6 +116,9 @@ final class PCModel {
     /// the first pause between two quiet checks, and the longest (Android's ConnectionWatch.kt)
     private let checkEvery: Duration
     private let checkLimit: Duration
+    private let reportsEvery: Duration
+    private let clock = ContinuousClock()
+    private var reportsRead = ContinuousClock.now
     private var watching: Task<Void, Never>?
     private var pausing: Task<Void, Never>?
     private var changed = false
@@ -125,7 +128,7 @@ final class PCModel {
     /// kept as long as the model lives
     var networkWatch: NetworkWatch?
 
-    init(pc: PairedPC, service: ChatService, prefs: UserDefaults = .standard, queue: QuestionQueue? = nil,
+    init(pc: PairedPC, service: ChatService, prefs: UserDefaults = .standard, queue: QuestionQueue? = nil, reportsEvery: Duration = .seconds(60),
          kept: KeptData? = nil, helloLimit: Duration = .seconds(20), retryEvery: Duration = .seconds(30), pollEvery: Duration = .seconds(2), pollLimit: Duration = .seconds(120),
          checkEvery: Duration = .seconds(30), checkLimit: Duration = .seconds(300),
          onUnpaired: @escaping () -> Void = {}) {
@@ -138,6 +141,7 @@ final class PCModel {
         self.pollLimit = pollLimit
         self.checkEvery = checkEvery
         self.checkLimit = checkLimit
+        self.reportsEvery = reportsEvery
         self.service = service
         self.prefs = prefs
         self.onUnpaired = onUnpaired
@@ -350,7 +354,10 @@ final class PCModel {
     func checkConnection() async {
         guard !gone, !checking, !busy else { return }
         guard hello != nil, workspacesRead, readOn == dayHere(now(), timeZone: timeZone()) else { return await refresh() }
-        do { _ = try await askHello() } catch {
+        do {
+            _ = try await askHello()
+            syncReports()
+        } catch {
             let shown = notice
             failed(error, again: { [weak self] in await self?.refresh() })
             // nobody asked for this check: the line under the PC's name says it, no card comes up
@@ -419,11 +426,19 @@ final class PCModel {
             hello = h
             silent = false
             // a task of its own: leaving the app ends the checks, not a read that is on its way
-            if back { await Task { await refresh() }.value }
+            if back { await Task { await refresh() }.value } else if clock.now - reportsRead >= reportsEvery { syncReports() }
         case .failure(let error):
             let problem = (error as? APIError)?.problem ?? .unreachable
             if problem.removesPairing { failed(error) } else { noAnswer(problem) }
         }
+    }
+
+    /// The open chat takes over the report marks from the PC: when the app is open again, and then at most once a minute,
+    /// because the whole chat is read for them, perhaps over mobile data. In a task of its own: the checks do not wait for it.
+    private func syncReports() {
+        guard let shownChat, offersReports else { return }
+        reportsRead = clock.now
+        Task { await shownChat.syncReports() }
     }
 
     /// the workspaces whose chats Recent was read from
