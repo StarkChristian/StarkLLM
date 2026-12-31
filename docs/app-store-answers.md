@@ -93,8 +93,8 @@ What we prepare:
 8. New store pictures: the present ones are from 11 Dec (`5b95aa5e`), before the changes since, and the new side menu
    changes every screen. Take them once, after the design is merged.
 9. Review notes: "Try the demo" shows the app without a PC.
-10. A look by people who speak the language at the texts marked `needs_review`: 56 of the app's 246 texts in es, fr, it,
-    tr, ar, fa, zh-Hans and ja, and three of the four permission texts.
+10. A look by people who speak the language. The app's texts in es, fr, it, tr, ar, fa, zh-Hans and ja, and the
+    permission texts, are reviewed by two models, not yet by a speaker.
 11. Tests on the real iPhone that need the owner's hands (docs/mobile-scenarios.md: M05, M09, M15), and the direct
     connection away from home on real mobile networks.
 
