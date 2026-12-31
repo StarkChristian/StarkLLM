@@ -183,7 +183,8 @@ Away from home: since 2.6.0, per phone and only when switched on, through the St
   Galaxy Z Flip5's size and 130 % text, at the largest text and display size, half folded and on the cover screen.
   They check the TalkBack labels, cut texts and the layout, and write screenshots to `app/build/outputs/screens`
   (in CI: the `android-reports` artifact). The screens' test activity (`ScreensTestActivity`) is in debug builds only.
-- Google Play "Data safety": no data collected, none shared; what the app keeps stays on the phone (see "Stored on the phone").
+- Google Play "Data safety": the answers are in `mobile/android/play/DATA-SAFETY.md` (only the IP address, seen by the
+  relay and by Cloudflare away from home, is declared); what the app keeps stays on the phone (see "Stored on the phone").
 - Play path for a personal developer account: internal test, then a closed test with at least 12 testers for 14 days,
   then production.
 
