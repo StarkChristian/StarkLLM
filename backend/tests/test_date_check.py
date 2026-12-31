@@ -481,10 +481,9 @@ def test_29_february_only_in_a_year_that_is_no_leap_year():
     assert wd("The deadline is 29 February 2028.", "en") == ""
     assert wd("The deadline is 29 February 2027.", "en") == \
         "\n\n**Correction:** 29 February 2027 does not exist; February has 28 days."
-    # without a year: 2025, 2026 and 2027 are no leap years
-    assert wd("The deadline is 29 February.", "en") == \
-        "\n\n**Correction:** 29 February does not exist; February has 28 days."
-    assert wd("The deadline is 29 February.", "en", today=date(2027, 12, 1)) == ""  # 2028 is near
+    # without a year it is the day of every leap year (test_leap_day_without_year.py)
+    assert wd("The deadline is 29 February.", "en") == ""
+    assert wd("The deadline is 29 February.", "en", today=date(2027, 12, 1)) == ""
 
 
 def test_dates_that_do_not_exist_in_other_languages_and_one_line_for_several():

@@ -257,6 +257,7 @@ private struct CalendarRow: View {
                 .fixedSize(horizontal: false, vertical: true)     // the list cuts it with the largest text
             let today = Dates.show(Date(), calendar: choice)
             Text(verbatim: today).lineLimit(Dates.breaks(today) ? nil : 1).minimumScaleFactor(0.6).appFont(.footnote).foregroundStyle(Brand.quiet)
+                .accessibilityLabel(Text(verbatim: Dates.spoken(Date(), calendar: choice)))
         }
     }
 }
