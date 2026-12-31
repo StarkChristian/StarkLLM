@@ -30,8 +30,8 @@ Setiap ponsel yang disandingkan tercantum di bawah **Ponsel yang disandingkan**.
 
 Ponsel mengirim dokumen atau foto ke komputer ini, dan komputer membacanya. Aplikasi memberi tahu Anda hasilnya:
 
-- Saat komputer sudah membacanya: “komputer sudah membacanya. Sekarang Anda dapat bertanya tentangnya.”
-- Saat komputer tidak dapat membacanya: “komputer tidak dapat membaca file ini.” Pesan ini tetap di layar sampai Anda menutupnya, karena tidak ada pertanyaan yang akan menemukan dokumen itu.
+- Saat komputer sudah membacanya: “Komputer sudah membacanya. Sekarang Anda dapat bertanya tentangnya.”
+- Saat komputer tidak dapat membacanya: “Komputer tidak dapat membaca file ini.” Pesan ini tetap di layar sampai Anda menutupnya, karena tidak ada pertanyaan yang akan menemukan dokumen itu.
 - File yang lebih besar dari 100 MB tidak dikirim. Aplikasi langsung memberi tahu: “File ini lebih besar dari 100 MB, jadi komputer tidak menerimanya.”
 
 Foto dibaca di komputer, dalam bahasa yang diatur di [Membaca foto dan hasil pindai](help:letters-in#ocr). Jika angka dalam sebuah jawaban mungkin berasal dari foto atau hasil pindai, aplikasi menampilkan sebuah baris di bawah jawaban pertama tentangnya dan di halaman sumbernya: “Dibaca dari gambar: mohon periksa jumlah, tanggal dan angka dengan dokumen aslinya.”

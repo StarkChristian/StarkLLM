@@ -4,7 +4,7 @@ summary: Associez l'application StarkLLM pour Android à cet ordinateur pour pos
 keywords: téléphone, smartphone, android, mobile, application, associer, code QR, réseau domestique, wifi, hors de chez vous, en déplacement, relais, photo, appareil photo, compagnon
 ---
 
-Avec l'application StarkLLM pour Android, vous pouvez poser des questions sur vos documents et envoyer des photos de courriers depuis votre téléphone. Vos documents et le modèle d'IA restent sur cet ordinateur : le téléphone s'y connecte, de façon chiffrée, et seulement après l'avoir associé. La liaison avec le téléphone se configure dans l'application de bureau, sous **Paramètres** > **Téléphone**.
+Avec l'application StarkLLM pour Android, vous pouvez poser des questions sur vos documents et envoyer des photos de courriers depuis votre téléphone. Vos documents et le modèle d'IA restent sur cet ordinateur : le téléphone s'y connecte, de façon chiffrée, et seulement après que vous l'avez associé. La liaison avec le téléphone se configure dans l'application de bureau, sous **Paramètres** > **Téléphone**.
 
 ## Associer votre téléphone {#phone}
 
