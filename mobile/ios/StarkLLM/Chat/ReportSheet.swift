@@ -102,6 +102,7 @@ struct ReportSheet: View {
         Section {
             TextField("report_note", text: Binding(get: { note }, set: { note = AnswerReport.cut($0) }), axis: .vertical)
                 .lineLimit(2...4)
+                .frame(minHeight: 44)
                 .accessibilityIdentifier("report_note")
         } footer: {
             // only here: "nothing is sent anywhere else" is not said beside "Write to StarkLLM"
