@@ -169,8 +169,7 @@ struct RootView: View {
     }
 
     private func pcs(_ pc: PCModel) -> [PairedPC] {
-        let all = store.all
-        return all.isEmpty ? [pc.pc] : all      // the demo has no stored pairing
+        DemoChatService.listed(pc.pc, stored: store.all, demo: demo)
     }
 
     /// another of the paired PCs

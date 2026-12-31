@@ -729,6 +729,10 @@ button.sourceGroup:focus-visible {
 }
 /* too little room above the button inside the chat (utils/menuPlace.js): the menu opens downwards */
 .answerMenuDown { bottom: auto; top: 100%; }
+/* the row of the actions has its own layer (its transform), so the z-index of a menu counts only inside it: while a
+   menu is open the row lies above the buttons beside the chat (.exportFloating), else the menu is drawn under them */
+.messageActions:has([role="menu"]) { z-index: 11; }
+.messageWrapper:not(.user):not(.system) .messageActions:has([role="menu"]) { position: relative; }
 .answerExportMenu button {
   background: none; border: none; color: var(--text-primary, inherit); text-align: start; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.9em;
 }

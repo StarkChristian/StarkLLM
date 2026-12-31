@@ -1,5 +1,6 @@
 package com.starkllm.app.ui
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.border
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -210,6 +211,7 @@ internal fun InputBar(
         if (state.uploading || state.transcribing) {
             SendingLine(state, vm)
         }
+        (state.screen as? Screen.Chat)?.let { state.attached[it.nonce] }?.takeIf { it.isNotEmpty() }?.let { AttachedFiles(it) }
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -324,6 +326,31 @@ internal fun InputBar(
 }
 
 /** "Sending to the PC... 42 %" with Cancel; while a dictation is written down: that */
+/** The documents attached in this chat's message box, which go with the next question: one chip each */
+@Composable
+internal fun AttachedFiles(names: List<String>) {
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 6.dp).testTag("attached-files"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        for (name in names) {
+            val said = stringResource(R.string.attached_for_next, name)
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = said },
+            ) {
+                Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(StarkIcons.Document, null, Modifier.size(16.dp))
+                    Text(name, Modifier.padding(start = 6.dp).widthIn(max = 220.dp), style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}
+
 @Composable
 internal fun SendingLine(state: UiState, vm: AppViewModel) {
     val part = state.uploadPart.takeIf { state.uploading }
