@@ -3553,5 +3553,6 @@
   "Dictation in {language} gets better with a speech pack. It is fetched once ({size} MB) and then works without the internet.": "نوشتن گفتهٔ شما به {language} با یک بستهٔ گفتار بهتر می‌شود. یک بار دانلود می‌شود ({size} مگابایت) و بعد بدون اینترنت کار می‌کند.",
   "The speech pack could not be fetched. Please try again later.": "بستهٔ گفتار دانلود نشد. لطفاً بعداً دوباره امتحان کنید.",
   "The speech pack is here. Dictation uses it from your next recording.": "بستهٔ گفتار آماده است. از ضبط بعدی شما برای نوشتن گفته‌هایتان از آن استفاده می‌شود.",
-  "The speech pack is coming in…": "بستهٔ گفتار در حال دانلود است…"
+  "The speech pack is coming in…": "بستهٔ گفتار در حال دانلود است…",
+  "Speech pack download": "دانلود بستهٔ گفتار"
 }

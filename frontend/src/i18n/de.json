@@ -3553,5 +3553,6 @@
   "Dictation in {language} gets better with a speech pack. It is fetched once ({size} MB) and then works without the internet.": "Das Diktieren auf {language} wird mit einem Sprachpaket besser. Es wird einmalig geladen ({size} MB) und arbeitet dann ohne Internet.",
   "The speech pack could not be fetched. Please try again later.": "Das Sprachpaket konnte nicht geladen werden. Bitte versuchen Sie es später noch einmal.",
   "The speech pack is here. Dictation uses it from your next recording.": "Das Sprachpaket ist da. Das Diktieren nutzt es ab Ihrer nächsten Aufnahme.",
-  "The speech pack is coming in…": "Das Sprachpaket wird geladen…"
+  "The speech pack is coming in…": "Das Sprachpaket wird geladen…",
+  "Speech pack download": "Download des Sprachpakets"
 }

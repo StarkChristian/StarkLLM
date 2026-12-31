@@ -3553,5 +3553,6 @@
   "Dictation in {language} gets better with a speech pack. It is fetched once ({size} MB) and then works without the internet.": "يصبح الإملاء باللغة {language} أفضل مع حزمة كلام. يتم تنزيلها مرة واحدة ({size} ميغابايت) ثم تعمل من دون إنترنت.",
   "The speech pack could not be fetched. Please try again later.": "تعذّر تنزيل حزمة الكلام. يرجى المحاولة مرة أخرى لاحقًا.",
   "The speech pack is here. Dictation uses it from your next recording.": "أصبحت حزمة الكلام جاهزة. سيستخدمها الإملاء من تسجيلك التالي.",
-  "The speech pack is coming in…": "جارٍ تنزيل حزمة الكلام…"
+  "The speech pack is coming in…": "جارٍ تنزيل حزمة الكلام…",
+  "Speech pack download": "تنزيل حزمة الكلام"
 }

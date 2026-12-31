@@ -3553,5 +3553,6 @@
   "Dictation in {language} gets better with a speech pack. It is fetched once ({size} MB) and then works without the internet.": "С речевым пакетом диктовка (язык: {language}) станет точнее. Он скачивается один раз ({size} МБ) и потом работает без интернета.",
   "The speech pack could not be fetched. Please try again later.": "Не удалось скачать речевой пакет. Повторите попытку позже.",
   "The speech pack is here. Dictation uses it from your next recording.": "Речевой пакет готов. Диктовка будет использовать его со следующей записи.",
-  "The speech pack is coming in…": "Речевой пакет скачивается…"
+  "The speech pack is coming in…": "Речевой пакет скачивается…",
+  "Speech pack download": "Скачивание речевого пакета"
 }

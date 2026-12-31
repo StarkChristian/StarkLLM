@@ -3553,5 +3553,6 @@
   "Dictation in {language} gets better with a speech pack. It is fetched once ({size} MB) and then works without the internet.": "Dikte dalam {language} menjadi lebih baik dengan paket suara. Paket diunduh satu kali ({size} MB) lalu bekerja tanpa internet.",
   "The speech pack could not be fetched. Please try again later.": "Paket suara tidak dapat diunduh. Silakan coba lagi nanti.",
   "The speech pack is here. Dictation uses it from your next recording.": "Paket suara sudah siap. Dikte memakainya mulai rekaman Anda berikutnya.",
-  "The speech pack is coming in…": "Paket suara sedang diunduh…"
+  "The speech pack is coming in…": "Paket suara sedang diunduh…",
+  "Speech pack download": "Unduhan paket suara"
 }
