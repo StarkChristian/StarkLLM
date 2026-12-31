@@ -6,7 +6,7 @@ chat module that has it, so the code that reads it in its new module sees the re
 import importlib
 import inspect
 
-CHAT_MODULES = ("app.api.chat", "app.api.chat_extras", "app.api.chat_letters", "app.api.chat_sessions")
+CHAT_MODULES = ("app.api.chat", "app.api.chat_call", "app.api.chat_extras", "app.api.chat_letters", "app.api.chat_sessions")
 
 
 def chat_modules():
