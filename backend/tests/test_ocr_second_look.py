@@ -123,6 +123,63 @@ def test_the_options_reach_tesseract(monkeypatch):
     assert "--psm 3 -c thresholding_method=2" in seen[1]
 
 
+
+# ---------------------------------------------------------------- the first reading of a grainy photo, within a time
+
+def _slow_first(monkeypatch, answers):
+    """As _service, but the first reading takes too long (ocr_second_look.TooSlow); records whether it had a limit."""
+    svc, asked = _service(monkeypatch, answers)
+    read, limits = svc._read_prepared, []
+
+    def read_prepared(prepared, options="", flip=False):
+        limits.append(getattr(O._limit, "deadline", None) is not None)
+        if len(limits) == 1:
+            raise S.TooSlow()
+        return read(prepared, options, flip)
+    monkeypatch.setattr(svc, "_read_prepared", read_prepared)
+    return svc, asked, limits
+
+
+def test_a_grainy_photo_that_keeps_tesseract_busy_is_read_without_the_grain(tmp_path, monkeypatch):
+    svc, asked, limits = _slow_first(monkeypatch, [(GOOD, 88.0)])
+    called = _vision(monkeypatch)
+    pages = svc.text_of_picture(_picture(tmp_path, _grainy(letter_image())))
+    assert [(p.method, p.text) for p in pages] == [("ocr", GOOD)] and not called
+    assert limits == [True, False]  # only the first reading has a limit; the second look has none
+    assert O._limit.deadline is None
+
+
+def test_a_clean_picture_has_no_time_limit(tmp_path, monkeypatch):
+    svc, asked = _service(monkeypatch, [(GOOD, 88.0)])
+    limits = []
+    read = svc._read_prepared
+    monkeypatch.setattr(svc, "_read_prepared", lambda *a, **k: (limits.append(getattr(O._limit, "deadline", None)), read(*a, **k))[1])
+    assert [p.method for p in svc.text_of_picture(_picture(tmp_path, letter_image()))] == ["ocr"]
+    assert limits == [None]
+
+
+def test_tesseract_gets_the_time_that_is_left(monkeypatch):
+    seen = []
+
+    def call(img, timeout=None):
+        seen.append(timeout)
+        raise RuntimeError("Tesseract process timeout")
+    assert O._timed(lambda img: "free", None) == "free"  # no limited reading: no timeout reaches Tesseract
+    monkeypatch.setattr(O._limit, "deadline", O.time.monotonic() + 10, raising=False)
+    try:
+        O._timed(call, None)
+        raise AssertionError("TooSlow expected")
+    except S.TooSlow:
+        pass
+    assert 0 < seen[0] <= 10
+    monkeypatch.setattr(O._limit, "deadline", O.time.monotonic() - 1)
+    try:
+        O._timed(call, None)
+        raise AssertionError("TooSlow expected")
+    except S.TooSlow:
+        pass
+    assert len(seen) == 1  # no time left: Tesseract is not started
+
 # ---------------------------------------------------------------- a page in the Han script that osd took for another one
 
 SIGNS_PAGE = "D zunnunsanın nun. mr Sen 64 Wann nr: BAM 31202 INTERNE GM: 2027-01 " * 3     # what eng+deu made of it

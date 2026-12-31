@@ -8,6 +8,9 @@ for each small part of the page. Each of the two is also read turned upside down
 page's direction is unsure on such photos. The first reading that counts as text (the same rule as for any page) is
 taken.
 
+A grainy photo can keep Tesseract busy for minutes before it finds nothing. Its first reading now gets at most
+FIRST_READING_SECONDS; after that the page goes straight to the reading without the grain (E11, below).
+
 A page of writing that Tesseract took for another script (E10, below) is looked at again too, in the Han script.
 
 Only a page that could not be read is looked at again: every page that is read today is read exactly as before, and a
@@ -29,6 +32,14 @@ SAMPLE_SIDE = 1800
 MEDIAN = 5
 # Tesseract's options for each reading of the second look, in order: its usual threshold, then Sauvola's local one
 OPTIONS = ("", "-c thresholding_method=2")
+# The first reading of a grainy photo, at most (seconds). On the 62 grainy test pictures (2 cores) every page that the
+# first reading read took at most 8 s; the first reading of each page it did not read took 27 to 271 s, then the
+# second look below was needed anyway.
+FIRST_READING_SECONDS = 30
+
+
+class TooSlow(Exception):
+    """The first reading of a grainy photo took longer than FIRST_READING_SECONDS."""
 
 
 def noise_level(img: Image.Image) -> float:

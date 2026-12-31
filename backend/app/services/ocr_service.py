@@ -16,6 +16,7 @@ import os
 import re
 import tempfile
 import threading
+import time
 from dataclasses import dataclass, field
 from typing import Dict, Iterator, List, Optional
 
@@ -104,6 +105,25 @@ class PageText:
     confidence: Optional[float] = None
     script: Optional[str] = None  # the script of the picture when no language that is read here is written in it
     unsure: Optional[List[str]] = None  # the numbers Tesseract read unsurely (ocr_numbers.py)
+
+
+_limit = threading.local()  # the end of the time a grainy photo's first reading may take (ocr_second_look.py)
+
+
+def _timed(call, *args, **kwargs):
+    """A Tesseract call that ends in ocr_second_look.TooSlow when the time of a limited reading is used up."""
+    deadline = getattr(_limit, "deadline", None)
+    if deadline is None:
+        return call(*args, **kwargs)
+    left = deadline - time.monotonic()
+    if left <= 0:
+        raise ocr_second_look.TooSlow()
+    try:
+        return call(*args, timeout=left, **kwargs)
+    except RuntimeError as e:
+        if "timeout" in str(e).lower():
+            raise ocr_second_look.TooSlow() from e
+        raise
 
 
 def _tesseract():
@@ -231,8 +251,10 @@ class OcrService:
             return {}
         try:
             tess = _tesseract()
-            return tess.image_to_osd(img, config=self._config("--psm 0 -c min_characters_to_try=10"),
-                                     output_type=tess.Output.DICT)
+            return _timed(tess.image_to_osd, img, config=self._config("--psm 0 -c min_characters_to_try=10"),
+                          output_type=tess.Output.DICT)
+        except ocr_second_look.TooSlow:
+            raise
         except Exception:
             return {}
 
@@ -275,7 +297,7 @@ class OcrService:
 
     def _read(self, img: Image.Image, languages: Optional[List[str]] = None, options: str = "") -> OcrResult:
         tess = _tesseract()
-        data = tess.image_to_data(img, lang=tesseract_lang(languages or self.status()["languages"]),
+        data = _timed(tess.image_to_data, img, lang=tesseract_lang(languages or self.status()["languages"]),
                                   config=self._config(f"--psm 3 {options}".strip()), output_type=tess.Output.DICT)
         lines = ocr_numbers.lines_of(data)
         sure = [w for _, words in lines for w in words if w.conf >= 0]
@@ -438,7 +460,8 @@ class OcrService:
         garbled = False
         if self.available:
             try:
-                result = self.read_image(img)
+                grain = ocr_second_look.grainy(img)
+                result = self._first_reading(img, label, grain)
                 script, reading, missing, garbled = self._judge(result)
                 if not (result.readable and not garbled) and ocr_contrast.cut_on_paper(self._grey(img)):
                     # little print on a light lid: the usual cut turned the paper black (ocr_contrast.py)
@@ -447,7 +470,7 @@ class OcrService:
                     if again.readable and not judged[3]:
                         result, (script, reading, missing, garbled) = again, judged
                 if not (result.readable and not garbled):
-                    again = self._second_look(img, label, result)  # in the Han script, or without the grain
+                    again = self._second_look(img, label, result, grain)  # in the Han script, or without the grain
                     if again:
                         result, missing, garbled = again, None, False
                 if result.readable and not garbled:
@@ -487,14 +510,27 @@ class OcrService:
             raise garbled_ocr.UnreadPicture(picture_text.SCRIPT_LANGUAGES.get(missing, ()))
         return None
 
-    def _second_look(self, img: Image.Image, label: str, first: OcrResult) -> Optional[OcrResult]:
+    def _first_reading(self, img: Image.Image, label: str, grain: bool) -> OcrResult:
+        """read_image; a grainy photo's within ocr_second_look.FIRST_READING_SECONDS, else it counts as not read."""
+        if not grain:
+            return self.read_image(img)
+        _limit.deadline = time.monotonic() + ocr_second_look.FIRST_READING_SECONDS
+        try:
+            return self.read_image(img)
+        except ocr_second_look.TooSlow:
+            logger.info(f"OCR: the grainy picture {label} took too long to read; reading it without the grain")
+            return OcrResult(text="", confidence=0.0)
+        finally:
+            _limit.deadline = None
+
+    def _second_look(self, img: Image.Image, label: str, first: OcrResult, grain: bool) -> Optional[OcrResult]:
         """A page that could not be read, once more (ocr_second_look.py): in the Han script when the first reading found
         many signs, without the grain when it is grainy; None when that does not read it either."""
         if ocr_second_look.many_signs(first.text):
             again = self._han_script(img, label, first.languages or self.status()["languages"])
             if again:
                 return again
-        if not ocr_second_look.grainy(img):
+        if not grain:
             return None
         prepared = self.prepare(ocr_second_look.without_grain(img))
         for options in ocr_second_look.OPTIONS:
