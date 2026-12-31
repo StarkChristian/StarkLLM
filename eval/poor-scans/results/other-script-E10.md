@@ -91,7 +91,7 @@ after are the run above.
   E8 +97, both +141. Together they read one page more than this change alone and keep 7 more Chinese facts and 3 more
   receipt facts; no fact is lost and there is no new plausible-but-wrong value.
 - **The 5 pages read before with a different text** are Chinese pages that E8 reads again in Chinese (osd had said
-  Japanese, no kana): same facts, a few characters more or fewer.
+  Japanese, no kana). On 4 of them the sender is now right (before damaged or missing); the other facts are the same.
 - The 3 plausible-but-wrong values of this change (the yuan sign read as "7") stay, all on the list of numbers marked as
   hard to read.
 
