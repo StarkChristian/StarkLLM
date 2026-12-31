@@ -13,6 +13,7 @@
 - **Talk: a silent microphone.** If the microphone does not open, or gives no sound, Talk now ends the turn with a message instead of waiting. If you let go of the button before the microphone was open, the panel says why.
 - **Talk: a speech model with many mistakes.** Before your first turn, Talk says when the speech model makes many mistakes in your language (Persian, Arabic and now Hindi). A better model is one click away (**Fetch it**). It is fetched only when you say yes.
 - **Phone: scanning the code.** The Android camera reads the pairing code more easily, and after 10 seconds without a result the app says what to try: make the screen of the computer darker, or close the camera and paste the link. If the computer did not accept the phone, **Scan again** opens the camera again. The camera opens only when you tap, not by itself.
+- **Phone: the iPhone camera for the code.** The iPhone camera focuses on the middle of the picture, zooms in a little so that you need not hold the phone so close, and measures the light on the code. After 10 seconds without a result, the page says what to try: show the whole code, about 30 cm away, make the screen of the computer darker, or paste the link.
 - **Hints before deadlines.** The start page shows one card for each deadline with a "Done" button. StarkLLM also hints at the last day to cancel a contract and counts working days before the last stage. You can turn the hints back on for one letter from the deadline list.
 - **A calendar of deadlines.** The deadlines can be shown as a list or as a calendar. The calendar looks back up to two months. Persian uses the Solar Hijri calendar.
 - **"Remember this" fixes.** A saved memory keeps the workspace and the chat of its message, also when you open another chat before you save it. When memory is off, "Remember this" says so and offers to turn it on. In a new workspace, memory is off until you turn it on.
@@ -33,16 +34,19 @@
 - **Long chats.** Your standing instructions stay in the background and are not repeated in answers.
 - **Dates in Russian and Hindi.** Letters in Russian and Hindi are read with the day first, like in most of Europe.
 - **A crash during an update.** If the computer stops in the middle of a write, StarkLLM still starts afterwards. The copy of your data that is made before an update is written under a temporary name first, so a copy that was cut off never looks like a finished one.
+- **A faster start.** The engine of StarkLLM starts about 3.5 seconds faster, because its largest checks for scam letters are prepared only when the first letter needs them.
 - **Busy database.** When another part of StarkLLM is saving, a request now waits up to 30 seconds instead of failing after 5.
 - **Mac: no freeze.** A question from macOS about the Keychain no longer freezes StarkLLM.
 - **Mac: phones stay paired.** If the Keychain question is not answered yet, or you answer "Don't allow", StarkLLM keeps the phone link's certificate. Your phones stay paired and do not have to pair again.
 - **Delete for good.** Data you delete for good is overwritten in the database, not only marked as free. The first start after the update rewrites the database once, after a copy of it and only when there is enough free disk space. The start screen says so, and it can take a few minutes. In a shared workspace, the activity shows "a deleted document" instead of the name of a document you deleted for good.
 - **29 February.** A sentence about 29 February without a year, for example about leap years, no longer gets a wrong correction line.
+- **Talk: the first words are kept.** When you speak over the voice, the first words you say are no longer lost: they are sent with the rest of your turn.
 - **Talk: the pause.** "Send when I stop speaking" waits for 1.2 seconds of quiet in every language, so a pause to think no longer sends your turn too early.
 - **PDF forms: your boxes stay.** The values you typed stay when you go "Back to the boxes" and return. "Save filled copy" answers at once, also on a slow computer.
 - **Phone: the code is easier to read.** The pairing code in Settings → Phone is larger and sits on a white border, also in the dark theme.
 - **Phone: away and back.** An open phone app notices within about 15 seconds that the computer left or came back. If the computer removed the phone, the app says that it is no longer paired.
 - **Phone: a document in a chat.** On Android, a document you attach in a chat shows as a small chip above the message box until the answer has come. On the iPhone it goes with your next question, as on Android.
+- **iPhone: texts read again.** 26 texts of the iPhone app in Spanish, French, Italian, Turkish, Arabic, Persian, Chinese and Japanese were corrected, for example names of buttons and settings that differed from the app.
 - **iPhone: VoiceOver and large text.** VoiceOver reads the month of a date as a word. With large text, Lucy and the dot of a deadline grow, and chat titles are not cut.
 - **Report this answer, on the phone.** A report made or taken back on the phone shows in the chat that is open on the computer within about 20 seconds.
 - **Menus.** The menus under the first answer lie above the buttons beside the chat.
