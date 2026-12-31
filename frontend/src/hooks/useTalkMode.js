@@ -4,7 +4,7 @@ import { microphoneProblem, outcome, recordingFile } from '../utils/dictation';
 import { listVoices, localVoice, pickVoice, speechParts, spokenText, textLanguage, UNKNOWN } from '../utils/speech';
 import { partsOf, playParts } from '../utils/playParts';
 import { firstPart, wordsOf } from '../utils/readRest';
-import { CHECK_MS, LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, noAnswerYet, questionAt, quietSince, sameConversation, saveTalkSettings, talkSettings, TALK_SETTINGS_EVENT, textForLanguage, turnsOffered } from '../utils/voiceTurn';
+import { CHECK_MS, LONGEST_SECONDS, MIC_START_MS, SHORTEST_MS, answerAfter, earlyRelease, endsOnPause, nextTurn, noAnswerYet, questionAt, quietSince, sameConversation, saveTalkSettings, talkSettings, TALK_SETTINGS_EVENT, textForLanguage, turnsOffered } from '../utils/voiceTurn';
 import { cancelAllEcho, createDetector, createSilence, echoCancels, interruptsVoice, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
 import { PLACE_WAIT_MS, answerMadeOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, toolsOn, wentAway } from '../utils/aiNotice';
 import { createEchoDetector, createReference, wavEnvelope } from '../utils/voiceEcho';
@@ -52,6 +52,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const recorder = useRef(null);
   const chunks = useRef([]);
   const pressedAt = useRef(0);
+  const opening = useRef(0);         // counts the openings of the microphone: one from before a newer one is over
   const limit = useRef(null);
   const request = useRef(null);
   const speaking = useRef(null);     // AbortController of the answer being read
@@ -477,9 +478,18 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     setNote('');
     setHeard('');
     liveText.clear();
+    opening.current += 1;
+    const mine = opening.current;
+    // a microphone that never opens: Talk stops waiting and says so (it is stopped if it still opens later)
+    const late = given ? null : setTimeout(() => {
+      if (opening.current !== mine || stepRef.current !== 'starting') return;
+      setNote(microphoneText('busy'));
+      go('failed');
+    }, MIC_START_MS);
     try {
       const media = given || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
-      if (!given && stepRef.current !== 'starting') { media.getTracks().forEach((track) => track.stop()); return; }
+      clearTimeout(late);
+      if (!given && (stepRef.current !== 'starting' || opening.current !== mine)) { media.getTracks().forEach((track) => track.stop()); return; }
       stream.current = media;
       const r = new MediaRecorder(media);
       chunks.current = [];
@@ -504,6 +514,8 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       limit.current = setTimeout(() => { if (go('limit') === 'stop') stopRecording(); }, LONGEST_SECONDS * 1000);
       if (!given) go('ready');
     } catch (error) {
+      clearTimeout(late);
+      if (!given && opening.current !== mine) return;     // a newer press opens the microphone now
       closeMicrophone();
       setNote(microphoneText(microphoneProblem(error)));
       go('failed');
@@ -513,7 +525,9 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const stopRecording = () => {
     const r = recorder.current;
     recorder.current = null;
-    if (r && r.state !== 'inactive') r.stop(); else { closeMicrophone(); go('empty'); }
+    if (r && r.state !== 'inactive') r.stop();
+    else if (!request.current) { closeMicrophone(); setNote(problemText('no_speech')); go('empty'); }
+    // else the recording ended by itself (the microphone stopped) and is being written down: that ends the turn
   };
 
   const act = (action) => {
@@ -557,6 +571,13 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       stepRef.current = 'idle';
       setStep('idle');
       setNote(t('Hold the button while you speak.'));
+      return;
+    }
+    // let go before the microphone was open: nothing was recorded, and the panel says why
+    if (!shown.current.settings.tap && stepRef.current === 'starting') {
+      const why = earlyRelease(Date.now() - pressedAt.current);
+      act(go('release'));
+      setNote(why === 'microphone' ? microphoneText('busy') : t('Hold the button while you speak.'));
       return;
     }
     act(go('release'));
