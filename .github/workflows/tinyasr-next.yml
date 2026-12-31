@@ -1,4 +1,4 @@
-name: TinyASR (measurement: pauses and noise)
+name: 'TinyASR (measurement, pauses and noise)'
 
 # Two measurements for the TinyASR plan of 2.11 (backend/tools/measure_tinyasr_next.py): does TinyASR's end-of-turn
 # head stop Talk from sending a turn early at a thinking pause, and from which noise level English should fall back
