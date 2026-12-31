@@ -24,7 +24,7 @@ import kotlin.math.sin
  * The table goes to build/outputs/screens/qr-camera-matrix.txt (CI keeps it with the test reports).
  */
 class QrCameraMatrixTest {
-    private data class Look(val blur: Double, val tilt: Boolean, val grid: Boolean)
+    private data class Look(val blur: Double, val tilt: Boolean, val grid: Boolean, val degrees: Double = 3.0)
 
     private val w = 1280
     private val h = 960
@@ -46,7 +46,7 @@ class QrCameraMatrixTest {
      */
     private fun frame(code: Array<BooleanArray>, px: Double, exposure: Double, look: Look, seed: Long): ByteArray {
         val n = code.size
-        val angle = if (look.tilt) 3.0 * PI / 180 else 0.0
+        val angle = if (look.tilt) look.degrees * PI / 180 else 0.0
         val ca = cos(angle)
         val sa = sin(angle)
         val half = (n + 8) / 2.0
@@ -152,5 +152,29 @@ class QrCameraMatrixTest {
         assertTrue("both ways read at least what the local threshold reads", both >= local)
         // what the scanner's exposure (metering on the code, then darker by steps) is for: not too much light
         assertEquals("not read with the right exposure", emptyList<String>(), missed)
+    }
+
+    /** how far the code may be turned: each size and angle, at a fair exposure, sharp; written to qr-tilt.txt */
+    @Test
+    fun theCodeTurned() {
+        val angles = listOf(0.0, 0.5, 1.0, 2.0, 3.0, 5.0, 10.0, 20.0, 45.0)
+        val report = StringBuilder("rows: squares and px a square; columns: degrees turned; L/O/B as in qr-camera-matrix.txt\n")
+        report.append("          ").append(angles.joinToString(" ") { "$it".padStart(5) }).append('\n')
+        for ((name, text) in listOf("45" to home, "53" to away)) {
+            val code = squares(text)
+            for (px in listOf(3, 4, 5, 6, 8, 10)) {
+                report.append("$name  ${"$px".padStart(2)} px ")
+                for (a in angles) {
+                    val f = frame(code, px.toDouble(), 0.5, Look(0.0, a != 0.0, false, a), seed = px.toLong())
+                    val l = qrInFrame(f, w, w, h, ways = listOf(LOCAL_THRESHOLD)) == text
+                    val o = qrInFrame(f, w, w, h, ways = listOf(ONE_THRESHOLD)) == text
+                    report.append((if (l && o) "B" else if (l) "L" else if (o) "O" else ".").padStart(5)).append(' ')
+                }
+                report.append('\n')
+            }
+        }
+        println(report)
+        val dir = File(System.getProperty("screens.out") ?: "build/outputs/screens").apply { mkdirs() }
+        File(dir, "qr-tilt.txt").writeText(report.toString())
     }
 }
