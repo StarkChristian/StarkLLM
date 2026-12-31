@@ -158,6 +158,8 @@ def configure_logging(stream=None, level=logging.INFO):
     prepare_database) left the root logger at WARNING and switched off the loggers that existed then, so only print()
     lines and warnings reached engine-native.log. One handler on the root logger writes to stderr, which the desktop
     app sends to engine-native.log (desktop/native-engine.js); the app's loggers at INFO, everything else at WARNING."""
+    from app.core import log_privacy
+    log_privacy.install()   # also before app.main: the lines of the start name no file or folder of the user
     stream = stream or sys.stderr
     root = logging.getLogger()
     for old in list(root.handlers):
