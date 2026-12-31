@@ -52,4 +52,13 @@ class QrFrameTest {
     fun noCodeNoText() {
         assertNull(qrInFrame(ByteArray(1280 * 720) { 200.toByte() }, 1280, 1280, 720))
     }
+
+    @Test
+    fun darkerByStepsAsFarAsTheCameraAllows() {
+        assertEquals(listOf(0, -6, -12), exposureSteps(-12, 12, 1.0 / 6))          // +-2 stops in sixths
+        assertEquals(listOf(0, -3, -6, -9), exposureSteps(-9, 9, 1.0 / 3))          // +-3 stops in thirds
+        assertEquals(listOf(0, -2, -4), exposureSteps(-4, 4, 0.5))
+        assertEquals("no exposure compensation", listOf(0), exposureSteps(0, 0, 1.0))
+        assertEquals("only brighter", listOf(0), exposureSteps(2, 6, 0.5))
+    }
 }

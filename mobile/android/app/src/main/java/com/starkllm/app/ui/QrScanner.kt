@@ -47,6 +47,7 @@ fun QrScanner(onCode: (String) -> Unit, onError: () -> Unit, modifier: Modifier 
     val latestError = rememberUpdatedState(onError)
     val found = remember { AtomicBoolean(false) }
     val watched = remember { AtomicReference<LiveData<CameraState>?>(null) }
+    val cycling = remember { AtomicReference<Pair<android.view.View, Runnable>?>(null) }
     val analyzer = remember { Executors.newSingleThreadExecutor() }
     val providerFuture = remember { ProcessCameraProvider.getInstance(context) }
 
@@ -100,6 +101,23 @@ fun QrScanner(onCode: (String) -> Unit, onError: () -> Unit, modifier: Modifier 
                                 .disableAutoCancel().build(),
                         )
                     }
+                    // and darker by steps, for cameras that keep metering the whole (dark) picture: 0, -1, -2, -3 EV
+                    val exposure = bound.cameraInfo.exposureState
+                    val steps = if (exposure.isExposureCompensationSupported) {
+                        exposureSteps(exposure.exposureCompensationRange.lower, exposure.exposureCompensationRange.upper, exposure.exposureCompensationStep.toDouble())
+                    } else listOf(0)
+                    if (steps.size > 1) {
+                        var next = 1
+                        val darker = object : Runnable {
+                            override fun run() {
+                                runCatching { bound.cameraControl.setExposureCompensationIndex(steps[next]) }
+                                next = (next + 1) % steps.size
+                                view.postDelayed(this, EXPOSURE_STEP_MS)
+                            }
+                        }
+                        cycling.getAndSet(view to darker)?.let { (v, r) -> v.removeCallbacks(r) }
+                        view.postDelayed(darker, EXPOSURE_STEP_MS)
+                    }
                     val state = bound.cameraInfo.cameraState
                     watched.set(state)
                     state.observe(lifecycleOwner) { now ->
@@ -120,6 +138,7 @@ fun QrScanner(onCode: (String) -> Unit, onError: () -> Unit, modifier: Modifier 
     DisposableEffect(Unit) {
         onDispose {
             watched.get()?.removeObservers(lifecycleOwner)
+            cycling.getAndSet(null)?.let { (v, r) -> v.removeCallbacks(r) }
             watched.set(null)
             runCatching { providerFuture.get().unbindAll() }
             analyzer.shutdown()
@@ -131,6 +150,18 @@ fun QrScanner(onCode: (String) -> Unit, onError: () -> Unit, modifier: Modifier 
 internal fun cameraPatience(code: Int): Long = when (code) {
     CameraState.ERROR_CAMERA_IN_USE, CameraState.ERROR_MAX_CAMERAS_IN_USE, CameraState.ERROR_OTHER_RECOVERABLE_ERROR -> 3_000L
     else -> 0L
+}
+
+/** how long each exposure step lasts: the camera needs a few frames to settle */
+internal const val EXPOSURE_STEP_MS = 1_000L
+
+/**
+ * The exposure compensation indexes the scanner goes through: as set, then about 1, 2 and 3 stops darker, as far as
+ * the camera allows ([evPerStep]: stops a step of the index). A camera without exposure compensation: only 0.
+ */
+internal fun exposureSteps(lower: Int, upper: Int, evPerStep: Double): List<Int> {
+    if (lower >= upper || evPerStep <= 0.0 || lower > 0) return listOf(0)
+    return listOf(0.0, -1.0, -2.0, -3.0).map { Math.round(it / evPerStep).toInt().coerceIn(lower, minOf(upper, 0)) }.distinct()
 }
 
 private val HINTS = mapOf(DecodeHintType.TRY_HARDER to true)
