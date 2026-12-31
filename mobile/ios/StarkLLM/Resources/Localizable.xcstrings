@@ -96,7 +96,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏مجاني ومفتوح المصدر. يقرأ StarkLLM على جهاز الكمبيوتر مستنداتك ويجيب."
           }
         },
@@ -114,19 +114,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Gratis y de código abierto. StarkLLM en su ordenador lee sus documentos y responde."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏رایگان و متن‌باز. StarkLLM روی رایانه شما اسنادتان را می‌خواند و پاسخ می‌دهد."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Gratuit et open source. StarkLLM sur votre ordinateur lit vos documents et répond."
           }
         },
@@ -144,13 +144,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Gratuito e open source. StarkLLM sul Suo computer legge i Suoi documenti e risponde."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "無料のオープンソースです。パソコンの StarkLLM がドキュメントを読み取り、回答します。"
           }
         },
@@ -168,13 +168,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Ücretsiz ve açık kaynak. Bilgisayarınızdaki StarkLLM belgelerinizi okur ve yanıtlar."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "免费且开源。电脑上的 StarkLLM 会读取您的文档并回答。"
           }
         }
@@ -542,7 +542,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏يتحول الكمبيوتر إلى وضع دون اتصال بالكامل. تحقق من ذلك على الكمبيوتر؛ يمكن لهذا الجهاز الوصول إليه مجددًا عندما تعيد تشغيل الاتصال هناك."
           }
         },
@@ -560,19 +560,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "El ordenador está pasando a estar completamente sin conexión. Compruébelo en el ordenador; este dispositivo volverá a acceder cuando vuelva a activar la conexión allí."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏رایانه در حال رفتن به حالت کاملاً آفلاین است. آن را روی رایانه بررسی کنید؛ وقتی آنجا اتصال را دوباره برقرار کنید، این دستگاه دوباره به آن دسترسی پیدا می‌کند."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "L'ordinateur passe entièrement hors ligne. Vérifiez-le sur l'ordinateur ; cet appareil pourra le joindre quand vous y aurez rétabli la connexion."
           }
         },
@@ -590,13 +590,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Il computer sta passando completamente offline. Lo verifichi sul computer; questo dispositivo lo raggiungerà di nuovo quando Lei riattiverà lì la connessione."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "パソコンは完全オフラインに切り替え中です。パソコンで確認してください。パソコンで接続をもう一度オンにすると、このデバイスから再び接続できます。"
           }
         },
@@ -614,14 +614,14 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayar tamamen çevrimdışı duruma geçiyor. Bunu bilgisayarda kontrol edin; orada bağlantıyı yeniden açtığınızda bu cihaz yeniden ulaşabilir."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "电脑正在切换为完全离线。请在电脑上确认；在电脑上重新开启连接后，这台设备即可再次连接。"
+            "state": "translated",
+            "value": "电脑正在切换为完全离线。请在电脑上查看；在电脑上重新开启连接后，这台设备即可再次连接。"
           }
         }
       }
@@ -632,7 +632,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏يرفض StarkLLM على الكمبيوتر عندها الاتصالات الجديدة وينهي الاتصال بهذا الجهاز. لاستخدام الجهاز مجددًا، أعد تشغيل الاتصال على الكمبيوتر (الإعدادات > الخصوصية والأذونات)."
           }
         },
@@ -650,19 +650,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM en el ordenador rechaza entonces las conexiones nuevas y corta la de este dispositivo. Para volver a usar el dispositivo, vuelva a activar la conexión en el ordenador (Ajustes > Privacidad y permisos)."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏StarkLLM روی رایانه از آن پس اتصال‌های تازه را رد می‌کند و اتصال به همین دستگاه را قطع می‌کند. برای استفادهٔ دوباره از دستگاه، اتصال را روی رایانه دوباره برقرار کنید (تنظیمات > حریم خصوصی و اجازه‌ها)."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM sur l'ordinateur refuse alors les nouvelles connexions et coupe celle avec cet appareil. Pour réutiliser l'appareil, rétablissez la connexion sur l'ordinateur (Paramètres > Confidentialité et autorisations)."
           }
         },
@@ -680,13 +680,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM sul computer rifiuta allora le nuove connessioni e interrompe quella con questo dispositivo. Per usare di nuovo il dispositivo, riattivi la connessione sul computer (Impostazioni > Privacy e permessi)."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "パソコンの StarkLLM は、以後新しい接続を拒否し、このデバイスとの接続を終了します。デバイスを再び使うには、パソコンで接続をもう一度オンにしてください (設定 > プライバシーと許可)。"
           }
         },
@@ -704,13 +704,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu cihazla olan bağlantıyı keser. Cihazı yeniden kullanmak için bağlantıyı bilgisayarda yeniden açın (Ayarlar > Gizlilik ve izinler)."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "之后电脑上的 StarkLLM 会拒绝新连接，并断开与这台设备的连接。要再次使用设备，请在电脑上重新开启连接（设置 > 隐私和权限）。"
           }
         }
@@ -722,7 +722,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏لم يتحول الكمبيوتر إلى وضع دون اتصال. حاول مجددًا، أو غيّر ذلك على الكمبيوتر (الإعدادات > الخصوصية والأذونات)."
           }
         },
@@ -740,19 +740,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "El ordenador no pasó a estar sin conexión. Inténtelo de nuevo o cámbielo en el ordenador (Ajustes > Privacidad y permisos)."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏رایانه آفلاین نشد. دوباره تلاش کنید یا آن را روی رایانه تغییر دهید (تنظیمات > حریم خصوصی و اجازه‌ها)."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "L'ordinateur n'est pas passé hors ligne. Réessayez, ou changez-le sur l'ordinateur (Paramètres > Confidentialité et autorisations)."
           }
         },
@@ -770,13 +770,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Il computer non è passato offline. Riprovi, oppure lo cambi sul computer (Impostazioni > Privacy e permessi)."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "パソコンはオフラインに切り替わりませんでした。もう一度試すか、パソコンで切り替えてください (設定 > プライバシーと許可)。"
           }
         },
@@ -794,13 +794,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayar çevrimdışı duruma geçmedi. Yeniden deneyin veya bilgisayarda değiştirin (Ayarlar > Gizlilik ve izinler)."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "电脑未切换为离线。请重试，或在电脑上切换（设置 > 隐私和权限）。"
           }
         }
@@ -990,7 +990,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏لبدء نسخ احتياطي أو تحويل StarkLLM إلى وضع دون اتصال من هذا الجهاز، اسمح له بـ «الإدارة» على الكمبيوتر من الإعدادات > الهاتف."
           }
         },
@@ -1008,19 +1008,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Para iniciar una copia o desconectar StarkLLM desde este dispositivo, permita «gestionar» en el ordenador, en Ajustes > Teléfono."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏برای شروع پشتیبان‌گیری یا آفلاین کردن StarkLLM از این دستگاه، روی رایانه در تنظیمات > گوشی، سطح «مدیریت» را برای آن مجاز کنید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Pour lancer une sauvegarde ou passer StarkLLM hors ligne depuis cet appareil, autorisez « gérer » sur l'ordinateur dans Paramètres > Téléphone."
           }
         },
@@ -1038,13 +1038,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Per avviare un backup o mettere StarkLLM offline da questo dispositivo, consenta «gestire» sul computer in Impostazioni > Telefono."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "このデバイスからバックアップを開始したり StarkLLM をオフラインに切り替えたりするには、パソコンの「設定 > スマートフォン」で「管理」を許可してください。"
           }
         },
@@ -1062,13 +1062,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bu cihazdan yedekleme başlatmak veya StarkLLM'i çevrimdışı yapmak için bilgisayarda Ayarlar > Telefon bölümünden \"yönetme\" izni verin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "要从这台设备开始备份或将 StarkLLM 切换为离线，请在电脑上的“设置 > 手机”中为它允许“管理”。"
           }
         }
@@ -1614,7 +1614,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏تم الإيقاف"
           }
         },
@@ -1632,19 +1632,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Detenida"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏متوقف شد"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Arrêtée"
           }
         },
@@ -1662,13 +1662,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Interrotta"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "停止しました"
           }
         },
@@ -1686,13 +1686,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Durduruldu"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "已停止"
           }
         }
@@ -1704,7 +1704,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏جارٍ الإيقاف…"
           }
         },
@@ -1722,19 +1722,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Deteniendo…"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏در حال توقف…"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Arrêt en cours…"
           }
         },
@@ -1752,13 +1752,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Interruzione…"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "停止しています…"
           }
         },
@@ -1776,13 +1776,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Durduruluyor…"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "正在停止…"
           }
         }
@@ -1794,7 +1794,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏ما زال الكمبيوتر يكتب هذه الإجابة."
           }
         },
@@ -1812,19 +1812,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "El ordenador todavía está escribiendo esta respuesta."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏رایانه هنوز در حال نوشتن این پاسخ است."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "L'ordinateur est encore en train d’écrire cette réponse."
           }
         },
@@ -1842,13 +1842,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Il computer sta ancora scrivendo questa risposta."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "パソコンはまだこの回答を作成しています。"
           }
         },
@@ -1866,13 +1866,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayar bu yanıtı hâlâ yazıyor."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "电脑仍在撰写此回答。"
           }
         }
@@ -1973,7 +1973,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏طلب Face ID أو Touch ID أو رمز الدخول عند فتح التطبيق. يُخفى المحتوى في مبدّل التطبيقات."
           }
         },
@@ -1991,19 +1991,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Pedir Face ID, Touch ID o el código al abrir la app. El contenido se oculta en el selector de apps."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏هنگام باز شدن برنامه Face ID یا Touch ID یا رمز دستگاه خواسته می‌شود. محتوا در فهرست برنامه‌های باز پنهان است."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Demander Face ID, Touch ID ou le code à l'ouverture de l'app. Le contenu est masqué dans le sélecteur d'apps."
           }
         },
@@ -2021,13 +2021,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Chiedere Face ID, Touch ID o il codice all'apertura dell'app. Il contenuto è nascosto nel selettore delle app."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "アプリを開くときに Face ID、Touch ID、またはパスコードを求めます。アプリスイッチャーでは内容が隠れます。"
           }
         },
@@ -2045,13 +2045,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Uygulama açılırken Face ID, Touch ID veya parola sorulur. İçerik, uygulama değiştiricide gizlenir."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "打开应用时要求面容 ID、触控 ID 或密码。内容在应用切换器中隐藏。"
           }
         }
@@ -2063,7 +2063,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏عيّن أولًا رمز دخول على هذا الجهاز."
           }
         },
@@ -2081,19 +2081,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Configure primero un código en este dispositivo."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏ابتدا روی این دستگاه یک رمز تنظیم کنید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Définissez d'abord un code sur cet appareil."
           }
         },
@@ -2111,13 +2111,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Imposti prima un codice su questo dispositivo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "まずこのデバイスにパスコードを設定してください。"
           }
         },
@@ -2135,13 +2135,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Önce bu cihazda bir parola belirleyin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "请先在这台设备上设置密码。"
           }
         }
@@ -2194,13 +2194,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Soru yeri:"
           }
         },
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏السؤال في"
           }
         },
@@ -3311,7 +3311,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏التقويم"
           }
         },
@@ -3329,19 +3329,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Calendario"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏تقویم"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Calendrier"
           }
         },
@@ -3359,13 +3359,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Calendario"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "暦"
           }
         },
@@ -3383,13 +3383,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Takvim"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "日历"
           }
         }
@@ -3401,7 +3401,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏تلقائي حسب اللغة"
           }
         },
@@ -3419,19 +3419,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Automático, según el idioma"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏خودکار، بر اساس زبان"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Automatique, selon la langue"
           }
         },
@@ -3449,13 +3449,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Automatico, in base alla lingua"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "自動（言語に合わせる）"
           }
         },
@@ -3473,13 +3473,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Otomatik, dile göre"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "自动（按语言）"
           }
         }
@@ -3491,7 +3491,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏الميلادي"
           }
         },
@@ -3509,19 +3509,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Gregoriano"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏میلادی"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Grégorien"
           }
         },
@@ -3539,13 +3539,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Gregoriano"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "西暦（グレゴリオ暦）"
           }
         },
@@ -3563,13 +3563,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Miladi"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "公历"
           }
         }
@@ -3581,7 +3581,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏تقويم التواريخ التي يكتبها StarkLLM. تبقى لغتك ومستنداتك كما هي."
           }
         },
@@ -3599,19 +3599,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "El calendario de las fechas que escribe StarkLLM. Su idioma y sus documentos no cambian."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏تقویم تاریخ‌هایی که StarkLLM می‌نویسد. زبان و سندهای شما تغییر نمی‌کند."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Le calendrier des dates écrites par StarkLLM. Votre langue et vos documents ne changent pas."
           }
         },
@@ -3629,14 +3629,14 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Il calendario delle date scritte da StarkLLM. La lingua e i documenti restano come sono."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "StarkLLM が表示する日付の暦です。言語と文書は変わりません。"
+            "state": "translated",
+            "value": "StarkLLM が表示する日付の暦です。言語とドキュメントは変わりません。"
           }
         },
         "pt": {
@@ -3653,13 +3653,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "StarkLLM’nin yazdığı tarihlerin takvimi. Diliniz ve belgeleriniz olduğu gibi kalır."
+            "state": "translated",
+            "value": "StarkLLM'in yazdığı tarihlerin takvimi. Diliniz ve belgeleriniz olduğu gibi kalır."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM 书写日期时使用的日历。您的语言和文档保持不变。"
           }
         }
@@ -3671,7 +3671,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏الهجري القمري"
           }
         },
@@ -3689,19 +3689,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Islámico (Hégira)"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏هجری قمری"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Islamique (hégirien)"
           }
         },
@@ -3719,13 +3719,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Islamico (Egira)"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "イスラム暦（ヒジュラ暦）"
           }
         },
@@ -3743,13 +3743,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Hicri kameri"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "伊斯兰历"
           }
         }
@@ -3761,7 +3761,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏الهجري الشمسي (إيران وأفغانستان)"
           }
         },
@@ -3779,19 +3779,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Hégira solar (Irán, Afganistán)"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏هجری شمسی (ایران، افغانستان)"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Hégire solaire (Iran, Afghanistan)"
           }
         },
@@ -3809,13 +3809,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Egira solare (Iran, Afghanistan)"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "イラン暦（イラン、アフガニスタン）"
           }
         },
@@ -3833,13 +3833,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Hicri şemsi (İran, Afganistan)"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "伊朗历（伊朗、阿富汗）"
           }
         }
@@ -4563,7 +4563,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏اختر صورة للرمز"
           }
         },
@@ -4581,19 +4581,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Elegir una imagen del código"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏انتخاب تصویری از کد"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Choisir une image du code"
           }
         },
@@ -4611,13 +4611,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Scelga un'immagine del codice"
+            "state": "translated",
+            "value": "Scegli un'immagine del codice"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "コードの画像を選択"
           }
         },
@@ -4635,13 +4635,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Kodun bir resmini seçin"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "选择二维码图片"
           }
         }
@@ -5276,7 +5276,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏مشغول أو لا يستجيب"
           }
         },
@@ -5294,19 +5294,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Ocupado o sin respuesta"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏مشغول است یا پاسخ نمی‌دهد"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Occupé ou sans réponse"
           }
         },
@@ -5324,13 +5324,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Occupato o non risponde"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "ビジー状態または応答なし"
           }
         },
@@ -5348,13 +5348,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Meşgul veya yanıt vermiyor"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "正忙或没有响应"
           }
         }
@@ -6264,7 +6264,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏محفوظ على هذا الجهاز. قد لا يكون محدَّثًا."
           }
         },
@@ -6282,19 +6282,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Guardado en este dispositivo. Puede estar desactualizado."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏ذخیره‌شده در این دستگاه. ممکن است به‌روز نباشد."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Enregistré sur cet appareil. Peut ne plus être à jour."
           }
         },
@@ -6312,13 +6312,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Salvato su questo dispositivo. Potrebbe non essere aggiornato."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "このデバイスに保存された内容です。最新でない可能性があります。"
           }
         },
@@ -6336,13 +6336,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bu cihazda kayıtlı. Güncel olmayabilir."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "保存在此设备上，可能不是最新的。"
           }
         }
@@ -8846,7 +8846,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏لم يُفهم أي شيء. يُرجى المحاولة مرة أخرى."
           }
         },
@@ -8864,19 +8864,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "No se entendió nada. Inténtelo de nuevo."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏چیزی فهمیده نشد. لطفاً دوباره تلاش کنید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Rien n'a été compris. Veuillez réessayer."
           }
         },
@@ -8894,13 +8894,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Non è stato capito nulla. Riprovi."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "何も聞き取れませんでした。もう一度お試しください。"
           }
         },
@@ -8918,13 +8918,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Hiçbir şey anlaşılmadı. Lütfen yeniden deneyin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "没有听清。请重试。"
           }
         }
@@ -9114,7 +9114,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏بدء الإملاء"
           }
         },
@@ -9132,19 +9132,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Empezar a dictar"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏شروع دیکته"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Commencer la dictée"
           }
         },
@@ -9162,13 +9162,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Iniziare la dettatura"
+            "state": "translated",
+            "value": "Inizia la dettatura"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "音声入力を開始"
           }
         },
@@ -9186,13 +9186,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Dikteyi başlat"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "开始听写"
           }
         }
@@ -9204,7 +9204,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏جارٍ التسجيل. إنهاء الإملاء"
           }
         },
@@ -9222,19 +9222,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Grabando. Terminar el dictado"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏در حال ضبط. پایان دیکته"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Enregistrement en cours. Terminer la dictée"
           }
         },
@@ -9252,13 +9252,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Registrazione in corso. Terminare la dettatura"
+            "state": "translated",
+            "value": "Registrazione in corso. Termina la dettatura"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "録音中。音声入力を終了"
           }
         },
@@ -9276,13 +9276,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Kaydediliyor. Dikteyi bitir"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "正在录音。结束听写"
           }
         }
@@ -9294,7 +9294,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏لا يمكن استخدام الميكروفون الآن، مثلًا بسبب مكالمة."
           }
         },
@@ -9312,19 +9312,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "El micrófono no se puede usar ahora, por ejemplo debido a una llamada."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏اکنون نمی‌توان از میکروفون استفاده کرد، مثلاً به‌خاطر یک تماس."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Le microphone ne peut pas être utilisé pour le moment, par exemple à cause d'un appel."
           }
         },
@@ -9342,13 +9342,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Il microfono non può essere usato in questo momento, ad esempio a causa di una chiamata."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "通話中などの理由で、現在マイクを使用できません。"
           }
         },
@@ -9366,13 +9366,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Mikrofon şu anda kullanılamıyor, örneğin bir arama nedeniyle."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "现在无法使用麦克风，例如因为正在通话。"
           }
         }
@@ -9829,7 +9829,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏لا يمكن لهذا الجهاز الوصول إلى الكمبيوتر إلا داخل شبكتك المنزلية. لاستخدامه خارج المنزل، اسمح بذلك على الكمبيوتر من الإعدادات > الهاتف."
           }
         },
@@ -9847,19 +9847,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Este dispositivo solo puede llegar al ordenador en su red doméstica. Para usarlo fuera de casa, permítalo en el ordenador en Ajustes > Teléfono."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏این دستگاه فقط در شبکهٔ خانگی شما می‌تواند به رایانه دسترسی داشته باشد. برای استفاده بیرون از خانه، آن را روی رایانه در تنظیمات > گوشی مجاز کنید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Cet appareil ne peut joindre l'ordinateur que sur votre réseau domestique. Pour l'utiliser hors de chez vous, autorisez-le sur l'ordinateur dans Paramètres > Téléphone."
           }
         },
@@ -9877,13 +9877,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Questo dispositivo può raggiungere il computer solo nella rete di casa. Per usarlo fuori casa, lo consenta sul computer in Impostazioni > Telefono."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "このデバイスは、ホームネットワーク内でのみパソコンに接続できます。外出先で使うには、パソコンの「設定 > スマートフォン」で許可してください。"
           }
         },
@@ -9901,13 +9901,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bu cihaz bilgisayara yalnızca ev ağınızda ulaşabilir. Evden uzakta kullanmak için bilgisayarda Ayarlar > Telefon bölümünden izin verin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "这台设备只能在您的家庭网络中连接电脑。如需外出时使用，请在电脑上的“设置 > 手机”中允许。"
           }
         }
@@ -10008,7 +10008,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏جهاز الكمبيوتر مشغول أو لا يستجيب الآن. حاول مرة أخرى بعد قليل."
           }
         },
@@ -10026,19 +10026,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "El ordenador está ocupado o no responde en este momento. Inténtelo de nuevo en un momento."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏رایانه مشغول است یا اکنون پاسخ نمی‌دهد. کمی بعد دوباره تلاش کنید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "L'ordinateur est occupé ou ne répond pas pour le moment. Réessayez dans un instant."
           }
         },
@@ -10056,13 +10056,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Il computer è occupato o al momento non risponde. Riprovi tra un attimo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "パソコンがビジー状態か、現在応答していません。しばらくしてからもう一度お試しください。"
           }
         },
@@ -10080,13 +10080,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayar meşgul veya şu anda yanıt vermiyor. Birazdan yeniden deneyin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "电脑正忙或目前没有响应。请稍后再试。"
           }
         }
@@ -10098,7 +10098,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏لا يسمح الكمبيوتر بهذا لهذا الجهاز. يمكنك تغيير ذلك على الكمبيوتر من الإعدادات > الهاتف. اختر هناك «السؤال وإرسال المستندات»."
           }
         },
@@ -10116,19 +10116,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "El ordenador no lo permite para este dispositivo. Puede cambiarlo en el ordenador, en Ajustes > Teléfono. Elija allí «Preguntar y enviar documentos»."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏رایانه این کار را برای این دستگاه مجاز نمی‌داند. می‌توانید آن را روی رایانه در تنظیمات > گوشی تغییر دهید. آنجا «پرسیدن و فرستادن سند» را انتخاب کنید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "L'ordinateur ne l'autorise pas pour cet appareil. Vous pouvez le modifier sur l'ordinateur dans Paramètres > Téléphone. Choisissez-y « Poser des questions et envoyer des documents »."
           }
         },
@@ -10146,13 +10146,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Il computer non lo consente per questo dispositivo. Può cambiarlo sul computer in Impostazioni > Telefono. Lì scelga «Fare domande e inviare documenti»."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "パソコンはこのデバイスにこの操作を許可していません。パソコンの「設定 > スマートフォン」で変更できます。そこで「質問とドキュメント送信」を選んでください。"
           }
         },
@@ -10170,13 +10170,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayar bu cihaz için buna izin vermiyor. Bunu bilgisayarda Ayarlar > Telefon bölümünden değiştirebilirsiniz. Orada \"Soru sormak ve belge göndermek\" seçeneğini seçin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "电脑不允许这台设备执行此操作。您可以在电脑上的“设置 > 手机”中更改。请在那里选择“提问和发送文档”。"
           }
         }
@@ -10188,7 +10188,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏أقرن الجهاز داخل شبكتك المنزلية، على شبكة Wi-Fi نفسها التي يتصل بها الكمبيوتر."
           }
         },
@@ -10206,19 +10206,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Vincule el dispositivo en su red doméstica, en la misma red wifi que el ordenador."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏دستگاه را در شبکهٔ خانگی خود و در همان Wi-Fi رایانه جفت کنید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Associez l'appareil sur votre réseau domestique, sur le même Wi-Fi que l'ordinateur."
           }
         },
@@ -10236,13 +10236,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Associ il dispositivo nella rete di casa, nella stessa rete Wi-Fi del computer."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "ホームネットワーク内で、パソコンと同じ Wi-Fi に接続してデバイスをペアリングしてください。"
           }
         },
@@ -10260,13 +10260,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Cihazı ev ağınızda, bilgisayarla aynı Wi-Fi'da eşleyin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "请在家庭网络中、与电脑连接同一个 Wi-Fi 时配对设备。"
           }
         }
@@ -10545,7 +10545,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏StarkLLM على الكمبيوتر مقفل. افتح قفله على الكمبيوتر، ثم حاول مرة أخرى."
           }
         },
@@ -10563,19 +10563,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM en el ordenador está bloqueado. Desbloquéelo en el ordenador y vuelva a intentarlo."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏StarkLLM روی رایانه قفل است. قفل آن را روی رایانه باز کنید و سپس دوباره امتحان کنید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM sur l'ordinateur est verrouillé. Déverrouillez-le sur l'ordinateur, puis réessayez."
           }
         },
@@ -10593,37 +10593,37 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM sul computer è bloccato. Lo sblocchi sul computer, poi riprovi."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "パソコンの StarkLLM はロックされています。パソコンでロックを解除してから、もう一度お試しください。"
           }
         },
         "pt": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "O StarkLLM no computador está bloqueado. Desbloqueie-o no computador e tente de novo."
           }
         },
         "ru": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM на компьютере заблокирован. Разблокируйте его на компьютере и попробуйте снова."
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayardaki StarkLLM kilitli. Kilidini bilgisayarda açın, sonra yeniden deneyin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "电脑上的 StarkLLM 已锁定。请在电脑上解锁后再试。"
           }
         }
@@ -10635,7 +10635,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏StarkLLM على الكمبيوتر في وضع دون اتصال بالكامل، لذلك لا يقبل الجهاز حاليًا."
           }
         },
@@ -10653,19 +10653,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM en el ordenador está completamente sin conexión, así que ahora no acepta el dispositivo."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏StarkLLM روی رایانه کاملاً آفلاین است، به همین دلیل فعلاً دستگاه را نمی‌پذیرد."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM sur l'ordinateur est entièrement hors ligne et n'accepte pas l'appareil pour le moment."
           }
         },
@@ -10683,13 +10683,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM sul computer è completamente offline, quindi ora non accetta il dispositivo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "パソコンの StarkLLM は完全オフラインのため、現在デバイスを受け付けていません。"
           }
         },
@@ -10707,13 +10707,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayardaki StarkLLM tamamen çevrimdışı olduğu için şu anda cihazı kabul etmiyor."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "电脑上的 StarkLLM 处于完全离线状态，因此目前不接受设备连接。"
           }
         }
@@ -10814,7 +10814,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏تم إقران عشرة أجهزة بهذا الكمبيوتر بالفعل. أزل واحدًا على الكمبيوتر أولًا (الإعدادات > الهاتف)."
           }
         },
@@ -10832,19 +10832,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Ya hay diez dispositivos vinculados con este ordenador. Quite uno primero en el ordenador (Ajustes > Teléfono)."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏ده دستگاه از قبل با این رایانه جفت شده‌اند. ابتدا یکی را روی رایانه بردارید (تنظیمات > گوشی)."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Dix appareils sont déjà associés à cet ordinateur. Retirez-en d'abord un sur l'ordinateur (Paramètres > Téléphone)."
           }
         },
@@ -10862,13 +10862,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Questo computer ha già dieci dispositivi associati. Ne rimuova prima uno sul computer (Impostazioni > Telefono)."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "このパソコンにはすでに 10 台のデバイスがペアリングされています。先にパソコンで 1 台削除してください (設定 > スマートフォン)。"
           }
         },
@@ -10886,13 +10886,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bu bilgisayarla zaten on cihaz eşlendi. Önce bilgisayarda birini kaldırın (Ayarlar > Telefon)."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "这台电脑已配对十台设备。请先在电脑上移除一台（设置 > 手机）。"
           }
         }
@@ -10994,7 +10994,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏لم يعد هذا الجهاز مقترنًا بالكمبيوتر. أعد إقرانه."
           }
         },
@@ -11012,19 +11012,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Este dispositivo ya no está vinculado con el ordenador. Vuelva a vincularlo."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏این دستگاه دیگر با رایانه جفت نیست. دوباره جفتش کنید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Cet appareil n'est plus associé à l'ordinateur. Associez-le à nouveau."
           }
         },
@@ -11042,13 +11042,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Questo dispositivo non è più associato al computer. Lo associ di nuovo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "このデバイスはパソコンとのペアリングが解除されています。もう一度ペアリングしてください。"
           }
         },
@@ -11066,13 +11066,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bu cihaz artık bilgisayarla eşli değil. Yeniden eşleyin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "这台设备已不再与电脑配对。请重新配对。"
           }
         }
@@ -11084,7 +11084,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏تعذّر الوصول إلى الكمبيوتر. هل هو قيد التشغيل وهل StarkLLM يعمل؟ في المنزل: هل الجهاز والكمبيوتر على شبكة Wi-Fi نفسها؟ خارج المنزل: هل يُسمح لهذا الجهاز بالاتصال من خارج المنزل على الكمبيوتر (الإعدادات > الهاتف)؟"
           }
         },
@@ -11102,19 +11102,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "No se puede llegar al ordenador. ¿Está encendido y StarkLLM en marcha? En casa: ¿están el dispositivo y el ordenador en la misma red wifi? Fuera de casa: ¿está este dispositivo permitido fuera de casa en el ordenador (Ajustes > Teléfono)?"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏دسترسی به رایانه ممکن نیست. آیا روشن است و StarkLLM در حال اجراست؟ در خانه: آیا دستگاه و رایانه به یک Wi-Fi وصل هستند؟ بیرون از خانه: آیا این دستگاه روی رایانه برای استفاده بیرون از خانه مجاز شده است (تنظیمات > گوشی)؟"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "L'ordinateur est injoignable. Est-il allumé et StarkLLM est-il lancé ? À la maison : l'appareil et l'ordinateur sont-ils sur le même Wi-Fi ? Hors de chez vous : cet appareil est-il autorisé hors de chez vous sur l'ordinateur (Paramètres > Téléphone) ?"
           }
         },
@@ -11132,13 +11132,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Il computer non è raggiungibile. È acceso e StarkLLM è in esecuzione? A casa: dispositivo e computer sono nella stessa rete Wi-Fi? Fuori casa: questo dispositivo è consentito fuori casa sul computer (Impostazioni > Telefono)?"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "パソコンに接続できません。パソコンの電源は入っていて、StarkLLM は起動していますか? 自宅の場合: デバイスとパソコンは同じ Wi-Fi に接続していますか? 外出先の場合: パソコンでこのデバイスの外出先での接続を許可していますか (設定 > スマートフォン)?"
           }
         },
@@ -11156,13 +11156,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayara ulaşılamıyor. Açık mı ve StarkLLM çalışıyor mu? Evde: cihaz ve bilgisayar aynı Wi-Fi'da mı? Evden uzakta: bu cihaza bilgisayarda evden uzakta izin verildi mi (Ayarlar > Telefon)?"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "无法连接电脑。电脑是否已开机、StarkLLM 是否正在运行？在家时：设备和电脑是否连接同一个 Wi-Fi？外出时：电脑上是否允许这台设备在外出时使用（设置 > 手机）？"
           }
         }
@@ -11174,7 +11174,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏تعذّر الوصول إلى الكمبيوتر. هل هو قيد التشغيل، وهل StarkLLM يعمل، وهل الجهاز والكمبيوتر على شبكة Wi-Fi نفسها؟"
           }
         },
@@ -11192,19 +11192,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "No se puede acceder al ordenador. ¿Está encendido, funciona StarkLLM y están el dispositivo y el ordenador en la misma wifi?"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏دسترسی به رایانه ممکن نیست. آیا روشن است، StarkLLM در حال اجراست و دستگاه و رایانه به یک Wi-Fi وصل هستند؟"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "L'ordinateur est injoignable. Est-il allumé, StarkLLM fonctionne-t-il, et l'appareil et l'ordinateur sont-ils sur le même Wi-Fi ?"
           }
         },
@@ -11222,13 +11222,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Il computer non è raggiungibile. È acceso, StarkLLM è in funzione, e dispositivo e computer sono sulla stessa Wi-Fi?"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "パソコンに接続できません。パソコンの電源は入っていますか? StarkLLM は起動していますか? デバイスとパソコンは同じ Wi-Fi に接続していますか?"
           }
         },
@@ -11246,13 +11246,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayara ulaşılamıyor. Açık mı, StarkLLM çalışıyor mu, cihaz ve bilgisayar aynı Wi-Fi ağında mı?"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "无法连接电脑。电脑是否已开机、StarkLLM 是否正在运行，设备和电脑是否连接同一个 Wi-Fi？"
           }
         }
@@ -12249,7 +12249,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏• «+» > الكاميرا: صوّر خطابًا؛ يقرأ الكمبيوتر النص (OCR).\n‏• «+» > الصور أو الملفات: PDF وEPUB وWord وPowerPoint ونصوص وصور.\n‏• من التطبيقات الأخرى: مشاركة > StarkLLM، ثم اختر مساحة العمل.\n‏• نص حددته في تطبيق آخر: مشاركة > StarkLLM > اسأل عن هذا في محادثة جديدة. ستجده في حقل السؤال عند فتح StarkLLM.\n‏• يفهرسه الكمبيوتر؛ وبعد لحظة يمكنك السؤال عنه."
           }
         },
@@ -12267,19 +12267,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• «+» > Cámara: fotografíe una carta; el ordenador lee el texto (OCR).\n• «+» > Fotos o Archivos: PDF, EPUB, Word, PowerPoint, texto, imágenes.\n• Desde otras apps: Compartir > StarkLLM y elija el espacio de trabajo.\n• Texto seleccionado en otra app: Compartir > StarkLLM > Preguntar sobre esto en una conversación nueva. Estará en el campo de pregunta cuando abra StarkLLM.\n• El ordenador lo indexa; en un momento puede preguntar por él."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏• «+» > دوربین: از یک نامه عکس بگیرید؛ رایانه متن را می‌خواند (OCR).\n‏• «+» > عکس‌ها یا فایل‌ها: PDF، EPUB، Word، PowerPoint، متن، تصویر.\n‏• از برنامه‌های دیگر: هم‌رسانی > StarkLLM، سپس فضای کاری را انتخاب کنید.\n‏• متنی که در برنامهٔ دیگری انتخاب کرده‌اید: هم‌رسانی > StarkLLM > در گفتگوی جدید دربارهٔ آن بپرسید. وقتی StarkLLM را باز کنید، در کادر پرسش است.\n‏• رایانه آن را نمایه‌سازی می‌کند؛ کمی بعد می‌توانید دربارهٔ آن بپرسید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• « + » > Appareil photo : photographiez un courrier ; l'ordinateur lit le texte (OCR).\n• « + » > Photos ou Fichiers : PDF, EPUB, Word, PowerPoint, texte, images.\n• Depuis d'autres apps : Partager > StarkLLM, puis choisissez l'espace de travail.\n• Texte sélectionné dans une autre app : Partager > StarkLLM > Poser une question à ce sujet dans une nouvelle conversation. Il est dans le champ quand vous ouvrez StarkLLM.\n• L'ordinateur l'indexe ; peu après, vous pouvez poser des questions dessus."
           }
         },
@@ -12297,13 +12297,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• «+» > Fotocamera: fotografi una lettera; il computer legge il testo (OCR).\n• «+» > Foto o File: PDF, EPUB, Word, PowerPoint, testo, immagini.\n• Da altre app: Condividi > StarkLLM, poi scelga l'area di lavoro.\n• Testo selezionato in un'altra app: Condividi > StarkLLM > Chiedi informazioni in una nuova chat. Lo trova nel campo quando apre StarkLLM.\n• Il computer lo indicizza; dopo poco può fare domande."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• 「+」> カメラ: 手紙を撮影すると、パソコンが文字を読み取ります (OCR)。\n• 「+」> 写真またはファイル: PDF、EPUB、Word、PowerPoint、テキスト、画像。\n• 他のアプリから: 共有 > StarkLLM を選び、ワークスペースを選びます。\n• 他のアプリで選択したテキスト: 共有 > StarkLLM > 新しいチャットでこれについて質問。StarkLLM を開くと質問欄に入っています。\n• パソコンがインデックスを作成し、少しすると質問できるようになります。"
           }
         },
@@ -12321,14 +12321,14 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• \"+\" > Kamera: bir mektubu fotoğraflayın; bilgisayar metni okur (OCR).\n• \"+\" > Fotoğraflar veya Dosyalar: PDF, EPUB, Word, PowerPoint, metin, görseller.\n• Diğer uygulamalardan: Paylaş > StarkLLM, ardından çalışma alanını seçin.\n• Başka bir uygulamada seçilen metin: Paylaş > StarkLLM > Yeni bir sohbette bununla ilgili soru sor. StarkLLM'i açtığınızda soru alanındadır.\n• Bilgisayar onu dizinler; kısa süre sonra soru sorabilirsiniz."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "• “+” > 相机：拍摄信件；电脑会读取其中的文字 (OCR)。\n• “+” > 照片或文件：PDF、EPUB、Word、PowerPoint、文本、图片。\n• 从其他应用：分享 > StarkLLM，然后选择工作区。\n• 在其他应用中选中的文本：分享 > StarkLLM > 在新对话中就此提问。打开 StarkLLM 时，它已在问题输入框中。\n• 电脑会为其建立索引；稍等片刻即可询问相关问题。"
+            "state": "translated",
+            "value": "• “+” > 相机：拍摄信件；电脑会读取其中的文字 (OCR)。\n• “+” > 照片或文件：PDF、EPUB、Word、PowerPoint、文本、图片。\n• 从其他应用：共享 > StarkLLM，然后选择工作区。\n• 在其他应用中选中的文本：共享 > StarkLLM > 在新对话中就此提问。打开 StarkLLM 时，它已在问题输入框中。\n• 电脑会为其建立索引；稍等片刻即可询问相关问题。"
           }
         }
       }
@@ -12429,7 +12429,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏• اختر مساحة العمل أسفل زر المحادثة الجديدة أو من القائمة، ثم اسأل.\n‏• أسفل الإجابة: المستندات التي استخدمتها. تحذّر ملاحظة كهرمانية من الكلمات المقتبسة غير الموجودة في مستنداتك.\n‏• يختار الزر ذو المنزلقات أعلى المحادثة نموذج الذكاء الاصطناعي. وتُشغَّل قاعدة المعرفة وتُوقَف من أعلى حقل السؤال.\n‏• يمكنك مغادرة المحادثة أو التطبيق: ستستمر الإجابة في الوصول."
           }
         },
@@ -12447,19 +12447,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• Elija el espacio de trabajo debajo del botón de conversación nueva o en el menú y pregunte.\n• Bajo la respuesta: los documentos que usó. Un aviso ámbar advierte de palabras citadas que no están en sus documentos.\n• El botón con los controles, arriba en la conversación, elige el modelo de IA. La base de conocimiento se activa y desactiva sobre el campo de pregunta.\n• Puede salir de la conversación o de la app: la respuesta sigue llegando."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏• فضای کاری را زیر دکمهٔ گفتگوی جدید یا در منو انتخاب کنید، سپس بپرسید.\n‏• زیر پاسخ: اسنادی که استفاده شده‌اند. یک یادداشت کهربایی دربارهٔ عبارت‌های نقل‌شده‌ای که در اسناد شما نیستند هشدار می‌دهد.\n‏• دکمهٔ لغزنده‌ها در بالای گفتگو مدل هوش مصنوعی را انتخاب می‌کند. پایگاه دانش بالای کادر پرسش روشن و خاموش می‌شود.\n‏• می‌توانید از گفتگو یا برنامه بیرون بروید: پاسخ همچنان دریافت می‌شود."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• Choisissez l'espace de travail sous le bouton de nouvelle conversation ou dans le menu, puis posez la question.\n• Sous la réponse : les documents utilisés. Une note ambre signale les mots cités absents de vos documents.\n• Le bouton avec les curseurs, en haut de la conversation, choisit le modèle d'IA. La base de connaissances s'active et se désactive au-dessus du champ.\n• Vous pouvez quitter la conversation ou l'app : la réponse continue d'arriver."
           }
         },
@@ -12477,13 +12477,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• Scelga l'area di lavoro sotto il pulsante della nuova chat o nel menu e faccia la domanda.\n• Sotto la risposta: i documenti usati. Una nota ambra avvisa di parole citate che non sono nei Suoi documenti.\n• Il pulsante con i cursori in alto nella chat sceglie il modello di IA. La base di conoscenza si attiva e disattiva sopra il campo.\n• Può lasciare la chat o l'app: la risposta continua ad arrivare."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• 新しいチャットのボタンの下、またはメニューでワークスペースを選んでから質問します。\n• 回答の下には、使われたドキュメントが表示されます。オレンジ色の注意書きは、ドキュメントにない引用語句を警告します。\n• チャット上部のスライダーのボタンで AI モデルを選びます。ナレッジベースは質問欄の上でオン・オフします。\n• チャットやアプリを離れても、回答は届き続けます。"
           }
         },
@@ -12501,13 +12501,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• Yeni sohbet düğmesinin altından veya menüden çalışma alanını seçin ve sorun.\n• Yanıtın altında: kullandığı belgeler. Sarı bir not, belgelerinizde olmayan alıntılanmış sözler için uyarır.\n• Sohbetin üstündeki sürgülü düğme yapay zekâ modelini seçer. Bilgi tabanı, soru alanının üstünden açılıp kapatılır.\n• Sohbetten veya uygulamadan çıkabilirsiniz: yanıt gelmeye devam eder."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• 在“新对话”按钮下方或菜单中选择工作区，然后提问。\n• 回答下方：它所使用的文档。琥珀色提示会警告您文档中没有的引用文字。\n• 对话顶部带滑块图标的按钮用于选择 AI 模型。知识库在问题输入框上方开启和关闭。\n• 您可以离开对话或应用：回答会继续生成。"
           }
         }
@@ -12609,7 +12609,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏• على الكمبيوتر: StarkLLM > الإعدادات > الهاتف > تشغيل > عرض رمز QR.\n‏• في التطبيق: مسح رمز QR، ثم إقران.\n‏• يجب أن يكون الجهاز والكمبيوتر على شبكة Wi-Fi نفسها. قد يسأل Windows مرة واحدة: اسمح بالشبكات الخاصة فقط. ويسأل iOS هل يمكن لتطبيق StarkLLM العثور على الأجهزة في شبكتك: اسمح بذلك.\n‏• المزيد من أجهزة الكمبيوتر: القائمة > هذا الكمبيوتر > إقران كمبيوتر آخر."
           }
         },
@@ -12627,19 +12627,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "• En el ordenador: StarkLLM > Ajustes > Teléfono > Activar > Mostrar código QR.\n• En la app: Escanear código QR y luego Vincular.\n• El dispositivo y el ordenador deben estar en la misma wifi. Windows puede preguntar una vez: permita solo redes privadas. iOS pregunta si StarkLLM puede buscar dispositivos en su red: permítalo.\n• Más ordenador: menú > Este ordenador > Vincular otro ordenador."
+            "state": "translated",
+            "value": "• En el ordenador: StarkLLM > Ajustes > Teléfono > Activar > Mostrar código QR.\n• En la app: Escanear código QR y luego Vincular.\n• El dispositivo y el ordenador deben estar en la misma wifi. Windows puede preguntar una vez: permita solo redes privadas. iOS pregunta si StarkLLM puede buscar dispositivos en su red: permítalo.\n• Más ordenadores: menú > Este ordenador > Vincular otro ordenador."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏• روی رایانه: StarkLLM > تنظیمات > گوشی > روشن کردن > نمایش کد QR.\n‏• در برنامه: اسکن کد QR، سپس جفت کردن.\n‏• دستگاه و رایانه باید به یک Wi-Fi وصل باشند. Windows ممکن است یک بار بپرسد: فقط شبکه‌های خصوصی را مجاز کنید. iOS می‌پرسد آیا StarkLLM اجازه دارد دستگاه‌های شبکهٔ شما را پیدا کند: اجازه دهید.\n‏• رایانه‌های بیشتر: منو > این رایانه > جفت کردن رایانه دیگر."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• Sur l'ordinateur : StarkLLM > Paramètres > Téléphone > Activer > Afficher le code QR.\n• Dans l'app : Scanner le code QR, puis Associer.\n• L'appareil et l'ordinateur doivent être sur le même Wi-Fi. Windows peut demander une fois : autorisez seulement les réseaux privés. iOS demande si StarkLLM peut rechercher des appareils sur votre réseau : autorisez-le.\n• Autres ordinateurs : menu > Cet ordinateur > Associer un autre ordinateur."
           }
         },
@@ -12657,13 +12657,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• Sul computer: StarkLLM > Impostazioni > Telefono > Attiva > Mostra codice QR.\n• Nell'app: Scansiona codice QR, poi Associa.\n• Dispositivo e computer devono essere sulla stessa Wi-Fi. Windows potrebbe chiedere una volta: consenta solo le reti private. iOS chiede se StarkLLM può trovare dispositivi nella Sua rete: lo consenta.\n• Altri computer: menu > Questo computer > Associa un altro computer."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• パソコンで: StarkLLM > 設定 > スマートフォン > オンにする > QR コードを表示。\n• アプリで: QR コードを読み取り、「ペアリング」をタップ。\n• デバイスとパソコンは同じ Wi-Fi に接続している必要があります。Windows が一度確認する場合があります: プライベートネットワークのみ許可してください。iOS は、StarkLLM がネットワーク上のデバイスを見つけてよいか確認します: 許可してください。\n• 他のパソコン: メニュー > このパソコン > 別のパソコンとペアリング。"
           }
         },
@@ -12681,13 +12681,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• Bilgisayarda: StarkLLM > Ayarlar > Telefon > Aç > QR kodunu göster.\n• Uygulamada: QR kodunu tara, ardından Eşle.\n• Cihaz ve bilgisayar aynı Wi-Fi ağında olmalı. Windows bir kez sorabilir: yalnızca özel ağlara izin verin. iOS, StarkLLM'in ağınızdaki cihazları bulup bulamayacağını sorar: izin verin.\n• Başka bilgisayarlar: menü > Bu bilgisayar > Başka bir bilgisayar eşle."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• 在电脑上：StarkLLM > 设置 > 手机 > 开启 > 显示二维码。\n• 在应用中：扫描二维码，然后配对。\n• 设备和电脑必须连接同一个 Wi-Fi。Windows 可能会询问一次：请仅允许专用网络。iOS 会询问是否允许 StarkLLM 查找您网络中的设备：请允许。\n• 更多电脑：菜单 > 这台电脑 > 配对另一台电脑。"
           }
         }
@@ -12789,7 +12789,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏• يقرأ الكمبيوتر تواريخ الاستحقاق والمبالغ من خطاباتك وفق قواعد ثابتة (بدون تخمين من الذكاء الاصطناعي).\n‏• يحدد «تم» الموعد النهائي كمدفوع أو منجز، على الكمبيوتر أيضًا.\n‏• الإعدادات > تذكيرات المواعيد النهائية: عندما يكون هذا الجهاز في المنزل، يسأل الكمبيوتر من حين لآخر. يقرر iOS متى.\n‏• الأداة «مواعيد StarkLLM النهائية»: اضغط مطولًا على الشاشة الرئيسية، ثم أضف الأداة."
           }
         },
@@ -12807,19 +12807,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• El ordenador lee vencimientos e importes de sus cartas con reglas fijas (sin conjeturas de IA).\n• «Hecho» marca un plazo como pagado o resuelto, también en el ordenador.\n• Ajustes > Recordatorios de plazos: en casa, este dispositivo consulta el ordenador de vez en cuando. iOS decide cuándo.\n• Widget «Plazos de StarkLLM»: mantenga pulsada la pantalla de inicio y añada el widget."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏• رایانه تاریخ‌های سررسید و مبلغ‌ها را با قواعد ثابت از نامه‌های شما می‌خواند (بدون حدس هوش مصنوعی).\n‏• «انجام شد» یک مهلت را پرداخت‌شده یا رسیدگی‌شده علامت می‌زند، روی رایانه هم.\n‏• تنظیمات > یادآور مهلت‌ها: وقتی این دستگاه در خانه است، گاهی از رایانه می‌پرسد. زمان آن را iOS تعیین می‌کند.\n‏• ابزارک «مهلت‌های StarkLLM»: صفحهٔ اصلی را لمس کنید و نگه دارید، سپس ابزارک را اضافه کنید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• L'ordinateur lit échéances et montants dans vos courriers selon des règles fixes (aucune devinette d'IA).\n• « Fait » marque une échéance comme payée ou traitée, aussi sur l'ordinateur.\n• Réglages > Rappels d'échéances : à la maison, cet appareil interroge l'ordinateur de temps en temps. iOS décide quand.\n• Widget « Échéances StarkLLM » : appui long sur l'écran d'accueil, puis ajoutez le widget."
           }
         },
@@ -12837,13 +12837,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• Il computer legge scadenze e importi dalle lettere con regole fisse (nessuna ipotesi dell'IA).\n• «Fatto» segna una scadenza come pagata o sbrigata, anche sul computer.\n• Impostazioni > Promemoria delle scadenze: a casa questo dispositivo interroga il computer di tanto in tanto. Quando, lo decide iOS.\n• Widget «Scadenze StarkLLM»: tenga premuta la schermata Home, poi aggiunga il widget."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• パソコンは、決まったルールで手紙から期日と金額を読み取ります (AI による推測はしません)。\n• 「完了」で期限を支払い済み・対応済みにします。パソコンにも反映されます。\n• 設定 > 期限のリマインダー: このデバイスが自宅にあるとき、ときどきパソコンに確認します。タイミングは iOS が決めます。\n• 「StarkLLM の期限」ウィジェット: ホーム画面を長押しして、ウィジェットを追加します。"
           }
         },
@@ -12861,13 +12861,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• Bilgisayar vade tarihlerini ve tutarları mektuplarınızdan sabit kurallarla okur (yapay zekâ tahmini yok).\n• \"Tamamlandı\" bir son tarihi ödendi ya da halledildi olarak işaretler, bilgisayarda da.\n• Ayarlar > Son tarih hatırlatıcıları: bu cihaz evdeyken ara sıra bilgisayara sorar. Zamanına iOS karar verir.\n• \"StarkLLM son tarihleri\" widget'ı: ana ekrana basılı tutun, ardından widget'ı ekleyin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• 电脑按固定规则从您的信件中读取到期日和金额（不由 AI 猜测）。\n• “完成”会将截止日期标记为已付款或已处理，电脑上也会同步。\n• 设置 > 截止日期提醒：这台设备在家时，会不时询问电脑。时间由 iOS 决定。\n• “StarkLLM 截止日期”小组件：长按主屏幕，然后添加小组件。"
           }
         }
@@ -13239,8 +13239,8 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏• على الكمبيوتر، تحدد الإعدادات > الهاتف لكل جهاز: السؤال فقط، أو السؤال وإرسال المستندات، أو إدارة الكمبيوتر أيضًا.\n‏• يعرض «هذا الكمبيوتر» النموذج والنسخ الاحتياطي والحماية. وعند مستوى «الإدارة» يتيح أيضًا النسخ الاحتياطي الآن والتحويل إلى وضع دون اتصال بالكامل، كل منهما بعد Face ID أو Touch ID أو رمز الدخول.\n‏• عدة أجهزة كمبيوتر: بدّل بينها من القائمة."
+            "state": "translated",
+            "value": "‏• على الكمبيوتر، تحدد الإعدادات > الهاتف لكل جهاز: السؤال فقط، أو السؤال وإرسال المستندات، أو إدارة الكمبيوتر أيضًا.\n‏• يعرض «هذا الكمبيوتر» النموذج والنسخ الاحتياطي والحماية. وعند مستوى «الإدارة» يتيح أيضًا «نسخ احتياطي الآن» و«التحويل إلى وضع دون اتصال بالكامل»، كل منهما بعد Face ID أو Touch ID أو رمز الدخول.\n‏• عدة أجهزة كمبيوتر: بدّل بينها من القائمة."
           }
         },
         "de": {
@@ -13257,20 +13257,20 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• En el ordenador, Ajustes > Teléfono fija para cada dispositivo: solo preguntar, preguntar y enviar documentos, o también gestionar el ordenador.\n• «Este ordenador» muestra modelo, copia de seguridad y protección. Con «gestionar» ofrece también hacer una copia ahora y pasar completamente sin conexión, cada vez tras Face ID, Touch ID o el código.\n• Varios ordenadores: cambie en el menú."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏• روی رایانه، تنظیمات > گوشی برای هر دستگاه تعیین می‌کند: فقط پرسیدن، پرسیدن و ارسال اسناد، یا مدیریت رایانه هم.\n‏• «این رایانه» مدل، پشتیبان‌گیری و محافظت را نشان می‌دهد. در سطح «مدیریت» می‌توانید همین حالا پشتیبان بگیرید یا رایانه را کاملاً آفلاین کنید، هر کدام پس از تأیید با Face ID یا Touch ID یا رمز دستگاه.\n‏• چند رایانه: از منو جابه‌جا شوید."
+            "state": "translated",
+            "value": "‏• روی رایانه، تنظیمات > گوشی برای هر دستگاه تعیین می‌کند: فقط پرسیدن، پرسیدن و ارسال اسناد، یا مدیریت رایانه هم.\n‏• «این رایانه» مدل، پشتیبان‌گیری و محافظت را نشان می‌دهد. در سطح «مدیریت» دکمه‌های «همین حالا پشتیبان‌گیری کن» و «رفتن به حالت کاملاً آفلاین» را هم دارد، هر کدام پس از تأیید با Face ID یا Touch ID یا رمز دستگاه.\n‏• چند رایانه: از منو جابه‌جا شوید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "• Sur l'ordinateur, Paramètres > Téléphone fixe pour chaque appareil : seulement demander, demander et envoyer, ou aussi gérer l'ordinateur.\n• « Cet ordinateur » montre modèle, sauvegarde et protection. Avec « gérer », la page propose aussi de sauvegarder maintenant et de passer entièrement hors ligne, chaque fois après Face ID, Touch ID ou le code.\n• Plusieurs ordinateurs : changez dans le menu."
+            "state": "translated",
+            "value": "• Sur l'ordinateur, Paramètres > Téléphone fixe pour chaque appareil : seulement demander, demander et envoyer des documents, ou aussi gérer l'ordinateur.\n• « Cet ordinateur » montre modèle, sauvegarde et protection. Avec « gérer », la page propose aussi de sauvegarder maintenant et de passer entièrement hors ligne, chaque fois après Face ID, Touch ID ou le code.\n• Plusieurs ordinateurs : changez dans le menu."
           }
         },
         "hi": {
@@ -13287,14 +13287,14 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• Sul computer, Impostazioni > Telefono stabilisce per ogni dispositivo: solo domande, domande e invio di documenti, oppure anche gestione del computer.\n• «Questo computer» mostra modello, backup e protezione. Con «gestire» offre anche di eseguire il backup ora e di passare completamente offline, ogni volta dopo Face ID, Touch ID o il codice.\n• Più computer: cambi dal menu."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "• パソコンの「設定 > スマートフォン」で、デバイスごとに設定します: 質問のみ、質問とドキュメント送信、またはパソコンの管理まで。\n• 「このパソコン」にはモデル、バックアップ、保護が表示されます。「管理」では、今すぐのバックアップと完全オフラインへの切り替えもできます。どちらも Face ID、Touch ID、またはパスコードの確認後です。\n• 複数のパソコン: メニューで切り替えます。"
+            "state": "translated",
+            "value": "• パソコンの「設定 > スマートフォン」で、デバイスごとに設定します: 質問のみ、質問とドキュメント送信、またはパソコンの管理まで。\n• 「このパソコン」にはモデル、バックアップ、保護が表示されます。「管理」では、「今すぐバックアップ」と「完全オフラインに切り替え」も使えます。どちらも Face ID、Touch ID、またはパスコードの確認後です。\n• 複数のパソコン: メニューで切り替えます。"
           }
         },
         "pt": {
@@ -13311,13 +13311,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• Bilgisayarda Ayarlar > Telefon her cihaz için belirler: yalnızca sormak, sormak ve belge göndermek ya da bilgisayarı da yönetmek.\n• \"Bu bilgisayar\" modeli, yedeklemeyi ve korumayı gösterir. \"Yönetme\" izninde şimdi yedeklemeyi ve tamamen çevrimdışı yapmayı da sunar; her biri Face ID, Touch ID veya parolayla onaylanır.\n• Birden çok bilgisayar: menüden geçin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• 在电脑上，“设置 > 手机”可为每台设备设置：仅提问、提问和发送文档，或同时管理电脑。\n• “这台电脑”显示模型、备份和保护状态。在“管理”级别下，还可以立即备份和切换为完全离线，每项都需先通过面容 ID、触控 ID 或密码验证。\n• 多台电脑：在菜单中切换。"
           }
         }
@@ -13329,7 +13329,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏أجهزة الكمبيوتر وما يمكن لهذا الجهاز فعله"
           }
         },
@@ -13347,19 +13347,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Ordenadores y lo que puede hacer este dispositivo"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏رایانه‌ها و کارهایی که این دستگاه اجازه دارد"
+            "state": "translated",
+            "value": "‏رایانه‌ها و کارهایی که این دستگاه اجازه دارد انجام دهد"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Ordinateurs et droits de cet appareil"
           }
         },
@@ -13377,14 +13377,14 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Computer e permessi di questo dispositivo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "パソコンとこのデバイスでできること"
+            "state": "translated",
+            "value": "パソコンと、このデバイスに許可される操作"
           }
         },
         "pt": {
@@ -13401,14 +13401,14 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayarlar ve bu cihazın izinleri"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "电脑以及这台设备可以做什么"
+            "state": "translated",
+            "value": "电脑，以及这台设备可以做什么"
           }
         }
       }
@@ -13419,7 +13419,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏• تبقى مستنداتك ونموذج الذكاء الاصطناعي على جهاز الكمبيوتر. ويستقبل هذا الجهاز الإجابات مع المقاطع التي تقتبسها، ومحادثاتك، ومساحات عملك، ومواعيدك النهائية، وقائمة بأحدث مستنداتك مع الاسم والمرسل والمبلغ. وما يحتفظ به هذا الجهاز مذكور في القائمة ضمن الخصوصية.\n‏• الاتصال مشفّر، ولا يثق هذا الجهاز إلا بالكمبيوتر الذي مسح رمز QR الخاص به.\n‏• مفتاح الاتصال محفوظ في سلسلة مفاتيح هذا الجهاز. ولا يحتوي التطبيق على إعلانات ولا تتبع.\n‏• الإعدادات > قفل التطبيق يطلب Face ID أو Touch ID أو رمز الدخول عند فتح التطبيق."
           }
         },
@@ -13437,19 +13437,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• Sus documentos y el modelo de IA permanecen en su ordenador. Este dispositivo recibe las respuestas con los pasajes que citan, sus conversaciones, sus espacios de trabajo y sus plazos, y una lista de sus documentos más recientes con nombre, remitente e importe. Lo que guarda este dispositivo está en el menú, en Privacidad.\n• La conexión está cifrada y este dispositivo solo confía en el ordenador cuyo código QR escaneó.\n• La clave de la conexión está en el llavero de este dispositivo. La app no tiene anuncios ni rastreo.\n• Ajustes > Bloqueo de la app pide Face ID, Touch ID o el código al abrirla."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏• اسناد شما و مدل هوش مصنوعی روی رایانه شما می‌مانند. این دستگاه پاسخ‌ها را همراه با بخش‌هایی که نقل می‌کنند، و گفتگوها، فضاهای کاری و مهلت‌های شما، و فهرستی از تازه‌ترین اسناد شما با نام، فرستنده و مبلغ را دریافت می‌کند. آنچه این دستگاه نگه می‌دارد در منو، بخش حریم خصوصی آمده است.\n‏• اتصال رمزگذاری‌شده است و این دستگاه فقط به رایانه‌ای اعتماد می‌کند که کد QR آن را اسکن کرده است.\n‏• کلید اتصال در جاکلیدی این دستگاه است. برنامه هیچ تبلیغ یا ردیابی ندارد.\n‏• تنظیمات > قفل برنامه هنگام باز شدن برنامه Face ID یا Touch ID یا رمز دستگاه را می‌خواهد."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• Vos documents et le modèle d'IA restent sur votre ordinateur. Cet appareil reçoit les réponses avec les passages qu'elles citent, vos conversations, vos espaces de travail et vos échéances, ainsi qu'une liste de vos documents les plus récents avec leur nom, leur expéditeur et leur montant. Ce que cet appareil conserve est indiqué dans le menu, sous Confidentialité.\n• La connexion est chiffrée et cet appareil ne fait confiance qu'à l'ordinateur dont il a scanné le code QR.\n• La clé de la connexion est dans le trousseau de cet appareil. L'app n'a ni publicité ni pistage.\n• Réglages > Verrouillage de l'app demande Face ID, Touch ID ou le code à l'ouverture."
           }
         },
@@ -13467,13 +13467,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• I Suoi documenti e il modello di IA restano sul Suo computer. Questo dispositivo riceve le risposte con i passi che citano, le Sue chat, le aree di lavoro e le scadenze, e un elenco dei Suoi documenti più recenti con nome, mittente e importo. Ciò che questo dispositivo conserva è indicato nel menu, in Privacy.\n• La connessione è cifrata e questo dispositivo si fida solo del computer di cui ha scansionato il codice QR.\n• La chiave della connessione è nel portachiavi di questo dispositivo. L'app non ha pubblicità né tracciamento.\n• Impostazioni > Blocco dell'app chiede Face ID, Touch ID o il codice all'apertura."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• ドキュメントと AI モデルはパソコンに残ります。このデバイスには、回答とその回答が引用する文章、チャット、ワークスペース、期限、そして名前・差出人・金額付きの最新ドキュメントの一覧が届きます。このデバイスに保存されるものは、メニューの「プライバシー」に書かれています。\n• 接続は暗号化され、このデバイスは QR コードを読み取ったパソコンだけを信頼します。\n• 接続用の鍵はこのデバイスのキーチェーンにあります。アプリに広告やトラッキングはありません。\n• 設定 > アプリのロック で、アプリを開くときに Face ID、Touch ID、またはパスコードを求めます。"
           }
         },
@@ -13491,13 +13491,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• Belgeleriniz ve yapay zekâ modeli bilgisayarınızda kalır. Bu cihaza, alıntıladıkları bölümlerle birlikte yanıtlar, sohbetleriniz, çalışma alanlarınız ve son tarihleriniz ile adı, göndereni ve tutarıyla birlikte en yeni belgelerinizin listesi gelir. Bu cihazın neleri sakladığı menüde Gizlilik altında yazar.\n• Bağlantı şifrelidir ve bu cihaz yalnızca QR kodunu taradığı bilgisayara güvenir.\n• Bağlantının anahtarı bu cihazın Anahtar Zinciri'ndedir. Uygulamada reklam ve izleme yoktur.\n• Ayarlar > Uygulama kilidi, uygulama açılırken Face ID, Touch ID veya parolayı ister."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• 您的文档和 AI 模型留在您的电脑上。此设备会收到回答及其引用的段落，以及您的对话、工作区、截止日期，还有一份列出名称、发件人和金额的最新文档列表。这台设备保存的内容列在菜单的“隐私”中。\n• 连接是加密的，这台设备只信任它扫描过二维码的那台电脑。\n• 连接密钥保存在这台设备的钥匙串中。应用没有广告，也没有跟踪。\n• 设置 > 应用锁会在打开应用时要求面容 ID、触控 ID 或密码。"
           }
         }
@@ -13599,7 +13599,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏• «تعذّر الوصول إلى الكمبيوتر»: هل الكمبيوتر قيد التشغيل، وهل StarkLLM يعمل، وهل هذا الجهاز على شبكة Wi-Fi نفسها، وهل سمح Windows بالشبكات الخاصة؟\n‏• «ليس الكمبيوتر المقترن»: أُعيد تثبيت StarkLLM أو أن شهادته جديدة؛ أعد الإقران برمز QR جديد.\n‏• «لا يسمح الكمبيوتر بهذا»: غيّر المستوى على الكمبيوتر من الإعدادات > الهاتف.\n‏• «دون اتصال بالكامل»: أعد تشغيل الاتصال على الكمبيوتر من الإعدادات > الخصوصية والأذونات."
           }
         },
@@ -13617,19 +13617,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• «No se puede acceder al ordenador»: ¿está encendido, funciona StarkLLM, está este dispositivo en la misma wifi y permitió Windows las redes privadas?\n• «No es el ordenador vinculado»: StarkLLM se reinstaló o tiene un certificado nuevo; vincule de nuevo con un código QR nuevo.\n• «El ordenador no lo permite»: cambie el nivel en el ordenador, en Ajustes > Teléfono.\n• «Completamente sin conexión»: vuelva a activar la conexión en el ordenador, en Ajustes > Privacidad y permisos."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏• «دسترسی به رایانه ممکن نیست»: آیا رایانه روشن است، StarkLLM اجرا می‌شود، این دستگاه به همان Wi-Fi وصل است و Windows شبکه‌های خصوصی را مجاز کرده است؟\n‏• «رایانه جفت‌شده نیست»: StarkLLM دوباره نصب شده یا گواهی آن جدید است؛ با یک کد QR جدید دوباره جفت کنید.\n‏• «رایانه این کار را مجاز نمی‌داند»: سطح را روی رایانه در تنظیمات > گوشی تغییر دهید.\n‏• «کاملاً آفلاین»: اتصال را روی رایانه در تنظیمات > حریم خصوصی و اجازه‌ها دوباره برقرار کنید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• « ordinateur injoignable » : l'ordinateur est-il allumé, StarkLLM fonctionne-t-il, cet appareil est-il sur le même Wi-Fi, et Windows a-t-il autorisé les réseaux privés ?\n• « Pas l'ordinateur associé » : StarkLLM a été réinstallé ou a un nouveau certificat ; associez à nouveau avec un nouveau code QR.\n• « L'ordinateur ne l'autorise pas » : changez le niveau sur l'ordinateur dans Paramètres > Téléphone.\n• « Entièrement hors ligne » : rétablissez la connexion sur l'ordinateur dans Paramètres > Confidentialité et autorisations."
           }
         },
@@ -13647,13 +13647,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• «computer non raggiungibile»: il computer è acceso, StarkLLM è in funzione, questo dispositivo è sulla stessa Wi-Fi e Windows ha consentito le reti private?\n• «Non è il computer associato»: StarkLLM è stato reinstallato o ha un nuovo certificato; associ di nuovo con un nuovo codice QR.\n• «Il computer non lo consente»: cambi il livello sul computer in Impostazioni > Telefono.\n• «Completamente offline»: riattivi la connessione sul computer in Impostazioni > Privacy e permessi."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• 「パソコンに接続できません」: パソコンの電源は入っていますか? StarkLLM は起動していますか? このデバイスは同じ Wi-Fi に接続していますか? Windows でプライベートネットワークを許可しましたか?\n• 「ペアリング済みのパソコンではありません」: StarkLLM が再インストールされたか、証明書が新しくなっています。新しい QR コードでもう一度ペアリングしてください。\n• 「パソコンはこの操作を許可していません」: パソコンの「設定 > スマートフォン」でレベルを変更してください。\n• 「完全オフライン」: パソコンの「設定 > プライバシーと許可」で接続をもう一度オンにしてください。"
           }
         },
@@ -13671,13 +13671,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• \"Bilgisayara ulaşılamıyor\": bilgisayar açık mı, StarkLLM çalışıyor mu, bu cihaz aynı Wi-Fi ağında mı ve Windows özel ağlara izin verdi mi?\n• \"Eşlenen bilgisayar değil\": StarkLLM yeniden yüklendi veya yeni bir sertifikası var; yeni bir QR koduyla yeniden eşleyin.\n• \"Bilgisayar buna izin vermiyor\": bilgisayarda Ayarlar > Telefon bölümünden seviyeyi değiştirin.\n• \"Tamamen çevrimdışı\": bağlantıyı bilgisayarda Ayarlar > Gizlilik ve izinler bölümünden yeniden açın."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "• “无法连接电脑”：电脑是否已开机、StarkLLM 是否正在运行、这台设备是否连接同一个 Wi-Fi，以及 Windows 是否允许了专用网络？\n• “不是已配对的电脑”：StarkLLM 已重新安装或其证书已更新；请使用新的二维码重新配对。\n• “电脑不允许此操作”：在电脑上的“设置 > 手机”中更改级别。\n• “完全离线”：在电脑上的“设置 > 隐私和权限”中重新开启连接。"
           }
         }
@@ -14135,7 +14135,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏يعمل StarkLLM على جهاز الكمبيوتر. وهذا التطبيق نافذته على جهازك: أنت تسأل، والكمبيوتر يقرأ ويجيب. بدون حساب سحابي."
           }
         },
@@ -14153,19 +14153,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM funciona en su ordenador. Esta app es su ventana en el dispositivo: usted pregunta, su ordenador lee y responde. Sin cuenta en la nube."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏StarkLLM روی رایانه شما اجرا می‌شود. این برنامه پنجرهٔ آن روی دستگاه شماست: شما می‌پرسید، رایانه‌تان می‌خواند و پاسخ می‌دهد. بدون حساب ابری."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM fonctionne sur votre ordinateur. Cette app est sa fenêtre sur votre appareil : vous demandez, votre ordinateur lit et répond. Pas de compte cloud."
           }
         },
@@ -14183,13 +14183,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM funziona sul Suo computer. Questa app è la sua finestra sul dispositivo: Lei chiede, il computer legge e risponde. Nessun account cloud."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM はあなたのパソコンで動作します。このアプリはデバイス上の窓口です: あなたが質問し、パソコンが読み取って答えます。クラウドのアカウントは不要です。"
           }
         },
@@ -14207,13 +14207,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM bilgisayarınızda çalışır. Bu uygulama onun cihazınızdaki penceresidir: siz sorarsınız, bilgisayarınız okur ve yanıtlar. Bulut hesabı yok."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM 在您的电脑上运行。这个应用是它在您设备上的窗口：您提问，电脑阅读并回答。无需云账户。"
           }
         }
@@ -14495,7 +14495,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏على الكمبيوتر: StarkLLM، الإعدادات > الهاتف، «عرض رمز QR». امسحه بهذا الجهاز، فيتعرّف كل منهما على الآخر."
           }
         },
@@ -14513,19 +14513,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "En su ordenador: StarkLLM, Ajustes > Teléfono, «Mostrar código QR». Escanéelo con este dispositivo y ya se conocen."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏روی رایانه: StarkLLM، تنظیمات > گوشی، «نمایش کد QR». آن را با این دستگاه اسکن کنید تا همدیگر را بشناسند."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Sur votre ordinateur : StarkLLM, Paramètres > Téléphone, « Afficher le code QR ». Scannez-le avec cet appareil, et ils se connaissent."
           }
         },
@@ -14543,13 +14543,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Sul computer: StarkLLM, Impostazioni > Telefono, «Mostra codice QR». Lo scansioni con questo dispositivo e si conosceranno."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "パソコンで: StarkLLM の「設定 > スマートフォン」で「QR コードを表示」。このデバイスで読み取れば、お互いを認識します。"
           }
         },
@@ -14567,13 +14567,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayarınızda: StarkLLM, Ayarlar > Telefon, \"QR kodunu göster\". Bu cihazla tarayın, artık birbirlerini tanırlar."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "在您的电脑上：StarkLLM，设置 > 手机，“显示二维码”。用这台设备扫描，它们就互相认识了。"
           }
         }
@@ -16725,7 +16725,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏إذا فُتحت صفحة أخرى: الإعدادات > التطبيقات > StarkLLM > اللغة."
           }
         },
@@ -16743,19 +16743,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Si se abre otra página: Ajustes > Apps > StarkLLM > Idioma."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏اگر صفحهٔ دیگری باز شد: ⁦Settings > Apps > StarkLLM > Language⁩"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Si une autre page s’ouvre : Réglages > Apps > StarkLLM > Langue."
           }
         },
@@ -16773,13 +16773,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Se si apre un’altra pagina: Impostazioni > App > StarkLLM > Lingua."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "別のページが開いた場合：設定 > アプリ > StarkLLM > 言語"
           }
         },
@@ -16797,13 +16797,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Başka bir sayfa açılırsa: Ayarlar > Uygulamalar > StarkLLM > Dil."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "如果打开的是其他页面：设置 > App > StarkLLM > 语言。"
           }
         }
@@ -17527,7 +17527,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏يجيب الكمبيوتر هذا الجهاز في المنزل، وخارجه إذا سمحت بذلك."
           }
         },
@@ -17545,19 +17545,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "El ordenador responde a este dispositivo en casa y, si lo permitió, fuera de casa."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏رایانه در خانه و، اگر اجازه داده باشید، بیرون از خانه به این دستگاه پاسخ می‌دهد."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "L'ordinateur répond à cet appareil à la maison et, si vous l'avez autorisé, en déplacement."
           }
         },
@@ -17575,13 +17575,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Il computer risponde a questo dispositivo a casa e, se Lei l'ha consentito, fuori casa."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "パソコンは自宅で、許可していれば外出先でも、このデバイスに応答します。"
           }
         },
@@ -17599,13 +17599,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayar bu cihaza evde ve izin verdiyseniz ev dışında yanıt verir."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "电脑在家中回应这台设备；如果您允许，在外也会回应。"
           }
         }
@@ -17795,7 +17795,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏يرفض StarkLLM على الكمبيوتر كل اتصال، ومنه اتصال هذا الجهاز."
           }
         },
@@ -17813,19 +17813,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM en el ordenador rechaza toda conexión, también la de este dispositivo."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏StarkLLM روی رایانه هر اتصالی را رد می‌کند، اتصال این دستگاه را هم."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM sur l'ordinateur refuse toute connexion, y compris celle de cet appareil."
           }
         },
@@ -17843,13 +17843,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM sul computer rifiuta ogni connessione, anche quella di questo dispositivo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "パソコンの StarkLLM はこのデバイスを含むすべての接続を拒否します。"
           }
         },
@@ -17867,13 +17867,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayardaki StarkLLM bu cihazınki dahil her bağlantıyı reddeder."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "电脑上的 StarkLLM 拒绝所有连接，包括这台设备的连接。"
           }
         }
@@ -20023,7 +20023,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏امسح الرمز بهذا الجهاز. يجب أن يكون الجهاز والكمبيوتر على شبكة Wi-Fi نفسها."
           }
         },
@@ -20041,19 +20041,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Escanee el código con este dispositivo. El dispositivo y el ordenador deben estar en la misma wifi."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏کد را با همین دستگاه اسکن کنید. دستگاه و رایانه باید به یک Wi-Fi وصل باشند."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Scannez le code avec cet appareil. L'appareil et l'ordinateur doivent être sur le même Wi-Fi."
           }
         },
@@ -20071,13 +20071,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Scansioni il codice con questo dispositivo. Dispositivo e computer devono essere sulla stessa Wi-Fi."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "このデバイスでコードを読み取ります。デバイスとパソコンは同じ Wi-Fi に接続している必要があります。"
           }
         },
@@ -20095,13 +20095,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Kodu bu cihazla tarayın. Cihaz ve bilgisayar aynı Wi-Fi ağında olmalıdır."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "用这台设备扫描二维码。设备和电脑必须连接同一个 Wi-Fi。"
           }
         }
@@ -20113,7 +20113,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏اسأل عن المستندات الموجودة على جهاز الكمبيوتر من جهازك."
           }
         },
@@ -20131,19 +20131,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Pregunte por los documentos de su ordenador desde el dispositivo."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏از دستگاهتان دربارهٔ اسناد روی رایانه‌تان بپرسید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Interrogez les documents de votre ordinateur depuis votre appareil."
           }
         },
@@ -20161,13 +20161,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Faccia domande sui documenti del Suo computer dal dispositivo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "パソコン上のドキュメントについて、デバイスから質問できます。"
           }
         },
@@ -20185,13 +20185,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayarınızdaki belgelere cihazınızdan soru sorun."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "用设备询问您电脑上的文档。"
           }
         }
@@ -20470,7 +20470,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏أو الصق الرابط الذي نسخه StarkLLM على جهاز الكمبيوتر:"
           }
         },
@@ -20488,19 +20488,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "O pegue el enlace que copió StarkLLM en su ordenador:"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏یا پیوندی را که StarkLLM روی رایانه کپی کرده است، جای‌گذاری کنید:"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Ou collez le lien copié par StarkLLM sur votre ordinateur :"
           }
         },
@@ -20518,13 +20518,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Oppure incolli il link copiato da StarkLLM sul Suo computer:"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "または、パソコンの StarkLLM がコピーしたリンクを貼り付けます:"
           }
         },
@@ -20542,13 +20542,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Ya da bilgisayarınızdaki StarkLLM'in kopyaladığı bağlantıyı yapıştırın:"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "或粘贴电脑上的 StarkLLM 复制的链接："
           }
         }
@@ -20917,7 +20917,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏يحتاج الإملاء إلى الميكروفون. يمكنك السماح به في الإعدادات."
           }
         },
@@ -20935,19 +20935,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "El dictado necesita el micrófono. Puede permitirlo en Ajustes."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏دیکته به میکروفون نیاز دارد. می‌توانید در تنظیمات اجازه دهید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "La dictée a besoin du microphone. Vous pouvez l'autoriser dans les réglages."
           }
         },
@@ -20965,13 +20965,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "La dettatura ha bisogno del microfono. Può consentirlo nelle Impostazioni."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "音声入力にはマイクが必要です。設定で許可できます。"
           }
         },
@@ -20989,13 +20989,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Dikte için mikrofon gerekir. Ayarlar'dan izin verebilirsiniz."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "听写需要使用麦克风。您可以在设置中允许。"
           }
         }
@@ -21007,7 +21007,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏تحتاج التذكيرات إلى إذن لعرض الإشعارات. يمكنك السماح به في الإعدادات."
           }
         },
@@ -21025,19 +21025,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Los recordatorios necesitan permiso para mostrar notificaciones. Puede permitirlo en Ajustes."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏یادآورها به اجازهٔ نمایش اعلان نیاز دارند. می‌توانید در تنظیمات اجازه دهید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Les rappels ont besoin de l'autorisation d'afficher des notifications. Vous pouvez l'accorder dans les réglages."
           }
         },
@@ -21055,13 +21055,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "I promemoria hanno bisogno del permesso di mostrare notifiche. Può concederlo nelle Impostazioni."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "リマインダーには通知の許可が必要です。設定で許可できます。"
           }
         },
@@ -21079,13 +21079,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Hatırlatmalar için bildirim izni gerekir. Ayarlar'dan izin verebilirsiniz."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "提醒需要显示通知的权限。您可以在设置中允许。"
           }
         }
@@ -21453,8 +21453,8 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏يحتفظ هذا الجهاز أيضًا بمساحات عملك ومواعيدك النهائية وأسئلتك التي في الانتظار، وكلها مشفّرة. والنص الذي تشاركه من تطبيق آخر ينتظر عليه حتى تفتح StarkLLM. وتحتفظ الأداة بالمواعيد النهائية الثلاثة التالية، أو بعددها فقط عند تفعيل قفل التطبيق. وللاتصال بجهاز الكمبيوتر يحتفظ باسم الكمبيوتر وعنوانه، وبمفتاح في سلسلة مفاتيح هذا الجهاز."
+            "state": "translated",
+            "value": "‏يحتفظ هذا الجهاز أيضًا بمساحات عملك ومواعيدك النهائية وأسئلتك التي في الانتظار، وكلها مشفّرة. والنص الذي تشاركه من تطبيق آخر يبقى فيه منتظرًا حتى تفتح StarkLLM. وتحتفظ الأداة بالمواعيد النهائية الثلاثة التالية، أو بعددها فقط عند تفعيل قفل التطبيق. وللاتصال بجهاز الكمبيوتر يحتفظ باسم الكمبيوتر وعنوانه، وبمفتاح في سلسلة مفاتيح هذا الجهاز."
           }
         },
         "de": {
@@ -21471,19 +21471,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Este dispositivo también guarda sus espacios de trabajo, sus plazos y sus preguntas en espera, todo cifrado. El texto que comparte desde otra app espera en él hasta que abra StarkLLM. El widget conserva los tres próximos plazos, o solo su número mientras el bloqueo de la app está activado. Para la conexión con su ordenador guarda el nombre y la dirección del ordenador, y una clave en el llavero de este dispositivo."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏این دستگاه فضاهای کاری، مهلت‌ها و پرسش‌های در انتظار شما را هم به‌صورت رمزگذاری‌شده نگه می‌دارد. متنی که از برنامهٔ دیگری هم‌رسانی می‌کنید، تا وقتی StarkLLM را باز کنید روی آن منتظر می‌ماند. ابزارک سه مهلت بعدی را نگه می‌دارد، یا وقتی قفل برنامه روشن است فقط تعدادشان را. برای اتصال به رایانه شما، نام و نشانی رایانه را نگه می‌دارد و یک کلید را در جاکلیدی این دستگاه."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Cet appareil garde aussi vos espaces de travail, vos échéances et vos questions en attente, le tout chiffré. Un texte partagé depuis une autre app y attend que vous ouvriez StarkLLM. Le widget garde les trois prochaines échéances, ou seulement leur nombre quand le verrouillage de l’app est activé. Pour la connexion à votre ordinateur, il conserve le nom et l’adresse de l'ordinateur, et une clé dans le trousseau de cet appareil."
           }
         },
@@ -21501,13 +21501,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Questo dispositivo conserva anche le Sue aree di lavoro, le scadenze e le domande in attesa, tutto cifrato. Il testo che condivide da un'altra app vi resta in attesa finché non apre StarkLLM. Il widget conserva le prossime tre scadenze, o solo il loro numero quando il blocco dell'app è attivo. Per la connessione al Suo computer conserva il nome e l'indirizzo del computer, e una chiave nel portachiavi di questo dispositivo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "このデバイスは、ワークスペース、期限、待機中の質問も暗号化して保存します。他のアプリから共有したテキストは、StarkLLM を開くまでこのデバイスで待機します。ウィジェットは次の 3 件の期限を保存し、アプリのロックがオンのときは件数だけを保存します。パソコンへの接続のために、パソコンの名前とアドレス、およびこのデバイスのキーチェーン内の鍵を保存します。"
           }
         },
@@ -21525,13 +21525,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bu cihaz ayrıca çalışma alanlarınızı, son tarihlerinizi ve bekleyen sorularınızı şifreli olarak saklar. Başka bir uygulamadan paylaştığınız metin, siz StarkLLM'i açana kadar burada bekler. Widget sıradaki üç son tarihi, uygulama kilidi açıkken ise yalnızca sayılarını saklar. Bilgisayarınızla bağlantı için bilgisayarın adını ve adresini, ayrıca bu cihazın Anahtar Zinciri'nde bir anahtar saklar."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "这台设备还会加密保存您的工作区、截止日期和等待中的问题。您从其他应用共享的文本会留在设备上，直到您打开 StarkLLM。小组件保存接下来的三个截止日期；开启应用锁时只保存数量。为了连接您的电脑，它会保存电脑的名称和地址，并在这台设备的钥匙串中保存一个密钥。"
           }
         }
@@ -21543,7 +21543,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏تبقى مستنداتك ونموذج الذكاء الاصطناعي على جهاز الكمبيوتر. يتصل هذا الجهاز عبر شبكتك المنزلية، أو من خارج المنزل، مباشرةً أو عبر مرحّل StarkLLM، إذا سمحت بذلك على الكمبيوتر؛ وفي الحالتين يكون الاتصال مشفّرًا من هذا الجهاز إلى الكمبيوتر."
           }
         },
@@ -21561,19 +21561,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Sus documentos y el modelo de IA se quedan en su ordenador. Este dispositivo se conecta por su red doméstica o, si lo permite en el ordenador, fuera de casa directamente o a través del relé de StarkLLM; en ambos casos cifrado de este dispositivo al ordenador."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏اسناد شما و مدل هوش مصنوعی روی رایانه شما می‌مانند. این دستگاه از راه شبکهٔ خانگی شما وصل می‌شود، یا بیرون از خانه، مستقیم یا از راه سرور واسط StarkLLM، اگر روی رایانه اجازه دهید؛ در هر دو حالت ارتباط از این دستگاه تا رایانه رمزگذاری‌شده است."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Vos documents et le modèle d’IA restent sur votre ordinateur. Cet appareil se connecte via votre réseau domestique ou, si vous l’autorisez sur l'ordinateur, hors de chez vous directement ou via le relais StarkLLM ; dans les deux cas chiffré de cet appareil jusqu’à l'ordinateur."
           }
         },
@@ -21591,13 +21591,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "I Suoi documenti e il modello di IA restano sul Suo computer. Questo dispositivo si collega tramite la rete di casa o, se Lei lo consente sul computer, fuori casa direttamente o tramite il relay di StarkLLM; in entrambi i casi cifrato da questo dispositivo al computer."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "ドキュメントと AI モデルはパソコンに残ります。このデバイスはホームネットワーク経由で、またはパソコンで許可した場合は外出先から直接または StarkLLM リレー経由で接続します。いずれの場合もこのデバイスからパソコンまで暗号化されます。"
           }
         },
@@ -21615,13 +21615,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Belgeleriniz ve yapay zekâ modeli bilgisayarınızda kalır. Bu cihaz ev ağınız üzerinden ya da bilgisayarda izin verirseniz evden uzakta doğrudan ya da StarkLLM aktarıcısı üzerinden bağlanır; her iki durumda da bu cihazdan bilgisayara kadar şifrelidir."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "您的文档和 AI 模型保留在您的电脑上。这台设备通过家庭网络连接；如果您在电脑上允许，外出时也可以直接连接或通过 StarkLLM 中继连接。无论哪种方式，从这台设备到电脑全程加密。"
           }
         }
@@ -21722,7 +21722,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏لا يستطيع هذا الجهاز إلا أن يجعله أكثر خصوصية. للرجوع، غيّره على الكمبيوتر."
           }
         },
@@ -21740,19 +21740,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Este dispositivo solo puede hacerlo más privado. Para volver, cámbielo en el ordenador."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏این دستگاه فقط می‌تواند آن را خصوصی‌تر کند. برای برگشتن، آن را روی رایانه تغییر دهید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Cet appareil peut seulement le rendre plus privé. Pour revenir en arrière, modifiez-le sur l'ordinateur."
           }
         },
@@ -21770,13 +21770,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Questo dispositivo può solo renderlo più privato. Per tornare indietro, lo cambi sul computer."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "このデバイスからはプライバシーを高めることしかできません。元に戻すにはパソコンで変更してください。"
           }
         },
@@ -21794,13 +21794,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bu cihaz yalnızca daha gizli hâle getirebilir. Geri almak için bilgisayarda değiştirin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "这台设备只能让它更私密。要恢复，请在电脑上更改。"
           }
         }
@@ -22346,7 +22346,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏لا يمكن الوصول إلى جهاز الكمبيوتر، وهناك %1$lld سؤالًا في الانتظار بالفعل. لا يزال سؤالك في الحقل؛ ألغِ سؤالًا منتظرًا للاحتفاظ به."
           }
         },
@@ -22364,19 +22364,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "No se puede acceder al ordenador y ya hay %1$lld preguntas en espera. Su pregunta sigue en el campo; cancele una en espera para guardarla."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏رایانه در دسترس نیست و %1$lld پرسش از پیش در انتظار است. پرسش شما هنوز در کادر است؛ برای نگه‌داشتن آن، یکی از پرسش‌های در انتظار را لغو کنید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "L'ordinateur est injoignable et %1$lld questions attendent déjà. Votre question est toujours dans le champ ; annulez-en une en attente pour la garder."
           }
         },
@@ -22394,13 +22394,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Il computer non è raggiungibile e ci sono già %1$lld domande in attesa. La Sua domanda è ancora nel campo; ne annulli una in attesa per conservarla."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "パソコンに接続できず、すでに %1$lld 件の質問が待機しています。質問は入力欄に残っています。保存するには、待機中の質問を 1 件取り消してください。"
           }
         },
@@ -22418,14 +22418,14 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayara ulaşılamıyor ve zaten %1$lld soru bekliyor. Sorunuz hâlâ alanda; saklamak için bekleyen bir soruyu iptal edin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "无法连接到电脑，并且已有 %1$lld 个问题在等待。您的问题仍在输入框中；取消一个等待中的问题即可保留它。"
+            "state": "translated",
+            "value": "无法连接到电脑，并且已有 %1$lld 个问题在等待。您的问题仍在输入框中；取消一个等待中的问题，即可保留当前问题。"
           }
         }
       }
@@ -22436,7 +22436,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏تُحفظ الأسئلة مشفّرة على هذا الجهاز فقط، ولا تُرسَل إلا إلى جهاز الكمبيوتر الخاص بك."
           }
         },
@@ -22454,19 +22454,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Las preguntas se guardan cifradas solo en este dispositivo y se envían solo a su ordenador."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏پرسش‌ها فقط روی همین دستگاه و به‌صورت رمزگذاری‌شده نگهداری می‌شوند و فقط به رایانه شما ارسال می‌شوند."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Les questions restent chiffrées sur cet appareil uniquement et ne sont envoyées qu'à votre ordinateur."
           }
         },
@@ -22484,13 +22484,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Le domande restano cifrate solo su questo dispositivo e vengono inviate solo al Suo computer."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "質問はこのデバイス上にのみ暗号化して保存され、あなたのパソコンにだけ送信されます。"
           }
         },
@@ -22508,13 +22508,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Sorular yalnızca bu cihazda şifreli tutulur ve yalnızca bilgisayarınıza gönderilir."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "问题仅在这台设备上加密保存，并且只发送到您的电脑。"
           }
         }
@@ -22615,7 +22615,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏لا يمكن الوصول إلى جهاز الكمبيوتر، ولم يتمكن هذا الجهاز من حفظ سؤالك لوقت لاحق، مثلًا لعدم وجود مساحة خالية. لا يزال السؤال في الحقل."
           }
         },
@@ -22633,19 +22633,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "No se puede acceder al ordenador y este dispositivo no ha podido guardar su pregunta para más tarde, por ejemplo porque no tiene espacio libre. Sigue en el campo."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏رایانه در دسترس نیست و این دستگاه نتوانست پرسش شما را برای بعد نگه دارد، مثلاً چون فضای خالی ندارد. پرسش هنوز در کادر است."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "L'ordinateur est injoignable et cet appareil n'a pas pu garder votre question pour plus tard, par exemple faute d'espace libre. Elle est toujours dans le champ."
           }
         },
@@ -22663,13 +22663,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Il computer non è raggiungibile e questo dispositivo non ha potuto conservare la Sua domanda per dopo, ad esempio perché non c'è spazio libero. È ancora nel campo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "パソコンに接続できず、空き容量がないなどの理由で、質問をこのデバイスに保存できませんでした。質問は入力欄に残っています。"
           }
         },
@@ -22687,13 +22687,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayara ulaşılamıyor ve bu cihaz sorunuzu sonrası için saklayamadı, örneğin boş alan olmadığı için. Sorunuz hâlâ alanda."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "无法连接到电脑，并且此设备无法保存您的问题以便稍后发送，例如因为没有可用空间。问题仍在输入框中。"
           }
         }
@@ -22794,7 +22794,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏تعذّر الوصول إلى الكمبيوتر. يبقى سؤالك على هذا الجهاز ويُرسَل فور إمكانية الوصول إلى الكمبيوتر."
           }
         },
@@ -22812,19 +22812,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "No se puede acceder al ordenador. Su pregunta se queda en este dispositivo y se enviará en cuanto el ordenador esté disponible."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏دسترسی به رایانه ممکن نیست. پرسش شما روی این دستگاه می‌ماند و به محض در دسترس بودن رایانه ارسال می‌شود."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "L'ordinateur est injoignable. Votre question reste sur cet appareil et sera envoyée dès que l'ordinateur sera joignable."
           }
         },
@@ -22842,13 +22842,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Il computer non è raggiungibile. La Sua domanda resta su questo dispositivo e verrà inviata appena il computer sarà raggiungibile."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "パソコンに接続できません。質問はこのデバイスに保存され、パソコンに接続でき次第送信されます。"
           }
         },
@@ -22866,13 +22866,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayara ulaşılamıyor. Sorunuz bu cihazda kalır ve bilgisayara ulaşılır ulaşılmaz gönderilir."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "无法连接电脑。您的问题会保留在这台设备上，并在可以连接电脑时立即发送。"
           }
         }
@@ -23952,7 +23952,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏عندما يكون هذا الجهاز في المنزل، يسأل الكمبيوتر من حين لآخر. يقرر iOS متى، وليس أثناء قفل الجهاز. دون حساب سحابي. قد يُظهر التذكير نص الموعد النهائي على شاشة القفل. وعند تفعيل قفل التطبيق يكتفي بالقول إن هناك موعدًا."
           }
         },
@@ -23970,19 +23970,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Cuando este dispositivo está en casa, consulta al ordenador de vez en cuando. iOS decide cuándo, y no con el dispositivo bloqueado. Sin cuenta en la nube. Un recordatorio puede mostrar el texto del plazo en la pantalla de bloqueo. Con el bloqueo de la app activado, solo dice que hay uno."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏وقتی این دستگاه در خانه است، گاهی از رایانه می‌پرسد. زمان آن را iOS تعیین می‌کند و هنگام قفل بودن دستگاه انجام نمی‌شود. بدون حساب ابری. یادآور می‌تواند متن مهلت را روی صفحهٔ قفل نشان دهد. وقتی قفل برنامه روشن است، فقط می‌گوید که مهلتی هست."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Quand cet appareil est à la maison, il interroge l'ordinateur de temps en temps. iOS décide quand, et pas lorsque l'appareil est verrouillé. Aucun compte cloud. Un rappel peut afficher le texte de l'échéance sur l'écran verrouillé. Avec le verrouillage de l'app, il dit seulement qu'il y en a une."
           }
         },
@@ -24000,13 +24000,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Quando questo dispositivo è a casa, interroga il computer di tanto in tanto. iOS decide quando, e non con il dispositivo bloccato. Nessun account cloud. Un promemoria può mostrare il testo della scadenza nella schermata di blocco. Con il blocco dell'app attivo dice solo che ce n'è una."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "このデバイスが自宅にあるとき、ときどきパソコンに確認します。タイミングは iOS が決め、デバイスのロック中は確認しません。クラウドのアカウントは不要です。リマインダーはロック画面に期限の内容を表示することがあります。アプリのロックがオンのときは、期限があることだけを知らせます。"
           }
         },
@@ -24024,13 +24024,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bu cihaz evdeyken ara sıra bilgisayara sorar. Zamanına iOS karar verir; cihaz kilitliyken sorulmaz. Bulut hesabı yok. Hatırlatıcı, son tarihin metnini kilit ekranında gösterebilir. Uygulama kilidi açıkken yalnızca bir son tarih olduğunu söyler."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "这台设备在家时会不时查询电脑。何时查询由 iOS 决定，设备锁定时不会查询。无需云账户。提醒可能会在锁定屏幕上显示截止日期的内容。开启应用锁时，只提示有截止日期。"
           }
         }
@@ -26356,7 +26356,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏لا يوجد في StarkLLM على الكمبيوتر حساب مسجَّل الدخول لهذا الجهاز. افتح StarkLLM على الكمبيوتر وسجّل الدخول. إذا كان على الكمبيوتر عدة حسابات، فأعد إقران هذا الجهاز أثناء تسجيل دخول حسابك على الكمبيوتر."
           }
         },
@@ -26374,19 +26374,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM en el ordenador no tiene ninguna cuenta con sesión iniciada para este dispositivo. Abra StarkLLM en el ordenador e inicie sesión. Si el ordenador tiene varias cuentas, vuelva a vincular el dispositivo mientras su cuenta tiene la sesión iniciada en el ordenador."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏StarkLLM روی رایانه برای این دستگاه حساب واردشده‌ای ندارد. StarkLLM را روی رایانه باز کنید و وارد شوید. اگر رایانه چند حساب دارد، وقتی حساب شما روی رایانه وارد شده است، این دستگاه را دوباره جفت کنید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM sur l'ordinateur n'a aucun compte connecté pour cet appareil. Ouvrez StarkLLM sur l'ordinateur et connectez-vous. Si l'ordinateur a plusieurs comptes, associez à nouveau l'appareil pendant que votre compte est connecté sur l'ordinateur."
           }
         },
@@ -26404,13 +26404,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM sul computer non ha un account connesso per questo dispositivo. Apra StarkLLM sul computer e acceda. Se il computer ha più account, associ di nuovo il dispositivo mentre il Suo account è connesso sul computer."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "パソコンの StarkLLM に、このデバイス用にサインインしているアカウントがありません。パソコンで StarkLLM を開いてサインインしてください。パソコンに複数のアカウントがある場合は、パソコンであなたのアカウントにサインインした状態で、このデバイスをもう一度ペアリングしてください。"
           }
         },
@@ -26428,13 +26428,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayardaki StarkLLM'de bu cihaz için oturum açmış bir hesap yok. Bilgisayarda StarkLLM'i açıp oturum açın. Bilgisayarda birden çok hesap varsa, hesabınız bilgisayarda açıkken cihazı yeniden eşleyin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "电脑上的 StarkLLM 没有为这台设备登录的账户。请在电脑上打开 StarkLLM 并登录。如果电脑上有多个账户，请在您的账户已登录电脑时重新配对这台设备。"
           }
         }
@@ -26446,8 +26446,8 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏إرسال إلى الحاسوب كمستند"
+            "state": "translated",
+            "value": "‏إرسال إلى الكمبيوتر كمستند"
           }
         },
         "de": {
@@ -26464,19 +26464,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Enviar al ordenador como documento"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏ارسال به رایانه به‌صورت سند"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Envoyer à l'ordinateur comme document"
           }
         },
@@ -26494,14 +26494,14 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Invia al computer come documento"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "文書としてパソコンに送信"
+            "state": "translated",
+            "value": "ドキュメントとしてパソコンに送信"
           }
         },
         "pt": {
@@ -26518,13 +26518,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayara belge olarak gönder"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "作为文档发送到电脑"
           }
         }
@@ -26536,7 +26536,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏اسأل عن هذا في محادثة جديدة"
           }
         },
@@ -26554,19 +26554,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Preguntar sobre esto en una conversación nueva"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏در گفتگوی جدید دربارهٔ آن بپرسید"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Poser une question à ce sujet dans une nouvelle conversation"
           }
         },
@@ -26584,13 +26584,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Chiedi informazioni in una nuova chat"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "新しいチャットでこれについて質問"
           }
         },
@@ -26608,13 +26608,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Yeni bir sohbette bununla ilgili soru sor"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "在新对话中就此提问"
           }
         }
@@ -26625,7 +26625,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏أقرن هذا الجهاز بجهاز الكمبيوتر أولًا في تطبيق StarkLLM."
           }
         },
@@ -26643,20 +26643,20 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Vincule primero este dispositivo con su ordenador, en la aplicación StarkLLM."
+            "state": "translated",
+            "value": "Vincule primero este dispositivo con su ordenador, en la app StarkLLM."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏ابتدا این دستگاه را در برنامهٔ StarkLLM با رایانه‌تان جفت کنید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Associez d'abord cet appareil à votre ordinateur, dans l'application StarkLLM."
+            "state": "translated",
+            "value": "Associez d'abord cet appareil à votre ordinateur, dans l'app StarkLLM."
           }
         },
         "hi": {
@@ -26673,13 +26673,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Associ prima questo dispositivo al Suo computer, nell'app StarkLLM."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "先に StarkLLM アプリでこのデバイスをパソコンとペアリングしてください。"
           }
         },
@@ -26697,13 +26697,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Önce bu cihazı StarkLLM uygulamasında bilgisayarınızla eşleyin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "请先在 StarkLLM 应用中将此设备与您的电脑配对。"
           }
         }
@@ -26715,7 +26715,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏افتح StarkLLM الآن: النص موجود في حقل السؤال في محادثة جديدة. لم يُرسل أي شيء بعد."
           }
         },
@@ -26733,19 +26733,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Abra ahora StarkLLM: el texto está en el campo de pregunta de una conversación nueva. Todavía no se ha enviado nada."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏اکنون StarkLLM را باز کنید: متن در کادر پرسش یک گفتگوی جدید است. هنوز چیزی ارسال نشده است."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Ouvrez maintenant StarkLLM : le texte est dans le champ de question d’une nouvelle conversation. Rien n’a encore été envoyé."
           }
         },
@@ -26763,13 +26763,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Apra ora StarkLLM: il testo è nel campo della domanda di una nuova chat. Non è stato ancora inviato nulla."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM を開いてください。テキストは新しいチャットの質問欄に入っています。まだ何も送信されていません。"
           }
         },
@@ -26787,14 +26787,14 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Şimdi StarkLLM’yi açın: metin yeni bir sohbetin soru alanında. Henüz hiçbir şey gönderilmedi."
+            "state": "translated",
+            "value": "Şimdi StarkLLM'i açın: metin yeni bir sohbetin soru alanında. Henüz hiçbir şey gönderilmedi."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "现在请打开 StarkLLM：文本已在新对话的提问框中。尚未发送任何内容。"
+            "state": "translated",
+            "value": "现在请打开 StarkLLM：文本已在新对话的问题输入框中。尚未发送任何内容。"
           }
         }
       }
@@ -26805,7 +26805,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏تعذّر على هذا الجهاز الاحتفاظ بالنص، مثلًا لعدم وجود مساحة خالية."
           }
         },
@@ -26823,19 +26823,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Este dispositivo no pudo guardar el texto, por ejemplo porque no queda espacio libre."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏این دستگاه نتوانست متن را نگه دارد، مثلاً چون فضای خالی ندارد."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Cet appareil n’a pas pu conserver le texte, par exemple faute d’espace libre."
           }
         },
@@ -26853,13 +26853,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Questo dispositivo non ha potuto conservare il testo, per esempio perché non c’è spazio libero."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "空き容量がないなどの理由で、このデバイスにテキストを保存できませんでした。"
           }
         },
@@ -26877,13 +26877,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bu cihaz metni saklayamadı, örneğin boş alan olmadığı için."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "此设备无法保留文本，例如因为没有可用空间。"
           }
         }
@@ -27165,7 +27165,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏عند %1$@"
           }
         },
@@ -27183,19 +27183,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "en %1$@"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏در %1$@"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "à %1$@"
           }
         },
@@ -27213,13 +27213,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "a %1$@"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "%1$@"
           }
         },
@@ -27237,14 +27237,14 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "%1$@ anında"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "位于 %1$@"
+            "state": "translated",
+            "value": "%1$@ 处"
           }
         }
       }
@@ -29929,7 +29929,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏يمكن لهذا الجهاز"
           }
         },
@@ -29947,19 +29947,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Este dispositivo puede"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏این دستگاه اجازه دارد"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Cet appareil peut"
           }
         },
@@ -29977,13 +29977,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Questo dispositivo può"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "このデバイスでできること"
           }
         },
@@ -30001,13 +30001,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bu cihaz şunları yapabilir"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "此设备可以"
           }
         }
@@ -30108,7 +30108,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏إعادة المحاولة"
           }
         },
@@ -30126,19 +30126,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Intentar de nuevo"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏تلاش دوباره"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Réessayer"
           }
         },
@@ -30156,13 +30156,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Riprova"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "もう一度試す"
           }
         },
@@ -30180,13 +30180,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Yeniden dene"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "重试"
           }
         }
@@ -30287,7 +30287,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏لاستخدام StarkLLM مرة أخرى ستحتاج إلى رمز QR جديد من الكمبيوتر. أزل هذا الجهاز أيضًا على الكمبيوتر من الإعدادات > الهاتف."
           }
         },
@@ -30305,19 +30305,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Para volver a usar StarkLLM necesitará un código QR nuevo del ordenador. Quite también este dispositivo en el ordenador, en Ajustes > Teléfono."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏برای استفادهٔ دوباره از StarkLLM به یک کد QR جدید از رایانه نیاز دارید. این دستگاه را روی رایانه هم از بخش تنظیمات > گوشی بردارید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Pour réutiliser StarkLLM, il vous faudra un nouveau code QR de l'ordinateur. Retirez aussi cet appareil sur l'ordinateur dans Paramètres > Téléphone."
           }
         },
@@ -30335,13 +30335,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Per usare di nuovo StarkLLM Le servirà un nuovo codice QR dal computer. Rimuova anche questo dispositivo sul computer in Impostazioni > Telefono."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM を再び使うには、パソコンから新しい QR コードが必要です。パソコンの「設定 > スマートフォン」でも、このデバイスを削除してください。"
           }
         },
@@ -30359,13 +30359,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "StarkLLM'i yeniden kullanmak için bilgisayardan yeni bir QR kodu gerekir. Bu cihazı bilgisayarda Ayarlar > Telefon bölümünden de kaldırın."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "要再次使用 StarkLLM，您需要从电脑获取新的二维码。也请在电脑上的“设置 > 手机”中移除这台设备。"
           }
         }
@@ -30377,7 +30377,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏إلغاء إقران هذا الجهاز"
           }
         },
@@ -30395,19 +30395,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Desvincular este dispositivo"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏لغو جفت‌سازی این دستگاه"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Dissocier cet appareil"
           }
         },
@@ -30425,13 +30425,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Dissocia questo dispositivo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "このデバイスのペアリングを解除"
           }
         },
@@ -30449,13 +30449,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bu cihazın eşlemesini kaldır"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "取消配对这台设备"
           }
         }
@@ -30646,7 +30646,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏لم يُرسَل الملف: لم يعد هذا الجهاز قادرًا على قراءته، مثلًا لأنه كان مقفلًا. يُرجى المحاولة مرة أخرى."
           }
         },
@@ -30664,19 +30664,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "El archivo no se ha enviado: este dispositivo ya no podía leerlo, por ejemplo porque estaba bloqueado. Inténtelo de nuevo."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏فایل فرستاده نشد: این دستگاه دیگر نمی‌توانست آن را بخواند، مثلاً چون قفل شده بود. لطفاً دوباره تلاش کنید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Le fichier n'a pas été envoyé : cet appareil ne pouvait plus le lire, par exemple parce qu'il était verrouillé. Veuillez réessayer."
           }
         },
@@ -30694,13 +30694,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Il file non è stato inviato: questo dispositivo non riusciva più a leggerlo, ad esempio perché era bloccato. Riprovi."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "ファイルは送信されませんでした。デバイスがロックされたなどの理由で、ファイルを読み取れなくなりました。もう一度お試しください。"
           }
         },
@@ -30718,13 +30718,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Dosya gönderilmedi: bu cihaz dosyayı artık okuyamadı, örneğin kilitlendiği için. Lütfen yeniden deneyin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "文件未发送：此设备无法再读取该文件，例如因为设备已锁定。请重试。"
           }
         }
@@ -30736,7 +30736,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏لم يُرسَل الملف: لا توجد مساحة خالية كافية على هذا الجهاز لتحضيره."
           }
         },
@@ -30754,19 +30754,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "El archivo no se ha enviado: no hay espacio libre suficiente en este dispositivo para prepararlo."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏فایل فرستاده نشد: فضای خالی کافی برای آماده‌کردن آن در این دستگاه نیست."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Le fichier n'a pas été envoyé : il n'y a pas assez d'espace libre sur cet appareil pour le préparer."
           }
         },
@@ -30784,13 +30784,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Il file non è stato inviato: su questo dispositivo non c'è abbastanza spazio libero per prepararlo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "ファイルは送信されませんでした。このデバイスの空き容量が足りず、準備できません。"
           }
         },
@@ -30808,13 +30808,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Dosya gönderilmedi: dosyayı hazırlamak için bu cihazda yeterli boş alan yok."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "文件未发送：此设备上没有足够的可用空间来准备该文件。"
           }
         }
@@ -30826,7 +30826,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏قرأه الكمبيوتر. يمكنك الآن أن تسأل عنه."
           }
         },
@@ -30844,19 +30844,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "El ordenador lo ha leído. Ya puede preguntar sobre ello."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏رایانه آن را خواند. اکنون می‌توانید درباره‌اش بپرسید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "L'ordinateur l'a lu. Vous pouvez maintenant poser des questions à ce sujet."
           }
         },
@@ -30874,13 +30874,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Il computer lo ha letto. Ora può fare domande al riguardo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "パソコンが読み取りました。これについて質問できます。"
           }
         },
@@ -30898,13 +30898,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayar okudu. Artık bununla ilgili soru sorabilirsiniz."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "电脑已读取。您现在可以就此提问。"
           }
         }
@@ -31726,7 +31726,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏حجم هذا الملف أكبر من 100 ميغابايت، ولا يقبله الكمبيوتر."
           }
         },
@@ -31744,19 +31744,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Este archivo supera los 100 MB; el ordenador no lo acepta."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏این فایل بزرگ‌تر از ۱۰۰ مگابایت است و رایانه آن را نمی‌پذیرد."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Ce fichier dépasse 100 Mo ; l'ordinateur ne l'accepte pas."
           }
         },
@@ -31774,13 +31774,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Questo file supera i 100 MB; il computer non lo accetta."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "このファイルは100 MBを超えているため、パソコンは受け付けません。"
           }
         },
@@ -31798,13 +31798,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bu dosya 100 MB'tan büyük; bilgisayar kabul etmiyor."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "此文件超过 100 MB，电脑不接受。"
           }
         }
@@ -31816,7 +31816,7 @@
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏لا يستطيع الكمبيوتر قراءة هذا الملف."
           }
         },
@@ -31834,19 +31834,19 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "El ordenador no puede leer este archivo."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "‏رایانه نمی‌تواند این فایل را بخواند."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "L'ordinateur ne peut pas lire ce fichier."
           }
         },
@@ -31864,13 +31864,13 @@
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Il computer non può leggere questo file."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "パソコンはこのファイルを読み取れません。"
           }
         },
@@ -31888,13 +31888,13 @@
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bilgisayar bu dosyayı okuyamıyor."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "电脑无法读取此文件。"
           }
         }
