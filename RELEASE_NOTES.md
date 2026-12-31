@@ -10,6 +10,8 @@
 - **Phone: a letter with several pages.** The computer can turn the photos of one letter into one PDF. The phone apps will use this in a later version.
 - **Phone: the right letter.** A question from the phone is answered from the letter you just sent or showed, not from another one. This also holds when you attach a letter in a chat or photograph it there, and when several new letters arrive together.
 - **Phone: more.** The phone shows the next 30 days of deadlines and hints, and reminders also come when the computer is off. A new phone is paired only after you press "Allow" on the computer, and the phone and the computer show the same six digits. The computer's certificate is renewed without pairing again. Away from home, "Not reachable" shows within 15 seconds and says why.
+- **Talk: a silent microphone.** If the microphone does not open, or gives no sound, Talk now ends the turn with a message instead of waiting. If you let go of the button before the microphone was open, the panel says why.
+- **Talk: a speech model with many mistakes.** Before your first turn, Talk says when the speech model makes many mistakes in your language (Persian, Arabic and now Hindi). A better model is one click away (**Fetch it**). It is fetched only when you say yes.
 - **Hints before deadlines.** The start page shows one card for each deadline with a "Done" button. StarkLLM also hints at the last day to cancel a contract and counts working days before the last stage. You can turn the hints back on for one letter from the deadline list.
 - **A calendar of deadlines.** The deadlines can be shown as a list or as a calendar. The calendar looks back up to two months. Persian uses the Solar Hijri calendar.
 - **"Remember this" fixes.** A saved memory keeps the workspace and the chat of its message, also when you open another chat before you save it. When memory is off, "Remember this" says so and offers to turn it on. In a new workspace, memory is off until you turn it on.
@@ -19,7 +21,7 @@
 - **Translate a letter.** The original and a translation in plain words stand side by side. StarkLLM checks amounts, dates and names in every paragraph.
 - **PDF forms.** StarkLLM shows the boxes of a PDF form and explains "What do I put here?". Details it knows fill the boxes, and you can print the filled-in form.
 - **Lock StarkLLM.** The app can ask for Windows Hello (Touch ID on a Mac) when it starts and after you were away. It is off by default.
-- **New languages.** Russian, Hindi and Indonesian, in the app, in the help and on Android. Android also speaks Portuguese of Portugal.
+- **New languages.** Russian, Hindi and Indonesian, in the app, in the help and on Android. Android also speaks Portuguese of Portugal, and ten texts that still showed Brazilian words are now Portuguese of Portugal.
 - **Say "computer", not "PC".** The app, the phone apps and the help now say "computer". The privacy line says: "StarkLLM sends nothing unless you turn on an online feature."
 - **Report this answer.** You can report an answer from the computer and from Android. The report stays on the computer.
 - **Help.** "What else can I do?" in the Help centre points to web tasks, n8n and your phone. New help pages for Talk, the keyboard and the screen reader, forms, memory, the temporary chat, scanning, terminal questions and n8n versions.
@@ -28,6 +30,9 @@
 - **n8n.** StarkLLM asks you to use a current n8n version and to keep it up to date.
 - **Better answers.** An answer that goes wrong gets one more targeted try. An answer about a scam letter never advises what the letter asks. An amount comes only from the letter you asked about, and the short name of an office finds its full name. Amounts follow the language of the app. An opinion about StarkLLM is answered from its own facts, without a web search. Persian and Arabic subject words name the letter.
 - **Long chats.** Your standing instructions stay in the background and are not repeated in answers.
+- **Dates in Russian and Hindi.** Letters in Russian and Hindi are read with the day first, like in most of Europe.
+- **Busy database.** When another part of StarkLLM is saving, a request now waits up to 30 seconds instead of failing after 5.
+- **Mac: no freeze.** A question from macOS about the Keychain no longer freezes StarkLLM.
 - **Everyday safety of your data.** StarkLLM copies an older database before this version changes it. A backup test checks the stored search data exactly. There is never a second engine on the same data. The tray says that "Confidential" sends no documents out.
 - **Source code of the GPL parts.** The exact versions, the written offer and the source files come with every release.
 - **Themes.** The contrast of every theme is checked as it is drawn, and fixed where it was low.

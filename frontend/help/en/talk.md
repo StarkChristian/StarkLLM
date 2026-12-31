@@ -52,7 +52,7 @@ These notices cannot be turned off.
 
 - Your voice is written down on this computer and is not kept. The speech model and the voice run on this computer.
 - The words you said are text in the chat, like a typed message. They go where a typed message would go: to the model you chose, and, if you chose a cloud provider in Settings, to that service. A notice says which. When **Web Search** is on, the question goes to the search service; with a web task or connected tools it can also reach their websites and tools. The panel names each of these places.
-- If the speech model makes many mistakes in your language, the panel says so; [dictating](help:chat#dictation) tells you how to get a better one. If there is no voice for your language yet, the answer is only written.
+- If the speech model makes many mistakes in your language, the panel says so before your first turn and offers a better model: press **Fetch it**. It is fetched only when you agree, and the panel shows how far it is. [Dictating](help:chat#dictation) tells you more. If there is no voice for your language yet, the answer is only written.
 - The speech model and the voice are downloaded only when you agree, and every file is checked before it is used.
 
 ## How the answer is read {#reading}
@@ -74,6 +74,7 @@ StarkLLM uses its own voice for the language of the answer when that voice is on
 - The panel says StarkLLM may not use the microphone: allow the microphone for StarkLLM in the settings of Windows (Privacy > Microphone) or of the Mac (Privacy & Security > Microphone).
 - No microphone was found: connect a microphone, then try again.
 - Nothing was heard: speak a little closer to the microphone.
+- The microphone could not be started: another program may be using it. Close that program, then try again. If you let go of the button too early, the panel says so: hold it while you speak.
 - The speech model is not on this computer yet: it is downloaded once, the first time you speak while StarkLLM may go online.
 - An answer is still being written: wait until it is finished, then ask again.
 - No answer came: please try again.
