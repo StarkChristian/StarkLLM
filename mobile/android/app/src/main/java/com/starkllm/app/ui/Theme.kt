@@ -13,6 +13,12 @@ import androidx.core.view.WindowCompat
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 
 // The dark tile of the StarkLLM mark (launcher icon), the same in every theme
@@ -50,15 +56,28 @@ fun dampedFontScale(system: Float): Float = if (system > 1f) 1f + (system - 1f) 
 /** A larger display zoom ("Bildschirmzoom") is followed by half; a smaller one as it is. stable: the device's own density. */
 fun dampedDensity(current: Float, stable: Float): Float = if (stable > 0f && current > stable) stable + (current - stable) / 2f else current
 
+/**
+ * Android's smallest touch target, 48 dp of the phone, in the app's own dp: with a damped display zoom the app's dp is
+ * smaller, so the 48 dp that Compose and Material use for touch areas would be smaller on the screen (owner, 31 Dec
+ * 2026: keep the damped look, but 48 dp to touch at any zoom).
+ */
+fun touchTarget(phoneDensity: Float, appDensity: Float): Dp =
+    if (appDensity > 0f && phoneDensity > appDensity) (48f * phoneDensity / appDensity).dp else 48.dp
+
 @Composable
 fun StarkTheme(themeId: String = DEFAULT_THEME, content: @Composable () -> Unit) {
     val density = LocalDensity.current
     val theme = themeFor(themeId, isSystemInDarkTheme())
+    val app = dampedDensity(density.density, android.util.DisplayMetrics.DENSITY_DEVICE_STABLE / 160f)
+    // the look stays damped; only the room to touch around buttons and rows grows back to 48 dp of the phone
+    val touch = touchTarget(density.density, app)
+    val config = LocalViewConfiguration.current
     CompositionLocalProvider(
-        LocalDensity provides Density(
-            dampedDensity(density.density, android.util.DisplayMetrics.DENSITY_DEVICE_STABLE / 160f),
-            dampedFontScale(density.fontScale),
-        ),
+        LocalDensity provides Density(app, dampedFontScale(density.fontScale)),
+        LocalMinimumInteractiveComponentSize provides touch,
+        LocalViewConfiguration provides object : ViewConfiguration by config {
+            override val minimumTouchTargetSize: DpSize get() = DpSize(touch, touch)
+        },
         LocalStarkTheme provides theme,
     ) {
         // dark status bar icons on the light themes, light ones on the dark themes
