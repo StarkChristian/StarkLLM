@@ -699,7 +699,7 @@ def date_order_evidence(text: str) -> Optional[str]:
 
 
 # languages whose countries write the day first. English is written both ways; Chinese and Japanese write the year first.
-_DAY_FIRST = ("German", "Turkish", "French", "Spanish", "Italian", "Portuguese", "Indonesian", "Arabic", "Persian")
+_DAY_FIRST = ("German", "Turkish", "French", "Spanish", "Italian", "Portuguese", "Indonesian", "Arabic", "Persian", "Russian", "Hindi")
 _ENGLISH = re.compile(r"(?<!\w)(?:the|and|your|please|dear|you|is)(?!\w)", re.IGNORECASE)
 
 
