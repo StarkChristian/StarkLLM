@@ -2,7 +2,10 @@ package com.starkllm.app.ui
 
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
+import com.google.zxing.PlanarYUVLuminanceSource
+import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeWriter
+import com.google.zxing.qrcode.detector.DimensionProbe
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -159,6 +162,7 @@ class QrCameraMatrixTest {
     fun theCodeTurned() {
         val angles = listOf(0.0, 0.5, 1.0, 2.0, 3.0, 5.0, 10.0, 20.0, 45.0)
         val report = StringBuilder("rows: squares and px a square; columns: degrees turned; L/O/B as in qr-camera-matrix.txt\n")
+        val probes = mutableListOf<String>()
         report.append("          ").append(angles.joinToString(" ") { "$it".padStart(5) }).append('\n')
         for ((name, text) in listOf("45" to home, "53" to away)) {
             val code = squares(text)
@@ -169,12 +173,18 @@ class QrCameraMatrixTest {
                     val l = qrInFrame(f, w, w, h, ways = listOf(LOCAL_THRESHOLD)) == text
                     val o = qrInFrame(f, w, w, h, ways = listOf(ONE_THRESHOLD)) == text
                     report.append((if (l && o) "B" else if (l) "L" else if (o) "O" else ".").padStart(5)).append(' ')
+                    if (!l) {
+                        val black = HybridBinarizer(PlanarYUVLuminanceSource(f, w, h, 0, 0, w, h, false)).blackMatrix
+                        probes += "$name squares, $px px, $a deg: " + DimensionProbe(black).probe(text)
+                    }
                 }
                 report.append('\n')
             }
         }
         println(report)
         val dir = File(System.getProperty("screens.out") ?: "build/outputs/screens").apply { mkdirs() }
+        report.append("\nnot read with the local threshold: squares counted between the finder patterns (across/down) -> ZXing's size; sizes at which the grid reads\n")
+        probes.forEach { report.append(it).append('\n') }
         File(dir, "qr-tilt.txt").writeText(report.toString())
     }
 }
