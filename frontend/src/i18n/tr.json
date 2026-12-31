@@ -2,7 +2,7 @@
   "(optional)": "(isteğe bağlı)",
   "+ GitHub Repo": "+ GitHub Deposu",
   "+ New Note": "+ Yeni Not",
-  "+ Web URL": "+ Web URL",
+  "+ Web URL": "+ Web adresi",
   "+ YouTube Video": "+ YouTube Videosu",
   "0.9x Speed": "0,9x Hız",
   "1.0x Normal": "1,0x Normal",
@@ -3545,5 +3545,8 @@
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "Bu çalışma alanında hafıza kapalı: siz açana kadar hiçbir yanıt bu bilgiyi kullanmaz.",
   "Also turn on memory in this workspace": "Bu çalışma alanında belleği de aç",
   "The deadline is marked done.": "Son tarih tamamlandı olarak işaretlendi.",
-  "Hints for this letter are off.": "Bu mektup için hatırlatmalar kapalı."
+  "Hints for this letter are off.": "Bu mektup için hatırlatmalar kapalı.",
+  "Talk settings": "Sesli sohbet ayarları",
+  "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM başka bir sohbette hâlâ bir yanıt yazıyor. Sorunuz, o yanıt bitene kadar beklemek zorunda kalabilir.",
+  "Stop that answer": "O yanıtı durdur"
 }

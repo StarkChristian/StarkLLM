@@ -4,7 +4,7 @@ import { microphoneProblem, outcome, recordingFile } from '../utils/dictation';
 import { listVoices, localVoice, pickVoice, speechParts, spokenText, textLanguage, UNKNOWN } from '../utils/speech';
 import { partsOf, playParts } from '../utils/playParts';
 import { firstPart, wordsOf } from '../utils/readRest';
-import { CHECK_MS, LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, noAnswerYet, questionAt, quietSince, sameConversation, saveTalkSettings, talkSettings, turnsOffered } from '../utils/voiceTurn';
+import { CHECK_MS, LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, noAnswerYet, questionAt, quietSince, sameConversation, saveTalkSettings, talkSettings, TALK_SETTINGS_EVENT, textForLanguage, turnsOffered } from '../utils/voiceTurn';
 import { cancelAllEcho, createDetector, createSilence, echoCancels, interruptsVoice, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
 import { PLACE_WAIT_MS, answerMadeOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, toolsOn, wentAway } from '../utils/aiNotice';
 import { createEchoDetector, createReference, wavEnvelope } from '../utils/voiceEcho';
@@ -27,6 +27,12 @@ import useLiveDictation from './useLiveDictation';
 export default function useTalkMode({ token, workspaceId, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast, cloudModel = false, reach = {} }) {
   const [step, setStep] = useState('idle');
   const [settings, setSettings] = useState(talkSettings);
+  // changed in Settings (TalkOptions.jsx there): read again
+  useEffect(() => {
+    const again = () => { const saved = talkSettings(); shown.current.settings = saved; setSettings(saved); };
+    window.addEventListener(TALK_SETTINGS_EVENT, again);
+    return () => window.removeEventListener(TALK_SETTINGS_EVENT, again);
+  }, []);
   const [heard, setHeard] = useState('');
   const [note, setNote] = useState('');
   // a long answer read up to a point (utils/readRest.js): { base, question, before, from }, or null
@@ -374,7 +380,9 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       const first = await partAt(0);
       if (stopped.signal.aborted) return;
       if (first === undefined || !shown.current.settings.voice) { done(); return; }
-      const text = spokenText(latest().content);
+      // the language of the answer: of more of it, when its first lines do not show one yet (voiceTurn.js)
+      const text = await textForLanguage({ read: () => spokenText(latest().content), language: (said) => textLanguage(said, language()),
+        writing: () => Boolean(shown.current.isGenerating), unknown: UNKNOWN, signal: stopped.signal });
       const { voice, own, code } = await voiceFor(text);
       if (stopped.signal.aborted) return;
       if (!voice && !own) {

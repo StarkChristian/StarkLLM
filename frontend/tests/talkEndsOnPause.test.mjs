@@ -9,7 +9,8 @@ import { endsOnPause, nextTurn, talkSettings, saveTalkSettings, turnsOffered } f
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
 const HOOK = read('../src/hooks/useTalkMode.js');
 const LIVE = read('../src/hooks/useLiveDictation.js');
-const PANEL = read('../src/components/TalkPanel.jsx');
+// the strip and its options (TalkOptions.jsx: the "Talk settings" popover and Settings)
+const PANEL = read('../src/components/TalkPanel.jsx') + read('../src/components/TalkOptions.jsx');
 const LANGUAGES = ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'pt', 'tr', 'zh'];
 const box = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; };
 

@@ -44,7 +44,7 @@ Yardım merkezi StarkLLM'in her bölümünü açıklar. Onu açmanın üç yolu 
 - bir sayfadaki veya iletişim kutusundaki **?** düğmesi; tam olarak o yerin yardımını açar,
 - `F1` tuşu.
 
-Yardım merkezi uygulamanın bir parçasıdır ve internet bağlantısı olmadan çalışır. Bir makale bulmak için arama kutusunu kullanın: birkaç sözcük yazın, örneğin "son tarih" veya "yedek".
+Yardım merkezinin başlangıç sayfasında ayrıca **Başka neler yapabilirim?** kartı vardır: StarkLLM belgelerinizin yanı sıra web sitelerinde görevler yapabilir, n8n'inizle çalışabilir ve telefonunuzda yanıt verebilir. Her başlık ilgili yardım makalesini açar. Yardım merkezi uygulamanın bir parçasıdır ve internet bağlantısı olmadan çalışır. Bir makale bulmak için arama kutusunu kullanın: birkaç sözcük yazın, örneğin "son tarih" veya "yedek".
 
 Ayrıca [Lucy'ye "Nasıl yaparım…?" diye sorabilir](help:support#ask-lucy) veya [desteğe soru gönderebilirsiniz](help:support#support).
 

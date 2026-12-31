@@ -52,6 +52,8 @@ Abra **Ajustes** > **Respuestas y modelo de IA**.
 
 El modelo se elige en **Modelo de IA**; la lista muestra si cada modelo cabe bien en este ordenador.
 
+El interruptor **Elegir el modelo según el idioma de mi mensaje** está activado de forma predeterminada. Entonces StarkLLM responde con el modelo de IA de este ordenador que mejor escribe el idioma de su mensaje. Solo elige entre modelos que ya están aquí, no descarga nada y conserva un modelo que haya elegido usted mismo. Cuando su modelo comete muchos errores en el idioma de la conversación, una línea discreta encima de la conversación lo indica y nombra uno mejor.
+
 Lo demás está en la parte **Para expertos**, que al principio está cerrada. En **Dónde funciona la IA** elija:
 
 - **En este ordenador**: el modelo funciona en este ordenador.

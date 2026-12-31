@@ -20,7 +20,7 @@ Un turno può durare fino a due minuti. Con **Mostra le parole mentre parlo** ve
 
 ## Scegliere come funziona {#options}
 
-Il pannello ha queste opzioni sotto il pulsante:
+Le opzioni sono dietro l'ingranaggio **Impostazioni della conversazione vocale** sulla barra di Parla, e anche in **Impostazioni** > **Aspetto e lingua** > **Lingue**:
 
 - **Tocca per iniziare e finire**: tocchi una volta per iniziare e una volta per inviare, invece di tenere premuto. È utile se non può tenere premuto un tasto.
 - **Invia quando smetto di parlare**: disattivata in modo predefinito, e funziona solo insieme a **Tocca per iniziare e finire**. Quando è attiva, StarkLLM invia il messaggio appena sente che ha finito, senza un secondo tocco. La lasci disattivata se Le piace fare pause mentre pensa: allora decide Lei quando inviare. Se tiene premuto il pulsante, rilasciarlo termina sempre il turno.

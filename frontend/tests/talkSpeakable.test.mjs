@@ -19,7 +19,7 @@ function factsOf(markdown) {
   const text = String(markdown)
     .replace(/```[\s\S]*?(?:```|$)/g, ' ')
     .replace(/\]\([^)]*\)/g, ']')
-    .replace(/https?:\/\/\S+/g, ' ');
+    .replace(/(?:\bhttps?:\/\/|(?<![\p{L}\p{N}@./])www\.)\S*[^\s.,;:!?)\]»"'’”]/giu, ' ');
   const ibans = text.match(IBAN) || [];
   const numbers = text.replace(IBAN, ' ').match(NUMBER) || [];
   return { ibans: ibans.map((i) => i.replace(/[ \u00a0]/g, '')), numbers };
@@ -128,4 +128,14 @@ test('in every UI language every fact is said as written, and no sentence gets a
   const persian = spokenText(LANGUAGES.fa[0]).split('\n')[0];
   assert.ok(persian.includes('\u060c '), 'a Persian row is joined with the Persian comma');
   assert.match(spokenText(LANGUAGES.hi[1]), /\u0964$/m, 'a Hindi sentence keeps its own full stop');
+});
+
+test('a web address that starts with www. is not read either, and the sentence still ends', () => {
+  // the Mac Talk check of 30 Dec 2026: "www.example.org" was read aloud letter by letter
+  assert.equal(spokenText('Details: www.example.org.'), 'Details:  .');
+  assert.equal(spokenText('See WWW.Stadt-Aachen.de/abfall) and call.'), 'See  ) and call.');
+  assert.equal(spokenText('Visit https://example.org/a?x=1, then call.'), 'Visit  , then call.');
+  assert.equal(spokenText('Write to info@www-post.de'), 'Write to info@www-post.de', 'an e-mail address stays');
+  assert.equal(spokenText('awww.'), 'awww.', 'only a word that starts with www.');
+  assert.equal(spokenText('Contract K-123 from www.amt.de: 120,00 EUR.'), 'Contract K-123 from  : 120,00 EUR.', 'the facts stay');
 });

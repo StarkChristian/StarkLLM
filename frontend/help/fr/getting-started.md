@@ -44,7 +44,7 @@ Le Centre d'aide explique chaque partie de StarkLLM. Il y a trois façons de l'o
 - le bouton **?** sur une page ou dans une boîte de dialogue, qui ouvre l'aide de cet endroit précis,
 - la touche `F1`.
 
-Le Centre d'aide fait partie de l'application et fonctionne sans connexion Internet. Utilisez son champ de recherche pour trouver un article : tapez quelques mots, par exemple « échéance » ou « sauvegarde ».
+La page d'accueil du Centre d'aide comporte aussi une carte **Que puis-je faire d'autre ?** : en plus de vos documents, StarkLLM peut effectuer des tâches sur des sites web, travailler avec votre n8n et répondre sur votre téléphone. Chaque titre ouvre son article d'aide. Le Centre d'aide fait partie de l'application et fonctionne sans connexion Internet. Utilisez son champ de recherche pour trouver un article : tapez quelques mots, par exemple « échéance » ou « sauvegarde ».
 
 Vous pouvez aussi [demander à Lucy](help:support#ask-lucy) « Comment faire… ? » ou [envoyer une question à l'assistance](help:support#support).
 

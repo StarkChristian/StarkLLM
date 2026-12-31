@@ -8,7 +8,7 @@ StarkLLM bu bilgisayardaki diğer programlarla birlikte çalışabilir. Bunun i�
 
 ## Bir uygulama bağlayın {#connections}
 
-**Bağlantılar**, popüler uygulamalar için hazır bağlantıları listeler. StarkLLM gerekenleri kendisi yükler.
+**Bağlantılar**, popüler uygulamalar için hazır bağlantıları listeler. StarkLLM gerekenleri kendisi yükler. Her satır, bağlantının çalıştığı sistemleri gösterir; listede örneğin Paperless-ngx, Nextcloud, Time, MarkItDown ve Docling bulunur. Dosya okuyan bir bağlantı yalnızca seçtiğiniz klasörlerdeki dosyaları alır. İnternetteki bir Nextcloud'a yalnızca https ile izin verilir.
 
 1. **Ayarlar** > **Uygulamalar ve araçlar** > **Bağlantılar** bölümünü açın.
 2. Uygulamayı bulun ve **Yükle** düğmesine tıklayın. **Başlamadan önce** bölümünü okuyun: bazı uygulamalarda önce o uygulamanın tarafında bir adım gerekir.

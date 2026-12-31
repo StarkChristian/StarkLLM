@@ -6,9 +6,11 @@ import styles from './ChatArea.module.css';
 import HintButton from './HoverHint';
 import { t } from '../i18n';
 import { menuKeys } from '../utils/menuKeys';
+import { opensDown } from '../utils/menuPlace';
 
 export function BranchMenu({ index, isQuestion, onRewind, onFork }) {
   const [open, setOpen] = useState(false);
+  const [down, setDown] = useState(false);   // too little room above (the first answer of a chat): open downwards
   const menuRef = useRef(null);
   useEffect(() => {
     if (!open || !menuRef.current) return undefined;
@@ -23,7 +25,7 @@ export function BranchMenu({ index, isQuestion, onRewind, onFork }) {
     <span style={{ position: 'relative', display: 'inline-flex' }}>
       <HintButton
         className={styles.actionBtn}
-        onClick={() => setOpen(!open)}
+        onClick={(e) => { setDown(opensDown(e.currentTarget, 90)); setOpen(!open); }}
         name={t('Go back or start a new chat from here')}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -31,7 +33,7 @@ export function BranchMenu({ index, isQuestion, onRewind, onFork }) {
         <History size={14} />
       </HintButton>
       {open && (
-        <span ref={menuRef} className={styles.answerExportMenu} role="menu" aria-label={t('Go back or start a new chat from here')}
+        <span ref={menuRef} className={`${styles.answerExportMenu} ${down ? styles.answerMenuDown : ''}`} role="menu" aria-label={t('Go back or start a new chat from here')}
           onKeyDown={(e) => menuKeys(e, () => setOpen(false))}>
           <button role="menuitem" onClick={() => pick(onRewind)}
             title={isQuestion ? t('Removes this question and everything after it. The question comes back into the message box, so you can change it. You can undo this.')

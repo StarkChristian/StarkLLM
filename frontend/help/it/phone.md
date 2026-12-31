@@ -12,6 +12,7 @@ Con l'app StarkLLM per Android può fare domande sui Suoi documenti e inviare fo
 2. Colleghi il telefono alla stessa rete Wi-Fi di questo computer.
 3. Sul computer, apra **Impostazioni** > **Telefono**. Accanto a **Consentire un telefono sulla rete di casa**, clicchi su **Attiva**. Se Windows chiede se StarkLLM può essere raggiunto in rete, lo consenta solo per le reti private (la Sua casa).
 4. In **Associa un telefono**, clicchi su **Mostra codice QR** e lo scansioni con l'app StarkLLM. Il codice funziona una sola volta e solo per poco tempo; se è scaduto, ne mostri uno nuovo.
+5. Il telefono e il computer mostrano ora le stesse sei cifre. Se corrispondono, prema **Consenti** sul computer. Un telefono viene associato solo dopo che Lei lo ha consentito, e **Non permettere** lo rifiuta. Se non fa nulla per due minuti, l'associazione si interrompe.
 
 Mostri il codice QR solo al Suo telefono: chiunque lo scansioni può usare StarkLLM dalla Sua rete di casa. Si possono associare fino a dieci telefoni.
 
@@ -34,6 +35,10 @@ Il telefono invia un documento o una foto a questo computer, e il computer lo le
 - Un file più grande di 100 MB non viene inviato. L'app lo dice subito: «Questo file supera i 100 MB; il computer non lo accetta.»
 
 Le foto vengono lette sul computer, nelle lingue impostate in [Lettura di foto e scansioni](help:letters-in#ocr). Quando le cifre di una risposta possono provenire da una foto o da una scansione, l'app mostra una riga sotto la prima risposta al riguardo e nella pagina delle sue fonti: «Letto da un'immagine: controlli gli importi, le date e i numeri sull'originale.»
+
+### Scadenze e promemoria sul telefono
+
+Il telefono mostra le scadenze trovate dal computer. Conserva anche le scadenze dei prossimi 30 giorni, così i promemoria arrivano anche quando il computer è spento. **Fatto** sul telefono segna la scadenza come completata anche sul computer, per un telefono che può inviare documenti. Nell'app, in **Promemoria delle scadenze**, può attivare i promemoria. Quando il telefono è a casa, interroga il computer a intervalli di qualche ora. Quando il computer è spento, i promemoria arrivano comunque, dall'elenco che il telefono ha letto per ultimo. Non si usa alcun account cloud.
 
 ### Fuori casa
 

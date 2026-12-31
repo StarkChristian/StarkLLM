@@ -61,6 +61,7 @@ import { answerReadAloud, chatAnnouncement } from '../utils/announce';
 import { menuKeys } from '../utils/menuKeys';
 import { letterInAnswer } from '../utils/letterInAnswer';
 import { openSideQuestions } from '../utils/sideQuestion';
+import { opensDown } from '../utils/menuPlace';
 import MemoryCard from './MemoryCard';
 import { useMemoryCard } from '../hooks/useMemoryCard';
 
@@ -251,6 +252,7 @@ const ChatMessageRenderer = React.memo(({
 }) => {
   const msg = withTimeoutEnd(given); // a timed-out answer: its own note, not "You stopped this answer"
   const [exportOpen, setExportOpen] = useState(false);
+  const [exportDown, setExportDown] = useState(false);   // utils/menuPlace.js
   // the answer of a web task is text of the web and never a tool call
   const contentSegments = msg.role === 'assistant' && !msg.webTask && !(msg.sources && msg.sources.web_task) ? parseContentWithToolCalls(msg.content) : null;
   const [localFeedback, setLocalFeedback] = useState(msg.feedback || null);
@@ -597,7 +599,7 @@ const ChatMessageRenderer = React.memo(({
                 <span style={{ position: 'relative', display: 'inline-flex' }}>
                   <HintButton
                     className={styles.actionBtn}
-                    onClick={() => setExportOpen(!exportOpen)}
+                    onClick={(e) => { setExportDown(opensDown(e.currentTarget, 160)); setExportOpen(!exportOpen); }}
                     name={t('Save this answer as Word or PDF')}
                     aria-haspopup="menu"
                     aria-expanded={exportOpen}
@@ -605,7 +607,7 @@ const ChatMessageRenderer = React.memo(({
                     <FileDown size={14} />
                   </HintButton>
                   {exportOpen && (
-                    <span className={styles.answerExportMenu} role="menu" aria-label={t('Save this answer as Word or PDF')} onKeyDown={(e) => menuKeys(e, () => setExportOpen(false))}>
+                    <span className={`${styles.answerExportMenu} ${exportDown ? styles.answerMenuDown : ''}`} role="menu" aria-label={t('Save this answer as Word or PDF')} onKeyDown={(e) => menuKeys(e, () => setExportOpen(false))}>
                       <button role="menuitem" onClick={() => { setExportOpen(false); onExportAnswer(i, 'docx'); }}>{t('Word document (.docx)')}</button>
                       <button role="menuitem" onClick={() => { setExportOpen(false); onExportAnswer(i, 'pdf'); }}>{t('PDF (.pdf)')}</button>
                       {letterInAnswer(msg.content) && (
@@ -698,14 +700,22 @@ export default function ChatArea({
   // screen readers: one line when an answer starts, the answer once when it is finished (not every streamed token)
   const [announcement, setAnnouncement] = useState('');
   const wasGenerating = useRef(isGenerating);
+  const announcedChat = useRef(chatId);
   useEffect(() => {
+    // another chat: what the line said belongs to the chat before (its answer goes on there)
+    if (announcedChat.current !== chatId) {
+      announcedChat.current = chatId;
+      wasGenerating.current = isGenerating;
+      setAnnouncement(isGenerating ? t('StarkLLM is writing the answer…') : '');
+      return;
+    }
     const said = chatAnnouncement(wasGenerating.current, isGenerating, messages[messages.length - 1], {
       writing: t('StarkLLM is writing the answer…'),
       answer: t('Answer: {answer}'),
     }, answerReadAloud());   // not over Talk mode's own voice
     wasGenerating.current = isGenerating;
-    if (said) setAnnouncement(said);
-  }, [isGenerating, messages]);
+    if (said !== null) setAnnouncement(said);
+  }, [isGenerating, messages, chatId]);
   // the end stays in view while an answer grows, until the reader scrolls up; follow.goTo(key) goes to one message
   const follow = useChatFollow({ messages, chatId });
   const [finding, setFinding] = useState(false); // find in this chat (Ctrl+F, ChatFind.jsx)

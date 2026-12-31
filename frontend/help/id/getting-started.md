@@ -44,7 +44,7 @@ Pusat bantuan menjelaskan setiap bagian StarkLLM. Ada tiga cara untuk membukanya
 - tombol **?** di sebuah halaman atau dialog, yang membuka bantuan persis untuk tempat itu,
 - tombol `F1`.
 
-Pusat bantuan adalah bagian dari aplikasi dan berfungsi tanpa koneksi internet. Pakai kotak pencariannya untuk menemukan artikel: ketik beberapa kata, misalnya “tenggat” atau “cadangan”.
+Halaman awal Pusat bantuan juga memiliki kartu **Apa lagi yang bisa saya lakukan?**: selain dokumen Anda, StarkLLM dapat mengerjakan tugas di situs web, bekerja dengan n8n Anda, dan menjawab di ponsel Anda. Setiap judul membuka artikel bantuannya. Pusat bantuan adalah bagian dari aplikasi dan berfungsi tanpa koneksi internet. Pakai kotak pencariannya untuk menemukan artikel: ketik beberapa kata, misalnya “tenggat” atau “cadangan”.
 
 Anda juga dapat [bertanya kepada Lucy](help:support#ask-lucy) dengan pertanyaan “Bagaimana cara…?”, atau [mengirim pertanyaan ke dukungan](help:support#support).
 

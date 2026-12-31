@@ -115,4 +115,12 @@ Nach dem Zurückspulen zeigt der Chat den Hinweis „Hier wurden Nachrichten ent
 
 Was zu den entfernten Nachrichten gehörte (Nebenfragen, angeheftete Nachrichten, Vorschläge fürs Gedächtnis), geht mit ihnen und kommt mit ihnen zurück. **In früheren Chats nachsehen** findet den entfernten Teil nie.
 
+## Passwörter und Kartennummern {#secrets}
+
+Bevor eine Nachricht gesendet wird, sieht sich StarkLLM an, was Sie getippt haben. Sieht es nach einem Passwort, einer PIN, einem Code oder einer Kartennummer aus, zeigt ein Fenster „Das sieht nach einem Passwort, einer PIN oder einem Code aus“. StarkLLM braucht es im Chat nicht: Was Sie hier senden, geht an das KI-Modell und wird mit dem Chat gespeichert. Fragt eine Website danach, tippen Sie es nur im Fenster der Website ein. Drücken Sie auf **Nachricht ändern**, um zum Eingabefeld zurückzukehren, oder auf **Trotzdem senden**, um es zu senden.
+
+Eine Kontonummer (IBAN) hält eine Nachricht nicht auf, weil viele nach der Nummer auf einer Rechnung fragen, aber StarkLLM behält sie nie im Gedächtnis. Die Prüfung kann nicht jedes Geheimnis finden; sehen Sie sich Ihre Nachricht deshalb an, bevor Sie sie senden.
+
+Unter dem Nachrichtenfeld steht eine Zeile: „Sie sprechen mit einer KI, nicht mit einem Menschen. Antworten können Fehler enthalten.“
+
 > **Hinweis:** Antworten werden von einer KI erzeugt und können Fehler enthalten. Prüfen Sie wichtige Angaben im Originaldokument.

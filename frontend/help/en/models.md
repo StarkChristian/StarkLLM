@@ -52,6 +52,8 @@ Open **Settings** > **Answers and AI model**.
 
 Pick the model under **AI model**; the list shows how well each model fits this computer.
 
+The switch **Choose the model by the language of my message** is on by default. Then StarkLLM answers with the AI model on this computer that writes the language of your message best. It only chooses between models that are already here, it downloads nothing, and a model you chose yourself is kept. When your model makes many mistakes in the language of the chat, a quiet line above the chat says so and names a better one.
+
 Everything else is in the part **For experts**, which is closed at first. Under **AI provider** choose:
 
 - **On this computer**: the model runs on this computer.

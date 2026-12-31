@@ -3545,5 +3545,8 @@
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "La memoria está desactivada en este espacio de trabajo: ninguna respuesta usa este dato hasta que la active.",
   "Also turn on memory in this workspace": "Activar también la memoria en este espacio de trabajo",
   "The deadline is marked done.": "El plazo está marcado como completado.",
-  "Hints for this letter are off.": "Los avisos están desactivados para esta carta."
+  "Hints for this letter are off.": "Los avisos están desactivados para esta carta.",
+  "Talk settings": "Ajustes de la conversación por voz",
+  "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM sigue escribiendo una respuesta en otra conversación. Puede que su pregunta tenga que esperar a que termine.",
+  "Stop that answer": "Detener esa respuesta"
 }

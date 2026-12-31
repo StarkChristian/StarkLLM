@@ -6,6 +6,7 @@ import { t, language } from '../i18n';
 import { SUPPORTED_LANGUAGES } from '../utils/languages';
 import { languageLabel } from '../utils/dictation';
 import { liveTextEnabled, setLiveTextEnabled } from '../utils/liveSegments';
+import { TalkSettings } from './TalkOptions';
 
 const MODEL_NAMES = () => ({
   base: t('Standard: small and fast'),
@@ -159,6 +160,10 @@ export default function DictationLanguages({ token }) {
         {t('Show the words while I speak')}
       </label>
       <p className={styles.hint}>{t('Your words appear while you speak. When you stop, the whole recording is written down once more with the speech model you chose, and that text goes into the message box.')}</p>
+
+      {/* the options of Talk mode, the same as in the "Talk settings" popover of the Talk strip (TalkOptions.jsx) */}
+      <h3 className={styles.label}>{t('Talk settings')}</h3>
+      <TalkSettings />
 
       <p className={styles.hint}><Lock size={12} /> {t('Stored only on this computer: language codes and counters, never sound or text. A recording stays in memory for at most two minutes, so that it can be written down again in another language, and is never saved.')}</p>
       <button type="button" className="btn-secondary" disabled={busy || state.failed}

@@ -8,7 +8,8 @@ import { rmsOf, createDetector, createSilence, speakingInterrupts, echoCancels, 
 import { nextTurn, talkSettings, saveTalkSettings } from '../src/utils/voiceTurn.js';
 
 const HOOK = fs.readFileSync(new URL('../src/hooks/useTalkMode.js', import.meta.url), 'utf8');
-const PANEL = fs.readFileSync(new URL('../src/components/TalkPanel.jsx', import.meta.url), 'utf8');
+// the strip and its options (TalkOptions.jsx: the "Talk settings" popover and Settings)
+const PANEL = ['TalkPanel.jsx', 'TalkOptions.jsx'].map((f) => fs.readFileSync(new URL(`../src/components/${f}`, import.meta.url), 'utf8')).join('');
 
 // levels every 20 ms: [level, how many frames]
 const feed = (detector, runs) => {

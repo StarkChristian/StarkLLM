@@ -1,0 +1,9 @@
+Novidades
+• A resposta trata da carta que você acabou de anexar ou fotografar no chat (StarkLLM 2.10 no computador)
+• Pareamento: permita o celular no computador; os dois mostram os mesmos seis dígitos
+• Fora de casa: "Inacessível" aparece antes, com o motivo
+• Lembretes de prazos também com o computador desligado
+• Relatar uma resposta; o relato fica no seu computador
+• Verificação de fotos: também página cortada ou sombra
+• Russo, hindi e indonésio
+• Muitas correções

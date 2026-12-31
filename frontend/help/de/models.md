@@ -52,6 +52,8 @@ StarkLLM wählt oder empfiehlt ein solches Modell nie von selbst. Ein Modell die
 
 Das Modell wählen Sie unter **KI-Modell**; die Liste zeigt, wie gut jedes Modell zu diesem Computer passt.
 
+Der Schalter **Modell nach der Sprache meiner Nachricht wählen** ist von Anfang an eingeschaltet. Dann antwortet StarkLLM mit dem KI-Modell auf diesem Computer, das die Sprache Ihrer Nachricht am besten schreibt. Es wählt nur unter Modellen, die schon hier sind, lädt nichts herunter, und ein Modell, das Sie selbst gewählt haben, bleibt erhalten. Macht Ihr Modell in der Sprache des Chats viele Fehler, sagt das eine unauffällige Zeile über dem Chat und nennt ein besseres.
+
 Alles Weitere steht im Teil **Für Fachleute**, der zuerst zugeklappt ist. Wählen Sie unter **Wo die KI läuft**:
 
 - **Auf diesem Computer**: Das Modell läuft auf diesem Computer.

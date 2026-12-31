@@ -20,7 +20,7 @@ Cada fala pode durar até dois minutos. Com **Mostrar as palavras enquanto falo*
 
 ## Escolher como funciona {#options}
 
-O painel tem estas opções abaixo do botão:
+As opções estão atrás da engrenagem **Configurações da conversa por voz**, na barra de Falar, e também em **Configurações** > **Aparência e idioma** > **Idiomas**:
 
 - **Tocar para começar e parar**: toque uma vez para começar e outra para enviar, em vez de segurar. Ajuda quando você não consegue manter uma tecla pressionada.
 - **Enviar quando eu parar de falar**: desativada por padrão, e funciona só junto com **Tocar para começar e parar**. Quando está ativada, o StarkLLM envia sua mensagem assim que percebe que você terminou, sem um segundo toque. Deixe desativada se você gosta de fazer pausas enquanto pensa: assim você decide quando enviar. Se você segura o botão, soltá-lo sempre encerra sua vez.

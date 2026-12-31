@@ -3453,8 +3453,8 @@
   "Windows": "ویندوز",
   "Mac": "مک",
   "Set up": "راه‌اندازی",
-  "Not on this computer": "نه روی این رایانه",
-  "Not on this computer yet": "هنوز روی این رایانه نه",
+  "Not on this computer": "روی این رایانه در دسترس نیست",
+  "Not on this computer yet": "هنوز روی این رایانه در دسترس نیست",
   "Only the folders you choose.": "فقط پوشه‌هایی که انتخاب می‌کنید.",
   "No internet.": "بدون اینترنت.",
   "Your home network, not the internet.": "شبکه خانگی شما، نه اینترنت.",
@@ -3470,7 +3470,7 @@
   "{package} from {host}, only when installing": "{package} از {host}، فقط هنگام نصب",
   "Nothing: it is part of StarkLLM.": "هیچ: بخشی از StarkLLM است.",
   "Nothing is downloaded.": "چیزی دانلود نمی‌شود.",
-  "Needs": "نیاز دارد به",
+  "Needs": "پیش‌نیاز",
   "Works on": "سیستم‌ها",
   "Fixed for this version of StarkLLM; it changes only with an update of StarkLLM.": "برای این نسخه StarkLLM ثابت است و فقط با به‌روزرسانی StarkLLM تغییر می‌کند.",
   "Licence": "مجوز",
@@ -3545,5 +3545,8 @@
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "حافظه در این فضای کاری خاموش است: تا وقتی آن را روشن نکنید هیچ پاسخی از این نکته استفاده نمی‌کند.",
   "Also turn on memory in this workspace": "روشن کردن حافظه در این فضای کاری",
   "The deadline is marked done.": "این مهلت انجام‌شده علامت خورد.",
-  "Hints for this letter are off.": "یادآوری برای این نامه خاموش است."
+  "Hints for this letter are off.": "یادآوری برای این نامه خاموش است.",
+  "Talk settings": "تنظیمات گفتگوی صوتی",
+  "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM هنوز در گفتگوی دیگری پاسخی می‌نویسد. شاید پرسش شما تا پایان آن منتظر بماند.",
+  "Stop that answer": "توقف آن پاسخ"
 }

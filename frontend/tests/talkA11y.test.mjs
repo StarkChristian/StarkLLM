@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import { answerReadAloud, chatAnnouncement, setAnswerReader } from '../src/utils/announce.js';
 
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
-const PANEL = read('../src/components/TalkPanel.jsx');
+// the strip and its options (TalkOptions.jsx: the "Talk settings" popover and Settings)
+const PANEL = read('../src/components/TalkPanel.jsx') + read('../src/components/TalkOptions.jsx');
 const LIVE = read('../src/components/LiveTranscript.jsx');
 const HOOK = read('../src/hooks/useTalkMode.js');
 const BAR = read('../src/components/InputBar.jsx');
@@ -48,7 +49,7 @@ test('the note has one status line that is always there', () => {
 
 test('the chat does not read an answer that Talk mode reads aloud', () => {
   assert.equal(chatAnnouncement(true, false, ANSWER, TEXT), 'Answer: The deadline is Friday.');
-  assert.equal(chatAnnouncement(true, false, ANSWER, TEXT, true), null);
+  assert.equal(chatAnnouncement(true, false, ANSWER, TEXT, true), '', 'the line is emptied: "writing" does not stay');
   assert.equal(chatAnnouncement(false, true, ANSWER, TEXT, true), 'Writing…', 'the short line still comes');
   assert.equal(chatAnnouncement(true, false, { isError: true, content: 'No connection.' }, TEXT, true), 'No connection.');
   assert.equal(answerReadAloud(), false);

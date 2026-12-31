@@ -44,7 +44,7 @@ Das Hilfe-Center erklärt jeden Teil von StarkLLM. Sie können es auf drei Wegen
 - mit der Schaltfläche **?** auf einer Seite oder in einem Dialog; sie öffnet die Hilfe genau zu dieser Stelle,
 - mit der Taste `F1`.
 
-Das Hilfe-Center ist Teil der App und funktioniert ohne Internetverbindung. Mit seinem Suchfeld finden Sie einen Artikel: Tippen Sie ein paar Wörter ein, zum Beispiel „Frist“ oder „Sicherung“.
+Die Startseite des Hilfe-Centers hat außerdem eine Karte **Was kann ich noch tun?**: Neben Ihren Dokumenten kann StarkLLM Aufgaben auf Websites erledigen, mit Ihrem n8n arbeiten und auf Ihrem Telefon antworten. Jeder Titel öffnet seinen Hilfeartikel. Das Hilfe-Center ist Teil der App und funktioniert ohne Internetverbindung. Mit seinem Suchfeld finden Sie einen Artikel: Tippen Sie ein paar Wörter ein, zum Beispiel „Frist“ oder „Sicherung“.
 
 Sie können auch [Lucy fragen](help:support#ask-lucy) („Wie mache ich …?“) oder [dem Support eine Frage senden](help:support#support).
 
