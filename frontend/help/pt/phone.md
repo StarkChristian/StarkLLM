@@ -16,6 +16,13 @@ Com o aplicativo StarkLLM para Android, você pode fazer perguntas sobre seus do
 
 Mostre o código QR somente para o seu próprio celular: quem o ler pode usar o StarkLLM a partir da sua rede doméstica. É possível parear até dez celulares.
 
+### Se o celular não lê o código {#qr-tips}
+
+- Segure o celular parado, com o código inteiro na imagem, nem perto nem longe demais.
+- Uma tela muito clara pode apagar o código. Diminua um pouco o brilho da tela do computador.
+- Depois de uns dez segundos sem resultado, o app também sugere isso. Você também pode fechar a câmera e tocar em **Colar link**. No computador, **Copiar link** embaixo do código dá o mesmo link que o código. Ele funciona uma vez só, como o código, então use-o só para o seu próprio celular.
+- Se o computador não aceitou o celular, o app avisa. Toque em **Ler de novo** para abrir a câmera outra vez. Se o código expirou, mostre um novo no computador.
+
 ### O que um celular pode fazer
 
 Cada celular pareado aparece em **Celulares pareados**. Em **Este celular pode:**, escolha:
