@@ -136,6 +136,8 @@ struct DeadlineWhen: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: [Dates.spoken(deadline.date, calendar: .of(calendar)), relative].filter { !$0.isEmpty }.joined(separator: ", ")))
     }
 
     /// overdue red, this week amber, later neutral

@@ -66,6 +66,26 @@ enum Dates {
         return "\(show(iso, locale: locale, calendar: choice)) \u{2066}(\(original))\u{2069}"
     }
 
+    /// For VoiceOver: the month as a word ("29. November 2026"), because "29.11.2026" is read as bare numbers. In a
+    /// calendar that is not Gregorian the letter's own date follows, with its month as a word too.
+    static func spoken(_ iso: String, locale: Locale = .current, calendar choice: CalendarChoice = .current) -> String {
+        guard let day = isoDay(iso), let date = gregorian.date(from: day) else { return iso }
+        return spoken(date, locale: locale, calendar: choice, zone: .gmt, own: true)
+    }
+
+    /// `own`: a date from a letter, which is Gregorian there
+    static func spoken(_ date: Date, locale: Locale = .current, calendar choice: CalendarChoice = .current, zone: TimeZone = .current, own: Bool = false) -> String {
+        let f = DateFormatter()
+        f.locale = locale
+        f.calendar = Calendar(identifier: .gregorian)
+        f.timeZone = zone
+        f.dateStyle = .long
+        guard choice.identifier(for: locale) != .gregorian else { return f.string(from: date) }
+        // this one has its month as a word already
+        let shown = show(date, locale: locale, calendar: choice, zone: zone)
+        return own ? "\(shown), \(f.string(from: date))" : shown
+    }
+
     /// the date, and the letter's own date if it is there
     static func lines(_ date: String) -> [String] {
         guard let own = date.range(of: " \u{2066}") else { return [date] }

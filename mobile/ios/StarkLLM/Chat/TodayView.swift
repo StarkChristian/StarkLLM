@@ -19,6 +19,7 @@ struct TodayView: View {
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: Dates.show(Date())).appFont(.footnote, weight: .semibold).foregroundStyle(.tint)
+                            .accessibilityLabel(Text(verbatim: Dates.spoken(Date())))
                         Text(greeting).appFont(.title2, weight: .bold).accessibilityAddTraits(.isHeader)
                     }
                     Label {
