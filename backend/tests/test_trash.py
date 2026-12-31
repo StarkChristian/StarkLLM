@@ -158,6 +158,27 @@ def test_for_good_leaves_nothing_of_a_document(me, through_the_trash):
 
 
 @pytest.mark.parametrize("through_the_trash", [True, False])
+def test_for_good_leaves_no_trace_in_the_database_file(me, through_the_trash):
+    from app.db.session import engine
+    ben = account("ben")
+    ws = client.post(f"{API}/household/workspaces", json={"name": "Ours"}, headers=me.h).json()["id"]
+    client.post(f"{API}/household/workspaces/{ws}/invite", json={"username": ben.name}, headers=me.h)
+    client.post(f"{API}/household/invitations/{ws}/accept", headers=ben.h)
+    name = f"zz-{uuid.uuid4().hex[:10]}.pdf"
+    doc_id, path = letter(me, ws, filename=name)
+    if through_the_trash:
+        delete_doc(me, doc_id, ws)
+        assert client.delete(f"{API}/trash/document/{doc_id}", headers=me.h).json() == {"status": "deleted"}
+    else:
+        delete_doc(me, doc_id, ws, forever=True)
+    with open(engine.url.database, "rb") as f:
+        data = f.read()
+    assert name.encode() not in data and os.path.basename(path).encode() not in data, "name and path are overwritten"
+    deleted = [a for a in get(me, f"/household/workspaces/{ws}/activity")["activity"] if a["action"] == "document_deleted"]
+    assert deleted and all(a["document"] is None and a["document_id"] is None for a in deleted), "a deleted document"
+
+
+@pytest.mark.parametrize("through_the_trash", [True, False])
 def test_a_file_that_is_in_use_stays_in_the_trash(me, monkeypatch, through_the_trash):
     doc_id, path = letter(me)
     if through_the_trash:
