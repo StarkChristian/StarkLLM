@@ -66,7 +66,7 @@ answered; the demo chat has none attached, so `phone-1-chat` is still right. Not
 **To redo, and when:**
 
 1. Before the store listing goes into the Console for the closed test (Play wants at least two phone pictures on the
-   default page even for a test): take `play-en-*` from the reports artifact of the `android` run on `main` that has
+   default page even for a test; **owner to confirm** in the Console): take `play-en-*` from the reports artifact of the `android` run on `main` that has
    0.5.0, and give them new captions. `make-images.js` still reads the website tour and has "PC" in its captions: it
    needs a change to take the `PlayShotsTest` pictures and new caption texts with "computer" (all languages, read by
    Line D). Until then, the closed test can start with the English pictures only.
