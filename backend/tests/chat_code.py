@@ -8,7 +8,7 @@ import inspect
 
 CHAT_MODULES = (
     "app.api.chat", "app.api.chat_call", "app.api.chat_extras", "app.api.chat_fit", "app.api.chat_gather",
-    "app.api.chat_letters", "app.api.chat_sessions",
+    "app.api.chat_letters", "app.api.chat_retrieve", "app.api.chat_sessions",
 )
 
 
