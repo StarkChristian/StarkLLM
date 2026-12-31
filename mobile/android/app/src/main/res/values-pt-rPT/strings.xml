@@ -177,4 +177,15 @@
     <string name="error_pair_refused">Este telemóvel não foi permitido no computador. Para tentar de novo, mostre aí um novo código QR.</string>
     <string name="error_pair_timeout">Ninguém clicou em «Permitir» no computador a tempo. Mostre aí um novo código QR e tente de novo.</string>
     <string name="error_pair_busy">O computador já está a perguntar sobre outro telemóvel. Responda aí a esse pedido e tente de novo.</string>
+    <!-- 2.10 phone check: Brazilian words that showed in Portugal Portuguese -->
+    <string name="pair_step2">Vá a Configurações &gt; Celular, ative e escolha \"Mostrar código QR\".</string>
+    <string name="my_documents">Os meus documentos</string>
+    <string name="nav_settings">Definições</string>
+    <string name="dictation_unclear">Não foi possível perceber a gravação. Tente de novo.</string>
+    <string name="dictation_gone">O computador já não tem a gravação. Dite de novo.</string>
+    <string name="queue_interrupted">O envio foi interrompido. O computador talvez já a tenha recebido, por isso não volta a ser enviada automaticamente.</string>
+    <string name="pc_not_online_short">Computador não está online</string>
+    <string name="photo_check_title">Verifique a foto</string>
+    <string name="photo_blurry">A foto está tremida. Segure a câmara com firmeza e tire de novo.</string>
+    <string name="photo_tilted">A página está muito torta na foto. Segure a câmara direita sobre a página.</string>
 </resources>
