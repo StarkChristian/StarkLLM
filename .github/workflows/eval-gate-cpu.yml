@@ -33,10 +33,43 @@ jobs:
     timeout-minutes: 355
     strategy:
       fail-fast: false
-      max-parallel: 10
+      max-parallel: 5
       matrix:
-        lang: [fa, de, en]
-        part: ['1/15', '2/15', '3/15', '4/15', '5/15', '6/15', '7/15', '8/15', '9/15', '10/15', '11/15', '12/15', '13/15', '14/15', '15/15']
+        # the parts run 52982021132 did not finish (cancelled for the 2.10 runner queue; its finished parts are kept)
+        include:
+          - {lang: 'fa', part: '12/15'}
+          - {lang: 'fa', part: '13/15'}
+          - {lang: 'fa', part: '15/15'}
+          - {lang: 'de', part: '1/15'}
+          - {lang: 'de', part: '2/15'}
+          - {lang: 'de', part: '3/15'}
+          - {lang: 'de', part: '4/15'}
+          - {lang: 'de', part: '5/15'}
+          - {lang: 'de', part: '6/15'}
+          - {lang: 'de', part: '7/15'}
+          - {lang: 'de', part: '8/15'}
+          - {lang: 'de', part: '9/15'}
+          - {lang: 'de', part: '10/15'}
+          - {lang: 'de', part: '11/15'}
+          - {lang: 'de', part: '12/15'}
+          - {lang: 'de', part: '13/15'}
+          - {lang: 'de', part: '14/15'}
+          - {lang: 'de', part: '15/15'}
+          - {lang: 'en', part: '1/15'}
+          - {lang: 'en', part: '2/15'}
+          - {lang: 'en', part: '3/15'}
+          - {lang: 'en', part: '4/15'}
+          - {lang: 'en', part: '5/15'}
+          - {lang: 'en', part: '6/15'}
+          - {lang: 'en', part: '7/15'}
+          - {lang: 'en', part: '8/15'}
+          - {lang: 'en', part: '9/15'}
+          - {lang: 'en', part: '10/15'}
+          - {lang: 'en', part: '11/15'}
+          - {lang: 'en', part: '12/15'}
+          - {lang: 'en', part: '13/15'}
+          - {lang: 'en', part: '14/15'}
+          - {lang: 'en', part: '15/15'}
     env:
       MODEL: gemma3:4b
     steps:
@@ -86,10 +119,35 @@ jobs:
     timeout-minutes: 355
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 3
       matrix:
-        model: ['qwen2.5:1.5b', 'gemma3:4b']
-        part: ['1/16', '2/16', '3/16', '4/16', '5/16', '6/16', '7/16', '8/16', '9/16', '10/16', '11/16', '12/16', '13/16', '14/16', '15/16', '16/16']
+        # the parts run 52982021132 did not finish; StarkEval 5 + scenarios 3 = at most 8 runners
+        include:
+          - {model: 'qwen2.5:1.5b', part: '8/16'}
+          - {model: 'qwen2.5:1.5b', part: '9/16'}
+          - {model: 'qwen2.5:1.5b', part: '10/16'}
+          - {model: 'qwen2.5:1.5b', part: '11/16'}
+          - {model: 'qwen2.5:1.5b', part: '12/16'}
+          - {model: 'qwen2.5:1.5b', part: '13/16'}
+          - {model: 'qwen2.5:1.5b', part: '14/16'}
+          - {model: 'qwen2.5:1.5b', part: '15/16'}
+          - {model: 'qwen2.5:1.5b', part: '16/16'}
+          - {model: 'gemma3:4b', part: '1/16'}
+          - {model: 'gemma3:4b', part: '2/16'}
+          - {model: 'gemma3:4b', part: '3/16'}
+          - {model: 'gemma3:4b', part: '4/16'}
+          - {model: 'gemma3:4b', part: '5/16'}
+          - {model: 'gemma3:4b', part: '6/16'}
+          - {model: 'gemma3:4b', part: '7/16'}
+          - {model: 'gemma3:4b', part: '8/16'}
+          - {model: 'gemma3:4b', part: '9/16'}
+          - {model: 'gemma3:4b', part: '10/16'}
+          - {model: 'gemma3:4b', part: '11/16'}
+          - {model: 'gemma3:4b', part: '12/16'}
+          - {model: 'gemma3:4b', part: '13/16'}
+          - {model: 'gemma3:4b', part: '14/16'}
+          - {model: 'gemma3:4b', part: '15/16'}
+          - {model: 'gemma3:4b', part: '16/16'}
     env:
       MODEL: ${{ matrix.model }}
     steps:
