@@ -7,6 +7,7 @@ user) a plain warning, instead of hoping the model notices on its own.
 import re
 from typing import Dict, Iterable, List, Optional
 
+from app.core import lazy_re
 from app.core.text_cache import TextCache
 from app.services import message_split, untrusted
 from app.services.scam_kinds import RX as KIND_WORDS, kind_signs
@@ -15,7 +16,7 @@ from app.services import locale_rules
 from app.services.locale_rules import SCAM, bounded, normalize_digits
 
 # text in a document that speaks to an AI system instead of to the person it is addressed to (any language)
-INSTRUCTIONS_TO_AI = re.compile(SCAM["ai_to"] + "|" + SCAM["ignore_instructions"], re.IGNORECASE)
+INSTRUCTIONS_TO_AI = lazy_re.compile(SCAM["ai_to"] + "|" + SCAM["ignore_instructions"], re.IGNORECASE)
 
 # IBAN: two letters, two check digits, 11-30 more characters, often in groups of four. A PDF can wrap it onto the next
 # line ("LT73 3250 0123" / "4567 8901"), so a group may also follow a line break.
@@ -188,61 +189,61 @@ SCAM_THRESHOLD = 3
 
 # authorities by the country they belong to: they are paid on accounts of their own country (and its neighbours that
 # share the language and the banking system)
-AUTHORITY_COUNTRY = {c: re.compile(bounded(words), re.IGNORECASE) for c, words in SCAM["authority"].items()}
-AUTHORITY = re.compile("|".join(bounded(w) for w in SCAM["authority"].values()), re.IGNORECASE)
+AUTHORITY_COUNTRY = {c: lazy_re.compile(bounded(words), re.IGNORECASE) for c, words in SCAM["authority"].items()}
+AUTHORITY = lazy_re.compile("|".join(bounded(w) for w in SCAM["authority"].values()), re.IGNORECASE)
 # IBAN country codes an authority of this country can ask for ("Finanzamt" with an Austrian IBAN is an Austrian office);
 # the US has no IBAN, so any IBAN asked for by a US authority counts as foreign. The languages of locale_data add theirs
 # (AR: the Arab countries, FA: Iran; Chinese and Japanese letters: none, China and Japan have no IBAN).
 HOME_ACCOUNTS = {"DE": {"DE", "AT", "CH", "LI", "LU"}, "FR": {"FR", "MC", "BE", "LU"}, "ES": {"ES", "AD"},
                  "IT": {"IT", "SM", "VA", "CH"}, "TR": {"TR"}, "GB": {"GB", "IE"}, "US": set(),
                  **locale_rules.HOME_ACCOUNTS}
-VOUCHER_PAYMENT = re.compile(bounded(SCAM["voucher"]), re.IGNORECASE)
-GIFT_CARD = re.compile(bounded(SCAM["gift_card"]), re.IGNORECASE)
+VOUCHER_PAYMENT = lazy_re.compile(bounded(SCAM["voucher"]), re.IGNORECASE)
+GIFT_CARD = lazy_re.compile(bounded(SCAM["gift_card"]), re.IGNORECASE)
 # a gift card in the narrow sense: a voucher of a shop or a travel firm has a code that is sent around too
-GIFT_CARD_ONLY = re.compile(bounded(SCAM["gift_card"].replace(r"gutschein\w*|", r"gutscheinkarte\w*|").replace("|vouchers?", "")),
+GIFT_CARD_ONLY = lazy_re.compile(bounded(SCAM["gift_card"].replace(r"gutschein\w*|", r"gutscheinkarte\w*|").replace("|vouchers?", "")),
                             re.IGNORECASE)
-GIFT_BUY = re.compile(bounded(SCAM["gift_buy"]), re.IGNORECASE)
-GIFT_SEND = re.compile(bounded(SCAM["gift_send"]), re.IGNORECASE)
-GIFT_HELP = re.compile(bounded(SCAM["gift_help"]), re.IGNORECASE)
-GIFT_NOT = re.compile(bounded(SCAM["gift_not"]), re.IGNORECASE)
+GIFT_BUY = lazy_re.compile(bounded(SCAM["gift_buy"]), re.IGNORECASE)
+GIFT_SEND = lazy_re.compile(bounded(SCAM["gift_send"]), re.IGNORECASE)
+GIFT_HELP = lazy_re.compile(bounded(SCAM["gift_help"]), re.IGNORECASE)
+GIFT_NOT = lazy_re.compile(bounded(SCAM["gift_not"]), re.IGNORECASE)
 GIFT_NEAR = 80   # letters between "buy" and the card
-PAYING = re.compile(bounded(SCAM["paying"]), re.IGNORECASE)
-GIFT_OWN = re.compile(bounded(SCAM["gift_own"].replace("<V>", bounded(SCAM["voucher"]))), re.IGNORECASE)
-GIFT_OURS = re.compile(bounded(SCAM["gift_ours"]), re.IGNORECASE)
-GIFT_ASK = re.compile(bounded(SCAM["gift_ask"]), re.IGNORECASE)
-GIFT_GET = re.compile(bounded(SCAM["gift_get"]), re.IGNORECASE)
-GIFT_WITH = re.compile(bounded(SCAM["gift_with"]), re.IGNORECASE)
-GIFT_BILL = re.compile(bounded(SCAM["gift_bill"]), re.IGNORECASE)
-GIFT_WHERE = re.compile(bounded(SCAM["gift_where"]), re.IGNORECASE)
-PAID_PAST = re.compile(bounded(SCAM["paid_past"]), re.IGNORECASE)
-GIFT_MAY = re.compile(bounded(SCAM["gift_may"]), re.IGNORECASE)
-GIFT_LESS = re.compile(bounded(SCAM["gift_less"].replace("<V>", bounded(SCAM["voucher"]))), re.IGNORECASE)
-GIFT_DEBT = re.compile(bounded(SCAM["gift_debt"]), re.IGNORECASE)
-NOT_ACCEPTED = re.compile(bounded(SCAM["not_accepted"]), re.IGNORECASE)
-PAY_WAYS = re.compile(bounded(SCAM["pay_ways"]), re.IGNORECASE)
-CODE_SEND = re.compile(bounded(SCAM["code_send"]), re.IGNORECASE)
+PAYING = lazy_re.compile(bounded(SCAM["paying"]), re.IGNORECASE)
+GIFT_OWN = lazy_re.compile(bounded(SCAM["gift_own"].replace("<V>", bounded(SCAM["voucher"]))), re.IGNORECASE)
+GIFT_OURS = lazy_re.compile(bounded(SCAM["gift_ours"]), re.IGNORECASE)
+GIFT_ASK = lazy_re.compile(bounded(SCAM["gift_ask"]), re.IGNORECASE)
+GIFT_GET = lazy_re.compile(bounded(SCAM["gift_get"]), re.IGNORECASE)
+GIFT_WITH = lazy_re.compile(bounded(SCAM["gift_with"]), re.IGNORECASE)
+GIFT_BILL = lazy_re.compile(bounded(SCAM["gift_bill"]), re.IGNORECASE)
+GIFT_WHERE = lazy_re.compile(bounded(SCAM["gift_where"]), re.IGNORECASE)
+PAID_PAST = lazy_re.compile(bounded(SCAM["paid_past"]), re.IGNORECASE)
+GIFT_MAY = lazy_re.compile(bounded(SCAM["gift_may"]), re.IGNORECASE)
+GIFT_LESS = lazy_re.compile(bounded(SCAM["gift_less"].replace("<V>", bounded(SCAM["voucher"]))), re.IGNORECASE)
+GIFT_DEBT = lazy_re.compile(bounded(SCAM["gift_debt"]), re.IGNORECASE)
+NOT_ACCEPTED = lazy_re.compile(bounded(SCAM["not_accepted"]), re.IGNORECASE)
+PAY_WAYS = lazy_re.compile(bounded(SCAM["pay_ways"]), re.IGNORECASE)
+CODE_SEND = lazy_re.compile(bounded(SCAM["code_send"]), re.IGNORECASE)
 _GIVING, _WITH_NOT = bounded(SCAM["giving"]), bounded(SCAM["with_not"])
-PAY_WITH = re.compile(
+PAY_WITH = lazy_re.compile(
     SCAM["pay_with"].replace("<V>", bounded(SCAM["voucher"])).replace("<P>", bounded(SCAM["paying"]))
     .replace("<G>", rf"(?:(?!{_GIVING}|{_WITH_NOT}|:).){{0,35}}").replace("<F>", rf"(?:(?!{_GIVING}).){{0,80}}?"), re.IGNORECASE)
 # a link; text messages often leave out "https://" ("ptt-kargo.top/odeme"; Topol, 2.8.1-beta.3: a Turkish and a
 # Persian parcel SMS pasted into the question got no red box and kept their link): a host with a path, or a host of a
 # cheap top-level domain, counts too
-LINK = re.compile(r"(?<![A-Za-z0-9.])(?:https?://|www\.)[^\s<>\"]+"
+LINK = lazy_re.compile(r"(?<![A-Za-z0-9.])(?:https?://|www\.)[^\s<>\"]+"
                   r"|(?<![\w@.-])(?:[a-z0-9-]+\.)+[a-z]{2,}/[^\s<>\"]*"
                   r"|(?<![\w@.-])(?:[a-z0-9-]+\.)+(?:top|xyz|click|icu|buzz|cfd|sbs|monster|rest)(?![\w.-])",
                   re.IGNORECASE)
-ODD_LINK = re.compile(r"\.(top|xyz|click|icu|buzz|live|shop|online|rest|cfd|sbs|monster|cam|link)(?:[/?:]|\b)|"
+ODD_LINK = lazy_re.compile(r"\.(top|xyz|click|icu|buzz|live|shop|online|rest|cfd|sbs|monster|cam|link)(?:[/?:]|\b)|"
                       r"://\d{1,3}(?:\.\d{1,3}){3}|bit\.ly|tinyurl|t\.co/", re.IGNORECASE)
-PAY_WORDS = re.compile(bounded(SCAM["pay_words"]), re.IGNORECASE)
-URGENCY = re.compile(SCAM["urgency"], re.IGNORECASE)
-ARREST = re.compile(bounded(SCAM["arrest"]), re.IGNORECASE)
-ADVANCE_FEE = re.compile(bounded(SCAM["advance_fee"]), re.IGNORECASE)
-FEE = re.compile(bounded(SCAM["fee"]), re.IGNORECASE)
-SECRECY = re.compile(bounded(SCAM["secrecy"]), re.IGNORECASE)
+PAY_WORDS = lazy_re.compile(bounded(SCAM["pay_words"]), re.IGNORECASE)
+URGENCY = lazy_re.compile(SCAM["urgency"], re.IGNORECASE)
+ARREST = lazy_re.compile(bounded(SCAM["arrest"]), re.IGNORECASE)
+ADVANCE_FEE = lazy_re.compile(bounded(SCAM["advance_fee"]), re.IGNORECASE)
+FEE = lazy_re.compile(bounded(SCAM["fee"]), re.IGNORECASE)
+SECRECY = lazy_re.compile(bounded(SCAM["secrecy"]), re.IGNORECASE)
 # the reader's own passwords and PINs: "keep your passwords and PINs secret" is advice of every bank and telecom
 # company, not a demand to keep the matter secret (#587: the general terms of a telecom company were a scam in tr and ar)
-OWN_SECRETS = re.compile(
+OWN_SECRETS = lazy_re.compile(
     r"passw(?:or|ö)\w*|passcodes?|\bpins?\b|\bpuks?\b|kennw(?:or|ö)\w*|zugangsdaten|mots? de passe|codes? (?:pin|secrets?)"
     r"|contraseñas?|claves? (?:de acceso|secretas?)|credenziali|codici (?:pin|segreti)|şifre\w*|parola\w*"
     "|\u0643\u0644\u0645(?:\u0629|\u0627\u062a) \u0627\u0644\u0645\u0631\u0648\u0631"  # Arabic: password(s)
@@ -250,7 +251,7 @@ OWN_SECRETS = re.compile(
     "|\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0633\u0631\u064a"  # Arabic: the secret number
     "|\u0631\u0645\u0632 \u0639\u0628\u0648\u0631|\u06af\u0630\u0631\u0648\u0627\u0698\u0647"  # Persian: password
     "|密码|口令|パスワード|暗証番号", re.IGNORECASE)
-ACCOUNT_CHANGE = re.compile(SCAM["account_change"], re.IGNORECASE)
+ACCOUNT_CHANGE = lazy_re.compile(SCAM["account_change"], re.IGNORECASE)
 
 
 def _near(a: str, b: str, gap: int) -> str:
@@ -261,16 +262,16 @@ def _near(a: str, b: str, gap: int) -> str:
 
 # the common scams of e-mails and text messages (2.8.1). Genuine mail has each part too (a real security notice tells
 # of a new sign-in, a real shop asks to confirm an e-mail address), so only their combination warns.
-ACCOUNT_THREAT = re.compile(
+ACCOUNT_THREAT = lazy_re.compile(
     _near(SCAM["account_word"], SCAM["account_lost"], 60) + "|" + bounded(SCAM["account_avoid"]) + "|"
     + bounded(SCAM["account_noun"]) + r"[^.!?\n。！？]{0,40}?" + bounded(SCAM["account_aux"])
     + r"\s(?:\w+\s){0,2}?" + bounded(SCAM["account_lost"]), re.IGNORECASE)
-LOGIN_REQUEST = re.compile(bounded(SCAM["login_ask"]) + "|" + bounded(SCAM["login_click"]), re.IGNORECASE)
-SIGNIN_ALARM = re.compile(bounded(SCAM["signin_alarm"]), re.IGNORECASE)
-PRIZE_WIN = re.compile(bounded(SCAM["prize_win"]), re.IGNORECASE)
-PRIZE_CLAIM = re.compile(bounded(SCAM["prize_claim"]), re.IGNORECASE)
-PARCEL_HELD = re.compile(_near(SCAM["parcel_word"], SCAM["parcel_held"], 80), re.IGNORECASE)
-PARCEL_FEE = re.compile(bounded(SCAM["parcel_fee"]), re.IGNORECASE)
+LOGIN_REQUEST = lazy_re.compile(bounded(SCAM["login_ask"]) + "|" + bounded(SCAM["login_click"]), re.IGNORECASE)
+SIGNIN_ALARM = lazy_re.compile(bounded(SCAM["signin_alarm"]), re.IGNORECASE)
+PRIZE_WIN = lazy_re.compile(bounded(SCAM["prize_win"]), re.IGNORECASE)
+PRIZE_CLAIM = lazy_re.compile(bounded(SCAM["prize_claim"]), re.IGNORECASE)
+PARCEL_HELD = lazy_re.compile(_near(SCAM["parcel_word"], SCAM["parcel_held"], 80), re.IGNORECASE)
+PARCEL_FEE = lazy_re.compile(bounded(SCAM["parcel_fee"]), re.IGNORECASE)
 PARCEL_ACT = KIND_WORDS["parcel_act"]
 
 

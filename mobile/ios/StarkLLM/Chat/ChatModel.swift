@@ -20,6 +20,12 @@ final class ChatModel {
     /// the question field; a question the PC never got comes back into it
     var input = ""
 
+    /// attached here since the last answer
+    private(set) var fresh = FreshUploads()
+
+    /// a document attached in this chat arrived on the PC
+    func attached(_ document: Int) { fresh.add(document) }
+
     /// Stop was tapped and the PC has not confirmed it yet
     private(set) var stopping = false
 
@@ -209,7 +215,8 @@ final class ChatModel {
         lines.append(ChatLine(role: "assistant", text: "", streaming: true))
         let request = ChatRequest(workspaceID: workspace.id, chatID: chatID, message: question, language: PCModel.language,
                                   model: pc.model.flatMap { pc.models.contains($0) ? $0 : nil },
-                                  useKnowledgeBase: pc.useKnowledgeBase, useWebSearch: pc.useWebSearch && pc.offersWebSearch, requestID: UUID().uuidString)
+                                  useKnowledgeBase: pc.useKnowledgeBase, useWebSearch: pc.useWebSearch && pc.offersWebSearch, requestID: UUID().uuidString,
+                                  freshDocumentIDs: fresh.toSend)
         requestID = request.requestID
         Task { await answer(request) }
         return true
@@ -286,6 +293,8 @@ final class ChatModel {
         defer { stopping = false; settling = false }
         switch result {
         case .success:
+            // a question that fails keeps them for the next one
+            fresh.answered(with: request.freshDocumentIDs)
             // the source line and the quotation check are saved with the answer once it is complete
             await finish(stopped: stopped, error: nil)
             await pc.loadRecent()

@@ -1,6 +1,6 @@
 # StarkLLM roadmap
 
-Updated 26 December 2026. This is the one roadmap. It replaces the version of 25 December 2026. Versions 2.8.1 to 2.8.5 and
+Updated 31 December 2026 (decisions for 2.11 added at the end of the owner's decisions). This is the one roadmap. It replaces the version of 25 December 2026. Versions 2.8.1 to 2.8.5 and
 **2.9.0** are published (see [RELEASE_NOTES.md](../RELEASE_NOTES.md)), so their phases are no longer listed here as work to do.
 
 2.9.0 was published on 25 December 2026 for Windows together with the first public Mac version. Android and iOS follow, each device
@@ -32,6 +32,32 @@ apps are public. A new language goes out with each update, one at a time.
 11. The relay that introduces the phone to the computer runs on a server in the EU before the phone apps are public.
 12. Each update brings one new language: Russian, then Hindi, then Indonesian.
 13. Two new items (26 December): in 2.10 a label next to each model in the model list that says whether it fits this computer; in 2.11 a side-by-side comparison of two models on the same question. Both work on the computer itself.
+
+**More decisions of the owner (31 December 2026, for 2.11)**
+
+14. **TinyASR is the speech engine of 2.11** for Talk and dictation on the computer, and for the phone apps. In the measurement it makes
+    7.5 % word errors over 15 languages (whisper base 36.9 %, small 18.2 %, large-v3-turbo 8.2 %), and it writes down 0.06 to 0.5 seconds after
+    the user lets go. Each step is tested before it goes out; nothing of it reaches main before 2.10 is published. The plan was
+    written by line J, with the measurements.
+15. **Whisper stays as a fallback.** Where a TinyASR pack for the language is here, whisper base is no longer fetched on first use. Whisper is
+    fetched only for a language without a pack, for the English noise fallback, or when the user chooses it.
+16. **Noise fallback.** English with room noise is the weak spot of TinyASR (22 % errors against 6 to 9 % for whisper small or turbo). When the
+    room is noisy, StarkLLM uses whisper small or large-v3-turbo for English and large-v3-turbo for German, below about 15 dB of difference between
+    the speech and the room, and only when that whisper model is already on the computer. No model is fetched for the fallback. For Persian,
+    Arabic and the other languages there is no fallback: TinyASR stays at 7 % or below in noise.
+17. **Packs** come only from Hugging Face, at a pinned revision, with a SHA-256 for every file, and the user agrees before they are downloaded.
+    The phone apps always recognise speech on the phone itself: the sound never leaves the phone.
+18. **Decided (31 December, the owner):** CC BY is clear rights. The training audio of TinyASR comes from a public set of videos with a
+    free licence (YODAS v3, CC BY 3.0), so decision 10 does not stop it: TinyASR stays in 2.11, and Persian may move to it after its
+    own tests. YODAS v3 is named with its licence in the licence list of the app (line J adds the credit with its change).
+    **Still open, for the owner:** where the sound goes on a phone without the pack after "not now" (nowhere, or to the user's own
+    computer as in 2.10).
+19. **Ukrainian** is the one new language of 2.11 (29 December): one language per update, so Portuguese, Russian, ..., then Ukrainian. It means the
+    whole app (desktop, Android, iPhone), and the help pages. Line D translates. Line B ran Ukrainian through the answer-quality
+    test (StarkEval R4) under the no-loss rule on 31 December, so the model side is ready.
+20. **The reading stack goes out with 2.11, not 2.10.** Line L has three held changes that merge in this order: grainy and noisy photos (#1264),
+    other scripts, Chinese and Japanese (#1268: facts found 343 to 477 of 644, none lost), and Chinese no longer read as Japanese (#1245).
+    A combined measurement of the three runs first, then the merge order is fixed.
 
 **No fixed dates.** The steps have an order, not a deadline. A step ends when its items are done and verified.
 Nothing is published before the owner has seen all changes and the working preview of the website and has agreed.
@@ -227,7 +253,7 @@ updated. The legal action cards stay off by default until a lawyer has read them
   never two in one.
 - A language is shipped only when the app, its help, the installer, the phone apps and the website texts are complete and read by a
   second reader. The wording of the notices is prepared for all three already; the iPhone texts for Portuguese and Russian too.
-- More languages after them: Bengali and others ([plan](localization-plan.md)).
+- Ukrainian is the language of 2.11 (decision 19). More languages after it: Bengali and others ([plan](localization-plan.md)).
 
 ## Step 2: the safe agent (version 2.11)
 
@@ -259,6 +285,9 @@ owner has read the design.
   task of today is extended, then the connected apps. A paying step is always the user's own (2.9.1).
 - [design] Routines: tasks that run by themselves on the computer with the result on the phone; the morning brief first (#418, #1027), with a Windows
   notification for due dates. The design of these helpers, their visible memory and their permissions is open (#902).
+- [planned] In 2.11: **TinyASR for speech** (decisions 14 to 18): a new speech engine for Talk, dictation and the phone apps, whisper as the fallback,
+  and the noise fallback measured and set. Small steps: the engine and its packs, the choice between TinyASR and whisper, the end of a turn
+  with live words, the phone apps, the licences and the attribution, the device checks.
 - [planned] In 2.11: **two models side by side.** The same question goes to two installed models, the answers stand next to each other and
   the user picks the better one. Both models run on the computer. Today's mode "Compare models" asks the second model and the
   user keeps one answer; this makes the comparison a page of its own.
@@ -333,8 +362,39 @@ After 2.11, the safe agent.
 - [published] The first version (see 2.9.0 above).
 - [work] The test of the update on a Mac (#963): the whole app tried by hand on the release build, download from the website with texts in ten languages.
 - [work] Installation in one line with Homebrew (#904).
-- [planned] Later: update inside the app (built, switched off until it is tested with two signed versions), web tasks and connections that start
-  a program, faster dictation.
+
+What is on the Mac and what is not, as of 31 December 2026. The Mac app needs a Mac with Apple silicon and macOS 15 or newer. These five
+features are switched off on the Mac (`desktop/platform-features.js`), and the text of the release page says so. No version is promised; a feature comes
+back only when it has been tried on a Mac and the notes say so.
+
+| Feature | On the Mac today | What it needs first | Target |
+|---|---|---|---|
+| Web tasks in the app's own browser window | off; never run on a Mac | a run on a Mac without third-party sites; the danger rules for zsh | later |
+| Terminal | off | rules and tests for zsh and macOS commands | later |
+| Connections that start a program (also `.mcpb` files) | off; the list shows them as "later" | install, isolation, stop and removal shown on a Mac | later |
+| Recording the sound of the Mac in a meeting | off (recording with the microphone is a separate feature) | a reliable way to capture system sound (macOS 14.2 or newer) | later |
+| Installing updates by itself | off; the app names a new version and opens the download page | the update built and tried with two signed versions | later |
+
+- [planned] Later: faster dictation on the Mac (a speech model that uses the Mac's graphics chip).
+
+### Intel Macs
+
+Not supported. The Mac app is built for Apple silicon only. The reason: the AI models run too slowly on an Intel Mac for a good experience (Ollama
+uses the processor only there), and a second build would double the engine package, the signing and the tests. An Intel Mac is told that Apple
+silicon is needed. No Intel build is planned; the question is asked again only if users ask for it.
+
+### Linux
+
+Not supported yet. There is no desktop app for Linux. What exists: the engine runs in a container on Linux (it is how the tests and the source
+launch work), and some connections have been tried there by the developers. What blocks a Linux app, in the order it would be done:
+
+1. **The engine as a package** for Linux, like the packages for Windows and the Mac (today the engine package exists for those two only).
+2. **The window, tray and menus** on the common Linux desktops, and where the secret key is kept (the system key store differs between desktops).
+3. **Signing and a way to install:** a signed package in a format that fits (for example AppImage, deb or Flatpak), with checked downloads.
+4. **Updates:** a notice of a new version and an update that is checked the same way as on Windows and the Mac.
+5. **Tests on real Linux computers** and the help and the website in the same languages.
+
+No date, and no promise. The order above is the order of the work, not a plan to do it.
 
 ### iPhone and iPad
 

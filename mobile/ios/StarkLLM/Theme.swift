@@ -10,8 +10,7 @@ enum Brand {
     static let lucy = Image("Lucy")
     /// Lucy at the size of a symbol in a list row; faint while the PC is not reachable
     static func lucyIcon(size: CGFloat = 26, reachable: Bool = true) -> some View {
-        lucy.resizable().scaledToFit().frame(width: size, height: size)
-            .saturation(reachable ? 1 : 0).opacity(reachable ? 1 : 0.55).accessibilityHidden(true)
+        LucyIcon(size: size).saturation(reachable ? 1 : 0).opacity(reachable ? 1 : 0.55).accessibilityHidden(true)
     }
     /// behind white text, in dark mode too (there white on the lighter violet is only 2.6 to 1)
     static let fill = Color(red: 0x8C / 255.0, green: 0x14 / 255.0, blue: 0xFC / 255.0)
@@ -82,6 +81,17 @@ struct ButtonShape: ViewModifier {
 
     func body(content: Content) -> some View {
         content.buttonBorderShape(size.isAccessibilitySize ? .roundedRectangle(radius: 14) : .automatic)
+    }
+}
+
+/// Lucy grows with the text like the symbols of the other rows, up to 2.4 times: then she is as large as they are
+private struct LucyIcon: View {
+    let size: CGFloat
+    @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
+
+    var body: some View {
+        let side = size * min(max(scale, 1), 2.4)
+        Brand.lucy.resizable().scaledToFit().frame(width: side, height: side)
     }
 }
 
