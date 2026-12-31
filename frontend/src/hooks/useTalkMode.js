@@ -12,6 +12,7 @@ import { mcpBridge } from '../utils/mcpBridge';
 import { currentCloudHost, currentProvider } from '../utils/cloud';
 import { setAnswerReader } from '../utils/announce';
 import useLiveDictation from './useLiveDictation';
+import useSpeechModelOffer from './useSpeechModelOffer';
 
 // Talk mode (components/TalkPanel.jsx, docs/design/live-voice.md): hold to speak, the words are written down on this
 // PC (/voice/transcribe, the dictation of the message box) and sent as a message; the answer is read aloud while it is
@@ -58,6 +59,8 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const shown = useRef({});
   const checked = useRef(null);      // { text, timer } of the text shown before it is sent
   const liveText = useLiveDictation({ token, workspaceId });
+  // a better speech model for a language the one in use writes with many mistakes, offered before the first turn
+  const modelOffer = useSpeechModelOffer({ token, toast });
   // while the voice plays: the microphone's loudness only, never a recording (utils/voiceLevel.js)
   const monitor = useRef(null);    // { stream, context, timer, start, detector, echo, silence }
   // how loud StarkLLM's voice is at each moment, while it reads (utils/voiceEcho.js); null for the computer's voice
@@ -233,6 +236,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
 
   const opened = () => {
     lookTools();
+    modelOffer.look();
     const query = `ui_language=${encodeURIComponent(language())}`;
     fetch(`/api/v1/voice/prepare?${query}`, { method: 'POST', headers: auth }).catch(() => {});
     fetch(`/api/v1/voice/engines?${query}`, { headers: auth })
@@ -601,6 +605,6 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     if (next.voice === false && stepRef.current === 'speaking') { silence(); go('finished'); }
   };
 
-  return { step, settings, change, heard, note, engines, live: liveText.live, opened, press, release, cancel, sendNow: sendChecked, leave, rest: Boolean(rest), readRest, micOn, announcing, noticeShown, cloudModel, reach: reachAll, turns, pauseLost,
+  return { step, settings, change, heard, note, engines, live: liveText.live, modelOffer, opened, press, release, cancel, sendNow: sendChecked, leave, rest: Boolean(rest), readRest, micOn, announcing, noticeShown, cloudModel, reach: reachAll, turns, pauseLost,
     speakInterrupts: speakingInterrupts(settings), interruptsNow: speakingInterrupts(settings) && !notOver, echo: echoCancels() };
 }

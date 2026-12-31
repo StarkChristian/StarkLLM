@@ -2975,6 +2975,7 @@
   "A larger speech model makes fewer mistakes on this computer. It is fetched once ({size} MB) and works without the internet.": "Более крупная модель распознавания речи делает на этом компьютере меньше ошибок. Она скачивается один раз ({size} МБ) и работает без интернета.",
   "Fetch it": "Скачать",
   "The speech model is here. Your next dictation uses it.": "Модель распознавания речи готова. Следующая диктовка будет с ней.",
+  "The speech model is here. Talk uses it from your next turn.": "Модель распознавания речи готова. В режиме «Говорить» она будет использоваться с вашей следующей реплики.",
   "The speech model could not be fetched. Please try again later.": "Не удалось скачать модель распознавания речи. Повторите попытку позже.",
   "StarkLLM is offline. Allow the internet for the download, then try again.": "StarkLLM работает офлайн. Разрешите интернет для скачивания и повторите попытку.",
   "Automatic: the best one on this computer that is quick enough": "Автоматически: лучшая на этом компьютере из достаточно быстрых",

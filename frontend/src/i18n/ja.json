@@ -2981,6 +2981,7 @@
   "A larger speech model makes fewer mistakes on this computer. It is fetched once ({size} MB) and works without the internet.": "より大きな音声モデルを使うと、このパソコンでの聞き間違いが減ります。ダウンロードは一度だけ（{size} MB）で、その後はインターネットなしで動きます。",
   "Fetch it": "ダウンロードする",
   "The speech model is here. Your next dictation uses it.": "音声モデルの準備ができました。次の音声入力から使われます。",
+  "The speech model is here. Talk uses it from your next turn.": "音声モデルの準備ができました。会話では次の発言から使われます。",
   "The speech model could not be fetched. Please try again later.": "音声モデルをダウンロードできませんでした。しばらくしてからもう一度お試しください。",
   "StarkLLM is offline. Allow the internet for the download, then try again.": "StarkLLM はオフラインです。ダウンロードのためにインターネットを許可してから、もう一度お試しください。",
   "Automatic: the best one on this computer that is quick enough": "自動：このパソコンにある十分に速いモデルのうち最良のもの",

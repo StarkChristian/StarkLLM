@@ -2981,6 +2981,7 @@
   "A larger speech model makes fewer mistakes on this computer. It is fetched once ({size} MB) and works without the internet.": "Daha büyük bir konuşma modeli bu bilgisayarda daha az hata yapar. Bir kez indirilir ({size} MB) ve internet olmadan çalışır.",
   "Fetch it": "İndir",
   "The speech model is here. Your next dictation uses it.": "Konuşma modeli hazır. Bir sonraki dikteniz onu kullanacak.",
+  "The speech model is here. Talk uses it from your next turn.": "Konuşma modeli hazır. Sesli sohbet bir sonraki konuşmanızdan itibaren onu kullanacak.",
   "The speech model could not be fetched. Please try again later.": "Konuşma modeli indirilemedi. Lütfen daha sonra yeniden deneyin.",
   "StarkLLM is offline. Allow the internet for the download, then try again.": "StarkLLM çevrimdışı. İndirme için internete izin verin, sonra yeniden deneyin.",
   "Automatic: the best one on this computer that is quick enough": "Otomatik: bu bilgisayardaki yeterince hızlı olanların en iyisi",
