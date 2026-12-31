@@ -1,0 +1,149 @@
+package com.starkllm.app.ui
+
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.EncodeHintType
+import com.google.zxing.qrcode.QRCodeWriter
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.util.Random
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.pow
+import kotlin.math.roundToInt
+import kotlin.math.sin
+
+/**
+ * The computer's pairing code as the phone's camera sees it, in a simple camera model: the code as the PC draws it
+ * (error correction L, a white border of 4 squares, in a dark window), the lens blur, the screen's pixel grid seen at a
+ * slight angle (moiré), the exposure (the sensor clips at white, brightness with gamma 2.2) and some noise; frames of
+ * 1280x960. Each frame is read with the local threshold, with one threshold, and with both (the live scanner now).
+ * The table goes to build/outputs/screens/qr-camera-matrix.txt (CI keeps it with the test reports).
+ */
+class QrCameraMatrixTest {
+    private val w = 1280
+    private val h = 960
+
+    // the PC's code without (138 characters, 45 squares) and with the relay's id (196 characters, 53 squares)
+    private val home = "starkllm://pair?v=1&n=PC-A&a=192.168.0.47,10.0.0.2&p=47615&f=${"A".repeat(43)}&c=${"b".repeat(22)}".let { it + "x".repeat(138 - it.length) }
+    private val away = home + "&r=" + "c".repeat(196 - home.length - 3)
+
+    private fun squares(text: String): Array<BooleanArray> {
+        val hints = mapOf(EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.L, EncodeHintType.MARGIN to 0)
+        val m = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 1, 1, hints)
+        return Array(m.height) { y -> BooleanArray(m.width) { x -> m.get(x, y) } }
+    }
+
+    /**
+     * A frame: [px] camera pixels a square, [exposure] 1 = white just under the sensor's limit, 2/4/8 = so much more
+     * light, [blur] the lens's blur (Gaussian, camera pixels), [moire] the screen's pixel grid at 3 degrees.
+     */
+    private fun frame(code: Array<BooleanArray>, px: Double, exposure: Double, blur: Double, moire: Boolean, seed: Long): ByteArray {
+        val n = code.size
+        val angle = if (moire) 3.0 * PI / 180 else 0.0
+        val ca = cos(angle)
+        val sa = sin(angle)
+        val half = (n + 8) / 2.0
+        val screenPxPerSquare = 320.0 / (n + 8)
+        val light = FloatArray(w * h)
+        val sub = doubleArrayOf(0.25, 0.75)
+        for (y in 0 until h) for (x in 0 until w) {
+            var sum = 0.0
+            for (sy in sub) for (sx in sub) {
+                val dx = x + sx - w / 2.0
+                val dy = y + sy - h / 2.0
+                // camera pixels -> squares of the code (0..n+8 is the code with its border)
+                val u = (ca * dx + sa * dy) / px + half
+                val v = (-sa * dx + ca * dy) / px + half
+                var r = if (u < -6 || v < -6 || u >= n + 14 || v >= n + 14) 0.02          // the desk around the screen
+                else if (u < 0 || v < 0 || u >= n + 8 || v >= n + 8) 0.08                   // the dark window
+                else {
+                    val cx = (u - 4).toInt()
+                    val cy = (v - 4).toInt()
+                    if (u >= 4 && v >= 4 && cx < n && cy < n && code[cy][cx]) 0.04 else 1.0
+                }
+                if (moire) {
+                    // the dark lines between the screen's pixels
+                    val gu = u * screenPxPerSquare
+                    val gv = v * screenPxPerSquare
+                    r *= 1 - 0.3 * (0.5 - 0.5 * cos(2 * PI * gu)) * (0.5 - 0.5 * cos(2 * PI * gv))
+                }
+                sum += r
+            }
+            light[y * w + x] = (sum / 4).toFloat()
+        }
+        val sharp = if (blur > 0) blurred(light, blur) else light
+        val noise = Random(seed)
+        return ByteArray(w * h) { i ->
+            val e = (sharp[i] * exposure * 0.95).coerceIn(0.0, 1.0)
+            (255 * e.pow(1 / 2.2) + noise.nextGaussian() * 3).roundToInt().coerceIn(0, 255).toByte()
+        }
+    }
+
+    private fun blurred(a: FloatArray, sigma: Double): FloatArray {
+        val r = (sigma * 3).toInt().coerceAtLeast(1)
+        val k = DoubleArray(2 * r + 1) { exp(-((it - r) * (it - r)) / (2 * sigma * sigma)) }.let { k -> val s = k.sum(); DoubleArray(k.size) { k[it] / s } }
+        val t = FloatArray(a.size)
+        for (y in 0 until h) for (x in 0 until w) {
+            var s = 0.0
+            for (i in -r..r) s += a[y * w + (x + i).coerceIn(0, w - 1)] * k[i + r]
+            t[y * w + x] = s.toFloat()
+        }
+        val out = FloatArray(a.size)
+        for (y in 0 until h) for (x in 0 until w) {
+            var s = 0.0
+            for (i in -r..r) s += t[(y + i).coerceIn(0, h - 1) * w + x] * k[i + r]
+            out[y * w + x] = s.toFloat()
+        }
+        return out
+    }
+
+    @Test
+    fun theCodeThroughACamera() {
+        val codes = listOf("45" to home, "53" to away)
+        assertEquals(45, squares(home).size)
+        assertEquals(53, squares(away).size)
+        val exposures = listOf(1.0, 2.0, 4.0, 8.0)
+        val looks = listOf(0.0 to false, 1.0 to false, 0.0 to true, 1.0 to true)
+        val report = StringBuilder()
+        report.append("L = local threshold only (before), O = one threshold only, B = both (now); '.' = not read\n")
+        report.append("columns: exposure x1 x2 x4 x8, each for sharp | blur 1 px | moire | blur+moire\n\n")
+        var local = 0
+        var both = 0
+        var total = 0
+        for ((name, text) in codes) {
+            val code = squares(text)
+            report.append("$name squares\n px | ").append(exposures.joinToString(" | ") { "x${it.toInt()}".padEnd(15) }).append('\n')
+            for (px in 2..8) {
+                report.append(" ${px}  | ")
+                for (e in exposures) {
+                    val cells = looks.map { (blur, moire) ->
+                        val f = frame(code, px.toDouble(), e, blur, moire, seed = (px * 100 + e * 10).toLong())
+                        val l = qrInFrame(f, w, w, h, ways = listOf(LOCAL_THRESHOLD)) == text
+                        val o = qrInFrame(f, w, w, h, ways = listOf(ONE_THRESHOLD)) == text
+                        total++
+                        if (l) local++
+                        if (l || o) both++
+                        when {
+                            l && o -> "B"
+                            l -> "L"
+                            o -> "O"
+                            else -> "."
+                        }
+                    }
+                    report.append(cells.joinToString(" ").padEnd(15)).append(" | ")
+                }
+                report.append('\n')
+            }
+            report.append('\n')
+        }
+        report.append("read: local threshold $local of $total, both $both of $total\n")
+        println(report)
+        val dir = File(System.getProperty("screens.out") ?: "build/outputs/screens").apply { mkdirs() }
+        File(dir, "qr-camera-matrix.txt").writeText(report.toString())
+        assertTrue("both ways read at least what the local threshold reads", both >= local)
+    }
+}

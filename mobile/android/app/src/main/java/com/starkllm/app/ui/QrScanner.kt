@@ -135,6 +135,12 @@ internal fun cameraPatience(code: Int): Long = when (code) {
 
 private val HINTS = mapOf(DecodeHintType.TRY_HARDER to true)
 
+/** one way of turning brightness into black and white */
+internal typealias QrWay = (LuminanceSource) -> BinaryBitmap
+internal val LOCAL_THRESHOLD: QrWay = { BinaryBitmap(HybridBinarizer(it)) }
+internal val ONE_THRESHOLD: QrWay = { BinaryBitmap(GlobalHistogramBinarizer(it)) }
+internal val QR_WAYS = listOf(LOCAL_THRESHOLD, ONE_THRESHOLD)
+
 private fun decode(image: ImageProxy, reader: QRCodeReader): String? {
     val plane = image.planes[0]
     val buffer = plane.buffer
@@ -147,10 +153,11 @@ private fun decode(image: ImageProxy, reader: QRCodeReader): String? {
  * points the phone; the code fills more of it). Each part is read with the local threshold first, then with one
  * threshold for the whole part, which still finds a code on a very bright screen where the local one sees only white.
  */
-internal fun qrInFrame(data: ByteArray, rowStride: Int, w: Int, h: Int, reader: QRCodeReader = QRCodeReader()): String? {
+internal fun qrInFrame(
+    data: ByteArray, rowStride: Int, w: Int, h: Int, reader: QRCodeReader = QRCodeReader(), ways: List<QrWay> = QR_WAYS,
+): String? {
     val side = minOf(w, h) * 3 / 4
     val areas = listOf(intArrayOf(0, 0, w, h), intArrayOf((w - side) / 2, (h - side) / 2, side, side))
-    val ways = listOf<(LuminanceSource) -> BinaryBitmap>({ BinaryBitmap(HybridBinarizer(it)) }, { BinaryBitmap(GlobalHistogramBinarizer(it)) })
     for (a in areas) {
         val source = PlanarYUVLuminanceSource(data, rowStride, h, a[0], a[1], a[2], a[3], false)
         for (way in ways) {
