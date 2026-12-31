@@ -186,7 +186,8 @@ Away from home: since 2.6.0, per phone and only when switched on, through the St
 - Screen-reader walk (`screens/AccessibilityWalkTest`): every screen (home, chat, menu, documents, workspaces, chats,
   deadlines, computer, settings, privacy, guide, pairing, lock, intro) on the phone at 130 % text, at the largest
   display and text size, in Persian (right to left) and on a tablet. It fails when something that can be tapped says
-  nothing, is smaller than 48 x 48 dp, repeats its words, or a screen has no heading. For each screen it writes what
+  nothing, is smaller than 24 x 24 dp without room around it (WCAG 2.2; Compose itself widens every touch area to
+  48 dp), repeats its words, or a screen has no heading. For each screen it writes what
   TalkBack would read, in order, to `outputs/screens/a11y/<setup>-<screen>.txt` (in the `android-reports` artifact):
   read these files instead of walking the phone with TalkBack by hand. A real TalkBack run on a device is still worth
   doing before a release for gestures and announcements, which the walk does not cover.

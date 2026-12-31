@@ -38,8 +38,10 @@ import java.io.File
  *
  * Checked on every screen:
  * - everything that can be tapped, switched or typed into says what it is (a text, a description or a field);
- * - everything that can be tapped is at least 48 x 48 dp (Android's smallest touch target), unless it is cut by the
- *   screen's edge (a list scrolled half out of sight);
+ * - everything that can be tapped is at least 24 x 24 dp to see (WCAG 2.2, 2.5.8), or, when smaller, has room
+ *   around it: a 24 dp circle on its middle touches no other target (not counted: elements cut by the screen's edge).
+ *   Compose itself widens the touch area of anything smaller than 48 x 48 dp to 48 dp, as TalkBack also uses it;
+ *   sizes are in Compose's own dp (under Robolectric its density is not the one in the resources);
  * - no element says the same words twice (a description that repeats its own text), and two elements read one after
  *   the other do not say the same words;
  * - every full screen has a heading (TalkBack's "headings" navigation jumps to the screen's name).
@@ -63,8 +65,8 @@ class AccessibilityWalkTest(private val setup: Setup) : ScreenTest() {
             Setup("tablet", TabletTest.MATEPAD, 1.0f),
         )
 
-        /** Android's smallest touch target */
-        const val TOUCH_DP = 48f
+        /** the smallest target to see (WCAG 2.2, 2.5.8) */
+        const val TARGET_DP = 24f
     }
 
     private val chats = listOf(ChatSummary(7, "Steuerbescheid 2025"), ChatSummary(8, "Stadtwerke Nachzahlung"))
@@ -89,7 +91,8 @@ class AccessibilityWalkTest(private val setup: Setup) : ScreenTest() {
 
     private fun walk(place: String, fullScreen: Boolean = true, content: @Composable (ScreensTestActivity, AppViewModel) -> Unit) {
         show(device = setup.device, fontScale = setup.fontScale, content = content)
-        val density = activity.resources.displayMetrics.density
+        // the density Compose lays out with (the one TalkBack's bounds and 48 dp touch areas are in)
+        val density = compose.onAllNodes(isRoot()).fetchSemanticsNodes().first().layoutInfo.density.density
         val rtl = activity.resources.configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
         val root = compose.onAllNodes(isRoot()).fetchSemanticsNodes().first().boundsInRoot
         val all = compose.onAllNodes(SemanticsMatcher("anything") { true }).fetchSemanticsNodes()
@@ -116,8 +119,18 @@ class AccessibilityWalkTest(private val setup: Setup) : ScreenTest() {
             val b = s.node.boundsInRoot
             val cut = b.top <= root.top + 1 || b.bottom >= root.bottom - 1 || b.left <= root.left + 1 || b.right >= root.right - 1
             val disabled = SemanticsProperties.Disabled in c
-            if (!cut && !disabled && (b.width < TOUCH_DP * density - 1 || b.height < TOUCH_DP * density - 1))
-                findings += "small (${(b.width / density).toInt()} x ${(b.height / density).toInt()} dp): \"${s.said}\" ${where(s.node, density)}"
+            val min = TARGET_DP * density - 1
+            if (!cut && !disabled && (b.width < min || b.height < min)) {
+                // smaller than 24 dp: a 24 dp circle on its middle must not touch another target (WCAG 2.2 spacing)
+                val r = TARGET_DP * density / 2
+                val crowded = seen.filter { it.actionable && it.node.id != s.node.id }.any { o ->
+                    val ob = o.node.boundsInRoot
+                    val dx = maxOf(ob.left - b.center.x, 0f, b.center.x - ob.right)
+                    val dy = maxOf(ob.top - b.center.y, 0f, b.center.y - ob.bottom)
+                    dx * dx + dy * dy < r * r && !ob.contains(b.center)
+                }
+                if (crowded) findings += "small and crowded (${size(b, density)}): \"${s.said}\" ${where(s.node, density)}"
+            }
         }
         for (s in seen) {
             val c = s.node.config
@@ -142,11 +155,14 @@ class AccessibilityWalkTest(private val setup: Setup) : ScreenTest() {
                     "heading".takeIf { SemanticsProperties.Heading in s.node.config },
                     "tap".takeIf { s.actionable && SemanticsProperties.Role !in s.node.config },
                 ).joinToString(" ")
-                appendLine("  ${i + 1}. ${s.said.ifEmpty { "(nothing)" }}${if (kind.isNotEmpty()) "  [$kind]" else ""}")
+                val dims = if (s.actionable) " ${size(s.node.boundsInRoot, density)}" else ""
+                appendLine("  ${i + 1}. ${s.said.ifEmpty { "(nothing)" }}${if (kind.isNotEmpty() || dims.isNotEmpty()) "  [$kind$dims]" else ""}")
             }
         })
         assertTrue("$place (${setup.name}): ${findings.joinToString("; ")}", findings.isEmpty())
     }
+
+    private fun size(b: androidx.compose.ui.geometry.Rect, density: Float) = "${(b.width / density).toInt()} x ${(b.height / density).toInt()} dp"
 
     private fun where(n: SemanticsNode, density: Float): String {
         val tag = generateSequence(n) { it.parent }.firstNotNullOfOrNull { it.config.getOrNull(SemanticsProperties.TestTag) }

@@ -60,6 +60,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -163,7 +164,8 @@ internal fun PairScreen(state: UiState, vm: AppViewModel) {
                     GlowingMark(40.dp, Modifier.padding(start = 6.dp))
                 }
                 Spacer(Modifier.height(14.dp))
-                Text(stringResource(R.string.pair_title), style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Black))
+                Text(stringResource(R.string.pair_title), style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Black),
+                    modifier = Modifier.semantics { heading() })
                 Text(stringResource(R.string.pair_subtitle), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
                 NoticeCard(state, vm)
