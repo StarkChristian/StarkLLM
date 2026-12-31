@@ -11,25 +11,34 @@ internal const val MAX_FRESH_DOCUMENTS = 20
  * none the field is left out and the PC decides on its own, as for photos from the camera and documents shared from
  * other apps.
  */
-internal class FreshUploads {
-    private val byChat = mutableMapOf<Long, List<Int>>()
+internal class FreshUploads(
+    /** the names of the documents waiting in each chat, after every change: the message box shows them */
+    private val onChange: (Map<Long, List<String>>) -> Unit = {},
+) {
+    private val byChat = mutableMapOf<Long, List<Pair<Int, String>>>()
 
     /** the document arrived on the PC */
     @Synchronized
-    fun add(chat: Long, documentId: Int) {
-        byChat[chat] = (byChat[chat].orEmpty() - documentId + documentId).takeLast(MAX_FRESH_DOCUMENTS)
+    fun add(chat: Long, documentId: Int, name: String = "") {
+        byChat[chat] = (byChat[chat].orEmpty().filter { it.first != documentId } + (documentId to name)).takeLast(MAX_FRESH_DOCUMENTS)
+        onChange(names())
     }
 
     /** null when there are none: the field is then left out */
     @Synchronized
-    fun of(chat: Long): List<Int>? = byChat[chat]?.takeIf { it.isNotEmpty() }
+    fun of(chat: Long): List<Int>? = byChat[chat]?.map { it.first }?.takeIf { it.isNotEmpty() }
+
+    /** the names waiting in each chat */
+    @Synchronized
+    fun names(): Map<Long, List<String>> = byChat.mapValues { (_, docs) -> docs.map { it.second } }
 
     /** the answer came: these went with it; documents that arrived meanwhile stay for the next question */
     @Synchronized
     fun answered(chat: Long, sent: List<Int>?) {
         if (sent == null) return
-        val left = byChat[chat].orEmpty() - sent.toSet()
+        val left = byChat[chat].orEmpty().filter { it.first !in sent }
         if (left.isEmpty()) byChat.remove(chat) else byChat[chat] = left
+        onChange(names())
     }
 
     /**
