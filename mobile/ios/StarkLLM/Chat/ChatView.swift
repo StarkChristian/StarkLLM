@@ -92,7 +92,7 @@ struct ChatView: View {
                 }
                 if switchesAtField { SearchSwitches(pc: pc) }
                 InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isAnswering, stopping: model.stopping,
-                         typesAtOnce: model.chatID == nil && model.lines.isEmpty, send: { model.send() }, stop: model.stop, dictation: dictation)
+                         typesAtOnce: model.chatID == nil && model.lines.isEmpty, chat: model, send: { model.send() }, stop: model.stop, dictation: dictation)
             }
             .bottomBar()
         }
@@ -408,6 +408,8 @@ struct InputBar: View {
     var stopping = false
     /// a new chat opens with the keyboard (scenario M03)
     var typesAtOnce = false
+    /// what is attached goes with its next question
+    var chat: ChatModel?
     let send: () -> Void
     let stop: () -> Void
     /// the chat's: it draws the languages of a dictation with very large text
@@ -451,7 +453,7 @@ struct InputBar: View {
 
     private var field: some View {
         HStack(alignment: .bottom, spacing: 2) {
-            AttachMenu(pc: pc, workspace: workspace)
+            AttachMenu(pc: pc, workspace: workspace, chat: chat)
             TextField("message_hint", text: $text,
                       prompt: Text(verbatim: ""), axis: .vertical)
                 .accessibilityLabel(Text("message_hint"))

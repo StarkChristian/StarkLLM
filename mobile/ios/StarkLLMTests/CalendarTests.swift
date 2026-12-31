@@ -53,6 +53,29 @@ struct CalendarTests {
         #expect(Dates.show("bald", locale: de, calendar: .persian) == "bald")
     }
 
+    /// VoiceOver reads "29.11.2026" as bare numbers
+    @Test func aSpokenDateHasItsMonthAsAWord() {
+        #expect(Dates.spoken("2026-11-29", locale: de, calendar: .auto) == "29. November 2026")
+        #expect(Dates.spoken("2026-11-29", locale: Locale(identifier: "en_US"), calendar: .auto) == "November 29, 2026")
+        #expect(Dates.spoken("2026-11-29", locale: Locale(identifier: "ja_JP"), calendar: .auto).contains("11\u{6708}"))
+        for id in ["ar", "de", "en", "es", "fr", "it", "tr"] {
+            let text = Dates.spoken("2026-11-29", locale: Locale(identifier: id), calendar: .auto)
+            #expect(text.contains { $0.isLetter } && !text.contains("/") && !text.contains("29.11"), "\(id) \(text)")
+        }
+        #expect(Dates.spoken("bald", locale: de) == "bald")
+    }
+
+    /// in another calendar the letter's own date is spoken too, and also as a word
+    @Test func aSpokenDateNamesTheLettersOwnDate() {
+        let solar = Dates.spoken("2026-11-29", locale: fa, calendar: .auto)
+        #expect(solar.contains(Dates.show("2026-11-29", locale: fa, calendar: .auto)))
+        #expect(solar.contains(Dates.spoken("2026-11-29", locale: fa, calendar: .gregory)) && !solar.contains("29.11"), "\(solar)")
+        let islamic = Dates.spoken("2026-11-29", locale: de, calendar: .islamic)
+        #expect(islamic.contains("1448") && islamic.contains("29. November 2026"), "\(islamic)")
+        // today is no date from a letter
+        #expect(!Dates.spoken(Date(timeIntervalSince1970: 0), locale: fa, calendar: .auto, zone: .gmt).contains("\u{06F1}\u{06F9}\u{06F7}\u{06F0}"))
+    }
+
     @Test func theDayDoesNotMoveWithTheTimeZone() {
         #expect(Dates.show("2026-03-21", locale: de, calendar: .persian).contains("1405"))
         #expect(Dates.show("2026-03-20", locale: de, calendar: .persian).contains("1404"))
