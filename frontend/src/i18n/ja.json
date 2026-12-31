@@ -3554,5 +3554,8 @@
   "The speech pack could not be fetched. Please try again later.": "音声パックをダウンロードできませんでした。しばらくしてからもう一度お試しください。",
   "The speech pack is here. StarkLLM uses it from your next recording.": "音声パックの準備ができました。次の録音から StarkLLM で使われます。",
   "The speech pack is coming in…": "音声パックをダウンロードしています…",
-  "Speech pack download": "音声パックのダウンロード"
+  "Speech pack download": "音声パックのダウンロード",
+  "Speech packs": "音声パック",
+  "A speech pack writes down what you say in its languages, often better than the speech model, and works without the internet. StarkLLM fetches one only when you click, and you can remove it again here.": "音声パックは、対応する言語で話した内容を文字にします。音声モデルより正確なことが多く、インターネットなしで動きます。StarkLLM はクリックしたときだけダウンロードし、ここでまた削除できます。",
+  "StarkLLM is offline, so the speech pack cannot be fetched now.": "StarkLLM はオフラインのため、今は音声パックをダウンロードできません。"
 }

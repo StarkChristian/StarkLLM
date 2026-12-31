@@ -44,8 +44,10 @@ test('dictation asks for the pack only when no speech model is offered, and the 
   assert.match(pack, /\/api\/v1\/voice\/speech-packs\/\$\{encodeURIComponent\(shown\.pack\)\}\/install/);
   assert.match(pack, /if \(!accept\) \{ declineOffer\(packKey\(shown\.pack\)\); return; \}/);
   const text = fs.readFileSync(new URL('../src/components/PackOfferText.jsx', import.meta.url), 'utf8');
-  assert.match(text, /c\.licence_link/);
-  assert.match(text, /c\.name/);
+  assert.match(text, /<PackCredits credits=\{offer\.credits\} \/>/);
+  const credits = fs.readFileSync(new URL('../src/components/PackCredits.jsx', import.meta.url), 'utf8');
+  assert.match(credits, /c\.licence_link/);
+  assert.match(credits, /href=\{c\.link\}/);
   const notes = fs.readFileSync(new URL('../src/components/DictationNotes.jsx', import.meta.url), 'utf8');
   assert.match(notes, /packOffer && !offer && !question/);
 });
@@ -56,4 +58,15 @@ test('Talk offers the pack too, after a turn, when no speech model is offered', 
   const panel = fs.readFileSync(new URL('../src/components/TalkPanel.jsx', import.meta.url), 'utf8');
   assert.match(panel, /packOffer\?\.packOffer && !modelOffer\?\.offer && step === 'idle'/);
   assert.match(panel, /<PackOfferText offer=\{packOffer\.packOffer\} \/>/);
+});
+
+test('Settings lists the packs with their credits, only where this StarkLLM can use them', () => {
+  const list = fs.readFileSync(new URL('../src/components/SpeechPacks.jsx', import.meta.url), 'utf8');
+  assert.match(list, /if \(!state\?\.library \|\| !state\.packs\?\.length\) return null;/);
+  assert.match(list, /<PackCredits credits=\{state\.credits\} \/>/);
+  assert.match(list, /state\.can_manage && \(/);
+  const hook = fs.readFileSync(new URL('../src/hooks/useSpeechPacks.js', import.meta.url), 'utf8');
+  assert.match(hook, /\/api\/v1\/voice\/speech-packs\/\$\{path\}/);
+  const panel = fs.readFileSync(new URL('../src/components/DictationLanguages.jsx', import.meta.url), 'utf8');
+  assert.match(panel, /<SpeechPacks token=\{token\} \/>/);
 });

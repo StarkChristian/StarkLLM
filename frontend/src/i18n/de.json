@@ -3554,5 +3554,8 @@
   "The speech pack could not be fetched. Please try again later.": "Das Sprachpaket konnte nicht geladen werden. Bitte versuchen Sie es später noch einmal.",
   "The speech pack is here. StarkLLM uses it from your next recording.": "Das Sprachpaket ist da. StarkLLM nutzt es ab Ihrer nächsten Aufnahme.",
   "The speech pack is coming in…": "Das Sprachpaket wird geladen…",
-  "Speech pack download": "Download des Sprachpakets"
+  "Speech pack download": "Download des Sprachpakets",
+  "Speech packs": "Sprachpakete",
+  "A speech pack writes down what you say in its languages, often better than the speech model, and works without the internet. StarkLLM fetches one only when you click, and you can remove it again here.": "Ein Sprachpaket schreibt auf, was Sie in seinen Sprachen sagen, oft besser als die Spracherkennung, und arbeitet ohne Internet. StarkLLM lädt eines nur, wenn Sie klicken, und Sie können es hier wieder entfernen.",
+  "StarkLLM is offline, so the speech pack cannot be fetched now.": "StarkLLM ist offline, daher kann das Sprachpaket jetzt nicht geladen werden."
 }

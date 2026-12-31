@@ -7,6 +7,7 @@ import { SUPPORTED_LANGUAGES } from '../utils/languages';
 import { languageLabel } from '../utils/dictation';
 import { liveTextEnabled, setLiveTextEnabled } from '../utils/liveSegments';
 import { TalkSettings } from './TalkOptions';
+import SpeechPacks from './SpeechPacks';
 
 const MODEL_NAMES = () => ({
   base: t('Standard: small and fast'),
@@ -162,6 +163,9 @@ export default function DictationLanguages({ token }) {
       <p className={styles.hint}>{t('Your words appear while you speak. When you stop, the whole recording is written down once more with the speech model you chose, and that text goes into the message box.')}</p>
 
       {/* the options of Talk mode, the same as in the "Talk settings" popover of the Talk strip (TalkOptions.jsx) */}
+      {/* 2.11: the TinyASR speech packs, only where this StarkLLM can use them (SpeechPacks.jsx) */}
+      <SpeechPacks token={token} />
+
       <h3 className={styles.label}>{t('Talk settings')}</h3>
       <TalkSettings />
 

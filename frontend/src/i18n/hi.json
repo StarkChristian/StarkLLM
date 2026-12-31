@@ -3554,5 +3554,8 @@
   "The speech pack could not be fetched. Please try again later.": "स्पीच पैक डाउनलोड नहीं हो सका। कृपया बाद में फिर कोशिश करें।",
   "The speech pack is here. StarkLLM uses it from your next recording.": "स्पीच पैक आ गया है। आपकी अगली रिकॉर्डिंग से StarkLLM इसी का उपयोग करेगा।",
   "The speech pack is coming in…": "स्पीच पैक डाउनलोड हो रहा है…",
-  "Speech pack download": "स्पीच पैक डाउनलोड"
+  "Speech pack download": "स्पीच पैक डाउनलोड",
+  "Speech packs": "स्पीच पैक",
+  "A speech pack writes down what you say in its languages, often better than the speech model, and works without the internet. StarkLLM fetches one only when you click, and you can remove it again here.": "स्पीच पैक उसकी भाषाओं में आपकी कही बात लिखता है, अक्सर स्पीच मॉडल से बेहतर, और बिना इंटरनेट के काम करता है। StarkLLM पैक सिर्फ़ तब डाउनलोड करता है जब आप क्लिक करते हैं, और आप उसे यहाँ फिर से हटा सकते हैं।",
+  "StarkLLM is offline, so the speech pack cannot be fetched now.": "StarkLLM ऑफ़लाइन है, इसलिए स्पीच पैक अभी डाउनलोड नहीं हो सकता।"
 }
