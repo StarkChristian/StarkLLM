@@ -34,6 +34,7 @@ PACKS = {"en": "en-es-it-pt", "es": "en-es-it-pt", "it": "en-es-it-pt", "pt": "e
          "fr": "fr-de", "ar": "ar", "fa": "fa", "hi": "hi-mr-ur", "id": "id-ms", "ja": "ja", "ru": "en-ru-uk",
          "uk": "en-ru-uk", "tr": "tr-az", "zh": "zh"}
 CHUNK = 0.1   # seconds of sound per push, as a microphone delivers it live
+NOISY = ("de", "en", "fa", "ar")   # also measured with room noise and with a television, 10 dB below the speech
 BY_LETTER = {"zh", "ja"}
 # the recordings at a fixed revision of the dataset
 FLEURS_AT = "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/"
@@ -110,6 +111,26 @@ def load_clips(path):
         language = key.rsplit("_", 1)[0]
         by_language.setdefault(language, []).append((data[key], text))
     return by_language
+
+
+def with_speech(sound, other, db):
+    """The sound with another person speaking (a television in the room), so many decibels below the speech."""
+    other = np.tile(other, int(np.ceil(len(sound) / len(other))))[: len(sound)]
+    power = np.sqrt(np.mean(sound ** 2)) / (np.sqrt(np.mean(other ** 2)) * 10 ** (db / 20))
+    return np.clip(sound + other * power, -1, 1).astype(np.float32)
+
+
+def noisy_sets(clips, everything, db=10):
+    """{"room": {language: [(sound, text)]}, "tv": {...}} for the NOISY languages that are measured: room noise, and
+    another person speaking in a language that is not measured with noise (Japanese or Italian), 10 dB below."""
+    other = next((everything[c] for c in ("ja", "it", "zh") if c in everything), None)
+    sets = {"room": {}, "tv": {}}
+    for language in NOISY:
+        for i, (sound, text) in enumerate(clips.get(language, [])):
+            sets["room"].setdefault(language, []).append((msm.with_noise(sound, db, i), text))
+            if other:
+                sets["tv"].setdefault(language, []).append((with_speech(sound, other[i % len(other)][0], db), text))
+    return {kind: by for kind, by in sets.items() if by}
 
 
 def memory_mb():
@@ -248,7 +269,7 @@ def detect_languages(lib, packs, clips):
     return result, took
 
 
-def measure_tinyasr(lib_path, packs, clips, threads, beam):
+def measure_tinyasr(lib_path, packs, clips, sets, threads, beam):
     lib = library(lib_path)
     result = {"engine": "tinyasr", "version": lib.tinyasr_version(), "threads": threads, "beam": beam, **system(),
               "packs": {}, "languages": {}}
@@ -282,6 +303,10 @@ def measure_tinyasr(lib_path, packs, clips, threads, beam):
                 slow.append(slowest)
                 if i < 2:
                     samples.append([text, got, live])
+            noise = {kind: wer_of(language, [(t, file_pass(lib, models, language, s, beam)[0]) for s, t in by[language]])
+                     for kind, by in sets.items() if language in by}
+            if noise:
+                row["noise"] = {kind: round(100 * ne / max(1, nw), 1) for kind, (ne, nw) in noise.items()}
             e, w = wer_of(language, files)
             se, sw = wer_of(language, streams)
             heard = [f for f in firsts if f is not None]
@@ -300,7 +325,7 @@ def measure_tinyasr(lib_path, packs, clips, threads, beam):
 
 # ------------------------------------------------------------------------------------------------ the model of today
 
-def measure_whisper(clips, name="base", compute="int8"):
+def measure_whisper(clips, sets, name="base", compute="int8", auto=True):
     from faster_whisper import WhisperModel
     from faster_whisper.utils import download_model
     msm.BY_LETTER.update(BY_LETTER)
@@ -313,25 +338,34 @@ def measure_whisper(clips, name="base", compute="int8"):
     result = {"engine": f"whisper-{name}", "compute": compute, **system(), "size_mb": msm.folder_mb(folder),
               "load_s": round(load, 2), "languages": {}}
     found = {}
+
+    def write(sound, language=None):
+        got, took, info = msm.write(model, sound, window=msm.short_window(sound), beam_size=5, language=language)
+        model.feature_extractor(np.zeros(RATE, dtype=np.float32), chunk_length=30)  # the window stays set otherwise
+        return got, took, info
+
     for language, items in clips.items():
-        given, auto, after, right = [], [], [], 0
+        given, heard, after, right = [], [], [], 0
         for sound, text in items:
-            got, took, _ = msm.write(model, sound, window=msm.short_window(sound), beam_size=5, language=language)
-            model.feature_extractor(np.zeros(RATE, dtype=np.float32), chunk_length=30)
-            heard, _, info = msm.write(model, sound, window=msm.short_window(sound), beam_size=5)
-            model.feature_extractor(np.zeros(RATE, dtype=np.float32), chunk_length=30)
+            got, took, _ = write(sound, language)
             given.append((text, got))
-            auto.append((text, heard))
             after.append(took)
-            right += info.language == language
+            if auto:
+                said, _, info = write(sound)
+                heard.append((text, said))
+                right += info.language == language
         e, w = wer_of(language, given)
-        ae, _ = wer_of(language, auto)
-        result["languages"][language] = {"clips": len(items), "errors": e, "words": w, "wer": round(100 * e / max(1, w), 1),
-                                         "auto_wer": round(100 * ae / max(1, w), 1),
-                                         "after_s_median": round(float(np.median(after)), 3), "after_s_max": round(max(after), 3),
-                                         "samples": [[t, g] for t, g in given[:2]]}
-        found[language] = [right, len(items)]
-        print(language, result["languages"][language]["wer"], result["languages"][language]["auto_wer"], flush=True)
+        row = {"clips": len(items), "errors": e, "words": w, "wer": round(100 * e / max(1, w), 1),
+               "after_s_median": round(float(np.median(after)), 3), "after_s_max": round(max(after), 3),
+               "samples": [[t, g] for t, g in given[:2]]}
+        if auto:
+            row["auto_wer"] = round(100 * wer_of(language, heard)[0] / max(1, w), 1)
+            found[language] = [right, len(items)]
+        noise = {kind: wer_of(language, [(t, write(s, language)[0]) for s, t in by[language]]) for kind, by in sets.items() if language in by}
+        if noise:
+            row["noise"] = {kind: round(100 * e / max(1, w), 1) for kind, (e, w) in noise.items()}
+        result["languages"][language] = row
+        print(language, row["wer"], row.get("auto_wer"), row.get("noise"), row["after_s_median"], flush=True)
     result["language_found"] = found
     result["memory_mb"] = memory_mb() - before
     return result
@@ -362,7 +396,20 @@ def table(paths):
             print("  packs: " + "; ".join(f"{k} {v['gz_mib']} MiB gz / {v['mib']} MiB, {v['memory_mb']} MB memory, load {v['load_s']} s" for k, v in r["packs"].items()))
         else:
             print(f"  model: {r['size_mb']} MB on disk, {r['memory_mb']} MB memory, load {r['load_s']} s")
-        print("  language found: " + ", ".join(f"{c} {v[0]}/{v[1]}" for c, v in r["language_found"].items()))
+        if r.get("language_found"):
+            print("  language found: " + ", ".join(f"{c} {v[0]}/{v[1]}" for c, v in r["language_found"].items()))
+    noisy = [r for r in rows if any("noise" in row for row in r["languages"].values())]
+    if noisy:
+        print("\nWith noise 10 dB below the speech, word error rate in % (quiet / room noise / television):\n")
+        print("| system | engine | " + " | ".join(NOISY) + " |")
+        print("|" + "---|" * (len(NOISY) + 2))
+        for r in noisy:
+            cells = []
+            for c in NOISY:
+                row = r["languages"].get(c) or {}
+                n = row.get("noise") or {}
+                cells.append(f"{row.get('wer', 0):.0f} / {n.get('room', 0):.0f} / {n.get('tv', 0):.0f}" if row else "")
+            print(f"| {r['system']} | {r['engine']} | " + " | ".join(cells) + " |")
 
 
 def main():
@@ -376,6 +423,8 @@ def main():
     p.add_argument("--packs", default="packs")
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--beam", type=int, default=4)
+    p.add_argument("--model", default="base", help="whisper: base, small or large-v3-turbo")
+    p.add_argument("--no-auto", action="store_true", help="whisper: only with the language given")
     p.add_argument("--out", default="")
     a = p.parse_args()
     if sys.stdout.encoding.lower() != "utf-8":
@@ -387,8 +436,11 @@ def main():
         return fetch_packs(a.packs)
     if a.what == "table":
         return table(a.files)
-    clips = {k: v for k, v in load_clips(a.clips_file).items() if k in languages}
-    result = measure_tinyasr(a.lib, a.packs, clips, a.threads, a.beam) if a.what == "tinyasr" else measure_whisper(clips)
+    everything = load_clips(a.clips_file)
+    clips = {k: v for k, v in everything.items() if k in languages}
+    sets = noisy_sets(clips, everything)
+    result = measure_tinyasr(a.lib, a.packs, clips, sets, a.threads, a.beam) if a.what == "tinyasr" \
+        else measure_whisper(clips, sets, a.model, auto=not a.no_auto)
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=1)
 

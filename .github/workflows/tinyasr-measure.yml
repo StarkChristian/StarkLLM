@@ -61,7 +61,7 @@ jobs:
           - { os: macos-latest, lib: target/release/libtinyasr.dylib }
           - { os: windows-latest, lib: target/release/tinyasr.dll }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 120
+    timeout-minutes: 300
     defaults:
       run:
         shell: bash
@@ -95,6 +95,12 @@ jobs:
         run: python -m tools.measure_tinyasr tinyasr --lib "$RUNNER_TEMP/tinyasr/${{ matrix.lib }}" --packs packs --threads 4 --out "tinyasr-${{ matrix.os }}.json"
       - name: faster-whisper base (today's model)
         run: python -m tools.measure_tinyasr whisper --out "whisper-${{ matrix.os }}.json"
+      - name: faster-whisper small (what "Automatic" takes on a computer with 7 GB and 4 cores)
+        continue-on-error: true
+        run: python -m tools.measure_tinyasr whisper --model small --no-auto --out "whisper-small-${{ matrix.os }}.json"
+      - name: faster-whisper large-v3-turbo (the largest model the app offers)
+        continue-on-error: true
+        run: python -m tools.measure_tinyasr whisper --model large-v3-turbo --no-auto --out "whisper-turbo-${{ matrix.os }}.json"
       - name: Table
         if: always()
         run: python -m tools.measure_tinyasr table tinyasr-*.json whisper-*.json | tee -a "$GITHUB_STEP_SUMMARY"
