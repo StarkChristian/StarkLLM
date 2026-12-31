@@ -16,6 +16,13 @@ Con la aplicación StarkLLM para Android puede preguntar por sus documentos y en
 
 Muestre el código QR solo a su propio teléfono: quien lo escanee puede usar StarkLLM desde su red doméstica. Se pueden vincular hasta diez teléfonos.
 
+### Si el teléfono no lee el código {#qr-tips}
+
+- Sujete el teléfono sin moverlo, con todo el código en la imagen, ni demasiado cerca ni demasiado lejos.
+- Una pantalla muy brillante puede borrar el código. Baje un poco el brillo de la pantalla del ordenador.
+- Si tras unos diez segundos no hay resultado, la app también lo sugiere. También puede cerrar la cámara y pulsar **Pegar el enlace**. En el ordenador, **Copiar enlace** debajo del código da el mismo enlace que el código. Sirve una sola vez, como el código, así que úselo solo para su propio teléfono.
+- Si el ordenador no aceptó el teléfono, la app lo indica. Pulse **Escanear de nuevo** para abrir la cámara otra vez. Si el código ha caducado, muestre uno nuevo en el ordenador.
+
 ### Qué puede hacer un teléfono
 
 Cada teléfono vinculado aparece en **Teléfonos vinculados**. En **Este teléfono puede:**, elija:
