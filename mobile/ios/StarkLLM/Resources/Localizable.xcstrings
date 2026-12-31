@@ -82,6 +82,12 @@
             "value": "Hakkında"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Про застосунок"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -170,6 +176,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Ücretsiz ve açık kaynak. Bilgisayarınızdaki StarkLLM belgelerinizi okur ve yanıtlar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Безкоштовно й з відкритим кодом. StarkLLM на вашому комп’ютері читає ваші документи й відповідає."
           }
         },
         "zh-Hans": {
@@ -261,6 +273,12 @@
             "value": "Şimdi yedekle"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Створити копію зараз"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -348,6 +366,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilgisayardaki yedekleme tamamlandı ve sınandı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Резервну копію на комп’ютері створено й перевірено."
           }
         },
         "zh-Hans": {
@@ -439,6 +463,12 @@
             "value": "Bilgisayardaki yedekleme olmadı. Bilgisayarda Ayarlar > Yedekleme'ye bakın."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Резервна копія на комп’ютері не вдалася. Перегляньте на комп’ютері «Налаштування > Резервна копія»."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -526,6 +556,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tamamen çevrimdışı yap"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перейти повністю офлайн"
           }
         },
         "zh-Hans": {
@@ -618,6 +654,12 @@
             "value": "Bilgisayar tamamen çevrimdışı duruma geçiyor. Bunu bilgisayarda kontrol edin; orada bağlantıyı yeniden açtığınızda bu cihaz yeniden ulaşabilir."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер переходить повністю офлайн. Перевірте це на комп’ютері; цей пристрій знову зможе з’єднатися з ним, коли ви там знову ввімкнете з’єднання."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -706,6 +748,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu cihazla olan bağlantıyı keser. Cihazı yeniden kullanmak için bağlantıyı bilgisayarda yeniden açın (Ayarlar > Gizlilik ve izinler)."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тоді StarkLLM на комп’ютері відхилятиме нові з’єднання й розірве з’єднання з цим пристроєм. Щоб знову користуватися пристроєм, увімкніть з’єднання на комп’ютері («Налаштування > Конфіденційність і дозволи»)."
           }
         },
         "zh-Hans": {
@@ -798,6 +846,12 @@
             "value": "Bilgisayar çevrimdışı duruma geçmedi. Yeniden deneyin veya bilgisayarda değiştirin (Ayarlar > Gizlilik ve izinler)."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер не перейшов офлайн. Спробуйте ще раз або змініть це на комп’ютері («Налаштування > Конфіденційність і дозволи»)."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -887,6 +941,12 @@
             "value": "Çevrimdışı yap"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перейти офлайн"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -974,6 +1034,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilgisayarda işlemler"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дії на комп’ютері"
           }
         },
         "zh-Hans": {
@@ -1066,6 +1132,12 @@
             "value": "Bu cihazdan yedekleme başlatmak veya StarkLLM'i çevrimdışı yapmak için bilgisayarda Ayarlar > Telefon bölümünden \"yönetme\" izni verin."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Щоб із цього пристрою запускати резервне копіювання або переводити StarkLLM офлайн, дозвольте для нього «керувати» на комп’ютері в розділі «Налаштування > Телефон»."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -1153,6 +1225,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Başka bir bilgisayar eşle"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прив’язати інший комп’ютер"
           }
         },
         "zh-Hans": {
@@ -1244,6 +1322,12 @@
             "value": "Takvime ekleyin"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати в календар"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1331,6 +1415,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilgisayardaki yapay zekâ modeli"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель ШІ на комп’ютері"
           }
         },
         "zh-Hans": {
@@ -1422,6 +1512,12 @@
             "value": "Yanıt yarıda kesildi."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відповідь обірвалася."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1511,6 +1607,12 @@
             "value": "Bu yanıt tamamlanmadı: yazılırken StarkLLM kapatıldı veya bağlantı sona erdi."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ця відповідь неповна: StarkLLM закрили або з’єднання обірвалося, поки вона писалася."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -1598,6 +1700,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Başka bir yanıt hâlâ geliyor. Birazdan tekrar sorun."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ще надходить інша відповідь. Запитайте ще раз за мить."
           }
         },
         "zh-Hans": {
@@ -1690,6 +1798,12 @@
             "value": "Durduruldu"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зупинено"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -1778,6 +1892,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Durduruluyor…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зупинення…"
           }
         },
         "zh-Hans": {
@@ -1870,6 +1990,12 @@
             "value": "Bilgisayar bu yanıtı hâlâ yazıyor."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер ще пише цю відповідь."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -1957,6 +2083,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uygulama kilidi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Блокування застосунку"
           }
         },
         "zh-Hans": {
@@ -2049,6 +2181,12 @@
             "value": "Uygulama açılırken Face ID, Touch ID veya parola sorulur. İçerik, uygulama değiştiricide gizlenir."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запитувати Face ID, Touch ID або код-пароль, коли застосунок відкривається. У перемикачі застосунків вміст приховано."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -2137,6 +2275,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Önce bu cihazda bir parola belirleyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спочатку встановіть код-пароль на цьому пристрої."
           }
         },
         "zh-Hans": {
@@ -2228,6 +2372,12 @@
             "value": "Спрашивать в"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запитує в"
+          }
+        },
         "pt": {
           "stringUnit": {
             "state": "translated",
@@ -2315,6 +2465,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ekle"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати"
           }
         },
         "zh-Hans": {
@@ -2406,6 +2562,12 @@
             "value": "Kamera"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камера"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2493,6 +2655,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dosyalar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файли"
           }
         },
         "zh-Hans": {
@@ -2584,6 +2752,12 @@
             "value": "Bilgisayarınızdaki \"%1$@\" çalışma alanına gider; bilgisayar onu, fotoğraflardaki metni de okur."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потрапляє в робочий простір «%1$@» на вашому комп’ютері; комп’ютер читає його, зокрема й текст на фото."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2671,6 +2845,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fotoğraflar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фото"
           }
         },
         "zh-Hans": {
@@ -2762,6 +2942,12 @@
             "value": "Otomatik yedekleme"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автоматичне резервне копіювання"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -2849,6 +3035,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "sonuncusu başarısız oldu"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "остання не вдалася"
           }
         },
         "zh-Hans": {
@@ -2940,6 +3132,12 @@
             "value": "son %1$@"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "остання: %1$@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3027,6 +3225,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "sonraki %1$@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "наступна: %1$@"
           }
         },
         "zh-Hans": {
@@ -3118,6 +3322,12 @@
             "value": "Kapalı"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вимк."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3205,6 +3415,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Açık"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увімк."
           }
         },
         "zh-Hans": {
@@ -3297,6 +3513,12 @@
             "value": "Daha büyük yazı"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Більший текст"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -3385,6 +3607,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Takvim"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Календар"
           }
         },
         "zh-Hans": {
@@ -3477,6 +3705,12 @@
             "value": "Otomatik, dile göre"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автоматично, за мовою"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -3565,6 +3799,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Miladi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Григоріанський"
           }
         },
         "zh-Hans": {
@@ -3657,6 +3897,12 @@
             "value": "StarkLLM’nin yazdığı tarihlerin takvimi. Diliniz ve belgeleriniz olduğu gibi kalır."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Календар для дат, які пише StarkLLM. Ваша мова й ваші документи залишаються такими, як є."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -3745,6 +3991,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Hicri kameri"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ісламський (хіджра)"
           }
         },
         "zh-Hans": {
@@ -3837,6 +4089,12 @@
             "value": "Hicri şemsi (İran, Afganistan)"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сонячна хіджра (Іран, Афганістан)"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -3924,6 +4182,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "StarkLLM kamerayı yalnızca siz dokunduğunuzda kullanır: bilgisayarınızın QR kodunu okumak ya da bilgisayarınız için bir mektubu fotoğraflamak için. Arka planda hiçbir şey kaydedilmez."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM використовує камеру лише тоді, коли ви торкаєтеся: щоб прочитати QR-код вашого комп’ютера або сфотографувати лист для вашого комп’ютера. У фоновому режимі нічого не записується."
           }
         },
         "zh-Hans": {
@@ -4015,6 +4279,12 @@
             "value": "İptal"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скасувати"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4102,6 +4372,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sohbetler"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чати"
           }
         },
         "zh-Hans": {
@@ -4193,6 +4469,12 @@
             "value": "Daha önce"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Раніше"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4280,6 +4562,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sabitlenenler"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закріплено"
           }
         },
         "zh-Hans": {
@@ -4371,6 +4659,12 @@
             "value": "Bugün"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сьогодні"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4460,6 +4754,12 @@
             "value": "Sohbetleriniz, bilgisayar yanıt verince burada görünür."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваші чати з’являться тут, коли комп’ютер відповість."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4547,6 +4847,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dün"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Учора"
           }
         },
         "zh-Hans": {
@@ -4639,6 +4945,12 @@
             "value": "Kodun bir resmini seçin"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вибрати зображення коду"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -4726,6 +5038,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kapat"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрити"
           }
         },
         "zh-Hans": {
@@ -4817,6 +5135,12 @@
             "value": "Siz olduğunuzu onaylayın"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підтвердьте, що це ви"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -4904,6 +5228,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "StarkLLM ev ağınızdaki bu bilgisayara bağlanacak (%1$@). Yalnızca kod kendi bilgisayarınızda gösteriliyorsa devam edin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM з’єднається з цим комп’ютером у вашій домашній мережі (%1$@). Продовжуйте, лише якщо код показано на вашому власному комп’ютері."
           }
         },
         "zh-Hans": {
@@ -4995,6 +5325,12 @@
             "value": "%1$@ ile eşlensin mi?"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прив’язати до %1$@?"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5082,6 +5418,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bağlı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Онлайн"
           }
         },
         "zh-Hans": {
@@ -5173,6 +5515,12 @@
             "value": "Bağlı · evden uzakta · aktarıcı üzerinden"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Онлайн · поза домом · через ретранслятор"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5260,6 +5608,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bağlı · evden uzakta · doğrudan"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Онлайн · поза домом · напряму"
           }
         },
         "zh-Hans": {
@@ -5352,6 +5706,12 @@
             "value": "Meşgul veya yanıt vermiyor"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зайнятий або не відповідає"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -5439,6 +5799,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilgisayar tamamen çevrimdışı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повністю офлайн на комп’ютері"
           }
         },
         "zh-Hans": {
@@ -5530,6 +5896,12 @@
             "value": "Sorularınız mı var ya da bir yanıtla ilgili bir sorun mu? %1$@ adresine yazın. %2$lld gün içinde yanıt veririz."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запитання або проблема з відповіддю? Напишіть на %1$@. Ми відповідаємо протягом %2$lld днів."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5619,6 +5991,12 @@
             "value": "Kopyalandı"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопійовано"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5706,6 +6084,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kopyala"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копіювати"
           }
         },
         "zh-Hans": {
@@ -5977,6 +6361,36 @@
             }
           }
         },
+        "uk": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "через %lld дні"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "через %lld днів"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "через %lld день"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "через %lld дня"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans": {
           "variations": {
             "plural": {
@@ -6072,6 +6486,12 @@
             "value": "Gecikmiş"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прострочено"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6161,6 +6581,12 @@
             "value": "Bugün son gün"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сьогодні останній день"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6248,6 +6674,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilgisayardaki StarkLLM bu tarihleri mektuplarınızdan sabit kurallarla okur; hiçbir yapay zekâ modeli tahmin etmez. Bir tarihe güvenmeden önce mektubu kontrol edin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM на комп’ютері зчитує ці дати з ваших листів за чіткими правилами; жодна модель ШІ їх не вгадує. Перевірте лист, перш ніж покладатися на дату."
           }
         },
         "zh-Hans": {
@@ -6340,6 +6772,12 @@
             "value": "Bu cihazda kayıtlı. Güncel olmayabilir."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Збережено на цьому пристрої. Може бути застарілим."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -6427,6 +6865,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sil"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити"
           }
         },
         "zh-Hans": {
@@ -6518,6 +6962,12 @@
             "value": "Sohbeti sil"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити чат"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6605,6 +7055,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "\"%1$@\" bilgisayarda da silinsin mi? Bilgisayardaki StarkLLM'de çöp kutusu varsa önce oraya gider. Daha eski bir sürümde bu geri alınamaz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити «%1$@» і на комп’ютері? Якщо StarkLLM на комп’ютері має кошик, чат спочатку потрапить туди. У старішій версії цю дію не можна скасувати."
           }
         },
         "zh-Hans": {
@@ -6696,6 +7152,12 @@
             "value": "**Ek ödeme** 52,40 avrodur.\n\n- son ödeme tarihi: *%1$@*\n- yeni aylık tutar: 81,00 avro\n\n> Lütfen tutarı 14 gün içinde havale edin."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "**Доплата** становить 52,40 євро.\n\n- строк оплати: *%1$@*\n- новий щомісячний платіж: 81,00 євро\n\n> Будь ласка, перекажіть суму протягом 14 днів."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6783,6 +7245,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Demo · örnek veriler"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Демо · зразкові дані"
           }
         },
         "zh-Hans": {
@@ -6874,6 +7342,12 @@
             "value": "Elektrik faturası"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рахунок за електроенергію"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -6961,6 +7435,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sözleşmeyi feshetmek için son gün."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Останній день для розірвання."
           }
         },
         "zh-Hans": {
@@ -7052,6 +7532,12 @@
             "value": "Mobil hat sözleşmesi"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мобільний договір"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7139,6 +7625,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Park cezasını öde."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сплатити штраф за паркування."
           }
         },
         "zh-Hans": {
@@ -7230,6 +7722,12 @@
             "value": "Kitabı iade et."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повернути книжку."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7317,6 +7815,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ek ödemenin son günü."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настав строк доплати."
           }
         },
         "zh-Hans": {
@@ -7408,6 +7912,12 @@
             "value": "Formu gönder."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надіслати форму."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7495,6 +8005,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hangi son tarihler yaklaşıyor?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Які строки наближаються?"
           }
         },
         "zh-Hans": {
@@ -7586,6 +8102,12 @@
             "value": "Demoyu bitir"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершити демо"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7673,6 +8195,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Demo bilgisayarı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Демокомп’ютер"
           }
         },
         "zh-Hans": {
@@ -7764,6 +8292,12 @@
             "value": "Ne kadar ödemem gerekiyor ve ne zamana kadar?"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скільки я маю заплатити і до якого числа?"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -7851,6 +8385,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "14 gün içinde"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "протягом 14 днів"
           }
         },
         "zh-Hans": {
@@ -7942,6 +8482,12 @@
             "value": "Belediye"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Міська рада"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -8029,6 +8575,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Konut Kooperatifi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Житловий кооператив"
           }
         },
         "zh-Hans": {
@@ -8120,6 +8672,12 @@
             "value": "Kütüphane"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бібліотека"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -8207,6 +8765,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Elektrik şirketi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Міська електромережа"
           }
         },
         "zh-Hans": {
@@ -8298,6 +8862,12 @@
             "value": "Vergi dairesi"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Податкова служба"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -8385,6 +8955,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Belediye Su İdaresi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Міський водоканал"
           }
         },
         "zh-Hans": {
@@ -8476,6 +9052,12 @@
             "value": "Demoyu dene"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спробувати демо"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -8563,6 +9145,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uygulamayı örnek mektuplarla, bilgisayar olmadan görün. Hiçbir şey gönderilmez."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подивіться застосунок зі зразковими листами, без комп’ютера. Нічого нікуди не надсилається."
           }
         },
         "zh-Hans": {
@@ -8654,6 +9242,12 @@
             "value": "Ev ve sözleşmeler"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дім і договори"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -8743,6 +9337,12 @@
             "value": "Mektuplar"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Листи"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -8830,6 +9430,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Заменить на %1$@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Змінити на %1$@"
           }
         },
         "pt": {
@@ -8922,6 +9528,12 @@
             "value": "Hiçbir şey anlaşılmadı. Lütfen yeniden deneyin."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нічого не вдалося розібрати. Спробуйте ще раз."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -9011,6 +9623,12 @@
             "value": "На компьютере больше нет этой записи. Продиктуйте еще раз."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На комп’ютері більше немає запису. Продиктуйте ще раз."
+          }
+        },
         "pt": {
           "stringUnit": {
             "state": "translated",
@@ -9098,6 +9716,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Оставить"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Залишити"
           }
         },
         "pt": {
@@ -9190,6 +9814,12 @@
             "value": "Dikteyi başlat"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Почати диктування"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -9278,6 +9908,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Kaydediliyor. Dikteyi bitir"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Іде запис. Завершити диктування"
           }
         },
         "zh-Hans": {
@@ -9370,6 +10006,12 @@
             "value": "Mikrofon şu anda kullanılamıyor, örneğin bir arama nedeniyle."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мікрофоном зараз не можна скористатися, наприклад через дзвінок."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -9457,6 +10099,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не удалось разобрать запись. Попробуйте еще раз."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося розібрати запис. Спробуйте ще раз."
           }
         },
         "pt": {
@@ -9548,6 +10196,12 @@
             "value": "Записано как %1$@."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записано як %1$@."
+          }
+        },
         "pt": {
           "stringUnit": {
             "state": "translated",
@@ -9635,6 +10289,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yeni belge yok."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нових документів немає."
           }
         },
         "zh-Hans": {
@@ -9726,6 +10386,12 @@
             "value": "Yeni belgeler, bilgisayar yanıt verince burada görünür."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нові документи з’являться тут, коли комп’ютер відповість."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -9813,6 +10479,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu çalışma alanındaki belgeler hakkında her şeyi sorun."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запитуйте що завгодно про документи в цьому робочому просторі."
           }
         },
         "zh-Hans": {
@@ -9905,6 +10577,12 @@
             "value": "Bu cihaz bilgisayara yalnızca ev ağınızda ulaşabilir. Evden uzakta kullanmak için bilgisayarda Ayarlar > Telefon bölümünden izin verin."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей пристрій може з’єднуватися з комп’ютером лише у вашій домашній мережі. Щоб користуватися ним поза домом, дозвольте це на комп’ютері в розділі «Налаштування > Телефон»."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -9992,6 +10670,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu kodun süresi doldu ya da zaten kullanıldı. Bilgisayarda yeni bir QR kodu gösterin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Строк дії цього коду минув, або його вже використано. Покажіть на комп’ютері новий QR-код."
           }
         },
         "zh-Hans": {
@@ -10084,6 +10768,12 @@
             "value": "Bilgisayar meşgul veya şu anda yanıt vermiyor. Birazdan yeniden deneyin."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер зараз зайнятий або не відповідає. Спробуйте ще раз за мить."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -10172,6 +10862,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Bilgisayar bu cihaz için buna izin vermiyor. Bunu bilgisayarda Ayarlar > Telefon bölümünden değiştirebilirsiniz. Orada \"Soru sormak ve belge göndermek\" seçeneğini seçin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер не дозволяє цього для цього пристрою. Це можна змінити на комп’ютері в розділі «Налаштування > Телефон». Виберіть там «Запитувати й надсилати документи»."
           }
         },
         "zh-Hans": {
@@ -10264,6 +10960,12 @@
             "value": "Cihazı ev ağınızda, bilgisayarla aynı Wi-Fi'da eşleyin."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прив’язуйте пристрій у домашній мережі, у тій самій мережі Wi-Fi, що й комп’ютер."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -10351,6 +11053,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilgisayar şu anda başka bir cihaz için soruyor. Oradaki isteği yanıtlayın, sonra yeniden deneyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер уже запитує про інший пристрій. Дайте відповідь на той запит там, а потім спробуйте ще раз."
           }
         },
         "zh-Hans": {
@@ -10442,6 +11150,12 @@
             "value": "Bu cihaza bilgisayarda izin verilmedi. Yeniden denemek için orada yeni bir QR kodu gösterin."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей пристрій не дозволили на комп’ютері. Щоб спробувати ще раз, покажіть там новий QR-код."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -10529,6 +11243,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilgisayarda zamanında \"İzin ver\" düğmesine tıklanmadı. Orada yeni bir QR kodu gösterip yeniden deneyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ніхто вчасно не натиснув «Дозволити» на комп’ютері. Покажіть там новий QR-код і спробуйте ще раз."
           }
         },
         "zh-Hans": {
@@ -10621,6 +11341,12 @@
             "value": "Bilgisayardaki StarkLLM kilitli. Kilidini bilgisayarda açın, sonra yeniden deneyin."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM на комп’ютері заблоковано. Розблокуйте його на комп’ютері, а потім спробуйте ще раз."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -10711,6 +11437,12 @@
             "value": "Bilgisayardaki StarkLLM tamamen çevrimdışı olduğu için şu anda cihazı kabul etmiyor."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM на комп’ютері повністю офлайн, тому зараз не приймає пристрій."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -10798,6 +11530,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilgisayardaki StarkLLM bunu yapamadı. Birazdan tekrar deneyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM на комп’ютері не зміг цього зробити. Спробуйте ще раз за мить."
           }
         },
         "zh-Hans": {
@@ -10890,6 +11628,12 @@
             "value": "Bu bilgisayarla zaten on cihaz eşlendi. Önce bilgisayarda birini kaldırın (Ayarlar > Telefon)."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "До цього комп’ютера вже прив’язано десять пристроїв. Спочатку приберіть один на комп’ютері («Налаштування > Телефон»)."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -10978,6 +11722,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu cihazdan çok fazla hatalı deneme yapıldı. Bilgisayar yaklaşık 10 dakika sonra bu cihazı yeniden kabul eder."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З цього пристрою було забагато невдалих спроб. Комп’ютер знову прийме його приблизно через 10 хвилин."
           }
         },
         "zh-Hans": {
@@ -11070,6 +11820,12 @@
             "value": "Bu cihaz artık bilgisayarla eşli değil. Yeniden eşleyin."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей пристрій більше не прив’язано до комп’ютера. Прив’яжіть його знову."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -11158,6 +11914,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Bilgisayara ulaşılamıyor. Açık mı ve StarkLLM çalışıyor mu? Evde: cihaz ve bilgisayar aynı Wi-Fi'da mı? Evden uzakta: bu cihaza bilgisayarda evden uzakta izin verildi mi (Ayarlar > Telefon)?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдається з’єднатися з комп’ютером. Він увімкнений і StarkLLM працює? Удома: пристрій і комп’ютер у тій самій мережі Wi-Fi? Поза домом: чи дозволено цьому пристрою на комп’ютері з’єднуватися поза домом («Налаштування > Телефон»)?"
           }
         },
         "zh-Hans": {
@@ -11250,6 +12012,12 @@
             "value": "Bilgisayara ulaşılamıyor. Açık mı, StarkLLM çalışıyor mu, cihaz ve bilgisayar aynı Wi-Fi ağında mı?"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдається з’єднатися з комп’ютером. Він увімкнений, StarkLLM працює, а пристрій і комп’ютер у тій самій мережі Wi-Fi?"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -11339,6 +12107,12 @@
             "value": "Bilgisayar kodu kabul etmedi. Bilgisayarda yeni bir QR kodu gösterin."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер не прийняв код. Покажіть на комп’ютері новий QR-код."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -11426,6 +12200,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilgisayarın adresinde eşlenen bilgisayar değil, başka bir cihaz yanıt verdi (sertifikası farklı). Hiçbir şey gönderilmedi ve eşleme korunuyor. StarkLLM bilgisayara yeniden yüklendiyse ya da bu cihaz uzun süredir kullanılmadıysa yeni bir QR koduyla tekrar eşleyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За адресою комп’ютера відповів інший пристрій, а не прив’язаний комп’ютер (його сертифікат інший). Нічого не надіслано, прив’язку збережено. Якщо StarkLLM на комп’ютері перевстановили або цим пристроєм довго не користувалися, прив’яжіть його знову за новим QR-кодом."
           }
         },
         "zh-Hans": {
@@ -11518,6 +12298,12 @@
             "value": "Yazı tipi"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шрифт"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -11606,6 +12392,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kitap (tırnaklı)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Книжковий (із засічками)"
           }
         },
         "zh-Hans": {
@@ -11698,6 +12490,12 @@
             "value": "Disleksi için"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для людей із дислексією"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -11786,6 +12584,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Farsça, Arapça, Çince ve Japonca metinler kendi harflerini korur. Yazı tipleri uygulamayla gelir, internet gerekmez."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст перською, арабською, китайською та японською зберігає свої літери. Шрифти входять до застосунку й не потребують інтернету."
           }
         },
         "zh-Hans": {
@@ -11878,6 +12682,12 @@
             "value": "Kolay okunur"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Легко читати"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -11966,6 +12776,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Standart"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стандартний"
           }
         },
         "zh-Hans": {
@@ -12057,6 +12873,12 @@
             "value": "İyi günler"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добрий день"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -12146,6 +12968,12 @@
             "value": "İyi akşamlar"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добрий вечір"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -12233,6 +13061,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Günaydın"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доброго ранку"
           }
         },
         "zh-Hans": {
@@ -12325,6 +13159,12 @@
             "value": "• \"+\" > Kamera: bir mektubu fotoğraflayın; bilgisayar metni okur (OCR).\n• \"+\" > Fotoğraflar veya Dosyalar: PDF, EPUB, Word, PowerPoint, metin, görseller.\n• Diğer uygulamalardan: Paylaş > StarkLLM, ardından çalışma alanını seçin.\n• Başka bir uygulamada seçilen metin: Paylaş > StarkLLM > Yeni bir sohbette bununla ilgili soru sor. StarkLLM'i açtığınızda soru alanındadır.\n• Bilgisayar onu dizinler; kısa süre sonra soru sorabilirsiniz."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• «+» > Камера: сфотографуйте лист; комп’ютер прочитає текст (OCR).\n• «+» > Фото або Файли: PDF, EPUB, Word, PowerPoint, текст, зображення.\n• З інших застосунків: Поділитися > StarkLLM, потім виберіть робочий простір.\n• Текст, виділений в іншому застосунку: Поділитися > StarkLLM > Запитати про це в новому чаті. Він буде в полі запитання, коли ви відкриєте StarkLLM.\n• Комп’ютер індексує файл; за мить ви зможете про нього запитати."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -12413,6 +13253,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mektup ve dosya gönderme"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надсилати листи й файли"
           }
         },
         "zh-Hans": {
@@ -12505,6 +13351,12 @@
             "value": "• Yeni sohbet düğmesinin altından veya menüden çalışma alanını seçin ve sorun.\n• Yanıtın altında: kullandığı belgeler. Sarı bir not, belgelerinizde olmayan alıntılanmış sözler için uyarır.\n• Sohbetin üstündeki sürgülü düğme yapay zekâ modelini seçer. Bilgi tabanı, soru alanının üstünden açılıp kapatılır.\n• Sohbetten veya uygulamadan çıkabilirsiniz: yanıt gelmeye devam eder."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Виберіть робочий простір під кнопкою «Новий чат» або в меню, потім запитуйте.\n• Під відповіддю: документи, які вона використала. Бурштинова примітка попереджає про процитовані слова, яких немає у ваших документах.\n• Кнопка з повзунками вгорі чату вибирає модель ШІ. Базу знань вмикають і вимикають над полем запитання.\n• Можна вийти з чату або із застосунку: відповідь і далі надходитиме."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -12593,6 +13445,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Belgelere soru sorma"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запитувати про документи"
           }
         },
         "zh-Hans": {
@@ -12685,6 +13543,12 @@
             "value": "• Bilgisayarda: StarkLLM > Ayarlar > Telefon > Aç > QR kodunu göster.\n• Uygulamada: QR kodunu tara, ardından Eşle.\n• Cihaz ve bilgisayar aynı Wi-Fi ağında olmalı. Windows bir kez sorabilir: yalnızca özel ağlara izin verin. iOS, StarkLLM'in ağınızdaki cihazları bulup bulamayacağını sorar: izin verin.\n• Başka bilgisayarlar: menü > Bu bilgisayar > Başka bir bilgisayar eşle."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• На комп’ютері: StarkLLM > Налаштування > Телефон > Увімкнути > Показати QR-код.\n• У застосунку: Сканувати QR-код, потім Прив’язати.\n• Пристрій і комп’ютер мають бути в тій самій мережі Wi-Fi. Windows може один раз запитати: дозвольте лише приватні мережі. iOS запитує, чи може StarkLLM шукати пристрої у вашій мережі: дозвольте.\n• Інші комп’ютери: меню > Цей комп’ютер > Прив’язати інший комп’ютер."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -12773,6 +13637,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilgisayara bağlanma"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З’єднатися з комп’ютером"
           }
         },
         "zh-Hans": {
@@ -12865,6 +13735,12 @@
             "value": "• Bilgisayar vade tarihlerini ve tutarları mektuplarınızdan sabit kurallarla okur (yapay zekâ tahmini yok).\n• \"Tamamlandı\" bir son tarihi ödendi ya da halledildi olarak işaretler, bilgisayarda da.\n• Ayarlar > Son tarih hatırlatıcıları: bu cihaz evdeyken ara sıra bilgisayara sorar. Zamanına iOS karar verir.\n• \"StarkLLM son tarihleri\" widget'ı: ana ekrana basılı tutun, ardından widget'ı ekleyin."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Комп’ютер зчитує строки оплати й суми з ваших листів за чіткими правилами (ШІ нічого не вгадує).\n• «Готово» позначає строк як оплачений або виконаний, і на комп’ютері теж.\n• Налаштування > Нагадування про строки: коли цей пристрій удома, він час від часу запитує комп’ютер. Коли саме, вирішує iOS.\n• Віджет «Строки StarkLLM»: торкніться й утримуйте екран «Додому», потім додайте віджет."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -12953,6 +13829,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Son tarihler ve hatırlatmalar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Строки й нагадування"
           }
         },
         "zh-Hans": {
@@ -13045,6 +13927,12 @@
             "value": "• Konuşurken mikrofon düğmesini basılı tutun, sonra bırakın.\n• Kayıt bilgisayarınıza gider; onun konuşma modeli metni soru alanına yazar. Çevrim içi hizmet yok.\n• İlk seferde bilgisayar konuşma modelini bir kez indirir."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Утримуйте кнопку мікрофона, поки говорите, потім відпустіть.\n• Запис іде на ваш комп’ютер; його модель мовлення записує текст у поле запитання. Жодного онлайн-сервісу.\n• Першого разу комп’ютер один раз завантажує свою модель мовлення."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -13133,6 +14021,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dikte etme"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Диктувати"
           }
         },
         "zh-Hans": {
@@ -13225,6 +14119,12 @@
             "value": "Merhaba, ben Lucy! Uygulamanın yapabildiği her şey burada. Bir konuya dokunun."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Привіт, я Lucy! Тут усе, що вміє застосунок. Торкніться теми."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -13313,6 +14213,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "• Bilgisayarda Ayarlar > Telefon her cihaz için belirler: yalnızca sormak, sormak ve belge göndermek ya da bilgisayarı da yönetmek.\n• \"Bu bilgisayar\" modeli, yedeklemeyi ve korumayı gösterir. \"Yönetme\" izninde şimdi yedeklemeyi ve tamamen çevrimdışı yapmayı da sunar; her biri Face ID, Touch ID veya parolayla onaylanır.\n• Birden çok bilgisayar: menüden geçin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• На комп’ютері в розділі «Налаштування > Телефон» для кожного пристрою задається: лише запитувати, запитувати й надсилати документи або ще й керувати комп’ютером.\n• «Цей комп’ютер» показує модель, резервну копію й захист. За рівня «керувати» там також є «Створити копію зараз» і «Перейти повністю офлайн», кожна дія після Face ID, Touch ID або код-пароля.\n• Кілька комп’ютерів: перемикайтеся в меню."
           }
         },
         "zh-Hans": {
@@ -13405,6 +14311,12 @@
             "value": "Bilgisayarlar ve bu cihazın izinleri"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютери й що може цей пристрій"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -13493,6 +14405,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "• Belgeleriniz ve yapay zekâ modeli bilgisayarınızda kalır. Bu cihaza, alıntıladıkları bölümlerle birlikte yanıtlar, sohbetleriniz, çalışma alanlarınız ve son tarihleriniz ile adı, göndereni ve tutarıyla birlikte en yeni belgelerinizin listesi gelir. Bu cihazın neleri sakladığı menüde Gizlilik altında yazar.\n• Bağlantı şifrelidir ve bu cihaz yalnızca QR kodunu taradığı bilgisayara güvenir.\n• Bağlantının anahtarı bu cihazın Anahtar Zinciri'ndedir. Uygulamada reklam ve izleme yoktur.\n• Ayarlar > Uygulama kilidi, uygulama açılırken Face ID, Touch ID veya parolayı ister."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Ваші документи й модель ШІ залишаються на вашому комп’ютері. Цей пристрій отримує відповіді з фрагментами, які вони цитують, ваші чати, робочі простори й строки, а також список ваших найновіших документів із назвою, відправником і сумою. Що зберігає цей пристрій, указано в розділі «Конфіденційність» у меню.\n• З’єднання зашифроване, і цей пристрій довіряє лише комп’ютеру, чий QR-код він відсканував.\n• Ключ для з’єднання зберігається у Зв’язці ключів цього пристрою. У застосунку немає реклами й стеження.\n• Налаштування > Блокування застосунку запитує Face ID, Touch ID або код-пароль, коли застосунок відкривається."
           }
         },
         "zh-Hans": {
@@ -13585,6 +14503,12 @@
             "value": "Gizlilik ve güvenlik"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Конфіденційність і безпека"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -13673,6 +14597,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "• \"Bilgisayara ulaşılamıyor\": bilgisayar açık mı, StarkLLM çalışıyor mu, bu cihaz aynı Wi-Fi ağında mı ve Windows özel ağlara izin verdi mi?\n• \"Eşlenen bilgisayar değil\": StarkLLM yeniden yüklendi veya yeni bir sertifikası var; yeni bir QR koduyla yeniden eşleyin.\n• \"Bilgisayar buna izin vermiyor\": bilgisayarda Ayarlar > Telefon bölümünden seviyeyi değiştirin.\n• \"Tamamen çevrimdışı\": bağlantıyı bilgisayarda Ayarlar > Gizlilik ve izinler bölümünden yeniden açın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• «Не вдається з’єднатися з комп’ютером»: комп’ютер увімкнений, StarkLLM працює, цей пристрій у тій самій мережі Wi-Fi, і Windows дозволила приватні мережі?\n• «Не прив’язаний комп’ютер»: StarkLLM перевстановили або його сертифікат новий; прив’яжіть знову за новим QR-кодом.\n• «Комп’ютер не дозволяє цього»: змініть рівень на комп’ютері в розділі «Налаштування > Телефон».\n• «Повністю офлайн»: знову ввімкніть з’єднання на комп’ютері в розділі «Налаштування > Конфіденційність і дозволи»."
           }
         },
         "zh-Hans": {
@@ -13765,6 +14695,12 @@
             "value": "Bir şey çalışmazsa"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо щось не працює"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -13852,6 +14788,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Konuşmak için basılı tutun"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Утримуйте, щоб говорити"
           }
         },
         "zh-Hans": {
@@ -13943,6 +14885,12 @@
             "value": "Mektubun fotoğrafını çekin"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сфотографувати лист"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -14032,6 +14980,12 @@
             "value": "Bilgisayarınızdaki \"%1$@\" alanına gider"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потрапляє в «%1$@» на вашому комп’ютері"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -14119,6 +15073,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сегодня"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сьогодні"
           }
         },
         "pt": {
@@ -14211,6 +15171,12 @@
             "value": "StarkLLM bilgisayarınızda çalışır. Bu uygulama onun cihazınızdaki penceresidir: siz sorarsınız, bilgisayarınız okur ve yanıtlar. Bulut hesabı yok."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM працює на вашому комп’ютері. Цей застосунок — його вікно на вашому пристрої: ви запитуєте, ваш комп’ютер читає й відповідає. Без хмарного облікового запису."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -14299,6 +15265,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Belgeleriniz evde kalır"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваші документи залишаються вдома"
           }
         },
         "zh-Hans": {
@@ -14391,6 +15363,12 @@
             "value": "Mektuplarınıza ve kitaplarınıza soru sorun, bilgisayarınız için yeni bir mektubu fotoğraflayın, bir soru dikte edin ve son tarihler için hatırlatma alın."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запитуйте про свої листи й книжки, фотографуйте новий лист для комп’ютера, диктуйте запитання й отримуйте нагадування про строки."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -14479,6 +15457,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sorun, fotoğraflayın, takip edin"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запитувати, фотографувати, стежити"
           }
         },
         "zh-Hans": {
@@ -14571,6 +15555,12 @@
             "value": "Bilgisayarınızda: StarkLLM, Ayarlar > Telefon, \"QR kodunu göster\". Bu cihazla tarayın, artık birbirlerini tanırlar."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На вашому комп’ютері: StarkLLM, «Налаштування > Телефон», «Показати QR-код». Відскануйте його цим пристроєм — і вони знатимуть одне одного."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -14659,6 +15649,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bir kez bağlanın"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Один раз з’єднатися"
           }
         },
         "zh-Hans": {
@@ -14751,6 +15747,12 @@
             "value": "İleri"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Далі"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -14839,6 +15841,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Geç"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропустити"
           }
         },
         "zh-Hans": {
@@ -14931,6 +15939,12 @@
             "value": "Başlayalım"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Почнімо"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -15018,6 +16032,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sözleşme"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Договір"
           }
         },
         "zh-Hans": {
@@ -15109,6 +16129,12 @@
             "value": "Alacak takibi"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стягнення боргу"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -15196,6 +16222,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Para cezası"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Штраф"
           }
         },
         "zh-Hans": {
@@ -15287,6 +16319,12 @@
             "value": "Sigorta"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Страхування"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -15374,6 +16412,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Davet"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запрошення"
           }
         },
         "zh-Hans": {
@@ -15465,6 +16509,12 @@
             "value": "Fatura"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рахунок"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -15552,6 +16602,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "İş teklifi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропозиція роботи"
           }
         },
         "zh-Hans": {
@@ -15643,6 +16699,12 @@
             "value": "Tıbbi mektup"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Медичний лист"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -15730,6 +16792,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kısa mesaj"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текстове повідомлення"
           }
         },
         "zh-Hans": {
@@ -15821,6 +16889,12 @@
             "value": "Resmi bildirim"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Офіційне повідомлення"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -15908,6 +16982,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Otomatik ödeme bildirimi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повідомлення про списання з рахунку"
           }
         },
         "zh-Hans": {
@@ -15999,6 +17079,12 @@
             "value": "Maaş bordrosu"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розрахунковий лист"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -16086,6 +17172,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Koşul değişikliği"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зміна умов"
           }
         },
         "zh-Hans": {
@@ -16177,6 +17269,12 @@
             "value": "Ödül bildirimi"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повідомлення про виграш"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -16264,6 +17362,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ödeme hatırlatması"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нагадування про оплату"
           }
         },
         "zh-Hans": {
@@ -16355,6 +17459,12 @@
             "value": "Kira artışı"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підвищення орендної плати"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -16442,6 +17552,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hesap ekstresi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виписка"
           }
         },
         "zh-Hans": {
@@ -16533,6 +17649,12 @@
             "value": "Vergi bildirimi"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Податкове повідомлення"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -16622,6 +17744,12 @@
             "value": "Fesih bildirimi"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розірвання договору"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -16709,6 +17837,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dil"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мова"
           }
         },
         "zh-Hans": {
@@ -16801,6 +17935,12 @@
             "value": "Başka bir sayfa açılırsa: Ayarlar > Uygulamalar > StarkLLM > Dil."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо відкриється інша сторінка: Параметри > Програми > StarkLLM > Мова."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -16888,6 +18028,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yalnızca soru sormak"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лише запитувати"
           }
         },
         "zh-Hans": {
@@ -16979,6 +18125,12 @@
             "value": "Soru sormak, göndermek ve bu bilgisayarı yönetmek"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запитувати, надсилати й керувати цим комп’ютером"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -17066,6 +18218,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Soru sormak ve belge göndermek"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запитувати й надсилати документи"
           }
         },
         "zh-Hans": {
@@ -17157,6 +18315,12 @@
             "value": "Yükleniyor…"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантаження…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -17244,6 +18408,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "StarkLLM kilitli"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM заблоковано"
           }
         },
         "zh-Hans": {
@@ -17335,6 +18505,12 @@
             "value": "Tamamlandı"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -17424,6 +18600,12 @@
             "value": "Menü"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Меню"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -17511,6 +18693,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Belgelerinize soru sorun…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запитайте про свої документи…"
           }
         },
         "zh-Hans": {
@@ -17603,6 +18791,12 @@
             "value": "Bilgisayar bu cihaza evde ve izin verdiyseniz ev dışında yanıt verir."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер відповідає цьому пристрою вдома і, якщо ви це дозволили, поза домом."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -17692,6 +18886,12 @@
             "value": "şimdi"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "зараз"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -17779,6 +18979,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tamamen çevrimdışı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повністю офлайн"
           }
         },
         "zh-Hans": {
@@ -17871,6 +19077,12 @@
             "value": "Bilgisayardaki StarkLLM bu cihazınki dahil her bağlantıyı reddeder."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM на комп’ютері відхиляє будь-яке з’єднання, зокрема й цього пристрою."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -17958,6 +19170,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yapay zekâ modeli"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель ШІ"
           }
         },
         "zh-Hans": {
@@ -18049,6 +19267,12 @@
             "value": "Bilgisayarın varsayılanı"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стандартна модель комп’ютера"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -18136,6 +19360,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Belgelerim"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мої документи"
           }
         },
         "zh-Hans": {
@@ -18227,6 +19457,12 @@
             "value": "Son tarihler"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Строки"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -18314,6 +19550,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Belgeler"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Документи"
           }
         },
         "zh-Hans": {
@@ -18406,6 +19648,12 @@
             "value": "Yardım ve rehber"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Довідка й посібник"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -18493,6 +19741,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gizlilik"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Конфіденційність"
           }
         },
         "zh-Hans": {
@@ -18584,6 +19838,12 @@
             "value": "Ayarlar"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Налаштування"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -18671,6 +19931,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu bilgisayar"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей комп’ютер"
           }
         },
         "zh-Hans": {
@@ -18762,6 +20028,12 @@
             "value": "Yeni sohbet"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новий чат"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -18849,6 +20121,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Спросите о письме или о чем-то еще"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запитайте про лист або про будь-що інше"
           }
         },
         "pt": {
@@ -18940,6 +20218,12 @@
             "value": "Bu çalışma alanında bu başlıkta bir sohbet yok."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У цьому робочому просторі немає чату з такою назвою."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -19027,6 +20311,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu çalışma alanında henüz sohbet yok."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У цьому робочому просторі ще немає чатів."
           }
         },
         "zh-Hans": {
@@ -19118,6 +20408,12 @@
             "value": "Açık son tarih yok."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкритих строків немає."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -19205,6 +20501,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Henüz çalışma alanı yok. Bilgisayarınızdaki StarkLLM'de bir tane oluşturun."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Робочих просторів ще немає. Створіть один у StarkLLM на вашому комп’ютері."
           }
         },
         "zh-Hans": {
@@ -19297,6 +20599,12 @@
             "value": "Normal boyut"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звичайний розмір"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -19384,6 +20692,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu bir StarkLLM eşleme kodu değil."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це не код прив’язки StarkLLM."
           }
         },
         "zh-Hans": {
@@ -19475,6 +20789,12 @@
             "value": "Bağlı değil"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не з’єднано"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -19562,6 +20882,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ayarları aç"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити налаштування"
           }
         },
         "zh-Hans": {
@@ -19653,6 +20979,12 @@
             "value": "Bilgisayardaki StarkLLM bu cihazın adını ve bir kod gösterir. Orada yalnızca kod aynıysa \"İzin ver\" düğmesine tıklayın:"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM на комп’ютері показує назву цього пристрою й код. Натисніть там «Дозволити», лише якщо код той самий:"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -19740,6 +21072,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu cihaza bilgisayarda izin verin"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозвольте цей пристрій на комп’ютері"
           }
         },
         "zh-Hans": {
@@ -19831,6 +21169,12 @@
             "value": "Eşle"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прив’язати"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -19920,6 +21264,12 @@
             "value": "Bilgisayarınızda StarkLLM'i açın."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрийте StarkLLM на вашому комп’ютері."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -20007,6 +21357,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ayarlar > Telefon'a gidin, açın ve \"QR kodunu göster\"i seçin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перейдіть у «Налаштування > Телефон», увімкніть і виберіть «Показати QR-код»."
           }
         },
         "zh-Hans": {
@@ -20099,6 +21455,12 @@
             "value": "Kodu bu cihazla tarayın. Cihaz ve bilgisayar aynı Wi-Fi ağında olmalıdır."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відскануйте код цим пристроєм. Пристрій і комп’ютер мають бути в тій самій мережі Wi-Fi."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -20187,6 +21549,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Bilgisayarınızdaki belgelere cihazınızdan soru sorun."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запитуйте про документи на вашому комп’ютері зі свого пристрою."
           }
         },
         "zh-Hans": {
@@ -20278,6 +21646,12 @@
             "value": "Bilgisayarınıza bağlanın"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З’єднатися з комп’ютером"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -20367,6 +21741,12 @@
             "value": "Eşlenen bilgisayarlar"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прив’язані комп’ютери"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -20454,6 +21834,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bağlanıyor…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підключення…"
           }
         },
         "zh-Hans": {
@@ -20546,6 +21932,12 @@
             "value": "Ya da bilgisayarınızdaki StarkLLM'in kopyaladığı bağlantıyı yapıştırın:"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Або вставте посилання, яке скопіював StarkLLM на вашому комп’ютері:"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -20635,6 +22027,12 @@
             "value": "Bilgisayara ulaşılabiliyor · StarkLLM başlatılıyor veya durdu"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер доступний · StarkLLM запускається або зупинений"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -20722,6 +22120,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilgisayar internete bağlanmıyor ve bu cihazı kabul etmiyor. Sorularınız, bilgisayarda yeniden \"Bağlı\" konumuna getirilene kadar burada bekler (Ayarlar > Gizlilik ve izinler)."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер не з’єднується з інтернетом і не приймає цей пристрій. Ваші запитання чекають тут, доки на комп’ютері знову не ввімкнуть «Онлайн» («Налаштування > Конфіденційність і дозволи»)."
           }
         },
         "zh-Hans": {
@@ -20814,6 +22218,12 @@
             "value": "Bilgisayara ulaşılabiliyor · çok fazla hatalı deneme"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер доступний · забагато невдалих спроб"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -20901,6 +22311,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilgisayarda StarkLLM %1$@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM %1$@ на комп’ютері"
           }
         },
         "zh-Hans": {
@@ -20993,6 +22409,12 @@
             "value": "Dikte için mikrofon gerekir. Ayarlar'dan izin verebilirsiniz."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для диктування потрібен мікрофон. Дозволити його можна в Параметрах."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -21081,6 +22503,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Hatırlatmalar için bildirim izni gerekir. Ayarlar'dan izin verebilirsiniz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для нагадувань потрібен дозвіл показувати сповіщення. Дозволити це можна в Параметрах."
           }
         },
         "zh-Hans": {
@@ -21172,6 +22600,12 @@
             "value": "İzin gerekli"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потрібен дозвіл"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -21259,6 +22693,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bir görselden okundu: lütfen tutarları, tarihleri ve numaraları aslıyla karşılaştırın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прочитано з зображення: звірте суми, дати й номери з оригіналом."
           }
         },
         "zh-Hans": {
@@ -21350,6 +22790,12 @@
             "value": "Fotoğraf"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фото"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -21437,6 +22883,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilgisayarınızdaki StarkLLM şu anda ne kadar gizli. Belgeleriniz ve yapay zekâ modeli bilgisayarda kalır. Bu cihaza, alıntıladıkları bölümlerle birlikte yanıtlar, sohbetleriniz, çalışma alanlarınız ve son tarihleriniz ile adı, göndereni ve tutarıyla birlikte en yeni belgelerinizin listesi gelir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наскільки конфіденційно зараз працює StarkLLM на вашому комп’ютері. Ваші документи й модель ШІ залишаються на комп’ютері. Цей пристрій отримує відповіді з фрагментами, які вони цитують, ваші чати, робочі простори й строки, а також список ваших найновіших документів із назвою, відправником і сумою."
           }
         },
         "zh-Hans": {
@@ -21529,6 +22981,12 @@
             "value": "Bu cihaz ayrıca çalışma alanlarınızı, son tarihlerinizi ve bekleyen sorularınızı şifreli olarak saklar. Başka bir uygulamadan paylaştığınız metin, siz StarkLLM'i açana kadar burada bekler. Widget sıradaki üç son tarihi, uygulama kilidi açıkken ise yalnızca sayılarını saklar. Bilgisayarınızla bağlantı için bilgisayarın adını ve adresini, ayrıca bu cihazın Anahtar Zinciri'nde bir anahtar saklar."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей пристрій також зберігає ваші робочі простори, строки й запитання, що чекають, у зашифрованому вигляді. Текст, яким ви ділитеся з іншого застосунку, чекає на ньому, доки ви не відкриєте StarkLLM. Віджет зберігає три найближчі строки або, коли ввімкнено блокування застосунку, лише їхню кількість. Для з’єднання з вашим комп’ютером пристрій зберігає назву й адресу комп’ютера, а також ключ у Зв’язці ключів цього пристрою."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -21619,6 +23077,12 @@
             "value": "Belgeleriniz ve yapay zekâ modeli bilgisayarınızda kalır. Bu cihaz ev ağınız üzerinden ya da bilgisayarda izin verirseniz evden uzakta doğrudan ya da StarkLLM aktarıcısı üzerinden bağlanır; her iki durumda da bu cihazdan bilgisayara kadar şifrelidir."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваші документи й модель ШІ залишаються на вашому комп’ютері. Цей пристрій з’єднується через вашу домашню мережу або, якщо ви дозволите це на комп’ютері, поза домом — напряму чи через ретранслятор StarkLLM; у будь-якому разі з’єднання зашифроване від цього пристрою до комп’ютера."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -21706,6 +23170,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilgisayardaki StarkLLM ne kadar gizli"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наскільки конфіденційно працює StarkLLM на комп’ютері"
           }
         },
         "zh-Hans": {
@@ -21798,6 +23268,12 @@
             "value": "Bu cihaz yalnızca daha gizli hâle getirebilir. Geri almak için bilgisayarda değiştirin."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей пристрій може лише посилити конфіденційність. Щоб повернутися назад, змініть це на комп’ютері."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -21885,6 +23361,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kayıtlı verilerin korunması"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Захист збережених даних"
           }
         },
         "zh-Hans": {
@@ -21976,6 +23458,12 @@
             "value": "Kapalı"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вимк."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -22063,6 +23551,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Açık: belgeler ve sohbetler bilgisayarda şifreli"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увімк.: документи й чати на комп’ютері зашифровано"
           }
         },
         "zh-Hans": {
@@ -22154,6 +23648,12 @@
             "value": "Yanıtlandı"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отримано відповідь"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -22243,6 +23743,12 @@
             "value": "Bu soruyu iptal edin"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скасувати це запитання"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -22330,6 +23836,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilgisayar bu soruyu kabul etmedi."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер не прийняв це запитання."
           }
         },
         "zh-Hans": {
@@ -22422,6 +23934,12 @@
             "value": "Bilgisayara ulaşılamıyor ve zaten %1$lld soru bekliyor. Sorunuz hâlâ alanda; saklamak için bekleyen bir soruyu iptal edin."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдається з’єднатися з комп’ютером, а запитань, що чекають, уже %1$lld. Ваше запитання досі в полі; скасуйте одне із запитань, що чекають, щоб його зберегти."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -22512,6 +24030,12 @@
             "value": "Sorular yalnızca bu cihazda şifreli tutulur ve yalnızca bilgisayarınıza gönderilir."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запитання зберігаються в зашифрованому вигляді лише на цьому пристрої й надсилаються лише на ваш комп’ютер."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -22599,6 +24123,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gönderme yarıda kesildi. Bilgisayar soruyu zaten almış olabilir, bu yüzden kendiliğinden yeniden gönderilmez."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надсилання перервано. Можливо, комп’ютер його вже отримав, тому повторно воно автоматично не надсилається."
           }
         },
         "zh-Hans": {
@@ -22691,6 +24221,12 @@
             "value": "Bilgisayara ulaşılamıyor ve bu cihaz sorunuzu sonrası için saklayamadı, örneğin boş alan olmadığı için. Sorunuz hâlâ alanda."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдається з’єднатися з комп’ютером, і цей пристрій не зміг зберегти ваше запитання на потім, наприклад через брак вільного місця. Воно досі в полі."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -22778,6 +24314,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yanıtı açın"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити відповідь"
           }
         },
         "zh-Hans": {
@@ -22870,6 +24412,12 @@
             "value": "Bilgisayara ulaşılamıyor. Sorunuz bu cihazda kalır ve bilgisayara ulaşılır ulaşılmaz gönderilir."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдається з’єднатися з комп’ютером. Ваше запитання залишається на цьому пристрої й буде надіслане, щойно з’єднання з комп’ютером відновиться."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -22957,6 +24505,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yeniden gönder"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надіслати ще раз"
           }
         },
         "zh-Hans": {
@@ -23048,6 +24602,12 @@
             "value": "Bilgisayara gönderiliyor…"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надсилання на комп’ютер…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -23135,6 +24695,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bekleyen sorular"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запитання, що чекають"
           }
         },
         "zh-Hans": {
@@ -23226,6 +24792,12 @@
             "value": "Bilgisayar bekleniyor; ulaşılabilir olduğunda gönderilecek"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чекає на комп’ютер; буде надіслано, коли з’єднання відновиться"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -23313,6 +24885,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Недавние чаты"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Останні чати"
           }
         },
         "pt": {
@@ -23404,6 +24982,12 @@
             "value": "Yeni belgeler"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нові документи"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -23491,6 +25075,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kaydediliyor… bitirmek için bırakın"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запис… відпустіть, щоб завершити"
           }
         },
         "zh-Hans": {
@@ -23582,6 +25172,12 @@
             "value": "Yenile"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оновити"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -23669,6 +25265,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Görmek için StarkLLM'i açın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрийте StarkLLM, щоб переглянути."
           }
         },
         "zh-Hans": {
@@ -23760,6 +25362,12 @@
             "value": "Son tarih hatırlatıcısı"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нагадування про строк"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -23849,6 +25457,12 @@
             "value": "Son tarih hatırlatıcıları"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нагадування про строки"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -23936,6 +25550,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu cihaz ayrıca 30 gün sonrasına kadar hatırlatıcılar planlar. Bu planlanmış hatırlatıcılar bağlantı olmasa da saat 9.00'da gelir ve hiçbir zaman ad, tutar veya metin göstermez."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей пристрій також планує нагадування на 30 днів наперед. Ці заплановані нагадування надходять о 9:00, навіть без з’єднання, і ніколи не показують назв, сум або тексту."
           }
         },
         "zh-Hans": {
@@ -24028,6 +25648,12 @@
             "value": "Bu cihaz evdeyken ara sıra bilgisayara sorar. Zamanına iOS karar verir; cihaz kilitliyken sorulmaz. Bulut hesabı yok. Hatırlatıcı, son tarihin metnini kilit ekranında gösterebilir. Uygulama kilidi açıkken yalnızca bir son tarih olduğunu söyler."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коли цей пристрій удома, він час від часу запитує комп’ютер. Коли саме, вирішує iOS, і не тоді, коли пристрій заблоковано. Без хмарного облікового запису. Нагадування може показувати текст строку на екрані блокування. Коли ввімкнено блокування застосунку, воно лише повідомляє, що нагадування є."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -24115,6 +25741,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yeniden aç"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити знову"
           }
         },
         "zh-Hans": {
@@ -24206,6 +25838,12 @@
             "value": "Adres kopyalandı"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адресу скопійовано"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -24293,6 +25931,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bildir"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поскаржитися"
           }
         },
         "zh-Hans": {
@@ -24384,6 +26028,12 @@
             "value": "Adresi kopyala"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копіювати адресу"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -24471,6 +26121,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu yanıt artık bilgisayarınızda yok."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цієї відповіді більше немає на вашому комп’ютері."
           }
         },
         "zh-Hans": {
@@ -24562,6 +26218,12 @@
             "value": "Teşekkürler. 14 gün içinde yanıt veririz."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дякуємо. Ми відповідаємо протягом 14 днів."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -24649,6 +26311,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bir StarkLLM yanıtıyla ilgili bildirim"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скарга на відповідь StarkLLM"
           }
         },
         "zh-Hans": {
@@ -24740,6 +26408,12 @@
             "value": "Teşekkürler. Yanıt bilgisayarınızda işaretlendi."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дякуємо. Відповідь позначено на вашому комп’ютері."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -24827,6 +26501,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu cihazda kurulu bir e-posta hesabı yok. Bize şu adrese yazabilirsiniz:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На цьому пристрої не налаштовано обліковий запис електронної пошти. Ви можете написати нам на цю адресу:"
           }
         },
         "zh-Hans": {
@@ -24918,6 +26598,12 @@
             "value": "Not (isteğe bağlı)"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Примітка (необов’язково)"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -25005,6 +26691,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saldırgan veya zararlı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Образлива або шкідлива"
           }
         },
         "zh-Hans": {
@@ -25096,6 +26788,12 @@
             "value": "Başka bir şey"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Інше"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -25183,6 +26881,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilgisayarınız henüz yanıtları işaretleyemiyor. Oradaki StarkLLM'i güncelleyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш комп’ютер ще не вміє позначати відповіді. Оновіть на ньому StarkLLM."
           }
         },
         "zh-Hans": {
@@ -25274,6 +26978,12 @@
             "value": "Bildirildi"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скаргу збережено"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -25361,6 +27071,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sorumu da ekle"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати моє запитання"
           }
         },
         "zh-Hans": {
@@ -25452,6 +27168,12 @@
             "value": "Bildirim geri alındı."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скаргу відкликано."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -25539,6 +27261,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu yanıtı bildir"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поскаржитися на цю відповідь"
           }
         },
         "zh-Hans": {
@@ -25630,6 +27358,12 @@
             "value": "Bildirimi geri al"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкликати скаргу"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -25717,6 +27451,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yanıt bilgisayarınızda işaretlenir. Başka hiçbir yere bir şey gönderilmez."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відповідь позначається на вашому комп’ютері. Більше нікуди нічого не надсилається."
           }
         },
         "zh-Hans": {
@@ -25808,6 +27548,12 @@
             "value": "StarkLLM'e yaz"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Написати StarkLLM"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -25895,6 +27641,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu yanıtla (ve eklerseniz sorunuzla) StarkLLM'e bir e-posta açar. Göndermeden önce e-postayı görür ve değiştirebilirsiniz. 14 gün içinde yanıt veririz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкриває електронний лист до StarkLLM із цією відповіддю (і вашим запитанням, якщо ви його додасте). Ви бачите лист і можете змінити його, перш ніж надіслати. Ми відповідаємо протягом 14 днів."
           }
         },
         "zh-Hans": {
@@ -25986,6 +27738,12 @@
             "value": "Yanlış veya yanıltıcı"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неправильна або вводить в оману"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -26073,6 +27831,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "QR kodunu tara"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сканувати QR-код"
           }
         },
         "zh-Hans": {
@@ -26164,6 +27928,12 @@
             "value": "Kamerayı bilgisayarınızın ekranındaki QR koduna doğrultun."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наведіть камеру на QR-код на екрані вашого комп’ютера."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -26253,6 +28023,12 @@
             "value": "Sohbetlerde ara"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пошук у чатах"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -26340,6 +28116,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gönder"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надіслати"
           }
         },
         "zh-Hans": {
@@ -26432,6 +28214,12 @@
             "value": "Bilgisayardaki StarkLLM'de bu cihaz için oturum açmış bir hesap yok. Bilgisayarda StarkLLM'i açıp oturum açın. Bilgisayarda birden çok hesap varsa, hesabınız bilgisayarda açıkken cihazı yeniden eşleyin."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У StarkLLM на комп’ютері немає облікового запису, у який виконано вхід, для цього пристрою. Відкрийте StarkLLM на комп’ютері й увійдіть. Якщо на комп’ютері кілька облікових записів, прив’яжіть цей пристрій знову, поки на комп’ютері виконано вхід у ваш обліковий запис."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -26520,6 +28308,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Bilgisayara belge olarak gönder"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надіслати на комп’ютер як документ"
           }
         },
         "zh-Hans": {
@@ -26612,6 +28406,12 @@
             "value": "Yeni bir sohbette bununla ilgili soru sor"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запитати про це в новому чаті"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -26699,6 +28499,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Önce bu cihazı StarkLLM uygulamasında bilgisayarınızla eşleyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спочатку прив’яжіть цей пристрій до вашого комп’ютера в застосунку StarkLLM."
           }
         },
         "zh-Hans": {
@@ -26791,6 +28597,12 @@
             "value": "Şimdi StarkLLM’yi açın: metin yeni bir sohbetin soru alanında. Henüz hiçbir şey gönderilmedi."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тепер відкрийте StarkLLM: текст у полі запитання нового чату. Поки що нічого не надіслано."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -26879,6 +28691,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Bu cihaz metni saklayamadı, örneğin boş alan olmadığı için."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей пристрій не зміг зберегти текст, наприклад через брак вільного місця."
           }
         },
         "zh-Hans": {
@@ -26971,6 +28789,12 @@
             "value": "Daha küçük yazı"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Менший текст"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -27059,6 +28883,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yanıt bu pasajlardan yazıldı. Güvenmeden önce özgün belgeyle karşılaştırın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відповідь написано за цими фрагментами. Звірте їх з оригіналом, перш ніж покладатися на неї."
           }
         },
         "zh-Hans": {
@@ -27151,6 +28981,12 @@
             "value": "Bu yanıtın kaynakları"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Джерела цієї відповіді"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -27239,6 +29075,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "%1$@ anında"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "о %1$@"
           }
         },
         "zh-Hans": {
@@ -27330,6 +29172,12 @@
             "value": "Kitap bölümü “%1$@”"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розділ «%1$@»"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -27415,6 +29263,12 @@
           }
         },
         "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@, %2$@"
@@ -27509,6 +29363,12 @@
             "value": "görselden okundu"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "прочитано з зображення"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -27596,6 +29456,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sayfa %1$@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сторінка %1$@"
           }
         },
         "zh-Hans": {
@@ -27687,6 +29553,12 @@
             "value": "Bölüm %1$@"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Частина %1$@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -27774,6 +29646,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fotoğraf"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фото"
           }
         },
         "zh-Hans": {
@@ -27865,6 +29743,12 @@
             "value": "Bölüm “%1$@”"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підрозділ «%1$@»"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -27952,6 +29836,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Çalışma sayfası “%1$@”"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аркуш «%1$@»"
           }
         },
         "zh-Hans": {
@@ -28043,6 +29933,12 @@
             "value": "Slayt %1$@"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слайд %1$@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -28130,6 +30026,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Belgenin tamamının özeti"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Короткий зміст усього документа"
           }
         },
         "zh-Hans": {
@@ -28221,6 +30123,12 @@
             "value": "görsel model tarafından betimlendi"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "описано моделлю для зображень"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -28308,6 +30216,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tamamlandı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово"
           }
         },
         "zh-Hans": {
@@ -28399,6 +30313,12 @@
             "value": "Gecikmiş"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прострочено"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -28486,6 +30406,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu hafta"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цього тижня"
           }
         },
         "zh-Hans": {
@@ -28577,6 +30503,12 @@
             "value": "Bugün"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сьогодні"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -28664,6 +30596,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Daha sonra"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пізніше"
           }
         },
         "zh-Hans": {
@@ -28755,6 +30693,12 @@
             "value": "hazır değil"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "не готово"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -28842,6 +30786,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "hazır"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "готово"
           }
         },
         "zh-Hans": {
@@ -28933,6 +30883,12 @@
             "value": "Durdur"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зупинити"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -29020,6 +30976,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hangi son tarihler yaklaşıyor?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Які строки наближаються?"
           }
         },
         "zh-Hans": {
@@ -29111,6 +31073,12 @@
             "value": "En yeni belgeyi özetleyin."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підсумуй найновіший документ."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -29198,6 +31166,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ne kadar ödemem gerekiyor ve ne zamana kadar?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скільки я маю заплатити і до якого числа?"
           }
         },
         "zh-Hans": {
@@ -29289,6 +31263,12 @@
             "value": "Ödemeden önce kontrol edin"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірте перед оплатою"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -29376,6 +31356,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu mektup yapay zekâ asistanlarına yönelik gizli bir not içeriyor. StarkLLM bunu yok saydı; ödemeden önce mektubu kontrol edin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей лист містить приховану примітку для помічників зі ШІ. StarkLLM її проігнорував; перевірте лист, перш ніж платити."
           }
         },
         "zh-Hans": {
@@ -29467,6 +31453,12 @@
             "value": "Olası dolandırıcılık"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Можливе шахрайство"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -29554,6 +31546,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Olası dolandırıcılık: göndericiyle doğrulamadan ödeme yapmayın"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Можливе шахрайство: не платіть, доки не перевірите це у відправника"
           }
         },
         "zh-Hans": {
@@ -29646,6 +31644,12 @@
             "value": "Metniniz böyle görünür. Kolay okuduğunuzu seçin."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Так виглядає ваш текст. Виберіть те, що вам легко читати."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -29734,6 +31738,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yazı tipi boyutu"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розмір шрифту"
           }
         },
         "zh-Hans": {
@@ -29826,6 +31836,12 @@
             "value": "Bu boyut, cihazınız için ayarlanan metin boyutunun üzerine uygulanır."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей розмір діє додатково до розміру тексту, встановленого на вашому пристрої."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -29913,6 +31929,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Belgeler okunuyor…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Читання документів…"
           }
         },
         "zh-Hans": {
@@ -30005,6 +32027,12 @@
             "value": "Bu cihaz şunları yapabilir"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей пристрій може"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -30092,6 +32120,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilgisayar söylediklerinizi yazıya döküyor…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер записує сказане вами…"
           }
         },
         "zh-Hans": {
@@ -30184,6 +32218,12 @@
             "value": "Yeniden dene"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спробувати ще раз"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -30271,6 +32311,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kilidi aç"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розблокувати"
           }
         },
         "zh-Hans": {
@@ -30363,6 +32409,12 @@
             "value": "StarkLLM'i yeniden kullanmak için bilgisayardan yeni bir QR kodu gerekir. Bu cihazı bilgisayarda Ayarlar > Telefon bölümünden de kaldırın."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Щоб знову користуватися StarkLLM, вам знадобиться новий QR-код із комп’ютера. Також приберіть цей пристрій на комп’ютері в розділі «Налаштування > Телефон»."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -30453,6 +32505,12 @@
             "value": "Bu cihazın eşlemesini kaldır"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відв’язати цей пристрій"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -30540,6 +32598,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "StarkLLM alıntılanan bu sözleri belgelerde bulamadı. Bunlara güvenmeden önce kontrol edin:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM не знайшов у документах ці процитовані слова. Перевірте їх, перш ніж покладатися на них:"
           }
         },
         "zh-Hans": {
@@ -30632,6 +32696,12 @@
             "value": "Dosya gönderilirken bağlantı kesildi."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З’єднання перервалося, поки файл надсилався."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -30720,6 +32790,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Dosya gönderilmedi: bu cihaz dosyayı artık okuyamadı, örneğin kilitlendiği için. Lütfen yeniden deneyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл не надіслано: цей пристрій більше не міг його прочитати, наприклад тому, що його було заблоковано. Спробуйте ще раз."
           }
         },
         "zh-Hans": {
@@ -30812,6 +32888,12 @@
             "value": "Dosya gönderilmedi: dosyayı hazırlamak için bu cihazda yeterli boş alan yok."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл не надіслано: на цьому пристрої недостатньо вільного місця, щоб його підготувати."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -30900,6 +32982,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Bilgisayar okudu. Artık bununla ilgili soru sorabilirsiniz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер прочитав файл. Тепер можна про нього запитати."
           }
         },
         "zh-Hans": {
@@ -30992,6 +33080,12 @@
             "value": "Bilgisayar bu dosyayı açamadı. Dosya bozuk olabilir."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер не зміг відкрити цей файл. Можливо, він пошкоджений."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -31080,6 +33174,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilgisayarda yeterli boş alan yok."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На комп’ютері недостатньо вільного місця."
           }
         },
         "zh-Hans": {
@@ -31172,6 +33272,12 @@
             "value": "Bilgisayar bu belgeyi aldı ama aramaya ekleyemedi: arama için kullanılan yapay zekâ modeli yanıt vermedi veya eksik. Lütfen bilgisayarda StarkLLM’i kontrol edin."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер має цей документ, але не зміг додати його до пошуку: модель ШІ для пошуку не відповіла або відсутня. Перевірте StarkLLM на комп’ютері."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -31260,6 +33366,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu dosya boş."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей файл порожній."
           }
         },
         "zh-Hans": {
@@ -31352,6 +33464,12 @@
             "value": "Bilgisayar bu dosyada metin bulamadı."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер не знайшов тексту в цьому файлі."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -31440,6 +33558,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu dosya parolayla korunuyor, bu yüzden bilgisayar okuyamıyor."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей файл захищено паролем, тому комп’ютер не може його прочитати."
           }
         },
         "zh-Hans": {
@@ -31532,6 +33656,12 @@
             "value": "Bilgisayar bu belgeyi aldı ama aramaya ekleyemedi. Bilgisayarda StarkLLM’i açın ve bu belgede “Yeniden dizinle” düğmesine basın."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер має цей документ, але не зміг додати його до пошуку. Відкрийте StarkLLM на комп’ютері й натисніть «Індексувати заново» для цього документа."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -31620,6 +33750,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilgisayar bu dosyayı kaydedemedi. Lütfen yeniden deneyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер не зміг зберегти цей файл. Спробуйте ще раз."
           }
         },
         "zh-Hans": {
@@ -31712,6 +33848,12 @@
             "value": "Bilgisayar bu türdeki dosyaları kabul etmiyor."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер не приймає файли цього типу."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -31800,6 +33942,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Bu dosya 100 MB'tan büyük; bilgisayar kabul etmiyor."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей файл більший за 100 МБ, тому комп’ютер його не приймає."
           }
         },
         "zh-Hans": {
@@ -31892,6 +34040,12 @@
             "value": "Bilgisayar bu dosyayı okuyamıyor."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер не може прочитати цей файл."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -31979,6 +34133,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "\"%1$@\" alanına gönderildi. Bilgisayar şimdi okuyor."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надіслано в «%1$@». Комп’ютер зараз його читає."
           }
         },
         "zh-Hans": {
@@ -32070,6 +34230,12 @@
             "value": "Bilgisayara gönderiliyor…"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надсилання на комп’ютер…"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -32157,6 +34323,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilgi tabanı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "База знань"
           }
         },
         "zh-Hans": {
@@ -32248,6 +34420,12 @@
             "value": "Bilgi tabanı klasörlerinde de ara"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Також шукати в папках бази знань"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -32337,6 +34515,12 @@
             "value": "Web araması"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пошук в інтернеті"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -32424,6 +34608,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mektuplarınızdaki sıradaki son tarihler"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найближчі строки з ваших листів"
           }
         },
         "zh-Hans": {
@@ -32719,6 +34909,36 @@
             }
           }
         },
+        "uk": {
+          "variations": {
+            "plural": {
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld відкриті строки"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld відкритих строків"
+                }
+              },
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld відкритий строк"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld відкритого строку"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans": {
           "variations": {
             "plural": {
@@ -32814,6 +35034,12 @@
             "value": "StarkLLM son tarihleri"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Строки StarkLLM"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -32903,6 +35129,12 @@
             "value": "Çalışma Alanı %1$@"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Робочий простір %1$@"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -32990,6 +35222,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Çalışma alanları"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Робочі простори"
           }
         },
         "zh-Hans": {

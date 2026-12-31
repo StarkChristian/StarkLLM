@@ -82,6 +82,12 @@
             "value": "StarkLLM kamerayı yalnızca siz dokunduğunuzda kullanır: bilgisayarınızın QR kodunu okumak ya da bilgisayarınız için bir mektubu fotoğraflamak için. Arka planda hiçbir şey kaydedilmez."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM використовує камеру лише тоді, коли ви торкаєтеся: щоб прочитати QR-код вашого комп’ютера або сфотографувати лист для вашого комп’ютера. У фоновому режимі нічого не записується."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -170,6 +176,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Uygulama kilidini açtığınızda StarkLLM, uygulamanın kilidini açmak için Face ID kullanır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM використовує Face ID, щоб розблоковувати застосунок, коли ви вмикаєте блокування застосунку."
           }
         },
         "zh-Hans": {
@@ -262,6 +274,12 @@
             "value": "StarkLLM, ev ağınızdaki bilgisayarınızda bulunan StarkLLM'e bağlanır. Yalnızca eşlediğiniz bilgisayara erişir."
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM з’єднується зі StarkLLM на вашому комп’ютері у вашій домашній мережі. Він з’єднується лише з комп’ютером, який ви прив’язали."
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
@@ -350,6 +368,12 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "StarkLLM mikrofonu yalnızca siz mikrofon düğmesiyle kayıt yaparken kullanır. Kayıt bilgisayarınıza gider ve bilgisayarınız söylediklerinizi yazar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM використовує мікрофон лише тоді, коли ви записуєте кнопкою мікрофона. Запис іде на ваш комп’ютер, який записує сказане вами."
           }
         },
         "zh-Hans": {
