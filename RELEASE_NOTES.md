@@ -32,6 +32,7 @@
 - **Better answers.** An answer that goes wrong gets one more targeted try. An answer about a scam letter never advises what the letter asks. An amount comes only from the letter you asked about, and the short name of an office finds its full name. Amounts follow the language of the app. An opinion about StarkLLM is answered from its own facts, without a web search. Persian and Arabic subject words name the letter.
 - **Long chats.** Your standing instructions stay in the background and are not repeated in answers.
 - **Dates in Russian and Hindi.** Letters in Russian and Hindi are read with the day first, like in most of Europe.
+- **A crash during an update.** If the computer stops in the middle of a write, StarkLLM still starts afterwards. The copy of your data that is made before an update is written under a temporary name first, so a copy that was cut off never looks like a finished one.
 - **Busy database.** When another part of StarkLLM is saving, a request now waits up to 30 seconds instead of failing after 5.
 - **Mac: no freeze.** A question from macOS about the Keychain no longer freezes StarkLLM.
 - **Mac: phones stay paired.** If the Keychain question is not answered yet, or you answer "Don't allow", StarkLLM keeps the phone link's certificate. Your phones stay paired and do not have to pair again.
