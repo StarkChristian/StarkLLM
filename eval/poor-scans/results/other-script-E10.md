@@ -68,3 +68,31 @@ first reading has at least 100 signs.
   the picture model (very blurred, faxed or upside-down pages, 5 receipts); nothing on the pages already read.
 
 Every fact: `scored-E10-20261231-before.json`, `scored-E10-20261231-after.json`.
+
+## Measured together with E8 (`feat/ocr-chinese`), 31 Dec 2026
+
+Same image, same 132 pictures. Two more branches, each merged locally only for this measurement: E9 + E8 (the grainy-photo
+second look and the kana check, without this change) and E9 + this change + E8 (all three). The two columns before and
+after are the run above.
+
+| 132 pictures | before (E9) | after (E9 + E10) | E9 + E8 | all three |
+|---|---|---|---|---|
+| read by Tesseract | 82 | 113 | 104 | **114** |
+| facts right in pages the app keeps (of 644) | 343 | 477 | 440 | **484** |
+| Chinese kept right (of 316) | 98 | 227 | 195 | **234** |
+| Japanese kept right (of 316) | 245 | 250 | 245 | 250 |
+| receipts kept right | 45 | 45 | 48 | 48 |
+| plausible but wrong, in pages the app keeps | 3 | 6 | 3 | 6 |
+| right facts lost against before | - | 0 | 0 | **0** |
+| pages read before, same text | - | 82 of 82 | 77 of 82 | 77 of 82 |
+| seconds, median / in all | 2.2 / 962 | 3.4 / 1005 | 2.5 / 912 | 3.2 / 986 |
+
+- **The two overlap a lot, and do not get in each other's way.** On these pictures this change alone gives +134 facts,
+  E8 +97, both +141. Together they read one page more than this change alone and keep 7 more Chinese facts and 3 more
+  receipt facts; no fact is lost and there is no new plausible-but-wrong value.
+- **The 5 pages read before with a different text** are Chinese pages that E8 reads again in Chinese (osd had said
+  Japanese, no kana): same facts, a few characters more or fewer.
+- The 3 plausible-but-wrong values of this change (the yuan sign read as "7") stay, all on the list of numbers marked as
+  hard to read.
+
+Every fact: `scored-E10-20261231-noisy-chinese.json`, `scored-E10-20261231-all-three.json`.
