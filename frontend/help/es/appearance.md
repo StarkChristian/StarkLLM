@@ -4,7 +4,7 @@ summary: Cambie el tema de color y el tamaño del texto, muestre u oculte a Lucy
 keywords: tema, temas, color, colores, modo oscuro, modo claro, alto contraste, tamaño de fuente, tamaño del texto, letra grande, Lucy, idioma, idioma de la interfaz, traducción, calendario, hégira solar, fecha persa, hégira, gregoriano, de derecha a izquierda
 ---
 
-Puede cambiar el aspecto de StarkLLM y el idioma en que le habla. Sus preferencias se guardan en este PC.
+Puede cambiar el aspecto de StarkLLM y el idioma en que le habla. Sus preferencias se guardan en este ordenador.
 
 ## Temas y tamaño del texto {#themes}
 
@@ -23,7 +23,7 @@ Una instalación nueva empieza con el tema **Noche de garabatos**.
 
 Abra **Ajustes** > **Apariencia e idioma** > **Idiomas**. Aquí se trata de la propia aplicación; los idiomas de sus cartas en papel están en [Lectura de fotos y escaneos](help:letters-in#ocr).
 
-Elija su idioma en la lista. Los idiomas están ordenados según cuántas personas los hablan, de más a menos. Cada entrada muestra el nombre del idioma en ese mismo idioma y su nombre en el idioma actual. La página se vuelve a cargar al cambiarlo. El portugués es nuevo en la versión 2.9.0.
+Elija su idioma en la lista. Los idiomas están ordenados según cuántas personas los hablan, de más a menos. Cada entrada muestra el nombre del idioma en ese mismo idioma y su nombre en el idioma actual. La página se vuelve a cargar al cambiarlo. El portugués es nuevo en la versión 2.9.0. El ruso, el hindi y el indonesio son nuevos en la versión 2.10.
 
 Si nunca elige un idioma, StarkLLM usa el idioma de Windows cuando tiene traducción para él y, si no, el inglés. El árabe y el persa se muestran de derecha a izquierda.
 

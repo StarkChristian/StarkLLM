@@ -10,7 +10,7 @@ StarkLLM, bu bilgisayarda çalışan bir yapay zekâ modeliyle yanıt verir. İl
 
 Model Merkezi'ni kenar çubuğunun alt kısmına yakın **Yapay Zeka Modeli** düğmesiyle (kullanılan modeli gösterir) açın veya `Ctrl+K` tuşlarına basıp **Model Merkezi ve Değiştirici** seçeneğini seçin.
 
-Merkez en üstte **Bu PC** bilgilerini (bellek, ekran kartı, boş disk alanı) ve StarkLLM'in bu bilgisayar için hangi modeli önerdiğini, nedeniyle birlikte gösterir. Ayrıca **Görüntülerle ilgili sorular için** bir model de belirtebilir.
+Merkez en üstte **Bu bilgisayar** bilgilerini (bellek, ekran kartı, boş disk alanı) ve StarkLLM'in bu bilgisayar için hangi modeli önerdiğini, nedeniyle birlikte gösterir. Ayrıca **Görüntülerle ilgili sorular için** bir model de belirtebilir.
 
 Belleği az olan bir bilgisayarda önerilen model dilinize de bağlıdır, çünkü bazı küçük modeller bazı dilleri diğerlerinden daha iyi yazar.
 
@@ -27,15 +27,36 @@ Masaüstü uygulamasında kurulu modeller, web görevlerine ne kadar uygun olduk
 
 > **Not:** İndirme için gizlilik anahtarının **Bağlı** konumda olması gerekir. Bu bilgisayarda zaten bulunan modeller her modda çalışır. Modelleri yalnızca bu StarkLLM'in yöneticisi kurabilir veya silebilir; diğer hesaplar kurulu olanlar arasından seçim yapar.
 
+## Bulutta çalışan modeller {#cloud}
+
+Bazı modellerin adının yanında **Bulut** işaretini görürsünüz. Okumak için üzerine gelin: “Bu bilgisayarda değil, Ollama'nın sunucularında çalışır”. Böyle bir model yanıtı bilgisayarınızda üretmez: sorduklarınız, yanındaki metinle birlikte Ollama'nın sunucularına gönderilir. İşaretsiz bir model bu bilgisayarda çalışır. İşaret Model Merkezi'nde, ayarlarda, kenar çubuğunda ve sistem durumunda görünür. Ayrıca bkz. [üç gizlilik modu](help:privacy#levels).
+
+## Sansürsüz modeller {#uncensored}
+
+Model Merkezi'nin sonunda kapalı bir giriş vardır, **Sansürsüz modeller**: “Ret yapmayan modeller. Notlar ve modeller ayrı bir sayfada.” Hiçbir şey kendiliğinden açılmaz. **Sansürsüz** sayfasını açmak için girişe tıklayın (“Filtre yok. Sorumluluk sizde.”). Sayfada şu notlar bulunur:
+
+- **Bu nedir**: Bunlar, ret yanıtları başkaları tarafından kaldırılmış modellerdir. Hemen her şeye yanıt verirler; yanlış, zararlı veya yasa dışı şeylere de.
+- **Kim yaptı**: StarkLLM değil. StarkLLM yalnızca bu modellerin çalıştığı programdır. Yapan kişi her kartta yazar. Bu modelleri ne biz ne de asıl üretici denetler.
+- **Yasa**: Bu modeller, örneğin Ollama ve Hugging Face’te, açık bir lisansla herkese açık yayımlanır. Bu, her kullanımı yasal yapmaz. Yanıtlarla ne yapabileceğinize ülkenizin yasaları karar verir.
+- **Sizin sorumluluğunuz**: Ne sorduğunuza ve yanıtlarla ne yaptığınıza siz karar verirsiniz.
+- **Yalnızca yetişkinler için**: Bu modeller yetişkinler içindir. Çocukların bu bilgisayarı kullandığı evler için uygun değildir.
+- **Açık kalanlar**: StarkLLM’in göndermeden, ödemeden ve silmeden önce sorduğu sorular açık kalır. Model sizin bilgisayarınızda çalışır.
+
+Notların altında **Modeller**, bu bilgisayara uyan modelleri üreticisiyle ve bizim testimizle birlikte listeler. Ekran kartı olmayan veya 8 GB'tan az ekran belleği olan bir bilgisayarda sayfa şunu der: “Ekran kartı olmayan veya 8 GB'tan az ekran belleği olan bilgisayarlar için burada böyle bir model yok: denediğimiz küçük model, hayatı tehlikeye atabilecek yanıtlar verdi.”
+
+StarkLLM böyle bir modeli kendiliğinden asla seçmez ve önermez. Bu türden bir modelin yanında **sansürsüz** işareti bulunur. Birini kurmak için **Modeli Kur**'e basın. StarkLLM bir kez daha sorar (“Sansürsüz bir model kurulsun mu?”), “Sağlık, tıp veya araba kullanma soruları için uygun değildir: testimizde böyle bir model tehlikeli öneriler verdi.” uyarısını gösterir ve modeli ancak “Yetişkinim, bunu okudum ve bununla yaptığım her şeyden ben sorumluyum.” kutusunu işaretledikten sonra kurar. Sonrasında modeli kendiniz seçersiniz.
+
 ## Model Ayarları {#settings}
 
 **Ayarlar** > **Yanıtlar ve yapay zekâ modeli** bölümünü açın.
 
 Modeli **Yapay zekâ modeli** altında seçin; liste her modelin bu bilgisayara ne kadar uygun olduğunu gösterir.
 
+**Modeli mesajımın diline göre seç** anahtarı varsayılan olarak açıktır. Bu durumda StarkLLM, bu bilgisayardaki yapay zekâ modelleri arasından mesajınızın dilini en iyi yazanla yanıt verir. Yalnızca burada zaten bulunan modeller arasından seçer, hiçbir şey indirmez ve kendiniz seçtiğiniz bir model korunur. Modeliniz sohbetin dilinde çok hata yaptığında sohbetin üstündeki sade bir satır bunu söyler ve daha iyi bir model önerir.
+
 Diğer her şey, başta kapalı olan **Uzmanlar için** bölümündedir. **Yapay zekânın çalıştığı yer** altında seçin:
 
-- **Bu PC'de**: model bu bilgisayarda çalışır.
+- **Bu bilgisayarda**: model bu bilgisayarda çalışır.
 - **Çevrimiçi veya başka**: çevrimiçi bir hizmet veya aynı dili konuşan başka bir program. **Adres**, **Anahtar** ve **Model** bilgilerini girin veya **Hızlı Ön Ayarlar** arasından biriyle başlayın. Adres bu bilgisayarda değilse StarkLLM, sorularınızın ve bunlar için bulunan belge bölümlerinin o hizmete gönderileceği konusunda uyarır; bu seçenek etkinken sohbet de bunu gösterir. Çevrimiçi hizmetler, [gizlilik anahtarı](help:privacy#levels) Çevrimdışı veya Gizli konumdayken çalışmaz. Masaüstü uygulaması anahtarı bu bilgisayarın korumalı anahtar deposunda saklar ve bir daha göstermez; anahtar yedeklere dahil değildir. **Kaydet ve bu yapay zekâyı kullan** düğmesini seçene kadar hiçbir şey değişmez.
 
 Bunun altında yanıtlara ince ayar yapabilirsiniz:

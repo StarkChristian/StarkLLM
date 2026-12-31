@@ -24,7 +24,7 @@ function world() {
   let engineUnlocked = false;
   const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   const blob = Buffer.from('SLLMBKP-bytes');
-  const fetchImpl = async (url, opts = {}) => {            // the engine: refuses while it has no key
+  const fetchImpl = async (url, _opts = {}) => {            // the engine: refuses while it has no key
     if (!engineUnlocked) return json(423, { detail: { code: 'locked', message: 'locked' } });
     if (url.endsWith('/create')) return json(200, { id: 'b'.repeat(32), filename: 'x', report: {} });
     if (url.includes('/download/')) return new Response(blob);

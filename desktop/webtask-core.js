@@ -745,7 +745,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           // settings and the app's own dialog do), so the model is not left to ask for a yes: the task ends and says
           // where the user allows a tool. A scheduled run never uses a local tool and goes on as before.
           const ownPc = localTool || lookOnly ? '' : localTools.loopbackOrigin(url);
-          if (ownPc) return finishWith('error', `The address ${ownPc} of this PC is blocked and was not opened.`);
+          if (ownPc) return finishWith('error', `The address ${ownPc} of this computer is blocked and was not opened.`);
           const siteIs = await decideSite(hostOf(url));
           if (signal.stopped) return finishWith('stopped');
           if (signal.paused) break;
@@ -1402,4 +1402,4 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
 // browsers for a CAPTCHA, the normal page does not.
 const searchAddress = (query) => 'https://duckduckgo.com/?q=' + encodeURIComponent(query) + '&ia=web';
 
-module.exports = { cookieKind, cookieSetting, COOKIE_CHOICES, looksOf, ownChoice, SECRET_FIELD, runTask, TOOLS, toolsFor, isRisky, clickNeedsYes, isSecretField, isPersonalField, parseCall, PLAIN_TEXT_NOTE, buildMessages, webUrl, systemPrompt, siteKind, MAX_STEPS, MAX_STEPS_TERMINAL, isNotFoundPage, findingsOf: taskContext.findingsOf };
+module.exports = { cookieKind, cookieSetting, COOKIE_CHOICES, looksOf, ownChoice, SECRET_FIELD, runTask: require('./webtask-userstep').withUserSteps(runTask), TOOLS, toolsFor, isRisky, clickNeedsYes, isSecretField, isPersonalField, parseCall, PLAIN_TEXT_NOTE, buildMessages, webUrl, systemPrompt, siteKind, MAX_STEPS, MAX_STEPS_TERMINAL, isNotFoundPage, findingsOf: taskContext.findingsOf };

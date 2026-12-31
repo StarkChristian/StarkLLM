@@ -4,7 +4,7 @@ summary: Trovi chat, documenti e aree di lavoro con Cerca ovunque (Ctrl+K) e usi
 keywords: ricerca, cercare, trovare, ricerca globale, cerca ovunque, tavolozza dei comandi, Ctrl+K, trovare chat, trovare documento, tastiera, scorciatoie, tasti, tasti di scelta rapida
 ---
 
-StarkLLM può cercare contemporaneamente in tutte le Sue aree di lavoro, chat e documenti. La ricerca avviene su questo PC.
+StarkLLM può cercare contemporaneamente in tutte le Sue aree di lavoro, chat e documenti. La ricerca avviene su questo computer.
 
 ## Cerca ovunque {#search}
 
@@ -48,6 +48,7 @@ Nella casella dei messaggi:
 - `Enter`: invia il messaggio
 - `Shift+Enter` o `Ctrl+Enter`: va a capo
 - `Ctrl+Z`: annulla la digitazione
+- `Ctrl+Shift+Space`: apre **Parla**; se è già aperto, il focus torna al suo pulsante
 
 In **Cerca ovunque…**:
 

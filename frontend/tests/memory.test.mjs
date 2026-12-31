@@ -64,8 +64,12 @@ test('the app writes memory only from a click of the user', () => {
     if (urls.some((u) => !/\/settings$|\/card\//.test(u))) writers.push(path.relative(src, f).split(path.sep).join('/'));
   });
   walk(src);
-  // the card (one click each: keep, replace, not this)
-  assert.deepEqual(writers.sort(), ['components/MemoryCard.jsx', 'components/MemoryManager.jsx', 'components/RememberThis.jsx']);
+  // the card (one click each: keep, replace, not this); "Remember for the next form?" after a filled form is saved
+  assert.deepEqual(writers.sort(), ['components/FormRemember.jsx', 'components/MemoryCard.jsx', 'components/MemoryManager.jsx',
+    'components/RememberThis.jsx']);
+  const form = fs.readFileSync(path.join(src, 'components', 'FormRemember.jsx'), 'utf8');
+  assert.match(form, /onClick=\{remember\}/);    // the ticked lines are saved only by the user's button
+  assert.ok(!/useEffect\([^]*?fetch\(/.test(form), 'nothing is saved when the panel appears');
   const remember = fs.readFileSync(path.join(src, 'components', 'RememberThis.jsx'), 'utf8');
   assert.match(remember, /onSubmit=/);         // saved by the user's button, after the user saw (and could edit) the text
 });
@@ -144,4 +148,26 @@ test('the panel says what memory is at the top and shows where, why and how ofte
 test('a date of the Persian panel is Solar Hijri', async () => {
   const { formatDay } = await import('../src/i18n/locales.js');
   assert.match(formatDay('2026-12-20', 'fa', { dateStyle: 'medium' }), /\u06f1\u06f4\u06f0\u06f5/);   // 1405
+});
+
+test('"Remember this" in a workspace with memory off says so and offers to turn it on (design 5.1)', async () => {
+  const { rememberPlan } = await import('../src/utils/memory.js');
+  assert.deepEqual(rememberPlan({ memory: false, recall: false }), { off: true, turnOnFirst: false }, 'off stays off unless ticked');
+  assert.deepEqual(rememberPlan({ memory: false }, true), { off: true, turnOnFirst: true });
+  assert.deepEqual(rememberPlan({ memory: true }, true), { off: false, turnOnFirst: false }, 'nothing to turn on');
+  // a switch that could not be read is not taken for "off"
+  for (const unknown of [null, undefined, {}, { memory: 'no' }, 'off']) {
+    assert.deepEqual(rememberPlan(unknown, true), { off: false, turnOnFirst: false }, String(unknown));
+  }
+});
+
+test('"Remember this" keeps the workspace and chat of its message when another chat is opened meanwhile', () => {
+  const jsx = fs.readFileSync(path.join(src, 'components', 'RememberThis.jsx'), 'utf8').replace(/\r\n/g, '\n');
+  // the props are read once, when the window opens; every later use reads the pinned values
+  assert.match(jsx, /export default function RememberThis\(\{ msg, workspaceId: openIn, chatId: openChat,/);
+  assert.match(jsx, /const \[\{ workspaceId, chatId \}\] = useState\(\(\) => \(\{ workspaceId: openIn, chatId: openChat \}\)\);/);
+  assert.equal((jsx.match(/\bopenIn\b/g) || []).length, 2, 'openIn is read only to pin it');
+  assert.equal((jsx.match(/\bopenChat\b/g) || []).length, 2, 'openChat is read only to pin it');
+  // the switch is read for that workspace, and the effect names everything it uses
+  assert.match(jsx, /\}, \[workspaceId, settingsUrl, token\]\);/);
 });

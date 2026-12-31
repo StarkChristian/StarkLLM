@@ -202,7 +202,7 @@ export default function EncryptedBackupSettings({ token }) {
             {restoreInfo.recovery && (
               <div style={note(false)}>
                 <div>
-                  <strong>{t('New recovery key for this PC')}</strong>
+                  <strong>{t('New recovery key for this computer')}</strong>
                   <div style={{ fontFamily: 'monospace', wordBreak: 'break-all', margin: '8px 0' }}>{restoreInfo.recovery}</div>
                   {t('Write it down now. It is shown only once.')}
                   <div><button className="btn-secondary" style={{ marginTop: 8 }} onClick={() => window.location.reload()}>{t('I wrote it down, reload')}</button></div>
@@ -213,7 +213,7 @@ export default function EncryptedBackupSettings({ token }) {
         )}
         {undo && (
           <div className={styles.hint}>
-            {t('The data from before the restore is kept aside on this PC. When you have checked the restored data, delete it.')}{' '}
+            {t('The data from before the restore is kept aside on this computer. When you have checked the restored data, delete it.')}{' '}
             <button className="btn-secondary" disabled={busy === 'discard'} onClick={discard}>{t('Delete the old data')}</button>
           </div>
         )}

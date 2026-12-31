@@ -10,7 +10,7 @@ A memória de longo prazo guarda fatos curtos que o StarkLLM deve ter em mente e
 
 O StarkLLM só guarda o que você escolhe. Textos de documentos, páginas da web, e-mails ou ferramentas nunca viram memória sozinhos. Há três formas de adicionar uma memória:
 
-- **A partir de uma mensagem.** Abaixo de uma mensagem no chat, clique em **Lembrar isto**. Confira ou encurte o texto e depois clique em **Salvar na memória**. Se o texto vier de uma resposta, mantenha só o que você sabe que é verdade, porque as respostas podem repetir documentos ou páginas da web.
+- **A partir de uma mensagem.** Abaixo de uma mensagem no chat, clique em **Lembrar isto**. Confira ou encurte o texto e depois clique em **Salvar na memória**. Se o texto vier de uma resposta, mantenha só o que você sabe que é verdade, porque as respostas podem repetir documentos ou páginas da web. A memória guarda o espaço de trabalho e o chat dessa mensagem, mesmo que você abra outro chat antes de clicar em **Salvar na memória**. Se a memória estiver desligada neste espaço de trabalho, a janela diz “A memória está desligada neste espaço de trabalho: nenhuma resposta usa este fato até você ligá-la.” Marque **Ligar também a memória neste espaço de trabalho** para usar o fato na hora. Se o texto parecer uma senha, um PIN, um código, um número de cartão ou um número de conta bancária (IBAN), o StarkLLM pergunta antes “Salvar isto na memória?”: **Não salvar** ou **Salvar mesmo assim**.
 - **Digitando.** Abra a memória, digite um fato na caixa (por exemplo “Prefiro Python a JavaScript”) e clique em **Adicionar**.
 - **A partir de uma sugestão.** O StarkLLM pode sugerir fatos com base nas suas próprias mensagens. Eles aparecem em **Sugestões** e só são usados depois que você clica em **Aceitar**. Clique em **Dispensar** para descartar uma sugestão, ou no lápis para editá-la antes.
 
@@ -41,12 +41,21 @@ Quando uma resposta usou uma memória, aparece uma linha **Memória** abaixo del
 
 Uma frase no topo explica o que é a memória. As memórias fixadas vêm primeiro, depois as outras. Abaixo de cada memória você vê por que ela está ali (por exemplo “Você escolheu “Lembrar isto” em uma resposta em ...”), quantas respostas a usaram e quando foi a última vez. **Abrir o chat** leva você ao chat de onde ela veio.
 
+### O que o StarkLLM sabe sobre você {#about-you}
+
+A janela da memória se chama **O que o StarkLLM sabe sobre você**. Além das suas memórias, ela mostra, em **Usado em todos os seus espaços de trabalho**, o que o StarkLLM usa sobre você em cada espaço de trabalho:
+
+- **Sobre você e como responder**: o **Idioma das respostas**, como você quer ser chamado (**Como me chamar**) e o texto curto sobre você.
+- **Seus dados para cartas**: os dados que vão para as suas cartas, por exemplo o seu endereço.
+
+O que não foi informado aparece como “Não informado”. Nada é alterado aqui: clique em **Alterar nas configurações** ao lado de um bloco para alterá-lo onde ele fica. Seus documentos e chats não ficam guardados nesta página, e os lembretes de prazos leem as suas cartas, nunca esta página.
+
 ## Ativar ou desativar a memória {#memory-switches}
 
 Cada espaço de trabalho tem dois interruptores. Eles ficam no topo da memória e em **Configurações > Instruções para este espaço de trabalho**. Valem só para você, também em um espaço de trabalho compartilhado.
 
-- **Usar memória** (ativada, a menos que você a desative): suas memórias salvas acompanham as suas perguntas. Quando está desativada, nenhuma delas é usada, a partir da próxima pergunta. A lista continua lá, e você pode ativá-la de novo.
-- **Consultar chats anteriores** (desativada, a menos que você a ative): veja abaixo.
+- **Usar memória**: suas memórias salvas acompanham as suas perguntas. Num espaço de trabalho novo ela fica **desativada** até você ativar; um espaço que já existia continua com ela ativada onde você nunca escolheu. A sua escolha sempre vale. Quando está desativada, nenhuma memória é usada a partir da próxima pergunta, e o StarkLLM não faz sugestões nem mostra o cartão no fim do chat nesse espaço. A lista continua lá, e a memória diz: “A memória está desligada neste espaço de trabalho. Os fatos abaixo ficam guardados, mas nenhuma resposta os usa até você ligá-la.”
+- **Consultar chats anteriores** (desativada, a menos que você a ative): veja abaixo. Ativar só este ajuste não ativa **Usar memória**.
 
 ## Consultar chats anteriores {#earlier-chats}
 
@@ -68,4 +77,4 @@ Clique no globo de uma memória para usá-la em **todos os meus espaços de trab
 
 Quando uma memória não é usada em uma resposta há meio ano, ela mostra **Ainda é verdade?** com **Sim, ainda é verdade**, **Alterar** e **Excluir**. Nada é excluído sozinho.
 
-> **Observação:** A memória fica armazenada neste PC. Quando a proteção está ativada, o texto das suas memórias é armazenado criptografado. Veja [Conta e proteção](help:account-protection#protection).
+> **Observação:** A memória fica armazenada neste computador. Quando a proteção está ativada, o texto das suas memórias é armazenado criptografado. Veja [Conta e proteção](help:account-protection#protection).

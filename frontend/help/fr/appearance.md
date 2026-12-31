@@ -4,7 +4,7 @@ summary: Changez le thème de couleurs et la taille du texte, affichez ou masque
 keywords: thème, thèmes, couleur, couleurs, mode sombre, mode clair, contraste élevé, taille de police, taille du texte, Lucy, langue, langue de l'interface, traduction, calendrier, hégire solaire, date persane, hégire, grégorien, droite à gauche
 ---
 
-Vous pouvez changer l'apparence de StarkLLM et la langue qu'il parle. Vos choix sont conservés sur ce PC.
+Vous pouvez changer l'apparence de StarkLLM et la langue qu'il parle. Vos choix sont conservés sur cet ordinateur.
 
 ## Thèmes et taille du texte {#themes}
 
@@ -23,7 +23,7 @@ Une nouvelle installation démarre avec le thème **Gribouillis de nuit**.
 
 Ouvrez **Paramètres** > **Apparence et langue** > **Langues**. Il s'agit ici de l'application elle-même ; les langues de vos courriers sur papier se trouvent sous [Lecture des photos et des scans](help:letters-in#ocr).
 
-Choisissez votre langue dans la liste. Les langues sont classées selon le nombre de personnes qui les parlent, la plus parlée en premier. Chaque ligne affiche le nom de la langue dans cette langue et son nom dans votre langue actuelle. La page se recharge lorsque vous la changez. Le portugais est nouveau dans la version 2.9.0.
+Choisissez votre langue dans la liste. Les langues sont classées selon le nombre de personnes qui les parlent, la plus parlée en premier. Chaque ligne affiche le nom de la langue dans cette langue et son nom dans votre langue actuelle. La page se recharge lorsque vous la changez. Le portugais est nouveau dans la version 2.9.0. Le russe, le hindi et l'indonésien sont nouveaux dans la version 2.10.
 
 Si vous ne choisissez jamais de langue, StarkLLM utilise la langue de Windows lorsqu'il en a une traduction, et l'anglais sinon. L'arabe et le persan s'affichent de droite à gauche.
 

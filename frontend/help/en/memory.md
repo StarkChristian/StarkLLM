@@ -10,7 +10,7 @@ Long-term memory holds short facts that StarkLLM should keep in mind in later ch
 
 StarkLLM only keeps what you choose. Text from documents, web pages, mail or tools never becomes memory on its own. There are three ways to add a memory:
 
-- **From a message.** Under a message in the chat, press **Remember this**. Check or shorten the text, then press **Save to memory**. If the text comes from an answer, keep only what you know is true, because answers can repeat documents or web pages.
+- **From a message.** Under a message in the chat, press **Remember this**. Check or shorten the text, then press **Save to memory**. If the text comes from an answer, keep only what you know is true, because answers can repeat documents or web pages. The memory keeps the workspace and the chat of that message, even if you open another chat before you press **Save to memory**. If memory is off in this workspace, the window says “Memory is off in this workspace: no answer uses this fact until you turn it on.” Tick **Also turn on memory in this workspace** to use the fact at once. If the text looks like a password, a PIN, a code, a card number or a bank account number (IBAN), StarkLLM first asks “Save this in memory?”: **Do not save** or **Save anyway**.
 - **By typing it.** Open the memory, type a fact into the box (for example "I prefer Python over JavaScript") and press **Add**.
 - **From a suggestion.** StarkLLM may suggest facts from your own messages. They are listed under **Suggestions** and are not used until you press **Accept**. Press **Dismiss** to throw a suggestion away, or the pencil to edit it first.
 
@@ -41,12 +41,21 @@ When an answer used a memory, a **Memory** line appears under it. Point at it to
 
 A sentence at the top says what memory is. Pinned memories come first, then the others. Under each memory you see why it is there (for example "You chose “Remember this” on an answer in ..."), how many answers used it and when the last one did. **Open the chat** takes you to the chat it came from.
 
+### What StarkLLM knows about you {#about-you}
+
+The memory window is called **What StarkLLM knows about you**. Besides your memories, it shows under **Used in all your workspaces** what StarkLLM uses about you in every workspace:
+
+- **About you and how to answer**: the **Answer language**, how you want to be addressed (**Call me**) and the short text about you.
+- **Your details for letters**: the details that go into your letters, for example your address.
+
+What is not given shows “Not set”. Nothing is changed here: press **Change in Settings** next to a block to change it where it belongs. Your documents and chats are not kept on this page, and deadline reminders read your letters, never this page.
+
 ## Switch memory on or off {#memory-switches}
 
 Each workspace has two switches. You find them at the top of the memory and in **Settings > Instructions for this workspace**. They apply to you only, also in a shared workspace.
 
-- **Use memory** (on unless you turn it off): your saved memories go with your questions. When it is off, none of them is used, from the next question on. The list stays, and you can turn it on again.
-- **Look into earlier chats** (off unless you turn it on): see below.
+- **Use memory**: your saved memories go with your questions. In a new workspace it is **off** until you turn it on; a workspace that existed before keeps it on where you never chose. Your own choice always wins. When it is off, none of the memories is used, from the next question on, and StarkLLM makes no suggestions and shows no end-of-chat card in that workspace. The list stays, and the memory says: “Memory is off in this workspace. The facts below are kept, but no answer uses them until you turn it on.”
+- **Look into earlier chats** (off unless you turn it on): see below. Turning on only this switch does not turn on **Use memory**.
 
 ## Look into earlier chats {#earlier-chats}
 
@@ -68,4 +77,4 @@ Press the globe on a memory to use it in **all my workspaces**, for example your
 
 When a memory has not been used in an answer for half a year, the memory shows **Still true?** with **Yes, still true**, **Change it** and **Delete**. Nothing is ever deleted by itself.
 
-> **Note:** Memory is stored on this PC. When protection is on, the text of your memories is stored encrypted. See [Account and protection](help:account-protection#protection).
+> **Note:** Memory is stored on this computer. When protection is on, the text of your memories is stored encrypted. See [Account and protection](help:account-protection#protection).

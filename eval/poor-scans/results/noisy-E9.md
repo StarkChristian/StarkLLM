@@ -64,3 +64,39 @@ fact.
   tells them apart from right ones. One can be caught: a Persian deadline 1405/11/06 read as 1305/21/06. A date that
   begins with its year has its month in the middle; of the 511 such dates read in the bank, this is the only one with a
   middle number above 12 (own small change, `feat/ocr-date-month`).
+
+## Measured again on main of 30 Dec 2026 (31 Dec 2026)
+
+Main has changed since 26 Dec: the contrast step (`ocr_contrast.py`) now reads both grey receipts on a white lid, and
+`_text_of_frame` tries its gentle second reading first. The second look comes after it, and only if the page is still
+not read and the picture is grainy. Same engine image (Tesseract 5.5.0), one container under the lock, `--network
+none`; before and after in the same run: `measure.py --only` with `--second-look off` (as main) and `on`.
+
+Every grainy picture of the bank was measured, by the app's own test (`ocr_second_look.grainy`): 62 of the 694
+(20 `noise_hard`, 20 `upside_hard`, 20 `noise_mild`, 2 receipt controls). No other picture can change.
+
+| 62 grainy pictures | before (main) | after |
+|---|---|---|
+| read by Tesseract (not sent to the picture model) | 20 | **55** |
+| facts right, in pages the app keeps (of 356) | 104 | **281** |
+| right facts lost | | **0** |
+| plausible but wrong values | 0 | 4 (all 4 marked as hard to read) |
+| very grainy (`noise_hard`), facts right of 116 | 0 | **91** |
+| upside down in poor light (`upside_hard`), of 116 | 0 | **81** |
+| grainy, mild (`noise_mild`), of 116 | 97 | 102 |
+| receipt controls, of 8 | 7 | 7 |
+
+The 20 pages main already reads give exactly the same text. By language (facts right, before -> after): de 12 -> 36
+of 36, en 12 -> 36, fr 12 -> 36, es 12 -> 35, tr 12 -> 34, it 16 -> 38 of 40, ja 10 -> 19 of 30, ar 5 -> 17 of 36,
+fa 2 -> 14 of 36, zh 11 -> 16 of 34.
+
+The four plausible-but-wrong values are the same four as on 26 Dec (Italian IBAN, Arabic deadline, Persian amount and
+phone), and each is in the list of numbers the app names as hard to read under the answer. Still sent to the picture
+model: 7 pictures (Chinese or Japanese photos, one Arabic and one Persian very grainy page).
+
+**Time.** On the pages it reads, the second look adds a median of 10 s (at most 44 s); on the 7 pages it tries and
+still cannot read, a median of 28 s before the picture model is asked. Pages read at once take the same time as
+before. The slowest pictures (up to 4.5 minutes in this run, two readers sharing two cores) are as slow with the second
+look off: Tesseract's first reading of a very grainy page is the slow part.
+
+Every fact: `scored-E9-20261231-before.json` and `-after.json`.

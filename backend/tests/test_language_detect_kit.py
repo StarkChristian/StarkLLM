@@ -65,6 +65,9 @@ def test_shared_words_say_nothing_between_two_languages():
     assert apart("de la en", "Spanish", "French") == (0, 0)
     own, its = apart("Cambia la fecha", "Spanish", "Dutch")
     assert own >= 2 and its == 0
+    # "adres" is Turkish, Dutch and Polish: in a Turkish message it may not speak for the other two
+    assert apart("yeni adres", "Turkish", "Dutch") == (1, 0)
+    assert apart("yeni adres", "Turkish", "Polish") == (1, 0)
 
 
 def _texts(code):

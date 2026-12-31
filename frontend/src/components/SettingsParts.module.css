@@ -41,7 +41,7 @@
 
 .select, .input {
   min-height: 38px; max-width: 100%; padding: 6px 12px; text-overflow: ellipsis;
-  border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-tertiary); color: var(--text-primary);
+  border: 1px solid var(--field-edge); border-radius: var(--radius-md); background: var(--bg-tertiary); color: var(--text-primary);
   font: inherit; font-size: var(--text-sm);
 }
 .select { min-width: 190px; }

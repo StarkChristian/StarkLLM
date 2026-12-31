@@ -249,10 +249,11 @@ class RAGService :
             return secure_client ()
         return self .chroma_client
 
-    def get_or_create_collection (self ,workspace_id :int ,user_id :int ):
-        # a shared workspace has one index, named after its owner, for all its members (services/household.py)
+    def get_or_create_collection (self ,workspace_id :int ,user_id :int ,db =None ):
+        # a shared workspace has one index, named after its owner, for all its members (services/household.py);
+        # db: the session the caller already holds, so no second connection is taken from the pool
         from app .services .household import storage_owner
-        user_id =storage_owner (workspace_id ,user_id )
+        user_id =storage_owner (workspace_id ,user_id ,db )
         name =f"user_{user_id }_workspace_{workspace_id }"
         return self ._open_or_create (name )
 
@@ -1256,7 +1257,9 @@ class RAGService :
             return None
 
         def chat (m ,messages ,options ):
-            response =llm_service .generate_chat (m ,messages ,stream =False ,options =options )
+            from app.services import model_window
+            with model_window.request_kind("bridge"):  # counted apart from the answers (eval/long-chat)
+                response =llm_service .generate_chat (m ,messages ,stream =False ,options =options )
             return (response .get ("message")or {}).get ("content")or ""
 
         return query_bridge .translate (query_text ,target ,model ,chat )

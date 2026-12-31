@@ -1,10 +1,10 @@
 ---
 title: Konto und Schutz
-summary: Ändern Sie Ihr Passwort und verschließen Sie Ihre Dokumente und Chats auf diesem PC mit dem Schutz, einem Wiederherstellungsschlüssel und einer optionalen Passphrase.
+summary: Ändern Sie Ihr Passwort und verschließen Sie Ihre Dokumente und Chats auf diesem Computer mit dem Schutz, einem Wiederherstellungsschlüssel und einer optionalen Passphrase.
 keywords: Konto, Passwort, Passwort ändern, Benutzername, Schutz, Verschlüsselung, verschlüsseln, sperren, entsperren, Wiederherstellungsschlüssel, Passphrase, BitLocker, Sicherheit, Laptop verloren
 ---
 
-Mit Ihrem Konto melden Sie sich bei StarkLLM an. Der **Schutz** verschließt Ihre Dokumente und den Text, den StarkLLM darüber speichert, sodass jemand, der die Dateien von diesem PC kopiert, nur unlesbaren Datensalat sieht.
+Mit Ihrem Konto melden Sie sich bei StarkLLM an. Der **Schutz** verschließt Ihre Dokumente und den Text, den StarkLLM darüber speichert, sodass jemand, der die Dateien von diesem Computer kopiert, nur unlesbaren Datensalat sieht.
 
 ## Ihr Konto {#account}
 
@@ -20,7 +20,7 @@ Mit Ihrem Konto melden Sie sich bei StarkLLM an. Der **Schutz** verschließt Ihr
 ### Schutz einschalten
 
 1. Klicken Sie auf **Schutz einschalten**.
-2. StarkLLM zeigt einmalig **Ihr Wiederherstellungsschlüssel**. Schreiben Sie ihn auf oder kopieren Sie ihn, und bewahren Sie ihn getrennt von diesem PC auf. Er ist der einzige Weg zurück, wenn Sie Windows neu installieren oder auf einen neuen PC umziehen.
+2. StarkLLM zeigt einmalig **Ihr Wiederherstellungsschlüssel**. Schreiben Sie ihn auf oder kopieren Sie ihn, und bewahren Sie ihn getrennt von diesem Computer auf. Er ist der einzige Weg zurück, wenn Sie Windows neu installieren oder auf einen neuen Computer umziehen.
 3. Setzen Sie das Häkchen bei **Ich habe den Wiederherstellungsschlüssel aufgeschrieben und bewahre ihn sicher auf.** und klicken Sie auf **Weiter**.
 4. Unter **Prüfung vor dem Einschalten** nennt StarkLLM, wie viele Dokumente und Texte verschlossen werden. Klicken Sie auf **Jetzt alles verschließen**.
 5. Lassen Sie StarkLLM geöffnet, solange es arbeitet. Bricht es ab, starten Sie es neu: Es geht nichts verloren, und Sie können fortfahren.
@@ -37,8 +37,22 @@ Der Abschnitt **Was das für Sie bedeutet** zeigt, was geschützt ist und was ni
 
 ### StarkLLM entsperren
 
-Zeigt **Schutz** den Zustand **Gesperrt**, klicken Sie auf **Mit dem Windows-Schlüsselspeicher entsperren**. Haben Sie eine Passphrase beim Start festgelegt, geben Sie sie ein und klicken Sie auf **Mit Passphrase entsperren**. Auf einem neuen PC oder in einem neuen Windows-Konto geben Sie Ihren Wiederherstellungsschlüssel ein und klicken auf **Mit Wiederherstellungsschlüssel entsperren**.
+Zeigt **Schutz** den Zustand **Gesperrt**, klicken Sie auf **Mit dem Windows-Schlüsselspeicher entsperren**. Haben Sie eine Passphrase beim Start festgelegt, geben Sie sie ein und klicken Sie auf **Mit Passphrase entsperren**. Auf einem neuen Computer oder in einem neuen Windows-Konto geben Sie Ihren Wiederherstellungsschlüssel ein und klicken auf **Mit Wiederherstellungsschlüssel entsperren**.
 
 > **Hinweis:** Ohne den Wiederherstellungsschlüssel und ohne Ihr Windows-Konto kann niemand die geschützten Dokumente öffnen.
 
 **Schutz ausschalten** schreibt Ihre Dokumente und Chats wieder als gewöhnliche Dateien und gewöhnlichen Text zurück.
+
+## StarkLLM mit Windows Hello sperren {#app-lock}
+
+In der Desktop-App können Sie StarkLLM selbst sperren, damit Ihre Chats und Dokumente verborgen bleiben, wenn jemand anderes an Ihrem Computer sitzt. Standardmäßig ist das aus.
+
+1. Öffnen Sie **Einstellungen** > **Schutz und Sicherung** > **Schutz**.
+2. Schalten Sie **StarkLLM mit Windows Hello sperren** ein. Windows Hello öffnet sich und bittet um Bestätigung. Auch zum Ausschalten ist eine Bestätigung nötig.
+3. Wählen Sie unter **Wieder sperren nach** **1 Minute**, **5 Minuten**, **15 Minuten** oder **1 Stunde**.
+
+StarkLLM fragt beim Start und nachdem Sie weg waren nach Windows Hello: wenn Sie den Computer die gewählte Zeit nicht benutzt haben oder das Fenster minimiert oder geschlossen war. Wird der Computer gesperrt oder geht in den Ruhezustand, sperrt StarkLLM sofort. Bis Sie bestätigen, bleibt StarkLLM gesperrt; die Schaltfläche auf der Sperrseite fragt erneut.
+
+Solange StarkLLM gesperrt ist, deckt eine Seite mit dem Titel „StarkLLM ist gesperrt“ das ganze Fenster ab: „Ihre Chats und Dokumente bleiben verborgen, bis Sie entsperren.“ Mit **Mit Windows Hello entsperren** geht es weiter. Die App läuft unter der Seite weiter, und nichts von dem, was Sie getippt haben, geht verloren. Ihr gekoppeltes Telefon kann StarkLLM in dieser Zeit nicht benutzen: Es meldet, dass StarkLLM auf dem Computer gesperrt ist und dass Sie es dort entsperren, und es behält eine wartende Frage.
+
+StarkLLM speichert nie Ihre PIN, Ihr Passwort oder Ihren Fingerabdruck; Windows Hello fragt. Ist Windows Hello auf diesem Computer nicht eingerichtet, sagt die Einstellung, wie das geht, und bleibt aus. Diese Sperre verbirgt StarkLLM und hält Ihr Telefon aus; sie verschlüsselt nichts. Das Verschlüsseln Ihrer Daten ist der **Schutz**, der oben beschrieben ist.

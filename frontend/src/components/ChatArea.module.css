@@ -89,6 +89,9 @@
   animation: fadeIn 0.25s ease-out;
 }
 
+/* Persian and Arabic: the monospace font has no Arabic letters, the browser would fall back to a thin one */
+:global([dir="rtl"]) .speedBadge { font-family: inherit; }
+
 .speedZap {
   color: #f59e0b;
 }
@@ -183,20 +186,21 @@
   position: static;
   margin-top: 8px;
   gap: 2px;
-  opacity: 0.6;
+  opacity: 1;
   transform: none;
+  --action-ink: var(--text-muted); /* quiet, still 3:1 on the pattern (a lower opacity was not) */
 }
 .messageWrapper:not(.user):not(.system):hover .messageActions,
-.messageWrapper:not(.user):not(.system) .messageActions:focus-within { opacity: 1; }
+.messageWrapper:not(.user):not(.system) .messageActions:focus-within { --action-ink: var(--text-secondary); }
 @media (hover: none) {
   .messageActions, .messageWrapper:not(.user):not(.system) .messageActions { opacity: 1; transform: none; }
 }
 .messageWrapper:not(.user):not(.system) .actionBtn {
-  background: transparent;
+  background: var(--action-bg, transparent);  /* Matrix: the ground of the page, its letters were bright behind the icons */
   border-color: transparent;
   border-radius: 8px;
 }
-.messageWrapper:not(.user):not(.system) .actionBtn:hover { background: var(--bg-hover); }
+.messageWrapper:not(.user):not(.system) .actionBtn:hover { background: linear-gradient(var(--bg-hover), var(--bg-hover)), var(--action-bg, transparent); }
 
 .actionBtn {
   background: var(--bg-secondary);
@@ -207,7 +211,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-secondary);
+  color: var(--action-ink, var(--text-secondary));
   cursor: pointer;
   transition: var(--transition-fast);
 }
@@ -624,7 +628,7 @@ button.sourceGroup:focus-visible {
 }
 
 .exportBtn:hover {
-  background: var(--bg-hover);
+  background: var(--bg-tertiary); /* solid: the buttons float over the code and the pattern */
   color: var(--text-primary);
   border-color: var(--accent-color);
   transform: translateY(-2px);
@@ -723,6 +727,8 @@ button.sourceGroup:focus-visible {
   background: var(--bg-secondary, #1e1e2e); border: 1px solid var(--border-color, rgba(127,127,127,0.3)); border-radius: 8px; padding: 4px;
   box-shadow: 0 6px 18px rgba(0,0,0,0.25);
 }
+/* too little room above the button inside the chat (utils/menuPlace.js): the menu opens downwards */
+.answerMenuDown { bottom: auto; top: 100%; }
 .answerExportMenu button {
   background: none; border: none; color: var(--text-primary, inherit); text-align: start; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.9em;
 }

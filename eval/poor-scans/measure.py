@@ -28,6 +28,9 @@ def main():
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--langs", default="")
     ap.add_argument("--workdir", required=True, help="scratch folder (the app writes data/ below it)")
+    ap.add_argument("--stretch", default="app", choices=["app", "cut1"],
+                    help="contrast step: the app's own (default); cut1 = the 1%% cut only, no second reading with the "
+                         "gentle stretch (main before 30 Dec 2026)")
     ap.add_argument("--only", default="", help="file with one picture name per line: measure only these")
     ap.add_argument("--second-look", default="on", choices=["on", "off"],
                     help="off = no second look at a page that could not be read (as before 26 Dec 2026, E9 and E10)")
@@ -40,6 +43,9 @@ def main():
     sys.path.insert(0, BACKEND)
     from app.services import document_health, garbled_ocr
     from app.services import ocr_service as O
+    from app.services import ocr_contrast
+    if args.stretch == "cut1":
+        ocr_contrast.cut_on_paper = lambda img: False
     only = {l.strip() for l in open(args.only, encoding="ascii") if l.strip()} if args.only else None
 
     svc = O.OcrService()
@@ -50,9 +56,11 @@ def main():
     seen = {}
     real_read = svc.read_image
 
-    def read_image(img):
-        seen["result"] = real_read(img)
-        return seen["result"]
+    def read_image(img, gentle=False):
+        r = real_read(img, gentle)
+        seen.setdefault("results", []).append(r)
+        seen["gentle"] = seen.get("gentle") or gentle
+        return r
 
     def describe(img, prompt):
         seen["vision"] = True
@@ -73,10 +81,11 @@ def main():
                 continue
             seen.clear()
             t = time.time()
-            outcome, err, page = "accepted", "", None
+            outcome, err, page, page_text = "accepted", "", None, None
             try:
                 frame = next(iter(svc.frames(os.path.join(args.pics, entry["file"]))))
                 page = svc._text_of_frame(frame, 0, entry["file"])
+                page_text = page.text if page is not None and page.method == "ocr" else None
                 if seen.get("vision"):
                     outcome = "vision"
                 elif page is None:
@@ -85,15 +94,18 @@ def main():
                 outcome, err = "unread", str(e)[:120]
             except Exception as e:  # noqa: BLE001 - a failing picture is a result too
                 outcome, err = "error", repr(e)[:200]
-            r = seen.get("result")
-            # a page read at the second look (ocr_second_look.py): its text, not the first reading's
-            again = page is not None and page.method == "ocr" and r is not None and page.text != r.text
-            text = page.text if again else (r.text if r else "")
+            results = seen.get("results") or [None]
+            # the reading the app kept: the one whose text became the page, else the first
+            r = next((x for x in results if page_text is not None and x is not None and x.text == page_text), results[0])
+            # a page read at the second look (ocr_second_look.py) is none of them: its own text
+            again = page_text is not None and (r is None or r.text != page_text)
+            text = page_text if again else (r.text if r else "")
             row = {"file": entry["file"], "outcome": outcome, "error": err, "text": text, "second_look": again,
                    "unsure": list(page.unsure) if page is not None and page.method == "ocr" else [],
                    "confidence": page.confidence if again else (r.confidence if r else None), "rotated": r.rotated if r else None,
                    "script": r.script if r else None, "languages": (r.languages or st["languages"]) if r else None,
                    "readable": r.readable if r else False, "little_text": len(text.strip()) < document_health.LITTLE_TEXT_CHARS,
+                   "gentle": bool(seen.get("gentle")),
                    "seconds": round(time.time() - t, 1)}
             out.write(json.dumps(row, ensure_ascii=True) + "\n")
             out.flush()

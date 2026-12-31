@@ -10,7 +10,7 @@ Das Langzeitgedächtnis enthält kurze Fakten, die StarkLLM in späteren Chats b
 
 StarkLLM behält nur, was Sie auswählen. Text aus Dokumenten, Webseiten, E-Mails oder Werkzeugen wird nie von selbst zu einem Gedächtniseintrag. Es gibt drei Wege, einen Eintrag hinzuzufügen:
 
-- **Aus einer Nachricht.** Drücken Sie im Chat unter einer Nachricht auf **Merken**. Prüfen oder kürzen Sie den Text und drücken Sie dann auf **Im Gedächtnis speichern**. Stammt der Text aus einer Antwort, behalten Sie nur, wovon Sie wissen, dass es stimmt, denn Antworten können Dokumente oder Webseiten wiedergeben.
+- **Aus einer Nachricht.** Drücken Sie im Chat unter einer Nachricht auf **Merken**. Prüfen oder kürzen Sie den Text und drücken Sie dann auf **Im Gedächtnis speichern**. Stammt der Text aus einer Antwort, behalten Sie nur, wovon Sie wissen, dass es stimmt, denn Antworten können Dokumente oder Webseiten wiedergeben. Der Eintrag gehört zum Arbeitsbereich und zum Chat dieser Nachricht, auch wenn Sie einen anderen Chat öffnen, bevor Sie auf **Im Gedächtnis speichern** drücken. Ist das Gedächtnis in diesem Arbeitsbereich aus, sagt das Fenster: „Das Gedächtnis ist in diesem Arbeitsbereich aus: Keine Antwort nutzt diesen Fakt, bis Sie es einschalten.“ Setzen Sie das Häkchen bei **Gedächtnis in diesem Arbeitsbereich auch einschalten**, um den Fakt sofort zu nutzen. Sieht der Text nach einem Passwort, einer PIN, einem Code, einer Kartennummer oder einer Kontonummer (IBAN) aus, fragt StarkLLM zuerst „Im Gedächtnis speichern?“: **Nicht speichern** oder **Trotzdem speichern**.
 - **Durch Eintippen.** Öffnen Sie das Gedächtnis, tippen Sie einen Fakt in das Feld (zum Beispiel „Ich bevorzuge Python gegenüber JavaScript“) und drücken Sie auf **Hinzufügen**.
 - **Aus einem Vorschlag.** StarkLLM schlägt möglicherweise Fakten aus Ihren eigenen Nachrichten vor. Sie stehen unter **Vorschläge** und werden erst verwendet, wenn Sie auf **Annehmen** drücken. Drücken Sie auf **Schließen**, um einen Vorschlag zu verwerfen, oder auf den Stift, um ihn vorher zu bearbeiten.
 
@@ -41,12 +41,21 @@ Hat eine Antwort einen Gedächtniseintrag verwendet, erscheint darunter eine Zei
 
 Ein Satz oben sagt, was das Gedächtnis ist. Angeheftete Einträge stehen zuerst, dann die anderen. Unter jedem Eintrag sehen Sie, warum er da ist (zum Beispiel „Sie haben „Merken“ an einer Antwort in ... gewählt.“), wie viele Antworten ihn verwendet haben und wann zuletzt. **Chat öffnen** bringt Sie zu dem Chat, aus dem er stammt.
 
+### Was StarkLLM über Sie weiß {#about-you}
+
+Das Fenster des Gedächtnisses heißt **Was StarkLLM über Sie weiß**. Neben Ihren Einträgen zeigt es unter **In allen Ihren Arbeitsbereichen verwendet**, was StarkLLM in jedem Arbeitsbereich über Sie nutzt:
+
+- **Über Sie und wie geantwortet wird**: die **Antwortsprache**, wie Sie angesprochen werden möchten (**So möchte ich angesprochen werden**) und der kurze Text über Sie.
+- **Ihre Angaben für Briefe**: die Angaben, die in Ihre Briefe kommen, zum Beispiel Ihre Anschrift.
+
+Was nicht angegeben ist, zeigt „Nicht angegeben“. Hier wird nichts geändert: Drücken Sie neben einem Block auf **In den Einstellungen ändern**, um es dort zu ändern, wo es hingehört. Ihre Dokumente und Chats werden auf dieser Seite nicht gespeichert, und Erinnerungen an Fristen lesen Ihre Briefe, nie diese Seite.
+
 ## Gedächtnis ein- oder ausschalten {#memory-switches}
 
 Jeder Arbeitsbereich hat zwei Schalter. Sie finden sie oben im Gedächtnis und unter **Einstellungen > Anweisungen für diesen Arbeitsbereich**. Sie gelten nur für Sie, auch in einem geteilten Arbeitsbereich.
 
-- **Gedächtnis verwenden** (eingeschaltet, solange Sie es nicht ausschalten): Ihre gespeicherten Einträge gehen mit Ihren Fragen mit. Ist es aus, wird ab der nächsten Frage keiner verwendet. Die Liste bleibt, und Sie können es wieder einschalten.
-- **In früheren Chats nachsehen** (ausgeschaltet, solange Sie es nicht einschalten): siehe unten.
+- **Gedächtnis verwenden**: Ihre gespeicherten Einträge gehen mit Ihren Fragen mit. In einem neuen Arbeitsbereich ist es **aus**, bis Sie es einschalten; ein Arbeitsbereich, den es schon gab, behält es an, wo Sie nie gewählt haben. Ihre eigene Wahl gilt immer. Ist es aus, wird ab der nächsten Frage kein Eintrag verwendet, und StarkLLM macht in diesem Arbeitsbereich keine Vorschläge und zeigt keine Karte am Chat-Ende. Die Liste bleibt, und das Gedächtnis sagt: „Das Gedächtnis ist in diesem Arbeitsbereich aus. Die Fakten unten bleiben gespeichert, aber keine Antwort nutzt sie, bis Sie es einschalten.“
+- **In früheren Chats nachsehen** (ausgeschaltet, solange Sie es nicht einschalten): siehe unten. Wenn Sie nur diesen Schalter einschalten, ist **Gedächtnis verwenden** dadurch nicht an.
 
 ## In früheren Chats nachsehen {#earlier-chats}
 
@@ -68,4 +77,4 @@ Mit der Weltkugel an einem Eintrag verwenden Sie ihn in **allen meinen Arbeitsbe
 
 Wurde ein Eintrag ein halbes Jahr in keiner Antwort verwendet, zeigt er **Stimmt das noch?** mit **Ja, stimmt noch**, **Ändern** und **Löschen**. Nichts wird von selbst gelöscht.
 
-> **Hinweis:** Das Gedächtnis wird auf diesem PC gespeichert. Ist der Schutz eingeschaltet, wird der Text Ihrer Einträge verschlüsselt gespeichert. Siehe [Konto und Schutz](help:account-protection#protection).
+> **Hinweis:** Das Gedächtnis wird auf diesem Computer gespeichert. Ist der Schutz eingeschaltet, wird der Text Ihrer Einträge verschlüsselt gespeichert. Siehe [Konto und Schutz](help:account-protection#protection).
