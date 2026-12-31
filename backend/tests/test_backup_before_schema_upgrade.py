@@ -178,3 +178,55 @@ def test_no_change_when_the_copy_cannot_be_made(tmp_path):
     blocked.write_text("a file where the folder should be")
     with pytest.raises(U.BackupFailed):
         U.backup_if_older(str(db), str(blocked), "2.10.0", ["users", "chats"], [], [])
+
+
+def _left_in_a_write(folder: Path) -> Path:
+    """A database as a crash or a power cut in the middle of a write leaves it: the half-written file and its -journal,
+    with which SQLite puts it back as it was before that write."""
+    work, db = folder / "work", folder / "data" / "starkllm.db"
+    work.mkdir()
+    db.parent.mkdir()
+    con = sqlite3.connect(work / "x.db", isolation_level=None)
+    con.execute("CREATE TABLE users (id INTEGER, v BLOB)")
+    for i in range(200):
+        con.execute("INSERT INTO users VALUES (?, randomblob(4000))", (i,))
+    con.execute("PRAGMA cache_size = 2")   # the write reaches the file before it is finished
+    con.execute("BEGIN")
+    con.execute("UPDATE users SET id = -1, v = randomblob(4000)")
+    shutil.copyfile(work / "x.db", db)
+    shutil.copyfile(work / "x.db-journal", str(db) + "-journal")
+    con.execute("ROLLBACK")
+    con.close()
+    return db
+
+
+def test_a_database_left_in_the_middle_of_a_write_still_starts(tmp_path):
+    db = _left_in_a_write(tmp_path)
+    assert os.path.isfile(str(db) + "-journal")
+    made = U.backup_if_older(str(db), str(tmp_path / "backups"), "2.10.0", ["users", "chats"], [], [])
+    assert made, "an older database: copied"
+    con = sqlite3.connect(made)
+    assert con.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+    assert con.execute("SELECT count(*) FROM users WHERE id = -1").fetchone()[0] == 0, "the copy is as before the write"
+    con.close()
+
+
+def test_a_copy_cut_off_leaves_nothing_that_looks_like_a_backup(tmp_path, monkeypatch):
+    """The engine stopped or the power cut in the middle of the copy (a KeyboardInterrupt stands for it here): what is
+    left must not count as one of the five copies kept, else it pushes out a whole older one."""
+    db = tmp_path / "data" / "starkllm.db"
+    db.parent.mkdir()
+    con = sqlite3.connect(db)
+    con.execute("CREATE TABLE users (id INTEGER)")
+    con.commit()
+    con.close()
+
+    def cut_off(src, dst):
+        Path(dst).write_bytes(Path(src).read_bytes()[:100])
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(U.shutil, "copyfile", cut_off)
+    folder = tmp_path / "backups"
+    with pytest.raises(KeyboardInterrupt):
+        U.backup_if_older(str(db), str(folder), "2.10.0", ["users", "chats"], [], [])
+    assert [p.name for p in folder.iterdir() if U.NAME.match(p.name)] == []
