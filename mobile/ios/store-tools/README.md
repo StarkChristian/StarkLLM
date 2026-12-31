@@ -12,6 +12,8 @@ Locales: en-US, de-DE, es-ES, fr-FR, it, tr, ar-SA, zh-Hans, ja.
 
 Persian is not an App Store Connect language. The Persian texts (same five files) are in `../store-extra/fa/`, for the website only.
 
+Ukrainian (`uk`) is an App Store Connect language, but the app does not ship it yet. Its texts wait in `../store-extra/uk/` and move to `store/uk/` when it does (see "Ukrainian" in `../README.md`).
+
 These are drafts. Nothing is uploaded to App Store Connect without the owner's yes.
 
 ## Limits (Apple)

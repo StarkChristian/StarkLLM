@@ -114,6 +114,11 @@ Hindi (`hi`) and Indonesian (`id`) are prepared the same way, with the terms of 
 `frontend/src/i18n/hi.json` and `id.json` and of the Android texts, the polite form, and the word for "computer" of the
 desktop app. Neither is shipped until it is added to `XCSTRINGS_LANGUAGES_TO_COMPILE`.
 
+Ukrainian (`uk`, with the terms of `docs/glossary/uk.md` and the polite "ви"; the iPhone's own settings are
+"Параметри", as in iOS) is prepared the same way. To ship it: add `uk` to `XCSTRINGS_LANGUAGES_TO_COMPILE` and to the
+languages in `LocalizationTests.swift`, move `store-extra/uk` to `store/uk` (App Store Connect has Ukrainian), and name
+Ukrainian in the "Languages" line of the other App Store descriptions.
+
 ## Brand
 
 Violet `#8c14fc` (`#b78cff` in dark mode) and navy `#0a0d14` are colours in the asset catalog (`Brand` in
