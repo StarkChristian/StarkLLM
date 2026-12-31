@@ -1,9 +1,8 @@
 Yenilikler
-• Yanıt, sohbete az önce eklediğiniz veya fotoğrafını çektiğiniz mektupla ilgilidir (bilgisayarda StarkLLM 2.10)
-• Eşleme: telefona bilgisayarda izin verin; ikisi de aynı altı rakamı gösterir
-• Evden uzakta: "Ulaşılamıyor" artık daha erken ve nedeniyle birlikte görünür
-• Son tarih hatırlatıcıları bilgisayar kapalıyken de gelir
-• Bir yanıtı bildirin; bildirim bilgisayarınızda kalır
-• Fotoğraf kontrolü: kesik sayfa veya gölge de
-• Rusça, Hintçe ve Endonezce
+• Eklenen mektup yanıtlanana kadar mesaj kutusunun üstünde kalır ve yanıt onunla ilgilidir (bilgisayarda StarkLLM 2.10)
+• Eşleme: bilgisayarda izin verin; kamera yalnızca dokununca, parlak ekranda daha iyi, 10 saniye sonra ipucu; "Yeniden tara"
+• Bilgisayar gitti, geri geldi veya bu telefonu kaldırdı: uygulama yaklaşık 15 saniyede söyler
+• Hatırlatıcılar bilgisayar kapalıyken de gelir
+• Bir yanıtı bildirin
+• Rusça, Hintçe, Endonezce, Portekiz Portekizcesi
 • Birçok düzeltme

@@ -1,9 +1,8 @@
 Neu
-• Die Antwort betrifft den Brief, den Sie gerade im Chat angehängt oder fotografiert haben (StarkLLM 2.10 auf dem Computer)
-• Koppeln: Telefon am Computer erlauben; beide zeigen dieselben sechs Ziffern
-• Unterwegs: „Nicht erreichbar“ kommt schneller, mit Grund
-• Erinnerungen an Fristen auch bei ausgeschaltetem Computer
-• Antwort melden; die Meldung bleibt auf Ihrem Computer
-• Fotoprüfung: auch abgeschnittene Seite oder Schatten
-• Russisch, Hindi und Indonesisch
+• Ein angehängter Brief bleibt bis zur Antwort über dem Eingabefeld, und sie betrifft ihn (StarkLLM 2.10 auf dem Computer)
+• Koppeln: am Computer erlauben; Kamera erst beim Tippen, besser bei hellen Bildschirmen, ein Tipp nach 10 Sekunden; „Erneut scannen“
+• Computer weg, wieder da oder Telefon entfernt: die App sagt es in etwa 15 Sekunden
+• Erinnerungen auch bei ausgeschaltetem Computer
+• Antwort melden
+• Russisch, Hindi, Indonesisch, Portugiesisch (Portugal)
 • Viele Korrekturen
