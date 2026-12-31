@@ -60,7 +60,9 @@ struct MenuVoiceOverTests {
         var said: [String] = []
         for _ in 0..<20 where said.isEmpty {
             try await Task.sleep(for: .milliseconds(200))
-            said = elements(of: window).filter(\.isAccessibilityElement).compactMap(\.accessibilityLabel)
+            // the walk comes to an element in a scroll view by two ways: each counts once
+            var met = Set<ObjectIdentifier>()
+            said = elements(of: window).filter { $0.isAccessibilityElement && met.insert(ObjectIdentifier($0)).inserted }.compactMap(\.accessibilityLabel)
         }
         #expect(said == [L.format("attached_for_next", "electricity.pdf")], "\(said)")
     }
