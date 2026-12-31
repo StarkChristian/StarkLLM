@@ -559,3 +559,18 @@ def test_fill_is_not_for_another_user_or_when_forms_are_off(env, monkeypatch):
     assert client.post(url + "/fill", headers=stranger, json={"values": {}}).status_code == 404
     monkeypatch.setenv("STARKLLM_PDF_FORMS", "off")
     assert client.post(url + "/fill", headers=headers, json={"values": {}}).status_code == 404
+
+
+def test_the_filled_copy_is_read_in_the_background_not_before_the_answer(env, monkeypatch):
+    """The answer with the copy's document id comes at once; the reading of the copy (text, OCR, facts) runs on its
+    own thread, as for an upload or a scan. Read in the request, a slow PC let the window or the phone give up first."""
+    from app.api import documents
+    client, headers, (ws_id, doc_id), path = env
+    inline, started = [], []
+    monkeypatch.setattr(documents, "_index_document_background", lambda *a, **k: inline.append(a))
+    monkeypatch.setattr(documents.netguard, "start_thread", lambda fn, *a, **k: started.append((fn, a)))
+    r = client.post(f"/api/v1/documents/{ws_id}/documents/{doc_id}/form/fill", headers=headers,
+                    json={"values": {_ids(path)["street"]: "Hauptstr. 9"}})
+    assert r.status_code == 200, r.text
+    assert inline == [], "not read inside the request"
+    assert [(fn is documents._index_document_background, a[0]) for fn, a in started] == [(True, r.json()["document_id"])]
