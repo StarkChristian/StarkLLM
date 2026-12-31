@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { accountOf, createSessionEnd } from '../src/utils/sessionEnd.js';
 import { createDrafts, draftKey } from '../src/utils/drafts.js';
 import { questionTurn, withoutTurn } from '../src/utils/chatTurn.js';
+import { appSource } from './appSource.mjs';
 
 const session = (sub, n = 1) => `x.${Buffer.from(JSON.stringify({ sub, n })).toString('base64url')}.x`;
 const OLD = session('local', 1), NEW = session('local', 2), OTHER = session('second');
@@ -121,7 +122,7 @@ test('the question leaves the chat, the rest stays', () => {
 });
 
 test('the page hands over every question and upload that is refused', () => {
-  const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const app = appSource();
   const body = (name, to = '\n  };') => { const at = app.indexOf(name); assert.ok(at > 0, name); return app.slice(at, app.indexOf(to, at)); };
   for (const name of ['const handleImageQuestion =', 'const handleSendMessage =']) {
     assert.match(body(name), /answer\.asked = \{ text/, name);

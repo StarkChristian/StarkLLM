@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { listed, photoCheckRows, readFromPicture, unsureIn, unsureParts } from '../src/utils/photoCheck.js';
+import { appSource } from './appSource.mjs';
 
 const read = (file) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
 const answer = (photoCheck) => ({ role: 'assistant', content: '84 EUR', photoCheck });
@@ -42,7 +43,7 @@ test('answer, image question, reopened chat and sources window use it', () => {
   assert.match(read('components/ChatArea.jsx'), /\{photoCheck && <PhotoCheckNote lang=\{lang\} numbers=\{msg\.photoUnsure\} \/>\}/);
   assert.match(read('components/ChatArea.jsx'), /photoCheck=\{photoRows\.has\(i\)\}/);
   assert.match(read('components/SourcesModal.jsx'), /readFromPicture\(shown\.map/);
-  const app = read('App.jsx');
+  const app = appSource();
   assert.match(app, /photoCheck: m\.sources\.photo_check \|\| \[\]/);
   assert.match(app, /refreshAnswerSources\(imageChatId, full, turnId\)/);
 });

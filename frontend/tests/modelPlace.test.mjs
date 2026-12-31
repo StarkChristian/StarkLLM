@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { cloudName, placeOf, placesOf, withPlace } from '../src/utils/modelPlace.js';
 import { macWords } from '../src/i18n/thisComputer.js';
+import { appSource } from './appSource.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const src = path.join(here, '..', 'src');
@@ -122,7 +123,7 @@ test('the texts exist in every language, name Ollama, and say computer also on a
 });
 
 test('the line under an answer comes from the engine, in the chat, for a picture, and when a chat is opened again', () => {
-  const app = read('App.jsx');
+  const app = appSource();
   assert.match(app, /const cloudHostHeader = response\.headers\.get\('X-Cloud-Provider'\) \|\| null;/);
   assert.match(app, /const imageCloudHost = res\.headers\.get\('X-Cloud-Provider'\) \|\| null;/);
   assert.match(app, /\.\.\.\(full && imageCloudHost \? \{ cloudHost: imageCloudHost \} : \{\}\)/);

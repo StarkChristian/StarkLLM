@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ASK_MS, LONG_MS, allowNotices, answerNotice, noticeAsked, noticeFor, noticeOn, noticeQuestion, setNoticeOn, tellReady } from '../src/utils/answerReady.js';
 import { createAnswers } from '../src/utils/chatTurn.js';
+import { appSource } from './appSource.mjs';
 
 const done = (extra = {}) => ({ workspaceId: 2, chatId: 7, text: 'Die Frist ist am 3. Mai.', startedAt: 1000, stopped: false, ...extra });
 const LATER = 1000 + LONG_MS;
@@ -52,7 +53,7 @@ test('an answer says once that it ended by itself; a stopped one never does', as
 
 test('the app tells it, marks failed answers, and a click opens the chat also in another workspace', () => {
   const read = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-  const app = read('App.jsx');
+  const app = appSource();
   assert.match(app, /onEnd: \(answer\) => tellReady\(answer\)/);
   assert.equal(app.match(/answer\.failed = true;/g).length, 3);   // a question, one about an image, one the engine refused (401)
   assert.match(app, /useAnswerNotice\(\{ workspaces, activeChatId, show: setActiveView, go: handleNavigateFromSearch \}\);/);

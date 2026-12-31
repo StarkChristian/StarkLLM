@@ -13,6 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { noticeLanguage, directionOf, localeFor, formatValues } from '../src/i18n/locales.js';
 import { isolate, FSI, PDI } from '../src/utils/bidi.js';
+import { appSource } from './appSource.mjs';
 
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const read = (p) => fs.readFileSync(path.join(SRC, p), 'utf8');
@@ -79,14 +80,14 @@ test('a bubble has its direction set, not the first-letter rule, and its notes f
 });
 
 test('the language of an answer is kept with it: live from the header, from the saved sources when a chat opens', () => {
-  const app = read('App.jsx');
+  const app = appSource();
   assert.match(app, /answerLanguage: response\.headers\.get\('X-Answer-Language'\)/);
   assert.match(app, /answerLanguage: m\.sources\.language \|\| null/);
   assert.match(app, /res\.headers\.get\('X-Answer-Language'\)/);
 });
 
 test('after a stopped image question the image stays with the next question of the chat', () => {
-  const app = read('App.jsx');
+  const app = appSource();
   assert.match(app, /if \(answer\.stopped\) \{\s*answers\.settled\(answer\)\.then/);
   assert.match(app, /setImageFollowUp\(\(f\) => f \|\| \{ file, name: file\.name/);
   assert.match(read('components/InputBar.jsx'), /\{ name: isolate\(imageFollowUp\) \}/);

@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { isolate } from '../src/utils/bidi.js';
 import { NOTICE_PAUSE_MS, NOTICE_REPEAT_MS, NOTICE_WORDING, answerMadeOnline, answeredOnline, destinationList, onlineDestinations, freshNotice, noticeDue, noticeKind, noticeSaid, talked, wentAway } from '../src/utils/aiNotice.js';
+import { appSource as wholeApp } from './appSource.mjs';
 
 const HOOK = fs.readFileSync(new URL('../src/hooks/useTalkMode.js', import.meta.url), 'utf8');
 const PANEL = fs.readFileSync(new URL('../src/components/TalkPanel.jsx', import.meta.url), 'utf8');
@@ -183,7 +184,7 @@ test('the page hands every source to Talk: settings, comparison, image, web sear
   const inputBar = fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8');
   assert.match(inputBar, /compareCloud: Boolean\(compareModel\) && Boolean\(compareCloud\) && currentProvider\(\) === 'ollama'/);
   // the place the engine said, not the name: a cloud model copied under another name (ollama cp) counts
-  const appSource = fs.readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  const appSource = wholeApp();
   assert.match(appSource, /compareCloud=\{Boolean\(compareModel\) && placeOf\(compareModel, modelPlaces\) === 'cloud'\}/);
   assert.match(appSource, /onPlaces: \(places\) => \{ setModelPlaces\(places\); setPlacesKnown\(true\); \},/);
   const hook = fs.readFileSync(new URL('../src/hooks/useInstalledModel.js', import.meta.url), 'utf8');
@@ -191,7 +192,7 @@ test('the page hands every source to Talk: settings, comparison, image, web sear
   assert.match(inputBar, /imageCloudHost: imageFollowUp \? imageFollowUpCloud \|\| null : null/);
   assert.match(inputBar, /webSearch: Boolean\(useWebSearch\) && !offline/);
   assert.match(inputBar, /webTask: Boolean\(useWebTask\) && Boolean\(webTaskAvailable\) && !offline/);
-  const app = fs.readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  const app = wholeApp();
   assert.match(app, /setImageFollowUp\(\{[^}]*answer: full, cloudHost: imageCloudHost \}\)/, 'the image follow-up remembers who read the image');
   assert.match(app, /imageFollowUpCloud=\{\(imageFollowUp && String\(imageFollowUp\.chatId\) === String\(activeChatId\) && imageFollowUp\.cloudHost\) \|\| ''\}/);
   assert.match(app, /compareModel && savedProvider === 'ollama'/, 'App compares only with Ollama, as the notice assumes');

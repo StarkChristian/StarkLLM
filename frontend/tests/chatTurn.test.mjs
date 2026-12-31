@@ -4,8 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { answerEnd, createAnswers, messageKey, newTurnId, patchTurn, stopOnEngine, STOPPED_MARK } from '../src/utils/chatTurn.js';
+import { appSource } from './appSource.mjs';
 
-const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const app = appSource();
 const deferred = () => { let resolve; const promise = new Promise((r) => { resolve = r; }); return { promise, resolve }; };
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
@@ -172,7 +173,7 @@ test('the app writes answers by their turn, never into "the last message"', () =
   assert.match(send, /await answers\.settled\(answer\)/);
   assert.match(send, /request_id: answer\.turnId/);
   assert.match(send, /answers\.end\(answer\)/);
-  const image = app.slice(app.indexOf('const handleImageQuestion ='), app.indexOf('const updateCompare ='));
+  const image = app.slice(app.indexOf('const handleImageQuestion ='), app.indexOf('return { refusedQuestion, handleImageQuestion }'));
   assert.match(image, /form\.append\('request_id', answer\.turnId\)/);
   assert.match(app.slice(app.indexOf('const handleTruncateChat ='), app.indexOf('const handleRegenerateMessage =')), /await answers\.settled\(place\(\)\)/);
 });
