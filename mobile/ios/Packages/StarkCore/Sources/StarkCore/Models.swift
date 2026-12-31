@@ -440,15 +440,19 @@ public struct ChatRequest: Encodable, Equatable, Sendable {
     public var useWebSearch: Bool
     /// an id this app makes up for the question: Stop names it (docs/android-companion.md, "Stop")
     public var requestID: String?
+    /// the documents attached in this chat since its last answer: the PC looks at them first. Left out when there are none.
+    public var freshDocumentIDs: [Int]?
 
     enum CodingKeys: String, CodingKey {
         case workspaceID = "workspace_id", chatID = "chat_id", message, stream, language, model
+        case freshDocumentIDs = "fresh_document_ids"
         case useKnowledgeBase = "use_knowledge_base", useWebSearch = "use_web_search", requestID = "request_id"
     }
 
     public init(workspaceID: Int, chatID: Int? = nil, message: String, stream: Bool = true, language: String? = nil,
-                model: String? = nil, useKnowledgeBase: Bool = false, useWebSearch: Bool = false, requestID: String? = nil) {
-        self.requestID = requestID
+                model: String? = nil, useKnowledgeBase: Bool = false, useWebSearch: Bool = false, requestID: String? = nil,
+                freshDocumentIDs: [Int]? = nil) {
+        (self.requestID, self.freshDocumentIDs) = (requestID, freshDocumentIDs)
         (self.workspaceID, self.chatID, self.message, self.stream) = (workspaceID, chatID, message, stream)
         (self.language, self.model, self.useKnowledgeBase, self.useWebSearch) = (language, model, useKnowledgeBase, useWebSearch)
     }
@@ -464,6 +468,7 @@ public struct ChatRequest: Encodable, Equatable, Sendable {
         try c.encode(useKnowledgeBase, forKey: .useKnowledgeBase)
         if useWebSearch { try c.encode(true, forKey: .useWebSearch) }
         try c.encodeIfPresent(requestID, forKey: .requestID)
+        if let ids = freshDocumentIDs, !ids.isEmpty { try c.encode(ids, forKey: .freshDocumentIDs) }
     }
 }
 

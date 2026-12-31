@@ -283,6 +283,20 @@ class RealPcTest {
         assertEquals(listOf("PC-B"), LinkStore(app).all().map { it.pcName })
     }
 
+    @Test
+    fun s09b_aPhoneRemovedWhileTheAppIsOpenIsToldAtTheNextQuietCheck() {
+        // 2.10 phone test: the open app said only "Not reachable"; the clear text came after reopening it twice
+        val a = pc("PC-A")
+        val link = paired(a)
+        val vm = startApp()
+        home(vm)
+        a.tell("remove/${link.deviceId}")
+        runBlocking { vm.recheck() }
+        until("the removal said") { vm.state.value.notice?.problem == Problem.UNPAIRED }
+        assertNull("the pairing is forgotten", vm.state.value.link)
+        assertEquals(emptyList<String>(), LinkStore(app).all().map { it.pcName })
+    }
+
     // ---- 10-20 questions
 
     @Test
