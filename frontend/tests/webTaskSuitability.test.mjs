@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { appSource } from './appSource.mjs';
 
 const T = "const t = (x, v = {}) => x.replace(/[{](.+?)[}]/g, (m, k) => v[k]);";
 const load = (name, swaps) => {
@@ -91,7 +92,7 @@ test('the page: the badge in the model list, the line above the chat, and the tw
   const card = source('components/WebTaskCard.jsx');
   assert.match(card, /onClick=\{onShowWindow\}>\s*<Hand size=\{14\} \/> \{t\('Continue yourself in the window'\)\}/);
   assert.match(card, /onClick=\{\(\) => onRetryWith\(task, retryModel\)\}/);
-  const app = source('App.jsx');
+  const app = appSource();
   assert.match(app, /<WebTaskModelHint model=\{currentModel\} onUse=\{chooseModel\}/);
   // the retry runs with the model of the button (not the one chosen before the click), as a web task
   assert.match(app, /onRetryWith: busy \|\| offline \? null : \(task, model\) => \{ chooseModel\(model\); handleWebTask\(task\.fullTask \|\| task\.task, \{ model \}\); \}/);

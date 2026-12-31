@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { reduceWebTask, initialWebTask } from '../src/utils/webTask.js';
+import { appSource } from './appSource.mjs';
 
 // the modules with a t() that gives the English text back (as the app does in English), without the app's dictionaries
 const T = "const t = (x, v = {}) => x.replace(/[{](.+?)[}]/g, (m, k) => v[k]);";
@@ -81,6 +82,6 @@ for (const code of CODES) {
 test('the question before sending shows the fields of the page', () => {
   const card = readFileSync(new URL('../src/components/AgentConfirmCard.jsx', import.meta.url), 'utf8');
   assert.match(card, /x\.sends\.map\(\(f\) => `\$\{shown\(f\.label\)\}: \$\{f\.filled \? t\('\(filled in by you, not shown here\)'\) : shown\(f\.value\)\}`\)/);
-  const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  const app = appSource();
   assert.match(app, /state\.answer \+ found \+ pageLink/);
 });

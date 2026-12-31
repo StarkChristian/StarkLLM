@@ -7,9 +7,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { webTaskElsewhere, busyHere } from '../src/utils/webTask.js';
+import { appSource } from './appSource.mjs';
 
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
-const app = fs.readFileSync(path.join(src, 'App.jsx'), 'utf8').replace(/\r\n/g, '\n');
+const app = appSource();
 const banner = fs.readFileSync(path.join(src, 'components', 'WebTaskBanner.jsx'), 'utf8').replace(/\r\n/g, '\n');
 
 test('a task waiting in the chat that was left with "New chat" is shown, with its chat, in the new chat', () => {

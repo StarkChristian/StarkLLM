@@ -9,10 +9,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { toolResultOf, toolResultMessage } from '../src/utils/toolResult.js';
 import { webTaskElsewhere, isTerminalTask, NEW_CHAT_MODES } from '../src/utils/webTask.js';
+import { appSource } from './appSource.mjs';
 
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const read = (...p) => fs.readFileSync(path.join(src, ...p), 'utf8').replace(/\r\n/g, '\n');
-const app = read('App.jsx');
+const app = appSource();
 const chat = read('components', 'ChatArea.jsx');
 const banner = read('components', 'WebTaskBanner.jsx');
 const note = read('components', 'ToolResultNote.jsx');

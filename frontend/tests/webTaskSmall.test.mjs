@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { appSource } from './appSource.mjs';
 
 const T = "const t = (x, v = {}) => x.replace(/[{](.+?)[}]/g, (m, k) => v[k]);";
 const load = (name, swaps) => {
@@ -47,7 +48,7 @@ test('the chat keeps why a task ended', () => {
   assert.equal(state.status, 'error');
   assert.deepEqual(state.stop, stop);
   assert.equal('stop' in reduceWebTask(initialWebTask('x'), { type: 'error', text: 'other' }), false);
-  const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  const app = appSource();
   // in the task's language (webTaskUnconfirmed.test.mjs, F10)
   assert.match(app, /tIn\(state\.lang, 'The web task was not finished\.'\) \+ \(state\.error \? ` \$\{webTaskEndText\(state, \(text, values\) => tIn\(state\.lang, text, values\)\)\}` : ''\)/);
   const card = readFileSync(new URL('../src/components/WebTaskCard.jsx', import.meta.url), 'utf8');

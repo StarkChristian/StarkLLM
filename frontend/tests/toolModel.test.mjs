@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { toolModelOf } from '../src/utils/toolModel.js';
+import { appSource } from './appSource.mjs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const answer = (body, ok = true) => async (url, options) => { answer.last = { url, options }; return { ok, json: async () => body }; };
@@ -17,7 +18,7 @@ test('the model that can use tools, or nothing; an engine that does not answer s
 });
 
 test('the chat asks for web tasks, project folders and connections, and a refused folder task names the model', () => {
-  const app = read('../src/App.jsx');
+  const app = appSource();
   assert.match(app, /<ToolModelHint [^\n]*needed=\{\(useWebTask && !offline\) \|\| Boolean\(useTerminal && terminalFolder\)\}/);
   assert.match(app, /'model-no-tools' \? await toolModelOf\(taskModel, token\)/);
   const hint = read('../src/components/ToolModelHint.jsx');

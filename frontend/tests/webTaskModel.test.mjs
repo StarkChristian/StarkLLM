@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { appSource } from './appSource.mjs';
 
 const T = "const t = (x, v = {}) => x.replace(/[{](.+?)[}]/g, (m, k) => v[k]);";
 const load = (name, swaps) => {
@@ -48,7 +49,7 @@ test('the texts are translated in all nine languages, with their placeholders an
 });
 
 test('the chat page: no tools ends the start with the text; small asks once and starts again with the user\'s yes', () => {
-  const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  const app = appSource();
   assert.match(app, /r\.error === 'model-no-tools' \? modelNoToolsText\(taskModel, r\.installed\)/);
   const part = app.slice(app.indexOf("r.error === 'model-small'"), app.indexOf("r.error === 'model-small'") + 400);
   assert.match(part, /window\.confirm\(smallModelQuestion\(taskModel, r\.size\)\)/);

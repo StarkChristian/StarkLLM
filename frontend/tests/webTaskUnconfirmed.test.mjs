@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { reduceWebTask, initialWebTask } from '../src/utils/webTask.js';
+import { appSource } from './appSource.mjs';
 
 const T = "const t = (x, v = {}) => x.replace(/[{](.+?)[}]/g, (m, k) => v[k]);";
 const load = (name, swaps) => {
@@ -27,7 +28,7 @@ test('"not confirmed" is the first line the app adds, before any other fact', ()
 test('the chat puts "not confirmed" above the answer and keeps it in the history', () => {
   assert.deepEqual(webTaskFactParts({ saved: 'unconfirmed', sent: ['Save'] }), { above: `${LINE}\n\n`, lines: ['Sent in this task with your yes: \u201cSave\u201d.'] });
   assert.deepEqual(webTaskFactParts(null), { above: '', lines: [] });
-  const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  const app = appSource();
   assert.ok(app.includes('const { above, lines } = webTaskFactParts(state.facts, (text, values) => tIn(state.facts && state.facts.lang, text, values));'));
   assert.ok(app.includes("state.status === 'done' ? above + state.answer + found + pageLink"));
   assert.ok(app.includes('answer: above + state.answer'));
@@ -116,7 +117,7 @@ test('the fixed end texts are written in the task\'s language', () => {
     const loop = webTaskEndText({ error: 'x', stop: { why: 'loop', action: 'click', detail: 'Mehr', steps: 3, site: 'a.example' } }, tr);
     assert.ok(!loop.startsWith('StarkLLM stopped this task'), code);
   }
-  const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  const app = appSource();
   assert.ok(app.includes("tIn(state.lang, 'The web task was not finished.') + (state.error ? ` ${webTaskEndText(state, (text, values) => tIn(state.lang, text, values))}` : '')"));
   const card = readFileSync(new URL('../src/components/WebTaskCard.jsx', import.meta.url), 'utf8');
   assert.ok(card.includes('webTaskEndText(task, (text, values) => tIn(task.lang, text, values))'));
