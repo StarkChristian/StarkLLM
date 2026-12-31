@@ -15,6 +15,7 @@ struct SideMenu: View {
     @Environment(\.appTheme) private var theme
     @Environment(\.dynamicTypeSize) private var size
     @State private var query = ""
+    @FocusState private var searching: Bool
     @State private var toDelete: ChatSummary?
 
     var body: some View {
@@ -100,7 +101,7 @@ struct SideMenu: View {
         .accessibilityIdentifier("menu_new_chat")
         .padding(.vertical, 8)
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(Brand.quiet).textSizeLimit(...DynamicTypeSize.accessibility1).accessibilityHidden(true)
+            Image(systemName: "magnifyingglass").foregroundStyle(Brand.quiet).allowsHitTesting(false).textSizeLimit(...DynamicTypeSize.accessibility1).accessibilityHidden(true)
             TextField("search_chats", text: $query, prompt: Text(verbatim: ""))
                 .accessibilityLabel(Text("search_chats"))
                 // the system keeps the hint on one line: tiny with the largest text
@@ -112,9 +113,12 @@ struct SideMenu: View {
                 .autocorrectionDisabled()
                 .submitLabel(.search)
                 .accessibilityIdentifier("menu_search")
+                .focused($searching)
         }
         .padding(.horizontal, 12)
         .frame(minHeight: 44)
+        // the whole box takes the tap, not only its line of text; behind the field, so that VoiceOver reads the field as it is
+        .background { Color.clear.contentShape(.rect).onTapGesture { searching = true }.accessibilityHidden(true) }
         .background(theme.bg, in: .rect(cornerRadius: 12))
         if let workspaces = pc.workspaces, let workspace = pc.workspace {
             Menu {

@@ -469,6 +469,9 @@ struct InputBar: View {
                     }
                 }
                 .padding(.vertical, 11)
+                // the whole field takes the tap, not only its line of text
+                .contentShape(.rect)
+                .onTapGesture { typing = true }
             if answering {
                 round("stop.fill", label: "stop", action: stop).opacity(stopping ? 0.5 : 1)
             } else if empty {
