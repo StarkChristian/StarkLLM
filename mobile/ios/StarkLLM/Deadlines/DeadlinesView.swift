@@ -115,12 +115,13 @@ struct DeadlineWhen: View {
     /// read here, so the date changes at once when the user chooses another calendar
     @AppStorage(CalendarChoice.key) private var calendar = CalendarChoice.auto.rawValue
     @Environment(\.dynamicTypeSize) private var size
+    @ScaledMetric(relativeTo: .body) private var dot = 8.0
 
     var body: some View {
         let relative = deadline.relativeText
         let date = Dates.deadline(deadline.date, calendar: .of(calendar))
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Circle().fill(color).frame(width: 8, height: 8).accessibilityHidden(true)
+            Circle().fill(color).frame(width: min(dot, 12), height: min(dot, 12)).accessibilityHidden(true)
             if size.isAccessibilitySize {
                 // a date without a space is not broken in two
                 VStack(alignment: .leading) {
