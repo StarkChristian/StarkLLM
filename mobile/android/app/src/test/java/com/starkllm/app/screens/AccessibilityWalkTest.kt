@@ -40,8 +40,10 @@ import java.io.File
  * - everything that can be tapped, switched or typed into says what it is (a text, a description or a field);
  * - everything that can be tapped is at least 24 x 24 dp to see (WCAG 2.2, 2.5.8), or, when smaller, has room
  *   around it: a 24 dp circle on its middle touches no other target (not counted: elements cut by the screen's edge).
- *   Compose itself widens the touch area of anything smaller than 48 x 48 dp to 48 dp, as TalkBack also uses it;
- *   sizes are in Compose's own dp (under Robolectric its density is not the one in the resources);
+ *   Compose itself widens the touch area of anything smaller than 48 x 48 dp to 48 of the app's dp. Sizes are in the
+ *   phone's own dp: the app follows a larger display zoom only by half (Theme.dampedDensity), so with a raised zoom its
+ *   controls are smaller in the phone's dp. Robolectric's device density is 160 dpi, so the walk sees the strongest
+ *   shrinking (an icon button of 40 app dp shows as about 26 dp; on the Flip5 at its zoom about 36 dp);
  * - no element says the same words twice (a description that repeats its own text), and two elements read one after
  *   the other do not say the same words;
  * - every full screen has a heading (TalkBack's "headings" navigation jumps to the screen's name).
@@ -91,7 +93,7 @@ class AccessibilityWalkTest(private val setup: Setup) : ScreenTest() {
 
     private fun walk(place: String, fullScreen: Boolean = true, content: @Composable (ScreensTestActivity, AppViewModel) -> Unit) {
         show(device = setup.device, fontScale = setup.fontScale, content = content)
-        // the density Compose lays out with (the one TalkBack's bounds and 48 dp touch areas are in)
+        // the phone's density (the app's own, inside StarkTheme, is lower with a raised display zoom)
         val density = compose.onAllNodes(isRoot()).fetchSemanticsNodes().first().layoutInfo.density.density
         val rtl = activity.resources.configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
         val root = compose.onAllNodes(isRoot()).fetchSemanticsNodes().first().boundsInRoot
