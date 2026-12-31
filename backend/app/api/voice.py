@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.api.auth import get_current_user
 from app.db.session import get_db
 from app.db import models
-from app.services import dictation, dictation_names, speech_models
+from app.services import dictation, dictation_names, speech_engine, speech_models
 from app.services.dictation_candidates import candidates
 from app.core import netguard
 from app.services import vault
@@ -85,8 +85,17 @@ def _listen(user_id, data, languages, recent=None, fixed=None, name="base", name
     def tell(stage, done, seconds):
         _progress[user_id] = {"stage": stage, "done": round(done, 1), "seconds": round(seconds, 1)}
     try:
+        if name == speech_engine.ENGINE:
+            try:      # TinyASR with the pack of the language (2.11); when it cannot write this one, whisper as before
+                result = speech_engine.listen(data, languages, recent, fixed=fixed, names=names, tell=tell)
+                result["model"] = name
+                return result
+            except speech_engine.NoPack as e:
+                logger.info("Dictation: TinyASR not used (%s)", e)
+                name = speech_models.pick("auto", languages)
         result = dictation.listen(data, languages, recent, fixed=fixed, model=model, names=names, tell=tell)
         result["model"] = name
+        result["pack_offer"] = speech_engine.offer(result.get("language"))
         return result
     except dictation.DictationError as e:
         raise HTTPException(status_code=_STATUS.get(e.code, 422), detail=e.code)
@@ -119,7 +128,7 @@ def transcribe(file: UploadFile = File(...), language: Optional[str] = Form(None
         sent = [] if (languages or "").strip().lower() in ("", "auto") else dictation.codes_of(languages)
         mine = sent or candidates(db, current_user.id, profile, ui_language or language, phone_languages)
     choice = model if model in dictation.MODELS else profile["model"]
-    name = speech_models.pick(choice, mine)
+    name = speech_engine.pick(choice, mine, fixed)
     names = dictation_names.hint(dictation_names.workspace_names(db, current_user.id, workspace_id))
     result = _listen(current_user.id, data, mine, profile["used"], fixed=fixed, name=name, names=names)
     if not result["empty"]:
@@ -134,7 +143,11 @@ def transcribe(file: UploadFile = File(...), language: Optional[str] = Form(None
 def prepare(ui_language: Optional[str] = None, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     """The microphone button was pressed: the speech model is loaded while the user still speaks."""
     profile = dictation.read_profile(db, current_user.id)
-    name = speech_models.pick(profile["model"], candidates(db, current_user.id, profile, ui_language))
+    mine = candidates(db, current_user.id, profile, ui_language)
+    name = speech_engine.pick(profile["model"], mine)
+    if name == speech_engine.ENGINE:
+        return {"model": name, "state": speech_engine.prepare(mine), "here": True, "size_mb": 0,
+                "download": speech_models.downloading()}
     state = "ready" if name == "base" and voice_service._model is not None else speech_models.prepare(name)
     return {"model": name, "state": state, "here": state == "ready" or speech_models.here(name), "size_mb": speech_models.CATALOG[name]["size_mb"],
             "download": speech_models.downloading()}
