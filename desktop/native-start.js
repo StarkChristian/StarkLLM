@@ -15,6 +15,7 @@ const TAKEN_LOOK_MS = 5000;
 const FOREIGN_AFTER = 3;
 const RETRY_PAUSE_MS = 3000;
 const SLOW_MS = 30000;
+const STEP_LOOK_MS = 3000;
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function accepts(port) {
@@ -27,12 +28,26 @@ function accepts(port) {
   });
 }
 
+// What the engine says it is doing before it answers: a line "STARKLLM-STEP <name>" of its output
+// (backend/app/db/deleted_data.py), shown on the start screen, since the one-time clean-up after an update can take
+// minutes. Returns the step now shown.
+function showStep(lines, status, shown) {
+  const line = [].concat(lines || []).reverse().find((l) => String(l).startsWith('STARKLLM-STEP '));
+  const step = line ? String(line).slice('STARKLLM-STEP '.length).trim() : null;
+  if (step === shown) return shown;
+  if (step === 'overwrite-deleted') {
+    status('Removing traces of deleted documents and chats. This happens once after the update and can take a few minutes...');
+    return step;
+  }
+  return shown;
+}
+
 // start(): one engine process; answers(run): true when this very engine answers (it counts run.otherKey);
 // readLog(): the last lines of this run's log. Returns { exited, otherKey, timedOut } of the last start; exited is the
 // exit code, or the signal's name (a string) for an engine that was killed or crashed by a signal (no exit code then).
 // exited is null, too, when the engine that already had the port answers.
 async function startWithRetry({ native, dir, port, start, answers, waitFor, answerMs, readLog, status, slowText, log,
-  retryPauseMs = RETRY_PAUSE_MS, slowMs = SLOW_MS, takenLookMs = TAKEN_LOOK_MS, listening = accepts }) {
+  retryPauseMs = RETRY_PAUSE_MS, slowMs = SLOW_MS, takenLookMs = TAKEN_LOOK_MS, stepLookMs = STEP_LOOK_MS, listening = accepts }) {
   const run = { exited: null, otherKey: 0, timedOut: false, foreign: false };
   let current = null;
   let takenSince = 0;
@@ -42,12 +57,15 @@ async function startWithRetry({ native, dir, port, start, answers, waitFor, answ
     const child = start();
     current = child;
     child.on('exit', (code, signal) => { if (current === child) run.exited = code === null ? (signal || 'signal') : code; });
-    const slow = setTimeout(() => status(slowText), slowMs);
+    let step = null;
+    const steps = setInterval(() => { step = showStep(readLog(), status, step); }, stepLookMs);
+    const slow = setTimeout(() => { if (!step) status(slowText); }, slowMs);
     if (!(await waitFor(async () => run.exited !== null || (await answers(run)) || run.otherKey > 1, answerMs))) {
       run.timedOut = run.exited === null;
       native.stopNative();
     }
     clearTimeout(slow);
+    clearInterval(steps);
     if (run.exited === PORT_TAKEN) {
       if (!takenSince) {
         takenSince = Date.now();
@@ -73,4 +91,4 @@ async function startWithRetry({ native, dir, port, start, answers, waitFor, answ
   }
 }
 
-module.exports = { startWithRetry, accepts, RETRY_PAUSE_MS, PORT_TAKEN };
+module.exports = { startWithRetry, accepts, showStep, RETRY_PAUSE_MS, PORT_TAKEN };

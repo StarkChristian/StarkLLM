@@ -3550,6 +3550,7 @@
   "Talk settings": "बात करने की सेटिंग्स",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM अभी किसी दूसरी चैट में जवाब लिख रहा है। हो सकता है आपके सवाल को उसके पूरा होने तक इंतज़ार करना पड़े।",
   "Stop that answer": "वह जवाब रोकें",
+  "a deleted document": "एक हटाया गया दस्तावेज़",
   "Keep this computer awake while phones may connect from away": "जब तक फ़ोन घर से बाहर से जुड़ सकते हैं, इस कंप्यूटर को जगाए रखें",
   "Only on mains power, and only while a phone is allowed away from home. The screen can still turn off. When this is off, the computer sleeps as usual and a phone away from home cannot reach it then.": "सिर्फ़ बिजली से चलते समय, और सिर्फ़ तब तक जब किसी फ़ोन को घर से बाहर इस्तेमाल की अनुमति हो। स्क्रीन फिर भी बंद हो सकती है। यह बंद हो तो कंप्यूटर हमेशा की तरह स्लीप में जाता है और तब घर से बाहर का फ़ोन उस तक नहीं पहुँच सकता।",
   "On battery: the computer may sleep as usual.": "बैटरी पर: कंप्यूटर हमेशा की तरह स्लीप में जा सकता है।"
