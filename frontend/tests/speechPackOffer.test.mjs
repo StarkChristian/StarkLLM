@@ -49,3 +49,11 @@ test('dictation asks for the pack only when no speech model is offered, and the 
   const notes = fs.readFileSync(new URL('../src/components/DictationNotes.jsx', import.meta.url), 'utf8');
   assert.match(notes, /packOffer && !offer && !question/);
 });
+
+test('Talk offers the pack too, after a turn, when no speech model is offered', () => {
+  const talk = fs.readFileSync(new URL('../src/hooks/useTalkMode.js', import.meta.url), 'utf8');
+  assert.match(talk, /if \(body\.pack_offer && !modelOffer\.offer\) packOffer\.consider\(body\.pack_offer, body\.language\)/);
+  const panel = fs.readFileSync(new URL('../src/components/TalkPanel.jsx', import.meta.url), 'utf8');
+  assert.match(panel, /packOffer\?\.packOffer && !modelOffer\?\.offer && step === 'idle'/);
+  assert.match(panel, /<PackOfferText offer=\{packOffer\.packOffer\} \/>/);
+});

@@ -8,6 +8,7 @@ import { currentCloudHost } from '../utils/cloud';
 import { liveTextEnabled, talkShowsLive } from '../utils/liveSegments';
 import LiveTranscript from './LiveTranscript';
 import ModelOfferText from './ModelOfferText';
+import PackOfferText from './PackOfferText';
 import TalkOptions from './TalkOptions';
 import styles from './TalkPanel.module.css';
 
@@ -23,7 +24,7 @@ const CLICK_AFTER_MS = 600;   // a click this soon after a pointer or the space 
 
 export default function TalkPanel({ talk, focusAsk = 0, onClose, otherAnswer = false, onStopOtherAnswer = () => {} }) {
   const button = useRef(null);
-  const { step, settings, change, heard, live, note, engines, modelOffer, opened, press, release, cancel, sendNow, leave, rest, readRest, micOn, speakInterrupts, interruptsNow, echo, announcing, noticeShown, turns, pauseLost } = talk;
+  const { step, settings, change, heard, live, note, engines, modelOffer, packOffer, opened, press, release, cancel, sendNow, leave, rest, readRest, micOn, speakInterrupts, interruptsNow, echo, announcing, noticeShown, turns, pauseLost } = talk;
   // every place on the internet the words can reach in this chat, for the notice (none is left out)
   const online = onlineDestinations({ cloudHost: currentCloudHost(), cloudModel: talk.cloudModel, ...talk.reach });
   const busy = step === 'hearing' || step === 'thinking';
@@ -166,6 +167,15 @@ export default function TalkPanel({ talk, focusAsk = 0, onClose, otherAnswer = f
           <button type="button" className={styles.checkCancel} onClick={() => modelOffer.answer(false)}>{t('No, thanks')}</button>
         </div>
       )}
+      {/* 2.11: a speech pack writes the language of the last turn better (hooks/useSpeechPackOffer.js) */}
+      {packOffer?.packOffer && !modelOffer?.offer && step === 'idle' && (
+        <div className={styles.check} role="group" aria-label={t('Speech pack download')}>
+          <p className={styles.note} dir="auto"><PackOfferText offer={packOffer.packOffer} /></p>
+          <button type="button" className={styles.checkSend} onClick={() => packOffer.answerPack(true)}>{t('Fetch it')}</button>
+          <button type="button" className={styles.checkCancel} onClick={() => packOffer.answerPack(false)}>{t('No, thanks')}</button>
+        </div>
+      )}
+      {packOffer?.fetchingPack && <p className={styles.note} role="status" dir="auto">{t('The speech pack is coming in…')}</p>}
       {modelOffer?.download && <p className={styles.note} role="status" dir="auto">{t(...workingText({ download: modelOffer.download }))}</p>}
       {/* always there, so a screen reader notices when a note appears in it */}
       <p className={styles.note} role="status">{note}</p>

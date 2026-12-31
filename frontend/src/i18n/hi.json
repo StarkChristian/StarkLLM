@@ -3552,7 +3552,7 @@
   "Stop that answer": "वह जवाब रोकें",
   "Dictation in {language} gets better with a speech pack. It is fetched once ({size} MB) and then works without the internet.": "{language} में बोलकर लिखवाना एक स्पीच पैक से बेहतर हो जाता है। यह एक बार डाउनलोड होता है ({size} MB) और फिर बिना इंटरनेट के काम करता है।",
   "The speech pack could not be fetched. Please try again later.": "स्पीच पैक डाउनलोड नहीं हो सका। कृपया बाद में फिर कोशिश करें।",
-  "The speech pack is here. Dictation uses it from your next recording.": "स्पीच पैक आ गया है। आपकी अगली रिकॉर्डिंग से बोलकर लिखवाने में इसी का उपयोग होगा।",
+  "The speech pack is here. StarkLLM uses it from your next recording.": "स्पीच पैक आ गया है। आपकी अगली रिकॉर्डिंग से StarkLLM इसी का उपयोग करेगा।",
   "The speech pack is coming in…": "स्पीच पैक डाउनलोड हो रहा है…",
   "Speech pack download": "स्पीच पैक डाउनलोड"
 }

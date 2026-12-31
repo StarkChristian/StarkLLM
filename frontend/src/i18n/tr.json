@@ -3552,7 +3552,7 @@
   "Stop that answer": "O yanıtı durdur",
   "Dictation in {language} gets better with a speech pack. It is fetched once ({size} MB) and then works without the internet.": "Dikte ({language}) bir konuşma paketiyle daha iyi olur. Bir kez indirilir ({size} MB) ve sonra internet olmadan çalışır.",
   "The speech pack could not be fetched. Please try again later.": "Konuşma paketi indirilemedi. Lütfen daha sonra yeniden deneyin.",
-  "The speech pack is here. Dictation uses it from your next recording.": "Konuşma paketi hazır. Dikte bir sonraki kaydınızdan itibaren onu kullanacak.",
+  "The speech pack is here. StarkLLM uses it from your next recording.": "Konuşma paketi hazır. StarkLLM bir sonraki kaydınızdan itibaren onu kullanacak.",
   "The speech pack is coming in…": "Konuşma paketi indiriliyor…",
   "Speech pack download": "Konuşma paketi indirme"
 }

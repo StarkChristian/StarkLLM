@@ -3552,7 +3552,7 @@
   "Stop that answer": "Parar essa resposta",
   "Dictation in {language} gets better with a speech pack. It is fetched once ({size} MB) and then works without the internet.": "O ditado em {language} fica melhor com um pacote de fala. Ele é baixado uma única vez ({size} MB) e depois funciona sem internet.",
   "The speech pack could not be fetched. Please try again later.": "Não foi possível baixar o pacote de fala. Tente novamente mais tarde.",
-  "The speech pack is here. Dictation uses it from your next recording.": "O pacote de fala está pronto. O ditado vai usá-lo a partir da sua próxima gravação.",
+  "The speech pack is here. StarkLLM uses it from your next recording.": "O pacote de fala está pronto. O StarkLLM vai usá-lo a partir da sua próxima gravação.",
   "The speech pack is coming in…": "Baixando o pacote de fala…",
   "Speech pack download": "Download do pacote de fala"
 }

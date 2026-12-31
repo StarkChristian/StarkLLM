@@ -3552,7 +3552,7 @@
   "Stop that answer": "Ferma quella risposta",
   "Dictation in {language} gets better with a speech pack. It is fetched once ({size} MB) and then works without the internet.": "La dettatura in {language} migliora con un pacchetto vocale. Viene scaricato una sola volta ({size} MB) e poi funziona senza internet.",
   "The speech pack could not be fetched. Please try again later.": "Non è stato possibile scaricare il pacchetto vocale. Riprovi più tardi.",
-  "The speech pack is here. Dictation uses it from your next recording.": "Il pacchetto vocale è pronto. La dettatura lo userà dalla prossima registrazione.",
+  "The speech pack is here. StarkLLM uses it from your next recording.": "Il pacchetto vocale è pronto. StarkLLM lo userà dalla prossima registrazione.",
   "The speech pack is coming in…": "Download del pacchetto vocale in corso…",
   "Speech pack download": "Download del pacchetto vocale"
 }

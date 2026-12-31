@@ -13,6 +13,7 @@ import { currentCloudHost, currentProvider } from '../utils/cloud';
 import { setAnswerReader } from '../utils/announce';
 import useLiveDictation from './useLiveDictation';
 import useSpeechModelOffer from './useSpeechModelOffer';
+import useSpeechPackOffer from './useSpeechPackOffer';
 
 // Talk mode (components/TalkPanel.jsx, docs/design/live-voice.md): hold to speak, the words are written down on this
 // PC (/voice/transcribe, the dictation of the message box) and sent as a message; the answer is read aloud while it is
@@ -74,6 +75,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const reachAll = { ...reach, tools };
   shown.current = { messages, isGenerating, settings, cloudModel, turns, reach: reachAll };
   const auth = token ? { Authorization: `Bearer ${token}` } : {};
+  const packOffer = useSpeechPackOffer({ auth, toast });   // 2.11: a speech pack writes this language better
   const synth = typeof window === 'undefined' ? null : window.speechSynthesis;
 
   const go = (event) => {
@@ -454,6 +456,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       }
       const text = body.text.trim();
       setHeard(text);
+      if (body.pack_offer && !modelOffer.offer) packOffer.consider(body.pack_offer, body.language);
       notice.current = talked(notice.current, Date.now());
       // the text is sent as it is: the engine may drop the recording, and the language counts as used
       if (body.id) fetch('/api/v1/voice/done', { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ id: body.id, kept: true }) }).catch(() => {});
@@ -626,6 +629,6 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     if (next.voice === false && stepRef.current === 'speaking') { silence(); go('finished'); }
   };
 
-  return { step, settings, change, heard, note, engines, live: liveText.live, modelOffer, opened, press, release, cancel, sendNow: sendChecked, leave, rest: Boolean(rest), readRest, micOn, announcing, noticeShown, cloudModel, reach: reachAll, turns, pauseLost,
+  return { step, settings, change, heard, note, engines, live: liveText.live, modelOffer, packOffer, opened, press, release, cancel, sendNow: sendChecked, leave, rest: Boolean(rest), readRest, micOn, announcing, noticeShown, cloudModel, reach: reachAll, turns, pauseLost,
     speakInterrupts: speakingInterrupts(settings), interruptsNow: speakingInterrupts(settings) && !notOver, echo: echoCancels() };
 }
