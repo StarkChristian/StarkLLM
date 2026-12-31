@@ -9,6 +9,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.isRoot
 import com.starkllm.app.AppViewModel
 import com.starkllm.app.Screen
+import com.starkllm.app.ScreensTestActivity
 import com.starkllm.app.UiState
 import com.starkllm.app.data.ChatSummary
 import com.starkllm.app.ui.ChatScreen
