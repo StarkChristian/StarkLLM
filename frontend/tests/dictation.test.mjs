@@ -213,7 +213,8 @@ test('a larger speech model: offered with its size, fetched only after a click, 
   declineOffer('small', store);
   assert.equal(offerDeclined('small', store), true);
   assert.equal(offerDeclined('large', store), false);
-  const notes = fs.readFileSync(new URL('../src/components/DictationNotes.jsx', import.meta.url), 'utf8');
+  // the words of the offer are shared with Talk (ModelOfferText.jsx)
+  const notes = ['DictationNotes', 'ModelOfferText'].map((f) => fs.readFileSync(new URL(`../src/components/${f}.jsx`, import.meta.url), 'utf8')).join('\n');
   assert.match(notes, /\{size\} MB\) and works without the internet/);
   assert.match(notes, /answerOffer\(true\)\}>\{t\('Fetch it'\)\}/);
   for (const source of [INPUT, PANEL]) assert.equal((source.match(/voice\/model\/download/g) || []).length, 1);
@@ -236,7 +237,7 @@ test('a language the speech model is poor at: said before the first dictation, a
   const press = INPUT.slice(INPUT.indexOf('const toggleRecording'), INPUT.indexOf('const record ='));
   assert.match(press, /found\?\.before && !offerDeclined\(poorKey\(found\.before\)\)\) \{ setOffer\(found\); return; \}/);
   assert.match(INPUT, /if \(wanted\.before\) record\(\);/);
-  const notes = fs.readFileSync(new URL('../src/components/DictationNotes.jsx', import.meta.url), 'utf8');
+  const notes = ['DictationNotes', 'ModelOfferText'].map((f) => fs.readFileSync(new URL(`../src/components/${f}.jsx`, import.meta.url), 'utf8')).join('\n');
   const texts = [...notes.matchAll(/t\('((?:With the current|Writing down takes|It still makes|Dictate anyway)[^']*)'/g)].map((m) => m[1]);
   assert.equal(texts.length, 4);
   for (const lang of ['de', 'es', 'fr', 'it', 'tr', 'ar', 'fa', 'zh', 'ja']) {

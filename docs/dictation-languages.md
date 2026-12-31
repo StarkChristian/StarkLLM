@@ -34,12 +34,14 @@ Code: `backend/app/services/dictation.py`, `speech_models.py`, `dictation_names.
 7. **The speech model** ("Speech model for dictation" in the same settings): "Automatic" takes the best of `base` and
    `small` that is on this PC and that the PC is quick enough for. A better one is offered with its size, once, and fetched
    only after a yes. `large` (Whisper large-v3-turbo, the model for recordings) is slow without a graphics card, so it is
-   only taken when the user chooses it, except for Persian and Arabic:
-   - When one of the user's languages is Persian or Arabic, `large` is offered on a PC with 15 GB of memory (what a PC
+   only taken when the user chooses it, except for Persian, Arabic and Hindi:
+   - When one of the user's languages is Persian, Arabic or Hindi (`base` writes Hindi in Urdu letters), `large` is offered on a PC with 15 GB of memory (what a PC
      sold with 16 GB reports) and 8 processor threads, and `small` on every other PC, also a slow one. "Automatic" uses
      what was fetched.
    - `base` is not used silently for them: before the first dictation the app says that it makes many mistakes, with the
      better model one click away. "Dictate anyway" starts the dictation and is remembered per model and language.
+   - Talk says the same when its panel opens, before the first turn, with "Fetch it" and "No, thanks" (the same "no" as
+     for dictation). The model is fetched only after "Fetch it".
 8. **Names.** The speech model gets a short hint (160 characters at most): StarkLLM, the open workspace and the names of its
    newest documents. It is made on this PC for each dictation. The own name is also put right afterwards: "stark l l m
    punkt com" and "starken Kom" become StarkLLM.com (`dictation_names.py`). Other words are never changed.
