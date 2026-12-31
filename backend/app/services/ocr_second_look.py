@@ -12,14 +12,14 @@ A grainy photo can keep Tesseract busy for minutes before it finds nothing. Its 
 FIRST_READING_SECONDS; after that the page goes straight to the reading without the grain (E13).
 
 A page of writing that Tesseract took for another script (E10, below) is looked at again too, in the Han script; and
-a page that was read in the languages of the script osd named, in the languages the user chose (E12): osd takes a
+a page that was read in the languages of the script osd named, in the languages the user chose (E14): osd takes a
 blurred Latin page for Arabic now and then.
 
 Only a page that could not be read is looked at again: every page that is read today is read exactly as before, and a
 clean page that is not of these two kinds goes to the picture model as before.
 
 Measured on the invented test pictures of eval/poor-scans (results/noisy-E9.md, results/other-script-E10.md,
-results/grain-time-E13.md).
+results/grain-time-E13.md, results/chosen-again-E14.md).
 """
 import numpy as np
 from PIL import Image, ImageFilter, ImageOps

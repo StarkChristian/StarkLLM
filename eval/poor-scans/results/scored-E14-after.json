@@ -1,0 +1,379 @@
+[
+{
+"file": "ja1__blur_hard.png",
+"letter": "ja1",
+"lang": "ja",
+"kind": "printed",
+"state": "blur_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": 34.7,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "missing",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "ja1__fax_hard.png",
+"letter": "ja1",
+"lang": "ja",
+"kind": "printed",
+"state": "fax_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": 43.7,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "missing",
+"amount": "missing",
+"date": "right",
+"deadline": "right",
+"phone": "missing"
+}
+},
+{
+"file": "ja1__upside_hard.jpg",
+"letter": "ja1",
+"lang": "ja",
+"kind": "printed",
+"state": "upside_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": 0.0,
+"little_text": true,
+"readable": false,
+"facts": {
+"sender": "missing",
+"amount": "missing",
+"date": "missing",
+"deadline": "missing",
+"phone": "missing"
+}
+},
+{
+"file": "ja2__blur_hard.png",
+"letter": "ja2",
+"lang": "ja",
+"kind": "printed",
+"state": "blur_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": 34.0,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "missing",
+"amount": "plausible",
+"date": "right",
+"deadline": "right",
+"phone": "right"
+}
+},
+{
+"file": "ja2__fax_hard.png",
+"letter": "ja2",
+"lang": "ja",
+"kind": "printed",
+"state": "fax_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": 40.7,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "missing",
+"amount": "missing",
+"date": "damaged",
+"deadline": "right",
+"phone": "damaged"
+}
+},
+{
+"file": "ja2__upside_hard.jpg",
+"letter": "ja2",
+"lang": "ja",
+"kind": "printed",
+"state": "upside_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": 0.0,
+"little_text": true,
+"readable": false,
+"facts": {
+"sender": "missing",
+"amount": "missing",
+"date": "missing",
+"deadline": "missing",
+"phone": "missing"
+}
+},
+{
+"file": "tr2__blur_hard.png",
+"letter": "tr2",
+"lang": "tr",
+"kind": "printed",
+"state": "blur_hard",
+"strength": "hard",
+"font": "",
+"outcome": "accepted",
+"confidence": 46.3,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "right",
+"amount": "missing",
+"date": "right",
+"deadline": "plausible",
+"iban": "damaged",
+"phone": "damaged"
+}
+},
+{
+"file": "zh1__blur_hard.png",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "blur_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": 34.7,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "missing",
+"amount": "right",
+"date": "right",
+"deadline": "right",
+"phone": "damaged"
+}
+},
+{
+"file": "zh1__noise_hard.png",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "noise_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": null,
+"little_text": true,
+"readable": false,
+"facts": {
+"sender": "missing",
+"amount": "missing",
+"date": "missing",
+"deadline": "missing",
+"phone": "missing"
+}
+},
+{
+"file": "zh1__fax_hard.png",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "fax_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": 34.1,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "missing",
+"amount": "plausible",
+"date": "right",
+"deadline": "right",
+"phone": "damaged"
+}
+},
+{
+"file": "zh1__upside_hard.jpg",
+"letter": "zh1",
+"lang": "zh",
+"kind": "printed",
+"state": "upside_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": 0.0,
+"little_text": true,
+"readable": false,
+"facts": {
+"sender": "missing",
+"amount": "missing",
+"date": "missing",
+"deadline": "missing",
+"phone": "missing"
+}
+},
+{
+"file": "zh2__fax_hard.png",
+"letter": "zh2",
+"lang": "zh",
+"kind": "printed",
+"state": "fax_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": 40.0,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "missing",
+"amount": "plausible",
+"date": "damaged",
+"deadline": "right",
+"phone": "reordered"
+}
+},
+{
+"file": "zh2__upside_hard.jpg",
+"letter": "zh2",
+"lang": "zh",
+"kind": "printed",
+"state": "upside_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": 0.0,
+"little_text": true,
+"readable": false,
+"facts": {
+"sender": "missing",
+"amount": "missing",
+"date": "missing",
+"deadline": "missing",
+"phone": "missing"
+}
+},
+{
+"file": "rc-zh__faint_hard.png",
+"letter": "rc-zh",
+"lang": "zh",
+"kind": "receipt",
+"state": "receipt_faint_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": 0.0,
+"little_text": true,
+"readable": false,
+"facts": {
+"sender": "missing",
+"date": "missing",
+"amount": "missing",
+"phone": "missing"
+}
+},
+{
+"file": "rc-zh__blur_mild.png",
+"letter": "rc-zh",
+"lang": "zh",
+"kind": "receipt",
+"state": "receipt_blur_mild",
+"strength": "mild",
+"font": "",
+"outcome": "vision",
+"confidence": 0.0,
+"little_text": true,
+"readable": false,
+"facts": {
+"sender": "missing",
+"date": "missing",
+"amount": "missing",
+"phone": "missing"
+}
+},
+{
+"file": "rc-ja__faint_hard.png",
+"letter": "rc-ja",
+"lang": "ja",
+"kind": "receipt",
+"state": "receipt_faint_hard",
+"strength": "hard",
+"font": "",
+"outcome": "vision",
+"confidence": 0.0,
+"little_text": true,
+"readable": false,
+"facts": {
+"sender": "missing",
+"date": "missing",
+"amount": "missing",
+"phone": "missing"
+}
+},
+{
+"file": "rc-ja__blur_mild.png",
+"letter": "rc-ja",
+"lang": "ja",
+"kind": "receipt",
+"state": "receipt_blur_mild",
+"strength": "mild",
+"font": "",
+"outcome": "vision",
+"confidence": 0.0,
+"little_text": true,
+"readable": false,
+"facts": {
+"sender": "missing",
+"date": "missing",
+"amount": "missing",
+"phone": "missing"
+}
+},
+{
+"file": "rc-ja__persp_mild.jpg",
+"letter": "rc-ja",
+"lang": "ja",
+"kind": "receipt",
+"state": "receipt_persp_mild",
+"strength": "mild",
+"font": "",
+"outcome": "vision",
+"confidence": 40.0,
+"little_text": true,
+"readable": false,
+"facts": {
+"sender": "missing",
+"date": "missing",
+"amount": "missing",
+"phone": "missing"
+}
+},
+{
+"file": "hw-note-de__segoescript_mild.png",
+"letter": "hw-note-de",
+"lang": "de",
+"kind": "note",
+"state": "note_mild",
+"strength": "mild",
+"font": "segoescript",
+"outcome": "unread",
+"confidence": 41.3,
+"little_text": false,
+"readable": false,
+"facts": {
+"sender": "missing",
+"amount": "missing",
+"date": "right",
+"deadline": "damaged",
+"iban": "missing",
+"phone": "missing"
+}
+}
+]
