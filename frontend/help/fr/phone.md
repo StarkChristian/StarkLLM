@@ -20,8 +20,10 @@ Ne montrez le code QR qu'à votre propre téléphone : quiconque le scanne peut 
 
 - Tenez le téléphone immobile, avec tout le code dans l'image, ni trop près ni trop loin.
 - Un écran très lumineux peut effacer le code. Baissez un peu la luminosité de l'écran de l'ordinateur.
+- Le code sur l'ordinateur est grand et entouré d'une bordure blanche. Laissez la bordure libre : ne la couvrez pas et ne rendez pas la fenêtre si étroite que le code devient petit.
 - Après une dizaine de secondes sans résultat, l'application le propose aussi. Vous pouvez aussi fermer l'appareil photo et appuyer sur **Coller le lien**. Sur l'ordinateur, **Copier le lien** sous le code donne le même lien que le code. Il ne fonctionne qu'une fois, comme le code : utilisez-le seulement pour votre propre téléphone.
 - Si l'ordinateur n'a pas accepté le téléphone, l'application le dit. Appuyez sur **Scanner à nouveau** pour rouvrir l'appareil photo. Si le code a expiré, affichez-en un nouveau sur l'ordinateur.
+- L'appareil photo s'ouvre seulement quand vous appuyez sur le bouton pour scanner, pas tout seul.
 
 ### Ce qu'un téléphone peut faire
 

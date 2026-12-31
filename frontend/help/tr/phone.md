@@ -20,8 +20,10 @@ QR kodunu yalnızca kendi telefonunuza gösterin: onu tarayan herkes ev ağını
 
 - Telefonu sabit tutun; kodun tamamı görüntüde olsun, çok yakın da çok uzak da olmasın.
 - Çok parlak bir ekran kodu soldurabilir. Bilgisayarın ekranını biraz karartın.
+- Bilgisayardaki kod büyüktür ve beyaz bir kenarlığı vardır. Kenarlığı açık bırakın: üstünü kapatmayın ve pencereyi kod küçülecek kadar daraltmayın.
 - Yaklaşık on saniye sonuç alınamazsa uygulama da bunu önerir. Kamerayı kapatıp **Bağlantıyı yapıştır**'a da dokunabilirsiniz. Bilgisayarda, kodun altındaki **Bağlantıyı kopyala** kodla aynı bağlantıyı verir. Kod gibi yalnızca bir kez çalışır; bu yüzden yalnızca kendi telefonunuz için kullanın.
 - Bilgisayar telefonu kabul etmediyse uygulama bunu söyler. Kamerayı yeniden açmak için **Yeniden tara**'ya dokunun. Kodun süresi dolduysa bilgisayarda yeni bir kod gösterin.
+- Kamera kendiliğinden açılmaz, yalnızca taramak için düğmeye dokunduğunuzda açılır.
 
 ### Bir telefonun neler yapabileceği
 

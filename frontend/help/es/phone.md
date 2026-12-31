@@ -20,8 +20,10 @@ Muestre el código QR solo a su propio teléfono: quien lo escanee puede usar St
 
 - Sujete el teléfono sin moverlo, con todo el código en la imagen, ni demasiado cerca ni demasiado lejos.
 - Una pantalla muy brillante puede borrar el código. Baje un poco el brillo de la pantalla del ordenador.
+- El código del ordenador es grande y tiene un borde blanco. Deje libre el borde: no lo tape y no haga la ventana tan estrecha que el código se vuelva pequeño.
 - Si tras unos diez segundos no hay resultado, la app también lo sugiere. También puede cerrar la cámara y pulsar **Pegar el enlace**. En el ordenador, **Copiar enlace** debajo del código da el mismo enlace que el código. Sirve una sola vez, como el código, así que úselo solo para su propio teléfono.
 - Si el ordenador no aceptó el teléfono, la app lo indica. Pulse **Escanear de nuevo** para abrir la cámara otra vez. Si el código ha caducado, muestre uno nuevo en el ordenador.
+- La cámara solo se abre cuando pulsa el botón para escanear, no por sí sola.
 
 ### Qué puede hacer un teléfono
 
