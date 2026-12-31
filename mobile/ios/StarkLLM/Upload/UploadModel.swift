@@ -95,7 +95,7 @@ final class UploadModel {
             return
         }
         file.delete()
-        chat?.attached(answer.id)
+        chat?.attached(answer.id, name: file.name)
         phase = .reading
         // the PC reads it (text, OCR, search index): asked every two seconds, for at most ten minutes
         var last = answer

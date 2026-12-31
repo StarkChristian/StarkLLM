@@ -24,7 +24,7 @@ final class ChatModel {
     private(set) var fresh = FreshUploads()
 
     /// a document attached in this chat arrived on the PC
-    func attached(_ document: Int) { fresh.add(document) }
+    func attached(_ document: Int, name: String = "") { fresh.add(document, name: name) }
 
     /// Stop was tapped and the PC has not confirmed it yet
     private(set) var stopping = false

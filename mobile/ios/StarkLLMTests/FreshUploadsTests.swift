@@ -57,9 +57,11 @@ struct FreshUploadsTests {
         let service = FakeChat(), pc = model(service)
         let chat = pc.newChat(in: letters)
         for attachedIn in [nil, chat] {
-            pc.send(try file(), to: letters, for: attachedIn)
+            let file = try file(), name = file.name
+            pc.send(file, to: letters, for: attachedIn)
             await until { pc.upload?.isSending == false }
             #expect(chat.fresh.ids.count == (attachedIn == nil ? 0 : 1))
+            #expect(chat.fresh.documents.map(\.name) == (attachedIn == nil ? [] : [name]))
         }
         pc.upload?.cancel()
     }

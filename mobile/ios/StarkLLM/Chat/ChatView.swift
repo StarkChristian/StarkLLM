@@ -41,6 +41,7 @@ struct ChatView: View {
                             NoticeCard(pc: pc, inPage: true).background(.themeCard, in: .rect(cornerRadius: 12))
                             UploadCard(pc: pc)
                             WaitingInChat(pc: pc, chat: model)
+                            AttachedFiles(documents: model.fresh.documents)
                             LanguageOffer(dictation: dictation, pc: pc, text: $model.input)
                         }
                         .id("cards")
@@ -63,7 +64,7 @@ struct ChatView: View {
             .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { if $0.translation.height > 0 { follows = false } })
             .onChange(of: model.lines.last?.text) { if follows { toEnd(scroll) } }
             // said above the field with usual text, so it is always seen; here it has to come into sight
-            .onChange(of: [pc.notice, pc.info, pc.upload?.name, waitsHere ? "waits" : nil, dictation.offer?.id]) {
+            .onChange(of: [pc.notice, pc.info, pc.upload?.name, waitsHere ? "waits" : nil, model.fresh.documents.last?.name, dictation.offer?.id]) {
                 guard cardsInPage else { return }
                 Task {
                     for wait in [60, 300] {
@@ -89,6 +90,7 @@ struct ChatView: View {
                     NoticeCard(pc: pc)
                     UploadCard(pc: pc)
                     WaitingInChat(pc: pc, chat: model)
+                    AttachedFiles(documents: model.fresh.documents)
                 }
                 if switchesAtField { SearchSwitches(pc: pc) }
                 InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isAnswering, stopping: model.stopping,

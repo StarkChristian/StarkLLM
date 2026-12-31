@@ -45,4 +45,23 @@ struct MenuVoiceOverTests {
         }
         #expect(actions.filter { $0 == String(localized: "delete_chat") }.count == 1, "\(actions)")
     }
+
+    /// a document above the question field says what happens with it; one that the PC gave no name is not shown
+    @Test func anAttachedDocumentSaysThatItGoesWithTheNextQuestion() async throws {
+        var fresh = FreshUploads()
+        fresh.add(41, name: "electricity.pdf")
+        fresh.add(42)
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 340, height: 300)
+        window.rootViewController = UIHostingController(rootView: AttachedFiles(documents: fresh.documents))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        var said: [String] = []
+        for _ in 0..<20 where said.isEmpty {
+            try await Task.sleep(for: .milliseconds(200))
+            said = elements(of: window).filter(\.isAccessibilityElement).compactMap(\.accessibilityLabel)
+        }
+        #expect(said == [L.format("attached_for_next", "electricity.pdf")], "\(said)")
+    }
 }
