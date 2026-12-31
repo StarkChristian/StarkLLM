@@ -41,6 +41,8 @@ rm -rf build/MacCheck
 step "Unit tests, iPhone (${IPHONE_SIM:-iPhone 17})" iphone.log xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLM -destination "$IPHONE" -derivedDataPath build/MacCheck
 step "Unit tests, iPad (${IPAD_SIM:-iPad Pro 11-inch (M5)})" ipad.log xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLM -destination "$IPAD" -derivedDataPath build/MacCheck
 step "Low screen, right to left" rtl.log xcodebuild test-without-building -project StarkLLM.xcodeproj -scheme StarkLLM -destination "$IPHONE" -derivedDataPath build/MacCheck -only-testing:StarkLLMTests/LowScreenTests -testLanguage fa
+# every control on every screen has a text and is large enough to touch
+step "Accessibility of the controls" controls.log xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLMAudit -destination "$IPHONE" -derivedDataPath build/MacCheck -only-testing:StarkLLMUITests/ControlsTests
 # Node.js where RelayTests looks for it too; the relay's packages as in CI (npm ci)
 for n in "${STARKLLM_NODE:-}" "$(command -v node)" ~/tools/node/bin/node /opt/homebrew/bin/node /usr/local/bin/node; do
   [ -n "$n" ] && [ -x "$n" ] && { export STARKLLM_NODE="$n"; break; }

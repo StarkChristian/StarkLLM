@@ -20,9 +20,13 @@ final class UploadModel {
     /// the copy of a cut upload, for "Send again"; deleted when the card is closed or replaced
     private var kept: UploadFile?
 
-    init(name: String, workspace: Workspace) {
+    /// the chat it was attached in, if any
+    private weak var chat: ChatModel?
+
+    init(name: String, workspace: Workspace, chat: ChatModel? = nil) {
         self.name = name
         self.workspace = workspace
+        self.chat = chat
     }
 
     /// a file that cannot be sent at all
@@ -91,6 +95,7 @@ final class UploadModel {
             return
         }
         file.delete()
+        chat?.attached(answer.id, name: file.name)
         phase = .reading
         // the PC reads it (text, OCR, search index): asked every two seconds, for at most ten minutes
         var last = answer

@@ -19,6 +19,7 @@ struct TodayView: View {
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: Dates.show(Date())).appFont(.footnote, weight: .semibold).foregroundStyle(.tint)
+                            .accessibilityLabel(Text(verbatim: Dates.spoken(Date())))
                         Text(greeting).appFont(.title2, weight: .bold).accessibilityAddTraits(.isHeader)
                     }
                     Label {
@@ -93,7 +94,7 @@ struct TodayView: View {
     private func chatRow(_ r: RecentChat) -> some View {
         Label {
             VStack(alignment: .leading) {
-                Text(verbatim: L.chatTitle(r.chat.title)).lineLimit(2).foregroundStyle(Color.primary)
+                Text(verbatim: L.chatTitle(r.chat.title)).lines(2).foregroundStyle(Color.primary)
                 Text(verbatim: L.workspaceName(r.workspace.name)).appFont(.footnote).foregroundStyle(Brand.quiet)
             }
         } icon: {

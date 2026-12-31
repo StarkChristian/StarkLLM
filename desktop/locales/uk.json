@@ -465,5 +465,6 @@
   "Then the models it needs, from {host}": "Потім потрібні моделі, з {host}",
   "Download about {download}; about {disk} on this computer": "Завантаження — близько {download}; на цьому комп’ютері — близько {disk}",
   "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "У цьому документі не знайдено тексту. Можливо, його сторінки — це скани або зображення: додайте файл безпосередньо в StarkLLM, він уміє їх читати.",
-  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "Ця адреса розташована в інтернеті, а не у вашій домашній мережі. Програма підключається до неї там, лише через https."
+  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "Ця адреса розташована в інтернеті, а не у вашій домашній мережі. Програма підключається до неї там, лише через https.",
+  "Removing traces of deleted documents and chats. This happens once after the update and can take a few minutes...": "Видаляються сліди видалених документів і чатів. Це відбувається один раз після оновлення і може тривати кілька хвилин..."
 }

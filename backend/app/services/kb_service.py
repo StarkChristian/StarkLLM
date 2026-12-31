@@ -61,12 +61,12 @@ SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".epub", ".pptx", ".png", ".jpg", ".jpe
 
 
 
-def missing_folder_message(folder_id, folder_path) -> str:
-    """What the knowledge base watcher logs when a watched folder cannot be found."""
+def missing_folder_message(folder_id) -> str:
+    """What the knowledge base watcher logs when a watched folder cannot be found: its id, not its path."""
     if os.path.exists("/.dockerenv"):
-        return (f"KB Watcher: folder ID {folder_id} path '{folder_path}' is not visible inside the Docker container "
+        return (f"KB Watcher: folder ID {folder_id} is not visible inside the Docker container "
                 "(a Windows folder is mirrored into /kb_data by the desktop app). Re-add the folder in Settings.")
-    return (f"KB Watcher: folder ID {folder_id} path '{folder_path}' does not exist or cannot be read "
+    return (f"KB Watcher: folder ID {folder_id} does not exist or cannot be read "
             "(moved, renamed, or on a drive that is not connected). It is checked again when it comes back.")
 
 def folder_files(folder_path: str, extensions, recursive: bool = True) -> dict:
@@ -87,7 +87,7 @@ def folder_files(folder_path: str, extensions, recursive: bool = True) -> dict:
                     except OSError:
                         pass
     except Exception as e:
-        logger.warning(f"Folder snapshot error for '{folder_path}': {e}")
+        logger.warning(f"Folder snapshot error: {e}")
     return found
 
 
@@ -128,7 +128,7 @@ class KBService:
                 # Use the last non-empty part of the path as the display name
                 folder_name = os.path.basename(folder_path.rstrip("/\\")) or folder_path
 
-            logger.info(f"Adding KB folder for user {user_id}: path='{folder_path}', name='{folder_name}'")
+            logger.info(f"Adding a KB folder for user {user_id}")
             
             folder = KnowledgeBaseFolder(
                 user_id=user_id,
@@ -172,10 +172,10 @@ class KBService:
                 raise ValueError(f"KnowledgeBaseFolder with ID {folder_id} not found")
 
             folder_path_str = folder.folder_path
-            logger.info(f"Scanning folder ID {folder_id} (path: '{folder_path_str}')")
+            logger.info(f"Scanning folder ID {folder_id}")
 
             if not os.path.exists(folder_path_str):
-                raise FileNotFoundError(f"Physical folder path '{folder_path_str}' does not exist on disk")
+                raise FileNotFoundError(f"The folder of folder ID {folder_id} is not on disk")
 
             new_documents = []
 
@@ -202,7 +202,7 @@ class KBService:
                                 file_size = stats.st_size
                                 last_mod_dt = datetime.fromtimestamp(stats.st_mtime)
                             except Exception as stat_err:
-                                logger.warning(f"Could not stat file '{abs_filepath}': {stat_err}")
+                                logger.warning(f"Could not stat a {ext} file in folder ID {folder_id}: {stat_err}")
                                 continue
 
                             file_type = ext.lstrip('.')
@@ -252,7 +252,7 @@ class KBService:
             if not folder:
                 raise ValueError(f"KnowledgeBaseFolder with ID {folder_id} not found or unauthorized")
 
-            logger.info(f"Deleting folder ID {folder_id} (path: '{folder.folder_path}')")
+            logger.info(f"Deleting folder ID {folder_id}")
             later = False
 
             # 1. Purge from ChromaDB
@@ -320,10 +320,10 @@ class KBService:
                 raise ValueError(f"KnowledgeBaseFolder with ID {folder_id} not found")
 
             folder_path_str = folder.folder_path
-            logger.info(f"Syncing folder ID {folder_id} (path: '{folder_path_str}')")
+            logger.info(f"Syncing folder ID {folder_id}")
 
             if not os.path.exists(folder_path_str):
-                raise FileNotFoundError(f"Physical folder path '{folder_path_str}' does not exist on disk")
+                raise FileNotFoundError(f"The folder of folder ID {folder_id} is not on disk")
 
             # 1. Fetch existing documents for this folder
             existing_docs = db.query(KnowledgeBaseDocument).filter(
@@ -357,9 +357,9 @@ class KBService:
                             file_size = stats.st_size
                             last_mod_dt = datetime.fromtimestamp(stats.st_mtime)
                         except Exception as stat_err:
-                            logger.warning(f"Could not stat file '{abs_filepath}': {stat_err}")
+                            known = f"knowledge-base document {existing_doc.id}" if existing_doc else f"a {ext} file"
+                            logger.warning(f"Could not stat {known} in folder ID {folder_id}: {stat_err}")
                             continue
-
                         file_type = ext.lstrip('.')
 
                         if not existing_doc:
@@ -381,7 +381,7 @@ class KBService:
                             # using a slight tolerance for mtime comparison to avoid precision issues
                             diff = abs((existing_doc.last_modified - last_mod_dt).total_seconds())
                             if diff > 1.0 or existing_doc.file_size != file_size:
-                                logger.info(f"File modified: {abs_filepath}")
+                                logger.info(f"File modified: knowledge-base document {existing_doc.id}")
                                 existing_doc.file_size = file_size
                                 existing_doc.last_modified = last_mod_dt
                                 existing_doc.status = KBDocStatus.PENDING
@@ -402,7 +402,7 @@ class KBService:
                     waiting = True                          # decided at the second look
                     continue
                 self._missing_since.pop(doc_to_delete.id, None)
-                logger.info(f"File deleted from disk: {abs_filepath}")
+                logger.info(f"File deleted from disk: knowledge-base document {doc_to_delete.id}")
                 try:
                     collection = rag_service.get_or_create_kb_collection(folder.user_id)
                     retry_locked(lambda: collection.delete(where={"document_id": doc_to_delete.id}), pauses=(0.2, 0.5, 1.0))
@@ -615,7 +615,7 @@ class KBService:
             }
 
             if file_type == "pdf":
-                logger.info(f"KB: Extracting PDF page by page: {file_path}")
+                logger.info(f"KB: Extracting PDF page by page: knowledge-base document {document_id}")
                 pdf_doc = pdf_reader.open(file_path)
                 pdf_chunk_count = 0
                 for page_num in range(pdf_doc.whole_pages()):
@@ -674,7 +674,7 @@ class KBService:
             elif file_type == "docx":
                 if not docx:
                     raise ImportError("python-docx is not installed")
-                logger.info(f"KB: Extracting DOCX sections: {file_path}")
+                logger.info(f"KB: Extracting DOCX sections: knowledge-base document {document_id}")
                 from app.services import book_formats
                 book_formats.check_office(file_path, "docx")
                 docx_doc = docx.Document(file_path)
@@ -728,7 +728,7 @@ class KBService:
 
             elif file_type in ("epub", "pptx"):
                 from app.services import book_formats
-                logger.info(f"KB: Extracting {file_type}: {file_path}")
+                logger.info(f"KB: Extracting {file_type}: knowledge-base document {document_id}")
                 if file_type == "epub":
                     parts = [{"title": p["title"], "text": p["text"], "hidden": p["hidden"], "page": None, "locator": f"Chapter: '{p['title'][:60]}'"}
                              for p in book_formats.epub_chapters(file_path)]
@@ -755,7 +755,7 @@ class KBService:
                             ids.append(f"kb_doc_{document_id}_{file_prefix}_c{count}")
 
             elif "." + file_type in PICTURE_EXTENSIONS:
-                logger.info(f"KB: Reading picture: {file_path}")
+                logger.info(f"KB: Reading picture: knowledge-base document {document_id}")
                 pages = ocr_service.text_of_picture(file_path)
                 if not pages:
                     raise ValueError("No text could be read from the picture and the vision model returned nothing")
@@ -770,7 +770,7 @@ class KBService:
                     )
 
             elif file_type in ["txt", "md", "markdown", "csv", "json", "xml", "log", "xlsx"]:
-                logger.info(f"KB: Extracting text/data file ({file_type}): {file_path}")
+                logger.info(f"KB: Extracting text/data file ({file_type}): knowledge-base document {document_id}")
                 if file_type == "xlsx":
                     from app.services import book_formats
                     wb = book_formats.open_workbook(file_path)
@@ -806,7 +806,7 @@ class KBService:
                         ids.append(f"kb_doc_{document_id}_{file_prefix}_c{txt_chunk_count}")
 
             elif file_type == "html":
-                logger.info(f"KB: Extracting HTML: {file_path}")
+                logger.info(f"KB: Extracting HTML: knowledge-base document {document_id}")
                 with open(file_path, "r", encoding="utf-8-sig", errors="ignore") as f:
                     html_content = f.read()
                 # the same reader as for an upload: text the page hides is left out, and the user is told
@@ -902,7 +902,7 @@ class KBService:
             
             successful_ids = []
             for doc in pending_docs:
-                logger.info(f"KB: Indexing pending document ID {doc.id} ({doc.file_name})")
+                logger.info(f"KB: Indexing pending document ID {doc.id}")
                 success = embed_job.run(self.index_document, db, doc.id)
                 if success:
                     successful_ids.append(doc.id)
@@ -1037,7 +1037,7 @@ class KBService:
                                 # logged once per folder (it was every poll, ~30 s); the Docker hint only in Docker
                                 if folder_id not in self._missing_reported:
                                     self._missing_reported.add(folder_id)
-                                    logger.warning(missing_folder_message(folder_id, folder_path))
+                                    logger.warning(missing_folder_message(folder_id))
                                 continue
                             self._missing_reported.discard(folder_id)
 
@@ -1062,8 +1062,8 @@ class KBService:
                             if has_changes and folder_id not in self._last_change_detected:
                                 self._last_change_detected[folder_id] = time.time()
                                 logger.info(
-                                    f"KB Watcher: Change detected in folder ID {folder_id} "
-                                    f"('{folder_path}'). Will sync after {debounce_window}s debounce."
+                                    f"KB Watcher: Change detected in folder ID {folder_id}. "
+                                    f"Will sync after {debounce_window}s debounce."
                                 )
                             elif not has_changes and folder_id not in self._last_change_detected:
                                 # Stable — keep snapshot current.

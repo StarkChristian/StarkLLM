@@ -3549,5 +3549,6 @@
   "Hints for this letter are off.": "Підказки для цього листа вимкнено.",
   "Talk settings": "Налаштування «Говорити»",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM ще пише відповідь в іншому чаті. Можливо, ваше запитання доведеться почекати, доки вона не буде готова.",
-  "Stop that answer": "Зупинити ту відповідь"
+  "Stop that answer": "Зупинити ту відповідь",
+  "a deleted document": "видалений документ"
 }

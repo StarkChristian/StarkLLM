@@ -16,6 +16,13 @@ With the StarkLLM app for Android you can ask about your documents and send phot
 
 Only show the QR code to your own phone: whoever scans it can use StarkLLM from your home network. Up to ten phones can be paired.
 
+### If the phone does not read the code {#qr-tips}
+
+- Hold the phone steady, with the whole code in the picture, not too close and not too far.
+- A very bright screen can wash the code out. Make the screen of the computer a little darker.
+- After about ten seconds without a result, the app suggests this too. You can also close the camera and press **Paste link**. On the computer, **Copy link** under the code gives the same link as the code. It works once, like the code, so use it only for your own phone.
+- If the computer did not accept the phone, the app says so. Press **Scan again** to open the camera once more. If the code has expired, show a new one on the computer.
+
 ### What a phone may do
 
 Each paired phone is listed under **Paired phones**. Under **This phone may:** choose:
