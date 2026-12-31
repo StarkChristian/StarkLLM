@@ -357,7 +357,7 @@
     <string name="share_as_document">Надіслати на комп’ютер як документ</string>
     <string name="update_available">Доступна нова версія — завантажте її з Google Play або з вебсайту</string>
     <string name="report_answer">Поскаржитися</string>
-    <string name="report_reported">Скаргу позначено</string>
+    <string name="report_reported">Скаргу збережено</string>
     <string name="report_title">Поскаржитися на цю відповідь</string>
     <string name="report_offensive">Образлива або шкідлива</string>
     <string name="report_wrong">Неправильна або вводить в оману</string>
