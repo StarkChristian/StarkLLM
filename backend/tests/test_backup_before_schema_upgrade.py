@@ -201,8 +201,7 @@ def test_deleted_data_of_an_earlier_version_is_overwritten_after_the_copy(tmp_pa
     assert len(copies) == 1 and b"zz-deleted-letter-4711" in copies[0].read_bytes(), "the copy came first"
     assert b"zz-deleted-letter-4711" not in db.read_bytes(), "then the database was rewritten"
     assert deleted_data.is_done(str(db)) and deleted_data.STEP in r.stdout
-    _start(tmp_path)
-    assert _backups(tmp_path) == copies, "once"
+    assert deleted_data.STEP not in _start(tmp_path).stdout, "once"
 
 
 def test_an_up_to_date_database_gets_its_own_copy_before_it_is_rewritten(tmp_path):
