@@ -141,10 +141,11 @@ struct ChatView: View {
 
     private var waitsHere: Bool { model.waits }
 
-    /// With very large text the notice, the upload, a waiting question and the languages of a dictation stand after the last message: above the field
-    /// they pushed the field itself behind the keyboard of a small iPhone.
+    /// With very large text the notice, the upload, a waiting question, the attached documents and the languages of a dictation
+    /// stand after the last message: above the field they pushed the field itself behind the keyboard of a small iPhone.
     private var cardsInPage: Bool {
-        size.isAccessibilitySize && (pc.notice != nil || pc.info != nil || pc.upload != nil || waitsHere || dictation.offer != nil)
+        size.isAccessibilitySize && (pc.notice != nil || pc.info != nil || pc.upload != nil || waitsHere || dictation.offer != nil
+                                       || model.fresh.documents.contains { !$0.name.isEmpty })
     }
 
     /// To the last message, not to the line under it: with only that line on the screen the lazy stack guesses the height
