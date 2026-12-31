@@ -7,6 +7,8 @@ import SwiftUI
 struct AttachMenu: View {
     @Bindable var pc: PCModel
     let workspace: Workspace?
+    /// what is attached goes with the next question of this chat
+    var chat: ChatModel?
     @State private var attach = Attach()
     // not private: a private property would make the memberwise initializer private on older compilers
     var scale = BarScale()
@@ -29,7 +31,7 @@ struct AttachMenu: View {
         }
         .accessibilityLabel(Text("attach"))
         .accessibilityShowsLargeContentViewer { Image(systemName: "plus"); Text("attach") }
-        .modifier(AttachSheets(pc: pc, workspace: workspace, attach: $attach))
+        .modifier(AttachSheets(pc: pc, workspace: workspace, chat: chat, attach: $attach))
     }
 }
 
@@ -80,6 +82,7 @@ struct Attach {
 private struct AttachSheets: ViewModifier {
     let pc: PCModel
     let workspace: Workspace?
+    var chat: ChatModel?
     @Binding var attach: Attach
     @State private var picked: PhotosPickerItem?
     @Environment(\.openURL) private var openURL
@@ -122,7 +125,7 @@ private struct AttachSheets: ViewModifier {
         Task {
             let result = await Task.detached { Result { try make() } }.value
             switch result {
-            case .success(let file): pc.send(file, to: workspace)
+            case .success(let file): pc.send(file, to: workspace, for: chat)
             case .failure(let error):
                 pc.upload?.cancel()
                 pc.upload = UploadModel(refused: .of(error), workspace: workspace)
