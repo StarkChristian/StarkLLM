@@ -49,6 +49,12 @@ jobs:
           # one job per kind of run writes the cache, as before the split
           cache-to: ${{ matrix.part == 1 && 'type=gha,mode=max,scope=backend-tests' || '' }}
 
+      # the tests run on the checkout, which has no voices since 2.11: they get the image's, checked when it was built
+      - name: The voices of the image into the checkout
+        run: |
+          docker run --rm -v "$PWD:/repo" starkllm-backend:test \
+            cp /app/app/en_US-mike-medium.onnx /app/app/de_DE-thorsten-medium.onnx /repo/backend/app/
+
       - name: OCR reads the app's languages in the image
         run: |
           langs=$(docker run --rm starkllm-backend:test tesseract --list-langs)

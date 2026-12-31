@@ -183,6 +183,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -q -r requirements.txt pytest
+      - run: python tools/setup_voices.py app   # the voices of the setup: not in git since 2.11
       - run: python -m pytest -q tests/test_native_engine_parts.py tests/test_voice_packages.py -rA
       - name: A Chinese voice through the command the app uses
         run: |

@@ -65,8 +65,14 @@ RUN ! find / -xdev \( -path /proc -o -path /sys \) -prune -o \( -iname deviceid 
 COPY SOURCE-OFFER.txt /usr/share/doc/starkllm/SOURCE-OFFER.txt
 RUN test -s /usr/share/doc/starkllm/SOURCE-OFFER.txt
 
+# The German and the English voice: not in git, fetched here (before the code, so that a code change does not fetch
+# them again), pinned and checked by their SHA-256 (tools/setup_voices.py); checked once more after the code is in
+COPY tools/setup_voices.py /tmp/setup_voices.py
+RUN mkdir -p /app/app && python /tmp/setup_voices.py /app/app
+
 # Copy application code
 COPY ./app /app/app
+RUN python /tmp/setup_voices.py /app/app && rm /tmp/setup_voices.py
 
 # Copy Alembic migration files
 COPY alembic.ini .

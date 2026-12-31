@@ -61,6 +61,7 @@ jobs:
           set -o pipefail   # the tests decide, not tee
           sw_vers
           mkdir engine && tar -xzf engine-package/*.tar.gz -C engine
+          cp engine/backend/app/en_US-mike-medium.onnx engine/backend/app/de_DE-thorsten-medium.onnx backend/app/   # not in git since 2.11
           python -m pip install --quiet --target "$RUNNER_TEMP/pytest" pytest
           export STARKLLM_TESSERACT="$PWD/engine/tesseract/tesseract" TESSDATA_PREFIX="$PWD/engine/tesseract/tessdata"
           export STARKLLM_RERANKER_DIR="$PWD/engine/models" STARKLLM_REQUIRE_OCR=1

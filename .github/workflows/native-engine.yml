@@ -163,6 +163,9 @@ jobs:
           & $py -m pip install --quiet --upgrade pip
           & $py -m pip install --quiet -r backend/requirements.txt pytest
           if ($LASTEXITCODE -ne 0) { throw "pip install failed ($LASTEXITCODE)" }
+          # the voices of the setup are not in git since 2.11: fetched pinned and checked by their SHA-256
+          & $py backend/tools/setup_voices.py backend/app
+          if ($LASTEXITCODE -ne 0) { throw "the voices are not the pinned ones ($LASTEXITCODE)" }
 
       - name: Search reranker model for the tests
         shell: pwsh
