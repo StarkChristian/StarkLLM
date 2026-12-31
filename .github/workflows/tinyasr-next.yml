@@ -56,7 +56,7 @@ jobs:
           ls -l target/release
       - name: TinyASR's files, pinned and checked
         run: python -m tools.measure_tinyasr packs --packs packs
-      - name: Noise at 5, 10 and 20 dB (TinyASR; whisper base, small and large-v3-turbo in English)
+      - name: Noise at 5, 10 and 20 dB, 1 s of the room first (TinyASR; whisper base, small, large-v3-turbo in en and de)
         continue-on-error: true
         run: python -m tools.measure_tinyasr_next noise --lib "$RUNNER_TEMP/tinyasr/target/release/libtinyasr.so" --packs packs --out noise.json
       - name: Thinking pauses and the end of a turn
