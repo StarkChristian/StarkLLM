@@ -546,7 +546,7 @@ async function unlockEngine(passphrase) {
   if (!keys.status().hasKey) return { ok: true, skipped: true };
   if (!keys.status().passphrase && keychain.problem()) return keychain.problem(); // a Mac whose Keychain is closed: the key is still there
   try {
-    const key = keys.load(passphrase);
+    const key = await keys.load(passphrase);
     const r = await deliverKey({ apiUrl: apiUrl(), secret: engineSecret(), key });
     key.fill(0);
     if (!r.ok) {
@@ -582,7 +582,7 @@ function registerProtectionHandlers() {
   ipcMain.handle('protection:status', guard(() => keyStart.withNote(() => keyManager().status())));
   // keepOld: the user said that the recovery key of the earlier key is lost (its envelope is kept anyway)
   ipcMain.handle('protection:create-key', stored(async (opts) => {
-    const { recoveryKey } = keyManager().create({ keepOld: Boolean(opts && opts.keepOld) });
+    const { recoveryKey } = await keyManager().create({ keepOld: Boolean(opts && opts.keepOld) });
     const unlocked = await unlockEngine();
     // the key is on this PC now, so its recovery key is shown also when the engine did not take it yet
     return unlocked.error ? { ...unlocked, recoveryKey } : { recoveryKey };
@@ -611,11 +611,11 @@ function registerProtectionHandlers() {
   }));
   ipcMain.handle('protection:set-passphrase', stored(async (passphrase) => {
     const keys = keyManager();
-    keys.enablePassphrase(passphrase, keys.load());
+    await keys.enablePassphrase(passphrase, await keys.load());
     return { ok: true };
   }));
-  ipcMain.handle('protection:remove-passphrase', stored((passphrase) => {
-    keyManager().disablePassphrase(passphrase);
+  ipcMain.handle('protection:remove-passphrase', stored(async (passphrase) => {
+    await keyManager().disablePassphrase(passphrase);
     return { ok: true };
   }));
   // Protection switched off for good: remove the key (documents are plain again, nothing needs it).
@@ -661,7 +661,7 @@ function engineFetch(purpose) {
 
 async function deliverMailPasswords(ids, { fresh = [] } = {}) {
   const secrets = mailSecrets();
-  const passwords = secrets.passwords(ids);
+  const passwords = await secrets.passwords(ids);
   const r = await deliverPasswords({ apiUrl: apiUrl(), secret: engineSecret(), passwords, fresh, fetchImpl: engineFetch('Mail passwords for the engine on this computer') });
   if (r.ok && r.known.length) mailDelivered = true;
   for (const id of r.unknown || []) secrets.remove(id);       // the account was removed in the engine
@@ -680,7 +680,7 @@ function registerMailHandlers() {
   };
   ipcMain.handle('mail:available', allowed(() => keyStart.withNote(() => ({ available: mailSecrets().available() }))));
   ipcMain.handle('mail:set-password', allowed(async (id, password) => {
-    await keychain.need(); mailSecrets().set(id, password); // a Mac may ask for its Keychain now; without it nothing is saved
+    await keychain.need(); await mailSecrets().set(id, password); // a Mac may ask for its Keychain now; without it nothing is saved
     // typed in just now: good for the server the account has now (a saved one is never sent to another server)
     const r = await deliverMailPasswords([Number(id)], { fresh: [Number(id)] });
     return r.ok ? { ok: true } : { error: 'engine-refused' };
@@ -799,9 +799,9 @@ function phone() {
       // the direct way for phones away from home, relay as fallback; the router port only if turned on (docs/phone-away.md)
       createDirect: (opts) => require('./phone-direct').createDirect(opts),
       portMapper: require('./port-map').createPortMapper({ guard, log: logLine }),
-      seal: (text) => { // the encryption of the computer for the phones' sessions; asked when used
+      seal: async (text) => { // the encryption of the computer for the phones' sessions; asked when used
         if (!keychain.available()) throw new Error('the encryption of this computer is not available');
-        return keychain.sealText(text).toString('base64');
+        return (await keychain.sealText(text)).toString('base64');
       },
       unseal: (data) => keychain.openText(Buffer.from(data, 'base64')),
       log: logLine,

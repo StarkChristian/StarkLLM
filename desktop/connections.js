@@ -353,7 +353,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   const sealOk = gate.asks || gate.available();
   secrets = createSecretStore({
     file: path.join(app.getPath('userData'), 'connections-secrets.json'),
-    seal: sealOk ? async (t) => { await gate.need(); return gate.sealText(t).toString('base64'); } : null,
+    seal: sealOk ? async (t) => { await gate.need(); return (await gate.sealText(t)).toString('base64'); } : null,
     unseal: sealOk ? async (d) => { await gate.need(30000, { again: false }); return gate.openText(Buffer.from(d, 'base64')); } : null,
   });
   const pickFolder = async (event) => {

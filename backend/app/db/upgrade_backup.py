@@ -26,7 +26,12 @@ _SAFE = re.compile(r"[^0-9A-Za-z.+_-]")
 
 
 class BackupFailed(RuntimeError):
-    """The copy could not be made: the database must not be changed then."""
+    """The copy could not be made: the database must not be changed then. required is False for a copy that was asked
+    for although this version adds nothing to the database (also_if_current): the start goes on without it."""
+
+    def __init__(self, message: str, required: bool = True):
+        super().__init__(message)
+        self.required = required
 
 
 def _schema(db: str) -> Tuple[Set[str], Dict[str, Set[str]], Optional[str]]:
@@ -137,11 +142,13 @@ def remember_version(db: str, version: str) -> None:
 
 
 def backup_if_older(db: str, folder: str, version: str, tables: Iterable[str], added_columns: Iterable[tuple],
-                    heads: Iterable[str] = (), now: Optional[datetime] = None) -> Optional[str]:
+                    heads: Iterable[str] = (), now: Optional[datetime] = None, also_if_current: bool = False) -> Optional[str]:
     """Copies an older database into the folder before this version changes it. Returns the new copy, or None when no
     copy was needed (new database, database up to date, or the updater's copy is there). Raises BackupFailed when the
-    copy could not be made."""
-    if not is_older(db, tables, added_columns, heads):
+    copy could not be made. also_if_current: a database that holds data is copied even if it is up to date (before the
+    one-time rewrite of db/deleted_data.py)."""
+    required = is_older(db, tables, added_columns, heads)
+    if not required and not (also_if_current and os.path.isfile(db) and os.path.getsize(db) > 0):
         return None
     saved = already_saved(db, folder)
     if saved:
@@ -159,7 +166,7 @@ def backup_if_older(db: str, folder: str, version: str, tables: Iterable[str], a
         except OSError:
             pass
         raise BackupFailed(f"The database could not be copied before this version changes it ({e}). "
-                           "Make sure there is enough free disk space, then start StarkLLM again.") from e
+                           "Make sure there is enough free disk space, then start StarkLLM again.", required) from e
     logger.info("Database of an earlier version copied to %s before it is brought up to date", target)
     _prune(folder, name)
     return target

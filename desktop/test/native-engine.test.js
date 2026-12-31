@@ -634,6 +634,21 @@ test('native-start: at most two starts, and none again for a blocked file or ano
   assert.strictEqual(f.calls.starts, 1);
 });
 
+test('native-start: the start screen says when the engine clears what was deleted, once, and keeps it shown', async () => {
+  const { startWithRetry, showStep } = require('../native-start');
+  const seen = [];
+  const f = fakeStart([null], [['2026-12-31 starting', 'STARKLLM-STEP overwrite-deleted']]);
+  const t0 = Date.now();   // answers after the slow-start text would have come: the step's text stays
+  const run = await startWithRetry({
+    ...f.opts, stepLookMs: 1, slowMs: 30, status: (text) => seen.push(text), answers: async () => Date.now() - t0 > 80,
+    waitFor: async (check) => { for (let i = 0; i < 500; i++) { if (await check()) return true; await new Promise((r) => setTimeout(r, 2)); } return false; }
+  });
+  assert.strictEqual(run.exited, null);
+  assert.deepStrictEqual(seen, ['Removing traces of deleted documents and chats. This happens once after the update and can take a few minutes...']);
+  assert.strictEqual(showStep(['STARKLLM-STEP something-else'], () => assert.fail('no text for an unknown step'), null), null);
+  assert.strictEqual(showStep(['no step here'], () => assert.fail('nothing to show'), null), null);
+});
+
 test('engine-native.log keeps this start and the two before it, so what the engine wrote is gone after a few starts', () => {
   const { keepLastRuns, START_MARKER: M } = require('../native-engine');
   const dir = tmp();

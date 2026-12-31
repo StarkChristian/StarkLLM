@@ -1228,7 +1228,6 @@ async def delete_document(
 
     from app.services import trash
     for_good = forever and not netguard.is_phone_request()   # a phone never deletes for good (services/trash.py)
-    name = doc.filename
     try:
         if for_good:
             await asyncio.to_thread(trash.delete_document_for_good, db, ws, doc, current_user.id)
@@ -1237,7 +1236,7 @@ async def delete_document(
     except trash.TrashProblem as e:
         raise HTTPException(status_code=e.status, detail=e.detail)
     if for_good and ws.shared:
-        household.log(db, ws.id, current_user.id, "document_deleted", detail=name)
+        household.log(db, ws.id, current_user.id, "document_deleted")   # "a deleted document": its name went with it
         db.commit()
     return {"status": "deleted", "document_id": document_id, "in_trash": not for_good}
 

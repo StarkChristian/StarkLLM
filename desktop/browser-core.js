@@ -226,6 +226,13 @@ function asList(x) {
   return Array.isArray(x) ? x : [];
 }
 
+// the lists changed while the saved ones were opened: the new entries first, then the saved ones that are not among them
+function mergeProfiles(now, saved) {
+  const join = (a, b, key) => [...a, ...b.filter((x) => !a.some((y) => y[key] === x[key]))];
+  return normalize({ ...saved, showBar: now.showBar, favourites: join(now.favourites, saved.favourites, 'url'),
+    history: join(now.history, saved.history, 'url'), downloads: join(now.downloads, saved.downloads, 'id') });
+}
+
 // what a file may hold, read back defensively (a damaged or changed file gives empty lists, never a crash)
 function normalize(data) {
   const p = emptyProfile();
@@ -250,23 +257,44 @@ function profileFile(dir, account) {
   return path.join(dir, `${h}.bin`);
 }
 
-// seal(string) -> Buffer and unseal(Buffer) -> string: Windows encryption; null: not available, nothing is written
+// seal(string) -> Buffer and unseal(Buffer) -> string, or a promise of them (a Mac reads its Keychain off the main thread,
+// keychain-gate.js); null: not available, nothing is written
 function createProfile({ dir, account, seal = null, unseal = null, fsx = fs, now = () => Date.now() } = {}) {
   const file = account && dir ? profileFile(dir, account) : '';
   const persistent = Boolean(file && seal && unseal);
   let data = emptyProfile();
-  if (persistent) {
-    try { data = normalize(JSON.parse(unseal(fsx.readFileSync(file)))); } catch { data = emptyProfile(); }
-  }
   let dirty = false;
+  let loading = null;   // the saved lists are still being opened: nothing is written before they are in
+  let writing = Promise.resolve();
+  const opened = (text) => { try { return normalize(JSON.parse(text)); } catch { return emptyProfile(); } };
+  if (persistent) {
+    let text = null;
+    try { text = unseal(fsx.readFileSync(file)); } catch { text = null; } // no file yet, or not ours: empty lists
+    if (text && typeof text.then === 'function') {
+      loading = text.then((t) => {
+        const saved = opened(t);
+        data = dirty ? mergeProfiles(data, saved) : saved; // what changed while the lists were opened is kept
+      }, () => {}).finally(() => { loading = null; });
+    } else if (text != null) {
+      data = opened(text);
+    }
+  }
 
-  function save() {
-    if (!persistent || !dirty) return false;
-    dirty = false;
+  function write(sealed) {
     fsx.mkdirSync(dir, { recursive: true });
     const tmp = `${file}.tmp`;
-    fsx.writeFileSync(tmp, seal(JSON.stringify(data)));
+    fsx.writeFileSync(tmp, sealed);
     fsx.renameSync(tmp, file);
+  }
+  // true when something is written; with a seal that returns a promise the file follows a moment later, in order
+  function save() {
+    if (!persistent || !dirty) return false;
+    if (loading) { loading.then(() => save()); return true; }
+    dirty = false;
+    const text = JSON.stringify(data);
+    const sealed = seal(text);
+    if (!sealed || typeof sealed.then !== 'function') { write(sealed); return true; }
+    writing = writing.then(() => sealed).then(write, () => { dirty = true; });
     return true;
   }
   const changed = () => { dirty = true; };
@@ -275,6 +303,8 @@ function createProfile({ dir, account, seal = null, unseal = null, fsx = fs, now
     persistent,
     file,
     save,
+    loaded: () => loading || Promise.resolve(),   // the saved lists are in (and a save started before is on its way)
+    written: () => writing,
     get showBar() { return data.showBar; },
     setShowBar(on) { data.showBar = Boolean(on); changed(); },
 

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- under the camera picture after 10 s without a code -->
+    <string name="scan_help">Le code n\'est pas lu ? Baissez la luminosité de l\'écran de votre ordinateur, ou fermez l\'appareil photo et utilisez « Coller le lien ».</string>
+</resources>
