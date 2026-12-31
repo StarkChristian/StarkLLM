@@ -2970,6 +2970,7 @@
   "A larger speech model makes fewer mistakes on this computer. It is fetched once ({size} MB) and works without the internet.": "Model pengenalan suara yang lebih besar membuat lebih sedikit kesalahan di komputer ini. Model diunduh satu kali ({size} MB) dan bekerja tanpa internet.",
   "Fetch it": "Unduh",
   "The speech model is here. Your next dictation uses it.": "Model pengenalan suara sudah siap. Dikte Anda berikutnya memakainya.",
+  "The speech model is here. Talk uses it from your next turn.": "Model pengenalan suara sudah siap. Bicara memakainya mulai giliran Anda berikutnya.",
   "The speech model could not be fetched. Please try again later.": "Model pengenalan suara tidak dapat diunduh. Silakan coba lagi nanti.",
   "StarkLLM is offline. Allow the internet for the download, then try again.": "StarkLLM sedang offline. Izinkan internet untuk unduhan ini, lalu coba lagi.",
   "Automatic: the best one on this computer that is quick enough": "Otomatis: yang terbaik di komputer ini yang cukup cepat",

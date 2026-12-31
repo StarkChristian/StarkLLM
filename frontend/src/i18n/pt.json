@@ -2981,6 +2981,7 @@
   "A larger speech model makes fewer mistakes on this computer. It is fetched once ({size} MB) and works without the internet.": "Um modelo de fala maior comete menos erros neste computador. Ele é baixado uma única vez ({size} MB) e funciona sem internet.",
   "Fetch it": "Baixar",
   "The speech model is here. Your next dictation uses it.": "O modelo de fala está pronto. Seu próximo ditado vai usá-lo.",
+  "The speech model is here. Talk uses it from your next turn.": "O modelo de fala está pronto. Falar vai usá-lo a partir da sua próxima vez.",
   "The speech model could not be fetched. Please try again later.": "Não foi possível baixar o modelo de fala. Tente novamente mais tarde.",
   "StarkLLM is offline. Allow the internet for the download, then try again.": "O StarkLLM está offline. Permita o acesso à internet para o download e tente novamente.",
   "Automatic: the best one on this computer that is quick enough": "Automático: o melhor deste computador que seja rápido o bastante",

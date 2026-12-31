@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Mic, Square, X, Loader, Volume2, Settings2 } from 'lucide-react';
 import { language, t } from '../i18n';
-import { languageLabel } from '../utils/dictation';
+import { languageLabel, workingText } from '../utils/dictation';
 import { checkText, engineNote, stepText, waitsForPause } from '../utils/voiceTurn';
 import { destinationList, onlineDestinations } from '../utils/aiNotice';
 import { currentCloudHost } from '../utils/cloud';
 import { liveTextEnabled, talkShowsLive } from '../utils/liveSegments';
 import LiveTranscript from './LiveTranscript';
+import ModelOfferText from './ModelOfferText';
 import TalkOptions from './TalkOptions';
 import styles from './TalkPanel.module.css';
 
@@ -22,7 +23,7 @@ const CLICK_AFTER_MS = 600;   // a click this soon after a pointer or the space 
 
 export default function TalkPanel({ talk, focusAsk = 0, onClose, otherAnswer = false, onStopOtherAnswer = () => {} }) {
   const button = useRef(null);
-  const { step, settings, change, heard, live, note, engines, opened, press, release, cancel, sendNow, leave, rest, readRest, micOn, speakInterrupts, interruptsNow, echo, announcing, noticeShown, turns, pauseLost } = talk;
+  const { step, settings, change, heard, live, note, engines, modelOffer, opened, press, release, cancel, sendNow, leave, rest, readRest, micOn, speakInterrupts, interruptsNow, echo, announcing, noticeShown, turns, pauseLost } = talk;
   // every place on the internet the words can reach in this chat, for the notice (none is left out)
   const online = onlineDestinations({ cloudHost: currentCloudHost(), cloudModel: talk.cloudModel, ...talk.reach });
   const busy = step === 'hearing' || step === 'thinking';
@@ -156,6 +157,16 @@ export default function TalkPanel({ talk, focusAsk = 0, onClose, otherAnswer = f
           <button type="button" className={styles.checkSend} onClick={() => readRest()}>{t('Read the rest')}</button>
         </div>
       )}
+      {/* the speech model in use makes many mistakes in a language of the user: said before the first turn, with the
+          better model one click away; fetched only when the user says so (hooks/useSpeechModelOffer.js) */}
+      {modelOffer?.offer && step === 'idle' && (
+        <div className={styles.check} role="group" aria-label={t('Speech model download')}>
+          <p className={styles.note} dir="auto"><ModelOfferText offer={modelOffer.offer} /></p>
+          <button type="button" className={styles.checkSend} onClick={() => modelOffer.answer(true)}>{t('Fetch it')}</button>
+          <button type="button" className={styles.checkCancel} onClick={() => modelOffer.answer(false)}>{t('No, thanks')}</button>
+        </div>
+      )}
+      {modelOffer?.download && <p className={styles.note} role="status" dir="auto">{t(...workingText({ download: modelOffer.download }))}</p>}
       {/* always there, so a screen reader notices when a note appears in it */}
       <p className={styles.note} role="status">{note}</p>
       {!note && hint && <p className={styles.note}>{hint}</p>}

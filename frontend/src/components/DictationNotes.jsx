@@ -3,6 +3,7 @@ import { Languages, Loader, Mic, X } from 'lucide-react';
 import styles from './InputBar.module.css';
 import { t, language } from '../i18n';
 import LanguageQuestion from './LanguageQuestion';
+import ModelOfferText from './ModelOfferText';
 import { languageLabel, offersOtherLanguage, workingText } from '../utils/dictation';
 
 // Beside the message box, after a dictation (hooks/useDictation.js): the same recording in another language, a
@@ -43,11 +44,7 @@ export default function DictationNotes({ dictation, rewriting, writeAgain, keepT
       {offer && !question && !proposal && !offersOtherLanguage(dictation) && (
         <div className={styles.imageChip} role="status">
           <Mic size={14} aria-hidden="true" />
-          <span>{offer.before && <>{t('With the current speech model, StarkLLM makes many mistakes in {language}.', { language: languageLabel(offer.before.language, language()) })}{' '}</>}
-            {offer.model === 'base' ? t('To write down what you say, StarkLLM needs a speech model. It is fetched once ({size} MB) and then works without the internet.', { size: offer.size_mb })
-            : t('A larger speech model makes fewer mistakes on this computer. It is fetched once ({size} MB) and works without the internet.', { size: offer.size_mb })}
-            {offer.slower && <>{' '}{t('Writing down takes longer with it.')}</>}
-            {offer.poor && <>{' '}{t('It still makes many mistakes in {language}.', { language: languageLabel(offer.poor, language()) })}</>}</span>
+          <ModelOfferText offer={offer} />
           <button type="button" className={styles.dictationChoice} onClick={() => answerOffer(true)}>{t('Fetch it')}</button>
           <button type="button" className={styles.dictationChoice} onClick={() => answerOffer(false)}>{offer.before ? t('Dictate anyway') : t('No, thanks')}</button>
         </div>
