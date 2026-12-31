@@ -442,6 +442,7 @@
   "Not unlocked. Try again.": "No se ha desbloqueado. Inténtelo de nuevo.",
   "Touch ID is not set up on this Mac.": "Touch ID no está configurado en este Mac.",
   "Windows Hello is not set up on this computer. Set it up in Windows Settings > Accounts > Sign-in options.": "Windows Hello no está configurado en este ordenador. Configúrelo en Configuración de Windows > Cuentas > Opciones de inicio de sesión.",
+  "You can also open StarkLLM by locking the computer (Windows key + L) and signing in to Windows again.": "También puede abrir StarkLLM bloqueando el equipo (tecla Windows + L) y volviendo a iniciar sesión en Windows.",
   "Busy. Try again in a moment.": "Ocupado. Inténtelo de nuevo en un momento.",
   "Too many tries. Try again later.": "Demasiados intentos. Inténtelo más tarde.",
   "The lock is turned off on this computer by your organisation.": "Su organización ha desactivado el bloqueo en este ordenador.",

@@ -184,3 +184,41 @@ test('Mac: turning the lock on keeps that Touch ID was there; turning it off for
   assert.deepEqual(normalSettings({ enabled: false, touchIdAtEnable: true }), { enabled: false, minutes: 5 });
   assert.deepEqual(normalSettings({ enabled: true, touchIdAtEnable: 'yes' }), { enabled: true, minutes: 5 });
 });
+
+test('Windows Hello removed, turned off by a policy or failing: locking the computer and signing in to Windows again opens StarkLLM', async () => {
+  for (const why of ['not-set-up', 'blocked', 'failed']) {
+    const c = clock();
+    const s = createLockState({ settings: { enabled: true, minutes: 5 }, now: c.now });
+    c.at += 1000;
+    assert.deepEqual(await s.unlock(async () => why, { signIn: true }), { error: why, signIn: true });
+    assert.equal(s.signedInAgain(), false, 'not without locking the computer first');
+    c.at += 1000;
+    s.screenLocked();
+    assert.equal(s.signedInAgain(), true, why);
+    assert.equal(s.isLocked(), false);
+    assert.equal(s.settings().enabled, true, 'the lock stays on');
+    assert.equal(s.lockNow(), true, 'and locks again as before');
+    assert.equal(s.signedInAgain(), false, 'the way out was used: Windows Hello is asked again first');
+  }
+});
+
+test('the way out by signing in never follows a cancelled or wrong try, too many tries, or a lock of the computer before', async () => {
+  for (const why of ['canceled', 'too-many', 'busy']) {
+    const c = clock();
+    const s = createLockState({ settings: { enabled: true, minutes: 5 }, now: c.now });
+    assert.deepEqual(await s.unlock(async () => why, { signIn: true }), { error: why });
+    s.screenLocked();
+    assert.equal(s.signedInAgain(), false, why);
+    assert.equal(s.isLocked(), true);
+  }
+  const c = clock();
+  const s = createLockState({ settings: { enabled: true, minutes: 5 }, now: c.now });
+  s.screenLocked();
+  c.at += 1000;
+  await s.unlock(async () => 'not-set-up', { signIn: true });
+  assert.equal(s.signedInAgain(), false, 'the computer was locked before Windows Hello failed');
+  const mac = createLockState({ settings: { enabled: true, minutes: 5 }, now: c.now });
+  assert.deepEqual(await mac.unlock(async () => 'failed'), { error: 'failed' }, 'only on Windows (signIn)');
+  mac.screenLocked();
+  assert.equal(mac.signedInAgain(), false);
+});
