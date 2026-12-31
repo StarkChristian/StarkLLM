@@ -2970,7 +2970,7 @@
   "A larger speech model makes fewer mistakes on this computer. It is fetched once ({size} MB) and works without the internet.": "बड़ा स्पीच मॉडल इस कंप्यूटर पर कम ग़लतियाँ करता है। यह एक बार डाउनलोड होता है ({size} MB) और बिना इंटरनेट के काम करता है।",
   "Fetch it": "डाउनलोड करें",
   "The speech model is here. Your next dictation uses it.": "स्पीच मॉडल आ गया है। आपका अगला डिक्टेशन इसी से होगा।",
-  "The speech model is here. Talk uses it from your next turn.": "स्पीच मॉडल आ गया है। बात करें में आपकी अगली बारी से इसी का उपयोग होगा।",
+  "The speech model is here. Talk uses it from your next turn.": "स्पीच मॉडल आ गया है। “बात करें” में आपकी अगली बारी से इसी का उपयोग होगा।",
   "The speech model could not be fetched. Please try again later.": "स्पीच मॉडल डाउनलोड नहीं हो सका। कृपया बाद में फिर कोशिश करें।",
   "StarkLLM is offline. Allow the internet for the download, then try again.": "StarkLLM ऑफ़लाइन है। डाउनलोड के लिए इंटरनेट की अनुमति दें, फिर दोबारा कोशिश करें।",
   "Automatic: the best one on this computer that is quick enough": "अपने-आप: इस कंप्यूटर पर सबसे अच्छा मॉडल जो काफ़ी तेज़ हो",
