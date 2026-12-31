@@ -58,13 +58,13 @@ class CloudKeys {
   }
 
   // { key, address, name } of the account, or null; one that cannot be opened (another user or PC) counts as none
-  entry({ id, name }) {
+  async entry({ id, name }) {
     const now = this.session.get(id);
     if (now && now.name === name) return now;
     const saved = this.read()[String(id)];
     if (!saved || saved.name !== name) return null;
     try {
-      const open = JSON.parse(this.keyStore.unwrap(Buffer.from(saved.sealed, 'base64')).toString('utf8'));
+      const open = JSON.parse((await this.keyStore.unwrap(Buffer.from(saved.sealed, 'base64'))).toString('utf8'));
       return open.name === name && KEY.test(open.key) ? open : null;
     } catch {
       return null;
@@ -72,7 +72,7 @@ class CloudKeys {
   }
 
   // -> 'store' (written and read back) or 'session' (no key store: until the app ends)
-  set({ id, name }, key, address) {
+  async set({ id, name }, key, address) {
     const text = String(key == null ? '' : key).trim();
     if (!KEY.test(text)) throw new CloudKeyError('bad-key', 'This is not a key.');
     const entry = { key: text, address: String(address || '').trim(), name }; // no address: the engine's default one
@@ -81,11 +81,12 @@ class CloudKeys {
       this.session.set(id, entry);
       return 'session';
     }
-    const accounts = this.read();
-    accounts[String(id)] = { name, sealed: this.keyStore.wrap(Buffer.from(JSON.stringify(entry), 'utf8')).toString('base64') };
+    const sealed = (await this.keyStore.wrap(Buffer.from(JSON.stringify(entry), 'utf8'))).toString('base64');
+    const accounts = this.read(); // read after the wait, so a key saved meanwhile is kept
+    accounts[String(id)] = { name, sealed };
     this.write(accounts);
     this.session.delete(id);
-    const back = this.entry({ id, name });
+    const back = await this.entry({ id, name });
     if (!back || back.key !== entry.key || back.address !== entry.address) throw new CloudKeyError('not-saved', 'The key could not be saved.');
     return 'store';
   }
@@ -127,13 +128,13 @@ function createCloudKey({ store, accountOf, apiUrl, engineSecret, engineFetch, l
     return who.get(token);
   }
 
-  const view = (a) => {
-    const entry = store.entry(a);
+  const view = async (a) => {
+    const entry = await store.entry(a);
     return { available: store.available(), saved: entry ? (store.session.get(a.id) === entry ? 'session' : 'store') : '', address: entry ? entry.address : '' };
   };
 
   async function hand(a) {
-    const entry = store.entry(a);
+    const entry = await store.entry(a);
     if (!entry) return false;
     const r = await ask('set', `The key of ${subject} for the engine on this computer`, { sealed: { user: a.id, name: a.name, address: entry.address, key: entry.key } });
     handedOver = handedOver || Boolean(r.taken);
@@ -142,24 +143,24 @@ function createCloudKey({ store, accountOf, apiUrl, engineSecret, engineFetch, l
   }
 
   return {
-    async status(session) { return { ok: true, ...view(await account(session)) }; },
+    async status(session) { return { ok: true, ...(await view(await account(session))) }; },
     // saved is what the store confirmed; the engine gets the key now or before the next question
     async save(session, key, address) {
       const a = await account(session);
-      const saved = store.set(a, key, address);
+      const saved = await store.set(a, key, address);
       await hand(a).catch((e) => log(`cloud key: not handed over yet (${e.message})`));
-      return { ok: true, ...view(a), saved };
+      return { ok: true, ...(await view(a)), saved };
     },
     async remove(session) {
       const a = await account(session);
       store.remove(a.id);
       await forget(a.id);
-      return { ok: true, ...view(a) };
+      return { ok: true, ...(await view(a)) };
     },
     // before a question to the online service: the engine may have been started again since
     async deliver(session) {
       const a = await account(session);
-      return { ok: true, taken: await hand(a), ...view(a) };
+      return { ok: true, taken: await hand(a), ...(await view(a)) };
     },
     // the window signed out: a key kept for this session only is gone, a saved one waits for the next sign-in
     async signedOut(session) {

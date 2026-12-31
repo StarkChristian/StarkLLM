@@ -21,11 +21,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.camera.core.FocusMeteringAction
+import androidx.camera.core.SurfaceOrientedMeteringPointFactory
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.DecodeHintType
+import com.google.zxing.LuminanceSource
 import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.ReaderException
+import com.google.zxing.common.GlobalHistogramBinarizer
 import com.google.zxing.common.HybridBinarizer
+import com.google.zxing.multi.qrcode.QRCodeMultiReader
 import com.google.zxing.qrcode.QRCodeReader
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -43,6 +48,7 @@ fun QrScanner(onCode: (String) -> Unit, onError: () -> Unit, modifier: Modifier 
     val latestError = rememberUpdatedState(onError)
     val found = remember { AtomicBoolean(false) }
     val watched = remember { AtomicReference<LiveData<CameraState>?>(null) }
+    val cycling = remember { AtomicReference<Pair<android.view.View, Runnable>?>(null) }
     val analyzer = remember { Executors.newSingleThreadExecutor() }
     val providerFuture = remember { ProcessCameraProvider.getInstance(context) }
 
@@ -87,7 +93,33 @@ fun QrScanner(onCode: (String) -> Unit, onError: () -> Unit, modifier: Modifier 
                     provider.unbindAll()
                     // a camera that is switched off (by the device's administrator) or held by another app does not fail here:
                     // CameraX says so afterwards, and the picture would only stay black
-                    val state = provider.bindToLifecycle(lifecycleOwner, camera, preview, analysis).cameraInfo.cameraState
+                    val bound = provider.bindToLifecycle(lifecycleOwner, camera, preview, analysis)
+                    // exposure and focus on the middle, where the code is: a bright screen is otherwise washed out
+                    val middle = SurfaceOrientedMeteringPointFactory(1f, 1f).createPoint(0.5f, 0.5f, 0.3f)
+                    runCatching {
+                        bound.cameraControl.startFocusAndMetering(
+                            FocusMeteringAction.Builder(middle, FocusMeteringAction.FLAG_AE or FocusMeteringAction.FLAG_AF)
+                                .disableAutoCancel().build(),
+                        )
+                    }
+                    // and darker by steps, for cameras that keep metering the whole (dark) picture: 0, -1, -2, -3 EV
+                    val exposure = bound.cameraInfo.exposureState
+                    val steps = if (exposure.isExposureCompensationSupported) {
+                        exposureSteps(exposure.exposureCompensationRange.lower, exposure.exposureCompensationRange.upper, exposure.exposureCompensationStep.toDouble())
+                    } else listOf(0)
+                    if (steps.size > 1) {
+                        var next = 1
+                        val darker = object : Runnable {
+                            override fun run() {
+                                runCatching { bound.cameraControl.setExposureCompensationIndex(steps[next]) }
+                                next = (next + 1) % steps.size
+                                view.postDelayed(this, EXPOSURE_STEP_MS)
+                            }
+                        }
+                        cycling.getAndSet(view to darker)?.let { (v, r) -> v.removeCallbacks(r) }
+                        view.postDelayed(darker, EXPOSURE_STEP_MS)
+                    }
+                    val state = bound.cameraInfo.cameraState
                     watched.set(state)
                     state.observe(lifecycleOwner) { now ->
                         val code = now.error?.code ?: return@observe
@@ -107,6 +139,7 @@ fun QrScanner(onCode: (String) -> Unit, onError: () -> Unit, modifier: Modifier 
     DisposableEffect(Unit) {
         onDispose {
             watched.get()?.removeObservers(lifecycleOwner)
+            cycling.getAndSet(null)?.let { (v, r) -> v.removeCallbacks(r) }
             watched.set(null)
             runCatching { providerFuture.get().unbindAll() }
             analyzer.shutdown()
@@ -120,25 +153,58 @@ internal fun cameraPatience(code: Int): Long = when (code) {
     else -> 0L
 }
 
+/** how long each exposure step lasts: the camera needs a few frames to settle */
+internal const val EXPOSURE_STEP_MS = 1_000L
+
+/**
+ * The exposure compensation indexes the scanner goes through: as set, then about 1, 2 and 3 stops darker, as far as
+ * the camera allows ([evPerStep]: stops a step of the index). A camera without exposure compensation: only 0.
+ */
+internal fun exposureSteps(lower: Int, upper: Int, evPerStep: Double): List<Int> {
+    if (lower >= upper || evPerStep <= 0.0 || lower > 0) return listOf(0)
+    return listOf(0.0, -1.0, -2.0, -3.0).map { Math.round(it / evPerStep).toInt().coerceIn(lower, minOf(upper, 0)) }.distinct()
+}
+
 private val HINTS = mapOf(DecodeHintType.TRY_HARDER to true)
+
+/** one way of turning brightness into black and white */
+internal typealias QrWay = (LuminanceSource) -> BinaryBitmap
+internal val LOCAL_THRESHOLD: QrWay = { BinaryBitmap(HybridBinarizer(it)) }
+internal val ONE_THRESHOLD: QrWay = { BinaryBitmap(GlobalHistogramBinarizer(it)) }
+internal val QR_WAYS = listOf(LOCAL_THRESHOLD, ONE_THRESHOLD)
 
 private fun decode(image: ImageProxy, reader: QRCodeReader): String? {
     val plane = image.planes[0]
     val buffer = plane.buffer
     val data = ByteArray(buffer.remaining()).also { buffer.get(it) }
-    val w = image.width
-    val h = image.height
-    // the whole frame first, then its middle square (where the user points the phone; the code fills more of it)
+    return qrInFrame(data, plane.rowStride, image.width, image.height, reader)
+}
+
+/**
+ * The QR code in a camera frame's brightness plane: the whole frame first, then its middle square (where the user
+ * points the phone; the code fills more of it). Each part is read with the local threshold first, then with one
+ * threshold for the whole part, which still finds a code on a very bright screen where the local one sees only white;
+ * [everyTriple]: when the usual reading fails, each likely three of corner marks is tried.
+ */
+internal fun qrInFrame(
+    data: ByteArray, rowStride: Int, w: Int, h: Int, reader: QRCodeReader = QRCodeReader(), ways: List<QrWay> = QR_WAYS,
+    everyTriple: Boolean = true,
+): String? {
     val side = minOf(w, h) * 3 / 4
     val areas = listOf(intArrayOf(0, 0, w, h), intArrayOf((w - side) / 2, (h - side) / 2, side, side))
     for (a in areas) {
-        val source = PlanarYUVLuminanceSource(data, plane.rowStride, h, a[0], a[1], a[2], a[3], false)
-        try {
-            return reader.decode(BinaryBitmap(HybridBinarizer(source)), HINTS).text
-        } catch (e: ReaderException) {
-            // not found in this part: try the next one
-        } finally {
-            reader.reset()
+        val source = PlanarYUVLuminanceSource(data, rowStride, h, a[0], a[1], a[2], a[3], false)
+        for (way in ways) {
+            val bits = way(source)
+            try {
+                return reader.decode(bits, HINTS).text
+            } catch (e: ReaderException) {
+                // not found this way: in a large code a shape in the data can look like a corner mark, and the reader
+                // then measures from the wrong three marks; the multi reader tries each likely three
+                if (everyTriple) runCatching { QRCodeMultiReader().decodeMultiple(bits, HINTS).firstOrNull()?.text }.getOrNull()?.let { return it }
+            } finally {
+                reader.reset()
+            }
         }
     }
     return null

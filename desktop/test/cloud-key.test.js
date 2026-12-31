@@ -28,36 +28,36 @@ function setUp({ keyStore = createMemoryKeyStore(), dir = tmpDir(), answer } = {
   return { cloudKey, store, engine, dir, logs, asked };
 }
 
-test('a key is written only wrapped, one per account, and read back', () => {
+test('a key is written only wrapped, one per account, and read back', async () => {
   const dir = tmpDir();
   const store = new CloudKeys({ dir, keyStore: createMemoryKeyStore() });
-  assert.equal(store.set(ANNA, ` ${KEY} `, ADDRESS), 'store');
-  assert.equal(store.set(BEN, OTHER, ''), 'store');
+  assert.equal(await store.set(ANNA, ` ${KEY} `, ADDRESS), 'store');
+  assert.equal(await store.set(BEN, OTHER, ''), 'store');
   const raw = fs.readFileSync(file(dir), 'utf8');
   for (const k of [KEY, OTHER]) for (const form of [k, Buffer.from(k).toString('base64')]) assert.ok(!raw.includes(form));
-  assert.deepEqual(store.entry(ANNA), { key: KEY, address: ADDRESS, name: 'anna' });
-  assert.equal(store.entry(BEN).address, '', 'none: the default one of the engine');
-  assert.equal(store.entry({ id: 1, name: 'carl' }), null, 'the number of an account that belongs to someone else now');
-  assert.equal(new CloudKeys({ dir, keyStore: createMemoryKeyStore() }).entry(ANNA), null, 'another Windows user or PC');
+  assert.deepEqual(await store.entry(ANNA), { key: KEY, address: ADDRESS, name: 'anna' });
+  assert.equal((await store.entry(BEN)).address, '', 'none: the default one of the engine');
+  assert.equal(await store.entry({ id: 1, name: 'carl' }), null, 'the number of an account that belongs to someone else now');
+  assert.equal(await new CloudKeys({ dir, keyStore: createMemoryKeyStore() }).entry(ANNA), null, 'another Windows user or PC');
   assert.equal(store.remove(1), true);
-  assert.equal(store.entry(ANNA), null);
-  assert.equal(store.entry(BEN).key, OTHER);
+  assert.equal(await store.entry(ANNA), null);
+  assert.equal((await store.entry(BEN)).key, OTHER);
 });
 
-test('without a key store nothing is written: until the app ends', () => {
+test('without a key store nothing is written: until the app ends', async () => {
   const dir = tmpDir();
   const store = new CloudKeys({ dir, keyStore: createMemoryKeyStore({ available: false }) });
-  assert.equal(store.set(ANNA, KEY, ADDRESS), 'session');
+  assert.equal(await store.set(ANNA, KEY, ADDRESS), 'session');
   assert.equal(fs.existsSync(file(dir)), false);
-  assert.equal(store.entry(ANNA).key, KEY);
-  assert.equal(new CloudKeys({ dir, keyStore: createMemoryKeyStore({ available: false }) }).entry(ANNA), null);
+  assert.equal((await store.entry(ANNA)).key, KEY);
+  assert.equal(await new CloudKeys({ dir, keyStore: createMemoryKeyStore({ available: false }) }).entry(ANNA), null);
 });
 
-test('a store that does not give back what it took is an error, never "saved"', () => {
+test('a store that does not give back what it took is an error, never "saved"', async () => {
   const keyStore = { ...createMemoryKeyStore(), unwrap: () => { throw new Error('broken'); } };
-  assert.throws(() => new CloudKeys({ dir: tmpDir(), keyStore }).set(ANNA, KEY, ADDRESS), (e) => e.code === 'not-saved' && !e.message.includes(KEY));
+  await assert.rejects(new CloudKeys({ dir: tmpDir(), keyStore }).set(ANNA, KEY, ADDRESS), (e) => e.code === 'not-saved' && !e.message.includes(KEY));
   for (const bad of ['', 'two words', 'line\nbreak', 'x'.repeat(4097)]) {
-    assert.throws(() => new CloudKeys({ dir: tmpDir(), keyStore: createMemoryKeyStore() }).set(ANNA, bad, ADDRESS), (e) => e.code === 'bad-key');
+    await assert.rejects(new CloudKeys({ dir: tmpDir(), keyStore: createMemoryKeyStore() }).set(ANNA, bad, ADDRESS), (e) => e.code === 'bad-key');
   }
 });
 
@@ -101,8 +101,8 @@ test('signing out: the engine forgets it, a saved key stays, one for this sessio
 test('the key of an account that is gone is removed, at the start and when the engine says so', async () => {
   const dir = tmpDir();
   const s = setUp({ dir, answer: ({ path: p }) => ({ status: 200, body: p.endsWith('/accounts') ? { unknown: [2] } : { known: true, taken: true } }) });
-  s.store.set(ANNA, KEY, ADDRESS);
-  s.store.set(BEN, OTHER, ADDRESS);
+  await s.store.set(ANNA, KEY, ADDRESS);
+  await s.store.set(BEN, OTHER, ADDRESS);
   await s.cloudKey.tidy();
   assert.deepEqual(s.store.names(), { 1: 'anna' });
   const gone = setUp({ answer: () => ({ status: 200, body: { known: false, taken: false } }) });
@@ -173,7 +173,7 @@ test('the key of a search service has its own file, its own endpoints and its ow
   const raw = fs.readFileSync(path.join(dir, 'search-keys.json'), 'utf8');
   for (const form of [KEY, Buffer.from(KEY).toString('base64')]) assert.ok(!raw.includes(form));
   await handlers['search-key:remove']({}, 'session-anna');
-  assert.equal(s.store.entry(ANNA).key, OTHER, 'the other key stays');
+  assert.equal((await s.store.entry(ANNA)).key, OTHER, 'the other key stays');
 });
 
 test('whose session it is comes from the own engine only', async () => {

@@ -91,9 +91,9 @@ class BackupScheduler {
     this.fs.renameSync(tmp, this.file('backup-schedule.json'));
   }
 
-  passphrase() {
+  async passphrase() {
     try {
-      return this.keyStore.unwrap(this.fs.readFileSync(this.file('backup-passphrase.wrapped'))).toString('utf8');
+      return (await this.keyStore.unwrap(this.fs.readFileSync(this.file('backup-passphrase.wrapped')))).toString('utf8');
     } catch {
       return null;
     }
@@ -120,7 +120,7 @@ class BackupScheduler {
     return Math.max(base, retry) || this.now();
   }
 
-  configure({ folder, keep, intervalDays, passphrase }) {
+  async configure({ folder, keep, intervalDays, passphrase }) {
     const c = this.load();
     if (folder !== undefined) {
       if (!folder) throw new BackupError('no-folder', MESSAGES['no-folder']);
@@ -132,10 +132,11 @@ class BackupScheduler {
     if (passphrase) {
       if (String(passphrase).length < MIN_PASSPHRASE) throw new BackupError('weak-passphrase', MESSAGES['weak-passphrase']);
       if (!this.keyStore.isAvailable()) throw new BackupError('no-key-store', 'This computer has no safe place for the passphrase (the Windows key store is not available).');
+      const wrapped = await this.keyStore.wrap(Buffer.from(String(passphrase), 'utf8'));
       this.fs.mkdirSync(this.dir, { recursive: true });
-      this.fs.writeFileSync(this.file('backup-passphrase.wrapped'), this.keyStore.wrap(Buffer.from(String(passphrase), 'utf8')), { mode: 0o600 });
+      this.fs.writeFileSync(this.file('backup-passphrase.wrapped'), wrapped, { mode: 0o600 });
     }
-    if (this.passphrase() == null) throw new BackupError('no-passphrase', MESSAGES['no-passphrase']);
+    if ((await this.passphrase()) == null) throw new BackupError('no-passphrase', MESSAGES['no-passphrase']);
     this.settingsChanged += 1;
     c.enabled = true;
     c.lastError = null;
@@ -242,7 +243,7 @@ class BackupScheduler {
 
   async backup(cfg) {
     await this.checkFolder(cfg.folder);
-    const passphrase = this.passphrase();
+    const passphrase = await this.passphrase();
     if (passphrase == null) throw new BackupError('no-passphrase', MESSAGES['no-passphrase']);
     const base = '/api/v1/system/backup';
     const made = await (await this.engine(`${base}/create`, {
@@ -323,7 +324,7 @@ class BackupScheduler {
   async testEarlierCopy(cfg) {
     const { folder, file } = cfg.untested || {};
     if (!file) return null;
-    const passphrase = this.passphrase();
+    const passphrase = await this.passphrase();
     const full = path.join(folder, file);
     if (folder !== cfg.folder || passphrase == null || !BACKUP_NAME.test(file) || !this.fs.existsSync(full)) {
       if (folder !== cfg.folder || this.fs.existsSync(folder)) this.record({ untested: null });
