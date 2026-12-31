@@ -1,6 +1,6 @@
 # StarkLLM roadmap
 
-Updated 26 December 2026. This is the one roadmap. It replaces the version of 25 December 2026. Versions 2.8.1 to 2.8.5 and
+Updated 31 December 2026 (decisions for 2.11 added at the end of the owner's decisions). This is the one roadmap. It replaces the version of 25 December 2026. Versions 2.8.1 to 2.8.5 and
 **2.9.0** are published (see [RELEASE_NOTES.md](../RELEASE_NOTES.md)), so their phases are no longer listed here as work to do.
 
 2.9.0 was published on 25 December 2026 for Windows together with the first public Mac version. Android and iOS follow, each device
@@ -32,6 +32,26 @@ apps are public. A new language goes out with each update, one at a time.
 11. The relay that introduces the phone to the computer runs on a server in the EU before the phone apps are public.
 12. Each update brings one new language: Russian, then Hindi, then Indonesian.
 13. Two new items (26 December): in 2.10 a label next to each model in the model list that says whether it fits this computer; in 2.11 a side-by-side comparison of two models on the same question. Both work on the computer itself.
+
+**More decisions of the owner (31 December 2026, for 2.11)**
+
+14. **TinyASR is the speech engine of 2.11** for Talk and dictation on the computer, and for the phone apps. In the measurement it makes
+    7.5 % word errors over 15 languages (whisper base 36.9 %, small 18.2 %, large-v3-turbo 8.2 %), and it writes down 0.06 to 0.5 seconds after
+    the user lets go. Each step is tested before it goes out; nothing of it reaches main before 2.10 is published. The plan was
+    written by line J, with the measurements.
+15. **Whisper stays as a fallback.** Where a TinyASR pack for the language is here, whisper base is no longer fetched on first use. Whisper is
+    fetched only for a language without a pack, for the English noise fallback, or when the user chooses it.
+16. **Noise fallback.** English with room noise is the weak spot of TinyASR (22 % errors against 6 to 9 % for whisper small or turbo). When the
+    room is noisy, StarkLLM uses whisper small or large-v3-turbo for English and large-v3-turbo for German, below about 15 dB of difference between
+    the speech and the room, and only when that whisper model is already on the computer. No model is fetched for the fallback. For Persian,
+    Arabic and the other languages there is no fallback: TinyASR stays at 7 % or below in noise.
+17. **Packs** come only from Hugging Face, at a pinned revision, with a SHA-256 for every file, and the user agrees before they are downloaded.
+    The phone apps always recognise speech on the phone itself: the sound never leaves the phone.
+18. **Open, for the owner:** where the sound goes on a phone without the pack after "not now" (nowhere, or to the user's own computer as in
+    2.10). Open too: decision 10 says that a speech model trained on audio taken from videos without clear rights is not used, and TinyASR was
+    trained on a public set of videos with a free licence (YODAS v3, CC BY 3.0). Persian moves from whisper to TinyASR only after the owner has
+    read this and said yes.
+19. **Ukrainian** and the **reading stack** for 2.11: see the items under "The languages" and "Reading" below (details to be confirmed).
 
 **No fixed dates.** The steps have an order, not a deadline. A step ends when its items are done and verified.
 Nothing is published before the owner has seen all changes and the working preview of the website and has agreed.
@@ -259,6 +279,9 @@ owner has read the design.
   task of today is extended, then the connected apps. A paying step is always the user's own (2.9.1).
 - [design] Routines: tasks that run by themselves on the computer with the result on the phone; the morning brief first (#418, #1027), with a Windows
   notification for due dates. The design of these helpers, their visible memory and their permissions is open (#902).
+- [planned] In 2.11: **TinyASR for speech** (decisions 14 to 18): a new speech engine for Talk, dictation and the phone apps, whisper as the fallback,
+  and the noise fallback measured and set. Small steps: the engine and its packs, the choice between TinyASR and whisper, the end of a turn
+  with live words, the phone apps, the licences and the attribution, the device checks.
 - [planned] In 2.11: **two models side by side.** The same question goes to two installed models, the answers stand next to each other and
   the user picks the better one. Both models run on the computer. Today's mode "Compare models" asks the second model and the
   user keeps one answer; this makes the comparison a page of its own.
