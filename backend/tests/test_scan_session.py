@@ -241,3 +241,41 @@ def test_a_pdf_page_of_the_pretend_scanner_becomes_a_page():
     assert S.add_pages(s, [("application/pdf", pdf_page(1))]) == 1
     assert s.pages[0].image.size[1] > s.pages[0].image.size[0] > 2000     # A4 at 300 dpi, upright
     assert not S.blank(s.pages[0].image)
+
+
+def _pdf(pages: int, size=(612, 792)) -> bytes:
+    import pypdfium2
+    pdf = pypdfium2.PdfDocument.new()
+    for _ in range(pages):
+        pdf.new_page(*size)
+    out = io.BytesIO()
+    pdf.save(out)
+    pdf.close()
+    return out.getvalue()
+
+
+def test_pdf_pages_of_the_scanner_are_drawn_under_the_pdfium_lock_and_within_its_page_size(monkeypatch):
+    """2.10 review: drawn outside pdf_reader's lock (documents are read in other threads meanwhile), at any page size
+    and up to 50 pages more than the session still takes."""
+    from app.services import pdf_reader
+    held = []
+    real = S._pdf_pictures
+
+    class Lock:
+        def __enter__(self):
+            held.append(True)
+
+        def __exit__(self, *_):
+            held.append(False)
+    monkeypatch.setattr(pdf_reader, "_LOCK", Lock())
+    s = _session()
+    assert S.add_pages(s, [("application/pdf", _pdf(2))]) == 2 and held == [True, False]
+    assert abs(s.pages[0].image.width - 2550) <= 1 and abs(s.pages[0].image.height - 3300) <= 1   # 300 dpi
+    huge = S._pictures("application/pdf", _pdf(1, size=(14400, 14400)))[0]
+    assert huge.width * huge.height <= pdf_reader.MAX_AREA
+    s.pages = s.pages * 24                                         # 48 of 50
+    asked = []
+    monkeypatch.setattr(S, "_pdf_pictures", lambda data, limit: asked.append(limit) or real(data, limit))
+    assert S.add_pages(s, [("application/pdf", _pdf(5))]) == 2 and asked == [2]
+    with pytest.raises(ScannerError):
+        S._pictures("application/pdf", b"%PDF-1.7 not really")
