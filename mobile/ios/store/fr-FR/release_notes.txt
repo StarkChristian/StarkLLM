@@ -1,0 +1,15 @@
+Nouveautés de cette version
+• Association : cliquez sur « Autoriser » sur l’ordinateur s’il affiche les mêmes six chiffres que cet appareil.
+• Si l’appareil photo ne lit pas le code d’association, l’app dit ce qui peut aider.
+• Les rappels d’échéances arrivent aussi quand l’ordinateur est éteint.
+• Signaler une réponse. Le signalement reste sur votre ordinateur.
+• Une réponse interrompue est relue dès que l’ordinateur est de nouveau joignable.
+• Un envoi interrompu peut être relancé d’un seul geste. Si l’ordinateur n’accepte pas un fichier, l’app dit pourquoi.
+• Un document joint dans une discussion accompagne votre prochaine question.
+• L’app indique quand StarkLLM démarre ou est arrêté sur l’ordinateur.
+• Le certificat de l’ordinateur est renouvelé sans nouvelle association.
+• Les montants sont écrits comme dans votre langue.
+• VoiceOver lit le mois d’une date en toutes lettres.
+• Nombreuses corrections.
+
+Certaines nouveautés nécessitent StarkLLM 2.10 sur l’ordinateur.
