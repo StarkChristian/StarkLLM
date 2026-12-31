@@ -73,6 +73,7 @@ import com.starkllm.app.AppViewModel
 import com.starkllm.app.R
 import com.starkllm.app.Screen
 import com.starkllm.app.UiState
+import com.starkllm.app.data.Problem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -166,6 +167,17 @@ internal fun PairScreen(state: UiState, vm: AppViewModel) {
                 Text(stringResource(R.string.pair_subtitle), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
                 NoticeCard(state, vm)
+                // the computer did not accept this code: the camera again at once, for the new code it shows
+                if (state.notice?.problem in SCAN_AGAIN_AFTER) {
+                    Button(
+                        onClick = { vm.dismissNotice(); startScan() },
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp).testTag("scan-again"),
+                        shape = RoundedCornerShape(14.dp),
+                    ) {
+                        Icon(StarkIcons.QrScan, null, Modifier.size(18.dp))
+                        Text(stringResource(R.string.scan_again), Modifier.padding(start = 10.dp))
+                    }
+                }
                 Spacer(Modifier.height(18.dp))
                 Surface(shape = CardShape, color = glassFill(), border = glassBorder(), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -184,6 +196,9 @@ internal fun PairScreen(state: UiState, vm: AppViewModel) {
         }
     }
 }
+
+/** pairing problems after which the computer shows a new code: the pairing page offers the camera again */
+internal val SCAN_AGAIN_AFTER = setOf(Problem.PAIR_REFUSED, Problem.PAIR_TIMEOUT, Problem.CODE_CLOSED, Problem.WRONG_CODE)
 
 /** Pairing without the camera: a picture of the PC's QR code, or the link the PC copies beside it (as the iPhone app) */
 @Composable

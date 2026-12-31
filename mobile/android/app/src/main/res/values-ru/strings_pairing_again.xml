@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- under the notice after a pairing the computer did not accept: opens the camera again -->
+    <string name="scan_again">Сканировать снова</string>
+</resources>
