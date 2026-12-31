@@ -51,7 +51,12 @@ apps are public. A new language goes out with each update, one at a time.
     2.10). Open too: decision 10 says that a speech model trained on audio taken from videos without clear rights is not used, and TinyASR was
     trained on a public set of videos with a free licence (YODAS v3, CC BY 3.0). Persian moves from whisper to TinyASR only after the owner has
     read this and said yes.
-19. **Ukrainian** and the **reading stack** for 2.11: see the items under "The languages" and "Reading" below (details to be confirmed).
+19. **Ukrainian** is the one new language of 2.11 (29 December): one language per update, so Portuguese, Russian, ..., then Ukrainian. It means the
+    whole app (desktop, Android, iPhone), and the help pages. Line D translates. Line B ran Ukrainian through the answer-quality
+    test (StarkEval R4) under the no-loss rule on 31 December, so the model side is ready.
+20. **The reading stack goes out with 2.11, not 2.10.** Line L has three held changes that merge in this order: grainy and noisy photos (#1264),
+    other scripts, Chinese and Japanese (#1268: facts found 343 to 477 of 644, none lost), and Chinese no longer read as Japanese (#1245).
+    A combined measurement of the three runs first, then the merge order is fixed.
 
 **No fixed dates.** The steps have an order, not a deadline. A step ends when its items are done and verified.
 Nothing is published before the owner has seen all changes and the working preview of the website and has agreed.
@@ -247,7 +252,7 @@ updated. The legal action cards stay off by default until a lawyer has read them
   never two in one.
 - A language is shipped only when the app, its help, the installer, the phone apps and the website texts are complete and read by a
   second reader. The wording of the notices is prepared for all three already; the iPhone texts for Portuguese and Russian too.
-- More languages after them: Bengali and others ([plan](localization-plan.md)).
+- Ukrainian is the language of 2.11 (decision 19). More languages after it: Bengali and others ([plan](localization-plan.md)).
 
 ## Step 2: the safe agent (version 2.11)
 
