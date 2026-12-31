@@ -3549,5 +3549,9 @@
   "Hints for this letter are off.": "この手紙のお知らせはオフです。",
   "Talk settings": "会話の設定",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM は別のチャットでまだ回答を書いています。この質問は、その回答が終わるまで待つことがあります。",
-  "Stop that answer": "その回答を止める"
+  "Stop that answer": "その回答を止める",
+  "Dictation in {language} gets better with a speech pack. It is fetched once ({size} MB) and then works without the internet.": "音声パックを使うと、{language}の音声入力がよくなります。ダウンロードは一度だけ（{size} MB）で、その後はインターネットなしで動きます。",
+  "The speech pack could not be fetched. Please try again later.": "音声パックをダウンロードできませんでした。しばらくしてからもう一度お試しください。",
+  "The speech pack is here. Dictation uses it from your next recording.": "音声パックの準備ができました。次の録音から音声入力で使われます。",
+  "The speech pack is coming in…": "音声パックをダウンロードしています…"
 }

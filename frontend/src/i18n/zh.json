@@ -3549,5 +3549,9 @@
   "Hints for this letter are off.": "已对这封信关闭提示。",
   "Talk settings": "语音对话设置",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM 仍在另一个对话中写回答。您的问题可能需要等它写完。",
-  "Stop that answer": "停止那个回答"
+  "Stop that answer": "停止那个回答",
+  "Dictation in {language} gets better with a speech pack. It is fetched once ({size} MB) and then works without the internet.": "使用语音包后，{language}的听写会更准确。只需下载一次（{size} MB），之后无需联网即可使用。",
+  "The speech pack could not be fetched. Please try again later.": "无法下载语音包，请稍后再试。",
+  "The speech pack is here. Dictation uses it from your next recording.": "语音包已就绪，听写将从您的下一次录音开始使用它。",
+  "The speech pack is coming in…": "正在下载语音包…"
 }

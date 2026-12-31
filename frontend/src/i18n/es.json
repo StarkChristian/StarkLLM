@@ -3549,5 +3549,9 @@
   "Hints for this letter are off.": "Los avisos están desactivados para esta carta.",
   "Talk settings": "Ajustes de la conversación por voz",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM sigue escribiendo una respuesta en otra conversación. Puede que su pregunta tenga que esperar a que termine.",
-  "Stop that answer": "Detener esa respuesta"
+  "Stop that answer": "Detener esa respuesta",
+  "Dictation in {language} gets better with a speech pack. It is fetched once ({size} MB) and then works without the internet.": "El dictado en {language} mejora con un paquete de voz. Se descarga una sola vez ({size} MB) y luego funciona sin internet.",
+  "The speech pack could not be fetched. Please try again later.": "No se pudo descargar el paquete de voz. Inténtelo de nuevo más tarde.",
+  "The speech pack is here. Dictation uses it from your next recording.": "El paquete de voz ya está aquí. El dictado lo usará desde su próxima grabación.",
+  "The speech pack is coming in…": "Descargando el paquete de voz…"
 }

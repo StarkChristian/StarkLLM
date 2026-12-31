@@ -3549,5 +3549,9 @@
   "Hints for this letter are off.": "Hinweise sind für dieses Schreiben ausgeschaltet.",
   "Talk settings": "Einstellungen zum Sprechen",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM schreibt noch eine Antwort in einem anderen Chat. Ihre Frage muss vielleicht warten, bis sie fertig ist.",
-  "Stop that answer": "Diese Antwort anhalten"
+  "Stop that answer": "Diese Antwort anhalten",
+  "Dictation in {language} gets better with a speech pack. It is fetched once ({size} MB) and then works without the internet.": "Das Diktieren auf {language} wird mit einem Sprachpaket besser. Es wird einmalig geladen ({size} MB) und arbeitet dann ohne Internet.",
+  "The speech pack could not be fetched. Please try again later.": "Das Sprachpaket konnte nicht geladen werden. Bitte versuchen Sie es später noch einmal.",
+  "The speech pack is here. Dictation uses it from your next recording.": "Das Sprachpaket ist da. Das Diktieren nutzt es ab Ihrer nächsten Aufnahme.",
+  "The speech pack is coming in…": "Das Sprachpaket wird geladen…"
 }

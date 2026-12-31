@@ -3549,5 +3549,9 @@
   "Hints for this letter are off.": "یادآوری برای این نامه خاموش است.",
   "Talk settings": "تنظیمات گفتگوی صوتی",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM هنوز در گفتگوی دیگری پاسخی می‌نویسد. شاید پرسش شما تا پایان آن منتظر بماند.",
-  "Stop that answer": "توقف آن پاسخ"
+  "Stop that answer": "توقف آن پاسخ",
+  "Dictation in {language} gets better with a speech pack. It is fetched once ({size} MB) and then works without the internet.": "نوشتن گفتهٔ شما به {language} با یک بستهٔ گفتار بهتر می‌شود. یک بار دانلود می‌شود ({size} مگابایت) و بعد بدون اینترنت کار می‌کند.",
+  "The speech pack could not be fetched. Please try again later.": "بستهٔ گفتار دانلود نشد. لطفاً بعداً دوباره امتحان کنید.",
+  "The speech pack is here. Dictation uses it from your next recording.": "بستهٔ گفتار آماده است. از ضبط بعدی شما برای نوشتن گفته‌هایتان از آن استفاده می‌شود.",
+  "The speech pack is coming in…": "بستهٔ گفتار در حال دانلود است…"
 }

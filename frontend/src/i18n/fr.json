@@ -3549,5 +3549,9 @@
   "Hints for this letter are off.": "Les rappels sont désactivés pour ce courrier.",
   "Talk settings": "Paramètres de la conversation vocale",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM écrit encore une réponse dans une autre conversation. Votre question devra peut-être attendre qu’elle soit terminée.",
-  "Stop that answer": "Arrêter cette réponse"
+  "Stop that answer": "Arrêter cette réponse",
+  "Dictation in {language} gets better with a speech pack. It is fetched once ({size} MB) and then works without the internet.": "La dictée en {language} s'améliore avec un pack vocal. Il est téléchargé une seule fois ({size} Mo) et fonctionne ensuite sans Internet.",
+  "The speech pack could not be fetched. Please try again later.": "Le pack vocal n'a pas pu être téléchargé. Veuillez réessayer plus tard.",
+  "The speech pack is here. Dictation uses it from your next recording.": "Le pack vocal est prêt. La dictée l'utilisera dès votre prochain enregistrement.",
+  "The speech pack is coming in…": "Téléchargement du pack vocal…"
 }
