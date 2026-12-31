@@ -178,3 +178,58 @@ def test_no_change_when_the_copy_cannot_be_made(tmp_path):
     blocked.write_text("a file where the folder should be")
     with pytest.raises(U.BackupFailed):
         U.backup_if_older(str(db), str(blocked), "2.10.0", ["users", "chats"], [], [])
+
+
+def _deleted_marker(db: Path, marker: str):
+    """A row that an earlier version deleted: its bytes stay in the file's free space (no secure_delete then)."""
+    con = sqlite3.connect(db)
+    con.execute("PRAGMA secure_delete = OFF")
+    con.execute("INSERT INTO users (username, hashed_password) VALUES (?, 'x')", (marker,))
+    con.commit()
+    con.execute("DELETE FROM users WHERE username = ?", (marker,))
+    con.commit()
+    con.close()
+    assert marker.encode() in db.read_bytes()
+
+
+def test_deleted_data_of_an_earlier_version_is_overwritten_after_the_copy(tmp_path):
+    from app.db import deleted_data
+    db = _old_database(tmp_path)
+    _deleted_marker(db, "zz-deleted-letter-4711")
+    r = _start(tmp_path)
+    copies = _backups(tmp_path)
+    assert len(copies) == 1 and b"zz-deleted-letter-4711" in copies[0].read_bytes(), "the copy came first"
+    assert b"zz-deleted-letter-4711" not in db.read_bytes(), "then the database was rewritten"
+    assert deleted_data.is_done(str(db)) and deleted_data.STEP in r.stdout
+    assert deleted_data.STEP not in _start(tmp_path).stdout, "once"
+
+
+def test_an_up_to_date_database_gets_its_own_copy_before_it_is_rewritten(tmp_path):
+    from app.db import deleted_data
+    _start(tmp_path)
+    db = tmp_path / "data" / "starkllm.db"
+    assert deleted_data.is_done(str(db)) and _backups(tmp_path) == [], "a new database: nothing to rewrite, no copy"
+    (db.parent / deleted_data.DONE_FILE).unlink()   # as a database this version found but did not rewrite yet
+    _deleted_marker(db, "zz-deleted-chat-0815")
+    _start(tmp_path)
+    copies = _backups(tmp_path)
+    assert len(copies) == 1 and b"zz-deleted-chat-0815" in copies[0].read_bytes()
+    assert b"zz-deleted-chat-0815" not in db.read_bytes() and deleted_data.is_done(str(db))
+
+
+def test_a_copy_only_for_the_rewrite_that_cannot_be_made_puts_off_the_rewrite(tmp_path):
+    db = tmp_path / "data" / "starkllm.db"
+    db.parent.mkdir()
+    con = sqlite3.connect(db)
+    con.execute("CREATE TABLE users (id INTEGER)")
+    con.commit()
+    con.close()
+    blocked = tmp_path / "backups"
+    blocked.write_text("a file where the folder should be")
+    assert U.backup_if_older(str(db), str(blocked), "2.10.0", ["users"], [], []) is None, "up to date: no copy needed"
+    with pytest.raises(U.BackupFailed) as e:
+        U.backup_if_older(str(db), str(blocked), "2.10.0", ["users"], [], [], also_if_current=True)
+    assert e.value.required is False
+    with pytest.raises(U.BackupFailed) as e:
+        U.backup_if_older(str(db), str(blocked), "2.10.0", ["users", "chats"], [], [], also_if_current=True)
+    assert e.value.required is True, "an older database is never changed without its copy"
