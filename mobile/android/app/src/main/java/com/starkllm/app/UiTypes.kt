@@ -170,6 +170,8 @@ data class UiState(
     val engine: EngineStatus? = null,
     val actionRunning: String? = null,
     val uploading: Boolean = false,
+    /** names of the documents attached in a chat's message box for its next question, by the chat's mark (FreshUploads) */
+    val attached: Map<Long, List<String>> = emptyMap(),
     /** how much of the document is out (0 to 1); null: not known */
     val uploadPart: Float? = null,
     val transcribing: Boolean = false,

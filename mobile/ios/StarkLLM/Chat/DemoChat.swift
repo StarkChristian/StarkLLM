@@ -12,6 +12,12 @@ struct DemoChatService: ChatService {
     static var isOn: Bool { UserDefaults.standard.bool(forKey: key) }
     static let key = "StarkDemo"
 
+    /// The PCs that the menu and "This computer" list. The demo lists only its own PC: no name or address of a PC that this
+    /// device is paired with stands among sample data (screenshots, showing the app to somebody).
+    static func listed(_ shown: PairedPC, stored: [PairedPC], demo: Bool) -> [PairedPC] {
+        demo || stored.isEmpty ? [shown] : stored
+    }
+
     /// the demo starts (the pairing screen's button); the share extension shows it too
     static func start() {
         UserDefaults.standard.set(true, forKey: key)
