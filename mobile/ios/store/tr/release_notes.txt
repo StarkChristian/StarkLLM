@@ -1,0 +1,12 @@
+Bu sürümdeki yenilikler
+• Eşleme: Bilgisayar bu cihazla aynı altı rakamı gösteriyorsa orada "İzin ver" düğmesine tıklayın.
+• Son tarih hatırlatıcıları bilgisayar kapalıyken de gelir.
+• Bir yanıtı bildirin. Bildirim bilgisayarınızda kalır.
+• Yarıda kesilen yanıt, bilgisayar yeniden ulaşılabilir olunca tekrar okunur.
+• Yarıda kesilen gönderim tek dokunuşla yinelenir. Bilgisayar bir dosyayı almazsa uygulama nedenini söyler.
+• Uygulama, bilgisayardaki StarkLLM başlatılırken veya durmuşken bunu belirtir.
+• Bilgisayarın sertifikası yeniden eşleme gerekmeden yenilenir.
+• Tutarlar dilinizdeki biçimde yazılır.
+• Birçok düzeltme.
+
+Bunların bazıları için bilgisayarda StarkLLM 2.10 gerekir.

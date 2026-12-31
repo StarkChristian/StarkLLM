@@ -1,0 +1,12 @@
+Neu in dieser Version
+• Koppeln: Klicken Sie am Computer auf „Erlauben“, wenn dort dieselben sechs Ziffern stehen wie auf diesem Gerät.
+• Erinnerungen an Fristen kommen auch bei ausgeschaltetem Computer.
+• Antwort melden. Die Meldung bleibt auf Ihrem Computer.
+• Eine abgebrochene Antwort wird neu gelesen, sobald der Computer wieder da ist.
+• Ein abgebrochener Upload lässt sich mit einem Tipp erneut senden. Nimmt der Computer eine Datei nicht an, nennt die App den Grund.
+• Die App sagt, wenn StarkLLM auf dem Computer gerade startet oder beendet ist.
+• Das Zertifikat des Computers wird erneuert, ohne dass Sie neu koppeln.
+• Beträge erscheinen in der Schreibweise Ihrer Sprache.
+• Viele Korrekturen.
+
+Einiges davon braucht StarkLLM 2.10 auf dem Computer.

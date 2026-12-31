@@ -1,0 +1,12 @@
+Novedades de esta versión
+• Vincular: haga clic en «Permitir» en el ordenador si muestra los mismos seis dígitos que este dispositivo.
+• Los recordatorios de plazos llegan también con el ordenador apagado.
+• Notificar una respuesta. La notificación queda en su ordenador.
+• Una respuesta interrumpida se vuelve a leer cuando el ordenador está de nuevo disponible.
+• Un envío interrumpido se puede repetir con un toque. Si el ordenador no acepta un archivo, la app dice por qué.
+• La app indica cuándo StarkLLM se está iniciando o está detenido en el ordenador.
+• El certificado del ordenador se renueva sin volver a vincular.
+• Los importes se escriben como en su idioma.
+• Muchas correcciones.
+
+Algunas novedades necesitan StarkLLM 2.10 en el ordenador.
