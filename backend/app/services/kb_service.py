@@ -175,7 +175,7 @@ class KBService:
             logger.info(f"Scanning folder ID {folder_id}")
 
             if not os.path.exists(folder_path_str):
-                raise FileNotFoundError(f"Physical folder path '{folder_path_str}' does not exist on disk")
+                raise FileNotFoundError(f"The folder of folder ID {folder_id} is not on disk")
 
             new_documents = []
 
@@ -323,7 +323,7 @@ class KBService:
             logger.info(f"Syncing folder ID {folder_id}")
 
             if not os.path.exists(folder_path_str):
-                raise FileNotFoundError(f"Physical folder path '{folder_path_str}' does not exist on disk")
+                raise FileNotFoundError(f"The folder of folder ID {folder_id} is not on disk")
 
             # 1. Fetch existing documents for this folder
             existing_docs = db.query(KnowledgeBaseDocument).filter(
