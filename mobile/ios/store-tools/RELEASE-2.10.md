@@ -35,8 +35,8 @@ number are not set here.
 
 ## Needs StarkLLM 2.10 on the computer
 
-Pairing with "Allow", reminders planned ahead, reports, the reasons for a refused file, a document that goes with the next
-question, the renewed certificate and the relay id. With an older computer the app works as before, without them.
+Pairing with "Allow", reminders planned ahead, reports, the reasons for a refused file, the renewed certificate and the relay
+id. With an older computer the app works as before, without them.
 
 ## Not in this version
 
