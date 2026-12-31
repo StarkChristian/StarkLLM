@@ -1,0 +1,65 @@
+name: 'TinyASR (real library and packs)'
+
+# Dictation with TinyASR (docs/tinyasr.md) with the real library and real packs, which the backend tests replace with
+# a fake: backend/tools/check_tinyasr.py. The library is built from its source at a pinned commit; the packs come
+# through services/speech_packs.py itself (pinned Hugging Face revision, size and SHA-256 checked); the recordings are
+# FLEURS (Google, CC BY 4.0) at a pinned revision. Everything stays on GitHub's machine.
+
+on:
+  push:
+    branches: [line-j/tinyasr-2.11]
+    paths: ['backend/app/services/tinyasr.py', 'backend/app/services/speech_packs.py',
+            'backend/app/services/speech_engine.py', 'backend/tools/check_tinyasr.py', '.github/workflows/tinyasr.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tinyasr-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TINYASR_REPO: https://github.com/dkaraush/tinyasr
+  TINYASR_COMMIT: c2e03f26442ab2e4b9e14c3919a85eede2f86d84
+  PYTHONUTF8: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, lib: libtinyasr.so }
+          - { os: windows-latest, lib: tinyasr.dll }
+          - { os: macos-latest, lib: libtinyasr.dylib }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11'
+      - name: The same versions as the engine
+        run: |
+          grep -E '^(faster-whisper|requests|urllib3)==' requirements.txt > wanted.txt
+          pip install -q -r wanted.txt psutil numpy
+      - name: TinyASR's library from its source, at the pinned commit
+        run: |
+          git clone -q --filter=blob:none --no-checkout "$TINYASR_REPO" "$RUNNER_TEMP/tinyasr"
+          cd "$RUNNER_TEMP/tinyasr"
+          MSYS_NO_PATHCONV=1 git sparse-checkout set --no-cone '/Cargo.toml' '/src/' '/include/' '/LICENSE'
+          git checkout -q "$TINYASR_COMMIT"
+          test "$(git rev-parse HEAD)" = "$TINYASR_COMMIT"
+          rustc --version
+          cargo rustc -q --lib --release --features c-api --crate-type cdylib
+          ls -l target/release
+      - name: Dictation with the real library and packs
+        run: |
+          export STARKLLM_TINYASR_LIB="$RUNNER_TEMP/tinyasr/target/release/${{ matrix.lib }}"
+          python -m tools.check_tinyasr --clips 4 | tee -a "$GITHUB_STEP_SUMMARY"

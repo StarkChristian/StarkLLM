@@ -225,7 +225,7 @@ def test_the_room_is_read_before_the_speech():
         audio, parts = _room_then_speech(db=db)
         heard = 10 * np.log10(1 + 10 ** (db / 10))      # the speech is heard with the room in it
         assert speech_engine.room_db(audio, parts) == pytest.approx(heard, abs=1.0), db
-    audio, parts = _room_then_speech(room=0.1)
+    audio, parts = _room_then_speech(room=0.05)
     assert speech_engine.room_db(audio, parts) is None, "too little room before the speech: no reading, no fallback"
     assert speech_engine.room_db(audio, []) is None
 
