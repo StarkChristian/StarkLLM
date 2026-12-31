@@ -10,6 +10,7 @@ import { markN8nClaim } from './utils/n8nClaim';
 import { freeWorkspaceName } from './utils/workspaceNames';
 import { searchChats, shownWorkspaceName, withShownNames } from './utils/givenNames';
 import { CHAT_LIST_MS, keepIfSame } from './utils/chatListPoll';
+import { withReports } from './utils/reportSync';
 
 import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastPlace';
 import Sidebar from './components/Sidebar';
@@ -557,10 +558,21 @@ export default function App() {
     }
   };
 
+  // the open chat takes over report marks set or taken back on the phone (utils/reportSync.js)
+  const refreshReports = async () => {
+    const chatId = activeChatIdRef.current;
+    if (!chatId) return;
+    try {
+      const res = await fetch(`/api/v1/chat/session/${chatId}`, { headers: getHeaders() });
+      const data = res.ok ? await res.json() : null;
+      if (data && activeChatIdRef.current === chatId) setMessages(prev => withReports(prev, data.messages));
+    } catch { /* the next round reads again */ }
+  };
+
   // a chat started on the phone shows up without a reload (utils/chatListPoll.js)
   useEffect(() => {
     if (!activeWorkspace || !token) return undefined;
-    const timer = setInterval(() => { if (!document.hidden) refreshChatList(activeWorkspace.id); }, CHAT_LIST_MS);
+    const timer = setInterval(() => { if (!document.hidden) { refreshChatList(activeWorkspace.id); refreshReports(); } }, CHAT_LIST_MS);
     return () => clearInterval(timer);
   }, [activeWorkspace?.id, token]);
 
