@@ -2,10 +2,7 @@ package com.starkllm.app.ui
 
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
-import com.google.zxing.PlanarYUVLuminanceSource
-import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeWriter
-import com.google.zxing.qrcode.detector.DimensionProbe
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -23,8 +20,8 @@ import kotlin.math.sin
  * The computer's pairing code as the phone's camera sees it, in a simple camera model: the code as the PC draws it
  * (error correction L, a white border of 4 squares, in a dark window), the lens blur, the screen's pixel grid seen at a
  * slight angle (moiré), the exposure (the sensor clips at white, brightness with gamma 2.2) and some noise; frames of
- * 1280x960. Each frame is read with the local threshold, with one threshold, and with both (the live scanner now).
- * The table goes to build/outputs/screens/qr-camera-matrix.txt (CI keeps it with the test reports).
+ * 1280x960. Each frame is read as the live scanner did before (local threshold, the usual reader) and as it does now
+ * (both thresholds, then each likely three of corner marks). The tables go to build/outputs/screens (CI keeps them).
  */
 class QrCameraMatrixTest {
     private data class Look(val blur: Double, val tilt: Boolean, val grid: Boolean, val degrees: Double = 3.0)
@@ -107,6 +104,23 @@ class QrCameraMatrixTest {
         return out
     }
 
+    /** as the live scanner read before (local threshold, usual reader), and as now */
+    private fun before(f: ByteArray) = qrInFrame(f, w, w, h, ways = listOf(LOCAL_THRESHOLD), everyTriple = false)
+    private fun now(f: ByteArray) = qrInFrame(f, w, w, h)
+
+    private fun mark(before: Boolean, now: Boolean) = when {
+        before && now -> "B"
+        now -> "N"
+        before -> "L"
+        else -> "."
+    }
+
+    private fun write(name: String, report: StringBuilder) {
+        println(report)
+        val dir = File(System.getProperty("screens.out") ?: "build/outputs/screens").apply { mkdirs() }
+        File(dir, name).writeText(report.toString())
+    }
+
     @Test
     fun theCodeThroughACamera() {
         val codes = listOf("45" to home, "53" to away)
@@ -116,10 +130,10 @@ class QrCameraMatrixTest {
         val looks = listOf(Look(0.0, false, false), Look(1.0, false, false), Look(0.0, true, false), Look(0.0, false, true), Look(1.0, true, true))
         val missed = mutableListOf<String>()
         val report = StringBuilder()
-        report.append("L = local threshold only (before), O = one threshold only, B = both (now); '.' = not read\n")
+        report.append("B = read before and now, N = read only now, L = only before, '.' = not read\n")
         report.append("columns: exposure x1/4 .. x8 (x1: white just under the sensor's limit), each: sharp, blur 1 px, turned 3 deg, screen grid, all three\n\n")
-        var local = 0
-        var both = 0
+        var nBefore = 0
+        var nNow = 0
         var total = 0
         for ((name, text) in codes) {
             val code = squares(text)
@@ -129,18 +143,13 @@ class QrCameraMatrixTest {
                 for (e in exposures) {
                     val cells = looks.map { look ->
                         val f = frame(code, px.toDouble(), e, look, seed = (px * 100 + e * 10).toLong())
-                        val l = qrInFrame(f, w, w, h, ways = listOf(LOCAL_THRESHOLD)) == text
-                        val o = qrInFrame(f, w, w, h, ways = listOf(ONE_THRESHOLD)) == text
+                        val b = before(f) == text
+                        val n = now(f) == text
                         total++
-                        if (l) local++
-                        if (l || o) both++
-                        if (!(l || o) && px >= 3 && e <= 1.0 && !look.tilt && !look.grid) missed += "$name squares, $px px, x$e, blur ${look.blur}"
-                        when {
-                            l && o -> "B"
-                            l -> "L"
-                            o -> "O"
-                            else -> "."
-                        }
+                        if (b) nBefore++
+                        if (n) nNow++
+                        if (!n && px >= 3 && e <= 1.0) missed += "$name squares, $px px, x$e, $look"
+                        mark(b, n)
                     }
                     report.append(cells.joinToString("").padEnd(9)).append(" | ")
                 }
@@ -148,43 +157,72 @@ class QrCameraMatrixTest {
             }
             report.append('\n')
         }
-        report.append("read: local threshold $local of $total, both $both of $total\n")
-        println(report)
-        val dir = File(System.getProperty("screens.out") ?: "build/outputs/screens").apply { mkdirs() }
-        File(dir, "qr-camera-matrix.txt").writeText(report.toString())
-        assertTrue("both ways read at least what the local threshold reads", both >= local)
+        report.append("read: before $nBefore of $total, now $nNow of $total\n")
+        write("qr-camera-matrix.txt", report)
+        assertTrue("now reads at least what was read before", nNow >= nBefore)
         // what the scanner's exposure (metering on the code, then darker by steps) is for: not too much light
         assertEquals("not read with the right exposure", emptyList<String>(), missed)
     }
 
-    /** how far the code may be turned: each size and angle, at a fair exposure, sharp; written to qr-tilt.txt */
+    /** the code turned, at a fair exposure, sharp: this payload, each size and angle; written to qr-tilt.txt */
     @Test
     fun theCodeTurned() {
         val angles = listOf(0.0, 0.5, 1.0, 2.0, 3.0, 5.0, 10.0, 20.0, 45.0)
-        val report = StringBuilder("rows: squares and px a square; columns: degrees turned; L/O/B as in qr-camera-matrix.txt\n")
-        val probes = mutableListOf<String>()
+        val report = StringBuilder("rows: squares and px a square; columns: degrees turned; B/N/L as in qr-camera-matrix.txt\n")
         report.append("          ").append(angles.joinToString(" ") { "$it".padStart(5) }).append('\n')
+        val missed = mutableListOf<String>()
         for ((name, text) in listOf("45" to home, "53" to away)) {
             val code = squares(text)
             for (px in listOf(3, 4, 5, 6, 8, 10)) {
                 report.append("$name  ${"$px".padStart(2)} px ")
                 for (a in angles) {
                     val f = frame(code, px.toDouble(), 0.5, Look(0.0, a != 0.0, false, a), seed = px.toLong())
-                    val l = qrInFrame(f, w, w, h, ways = listOf(LOCAL_THRESHOLD)) == text
-                    val o = qrInFrame(f, w, w, h, ways = listOf(ONE_THRESHOLD)) == text
-                    report.append((if (l && o) "B" else if (l) "L" else if (o) "O" else ".").padStart(5)).append(' ')
-                    if (!l) {
-                        val black = HybridBinarizer(PlanarYUVLuminanceSource(f, w, h, 0, 0, w, h, false)).blackMatrix
-                        probes += "$name squares, $px px, $a deg: " + DimensionProbe(black).probe(text)
-                    }
+                    val n = now(f) == text
+                    if (!n && a <= 20.0) missed += "$name squares, $px px, $a deg"
+                    report.append(mark(before(f) == text, n).padStart(5)).append(' ')
                 }
                 report.append('\n')
             }
         }
-        println(report)
-        val dir = File(System.getProperty("screens.out") ?: "build/outputs/screens").apply { mkdirs() }
-        report.append("\nnot read with the local threshold: squares counted between the finder patterns (across/down) -> ZXing's size; sizes at which the grid reads\n")
-        probes.forEach { report.append(it).append('\n') }
-        File(dir, "qr-tilt.txt").writeText(report.toString())
+        write("qr-tilt.txt", report)
+        assertEquals("a turned code not read", emptyList<String>(), missed)
+    }
+
+    /**
+     * The same with made-up pairing codes as the PC makes them (random key, code and relay id): of 12 codes of each
+     * size, how many are read before and now, held at a small angle. A shape in the data that looks like a corner
+     * mark depends on the code, so one code alone says little; written to qr-tilt-random.txt.
+     */
+    @Test
+    fun manyCodesTurned() {
+        val letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+        val random = Random(2026)
+        fun word(n: Int) = String(CharArray(n) { letters[random.nextInt(letters.length)] })
+        fun link(length: Int, relay: Boolean): String {
+            val base = "starkllm://pair?v=1&n=PC-${word(5)}&a=192.168.0.${random.nextInt(250) + 2}&p=47615&f=${word(43)}&c=${word(22)}"
+            return if (relay) base + "&r=" + word(length - base.length - 3) else base + "&x=" + word(length - base.length - 3)
+        }
+        val angles = listOf(0.0, 0.5, 1.0, 2.0, 3.0, 5.0, 10.0)
+        val report = StringBuilder("read before / now, of 12 codes; rows: squares and px a square; columns: degrees turned\n")
+        report.append("          ").append(angles.joinToString(" ") { "$it".padStart(7) }).append('\n')
+        for ((name, relay) in listOf("45" to false, "53" to true)) {
+            val texts = List(12) { link(if (relay) 196 else 138, relay) }
+            texts.forEach { assertEquals(name.toInt(), squares(it).size) }
+            for (px in listOf(4, 6, 8)) {
+                report.append("$name  ${"$px".padStart(2)} px ")
+                for (a in angles) {
+                    var b = 0
+                    var n = 0
+                    texts.forEachIndexed { i, text ->
+                        val f = frame(squares(text), px.toDouble(), 0.5, Look(0.0, a != 0.0, false, a), seed = (i * 10 + px).toLong())
+                        if (before(f) == text) b++
+                        if (now(f) == text) n++
+                    }
+                    report.append("$b/$n".padStart(7)).append(' ')
+                }
+                report.append('\n')
+            }
+        }
+        write("qr-tilt-random.txt", report)
     }
 }

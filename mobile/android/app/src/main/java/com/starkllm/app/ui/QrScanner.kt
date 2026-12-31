@@ -30,6 +30,7 @@ import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.ReaderException
 import com.google.zxing.common.GlobalHistogramBinarizer
 import com.google.zxing.common.HybridBinarizer
+import com.google.zxing.multi.qrcode.QRCodeMultiReader
 import com.google.zxing.qrcode.QRCodeReader
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -182,20 +183,25 @@ private fun decode(image: ImageProxy, reader: QRCodeReader): String? {
 /**
  * The QR code in a camera frame's brightness plane: the whole frame first, then its middle square (where the user
  * points the phone; the code fills more of it). Each part is read with the local threshold first, then with one
- * threshold for the whole part, which still finds a code on a very bright screen where the local one sees only white.
+ * threshold for the whole part, which still finds a code on a very bright screen where the local one sees only white;
+ * [everyTriple]: when the usual reading fails, each likely three of corner marks is tried.
  */
 internal fun qrInFrame(
     data: ByteArray, rowStride: Int, w: Int, h: Int, reader: QRCodeReader = QRCodeReader(), ways: List<QrWay> = QR_WAYS,
+    everyTriple: Boolean = true,
 ): String? {
     val side = minOf(w, h) * 3 / 4
     val areas = listOf(intArrayOf(0, 0, w, h), intArrayOf((w - side) / 2, (h - side) / 2, side, side))
     for (a in areas) {
         val source = PlanarYUVLuminanceSource(data, rowStride, h, a[0], a[1], a[2], a[3], false)
         for (way in ways) {
+            val bits = way(source)
             try {
-                return reader.decode(way(source), HINTS).text
+                return reader.decode(bits, HINTS).text
             } catch (e: ReaderException) {
-                // not found this way: try the next one
+                // not found this way: in a large code a shape in the data can look like a corner mark, and the reader
+                // then measures from the wrong three marks; the multi reader tries each likely three
+                if (everyTriple) runCatching { QRCodeMultiReader().decodeMultiple(bits, HINTS).firstOrNull()?.text }.getOrNull()?.let { return it }
             } finally {
                 reader.reset()
             }
