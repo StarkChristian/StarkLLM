@@ -8,8 +8,10 @@ for each small part of the page. Each of the two is also read turned upside down
 page's direction is unsure on such photos. The first reading that counts as text (the same rule as for any page) is
 taken.
 
-Only a grainy picture that could not be read is looked at again: every page that is read today is read exactly as
-before, and a clean page that cannot be read goes to the picture model as before.
+A page of writing that Tesseract took for another script (E10, below) is looked at again too, in the Han script.
+
+Only a page that could not be read is looked at again: every page that is read today is read exactly as before, and a
+clean page that is not of these two kinds goes to the picture model as before.
 
 Measured on the invented test pictures of eval/poor-scans (results/noisy-E9.md, results/other-script-E10.md).
 """
