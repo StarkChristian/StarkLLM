@@ -170,9 +170,9 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
         act(go('voice'));
       }
     }, 20);
+    keepPreRoll(m, source);
     monitor.current = m;
     setMicOn(true);
-    keepPreRoll(m, source);
   };
   // the last seconds of the microphone while the voice plays, as 16 kHz PCM16 in memory only (utils/preRoll.js)
   const keepPreRoll = async (m, source) => {

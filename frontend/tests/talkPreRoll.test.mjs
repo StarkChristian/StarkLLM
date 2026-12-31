@@ -97,7 +97,7 @@ test('Talk fills the pre-roll while the voice plays, takes it at the handover an
   assert.match(HOOK, /m\.handedOver = true; lead\.current = m\.preRoll\.take\(\); openMicrophone\(m\.stream\);/);
   // the recording ends: the lead goes in front of it, and is gone from the hook
   const stop = between('r.onstop = () => {', 'recorder.current = r;');
-  assert.match(stop, /const first = lead\.current;\s*lead\.current = null;/);
+  assert.match(stop, /const first = lead\.current;[^\n]*\n\s*lead\.current = null;/);
   assert.match(stop, /withPreRoll\(first, blob, decodeRecording\)/);
   assert.match(stop, /if \(dropped\.current === turn\) writeDown\(sound\)/, 'a turn cancelled meanwhile is not sent');
   // a turn that is thrown away clears its lead too
