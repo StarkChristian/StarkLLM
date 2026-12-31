@@ -15,11 +15,12 @@ number are not set here.
 - **Reminders while the computer is off.** Reminder days of the next 30 days are planned on the device, at most one a day at
   9:00, with a neutral text without names or amounts. Off by default, as before (#1146).
 - **Report an answer.** The report marks the answer on the user's own computer and can be taken back. "Write to StarkLLM"
-  opens an e-mail that the user sees first (#1095).
+  opens an e-mail that the user sees first (#1095). A chat that is open takes over reports made or taken back elsewhere (#1309).
 - **Cut connections.** An answer that was cut off is read again when the computer is back (#1151). One whose connection died
   without a word ends (#1150). An upload that was cut has a "Send again" button (#1158).
 - **Why a file was not taken.** Too large, a wrong type, damaged, protected with a password, and more (#1159).
-- **Honest state.** "StarkLLM is starting or stopped" (#1070) and "too many wrong tries" (#1142) in place of "Connected".
+- **Honest state.** "StarkLLM is starting or stopped" (#1070) and "too many wrong tries" (#1142) in place of "Connected". An open app
+  notices within about 15 seconds that the computer left or came back (#1308).
 - **Less pairing again.** The computer's next certificate (#1130) and its own relay id (#1144) are taken by themselves, and a
   device paired without the relay takes it from the computer later (#1168).
 - **Amounts** from letters are written as the app's language writes them (#954).
