@@ -113,7 +113,10 @@ final class PCModel {
     let pollEvery: Duration
     let pollLimit: Duration
     private var retry: Task<Void, Never>?
-    /// the first pause between two quiet checks, and the longest (Android's ConnectionWatch.kt)
+    /// The first pause between two quiet checks, and the longest (Android's ConnectionWatch.kt): a PC that goes away, comes
+    /// back or removes this device shows within about 15 s while the app is open. One small hello each, never in the background.
+    nonisolated static let firstCheck = Duration.seconds(10)
+    nonisolated static let longestCheck = Duration.seconds(15)
     private let checkEvery: Duration
     private let checkLimit: Duration
     private var watching: Task<Void, Never>?
@@ -127,7 +130,7 @@ final class PCModel {
 
     init(pc: PairedPC, service: ChatService, prefs: UserDefaults = .standard, queue: QuestionQueue? = nil,
          kept: KeptData? = nil, helloLimit: Duration = .seconds(20), retryEvery: Duration = .seconds(30), pollEvery: Duration = .seconds(2), pollLimit: Duration = .seconds(120),
-         checkEvery: Duration = .seconds(30), checkLimit: Duration = .seconds(300),
+         checkEvery: Duration = PCModel.firstCheck, checkLimit: Duration = PCModel.longestCheck,
          onUnpaired: @escaping () -> Void = {}) {
         self.pc = pc
         self.queue = queue
