@@ -4,7 +4,7 @@ from app.api import (
     workspaces, documents, document_tables, pdf_forms, chat, voice, auth, knowledge_base,
     dashboard, search, prompts, system, mcp, models_router, memory_router, studio,
     connections, ocr, protection, backup, privacy, watch_folders, tax_pack, meetings, reranker, letters, hints, brief, mail, household, engine_proof,
-    side_questions, help, chat_context, chat_folders, chat_branch, trash, file_questions, web_pages, voice_packages, scanner,
+    side_questions, help, chat_context, chat_folders, chat_sessions, chat_branch, trash, file_questions, web_pages, voice_packages, scanner,
     voice_live, ui_language, temporary_chat, photo_quality,
     action_cards, answer_reports, translate, document_pages,
 )
@@ -19,6 +19,7 @@ api_router.include_router(pdf_forms.router, prefix="/documents", tags=["document
 api_router.include_router(document_pages.router, prefix="/documents", tags=["documents"])
 api_router.include_router(studio.router, prefix="/studio", tags=["studio"])
 api_router.include_router(chat.router, prefix="/chat", tags=["chat"])
+api_router.include_router(chat_sessions.router, prefix="/chat", tags=["chat"])
 api_router.include_router(chat_folders.router, prefix="/chat", tags=["chat"])
 api_router.include_router(models_router.router, prefix="/chat", tags=["models"])
 api_router.include_router(side_questions.router, prefix="/chat", tags=["side questions"])
