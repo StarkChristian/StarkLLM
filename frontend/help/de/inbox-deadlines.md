@@ -38,6 +38,18 @@ Sie können auch im Chat fragen, bis wann Sie einen Vertrag kündigen können. N
 
 Erinnerungen und Kalenderdateien bleiben auf diesem Computer, bis Sie sie selbst öffnen oder weitergeben.
 
+Wählen Sie über den Fristen **Liste** oder **Kalender**. Der Kalender zeigt einen Monat: Nutzen Sie **Vorheriger Monat**, **Nächster Monat** und **Heute**, und klicken Sie auf einen Tag, um seine Fristen zu sehen. Er reicht bis zu zwei Monate zurück. Markierungen kennzeichnen eine **Frist**, einen **Letzter Tag für die Kündigung** und eine Frist, die **Fertig** ist. Im Kalender funktionieren **Fertig**, **Nicht erledigt** und **Zum Kalender** wie in der Liste. Der Kalender richtet sich nach dem Kalender, den Sie unter **Aussehen und Sprache** gewählt haben; für Persisch ist das der Sonnen-Hidschri-Kalender.
+
+## Hinweise vor Fristen {#hints}
+
+Rückt eine Frist näher, zeigt StarkLLM einen Hinweis mit der Datei, der Seite und der Zeile, aus denen sie stammt, zum Beispiel „Der letzte Tag für die Kündigung bei … ist der … (in 12 Tagen).“, „Eine Zahlung an … ist am … fällig (…).“, „Sie haben am … einen Termin bei … (…).“ oder „Eine Frist aus dem Schreiben von … ist abgelaufen: … (…).“. Die Hinweise beruhen auf den Daten, die feste Regeln in Ihren Briefen gefunden haben, nicht auf dem KI-Modell; prüfen Sie deshalb den Brief, bevor Sie handeln. Die letzte Stufe vor einer Frist zählt Arbeitstage.
+
+- In der **Übersicht** hat unter **Hinweise vor Fristen** jede Frist ihre eigene Karte. Höchstens drei werden gleichzeitig angezeigt, und eine Zeile sagt, wie viele es noch gibt.
+- **Schreiben öffnen** zeigt den Brief. **Fertig** markiert die Frist als erledigt; der Brief bleibt im Posteingang.
+- **Jetzt nicht** blendet den Hinweis aus, bis das Datum näher rückt. **Nicht für dieses Schreiben** beendet die Hinweise für diese Frist.
+- Erlaubt ein Brief eine Kündigung oder einen Widerspruch, bietet die Karte auch **Kündigung vorbereiten** oder **Widerspruch vorbereiten** an. Den Entwurf prüfen und ändern Sie selbst.
+- Im Reiter **Fristen** schaltet **Hinweise vor Fristen anzeigen** alle Hinweise aus und wieder ein. Bei einer Frist mit ausgeschalteten Hinweisen steht „Hinweise sind für dieses Schreiben ausgeschaltet.“ mit **Wieder einschalten**.
+
 ## Meinen Brief prüfen {#check-letter}
 
 **Meinen Brief prüfen** sieht einen Brief durch, den Sie selbst schreiben oder einfügen, bevor Sie ihn abschicken. Es zeigt nur auf Stellen, die Sie noch einmal ansehen sollten: Es ändert Ihren Brief nie und sagt nie, dass ein Brief richtig ist.

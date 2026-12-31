@@ -4,7 +4,7 @@ import { microphoneProblem, outcome, recordingFile } from '../utils/dictation';
 import { listVoices, localVoice, pickVoice, speechParts, spokenText, textLanguage, UNKNOWN } from '../utils/speech';
 import { partsOf, playParts } from '../utils/playParts';
 import { firstPart, wordsOf } from '../utils/readRest';
-import { CHECK_MS, LONGEST_SECONDS, SHORTEST_MS, answerAfter, endsOnPause, nextTurn, noAnswerYet, questionAt, quietSince, sameConversation, saveTalkSettings, talkSettings, turnsOffered } from '../utils/voiceTurn';
+import { CHECK_MS, LONGEST_SECONDS, MIC_START_MS, SHORTEST_MS, answerAfter, earlyRelease, endsOnPause, nextTurn, noAnswerYet, questionAt, quietSince, sameConversation, saveTalkSettings, talkSettings, TALK_SETTINGS_EVENT, textForLanguage, turnsOffered } from '../utils/voiceTurn';
 import { cancelAllEcho, createDetector, createSilence, echoCancels, interruptsVoice, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
 import { PLACE_WAIT_MS, answerMadeOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, toolsOn, wentAway } from '../utils/aiNotice';
 import { createEchoDetector, createReference, wavEnvelope } from '../utils/voiceEcho';
@@ -12,6 +12,7 @@ import { mcpBridge } from '../utils/mcpBridge';
 import { currentCloudHost, currentProvider } from '../utils/cloud';
 import { setAnswerReader } from '../utils/announce';
 import useLiveDictation from './useLiveDictation';
+import useSpeechModelOffer from './useSpeechModelOffer';
 
 // Talk mode (components/TalkPanel.jsx, docs/design/live-voice.md): hold to speak, the words are written down on this
 // PC (/voice/transcribe, the dictation of the message box) and sent as a message; the answer is read aloud while it is
@@ -27,6 +28,12 @@ import useLiveDictation from './useLiveDictation';
 export default function useTalkMode({ token, workspaceId, chatId, messages, isGenerating, onSendMessage, onStopGeneration, toast, cloudModel = false, reach = {} }) {
   const [step, setStep] = useState('idle');
   const [settings, setSettings] = useState(talkSettings);
+  // changed in Settings (TalkOptions.jsx there): read again
+  useEffect(() => {
+    const again = () => { const saved = talkSettings(); shown.current.settings = saved; setSettings(saved); };
+    window.addEventListener(TALK_SETTINGS_EVENT, again);
+    return () => window.removeEventListener(TALK_SETTINGS_EVENT, again);
+  }, []);
   const [heard, setHeard] = useState('');
   const [note, setNote] = useState('');
   // a long answer read up to a point (utils/readRest.js): { base, question, before, from }, or null
@@ -45,6 +52,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const recorder = useRef(null);
   const chunks = useRef([]);
   const pressedAt = useRef(0);
+  const opening = useRef(0);         // counts the openings of the microphone: one from before a newer one is over
   const limit = useRef(null);
   const request = useRef(null);
   const speaking = useRef(null);     // AbortController of the answer being read
@@ -52,6 +60,8 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const shown = useRef({});
   const checked = useRef(null);      // { text, timer } of the text shown before it is sent
   const liveText = useLiveDictation({ token, workspaceId });
+  // a better speech model for a language the one in use writes with many mistakes, offered before the first turn
+  const modelOffer = useSpeechModelOffer({ token, toast });
   // while the voice plays: the microphone's loudness only, never a recording (utils/voiceLevel.js)
   const monitor = useRef(null);    // { stream, context, timer, start, detector, echo, silence }
   // how loud StarkLLM's voice is at each moment, while it reads (utils/voiceEcho.js); null for the computer's voice
@@ -227,6 +237,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
 
   const opened = () => {
     lookTools();
+    modelOffer.look();
     const query = `ui_language=${encodeURIComponent(language())}`;
     fetch(`/api/v1/voice/prepare?${query}`, { method: 'POST', headers: auth }).catch(() => {});
     fetch(`/api/v1/voice/engines?${query}`, { headers: auth })
@@ -374,7 +385,9 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       const first = await partAt(0);
       if (stopped.signal.aborted) return;
       if (first === undefined || !shown.current.settings.voice) { done(); return; }
-      const text = spokenText(latest().content);
+      // the language of the answer: of more of it, when its first lines do not show one yet (voiceTurn.js)
+      const text = await textForLanguage({ read: () => spokenText(latest().content), language: (said) => textLanguage(said, language()),
+        writing: () => Boolean(shown.current.isGenerating), unknown: UNKNOWN, signal: stopped.signal });
       const { voice, own, code } = await voiceFor(text);
       if (stopped.signal.aborted) return;
       if (!voice && !own) {
@@ -465,9 +478,18 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     setNote('');
     setHeard('');
     liveText.clear();
+    opening.current += 1;
+    const mine = opening.current;
+    // a microphone that never opens: Talk stops waiting and says so (it is stopped if it still opens later)
+    const late = given ? null : setTimeout(() => {
+      if (opening.current !== mine || stepRef.current !== 'starting') return;
+      setNote(microphoneText('busy'));
+      go('failed');
+    }, MIC_START_MS);
     try {
       const media = given || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
-      if (!given && stepRef.current !== 'starting') { media.getTracks().forEach((track) => track.stop()); return; }
+      clearTimeout(late);
+      if (!given && (stepRef.current !== 'starting' || opening.current !== mine)) { media.getTracks().forEach((track) => track.stop()); return; }
       stream.current = media;
       const r = new MediaRecorder(media);
       chunks.current = [];
@@ -492,6 +514,8 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       limit.current = setTimeout(() => { if (go('limit') === 'stop') stopRecording(); }, LONGEST_SECONDS * 1000);
       if (!given) go('ready');
     } catch (error) {
+      clearTimeout(late);
+      if (!given && opening.current !== mine) return;     // a newer press opens the microphone now
       closeMicrophone();
       setNote(microphoneText(microphoneProblem(error)));
       go('failed');
@@ -501,7 +525,9 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const stopRecording = () => {
     const r = recorder.current;
     recorder.current = null;
-    if (r && r.state !== 'inactive') r.stop(); else { closeMicrophone(); go('empty'); }
+    if (r && r.state !== 'inactive') r.stop();
+    else if (!request.current) { closeMicrophone(); setNote(problemText('no_speech')); go('empty'); }
+    // else the recording ended by itself (the microphone stopped) and is being written down: that ends the turn
   };
 
   const act = (action) => {
@@ -545,6 +571,13 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
       stepRef.current = 'idle';
       setStep('idle');
       setNote(t('Hold the button while you speak.'));
+      return;
+    }
+    // let go before the microphone was open: nothing was recorded, and the panel says why
+    if (!shown.current.settings.tap && stepRef.current === 'starting') {
+      const why = earlyRelease(Date.now() - pressedAt.current);
+      act(go('release'));
+      setNote(why === 'microphone' ? microphoneText('busy') : t('Hold the button while you speak.'));
       return;
     }
     act(go('release'));
@@ -593,6 +626,6 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     if (next.voice === false && stepRef.current === 'speaking') { silence(); go('finished'); }
   };
 
-  return { step, settings, change, heard, note, engines, live: liveText.live, opened, press, release, cancel, sendNow: sendChecked, leave, rest: Boolean(rest), readRest, micOn, announcing, noticeShown, cloudModel, reach: reachAll, turns, pauseLost,
+  return { step, settings, change, heard, note, engines, live: liveText.live, modelOffer, opened, press, release, cancel, sendNow: sendChecked, leave, rest: Boolean(rest), readRest, micOn, announcing, noticeShown, cloudModel, reach: reachAll, turns, pauseLost,
     speakInterrupts: speakingInterrupts(settings), interruptsNow: speakingInterrupts(settings) && !notOver, echo: echoCancels() };
 }

@@ -38,6 +38,18 @@ También puede preguntar en el chat hasta cuándo puede dar de baja un contrato.
 
 Los recordatorios y los archivos de calendario se quedan en este ordenador hasta que usted mismo los abra o los comparta.
 
+Encima de los plazos, elija **Lista** o **Calendario**. El calendario muestra un mes: use **Mes anterior**, **Mes siguiente** y **Hoy**, y haga clic en un día para ver sus plazos. Puede mirar hasta dos meses atrás. Unas marcas indican un **Plazo**, un **Último día para avisar de la baja** y un plazo marcado como **Listo**. En el calendario, **Listo**, **No completado** y **Añadir al calendario** funcionan como en la lista. El calendario sigue el que eligió en **Apariencia e idioma**; para el persa es el calendario de la hégira solar.
+
+## Avisos antes de los plazos {#hints}
+
+Cuando se acerca un plazo, StarkLLM muestra un aviso con el archivo, la página y la línea de donde procede, por ejemplo «El último día para dar el aviso de baja a … es el … (dentro de 12 días).», «Un pago a … vence el … (…).», «Usted tiene una cita con … el … (…).» o «Ha vencido un plazo de la carta de …: … (…).». Los avisos proceden de las fechas encontradas con reglas fijas en sus cartas, no del modelo de IA, así que compruebe la carta antes de actuar. La última etapa antes de un plazo cuenta días laborables.
+
+- En el **Panel**, en **Avisos antes de los plazos**, cada plazo tiene su propia tarjeta. Se muestran como máximo tres a la vez, y una línea dice cuántos más hay.
+- **Abrir la carta** la muestra. **Listo** marca el plazo como resuelto; la carta sigue en la bandeja de entrada.
+- **Ahora no** oculta el aviso hasta que la fecha esté más cerca. **No para esta carta** detiene los avisos de este plazo.
+- Cuando una carta permite una baja o una reclamación, la tarjeta ofrece también **Preparar carta de baja** o **Preparar reclamación**. El borrador es suyo: revíselo y cámbielo.
+- En la pestaña **Plazos**, **Mostrar avisos antes de los plazos** desactiva y activa todos los avisos. Un plazo con los avisos desactivados dice «Los avisos están desactivados para esta carta.» con **Volver a activarlos**.
+
 ## Revisar mi carta {#check-letter}
 
 **Revisar mi carta** repasa una carta que usted escribe o pega, antes de enviarla. Solo señala lugares que conviene mirar de nuevo: nunca cambia su carta y nunca dice que una carta esté bien.

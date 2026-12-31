@@ -5,9 +5,13 @@ from sqlalchemy.orm import sessionmaker, declarative_base
 from sqlalchemy.pool import NullPool
 from app.core.config import settings
 
-engine = create_engine(
-    settings.SQLITE_URL, connect_args={"check_same_thread": False}
-)
+# How long a request waits for the database while another connection writes to it (SQLite's own default: 5 s). A
+# background reading writes the state of each document; on a slow or busy disk one such write can take longer, and a
+# request then failed at once with "database is locked" instead of waiting its turn.
+BUSY_WAIT_SECONDS = 30
+CONNECT_ARGS = {"check_same_thread": False, "timeout": BUSY_WAIT_SECONDS}
+
+engine = create_engine(settings.SQLITE_URL, connect_args=CONNECT_ARGS)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()
@@ -29,7 +33,7 @@ def side_session():
     with _SIDE_LOCK:
         maker = _SIDE.get(key)
         if maker is None:
-            side = create_engine(url, connect_args={"check_same_thread": False}, poolclass=NullPool)
+            side = create_engine(url, connect_args=CONNECT_ARGS, poolclass=NullPool)
             maker = _SIDE[key] = sessionmaker(autocommit=False, autoflush=False, bind=side)
     return maker()
 

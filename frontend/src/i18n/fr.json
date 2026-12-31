@@ -2981,6 +2981,7 @@
   "A larger speech model makes fewer mistakes on this computer. It is fetched once ({size} MB) and works without the internet.": "Un modèle vocal plus grand fait moins d'erreurs sur cet ordinateur. Il est téléchargé une seule fois ({size} Mo) et fonctionne sans Internet.",
   "Fetch it": "Télécharger",
   "The speech model is here. Your next dictation uses it.": "Le modèle vocal est prêt. Votre prochaine dictée l'utilisera.",
+  "The speech model is here. Talk uses it from your next turn.": "Le modèle vocal est prêt. Parler l'utilisera dès votre prochain tour.",
   "The speech model could not be fetched. Please try again later.": "Le modèle vocal n'a pas pu être téléchargé. Veuillez réessayer plus tard.",
   "StarkLLM is offline. Allow the internet for the download, then try again.": "StarkLLM est hors ligne. Autorisez Internet pour le téléchargement, puis réessayez.",
   "Automatic: the best one on this computer that is quick enough": "Automatique : le meilleur de cet ordinateur qui soit assez rapide",
@@ -3545,5 +3546,8 @@
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "La mémoire est désactivée dans cet espace de travail : aucune réponse n’utilise ce fait tant que vous ne l’activez pas.",
   "Also turn on memory in this workspace": "Activer aussi la mémoire dans cet espace de travail",
   "The deadline is marked done.": "L'échéance est marquée comme terminée.",
-  "Hints for this letter are off.": "Les rappels sont désactivés pour ce courrier."
+  "Hints for this letter are off.": "Les rappels sont désactivés pour ce courrier.",
+  "Talk settings": "Paramètres de la conversation vocale",
+  "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM écrit encore une réponse dans une autre conversation. Votre question devra peut-être attendre qu’elle soit terminée.",
+  "Stop that answer": "Arrêter cette réponse"
 }

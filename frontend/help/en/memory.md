@@ -10,7 +10,7 @@ Long-term memory holds short facts that StarkLLM should keep in mind in later ch
 
 StarkLLM only keeps what you choose. Text from documents, web pages, mail or tools never becomes memory on its own. There are three ways to add a memory:
 
-- **From a message.** Under a message in the chat, press **Remember this**. Check or shorten the text, then press **Save to memory**. If the text comes from an answer, keep only what you know is true, because answers can repeat documents or web pages.
+- **From a message.** Under a message in the chat, press **Remember this**. Check or shorten the text, then press **Save to memory**. If the text comes from an answer, keep only what you know is true, because answers can repeat documents or web pages. The memory keeps the workspace and the chat of that message, even if you open another chat before you press **Save to memory**. If memory is off in this workspace, the window says “Memory is off in this workspace: no answer uses this fact until you turn it on.” Tick **Also turn on memory in this workspace** to use the fact at once. If the text looks like a password, a PIN, a code, a card number or a bank account number (IBAN), StarkLLM first asks “Save this in memory?”: **Do not save** or **Save anyway**.
 - **By typing it.** Open the memory, type a fact into the box (for example "I prefer Python over JavaScript") and press **Add**.
 - **From a suggestion.** StarkLLM may suggest facts from your own messages. They are listed under **Suggestions** and are not used until you press **Accept**. Press **Dismiss** to throw a suggestion away, or the pencil to edit it first.
 

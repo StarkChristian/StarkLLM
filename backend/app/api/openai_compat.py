@@ -112,7 +112,7 @@ async def chat_completions(req: ChatCompletionRequest, key: Dict[str, Any] = Dep
         if user_queries:
             from app.services import document_access
             try:
-                ready = document_access.prepare(key["user_id"], user_queries[-1])
+                ready = await asyncio.to_thread(document_access.prepare, key["user_id"], user_queries[-1])
                 formatted_messages.insert(0, {"role": "system", "content": ready["system"]})
                 warning = document_access.warning_line(ready["warnings"])
             except Exception as e:
@@ -133,7 +133,7 @@ async def chat_completions(req: ChatCompletionRequest, key: Dict[str, Any] = Dep
     # Non-streaming response
     if not req.stream:
         try:
-            res = llm_service.generate_chat(
+            res = await asyncio.to_thread(llm_service.generate_chat,   # a thread: the ping (/alive) answers meanwhile
                 model=target_model,
                 messages=formatted_messages,
                 stream=False,

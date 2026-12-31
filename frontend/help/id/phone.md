@@ -12,6 +12,7 @@ Dengan aplikasi StarkLLM untuk Android, Anda dapat bertanya tentang dokumen Anda
 2. Hubungkan ponsel ke Wi-Fi yang sama dengan komputer ini.
 3. Di komputer, buka **Pengaturan** > **Ponsel**. Di samping **Izinkan ponsel di jaringan rumah**, klik **Aktifkan**. Jika Windows bertanya apakah StarkLLM boleh dijangkau di jaringan, izinkan hanya untuk jaringan pribadi (rumah Anda).
 4. Di bawah **Sandingkan ponsel**, klik **Tampilkan kode QR** dan pindai dengan aplikasi StarkLLM. Kode ini berlaku satu kali dan hanya untuk waktu singkat; jika sudah kedaluwarsa, tampilkan kode baru.
+5. Ponsel dan komputer sekarang menampilkan enam angka yang sama. Jika cocok, klik **Izinkan** di komputer. Ponsel baru disandingkan setelah Anda mengizinkannya, dan **Jangan izinkan** menolaknya. Jika Anda tidak melakukan apa pun selama dua menit, penyandingan berhenti.
 
 Tampilkan kode QR hanya kepada ponsel Anda sendiri: siapa pun yang memindainya dapat menggunakan StarkLLM dari jaringan rumah Anda. Hingga sepuluh ponsel dapat disandingkan.
 
@@ -34,6 +35,10 @@ Ponsel mengirim dokumen atau foto ke komputer ini, dan komputer membacanya. Apli
 - File yang lebih besar dari 100 MB tidak dikirim. Aplikasi langsung memberi tahu: “File ini lebih besar dari 100 MB, jadi komputer tidak menerimanya.”
 
 Foto dibaca di komputer, dalam bahasa yang diatur di [Membaca foto dan hasil pindai](help:letters-in#ocr). Jika angka dalam sebuah jawaban mungkin berasal dari foto atau hasil pindai, aplikasi menampilkan sebuah baris di bawah jawaban pertama tentangnya dan di halaman sumbernya: “Dibaca dari gambar: mohon periksa jumlah, tanggal dan angka dengan dokumen aslinya.”
+
+### Tenggat dan pengingat di ponsel
+
+Ponsel menampilkan tenggat yang ditemukan komputer. Ponsel juga menyimpan tenggat 30 hari ke depan, agar pengingat tetap datang saat komputer mati. **Selesai** di ponsel juga menandai tenggat sebagai selesai di komputer, untuk ponsel yang boleh mengirim dokumen. Di aplikasi, di bawah **Pengingat tenggat**, Anda dapat mengaktifkan pengingat. Saat ponsel berada di rumah, ponsel bertanya ke komputer setiap beberapa jam. Saat komputer mati, pengingat tetap datang, dari daftar yang terakhir dibaca ponsel. Tidak ada akun cloud yang digunakan.
 
 ### Di luar rumah
 

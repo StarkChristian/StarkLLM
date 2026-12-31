@@ -38,6 +38,18 @@ Vous pouvez aussi demander dans le chat jusqu'à quand vous pouvez résilier un 
 
 Les rappels et les fichiers de calendrier restent sur cet ordinateur jusqu'à ce que vous les ouvriez ou les partagiez vous-même.
 
+Au-dessus des échéances, choisissez **Liste** ou **Calendrier**. Le calendrier affiche un mois : utilisez **Mois précédent**, **Mois suivant** et **Aujourd'hui**, et cliquez sur un jour pour voir ses échéances. Il peut remonter jusqu'à deux mois en arrière. Des marques signalent une **Échéance**, un **Dernier jour pour donner le préavis** et une échéance marquée **Terminé**. Dans le calendrier, **Terminé**, **Non terminé** et **Ajouter au calendrier** fonctionnent comme dans la liste. Le calendrier suit celui que vous avez choisi sous **Apparence et langue** ; pour le persan, c'est le calendrier hégirien solaire.
+
+## Rappels avant les échéances {#hints}
+
+Quand une échéance approche, StarkLLM affiche un rappel avec le fichier, la page et la ligne d'où elle provient, par exemple « Le dernier jour pour résilier auprès de … est le … (dans 12 jours). », « Un paiement à … est dû le … (…). », « Vous avez un rendez-vous avec … le … (…). » ou « Une échéance du courrier de … est dépassée : … (…). ». Les rappels viennent des dates trouvées selon des règles fixes dans vos courriers, pas du modèle d'IA : vérifiez donc le courrier avant d'agir. La dernière étape avant une échéance compte les jours ouvrés.
+
+- Dans le **Tableau de bord**, sous **Rappels avant les échéances**, chaque échéance a sa propre carte. Trois au plus s'affichent à la fois, et une ligne indique combien il en reste.
+- **Ouvrir le courrier** l'affiche. **Terminé** marque l'échéance comme traitée ; le courrier reste dans la boîte de réception.
+- **Pas maintenant** masque le rappel jusqu'à ce que la date approche. **Pas pour ce courrier** arrête les rappels pour cette échéance.
+- Quand un courrier permet une résiliation ou une contestation, la carte propose aussi **Préparer la lettre de résiliation** ou **Préparer la lettre de contestation**. C'est à vous de vérifier et de modifier le brouillon.
+- Dans l'onglet **Échéances**, **Afficher des rappels avant les échéances** désactive et réactive tous les rappels. Une échéance dont les rappels sont désactivés indique « Les rappels sont désactivés pour ce courrier. » avec **Les réactiver**.
+
 ## Vérifier mon courrier {#check-letter}
 
 **Vérifier mon courrier** relit un courrier que vous écrivez ou collez vous-même, avant que vous l'envoyiez. Il indique seulement des endroits à regarder de nouveau : il ne modifie jamais votre courrier et ne dit jamais qu'un courrier est juste.

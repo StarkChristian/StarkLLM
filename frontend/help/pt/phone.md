@@ -12,6 +12,7 @@ Com o aplicativo StarkLLM para Android, você pode fazer perguntas sobre seus do
 2. Conecte o celular à mesma rede Wi-Fi deste computador.
 3. No computador, abra **Configurações** > **Celular**. Ao lado de **Permitir um celular na rede doméstica**, clique em **Ativar**. Se o Windows perguntar se o StarkLLM pode ser acessado pela rede, permita somente para redes privadas (a da sua casa).
 4. Em **Parear um celular**, clique em **Mostrar código QR** e leia o código com o aplicativo StarkLLM. O código funciona uma única vez e só por pouco tempo; se tiver expirado, mostre um novo.
+5. O celular e o computador agora mostram os mesmos seis dígitos. Se forem iguais, clique em **Permitir** no computador. Um celular só é pareado depois que você permite, e **Não permitir** o recusa. Se você não fizer nada por dois minutos, o pareamento é interrompido.
 
 Mostre o código QR somente para o seu próprio celular: quem o ler pode usar o StarkLLM a partir da sua rede doméstica. É possível parear até dez celulares.
 
@@ -34,6 +35,10 @@ O celular envia um documento ou uma foto para este computador, e o computador fa
 - Um arquivo com mais de 100 MB não é enviado. O aplicativo avisa na hora: “Este arquivo tem mais de 100 MB, por isso o computador não o aceita.”
 
 As fotos são lidas no computador, nos idiomas definidos em [Leitura de fotos e documentos digitalizados](help:letters-in#ocr). Quando os números de uma resposta podem vir de uma foto ou de um documento digitalizado, o aplicativo mostra uma linha sob a primeira resposta sobre ele e na página com as fontes: “Lido de uma imagem: confira valores, datas e números com o original.”
+
+### Prazos e lembretes no celular
+
+O celular mostra os prazos que o computador encontrou. Ele também guarda os prazos dos próximos 30 dias, para que os lembretes cheguem mesmo com o computador desligado. **Resolvido** no celular marca o prazo como resolvido também no computador, para um celular que pode enviar documentos. No aplicativo, em **Lembretes de prazos**, você pode ativar os lembretes. Quando o celular está em casa, ele consulta o computador a cada poucas horas. Quando o computador está desligado, os lembretes chegam assim mesmo, a partir da lista que o celular leu por último. Nenhuma conta na nuvem é usada.
 
 ### Fora de casa
 

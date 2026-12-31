@@ -12,6 +12,7 @@ With the StarkLLM app for Android you can ask about your documents and send phot
 2. Connect the phone to the same Wi-Fi as this computer.
 3. On the computer, open **Settings** > **Phone**. Next to **Allow a phone on the home network**, click **Turn on**. If Windows asks whether StarkLLM may be reached on networks, allow it for private networks (your home) only.
 4. Under **Pair a phone**, click **Show QR code** and scan it with the StarkLLM app. The code works once and only for a short time; if it has expired, show a new one.
+5. The phone and the computer now show the same six digits. If they match, press **Allow** on the computer. A phone is paired only after you allow it, and **Do not allow** refuses it. If you do nothing for two minutes, the pairing stops.
 
 Only show the QR code to your own phone: whoever scans it can use StarkLLM from your home network. Up to ten phones can be paired.
 
@@ -34,6 +35,10 @@ The phone sends a document or photo to this computer, and the computer reads it.
 - A file larger than 100 MB is not sent. The app says so at once: “This file is larger than 100 MB, so the computer does not take it.”
 
 Photos are read on the computer, in the languages set under [Reading photos and scans](help:letters-in#ocr). When the figures of an answer may come from a photo or scan, the app shows a line under the first answer about it and on the page with its sources: “Read from a picture: please check amounts, dates and numbers against the original.”
+
+### Deadlines and reminders on the phone
+
+The phone shows the deadlines the computer found. It also keeps the deadlines of the next 30 days, so that reminders can come when the computer is off. **Done** on the phone marks the deadline as done on the computer too, for a phone that may send documents. In the app, under **Deadline reminders**, you can turn on reminders. When the phone is at home, it asks the computer every few hours. When the computer is off, the reminders still come, from the list the phone read last. No cloud account is used.
 
 ### Away from home
 

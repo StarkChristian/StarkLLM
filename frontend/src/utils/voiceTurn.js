@@ -87,6 +87,16 @@ export const CHECK_MS = 1500;
 export const SHORTEST_MS = 300;
 export const LONGEST_SECONDS = 120;       // the time the engine keeps a recording (dictation.HOLD_SECONDS)
 
+// The microphone may never open (a locked screen, a stuck device): after this long Talk stops waiting and says so.
+// A question of the system about the microphone ends a hold anyway (the window loses the focus).
+export const MIC_START_MS = 10000;
+// let go before the microphone was open (hold mode): after a press this long the microphone was too slow, a shorter
+// one did not mean to speak
+export const MIC_SLOW_MS = 1000;
+
+/** What the panel says when the button is let go before the microphone was open: 'microphone' or 'hold'. */
+export const earlyRelease = (heldMs) => (heldMs >= MIC_SLOW_MS ? 'microphone' : 'hold');
+
 /** The text the panel shows for a step. t: the translation function. */
 export function stepText(step, t, tap = false) {
   switch (step) {
@@ -106,6 +116,21 @@ export function answerAfter(messages, base) {
     if (list[i] && list[i].role === 'assistant') return { index: i, content: String(list[i].content || '') };
   }
   return null;
+}
+
+/**
+ * The text whose language picks the voice. While the answer is still written, its first lines can be a list of names,
+ * numbers and labels ("Invoice Number: INV-…, Date: …") with hardly a common word, and its language is not clear yet:
+ * then wait for more of the answer (every `step` ms) until the language is clear or the answer is finished.
+ * read(): the spoken text of the answer so far; language(text): its language or `unknown`; writing(): still written.
+ */
+export async function textForLanguage({ read, language, writing, unknown, signal, step = 250, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+  let text = read();
+  while (language(text) === unknown && writing() && !(signal && signal.aborted)) {
+    await sleep(step);
+    text = read();
+  }
+  return text;
 }
 
 const KEY = 'starkllm-talk';
@@ -131,7 +156,11 @@ export function saveTalkSettings(settings, store = globalThis.localStorage) {
   if (settings.ends === true) out.ends = true;
   if (settings.confirm === true) out.confirm = true;
   try { store.setItem(KEY, JSON.stringify(out)); } catch { /* private window */ }
+  // the other place that shows them (the Talk strip's popover, Settings) reads them again (TALK_SETTINGS_EVENT)
+  if (typeof globalThis.dispatchEvent === 'function' && typeof globalThis.Event === 'function') globalThis.dispatchEvent(new Event(TALK_SETTINGS_EVENT));
 }
+
+export const TALK_SETTINGS_EVENT = 'starkllm-talk-settings';
 
 /** "Send when I stop speaking": with "Tap to start and stop", the turn ends when the engine hears that the speaker
  *  is done (backend services/turn_detection.py) instead of a second tap. Holding the button always ends with letting go. */

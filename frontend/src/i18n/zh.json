@@ -294,7 +294,7 @@
   "Choose again": "重新选择",
   "Routing number": "路由号码",
   "Account number": "账号",
-  "Sort code": "Sort Code",
+  "Sort code": "Sort Code（英国）",
   "BSB": "BSB",
   "BIC / SWIFT": "BIC / SWIFT",
   "Could not load the reading languages.": "无法加载识别语言。",
@@ -630,7 +630,7 @@
   "{count} days ago": "{count} 天前",
   "Downloading update: {percent} %": "正在下载更新：{percent} %",
   "You can keep working. When the download is done, StarkLLM asks whether to restart now.": "您可以继续工作。下载完成后，StarkLLM 会询问是否立即重启。",
-  "Made by AI on this computer, read by computer voices. Check important details in the original document.": "由这台电脑上的 AI 生成，由计算机语音朗读。请在原始文档中核对重要细节。",
+  "Made by AI on this computer, read by computer voices. Check important details in the original document.": "由这台电脑上的 AI 生成，由电脑语音朗读。请在原始文档中核对重要细节。",
   "Made by AI on this computer. Check important details in the original document.": "由这台电脑上的 AI 生成。请在原始文档中核对重要细节。",
   "External image not loaded": "未加载外部图片",
   "Output ({time})": "输出（{time}）",
@@ -2981,6 +2981,7 @@
   "A larger speech model makes fewer mistakes on this computer. It is fetched once ({size} MB) and works without the internet.": "更大的语音模型在这台电脑上出错更少。只需下载一次（{size} MB），之后无需联网即可使用。",
   "Fetch it": "下载",
   "The speech model is here. Your next dictation uses it.": "语音模型已就绪，下次听写就会使用它。",
+  "The speech model is here. Talk uses it from your next turn.": "语音模型已就绪，语音对话将从您的下一次发言开始使用它。",
   "The speech model could not be fetched. Please try again later.": "无法下载语音模型，请稍后再试。",
   "StarkLLM is offline. Allow the internet for the download, then try again.": "StarkLLM 处于离线模式。请先允许联网下载，然后重试。",
   "Automatic: the best one on this computer that is quick enough": "自动：使用这台电脑上速度足够快的最佳模型",
@@ -3545,5 +3546,8 @@
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "此工作区的记忆已关闭：在您打开之前，任何回答都不会使用这条事实。",
   "Also turn on memory in this workspace": "同时打开此工作区的记忆",
   "The deadline is marked done.": "截止日期已标记为已完成。",
-  "Hints for this letter are off.": "已对这封信关闭提示。"
+  "Hints for this letter are off.": "已对这封信关闭提示。",
+  "Talk settings": "语音对话设置",
+  "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM 仍在另一个对话中写回答。您的问题可能需要等它写完。",
+  "Stop that answer": "停止那个回答"
 }

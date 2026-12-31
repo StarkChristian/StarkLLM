@@ -1,0 +1,9 @@
+What's new
+• The answer is about the letter you just attached or photographed in the chat (StarkLLM 2.10 on the computer)
+• Pairing: allow the phone on the computer; both show the same six digits
+• Away from home: "Not reachable" comes sooner, with the reason
+• Deadline reminders also while the computer is off
+• Report an answer; the report stays on your computer
+• Photo check: also a cut-off page or a shadow
+• Russian, Hindi and Indonesian
+• Many fixes

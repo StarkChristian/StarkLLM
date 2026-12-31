@@ -20,7 +20,7 @@ Ein Beitrag kann bis zu zwei Minuten lang sein. Mit **Worte beim Sprechen anzeig
 
 ## Festlegen, wie es funktioniert {#options}
 
-Das Feld hat unter der Taste diese Optionen:
+Die Optionen stehen hinter dem Zahnrad **Einstellungen zum Sprechen** auf der Leiste von Sprechen und auch unter **Einstellungen** > **Aussehen und Sprache** > **Sprachen**:
 
 - **Zum Starten und Beenden tippen**: einmal tippen zum Starten und einmal zum Senden, statt zu halten. Das hilft, wenn Sie keine Taste halten können.
 - **Senden, wenn ich aufhöre zu sprechen**: standardmäßig aus und nur zusammen mit **Zum Starten und Beenden tippen** möglich. Ist sie an, sendet StarkLLM Ihre Nachricht, sobald es hört, dass Sie fertig sind; ein zweites Tippen ist nicht nötig. Lassen Sie sie aus, wenn Sie beim Nachdenken gern Pausen machen: Dann bestimmen Sie, wann gesendet wird. Wenn Sie die Taste halten, endet Ihr Beitrag immer mit dem Loslassen.

@@ -23,7 +23,8 @@ KEEP_SECONDS = 15 * 60     # a model stays in memory this long after its last us
 AUTOMATIC = ("small", "base")   # the most exact first; "large" only by the user's choice: on a processor it takes many seconds
 # The languages a model writes with many mistakes (measured: docs/dictation-languages.md). For the languages of "base"
 # the large one is worth its time, and the user hears of it before the first dictation.
-POOR = {"base": ("fa", "ar"), "small": ("fa",)}
+# "base" also writes Hindi in Urdu letters, even when it is told the language (FLEURS, 2026-12-31).
+POOR = {"base": ("fa", "ar", "hi"), "small": ("fa",)}
 # size: the download in MB; memory and cores: what the PC needs so that it is quick and the chat model still fits
 CATALOG: Dict[str, Dict] = {
     "base": {"whisper": "base", "size_mb": 148, "memory_gb": 0, "cores": 0},

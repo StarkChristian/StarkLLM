@@ -369,6 +369,8 @@ export default function App() {
   const unsentNote = () => t('Your question was not sent: the StarkLLM engine does not answer. It is kept here; try again in a moment.');
   // Stop of the answer on the screen
   const stopAnswer = () => answers.stop(answers.here(place()));
+  // Stop of the answers written in other chats: the model works on one after the other, so a question here waits for them
+  const stopOtherAnswers = () => { const here = answers.here(place()); answers.all().filter((a) => a !== here).forEach((a) => answers.stop(a)); };
 
   // ── Chat Summary hook ──
   const {
@@ -2031,6 +2033,8 @@ export default function App() {
               onOpenSettings={() => { setSettingsSection('model'); setSettingsKey((k) => k + 1); setActiveView('settings'); }}
               isGenerating={busy}
               onStopGeneration={handleStopGeneration}
+              otherAnswer={answers.all().some((a) => a !== answerHere)}
+              onStopOtherAnswer={stopOtherAnswers}
               token={token}
               activeWorkspace={activeWorkspace}
               chatId={activeChatId}

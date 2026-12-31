@@ -294,7 +294,7 @@
   "Choose again": "Escolher de novo",
   "Routing number": "Número de roteamento (routing number)",
   "Account number": "Número da conta",
-  "Sort code": "Sort code",
+  "Sort code": "Sort code (Reino Unido)",
   "BSB": "BSB",
   "BIC / SWIFT": "BIC / SWIFT",
   "Could not load the reading languages.": "Não foi possível carregar os idiomas de leitura.",
@@ -2981,6 +2981,7 @@
   "A larger speech model makes fewer mistakes on this computer. It is fetched once ({size} MB) and works without the internet.": "Um modelo de fala maior comete menos erros neste computador. Ele é baixado uma única vez ({size} MB) e funciona sem internet.",
   "Fetch it": "Baixar",
   "The speech model is here. Your next dictation uses it.": "O modelo de fala está pronto. Seu próximo ditado vai usá-lo.",
+  "The speech model is here. Talk uses it from your next turn.": "O modelo de fala está pronto. Falar vai usá-lo a partir da sua próxima vez.",
   "The speech model could not be fetched. Please try again later.": "Não foi possível baixar o modelo de fala. Tente novamente mais tarde.",
   "StarkLLM is offline. Allow the internet for the download, then try again.": "O StarkLLM está offline. Permita o acesso à internet para o download e tente novamente.",
   "Automatic: the best one on this computer that is quick enough": "Automático: o melhor deste computador que seja rápido o bastante",
@@ -3545,5 +3546,8 @@
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "A memória está desligada neste espaço de trabalho: nenhuma resposta usa este fato até você ligá-la.",
   "Also turn on memory in this workspace": "Ligar também a memória neste espaço de trabalho",
   "The deadline is marked done.": "O prazo está marcado como resolvido.",
-  "Hints for this letter are off.": "Os avisos estão desativados para esta carta."
+  "Hints for this letter are off.": "Os avisos estão desativados para esta carta.",
+  "Talk settings": "Configurações da conversa por voz",
+  "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "O StarkLLM ainda está escrevendo uma resposta em outro chat. Sua pergunta pode ter que esperar até que ela termine.",
+  "Stop that answer": "Parar essa resposta"
 }

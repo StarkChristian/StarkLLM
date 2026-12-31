@@ -2981,6 +2981,7 @@
   "A larger speech model makes fewer mistakes on this computer. It is fetched once ({size} MB) and works without the internet.": "یک مدل گفتار بزرگ‌تر روی این رایانه کمتر اشتباه می‌کند. یک بار دانلود می‌شود ({size} مگابایت) و بدون اینترنت کار می‌کند.",
   "Fetch it": "دانلود",
   "The speech model is here. Your next dictation uses it.": "مدل گفتار آماده است. از دیکتهٔ بعدی استفاده می‌شود.",
+  "The speech model is here. Talk uses it from your next turn.": "مدل گفتار آماده است. گفتگوی صوتی از نوبت بعدی شما از آن استفاده می‌کند.",
   "The speech model could not be fetched. Please try again later.": "مدل گفتار دانلود نشد. لطفاً بعداً دوباره امتحان کنید.",
   "StarkLLM is offline. Allow the internet for the download, then try again.": "StarkLLM آفلاین است. برای دانلود، اینترنت را مجاز کنید و دوباره امتحان کنید.",
   "Automatic: the best one on this computer that is quick enough": "خودکار: بهترین مدل روی این رایانه که به اندازهٔ کافی سریع است",
@@ -3453,8 +3454,8 @@
   "Windows": "ویندوز",
   "Mac": "مک",
   "Set up": "راه‌اندازی",
-  "Not on this computer": "نه روی این رایانه",
-  "Not on this computer yet": "هنوز روی این رایانه نه",
+  "Not on this computer": "روی این رایانه در دسترس نیست",
+  "Not on this computer yet": "هنوز روی این رایانه در دسترس نیست",
   "Only the folders you choose.": "فقط پوشه‌هایی که انتخاب می‌کنید.",
   "No internet.": "بدون اینترنت.",
   "Your home network, not the internet.": "شبکه خانگی شما، نه اینترنت.",
@@ -3470,7 +3471,7 @@
   "{package} from {host}, only when installing": "{package} از {host}، فقط هنگام نصب",
   "Nothing: it is part of StarkLLM.": "هیچ: بخشی از StarkLLM است.",
   "Nothing is downloaded.": "چیزی دانلود نمی‌شود.",
-  "Needs": "نیاز دارد به",
+  "Needs": "پیش‌نیاز",
   "Works on": "سیستم‌ها",
   "Fixed for this version of StarkLLM; it changes only with an update of StarkLLM.": "برای این نسخه StarkLLM ثابت است و فقط با به‌روزرسانی StarkLLM تغییر می‌کند.",
   "Licence": "مجوز",
@@ -3545,5 +3546,8 @@
   "Memory is off in this workspace: no answer uses this fact until you turn it on.": "حافظه در این فضای کاری خاموش است: تا وقتی آن را روشن نکنید هیچ پاسخی از این نکته استفاده نمی‌کند.",
   "Also turn on memory in this workspace": "روشن کردن حافظه در این فضای کاری",
   "The deadline is marked done.": "این مهلت انجام‌شده علامت خورد.",
-  "Hints for this letter are off.": "یادآوری برای این نامه خاموش است."
+  "Hints for this letter are off.": "یادآوری برای این نامه خاموش است.",
+  "Talk settings": "تنظیمات گفتگوی صوتی",
+  "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM هنوز در گفتگوی دیگری پاسخی می‌نویسد. شاید پرسش شما تا پایان آن منتظر بماند.",
+  "Stop that answer": "توقف آن پاسخ"
 }

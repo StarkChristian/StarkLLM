@@ -52,6 +52,8 @@ Buka **Pengaturan** > **Jawaban dan model AI**.
 
 Pilih model di bawah **Model AI**; daftarnya menunjukkan seberapa cocok setiap model untuk komputer ini.
 
+Sakelar **Pilih model sesuai bahasa pesan saya** aktif secara bawaan. Dengan begitu StarkLLM menjawab dengan model AI di komputer ini yang paling baik menulis dalam bahasa pesan Anda. StarkLLM hanya memilih di antara model yang sudah ada di sini, tidak mengunduh apa pun, dan model yang Anda pilih sendiri tetap dipakai. Jika model Anda membuat banyak kesalahan dalam bahasa chat, sebuah baris samar di atas chat memberitahukannya dan menyebutkan model yang lebih baik.
+
 Semua yang lain ada di bagian **Untuk ahli**, yang awalnya tertutup. Di bawah **Penyedia AI** pilih:
 
 - **Di komputer ini**: model berjalan di komputer ini.

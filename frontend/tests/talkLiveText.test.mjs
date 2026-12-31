@@ -8,7 +8,8 @@ import { STEPS } from '../src/utils/voiceTurn.js';
 
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
 const HOOK = read('../src/hooks/useTalkMode.js');
-const PANEL = read('../src/components/TalkPanel.jsx');
+// the strip and its options (TalkOptions.jsx: the "Talk settings" popover and Settings)
+const PANEL = read('../src/components/TalkPanel.jsx') + read('../src/components/TalkOptions.jsx');
 
 test('the live words show while listening and writing down, never once the text is there or the answer runs', () => {
   for (const step of ['starting', 'listening', 'hearing']) assert.equal(talkShowsLive(step, ''), true, step);
