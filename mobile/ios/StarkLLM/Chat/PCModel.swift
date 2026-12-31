@@ -481,7 +481,7 @@ final class PCModel {
     func keep(_ request: ChatRequest, in workspace: Workspace, newChat: String? = nil) -> String? {
         let q = QueuedQuestion(pcID: pc.id, workspaceID: workspace.id, workspaceName: workspace.name, chatID: request.chatID, newChat: newChat,
                                text: request.message, model: request.model, useKnowledgeBase: request.useKnowledgeBase,
-                               useWebSearch: request.useWebSearch, language: request.language)
+                               useWebSearch: request.useWebSearch, freshDocumentIDs: request.freshDocumentIDs, language: request.language)
         guard !gone, queue?.add(q) == true else { return nil }
         readWaiting()
         hello = nil
@@ -589,7 +589,8 @@ final class PCModel {
             do {
                 let request = ChatRequest(workspaceID: q.workspaceID, chatID: q.chatID, message: q.text, language: q.language,
                                           model: q.model, useKnowledgeBase: q.useKnowledgeBase,
-                                          useWebSearch: q.useWebSearch == true && offersWebSearch, requestID: UUID().uuidString)
+                                          useWebSearch: q.useWebSearch == true && offersWebSearch, requestID: UUID().uuidString,
+                                          freshDocumentIDs: q.freshDocumentIDs)
                 let id = try await service.ask(request, onChat: { id in
                     reached.set(id)
                     if id > 0, let newChat = q.newChat { queue.join(newChat, to: id) }
@@ -742,13 +743,14 @@ final class PCModel {
 
     // MARK: sending documents and photos
 
-    func send(_ file: UploadFile, to workspace: Workspace) {
+    /// `chat`: the one it was attached in; its next question names the document
+    func send(_ file: UploadFile, to workspace: Workspace, for chat: ChatModel? = nil) {
         guard upload?.isSending != true else {
             file.delete()
             return
         }
         upload?.cancel()      // the one before was sent; the PC goes on reading it
-        let next = UploadModel(name: file.name, workspace: workspace)
+        let next = UploadModel(name: file.name, workspace: workspace, chat: chat)
         upload = next
         next.start(file, pc: self)
     }
