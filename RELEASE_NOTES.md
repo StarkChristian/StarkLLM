@@ -34,6 +34,17 @@
 - **Dates in Russian and Hindi.** Letters in Russian and Hindi are read with the day first, like in most of Europe.
 - **Busy database.** When another part of StarkLLM is saving, a request now waits up to 30 seconds instead of failing after 5.
 - **Mac: no freeze.** A question from macOS about the Keychain no longer freezes StarkLLM.
+- **Mac: phones stay paired.** If the Keychain question is not answered yet, or you answer "Don't allow", StarkLLM keeps the phone link's certificate. Your phones stay paired and do not have to pair again.
+- **Delete for good.** Data you delete for good is overwritten in the database, not only marked as free. The first start after the update rewrites the database once, after a copy of it and only when there is enough free disk space. The start screen says so, and it can take a few minutes. In a shared workspace, the activity shows "a deleted document" instead of the name of a document you deleted for good.
+- **29 February.** A sentence about 29 February without a year, for example about leap years, no longer gets a wrong correction line.
+- **Talk: the pause.** "Send when I stop speaking" waits for 1.2 seconds of quiet in every language, so a pause to think no longer sends your turn too early.
+- **PDF forms: your boxes stay.** The values you typed stay when you go "Back to the boxes" and return. "Save filled copy" answers at once, also on a slow computer.
+- **Phone: the code is easier to read.** The pairing code in Settings → Phone is larger and sits on a white border, also in the dark theme.
+- **Phone: away and back.** An open phone app notices within about 15 seconds that the computer left or came back. If the computer removed the phone, the app says that it is no longer paired.
+- **Phone: a document in a chat.** On Android, a document you attach in a chat shows as a small chip above the message box until the answer has come. On the iPhone it goes with your next question, as on Android.
+- **iPhone: VoiceOver and large text.** VoiceOver reads the month of a date as a word. With large text, Lucy and the dot of a deadline grow, and chat titles are not cut.
+- **Report this answer, on the phone.** A report made or taken back on the phone shows in the chat that is open on the computer within about 20 seconds.
+- **Menus.** The menus under the first answer lie above the buttons beside the chat.
 - **Everyday safety of your data.** StarkLLM copies an older database before this version changes it. A backup test checks the stored search data exactly. There is never a second engine on the same data. The tray says that "Confidential" sends no documents out.
 - **Source code of the GPL parts.** The exact versions, the written offer and the source files come with every release.
 - **Themes.** The contrast of every theme is checked as it is drawn, and fixed where it was low.
