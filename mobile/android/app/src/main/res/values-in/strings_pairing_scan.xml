@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- under the camera picture after 10 s without a code -->
+    <string name="scan_help">Tidak terbaca? Buat layar komputer Anda lebih gelap, atau tutup kamera dan gunakan “Tempel tautan”.</string>
+</resources>
