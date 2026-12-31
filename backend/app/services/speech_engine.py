@@ -133,7 +133,8 @@ def listen(data: bytes, languages: List[str], recent: Optional[Dict[str, float]]
         return {**dictation._empty("unclear", seconds), "engine": engine, "noise_db": db}
     return {"text": text, "empty": False, "reason": None, "language": language, "uncertain": uncertain,
             "alternatives": [c for c in languages if c != language], "outside": False, "parts": [],
-            "seconds": round(seconds, 1), "engine": engine, "noise_db": db}
+            "seconds": round(seconds, 1), "engine": engine, "noise_db": db,
+            "credits": speech_packs.CREDITS if engine == ENGINE else None}
 
 
 def prepare(languages: List[str]) -> str:

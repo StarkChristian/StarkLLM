@@ -15,7 +15,7 @@ require_owner = admin_only("Only the owner of this computer (an administrator ac
 
 def _state(can_manage: bool) -> dict:
     return {"packs": speech_packs.overview(), "library": tinyasr.available(), "offline": netguard.is_offline(),
-            "can_manage": can_manage, "source": speech_packs.CARD}
+            "can_manage": can_manage, "source": speech_packs.CARD, "credits": speech_packs.CREDITS}
 
 
 @router.get("")

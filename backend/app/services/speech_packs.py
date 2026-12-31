@@ -4,7 +4,7 @@ pinned revision. Every file is checked against its size and SHA-256 before it is
 is never used. Settings removes them again. Nothing here is fetched by itself.
 
 The first pack also brings the shared files: the speech finder (Silero VAD, MIT) and the language finder (tinylid).
-Licence of the library and its model files: Apache-2.0; the packs were trained on YODAS (CC BY 3.0, see THIRD-PARTY).
+Licence of the library and its model files: Apache-2.0; the packs were trained on YODAS v3 (CC BY 3.0): CREDITS.
 """
 import gzip
 import logging
@@ -22,6 +22,17 @@ REPO = "TelegramMessenger/TinyASR"
 REVISION = "0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239"
 PLACE = "https://huggingface.co/{repo}/resolve/{revision}/models/{name}"
 CARD = f"https://huggingface.co/{REPO}/tree/{REVISION}"
+# Shown with every pack (Settings, the offer, the licences page) and listed in NOTICE and THIRD-PARTY.md; the training
+# data's licence (CC BY 3.0) asks for its authors, the source and the licence wherever the packs are used.
+CREDITS = [
+    {"name": "TinyASR", "by": "tinyasr (github.com/dkaraush/tinyasr), models by TelegramMessenger", "licence": "Apache-2.0",
+     "link": f"https://huggingface.co/{REPO}/blob/{REVISION}/README.md"},
+    {"name": "YODAS v3", "by": "ESPnet: William Chen, Shinnosuke Takamichi, Sayaka Shiota, Satoru Fukayama, Samuele Cornell, "
+                               "Shinji Watanabe (Interspeech 2026, doi:10.21437/Interspeech.2026-386)",
+     "licence": "CC BY 3.0", "licence_link": "https://creativecommons.org/licenses/by/3.0/",
+     "link": "https://huggingface.co/datasets/espnet/yodas3", "what": "training data"},
+    {"name": "Silero VAD", "by": "Silero Team", "licence": "MIT", "link": "https://github.com/snakers4/silero-vad"},
+]
 
 
 def _file(name: str, size: int, sha256: str) -> Dict:
@@ -118,7 +129,7 @@ def overview() -> List[Dict]:
         with _lock:
             job = dict(_jobs.get(pack) or {"state": "idle", "done": 0, "error": ""})
         out.append({"pack": pack, "languages": list(info["languages"]), "size": size_of(pack), "here": here(pack),
-                    "download": {**job, "total": size_of(pack)}})
+                    "download": {**job, "total": size_of(pack)}, "credits": CREDITS})
     return out
 
 

@@ -310,3 +310,38 @@ def test_the_api_falls_back_to_whisper_when_tinyasr_cannot_write_the_recording(m
     assert got["model"] == "base" and got["text"] == "salam" and got["pack_offer"] == {"pack": "fa", "size": 1}
     monkeypatch.setattr(speech_engine, "listen", lambda *a, **k: {"text": "hallo", "empty": False, "engine": "tinyasr"})
     assert voice._listen(1, b"x", ["de"], name="tinyasr")["model"] == "tinyasr"
+
+
+# ------------------------------------------------------------------------------------------------ the credit
+
+YODAS_AUTHORS = ("William Chen", "Shinnosuke Takamichi", "Sayaka Shiota", "Satoru Fukayama", "Samuele Cornell",
+                 "Shinji Watanabe")
+
+
+def _root_text(name):
+    return open(os.path.join(os.path.dirname(__file__), "..", "..", name), encoding="utf-8").read()
+
+
+def test_tinyasr_and_its_training_data_are_credited_wherever_a_pack_is_used(monkeypatch, tmp_path):
+    """CC BY 3.0 asks for the authors, the source and the licence: in NOTICE, in THIRD-PARTY.md, with every pack in
+    Settings and with every dictation a pack wrote."""
+    yodas = next(c for c in speech_packs.CREDITS if c["name"] == "YODAS v3")
+    assert yodas["licence"] == "CC BY 3.0" and yodas["licence_link"] == "https://creativecommons.org/licenses/by/3.0/"
+    assert yodas["link"] == "https://huggingface.co/datasets/espnet/yodas3"
+    assert all(a in yodas["by"] for a in YODAS_AUTHORS)
+    tiny = next(c for c in speech_packs.CREDITS if c["name"] == "TinyASR")
+    assert tiny["licence"] == "Apache-2.0" and speech_packs.REVISION in tiny["link"]
+    notice, listed = " ".join(_root_text("NOTICE").split()), _root_text("THIRD-PARTY.md")
+    for text in (notice, listed):
+        assert "YODAS v3" in text and "https://huggingface.co/datasets/espnet/yodas3" in text
+        assert "https://creativecommons.org/licenses/by/3.0/" in text and speech_packs.REVISION[:7] in text
+        assert all(a in text for a in YODAS_AUTHORS)
+        assert "github.com/dkaraush/tinyasr" in text
+    # a pack in use carries the credit
+    _, fetch = _small_catalog(monkeypatch, tmp_path)
+    speech_packs.download("fr-de", fetch=fetch)
+    assert all(p["credits"] == speech_packs.CREDITS for p in speech_packs.overview())
+    tinyasr.use_library(FakeLib(said="Guten Tag."))
+    audio, parts = _room_then_speech(db=30)
+    got = _listen(audio, parts, ["de"])
+    assert got["engine"] == "tinyasr" and got["credits"] == speech_packs.CREDITS

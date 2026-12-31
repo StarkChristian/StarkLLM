@@ -12,7 +12,7 @@ and with whisper otherwise. Plan and measurements: Line J's notes (TinyASR plan 
   31-39 MB (`backend/app/services/speech_packs.py`). Each file is checked against its size and SHA-256. Packs are
   fetched only after the user said yes; the owner of the computer removes them in Settings. There is no other place
   they come from (owner, 31 Dec 2026). Network: E7e in [privacy-network.md](privacy-network.md).
-- **Training data:** YODAS (ESPnet, CC BY 3.0).
+- **Training data:** YODAS v3 (ESPnet, CC BY 3.0), credited with its authors in NOTICE, THIRD-PARTY.md and with every pack (`speech_packs.CREDITS`).
 
 ## Which engine writes a recording (`backend/app/services/speech_engine.py`)
 
