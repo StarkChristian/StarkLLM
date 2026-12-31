@@ -293,7 +293,7 @@ def _register_saved_file(db, workspace_id: int, user_id: int, file_path: str, di
     # A new one gets its entry at once, with status UPLOADING.
     doc, duplicate = _entry_unless_same(db, workspace_id, user_id, file_path, display_name, ext, size)
     if duplicate:
-        logger.info(f"'{display_name}' is the same file as document {doc.id} ('{doc.filename}'); not added again")
+        logger.info(f"An added .{ext} file is the same as document {doc.id}; not added again")
         return doc, True
 
     # Kick off background indexing thread (does not block the HTTP response)
@@ -400,7 +400,7 @@ def upload_document(
             os.remove(file_path)
         raise
     except Exception as e:
-        logger.error(f"Failed to save uploaded file '{file.filename}': {e}", exc_info=True)
+        logger.error(f"Failed to save an uploaded .{ext} file: {e}", exc_info=True)
         if os.path.exists(file_path):
             os.remove(file_path)  # a part written before the disk was full
         raise failure_reason.Refused(500, f"Failed to save file to disk: {str(e)[:200]}", failure_reason.of_save_error(e))
@@ -418,7 +418,7 @@ def upload_document(
         os.remove(file_path)
         raise failure_reason.Refused(400, "Uploaded file is empty (0 bytes).", "empty_file")
 
-    logger.info(f"File saved: '{file.filename}' ({actual_size} bytes) → {file_path}")
+    logger.info(f"File saved: a .{ext} file ({actual_size} bytes)")
 
     doc, duplicate = _register_saved_file(db, workspace_id, current_user.id, file_path, file.filename, ext, actual_size)
     if duplicate:
@@ -906,7 +906,7 @@ def ingest_github(
             ext = path.rsplit(".", 1)[-1] if "." in path else ""
             file_sections.append(f"### File: `{path}`\n```{ext}\n{content}\n```")
         except Exception as err:
-            logger.warning(f"Could not fetch file {path}: {err}")
+            logger.warning(f"Could not fetch a file of the repository: {err}")
 
     if not file_sections:
         raise HTTPException(status_code=400, detail="Failed to fetch contents of repository files.")
@@ -1228,7 +1228,6 @@ async def delete_document(
 
     from app.services import trash
     for_good = forever and not netguard.is_phone_request()   # a phone never deletes for good (services/trash.py)
-    name = doc.filename
     try:
         if for_good:
             await asyncio.to_thread(trash.delete_document_for_good, db, ws, doc, current_user.id)
@@ -1237,7 +1236,7 @@ async def delete_document(
     except trash.TrashProblem as e:
         raise HTTPException(status_code=e.status, detail=e.detail)
     if for_good and ws.shared:
-        household.log(db, ws.id, current_user.id, "document_deleted", detail=name)
+        household.log(db, ws.id, current_user.id, "document_deleted")   # "a deleted document": its name went with it
         db.commit()
     return {"status": "deleted", "document_id": document_id, "in_trash": not for_good}
 
@@ -1310,7 +1309,7 @@ def _indexed_pages(workspace_id: int, user_id: int, filepath: str, db=None) -> d
         got = rag_service.get_or_create_collection(workspace_id, user_id, db).get(
             where={"source": filepath}, include=["documents", "metadatas"])
     except Exception as e:
-        logger.warning(f"Could not read the indexed text of {filepath}: {e}")
+        logger.warning(f"Could not read the indexed text of a document in workspace {workspace_id}: {e}")
         return picture_text.Pages()
     grouped = picture_text.group_pages(got.get("documents"), got.get("metadatas"), got.get("ids"), key=lambda m: filepath)
     return grouped.get(filepath, picture_text.Pages())  # not "or": a document that only a model read has no own pages

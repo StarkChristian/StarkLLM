@@ -130,3 +130,15 @@ test('the phone link: the phone\'s own session is renewed once it is a month old
   assert.strictEqual(unseal(saved.session), 'ANNA-1+');
   assert.strictEqual(saved.sessionAt, new Date(s.clock.now).toISOString());
 });
+
+test('a closed key store (a no to the Keychain question of a Mac) keeps the certificate: no new one, nothing removed', async (t) => {
+  const dir = tmp(t);
+  const a = await loadCertificate({ dir, seal, unseal });
+  const before = Object.fromEntries(files(dir).map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')]));
+  const closed = () => { const e = new Error('StarkLLM was not allowed to use its key'); e.code = 'keychain-refused'; throw e; };
+  await assert.rejects(loadCertificate({ dir, seal: closed, unseal: closed }), (e) => e.code === 'keychain-refused');
+  assert.deepStrictEqual(Object.fromEntries(files(dir).map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')])), before);
+  const b = await loadCertificate({ dir, seal, unseal });   // the answer is yes later: the same certificate, phones stay paired
+  assert.strictEqual(b.fingerprint, a.fingerprint);
+  assert.ok(!b.created);
+});

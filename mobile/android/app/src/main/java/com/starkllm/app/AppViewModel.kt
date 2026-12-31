@@ -151,8 +151,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun dayChanged() = _state.update { it.onToday(phoneToday()) }       // a new day: deadlines counted again from their dates
 
-    /** a hello that failed: not connected, or (silent) there and busy */
-    private fun noHello(e: Exception) = _state.update { it.afterNoHello((e as? ApiException)?.problem, (e as? ApiException)?.why) }
+    /** a hello that failed: not connected, or (silent) there and busy; a PC that removed this phone says so at once */
+    private fun noHello(e: Exception) = if ((e as? ApiException)?.problem?.removesPairing == true) failed(e) else _state.update { it.afterNoHello((e as? ApiException)?.problem, (e as? ApiException)?.why) }
 
     /** A hello that says whether the PC can be reached (#645): CHECKING while it is on its way, never an older "Connected" */
     private suspend fun checkedHello(a: StarkApi): Hello {

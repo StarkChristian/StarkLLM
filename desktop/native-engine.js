@@ -397,8 +397,24 @@ function pythonArgs(platform = process.platform) {
   return platform === 'darwin' ? ['-s', '-P', '-u', '-X', 'utf8'] : [];
 }
 
+// engine-native.log keeps this start and the two before it: what the engine wrote about a document's work is gone
+// after a few starts. Returns how many earlier runs stay.
+const KEEP_RUNS = 3;
+function keepLastRuns(file, keep = KEEP_RUNS) {
+  let text;
+  try { text = fs.readFileSync(file, 'utf8'); } catch { return 0; } // no log yet
+  const starts = [];
+  for (let i = text.indexOf(START_MARKER); i !== -1; i = text.indexOf(START_MARKER, i + 1)) {
+    if (i === 0 || text[i - 1] === '\n') starts.push(i);
+  }
+  if (starts.length < keep) return starts.length;   // this start adds one
+  try { fs.writeFileSync(file, text.slice(starts[starts.length - (keep - 1)])); } catch { return starts.length; } // not writable
+  return keep - 1;
+}
+
 // Starts serve_native.py from the package; the engine's output goes to engine-native.log in the user folder.
 function startNative(dir, { port, userDir, env, logFile, spawnImpl = spawn, platform = process.platform }) {
+  keepLastRuns(logFile);
   const out = fs.openSync(logFile, 'a');
   try { fs.writeSync(out, `${START_MARKER}${new Date().toISOString()} (port ${port})\n`); } catch { /* log not writable */ }
   // Windows has no signal that asks a program to end: the engine ends when this file appears (serve_native.py)
@@ -552,4 +568,4 @@ function blockedFile(lines) {
   return [pkg, mod].filter(Boolean).join(' / ') || 'unknown file';
 }
 
-module.exports = { EngineMissingError, expectedPackage, START_MARKER, lastRun, blockedFile, packageName, packageUrl, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, askToStop, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, sitePackages, missingParts, waitForPackage, missingModule, packageVersion, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, startNative, stopNative, whenLost, runningEngine, leftEngine, leftEngineMac, stopLeftEngine, sha256File };
+module.exports = { EngineMissingError, expectedPackage, START_MARKER, lastRun, keepLastRuns, blockedFile, packageName, packageUrl, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, askToStop, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, sitePackages, missingParts, waitForPackage, missingModule, packageVersion, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, startNative, stopNative, whenLost, runningEngine, leftEngine, leftEngineMac, stopLeftEngine, sha256File };

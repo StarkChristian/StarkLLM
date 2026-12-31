@@ -6,12 +6,31 @@ import Testing
 /// Whether the PC can still be reached, while the app is open and nobody touches it (Android's ConnectionWatch.kt)
 @MainActor
 struct ConnectionWatchTests {
-    @Test func eachPauseIsTwiceTheOneBefore() {
-        func next(_ s: Int, _ changed: Bool = false) -> Duration {
-            PCModel.nextPause(.seconds(s), changed: changed, first: .seconds(30), limit: .seconds(300))
+    /// 2.10 phone test: with pauses of 30 s to 5 minutes the open app noticed only after minutes
+    @Test func theQuietChecksStayOftenEnoughToNoticeAPcLeaving() {
+        func next(_ pause: Duration, _ changed: Bool = false) -> Duration {
+            PCModel.nextPause(pause, changed: changed, first: PCModel.firstCheck, limit: PCModel.longestCheck)
         }
-        #expect([next(30), next(60), next(120), next(240), next(300)] == [.seconds(60), .seconds(120), .seconds(240), .seconds(300), .seconds(300)])
-        #expect(next(240, true) == .seconds(30), "after a change it begins again")
+        var pauses = [PCModel.firstCheck]
+        for _ in 0..<5 { pauses.append(next(pauses.last!)) }
+        #expect(pauses == [.seconds(10), .seconds(15), .seconds(15), .seconds(15), .seconds(15), .seconds(15)])
+        #expect(next(.seconds(15), true) == .seconds(10), "after a change it begins again")
+    }
+
+    /// with the pauses the app really uses: gone, and back, each within about 15 s, without a restart
+    @Test func theOpenAppNoticesInTime() async {
+        let service = FakeChat()
+        let pc = PCModel(pc: PairedPC(pcName: "PC", addresses: [], port: 1, fingerprint: "f", deviceID: "d"), service: service,
+                         prefs: UserDefaults(suiteName: UUID().uuidString)!)
+        await pc.refresh()
+        let clock = ContinuousClock()
+        for (problem, there) in [(Problem.unreachable, false), (nil, true)] {
+            service.helloFails = problem
+            let from = clock.now
+            while pc.reachable != there, clock.now - from < .seconds(20) { try? await Task.sleep(for: .milliseconds(100)) }
+            #expect(pc.reachable == there && clock.now - from < .seconds(17))
+        }
+        #expect(pc.notice == nil && pc.connectionText == String(localized: "connected"))
     }
 
     @Test func aPcThatComesBackIsNoticedAndReadAgain() async {

@@ -32,7 +32,10 @@ THRESHOLD = 0.5             # speech above this ...
 RELEASE = 0.35              # ... and only below this counts as a pause again
 MIN_SPEECH = 0.25           # seconds of speech before "start" (a cough or a click does not count)
 SHORT_PAUSE = 0.3           # an ender may end the turn after this pause
-END_PAUSE = 0.8             # this pause always ends the turn
+# this pause always ends the turn. 1.2 s since 2.10 (owner's choice, 31 Dec 2026): measured on 672 recordings in 14
+# languages with a thinking pause of 0.4 to 1.0 s inside the sentence, 0.8 s plus the text check sent 69 % of them
+# early (0.56 s after a real end on average); 1.2 s with no text check sends 5 % early, 1.2 s after a real end.
+END_PAUSE = 1.2
 ENDER_SECONDS = 8.0         # the end of the turn an ender reads
 
 
