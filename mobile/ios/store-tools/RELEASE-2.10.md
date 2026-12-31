@@ -8,6 +8,10 @@ number are not set here.
 
 - **Pairing asks on the computer.** The computer and this device show the same six digits, and nothing is paired before
   "Allow" is clicked there. A refusal, no click in time and "already asking about another device" have texts of their own (#1164).
+- **The pairing camera.** It focuses near, enlarges a little and sets the exposure for the code; after 10 seconds without a
+  code it says what helps (#1287).
+- **Attached documents.** A document attached in a chat goes with the next question, so the computer looks at it first
+  (#1292), and shows as a chip above the question field until the answer came (#1303).
 - **Reminders while the computer is off.** Reminder days of the next 30 days are planned on the device, at most one a day at
   9:00, with a neutral text without names or amounts. Off by default, as before (#1146).
 - **Report an answer.** The report marks the answer on the user's own computer and can be taken back. "Write to StarkLLM"
@@ -23,23 +27,26 @@ number are not set here.
   paused (#976).
 - **Words.** "Computer" in place of "PC" (#1044), "No cloud account" (#1049). Italic leans in every font (#892). The name of a
   computer is shown as plain text (#1067).
-- **Demo.** One due date for the bill, amounts by language (#1147).
+- **VoiceOver and large text.** Dates are read with the month as a word (#1293). Lucy and the dot of a deadline grow with the
+  text, and chat titles are not cut (#1296). "End demo", the note of a report and the edges of two text fields are easier to
+  touch (#1301).
+- **Wording.** 26 texts corrected in eight languages (#1294).
+- **Demo.** One due date for the bill, amounts by language (#1147). It lists only its own computer (#1284).
 
 ## Needs StarkLLM 2.10 on the computer
 
-Pairing with "Allow", reminders planned ahead, reports, the reasons for a refused file, the renewed certificate and the relay
-id. With an older computer the app works as before, without them.
+Pairing with "Allow", reminders planned ahead, reports, the reasons for a refused file, a document that goes with the next
+question, the renewed certificate and the relay id. With an older computer the app works as before, without them.
 
 ## Not in this version
 
-- A document attached in a chat does not go with the next question by its id (Android has this: #1234, #1235), so the notes
-  do not promise it for the iPhone.
-- Portuguese, Russian, Hindi and Indonesian are prepared, not shipped.
+- Portuguese, Russian, Hindi, Indonesian and Ukrainian (#1300) are prepared, not shipped.
 - The AI note under the question field (#1148) waits for the lawyer.
 - Talk mode on phones is planned for 2.11 (#1253).
 
 ## Open before a release
 
 - The texts other than English and German have not been read by a speaker.
-- Not checked on a real iPhone: the certificate change, the relay id, a real network loss.
+- Not checked on a real iPhone: the certificate change, the relay id, a real network loss, how fast the changed camera reads
+  the code, a document that goes with a question, and the spoken dates by ear.
 - The version and build number, new store pictures, and the owner's yes for the upload.

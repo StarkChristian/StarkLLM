@@ -1,12 +1,15 @@
 Neu in dieser Version
 • Koppeln: Klicken Sie am Computer auf „Erlauben“, wenn dort dieselben sechs Ziffern stehen wie auf diesem Gerät.
+• Liest die Kamera den Code zum Koppeln nicht, sagt die App, was hilft.
 • Erinnerungen an Fristen kommen auch bei ausgeschaltetem Computer.
 • Antwort melden. Die Meldung bleibt auf Ihrem Computer.
 • Eine abgebrochene Antwort wird neu gelesen, sobald der Computer wieder da ist.
 • Ein abgebrochener Upload lässt sich mit einem Tipp erneut senden. Nimmt der Computer eine Datei nicht an, nennt die App den Grund.
+• Ein im Chat angehängtes Dokument geht mit Ihrer nächsten Frage mit.
 • Die App sagt, wenn StarkLLM auf dem Computer gerade startet oder beendet ist.
 • Das Zertifikat des Computers wird erneuert, ohne dass Sie neu koppeln.
 • Beträge erscheinen in der Schreibweise Ihrer Sprache.
+• VoiceOver liest den Monat eines Datums als Wort.
 • Viele Korrekturen.
 
 Einiges davon braucht StarkLLM 2.10 auf dem Computer.

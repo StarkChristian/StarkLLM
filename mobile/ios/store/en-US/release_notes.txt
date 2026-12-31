@@ -1,12 +1,15 @@
 New in this version
 • Pairing: click "Allow" on the computer if it shows the same six digits as this device.
+• If the camera does not read the pairing code, the app says what helps.
 • Deadline reminders also come while the computer is off.
 • Report an answer. The report stays on your computer.
 • An answer that was cut off is read again when the computer is back.
 • An upload that was cut off can be sent again with one tap. If the computer does not take a file, the app says why.
+• A document you attach in a chat goes with your next question.
 • The app says when StarkLLM on the computer is starting or stopped.
 • The computer's certificate is renewed without pairing again.
 • Amounts are written the way your language writes them.
+• VoiceOver reads the month of a date as a word.
 • Many fixes.
 
 Some of this needs StarkLLM 2.10 on the computer.

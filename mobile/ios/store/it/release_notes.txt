@@ -1,12 +1,15 @@
 Novità di questa versione
 • Associazione: fai clic su «Consenti» sul computer se mostra le stesse sei cifre di questo dispositivo.
+• Se la fotocamera non legge il codice di associazione, l’app dice che cosa può aiutare.
 • I promemoria delle scadenze arrivano anche a computer spento.
 • Segnala una risposta. La segnalazione resta sul tuo computer.
 • Una risposta interrotta viene riletta appena il computer è di nuovo raggiungibile.
 • Un invio interrotto si può ripetere con un tocco. Se il computer non accetta un file, l’app dice perché.
+• Un documento allegato in una chat accompagna la tua prossima domanda.
 • L’app indica quando StarkLLM sul computer si sta avviando o è fermo.
 • Il certificato del computer viene rinnovato senza una nuova associazione.
 • Gli importi sono scritti come nella tua lingua.
+• VoiceOver legge il mese di una data come parola.
 • Molte correzioni.
 
 Alcune novità richiedono StarkLLM 2.10 sul computer.
