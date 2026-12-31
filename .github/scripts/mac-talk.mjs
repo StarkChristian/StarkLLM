@@ -24,7 +24,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, execFile, execFileSync } from 'node:child_process';
-import { parsePs, descendants, toStop, runningStarkLLM, refusedApp } from './mac-talk-core.mjs';
+import { parsePs, descendants, toStop, runningStarkLLM, refusedApp, TALK_BUTTON, TO_CHAT, CLOSE_TOUR } from './mac-talk-core.mjs';
 
 const [appArg, outArg = 'out-talk', part = 'check'] = process.argv.slice(2);
 if (!appArg || !fs.existsSync(path.join(appArg, 'Contents', 'MacOS', 'StarkLLM'))) {
@@ -187,9 +187,10 @@ async function started(extra = []) {
   // the speech model "base" only: "automatic" could choose the larger one, which is not on this Mac
   const set = await api('PUT', '/api/v1/voice/languages', { model: 'base' });
   must(set && set.status === 200, `the speech model could not be set to "base": ${JSON.stringify(set)}`);
-  // English texts in the test copy, so that the steps can be read (its own folder; the user's app is not affected)
-  if ((await w.js("localStorage.getItem('starkllm_language')")) !== 'en') {
-    await w.js("localStorage.setItem('starkllm_language', 'en')");
+  // English texts in the test copy, so that the steps can be read, and no guided tour over the buttons (a fresh test
+  // copy would show it); its own folder, the user's app is not affected
+  if (await w.js("localStorage.getItem('starkllm_language') !== 'en' || localStorage.getItem('starkllm_tour_off') !== '1'")) {
+    await w.js("localStorage.setItem('starkllm_language', 'en'); localStorage.setItem('starkllm_tour_off', '1')");
     await w.js('location.reload()');
     w.close();
     await sleep(4000);
@@ -224,8 +225,12 @@ function talk(w) {
     step, panelText, sent, box, until: waitFor,
     focus: () => w.js("document.querySelector('[data-jt=hold]').focus()"),
     open: async () => {
-      // the Talk button of the message box: the one with the sound-wave icon (its bars, so in every language)
-      await w.js(`[...document.querySelectorAll('button')].find((b) => b.querySelector('path[d="M10 3v18"]') && b.querySelector('path[d="M6 6v11"]')).click()`);
+      // a guided tour still open lies over the buttons: skip it (the clicks would miss the Talk button)
+      await w.js(CLOSE_TOUR);
+      // the app may start on the Dashboard: go to the Chat page first, where the message box is
+      must((await w.js(TO_CHAT)) !== 'no chat item', 'the Chat item of the sidebar was not found');
+      await until('the message box of the Chat page', 15, () => w.js(`!!${TALK_BUTTON}`), 200);
+      await w.js(`${TALK_BUTTON}.click()`);
       await until('the Talk panel', 15, async () => (await step()) !== 'closed', 200);
       await sleep(400);
       must(await w.js("(() => { const a = document.activeElement; if (!a || a.tagName !== 'BUTTON') return false; a.dataset.jt = 'hold'; return true; })()"), 'the Talk button of the panel has no focus');
