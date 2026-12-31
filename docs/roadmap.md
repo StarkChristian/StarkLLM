@@ -47,10 +47,11 @@ apps are public. A new language goes out with each update, one at a time.
     Arabic and the other languages there is no fallback: TinyASR stays at 7 % or below in noise.
 17. **Packs** come only from Hugging Face, at a pinned revision, with a SHA-256 for every file, and the user agrees before they are downloaded.
     The phone apps always recognise speech on the phone itself: the sound never leaves the phone.
-18. **Open, for the owner:** where the sound goes on a phone without the pack after "not now" (nowhere, or to the user's own computer as in
-    2.10). Open too: decision 10 says that a speech model trained on audio taken from videos without clear rights is not used, and TinyASR was
-    trained on a public set of videos with a free licence (YODAS v3, CC BY 3.0). Persian moves from whisper to TinyASR only after the owner has
-    read this and said yes.
+18. **Decided (31 December, the owner):** CC BY is clear rights. The training audio of TinyASR comes from a public set of videos with a
+    free licence (YODAS v3, CC BY 3.0), so decision 10 does not stop it: TinyASR stays in 2.11, and Persian may move to it after its
+    own tests. YODAS v3 is named with its licence in the licence list of the app (line J adds the credit with its change).
+    **Still open, for the owner:** where the sound goes on a phone without the pack after "not now" (nowhere, or to the user's own
+    computer as in 2.10).
 19. **Ukrainian** is the one new language of 2.11 (29 December): one language per update, so Portuguese, Russian, ..., then Ukrainian. It means the
     whole app (desktop, Android, iPhone), and the help pages. Line D translates. Line B ran Ukrainian through the answer-quality
     test (StarkEval R4) under the no-loss rule on 31 December, so the model side is ready.
