@@ -33,7 +33,7 @@ def at(n):
 
 
 def test_speech_starts_after_a_quarter_second_and_the_turn_ends_after_a_pause():
-    script = [0.0] * 10 + [0.9] * 40 + [0.1] * 30
+    script = [0.0] * 10 + [0.9] * 40 + [0.1] * 40     # 40 frames: 1.28 s, past the 1.2 s long pause
     tracker = T.TurnTracker(Scripted(script))
     events = tracker.feed(frames(len(script)))
     assert events == [{"type": "speech", "state": "start", "at": at(10)},
@@ -50,7 +50,7 @@ def test_a_cough_is_not_speech_and_a_dip_inside_a_word_does_not_end_the_turn():
 
 
 def test_sound_in_any_pieces_gives_the_same_events():
-    script = [0.0] * 3 + [0.9] * 12 + [0.0] * 30
+    script = [0.0] * 3 + [0.9] * 12 + [0.0] * 40
     whole = T.TurnTracker(Scripted(script)).feed(frames(len(script)))
     tracker = T.TurnTracker(Scripted(script))
     sound, pieces = frames(len(script)), []
@@ -129,5 +129,6 @@ def test_a_live_session_passes_the_events_on_only_when_asked():
     tracker = T.TurnTracker(lambda frame: float(np.abs(frame).max() > 0.1))
     asked = L.LiveSession(object(), ["de"], speech=lambda audio: [], turns=tracker)
     assert asked.feed(pcm) == [{"type": "speech", "state": "start", "at": 0.0}]
-    assert asked.feed(np.zeros(T.RATE, dtype="<i2").tobytes())[0]["state"] == "end"
-    assert asked.kept_seconds() == 2.0, "the sound is kept for the text as before"
+    assert asked.feed(np.zeros(T.RATE, dtype="<i2").tobytes()) == [], "1 s of quiet: not over yet"
+    assert asked.feed(np.zeros(T.RATE // 2, dtype="<i2").tobytes())[0]["state"] == "end"
+    assert asked.kept_seconds() == 2.5, "the sound is kept for the text as before"
