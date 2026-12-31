@@ -362,8 +362,39 @@ After 2.11, the safe agent.
 - [published] The first version (see 2.9.0 above).
 - [work] The test of the update on a Mac (#963): the whole app tried by hand on the release build, download from the website with texts in ten languages.
 - [work] Installation in one line with Homebrew (#904).
-- [planned] Later: update inside the app (built, switched off until it is tested with two signed versions), web tasks and connections that start
-  a program, faster dictation.
+
+What is on the Mac and what is not, as of 31 December 2026. The Mac app needs a Mac with Apple silicon and macOS 15 or newer. These five
+features are switched off on the Mac (`desktop/platform-features.js`), and the text of the release page says so. No version is promised; a feature comes
+back only when it has been tried on a Mac and the notes say so.
+
+| Feature | On the Mac today | What it needs first | Target |
+|---|---|---|---|
+| Web tasks in the app's own browser window | off; never run on a Mac | a run on a Mac without third-party sites; the danger rules for zsh | later |
+| Terminal | off | rules and tests for zsh and macOS commands | later |
+| Connections that start a program (also `.mcpb` files) | off; the list shows them as "later" | install, isolation, stop and removal shown on a Mac | later |
+| Recording the sound of the Mac in a meeting | off (recording with the microphone is a separate feature) | a reliable way to capture system sound (macOS 14.2 or newer) | later |
+| Installing updates by itself | off; the app names a new version and opens the download page | the update built and tried with two signed versions | later |
+
+- [planned] Later: faster dictation on the Mac (a speech model that uses the Mac's graphics chip).
+
+### Intel Macs
+
+Not supported. The Mac app is built for Apple silicon only. The reason: the AI models run too slowly on an Intel Mac for a good experience (Ollama
+uses the processor only there), and a second build would double the engine package, the signing and the tests. An Intel Mac is told that Apple
+silicon is needed. No Intel build is planned; the question is asked again only if users ask for it.
+
+### Linux
+
+Not supported yet. There is no desktop app for Linux. What exists: the engine runs in a container on Linux (it is how the tests and the source
+launch work), and some connections have been tried there by the developers. What blocks a Linux app, in the order it would be done:
+
+1. **The engine as a package** for Linux, like the packages for Windows and the Mac (today the engine package exists for those two only).
+2. **The window, tray and menus** on the common Linux desktops, and where the secret key is kept (the system key store differs between desktops).
+3. **Signing and a way to install:** a signed package in a format that fits (for example AppImage, deb or Flatpak), with checked downloads.
+4. **Updates:** a notice of a new version and an update that is checked the same way as on Windows and the Mac.
+5. **Tests on real Linux computers** and the help and the website in the same languages.
+
+No date, and no promise. The order above is the order of the work, not a plan to do it.
 
 ### iPhone and iPad
 
