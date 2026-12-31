@@ -527,8 +527,8 @@ class WorkspaceKey(Base):
 
 
 class WorkspaceActivity(Base):
-    """Who did what in a shared workspace ("Marked done by Anna"). detail holds the file name of a deleted document
-    and is stored protected; a document that still exists is named by its id."""
+    """Who did what in a shared workspace ("Marked done by Anna"). detail holds the file name of the document, stored
+    protected; once the document is deleted for good, neither its name nor its id stays (forget_documents)."""
     __tablename__ = "workspace_activity"
 
     id           = Column(Integer, primary_key=True, index=True)
@@ -619,9 +619,9 @@ def forget_documents(connection_or_session, scope: str, ids) -> None:
     _remove_meeting_audio(connection_or_session, (MeetingRecording.scope == scope) & MeetingRecording.document_id.in_(ids))
     for model in DOCUMENT_LINKED:
         connection_or_session.execute(_delete(model).where(model.scope == scope, model.document_id.in_(ids)))
-    if scope == "ws":   # the activity of a shared workspace keeps the file name, but must not point to a later document
+    if scope == "ws":   # the activity of a shared workspace says "a deleted document": no name, no link to a later one
         connection_or_session.execute(_update(WorkspaceActivity).where(WorkspaceActivity.document_id.in_(ids))
-                                      .values(document_id=None))
+                                      .values(document_id=None, detail=None))
 
 
 @_event.listens_for(_Session, "after_flush")

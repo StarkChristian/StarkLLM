@@ -31,6 +31,7 @@ Arabic are data in locale_data/<code>.json ("scam_kinds"), like the other words 
 import re
 from typing import Callable, Dict, List, Tuple
 
+from app.core import lazy_re
 from app.services import locale_rules
 from app.services.locale_rules import bounded
 
@@ -314,18 +315,18 @@ for _code, _data in locale_rules.DATA.items():
             WORDS[_kind][_code] = locale_rules._frag(_code, _fragment)
 
 
-def _rx(kind: str) -> re.Pattern:
-    return re.compile(bounded("|".join(f"(?:{f})" for f in WORDS[kind].values())), re.IGNORECASE)
+def _rx(kind: str) -> lazy_re.LazyPattern:
+    return lazy_re.compile(bounded("|".join(f"(?:{f})" for f in WORDS[kind].values())), re.IGNORECASE)
 
 
 RX = {kind: _rx(kind) for kind in WORDS}
 _SENTENCE_GAP = _GAP % 60
 _LINK = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
-SECRET_REQUEST = re.compile(
+SECRET_REQUEST = lazy_re.compile(
     f"{RX['secret_ask'].pattern}{_SENTENCE_GAP}{RX['secret_word'].pattern}"
     f"|{RX['secret_word'].pattern}{_SENTENCE_GAP}{RX['secret_ask'].pattern}", re.IGNORECASE)
 _CARD_GAP = _GAP % 100
-CARD_SECRET = re.compile(
+CARD_SECRET = lazy_re.compile(
     f"{RX['card_number'].pattern}{_CARD_GAP}{RX['card_code'].pattern}"
     f"|{RX['card_code'].pattern}{_CARD_GAP}{RX['card_number'].pattern}", re.IGNORECASE)
 

@@ -50,6 +50,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -82,7 +83,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun PairScreen(state: UiState, vm: AppViewModel) {
     val context = LocalContext.current
-    var scanning by rememberSaveable { mutableStateOf(false) }
+    var scanning by rememberCameraOpen()
     var denied by rememberSaveable { mutableStateOf(false) }
     var cameraFailed by rememberSaveable { mutableStateOf(false) }
     // Android (HarmonyOS at once) may refuse for good: then the tap shows this instead of doing nothing
@@ -196,6 +197,13 @@ internal fun PairScreen(state: UiState, vm: AppViewModel) {
         }
     }
 }
+
+/**
+ * Whether the camera is open on the pairing page. Only a tap opens it: the state is not saved, so when the page is made
+ * anew (back from Settings or another app, the app restored by Android) the camera stays closed until the next tap.
+ */
+@Composable
+internal fun rememberCameraOpen(): MutableState<Boolean> = remember { mutableStateOf(false) }
 
 /** pairing problems after which the computer shows a new code: the pairing page offers the camera again */
 internal val SCAN_AGAIN_AFTER = setOf(Problem.PAIR_REFUSED, Problem.PAIR_TIMEOUT, Problem.CODE_CLOSED, Problem.WRONG_CODE)

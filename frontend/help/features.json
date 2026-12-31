@@ -60,6 +60,7 @@
     { "id": "scheduled-web-tasks", "help": "web-tasks#scheduled" },
     { "id": "project-folder-tasks", "help": "web-tasks#project-folder" },
     { "id": "phone", "help": "phone#phone" },
+    { "id": "phone-qr-tips", "help": "phone#qr-tips" },
     { "id": "knowledge-base", "help": "knowledge-base#kb" },
     { "id": "model-hub", "help": "models#hub" },
     { "id": "cloud-mark", "help": "models#cloud" },

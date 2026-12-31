@@ -59,6 +59,9 @@ struct ModelsTests {
         #expect(String(decoding: try enc.encode(StopRequest(requestID: "A-1")), as: UTF8.self) == #"{"request_id":"A-1"}"#)
         let web = String(decoding: try enc.encode(ChatRequest(workspaceID: 3, message: "Hallo", useWebSearch: true)), as: UTF8.self)
         #expect(web.contains(#""use_web_search":true"#))
+        let fresh = String(decoding: try enc.encode(ChatRequest(workspaceID: 3, message: "Hallo", freshDocumentIDs: [41, 42])), as: UTF8.self)
+        #expect(fresh.contains(#""fresh_document_ids":[41,42]"#) && !chat.contains("fresh_document_ids"))
+        #expect(try enc.encode(ChatRequest(workspaceID: 3, message: "Hallo", freshDocumentIDs: [])) == enc.encode(ChatRequest(workspaceID: 3, message: "Hallo")))
     }
 
     @Test func homeAndDeadlinesWithDefaults() throws {

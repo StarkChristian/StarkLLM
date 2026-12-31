@@ -26,12 +26,28 @@ _SAFE = re.compile(r"[^0-9A-Za-z.+_-]")
 
 
 class BackupFailed(RuntimeError):
-    """The copy could not be made: the database must not be changed then."""
+    """The copy could not be made: the database must not be changed then. required is False for a copy that was asked
+    for although this version adds nothing to the database (also_if_current): the start goes on without it."""
+
+    def __init__(self, message: str, required: bool = True):
+        super().__init__(message)
+        self.required = required
 
 
 def _schema(db: str) -> Tuple[Set[str], Dict[str, Set[str]], Optional[str]]:
-    """The tables, their columns and the Alembic revision of a database file, read without changing it."""
-    con = sqlite3.connect(Path(db).resolve().as_uri() + "?mode=ro", uri=True)
+    """The tables, their columns and the Alembic revision of a database file, read without changing it. After a crash or
+    a power cut in the middle of a write SQLite has to put the database back as it was before that write (its
+    -journal file), which a read-only connection cannot do: then it is read with a normal connection, which does it."""
+    try:
+        return _read_schema(sqlite3.connect(Path(db).resolve().as_uri() + "?mode=ro", uri=True))
+    except sqlite3.OperationalError:
+        if not os.path.isfile(db + "-journal"):
+            raise
+        logger.info("The database was left in the middle of a write: it is put back as it was before that write")
+        return _read_schema(sqlite3.connect(db))
+
+
+def _read_schema(con: sqlite3.Connection) -> Tuple[Set[str], Dict[str, Set[str]], Optional[str]]:
     try:
         tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
         columns = {t: {r[1] for r in con.execute(f'PRAGMA table_info("{t}")')} for t in tables}
@@ -137,11 +153,13 @@ def remember_version(db: str, version: str) -> None:
 
 
 def backup_if_older(db: str, folder: str, version: str, tables: Iterable[str], added_columns: Iterable[tuple],
-                    heads: Iterable[str] = (), now: Optional[datetime] = None) -> Optional[str]:
+                    heads: Iterable[str] = (), now: Optional[datetime] = None, also_if_current: bool = False) -> Optional[str]:
     """Copies an older database into the folder before this version changes it. Returns the new copy, or None when no
     copy was needed (new database, database up to date, or the updater's copy is there). Raises BackupFailed when the
-    copy could not be made."""
-    if not is_older(db, tables, added_columns, heads):
+    copy could not be made. also_if_current: a database that holds data is copied even if it is up to date (before the
+    one-time rewrite of db/deleted_data.py)."""
+    required = is_older(db, tables, added_columns, heads)
+    if not required and not (also_if_current and os.path.isfile(db) and os.path.getsize(db) > 0):
         return None
     saved = already_saved(db, folder)
     if saved:
@@ -150,16 +168,20 @@ def backup_if_older(db: str, folder: str, version: str, tables: Iterable[str], a
     old = last_version(db) or f"before-{version or 'update'}"
     name = file_name(old, now or datetime.now(timezone.utc))
     target = os.path.join(folder, name)
+    part = target + ".part"   # under its own name only once it is whole: a copy cut off by a crash is no backup
     try:
         os.makedirs(folder, exist_ok=True)
-        shutil.copyfile(db, target)
+        shutil.copyfile(db, part)
+        with open(part, "rb+") as f:
+            os.fsync(f.fileno())
+        os.replace(part, target)
     except OSError as e:
         try:
-            os.remove(target)   # no half copy that looks like a backup
+            os.remove(part)   # no half copy that looks like a backup
         except OSError:
             pass
         raise BackupFailed(f"The database could not be copied before this version changes it ({e}). "
-                           "Make sure there is enough free disk space, then start StarkLLM again.") from e
+                           "Make sure there is enough free disk space, then start StarkLLM again.", required) from e
     logger.info("Database of an earlier version copied to %s before it is brought up to date", target)
     _prune(folder, name)
     return target

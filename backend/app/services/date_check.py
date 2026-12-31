@@ -644,8 +644,9 @@ def _one_line(sentences: List[str], code: str) -> str:
 # ---- dates that do not exist ----------------------------------------------------------------------------------------
 # MSI, 2.8.1-beta.4 (13 Dec 2026), English: an answer said "by **31 June 2027**" twice; June has 30 days. A date written
 # with its month name (or as 6月31日) whose day is past the end of that month gets one line after the answer: "Correction:
-# 31 June 2027 does not exist; June has 30 days." The date is quoted as the answer writes it. 29 February counts as
-# missing only when its year (written, or else the year before, this year and the year after) is no leap year. At most
+# 31 June 2027 does not exist; June has 30 days." The date is quoted as the answer writes it; "29.02.2027" in figures
+# counts too. 29 February counts as missing only when its written year is no leap year: without a year it is the day
+# of every leap year ("Wie viele Tage hat ein Schaltjahr?" got "Den 29. Februar gibt es nicht", 31 Dec 2026). At most
 # three dates, in one line.
 
 MISSING_TEXTS = {
@@ -671,7 +672,7 @@ _WRITTEN = None
 
 def _written_dates():
     """A date with its month name and maybe its year ("31 June 2027", "June 31, 2027", "31. Juni", "31 de junio de
-    2027"), or in Chinese and Japanese ("2027年6月31日")."""
+    2027"), or in Chinese and Japanese ("2027年6月31日"), or in figures with its year ("29.02.2027")."""
     global _YEARLESS
     if _YEARLESS is None:
         _YEARLESS = _month_words()
@@ -679,7 +680,8 @@ def _written_dates():
     return re.compile(rf"(?<![\w\d.])(?:(?P<d1>\d{{1,2}})(?:\.|er|st|nd|rd|th|º)?\s+(?:de\s+)?(?P<m1>{names})"
                       rf"(?:,?\s+(?:de\s+)?(?P<y1>\d{{4}}))?|(?P<m2>{names})\s+(?P<d2>\d{{1,2}})(?:st|nd|rd|th)?"
                       rf"(?:,?\s+(?P<y2>\d{{4}}))?)(?![\w])(?!,?\s*\d)|"
-                      r"(?<!\d)(?:(?P<y3>\d{4})年)?(?P<m3>\d{1,2})月(?P<d3>\d{1,2})[日号]", re.IGNORECASE)
+                      r"(?<!\d)(?:(?P<y3>\d{4})年)?(?P<m3>\d{1,2})月(?P<d3>\d{1,2})[日号]|"
+                      r"(?<![\w.])(?P<d4>\d{1,2})\.(?P<m4>\d{1,2})\.(?P<y4>\d{4})(?![\w]|\.\d)", re.IGNORECASE)
 
 
 def missing_dates(answer: str, today: date) -> List[Tuple[str, int, int]]:
@@ -695,13 +697,12 @@ def missing_dates(answer: str, today: date) -> List[Tuple[str, int, int]]:
         original = text
     out = []
     for m in _WRITTEN.finditer(_unmarked(text)):
-        month = _MONTH_WORDS.get((m.group("m1") or m.group("m2") or "").lower()) or int(m.group("m3") or 0)
-        day = int(m.group("d1") or m.group("d2") or m.group("d3") or 0)
-        year = int(m.group("y1") or m.group("y2") or m.group("y3") or 0)
+        month = _MONTH_WORDS.get((m.group("m1") or m.group("m2") or "").lower()) or int(m.group("m3") or m.group("m4") or 0)
+        day = int(m.group("d1") or m.group("d2") or m.group("d3") or m.group("d4") or 0)
+        year = int(m.group("y1") or m.group("y2") or m.group("y3") or m.group("y4") or 0)
         if not 1 <= month <= 12 or not 29 <= day <= 31:
             continue
-        years = [year] if year else [today.year - 1, today.year, today.year + 1]
-        length = max(calendar.monthrange(y, month)[1] for y in years)
+        length = calendar.monthrange(year or 2028, month)[1]  # no year: any year, so a leap year
         if day <= length:
             continue
         written = original[m.start():m.end()].strip()

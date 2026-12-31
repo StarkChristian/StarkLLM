@@ -8,9 +8,13 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 // Whether the PC can still be reached, while the app is open and nobody touches it (#645)
 
-/** the first pause between two quiet checks, and the longest: each pause is twice the one before */
-internal const val RECHECK_FIRST_MS = 30_000L
-internal const val RECHECK_MAX_MS = 300_000L
+/**
+ * The first pause between two quiet checks, and the longest. A computer that goes away, comes back or removes this
+ * phone shows in the top bar within about 15 s while the app is open (2.10 phone test: 40 s to minutes with 30 s to
+ * 5 min); the checks run only while the app is in the foreground, one small hello each.
+ */
+internal const val RECHECK_FIRST_MS = 10_000L
+internal const val RECHECK_MAX_MS = 15_000L
 
 /** The next pause; after a change of the PC's state the checks begin again with the shortest */
 internal fun nextPause(pause: Long, changed: Boolean): Long =
@@ -57,6 +61,6 @@ internal fun untilNextDay(now: ZonedDateTime = com.starkllm.app.data.phoneNow())
 internal suspend fun AppViewModel.watchDay() {
     while (true) {
         dayChanged()
-        delay(untilNextDay().coerceAtMost(RECHECK_MAX_MS * 12))
+        delay(untilNextDay().coerceAtMost(3_600_000L))
     }
 }

@@ -45,4 +45,33 @@ struct MenuVoiceOverTests {
         }
         #expect(actions.filter { $0 == String(localized: "delete_chat") }.count == 1, "\(actions)")
     }
+
+    /// a document attached in a chat says above the question field that it goes with the next question, once, with usual
+    /// text and with the largest (there it stands in the page); one that the PC gave no name is not shown
+    @Test(arguments: [UIContentSizeCategory.large, .accessibilityExtraExtraExtraLarge])
+    func anAttachedDocumentSaysThatItGoesWithTheNextQuestion(category: UIContentSizeCategory) async throws {
+        let pc = PCModel(pc: DemoChatService.pc, service: DemoChatService(), prefs: UserDefaults(suiteName: "menu-voiceover") ?? .standard)
+        await pc.refresh()
+        let chat = pc.newChat(in: try #require(pc.workspace))
+        chat.attached(41, name: "electricity.pdf")
+        chat.attached(42)
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 393, height: 800)
+        let host = UIHostingController(rootView: NavigationStack { ChatView(model: chat, pc: pc) })
+        host.traitOverrides.preferredContentSizeCategory = category
+        window.rootViewController = host
+        window.isHidden = false
+        defer { window.isHidden = true }
+        let said = L.format("attached_for_next", "electricity.pdf")
+        var chips: [String] = []
+        for _ in 0..<20 where chips.isEmpty {
+            try await Task.sleep(for: .milliseconds(200))
+            // the walk comes to an element in a scroll view by two ways: each counts once
+            var met = Set<ObjectIdentifier>()
+            chips = elements(of: window).filter { $0.isAccessibilityElement && met.insert(ObjectIdentifier($0)).inserted }
+                .compactMap(\.accessibilityLabel).filter { $0 == said }
+        }
+        #expect(chips.count == 1, "\(chips)")
+    }
 }

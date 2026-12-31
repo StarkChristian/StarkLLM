@@ -1,6 +1,6 @@
 import threading
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker, declarative_base
 from sqlalchemy.pool import NullPool
 from app.core.config import settings
@@ -11,7 +11,26 @@ from app.core.config import settings
 BUSY_WAIT_SECONDS = 30
 CONNECT_ARGS = {"check_same_thread": False, "timeout": BUSY_WAIT_SECONDS}
 
-engine = create_engine(settings.SQLITE_URL, connect_args=CONNECT_ARGS)
+
+
+def overwrite_deleted(dbapi_connection, _record=None) -> None:
+    """Deleted data is overwritten: SQLite fills the space a deleted or changed row leaves with zeros, so nothing of it
+    stays in the file (secure_delete). Set on every connection of the database: the setting belongs to the connection."""
+    cursor = dbapi_connection.cursor()
+    try:
+        cursor.execute("PRAGMA secure_delete = ON")
+    finally:
+        cursor.close()
+
+
+def _sqlite_engine(url, **kw):
+    made = create_engine(url, connect_args=CONNECT_ARGS, **kw)
+    if made.url.get_backend_name() == "sqlite":
+        event.listen(made, "connect", overwrite_deleted)
+    return made
+
+
+engine = _sqlite_engine(settings.SQLITE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()
@@ -33,7 +52,7 @@ def side_session():
     with _SIDE_LOCK:
         maker = _SIDE.get(key)
         if maker is None:
-            side = create_engine(url, connect_args=CONNECT_ARGS, poolclass=NullPool)
+            side = _sqlite_engine(url, poolclass=NullPool)
             maker = _SIDE[key] = sessionmaker(autocommit=False, autoflush=False, bind=side)
     return maker()
 
