@@ -16,6 +16,13 @@ Avec l'application StarkLLM pour Android, vous pouvez poser des questions sur vo
 
 Ne montrez le code QR qu'à votre propre téléphone : quiconque le scanne peut utiliser StarkLLM depuis votre réseau domestique. Vous pouvez associer jusqu'à dix téléphones.
 
+### Si le téléphone ne lit pas le code {#qr-tips}
+
+- Tenez le téléphone immobile, avec tout le code dans l'image, ni trop près ni trop loin.
+- Un écran très lumineux peut effacer le code. Baissez un peu la luminosité de l'écran de l'ordinateur.
+- Après une dizaine de secondes sans résultat, l'application le propose aussi. Vous pouvez aussi fermer l'appareil photo et appuyer sur **Coller le lien**. Sur l'ordinateur, **Copier le lien** sous le code donne le même lien que le code. Il ne fonctionne qu'une fois, comme le code : utilisez-le seulement pour votre propre téléphone.
+- Si l'ordinateur n'a pas accepté le téléphone, l'application le dit. Appuyez sur **Scanner à nouveau** pour rouvrir l'appareil photo. Si le code a expiré, affichez-en un nouveau sur l'ordinateur.
+
 ### Ce qu'un téléphone peut faire
 
 Chaque téléphone associé figure sous **Téléphones associés**. Sous **Ce téléphone peut :**, choisissez :

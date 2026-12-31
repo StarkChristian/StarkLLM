@@ -16,6 +16,13 @@ Mit der StarkLLM-App für Android können Sie vom Telefon aus Fragen zu Ihren Do
 
 Zeigen Sie den QR-Code nur Ihrem eigenen Telefon: Wer ihn scannt, kann StarkLLM aus Ihrem Heimnetz nutzen. Bis zu zehn Telefone lassen sich koppeln.
 
+### Wenn das Telefon den Code nicht liest {#qr-tips}
+
+- Halten Sie das Telefon ruhig, mit dem ganzen Code im Bild, nicht zu nah und nicht zu weit weg.
+- Ein sehr heller Bildschirm kann den Code überstrahlen. Stellen Sie den Bildschirm des Computers etwas dunkler.
+- Nach etwa zehn Sekunden ohne Ergebnis schlägt die App das ebenfalls vor. Sie können auch die Kamera schließen und auf **Link einfügen** tippen. Am Computer gibt **Link kopieren** unter dem Code denselben Link wie der Code. Er gilt wie der Code nur einmal, verwenden Sie ihn also nur für Ihr eigenes Telefon.
+- Hat der Computer das Telefon nicht angenommen, sagt die App das. Tippen Sie auf **Erneut scannen**, um die Kamera noch einmal zu öffnen. Ist der Code abgelaufen, zeigen Sie am Computer einen neuen an.
+
 ### Was ein Telefon darf
 
 Jedes gekoppelte Telefon steht unter **Gekoppelte Telefone**. Wählen Sie unter **Dieses Telefon darf:**
