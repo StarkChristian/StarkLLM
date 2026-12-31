@@ -798,6 +798,7 @@ function phone() {
       renewSession: (session) => phoneSessionFor(session),   // a phone's own session, renewed while it is used
       // phones away from home (docs/phone-away.md); STARKLLM_RELAY_URL for tests
       relayUrl: process.env.STARKLLM_RELAY_URL || 'wss://relay.starkllm.com',
+      answerHold: require('./answer-hold').createAnswerHold({ blocker: require('electron').powerSaveBlocker, log: logLine }).hold,   // 2.11
       createRelay: (opts) => require('./phone-relay').createRelayClient(opts),
       // the direct way for phones away from home, relay as fallback; the router port only if turned on (docs/phone-away.md)
       createDirect: (opts) => require('./phone-direct').createDirect(opts),
