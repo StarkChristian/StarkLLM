@@ -11,6 +11,8 @@ services:
     volumes:
       # The desktop app sets these to folders in the user's profile; a source checkout keeps the old defaults.
       - ${STARKLLM_DATA_DIR:-./data}:/app/data
+      # copies of the database before an update changes it (the desktop app: the backups folder next to the data)
+      - ${STARKLLM_BACKUP_DIR:-./backups}:/app/backups
       - ${STARKLLM_KB_DIR:-./knowledge_base_data}:/kb_data   # Personal Knowledge Base volume
     environment:
       - OLLAMA_BASE_URL=http://host.docker.internal:11434

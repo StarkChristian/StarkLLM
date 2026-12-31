@@ -1,5 +1,6 @@
 # Data and local DBs
 data/
+backups/
 knowledge_base_data/
 *.db
 *.sqlite

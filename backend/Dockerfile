@@ -72,6 +72,7 @@ COPY ./app /app/app
 COPY alembic.ini .
 COPY alembic/ ./alembic/
 
-# Run Alembic migrations then start the server.
+# Prepare the database (a copy of an older one in /app/backups, the tables, the Alembic migrations, the one-time
+# rewrite of deleted data: app/db/prepare.py), then start the server.
 # `mkdir -p data` ensures the DB directory exists even on a fresh volume.
-CMD ["sh", "-c", "mkdir -p data && python -c 'from app.db.session import engine, Base; import app.db.models; Base.metadata.create_all(bind=engine)' && alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "mkdir -p data && python -m app.db.prepare && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]

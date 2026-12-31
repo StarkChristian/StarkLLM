@@ -920,6 +920,7 @@ async function startEngine(appUrl, onStatus) {
   const env = {
     ...process.env,
     STARKLLM_DATA_DIR: paths.data,
+    STARKLLM_BACKUP_DIR: path.join(path.dirname(paths.data), 'backups'), // the same folder as updates.js backupDatabase
     STARKLLM_KB_DIR: paths.kb,
     HOST_KB_PATH: paths.kb,
     SECRET_KEY: engineSecret(),

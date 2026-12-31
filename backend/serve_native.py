@@ -190,68 +190,11 @@ def package_version(package=PACKAGE):
     return settings.VERSION
 
 
-def backup_before_upgrade(cfg, engine, version, also_if_current=False):
-    """A database of an earlier version is copied to ..\\backups before anything of this version is added to it, also
-    when the update was installed without the in-app updater (app/db/upgrade_backup.py). also_if_current: one that is up
-    to date, too (before the one-time rewrite of app/db/deleted_data.py)."""
-    from alembic.script import ScriptDirectory
-    from app.db import upgrade_backup
-    from app.db.schema import ADDED_COLUMNS
-    from app.db.session import Base
-
-    db = os.path.abspath(engine.url.database or "")
-    if not engine.url.database or engine.url.get_backend_name() != "sqlite":
-        return None
-    heads = ScriptDirectory.from_config(cfg).get_heads()
-    folder = os.path.join(os.path.dirname(os.path.dirname(db)), "backups")
-    return upgrade_backup.backup_if_older(db, folder, version, Base.metadata.tables, ADDED_COLUMNS, heads,
-                                          also_if_current=also_if_current)
-
-
-def backed_up_for_overwrite(cfg, engine, version, db):
-    """Makes the copy of the database before anything changes it; True when a copy of it is there before the one-time
-    rewrite of deleted data (app/db/deleted_data.py). A copy that this version does not need otherwise and that cannot
-    be made only puts the rewrite off."""
-    from app.db import deleted_data, upgrade_backup
-    wanted = bool(db) and not deleted_data.is_done(db) and deleted_data.has_room(db, extra=1)
-    try:
-        copy = backup_before_upgrade(cfg, engine, version, also_if_current=wanted)
-    except upgrade_backup.BackupFailed as e:
-        if e.required:
-            raise
-        print(f"database: no copy before overwriting deleted data ({e})", flush=True)
-        return False
-    return wanted or bool(copy)
-
-
 def prepare_database():
-    from app.db.session import engine, Base
-    import app.db.models  # noqa: F401  (registers the tables)
-
-    from alembic import command
-    from alembic.config import Config
-
-    cfg = Config(os.path.join(HERE, "alembic.ini"))
-    # alembic.ini names its folder relative to the working directory, which is the data folder here
-    cfg.set_main_option("script_location", os.path.join(HERE, "alembic"))
-
-    version = package_version()
-    sqlite_file = engine.url.get_backend_name() == "sqlite" and engine.url.database not in (None, "", ":memory:")
-    db = os.path.abspath(engine.url.database) if sqlite_file else ""
-    backed_up = backed_up_for_overwrite(cfg, engine, version, db)   # before create_all: it adds the tables of this version
-    Base.metadata.create_all(bind=engine)
-    command.upgrade(cfg, "head")
-    if db:
-        from app.db import deleted_data
-        engine.dispose()   # the rewrite needs the database to itself
-        deleted_data.overwrite_once(db, backed_up)
-
-    from app.db import upgrade_backup
-    upgrade_backup.remember_version(os.path.abspath(engine.url.database or ""), version)
-
-    # create_all leaves its connection open for the next use. A restore that waits for this start (app/main.py) has to
-    # move the database file, and Windows does not let a file be moved that is open, not even by the engine itself.
-    engine.dispose()
+    """The copies, tables and migrations, and the one-time rewrite of deleted data (app/db/prepare.py, which the Docker
+    container runs too)."""
+    from app.db.prepare import prepare_database as prepare
+    prepare(package_version())
 
 
 def main(argv=None):
