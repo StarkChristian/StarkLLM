@@ -83,7 +83,7 @@ jobs:
         run: |
           git clone -q --filter=blob:none --no-checkout "$TINYASR_REPO" "$RUNNER_TEMP/tinyasr"
           cd "$RUNNER_TEMP/tinyasr"
-          git sparse-checkout set --no-cone '/Cargo.toml' '/src/' '/include/' '/LICENSE'
+          MSYS_NO_PATHCONV=1 git sparse-checkout set --no-cone '/Cargo.toml' '/src/' '/include/' '/LICENSE'
           git checkout -q "$TINYASR_COMMIT"
           test "$(git rev-parse HEAD)" = "$TINYASR_COMMIT"
           rustc --version
