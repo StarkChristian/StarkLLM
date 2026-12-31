@@ -3549,5 +3549,8 @@
   "Hints for this letter are off.": "Напоминания для этого письма выключены.",
   "Talk settings": "Настройки голосового разговора",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM ещё пишет ответ в другом чате. Возможно, ваш вопрос подождёт, пока он не будет готов.",
-  "Stop that answer": "Остановить тот ответ"
+  "Stop that answer": "Остановить тот ответ",
+  "Keep this computer awake while phones may connect from away": "Не давать этому компьютеру засыпать, пока телефоны могут подключаться вне дома",
+  "Only on mains power, and only while a phone is allowed away from home. The screen can still turn off. When this is off, the computer sleeps as usual and a phone away from home cannot reach it then.": "Только при питании от сети и только пока одному из телефонов разрешено работать вне дома. Экран всё равно может погаснуть. Если это выключено, компьютер засыпает как обычно, и телефон вне дома в это время не может к нему подключиться.",
+  "On battery: the computer may sleep as usual.": "От батареи: компьютер может засыпать как обычно."
 }

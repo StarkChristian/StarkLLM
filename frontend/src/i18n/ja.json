@@ -3549,5 +3549,8 @@
   "Hints for this letter are off.": "この手紙のお知らせはオフです。",
   "Talk settings": "会話の設定",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM は別のチャットでまだ回答を書いています。この質問は、その回答が終わるまで待つことがあります。",
-  "Stop that answer": "その回答を止める"
+  "Stop that answer": "その回答を止める",
+  "Keep this computer awake while phones may connect from away": "スマートフォンが外出先から接続できる間、このパソコンをスリープさせない",
+  "Only on mains power, and only while a phone is allowed away from home. The screen can still turn off. When this is off, the computer sleeps as usual and a phone away from home cannot reach it then.": "電源につながっている間だけ、また外出先での利用を許可したスマートフォンがある間だけです。画面は消えることがあります。オフのときは、パソコンはいつもどおりスリープし、その間は外出先のスマートフォンから接続できません。",
+  "On battery: the computer may sleep as usual.": "バッテリー駆動中: パソコンはいつもどおりスリープすることがあります。"
 }

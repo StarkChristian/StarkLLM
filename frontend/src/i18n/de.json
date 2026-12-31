@@ -3549,5 +3549,8 @@
   "Hints for this letter are off.": "Hinweise sind für dieses Schreiben ausgeschaltet.",
   "Talk settings": "Einstellungen zum Sprechen",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM schreibt noch eine Antwort in einem anderen Chat. Ihre Frage muss vielleicht warten, bis sie fertig ist.",
-  "Stop that answer": "Diese Antwort anhalten"
+  "Stop that answer": "Diese Antwort anhalten",
+  "Keep this computer awake while phones may connect from away": "Diesen Computer wach halten, solange Telefone von unterwegs verbinden dürfen",
+  "Only on mains power, and only while a phone is allowed away from home. The screen can still turn off. When this is off, the computer sleeps as usual and a phone away from home cannot reach it then.": "Nur am Stromnetz und nur, solange ein Telefon unterwegs erlaubt ist. Der Bildschirm kann trotzdem ausgehen. Ist das aus, geht der Computer wie gewohnt in den Ruhezustand, und ein Telefon unterwegs erreicht ihn dann nicht.",
+  "On battery: the computer may sleep as usual.": "Im Akkubetrieb: Der Computer darf wie gewohnt in den Ruhezustand gehen."
 }

@@ -214,6 +214,9 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     // phones away from home: the direct way first, and a port on the home router (UPnP / NAT-PMP)
     setDirect: (on) => ipcRenderer.invoke('phone:set-direct', Boolean(on)),
     setPortMap: (on) => ipcRenderer.invoke('phone:set-port-map', Boolean(on)),
+    // 2.11: keep this computer awake while phones may connect from away (keep-awake.js)
+    keepAwake: () => ipcRenderer.invoke('phone:keep-awake'),
+    setKeepAwake: (on) => ipcRenderer.invoke('phone:set-keep-awake', Boolean(on)),
     onChange: (cb) => {
       const handler = () => cb();
       ipcRenderer.on('phone:changed', handler);
