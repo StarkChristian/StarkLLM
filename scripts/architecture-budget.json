@@ -14,7 +14,7 @@
     "backend/app/services/llm_service.py": 808,
     "backend/app/services/locale_rules.py": 1493,
     "backend/app/services/pdf_reader.py": 834,
-    "backend/app/services/rag_service.py": 1867,
+    "backend/app/services/rag_service.py": 1678,
     "backend/app/services/reply_letters.py": 912,
     "backend/app/services/tax_pack.py": 1126,
     "desktop/engine.js": 1079,
