@@ -525,9 +525,14 @@ class OcrService:
 
     def _second_look(self, img: Image.Image, label: str, first: OcrResult, grain: bool) -> Optional[OcrResult]:
         """A page that could not be read, once more (ocr_second_look.py): in the Han script when the first reading found
-        many signs, without the grain when it is grainy; None when that does not read it either."""
+        many signs, in the chosen languages when osd's script chose others, without the grain when it is grainy; None
+        when that does not read it either."""
         if ocr_second_look.many_signs(first.text):
             again = self._han_script(img, label, first.languages or self.status()["languages"])
+            if again:
+                return again
+        if first.languages and ocr_second_look.many_signs(first.text):
+            again = self._in_chosen_languages(img, label)
             if again:
                 return again
         if not grain:
@@ -541,6 +546,24 @@ class OcrService:
                                 f"confidence {result.confidence:.0f})")
                     return result
         return None
+
+    def _in_chosen_languages(self, img: Image.Image, label: str) -> Optional[OcrResult]:
+        """A page read in the script osd named, once more in the chosen languages (and then in its own Latin language,
+        as any Latin page): osd takes a blurred Latin page for Arabic now and then (ocr_second_look.py). None when that
+        does not count as text either."""
+        prepared, _, turn = self._upright(self.prepare(img))
+        result = self._read(prepared)
+        latin = self._latin_again(result.text) if result.readable else []
+        if latin:
+            again = self._read(prepared, latin)
+            if again.readable and again.confidence >= result.confidence - 2:
+                result = again
+        if not result.readable or self._judge(result)[3]:
+            return None
+        result.rotated = turn
+        result.unsure = ocr_numbers.check(result.lines) if result.lines else []
+        logger.info(f"OCR: read {label} in the chosen languages (confidence {result.confidence:.0f})")
+        return result
 
     def _han_script(self, img: Image.Image, label: str, tried: List[str]) -> Optional[OcrResult]:
         """The most confident reading with an installed reading file of the Han script that counts as text and is plainly

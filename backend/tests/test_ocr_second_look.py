@@ -245,3 +245,50 @@ def test_a_file_the_first_reading_used_is_not_tried_again(tmp_path, monkeypatch)
     _vision(monkeypatch)
     assert [p.text for p in svc.text_of_picture(_picture(tmp_path, letter_image()))] == [CHINESE]
     assert ("jpn", "eng") not in asked
+
+
+# ---------------------------------------------------------------- a Latin page that osd took for another script
+
+TURKISH = ("Örnekkent Vergi Dairesi Müdürlüğü\nSayın Ayşe Yılmaz, 2026 yılı için ödeme tutarı 1.240,00 TL olarak "
+           "belirlenmiştir. Bu tutarı 19.02.2027 tarihine kadar ödeme yapınız.")
+
+
+def _osd_arabic(monkeypatch, readings):
+    """First reading in Arabic and Persian (osd's script), signs; then the readings as _han_service gives them."""
+    svc, asked = _han_service(monkeypatch, readings, installed=("deu", "eng", "ara", "fas", "tur"))
+    monkeypatch.setattr(svc, "_read_prepared", lambda prepared, options="", flip=False: O.OcrResult(
+        text=SIGNS_PAGE, confidence=41.2, languages=["ara", "fas", "eng"], script="Arabic"))
+    return svc, asked
+
+
+def test_a_latin_page_osd_took_for_arabic_is_read_in_the_chosen_languages(tmp_path, monkeypatch):
+    svc, asked = _osd_arabic(monkeypatch, {})
+    monkeypatch.setattr(svc, "_read", lambda img, languages=None, options="": (asked.append(tuple(languages or ())), O.OcrResult(
+        text=GOOD if not languages else "", confidence=46.3 if not languages else 0.0))[1])
+    called = _vision(monkeypatch)
+    assert [(p.method, p.text) for p in svc.text_of_picture(_picture(tmp_path, letter_image()))] == [("ocr", GOOD)]
+    assert not called and asked == [()]  # the chosen languages, once
+
+
+def test_then_in_its_own_latin_language(tmp_path, monkeypatch):
+    better = TURKISH.replace("Örnekkent", "Örnekkent İli")
+    svc, asked = _osd_arabic(monkeypatch, {"tur": (better, 51.5)})
+    read = svc._read
+    monkeypatch.setattr(svc, "_read", lambda img, languages=None, options="": read(img, languages, options) if languages else (
+        asked.append(()), O.OcrResult(text=TURKISH, confidence=46.3))[1])
+    _vision(monkeypatch)
+    assert [p.text for p in svc.text_of_picture(_picture(tmp_path, letter_image()))] == [better]
+    assert asked == [(), ("tur", "deu", "eng")]
+
+
+def test_signs_in_the_chosen_languages_go_to_the_picture_model(tmp_path, monkeypatch):
+    svc, asked = _osd_arabic(monkeypatch, {})
+    monkeypatch.setattr(svc, "_read", lambda img, languages=None, options="": O.OcrResult(text=SIGNS_PAGE, confidence=30.0))
+    called = _vision(monkeypatch)
+    assert [p.method for p in svc.text_of_picture(_picture(tmp_path, letter_image()))] == ["vision"] and len(called) == 1
+
+
+def test_a_page_read_in_the_chosen_languages_is_not_read_in_them_again(tmp_path, monkeypatch):
+    svc, asked = _han_service(monkeypatch, {}, installed=("deu", "eng"))   # first reading: the chosen languages
+    _vision(monkeypatch)
+    assert [p.method for p in svc.text_of_picture(_picture(tmp_path, letter_image()))] == ["vision"] and asked == []
