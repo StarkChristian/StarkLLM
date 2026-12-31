@@ -50,6 +50,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -73,6 +74,7 @@ import com.starkllm.app.R
 import com.starkllm.app.Screen
 import com.starkllm.app.UiState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -234,19 +236,39 @@ private fun ScanView(onCode: (String) -> Unit, onCancel: () -> Unit, onCameraErr
             modifier = Modifier.statusBarsPadding().padding(8.dp),
             colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.45f), contentColor = Color.White),
         ) { Icon(Icons.Filled.Close, stringResource(R.string.cancel)) }
-        Surface(
-            color = Color.Black.copy(alpha = 0.6f),
-            contentColor = Color.White,
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(24.dp),
-        ) {
-            Text(
-                stringResource(if (notACode) R.string.not_a_starkllm_code else R.string.scan_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-            )
-        }
+        ScanHint(notACode, Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+/** how long the camera looks before the hint says what helps (a very bright screen, or the link instead) */
+internal const val SCAN_HELP_AFTER_MS = 10_000L
+
+/** The line under the camera picture; after [SCAN_HELP_AFTER_MS] without a code it says what helps */
+@Composable
+internal fun ScanHint(notACode: Boolean, modifier: Modifier = Modifier) {
+    var slow by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(SCAN_HELP_AFTER_MS)
+        slow = true
+    }
+    Surface(
+        color = Color.Black.copy(alpha = 0.6f),
+        contentColor = Color.White,
+        shape = RoundedCornerShape(12.dp),
+        modifier = modifier.navigationBarsPadding().padding(24.dp),
+    ) {
+        Text(
+            stringResource(
+                when {
+                    notACode -> R.string.not_a_starkllm_code
+                    slow -> R.string.scan_help
+                    else -> R.string.scan_hint
+                },
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+        )
     }
 }
 

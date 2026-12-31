@@ -21,10 +21,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.camera.core.FocusMeteringAction
+import androidx.camera.core.SurfaceOrientedMeteringPointFactory
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.DecodeHintType
+import com.google.zxing.LuminanceSource
 import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.ReaderException
+import com.google.zxing.common.GlobalHistogramBinarizer
 import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeReader
 import java.util.concurrent.Executors
@@ -87,7 +91,16 @@ fun QrScanner(onCode: (String) -> Unit, onError: () -> Unit, modifier: Modifier 
                     provider.unbindAll()
                     // a camera that is switched off (by the device's administrator) or held by another app does not fail here:
                     // CameraX says so afterwards, and the picture would only stay black
-                    val state = provider.bindToLifecycle(lifecycleOwner, camera, preview, analysis).cameraInfo.cameraState
+                    val bound = provider.bindToLifecycle(lifecycleOwner, camera, preview, analysis)
+                    // exposure and focus on the middle, where the code is: a bright screen is otherwise washed out
+                    val middle = SurfaceOrientedMeteringPointFactory(1f, 1f).createPoint(0.5f, 0.5f, 0.3f)
+                    runCatching {
+                        bound.cameraControl.startFocusAndMetering(
+                            FocusMeteringAction.Builder(middle, FocusMeteringAction.FLAG_AE or FocusMeteringAction.FLAG_AF)
+                                .disableAutoCancel().build(),
+                        )
+                    }
+                    val state = bound.cameraInfo.cameraState
                     watched.set(state)
                     state.observe(lifecycleOwner) { now ->
                         val code = now.error?.code ?: return@observe
@@ -126,19 +139,28 @@ private fun decode(image: ImageProxy, reader: QRCodeReader): String? {
     val plane = image.planes[0]
     val buffer = plane.buffer
     val data = ByteArray(buffer.remaining()).also { buffer.get(it) }
-    val w = image.width
-    val h = image.height
-    // the whole frame first, then its middle square (where the user points the phone; the code fills more of it)
+    return qrInFrame(data, plane.rowStride, image.width, image.height, reader)
+}
+
+/**
+ * The QR code in a camera frame's brightness plane: the whole frame first, then its middle square (where the user
+ * points the phone; the code fills more of it). Each part is read with the local threshold first, then with one
+ * threshold for the whole part, which still finds a code on a very bright screen where the local one sees only white.
+ */
+internal fun qrInFrame(data: ByteArray, rowStride: Int, w: Int, h: Int, reader: QRCodeReader = QRCodeReader()): String? {
     val side = minOf(w, h) * 3 / 4
     val areas = listOf(intArrayOf(0, 0, w, h), intArrayOf((w - side) / 2, (h - side) / 2, side, side))
+    val ways = listOf<(LuminanceSource) -> BinaryBitmap>({ BinaryBitmap(HybridBinarizer(it)) }, { BinaryBitmap(GlobalHistogramBinarizer(it)) })
     for (a in areas) {
-        val source = PlanarYUVLuminanceSource(data, plane.rowStride, h, a[0], a[1], a[2], a[3], false)
-        try {
-            return reader.decode(BinaryBitmap(HybridBinarizer(source)), HINTS).text
-        } catch (e: ReaderException) {
-            // not found in this part: try the next one
-        } finally {
-            reader.reset()
+        val source = PlanarYUVLuminanceSource(data, rowStride, h, a[0], a[1], a[2], a[3], false)
+        for (way in ways) {
+            try {
+                return reader.decode(way(source), HINTS).text
+            } catch (e: ReaderException) {
+                // not found this way: try the next one
+            } finally {
+                reader.reset()
+            }
         }
     }
     return null
