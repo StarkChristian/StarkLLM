@@ -5,7 +5,7 @@ name: 3-seed gate, steps 3 and 4 of "which letter, by score" again (CPU)
 # (eval/tools/seed_patch.py, EVAL_TEMPERATURE=model). Arms in one job (eval/tools/arm_loop.sh): main (seeds 1-3), main2
 # (main again, seeds 4-6: the noise of main), cutoff (step 3) and keep (step 4), each seed in a fresh engine. Scored
 # with eval/tools/gate.py. StarkEval-1 dev (fa, de, en; gemma3:4b) in 15 parts per language and the scenarios
-# (qwen2.5:1.5b, gemma3:4b) in 13 parts, so every job stays well inside its time. Nothing is secret: the engine key is
+# (qwen2.5:1.5b, gemma3:4b) in 16 parts, so every job stays well inside its time. Nothing is secret: the engine key is
 # made in the job and thrown away. Only on this eval branch.
 
 on:
@@ -89,7 +89,7 @@ jobs:
       max-parallel: 5
       matrix:
         model: ['qwen2.5:1.5b', 'gemma3:4b']
-        part: ['1/13', '2/13', '3/13', '4/13', '5/13', '6/13', '7/13', '8/13', '9/13', '10/13', '11/13', '12/13', '13/13']
+        part: ['1/16', '2/16', '3/16', '4/16', '5/16', '6/16', '7/16', '8/16', '9/16', '10/16', '11/16', '12/16', '13/16', '14/16', '15/16', '16/16']
     env:
       MODEL: ${{ matrix.model }}
     steps:
