@@ -183,6 +183,13 @@ Away from home: since 2.6.0, per phone and only when switched on, through the St
   Galaxy Z Flip5's size and 130 % text, at the largest text and display size, half folded and on the cover screen.
   They check the TalkBack labels, cut texts and the layout, and write screenshots to `app/build/outputs/screens`
   (in CI: the `android-reports` artifact). The screens' test activity (`ScreensTestActivity`) is in debug builds only.
+- Screen-reader walk (`screens/AccessibilityWalkTest`): every screen (home, chat, menu, documents, workspaces, chats,
+  deadlines, computer, settings, privacy, guide, pairing, lock, intro) on the phone at 130 % text, at the largest
+  display and text size, in Persian (right to left) and on a tablet. It fails when something that can be tapped says
+  nothing, is smaller than 48 x 48 dp, repeats its words, or a screen has no heading. For each screen it writes what
+  TalkBack would read, in order, to `outputs/screens/a11y/<setup>-<screen>.txt` (in the `android-reports` artifact):
+  read these files instead of walking the phone with TalkBack by hand. A real TalkBack run on a device is still worth
+  doing before a release for gestures and announcements, which the walk does not cover.
 - Google Play "Data safety": no data collected, none shared; what the app keeps stays on the phone (see "Stored on the phone").
 - Play path for a personal developer account: internal test, then a closed test with at least 12 testers for 14 days,
   then production.
