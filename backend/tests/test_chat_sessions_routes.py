@@ -4,7 +4,11 @@ import os
 
 os.environ.setdefault("SECRET_KEY", "tests-" + "0" * 58)
 
-from app.api import api_router, chat, chat_sessions  # noqa: E402
+import inspect  # noqa: E402
+
+import app.api as api_package  # noqa: E402
+from app.api import chat, chat_sessions  # noqa: E402
+from app.core.config import settings  # noqa: E402
 
 MOVED = {
     ("/chat/session/{chat_id}/summarize", "POST"), ("/chat/summarize/{workspace_id}", "POST"),
@@ -16,23 +20,25 @@ MOVED = {
 }
 
 
-def _served():
-    return [(route.path, method) for route in api_router.routes for method in sorted(getattr(route, "methods", None) or [])]
+def _included():
+    """The routers api/__init__.py includes, in order (read from its source: how FastAPI keeps included routers
+    differs between versions)."""
+    lines = inspect.getsource(api_package).splitlines()
+    return [line.split("include_router(")[1].split(",")[0] for line in lines if "include_router(" in line]
 
 
 def test_every_moved_route_is_served_once():
-    served = _served()
-    for path_method in MOVED:
-        assert served.count(path_method) == 1, path_method
+    from app.main import app
+    of_sessions = [(r.path, m) for r in chat_sessions.router.routes for m in r.methods]
+    paths = app.openapi()["paths"]
+    for path, method in MOVED:
+        assert of_sessions.count((path.removeprefix("/chat"), method)) == 1, (path, method)
+        assert method.lower() in paths.get(settings.API_V1_STR + path, {}), (path, method)
 
 
 def test_the_moved_routes_come_right_after_the_answer_routes():
-    paths = [route.path for route in api_router.routes]
-    last_answer = max(i for i, route in enumerate(api_router.routes) if route.endpoint is chat.chat)
-    first_session = paths.index("/chat/session/{chat_id}/summarize")
-    assert first_session > last_answer
-    between = [route for route in api_router.routes[last_answer + 1:first_session]]
-    assert all(route.endpoint.__module__ == "app.api.chat" for route in between), "nothing else between them"
+    included = _included()
+    assert included[included.index("chat.router") + 1] == "chat_sessions.router"
 
 
 def test_no_route_is_in_both_routers():
