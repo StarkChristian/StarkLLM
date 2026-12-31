@@ -2942,6 +2942,12 @@
             "value": "%1$@, bir sonraki sorunuzla birlikte gider"
           }
         },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, буде надіслано з наступним запитанням"
+          }
+        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
@@ -5512,7 +5518,7 @@
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Онлайн"
+            "value": "Підключено"
           }
         },
         "zh-Hans": {
@@ -5607,7 +5613,7 @@
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Онлайн · поза домом · через ретранслятор"
+            "value": "Підключено · поза домом · через ретранслятор"
           }
         },
         "zh-Hans": {
@@ -5702,7 +5708,7 @@
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Онлайн · поза домом · напряму"
+            "value": "Підключено · поза домом · напряму"
           }
         },
         "zh-Hans": {
@@ -28015,6 +28021,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Okunmuyor mu? Kodun tamamını ekranda gösterin ve bu cihazı yaklaşık 30 cm uzakta tutun. Bilgisayar ekranını karartmak yardımcı olabilir. Ya da bağlantıyı aşağıya yapıştırın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не зчитується? Покажіть на екрані весь код і тримайте цей пристрій на відстані приблизно 30 см. Може допомогти темніший екран комп’ютера. Або вставте посилання нижче."
           }
         },
         "zh-Hans": {
