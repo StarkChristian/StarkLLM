@@ -50,13 +50,14 @@ class MailSecrets {
     fs.renameSync(tmp, this.file);
   }
 
-  set(id, password) {
+  async set(id, password) {
     const key = accountKey(id);
     const text = String(password == null ? '' : password);
     if (!text || text.length > MAX_PASSWORD) throw new MailSecretError('bad-password', 'Enter the password of the e-mail account.');
     if (!this.available()) throw new MailSecretError('no-key-store', 'This computer has no safe place for the password (the Windows key store is not available).');
-    const accounts = this.read();
-    accounts[key] = this.keyStore.wrap(Buffer.from(text, 'utf8')).toString('base64');
+    const wrapped = (await this.keyStore.wrap(Buffer.from(text, 'utf8'))).toString('base64');
+    const accounts = this.read(); // read after the wait, so a password saved meanwhile is kept
+    accounts[key] = wrapped;
     this.write(accounts);
   }
 
@@ -74,14 +75,14 @@ class MailSecrets {
   }
 
   // { "<id>": "<password>" } of the given accounts (all when ids is missing); one that cannot be opened is left out
-  passwords(ids) {
+  async passwords(ids) {
     const accounts = this.read();
     const wanted = ids ? new Set(ids.map((i) => String(i))) : null;
     const out = {};
     for (const [key, wrapped] of Object.entries(accounts)) {
       if (wanted && !wanted.has(key)) continue;
       try {
-        out[key] = this.keyStore.unwrap(Buffer.from(wrapped, 'base64')).toString('utf8');
+        out[key] = (await this.keyStore.unwrap(Buffer.from(wrapped, 'base64'))).toString('utf8');
       } catch {
         // another Windows account or PC: the user types the password again
       }

@@ -19,35 +19,35 @@ const unseal = (data) => { if (!data.startsWith('SEALED:')) throw new Error('not
 const tmp = (t) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'phone-keep-')); t.after(() => fs.rmSync(d, { recursive: true, force: true })); return d; };
 const files = (dir) => fs.readdirSync(dir).sort();
 
-test('with the key store: the key is sealed, never written as a plain file, and the same certificate comes back', (t) => {
+test('with the key store: the key is sealed, never written as a plain file, and the same certificate comes back', async (t) => {
   const dir = tmp(t);
-  const a = loadCertificate({ dir, seal, unseal });
+  const a = await loadCertificate({ dir, seal, unseal });
   assert.deepStrictEqual(files(dir), ['phone-link-cert.pem', 'phone-link-key.sealed']);
   assert.ok(!fs.readFileSync(path.join(dir, 'phone-link-key.sealed'), 'utf8').includes('PRIVATE KEY'));
-  const b = loadCertificate({ dir, seal, unseal });
+  const b = await loadCertificate({ dir, seal, unseal });
   assert.strictEqual(b.fingerprint, a.fingerprint);
   assert.strictEqual(b.keyPem, a.keyPem);
 });
 
-test('a plain key of an older version is sealed and removed at the next start; the phones keep their pin', (t) => {
+test('a plain key of an older version is sealed and removed at the next start; the phones keep their pin', async (t) => {
   const dir = tmp(t);
-  const old = loadCertificate({ dir });                       // as before: no key store
+  const old = await loadCertificate({ dir });                 // as before: no key store
   assert.deepStrictEqual(files(dir), ['phone-link-cert.pem', 'phone-link-key.pem']);
-  const now = loadCertificate({ dir, seal, unseal });
+  const now = await loadCertificate({ dir, seal, unseal });
   assert.strictEqual(now.fingerprint, old.fingerprint);
   assert.deepStrictEqual(files(dir), ['phone-link-cert.pem', 'phone-link-key.sealed']);
-  assert.strictEqual(loadCertificate({ dir, seal, unseal }).fingerprint, old.fingerprint);
+  assert.strictEqual((await loadCertificate({ dir, seal, unseal })).fingerprint, old.fingerprint);
 });
 
-test('without the key store, or when sealing fails, the key stays a file; a sealed key that cannot be opened gives a new certificate', (t) => {
+test('without the key store, or when sealing fails, the key stays a file; a sealed key that cannot be opened gives a new certificate', async (t) => {
   const dir = tmp(t);
-  const a = loadCertificate({ dir, seal: () => { throw new Error('no key store'); }, unseal });
+  const a = await loadCertificate({ dir, seal: () => { throw new Error('no key store'); }, unseal });
   assert.deepStrictEqual(files(dir), ['phone-link-cert.pem', 'phone-link-key.pem']);
-  assert.strictEqual(loadCertificate({ dir }).fingerprint, a.fingerprint);
+  assert.strictEqual((await loadCertificate({ dir })).fingerprint, a.fingerprint);
   const dir2 = tmp(t);
-  const b = loadCertificate({ dir: dir2, seal, unseal });
+  const b = await loadCertificate({ dir: dir2, seal, unseal });
   const logged = [];
-  const c = loadCertificate({ dir: dir2, seal, unseal: () => { throw new Error('another user'); }, log: (l) => logged.push(l) });
+  const c = await loadCertificate({ dir: dir2, seal, unseal: () => { throw new Error('another user'); }, log: (l) => logged.push(l) });
   assert.notStrictEqual(c.fingerprint, b.fingerprint);
   assert.ok(logged.some((l) => /pair again/.test(l)));
 });

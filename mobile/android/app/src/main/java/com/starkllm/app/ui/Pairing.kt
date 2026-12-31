@@ -50,6 +50,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -72,14 +74,16 @@ import com.starkllm.app.AppViewModel
 import com.starkllm.app.R
 import com.starkllm.app.Screen
 import com.starkllm.app.UiState
+import com.starkllm.app.data.Problem
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
 internal fun PairScreen(state: UiState, vm: AppViewModel) {
     val context = LocalContext.current
-    var scanning by rememberSaveable { mutableStateOf(false) }
+    var scanning by rememberCameraOpen()
     var denied by rememberSaveable { mutableStateOf(false) }
     var cameraFailed by rememberSaveable { mutableStateOf(false) }
     // Android (HarmonyOS at once) may refuse for good: then the tap shows this instead of doing nothing
@@ -164,6 +168,17 @@ internal fun PairScreen(state: UiState, vm: AppViewModel) {
                 Text(stringResource(R.string.pair_subtitle), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
                 NoticeCard(state, vm)
+                // the computer did not accept this code: the camera again at once, for the new code it shows
+                if (state.notice?.problem in SCAN_AGAIN_AFTER) {
+                    Button(
+                        onClick = { vm.dismissNotice(); startScan() },
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp).testTag("scan-again"),
+                        shape = RoundedCornerShape(14.dp),
+                    ) {
+                        Icon(StarkIcons.QrScan, null, Modifier.size(18.dp))
+                        Text(stringResource(R.string.scan_again), Modifier.padding(start = 10.dp))
+                    }
+                }
                 Spacer(Modifier.height(18.dp))
                 Surface(shape = CardShape, color = glassFill(), border = glassBorder(), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -182,6 +197,16 @@ internal fun PairScreen(state: UiState, vm: AppViewModel) {
         }
     }
 }
+
+/**
+ * Whether the camera is open on the pairing page. Only a tap opens it: the state is not saved, so when the page is made
+ * anew (back from Settings or another app, the app restored by Android) the camera stays closed until the next tap.
+ */
+@Composable
+internal fun rememberCameraOpen(): MutableState<Boolean> = remember { mutableStateOf(false) }
+
+/** pairing problems after which the computer shows a new code: the pairing page offers the camera again */
+internal val SCAN_AGAIN_AFTER = setOf(Problem.PAIR_REFUSED, Problem.PAIR_TIMEOUT, Problem.CODE_CLOSED, Problem.WRONG_CODE)
 
 /** Pairing without the camera: a picture of the PC's QR code, or the link the PC copies beside it (as the iPhone app) */
 @Composable
@@ -234,19 +259,39 @@ private fun ScanView(onCode: (String) -> Unit, onCancel: () -> Unit, onCameraErr
             modifier = Modifier.statusBarsPadding().padding(8.dp),
             colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.45f), contentColor = Color.White),
         ) { Icon(Icons.Filled.Close, stringResource(R.string.cancel)) }
-        Surface(
-            color = Color.Black.copy(alpha = 0.6f),
-            contentColor = Color.White,
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(24.dp),
-        ) {
-            Text(
-                stringResource(if (notACode) R.string.not_a_starkllm_code else R.string.scan_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-            )
-        }
+        ScanHint(notACode, Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+/** how long the camera looks before the hint says what helps (a very bright screen, or the link instead) */
+internal const val SCAN_HELP_AFTER_MS = 10_000L
+
+/** The line under the camera picture; after [SCAN_HELP_AFTER_MS] without a code it says what helps */
+@Composable
+internal fun ScanHint(notACode: Boolean, modifier: Modifier = Modifier) {
+    var slow by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(SCAN_HELP_AFTER_MS)
+        slow = true
+    }
+    Surface(
+        color = Color.Black.copy(alpha = 0.6f),
+        contentColor = Color.White,
+        shape = RoundedCornerShape(12.dp),
+        modifier = modifier.navigationBarsPadding().padding(24.dp),
+    ) {
+        Text(
+            stringResource(
+                when {
+                    notACode -> R.string.not_a_starkllm_code
+                    slow -> R.string.scan_help
+                    else -> R.string.scan_hint
+                },
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+        )
     }
 }
 

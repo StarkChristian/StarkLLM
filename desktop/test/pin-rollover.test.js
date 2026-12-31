@@ -69,12 +69,14 @@ for (const c of fixture.ready) {
 
 function keeper(t, dir, clock, opts = {}) {
   const switched = [];
-  const k = createCertKeeper({ dir, seal, unseal, now: () => clock.now, devices: () => (clock.devices || []).map((d) => (d.lastSeen ? d : { ...d, lastSeen: new Date(clock.now).toISOString() })), onSwitch: () => switched.push(k.current().fingerprint), switchDelayMs: 0, ...opts });
+  const k = createCertKeeper({ dir, seal, unseal, now: () => clock.now, devices: () => (clock.devices || []).map((d) => (d.lastSeen ? d : { ...d, lastSeen: new Date(clock.now).toISOString() })), onSwitch: async () => switched.push((await k.current()).fingerprint), switchDelayMs: 0, ...opts });
   t.after(() => k.close());
   return { k, switched };
 }
 const ask = (k, device, mark) => k.hello(device, { headers: mark ? { [READY_HEADER]: mark } : {} });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// onSwitch reads the new certificate a moment after check() is done
+const settle = () => new Promise((r) => setImmediate(r));
 // a phone in use (seen now, whatever the clock says), or one last seen at `lastSeen`
 const phone = (id, lastSeen = null) => (lastSeen === null ? { id } : { id, created: new Date(lastSeen).toISOString(), lastSeen: new Date(lastSeen).toISOString() });
 
@@ -99,25 +101,25 @@ test(`the next certificate is announced ${NOTICE_DAYS + MARGIN_DAYS} days before
   assert.strictEqual(schedule(cert, notAfter - 10 * DAY).switchBy, notAfter - DAY);
 });
 
-test('before the notice: hello names no next certificate and nothing else is made', (t) => {
+test('before the notice: hello names no next certificate and nothing else is made', async (t) => {
   const dir = tmp(t);
   const clock = { now: Date.UTC(2027, 0, 1) };
   const { k } = keeper(t, dir, clock);
-  const cur = k.current();
+  const cur = await k.current();
   assert.deepStrictEqual(ask(k, phone('a')), {});
   assert.strictEqual(k.next(), null);
   assert.deepStrictEqual(fs.readdirSync(dir).sort(), ['phone-link-cert.pem', 'phone-link-key.sealed']);
   assert.ok(Math.abs(lifetime(cur.certPem).notAfter - (clock.now + 730 * DAY)) < 2 * DAY);
 });
 
-test('at the notice: the next certificate is made with its key sealed, and hello names it with the fixed date', (t) => {
+test('at the notice: the next certificate is made with its key sealed, and hello names it with the fixed date', async (t) => {
   const dir = tmp(t);
   const start = Date.UTC(2027, 0, 1);
   const clock = { now: start, devices: [phone('a')] };
   const { k } = keeper(t, dir, clock);
-  const cur = k.current();
+  const cur = await k.current();
   clock.now = schedule(cur.certPem).announceAt;
-  k.check();
+  await k.check();
   const n = k.next();
   assert.ok(n && n.fingerprint !== cur.fingerprint);
   assert.ok(fs.existsSync(path.join(dir, 'phone-link-1-key.sealed')));
@@ -125,7 +127,7 @@ test('at the notice: the next certificate is made with its key sealed, and hello
   const h = ask(k, clock.devices[0]);
   assert.strictEqual(h.next_pin, n.fingerprint);
   assert.strictEqual(h.pin_switch, new Date(clock.now + NOTICE_DAYS * DAY).toISOString().slice(0, 10));
-  assert.strictEqual(k.current().fingerprint, cur.fingerprint, 'still the current one until the switch');
+  assert.strictEqual((await k.current()).fingerprint, cur.fingerprint, 'still the current one until the switch');
 });
 
 test('it switches once every phone in use is ready; a phone not used for half a year does not hold it up', async (t) => {
@@ -133,9 +135,9 @@ test('it switches once every phone in use is ready; a phone not used for half a 
   const start = Date.UTC(2027, 0, 1);
   const clock = { now: start, devices: [phone('a'), phone('b'), phone('old', start - 400 * DAY)] };
   const { k, switched } = keeper(t, dir, clock);
-  const cur = k.current();
+  const cur = await k.current();
   clock.now = schedule(cur.certPem).announceAt;
-  k.check();
+  await k.check();
   const n = k.next();
   ask(k, clock.devices[0], n.fingerprint);
   ask(k, clock.devices[1], 'not-a-pin');
@@ -150,25 +152,27 @@ test('it switches once every phone in use is ready; a phone not used for half a 
   assert.deepStrictEqual(ask(k, clock.devices[0], n.fingerprint), {}, 'after the switch hello names no next one');
   const all = ['phone-link-1-cert.pem', 'phone-link-1-key.sealed', 'phone-link-rollover.json'];
   assert.deepStrictEqual(fs.readdirSync(dir).sort(), ['phone-link-cert.pem', 'phone-link-key.sealed', ...all].sort(), 'the old files stay until the next start');
-  assert.strictEqual(keeper(t, dir, clock).k.current().fingerprint, n.fingerprint);
+  assert.strictEqual((await keeper(t, dir, clock).k.current()).fingerprint, n.fingerprint);
   assert.deepStrictEqual(fs.readdirSync(dir).sort(), all, 'removed once the plan read back');
 });
 
-test('at the fixed date it switches anyway; a phone that was not ready must pair again, until it reaches the new one', (t) => {
+test('at the fixed date it switches anyway; a phone that was not ready must pair again, until it reaches the new one', async (t) => {
   const dir = tmp(t);
   const start = Date.UTC(2027, 0, 1);
   const clock = { now: start, devices: [phone('a'), phone('b')] };
   const { k, switched } = keeper(t, dir, clock);
-  const cur = k.current();
+  const cur = await k.current();
   clock.now = schedule(cur.certPem).announceAt;
-  k.check();
+  await k.check();
   const n = k.next();
   ask(k, clock.devices[0], n.fingerprint);
   clock.now = k.next().switchBy - DAY;
-  k.check();
+  await k.check();
+  await settle();
   assert.deepStrictEqual(switched, []);
   clock.now += DAY;
-  k.check();
+  await k.check();
+  await settle();
   assert.deepStrictEqual(switched, [n.fingerprint]);
   assert.strictEqual(k.behind(clock.devices[0]), false);
   assert.strictEqual(k.behind(clock.devices[1]), true);
@@ -181,27 +185,27 @@ test('the current certificate and the plan are kept: a new start listens with th
   const start = Date.UTC(2027, 0, 1);
   const clock = { now: start, devices: [] };
   const a = keeper(t, dir, clock).k;
-  const cur = a.current();
+  const cur = await a.current();
   clock.now = schedule(cur.certPem).announceAt;
   const b = keeper(t, dir, clock).k;
-  const made = b.current();                          // no phones: nothing to wait for, it switches at once
+  const made = await b.current();                    // no phones: nothing to wait for, it switches at once
   assert.notStrictEqual(made.fingerprint, cur.fingerprint);
   const c = keeper(t, dir, clock).k;
-  assert.strictEqual(c.current().fingerprint, made.fingerprint);
+  assert.strictEqual((await c.current()).fingerprint, made.fingerprint);
   clock.devices = [phone('a')];
   clock.now = schedule(made.certPem).announceAt;     // two years on: the next one again
   const d = keeper(t, dir, clock).k;
-  d.current();
+  await d.current();
   assert.ok(d.next());
   assert.ok(fs.existsSync(path.join(dir, 'phone-link-2-cert.pem')));
 });
 
-test('only the next fingerprint counts as a ready mark; anything else does not write the plan', (t) => {
+test('only the next fingerprint counts as a ready mark; anything else does not write the plan', async (t) => {
   const dir = tmp(t);
   const clock = { now: Date.UTC(2027, 0, 1), devices: [phone('a'), phone('b')] };
   const { k } = keeper(t, dir, clock);
-  clock.now = schedule(k.current().certPem).announceAt;
-  k.check();
+  clock.now = schedule((await k.current()).certPem).announceAt;
+  await k.check();
   const file = path.join(dir, 'phone-link-rollover.json');
   const before = fs.readFileSync(file, 'utf8');
   ask(k, clock.devices[0], 'A'.repeat(43));
@@ -211,32 +215,32 @@ test('only the next fingerprint counts as a ready mark; anything else does not w
   assert.notStrictEqual(fs.readFileSync(file, 'utf8'), before);
 });
 
-test('a damaged plan: the newest certificate with complete files, and nothing removed', (t) => {
+test('a damaged plan: the newest certificate with complete files, and nothing removed', async (t) => {
   const dir = tmp(t);
   const clock = { now: Date.UTC(2027, 0, 1), devices: [] };
-  const first = keeper(t, dir, clock).k.current();
+  const first = await keeper(t, dir, clock).k.current();
   clock.now = schedule(first.certPem).announceAt;
-  const made = keeper(t, dir, clock).k.current();     // no phones: switched at once, the old files still there
+  const made = await keeper(t, dir, clock).k.current();     // no phones: switched at once, the old files still there
   fs.writeFileSync(path.join(dir, 'phone-link-rollover.json'), '');   // as after a power cut
   const logged = [];
   const k = keeper(t, dir, clock, { log: (l) => logged.push(l) }).k;
-  assert.strictEqual(k.current().fingerprint, made.fingerprint);
+  assert.strictEqual((await k.current()).fingerprint, made.fingerprint);
   assert.ok(fs.existsSync(path.join(dir, 'phone-link-cert.pem')), 'nothing removed while the plan is unreadable');
   assert.ok(logged.some((l) => /unreadable/.test(l)));
   fs.rmSync(path.join(dir, 'phone-link-1-key.sealed'));
   fs.writeFileSync(path.join(dir, 'phone-link-rollover.json'), '{');
   clock.devices = [phone('a')];                       // a phone in use: the old one is not switched away at once
-  assert.strictEqual(keeper(t, dir, clock).k.current().fingerprint, first.fingerprint, 'files not complete: the one before');
+  assert.strictEqual((await keeper(t, dir, clock).k.current()).fingerprint, first.fingerprint, 'files not complete: the one before');
 });
 
-test('a plan cut off while it was written (the .tmp is left): nothing is removed at that start', (t) => {
+test('a plan cut off while it was written (the .tmp is left): nothing is removed at that start', async (t) => {
   const dir = tmp(t);
   const clock = { now: Date.UTC(2027, 0, 1), devices: [] };
-  const first = keeper(t, dir, clock).k.current();
+  const first = await keeper(t, dir, clock).k.current();
   clock.now = schedule(first.certPem).announceAt;
-  keeper(t, dir, clock).k.current();
+  await keeper(t, dir, clock).k.current();
   fs.writeFileSync(path.join(dir, 'phone-link-rollover.json.tmp'), '{"gen":');
-  keeper(t, dir, clock).k.current();
+  await keeper(t, dir, clock).k.current();
   assert.ok(fs.existsSync(path.join(dir, 'phone-link-cert.pem')));
 });
 
@@ -244,68 +248,68 @@ test('a switch cut off before its plan was renamed into place: the old certifica
   const dir = tmp(t);
   const clock = { now: Date.UTC(2027, 0, 1), devices: [phone('a')] };
   const { k } = keeper(t, dir, clock);
-  const cur = k.current();
+  const cur = await k.current();
   clock.now = schedule(cur.certPem).announceAt;
-  k.check();
+  await k.check();
   const n = k.next();
   const plan = fs.readFileSync(path.join(dir, 'phone-link-rollover.json'), 'utf8');
   // what the switch writes, left as .tmp: the power went off before the rename
   fs.writeFileSync(path.join(dir, 'phone-link-rollover.json.tmp'), JSON.stringify({ gen: 1, next: null, ready: {}, behind: [] }));
   k.close();
   const b = keeper(t, dir, clock).k;
-  assert.strictEqual(b.current().fingerprint, cur.fingerprint, 'the plan still names the old one, and its files are there');
+  assert.strictEqual((await b.current()).fingerprint, cur.fingerprint, 'the plan still names the old one, and its files are there');
   assert.strictEqual(b.next().fingerprint, n.fingerprint, 'the notice the phones have is still the same');
   assert.strictEqual(fs.readFileSync(path.join(dir, 'phone-link-rollover.json'), 'utf8'), plan);
   ask(b, clock.devices[0], n.fingerprint);           // the phone is ready: the switch is done again, completely
   await wait(10);
-  assert.strictEqual(b.current().fingerprint, n.fingerprint);
+  assert.strictEqual((await b.current()).fingerprint, n.fingerprint);
   assert.ok(!fs.existsSync(path.join(dir, 'phone-link-rollover.json.tmp')));
   assert.ok(fs.existsSync(path.join(dir, 'phone-link-cert.pem')), 'the old files stay until a later start reads the plan back');
-  assert.strictEqual(keeper(t, dir, clock).k.current().fingerprint, n.fingerprint);
+  assert.strictEqual((await keeper(t, dir, clock).k.current()).fingerprint, n.fingerprint);
   assert.ok(!fs.existsSync(path.join(dir, 'phone-link-cert.pem')));
 });
 
-test('a computer that was off past the notice date gives a short notice and says so', (t) => {
+test('a computer that was off past the notice date gives a short notice and says so', async (t) => {
   const dir = tmp(t);
   const clock = { now: Date.UTC(2027, 0, 1), devices: [phone('a')] };
-  const first = keeper(t, dir, clock).k.current();
+  const first = await keeper(t, dir, clock).k.current();
   clock.now = lifetime(first.certPem).notAfter - 20 * DAY;
   const logged = [];
   const k = keeper(t, dir, clock, { log: (l) => logged.push(l) }).k;
-  k.current();
+  await k.current();
   assert.strictEqual(k.next().switchBy, lifetime(first.certPem).notAfter - DAY);
   assert.ok(logged.some((l) => /short notice/.test(l)));
 });
 
-test('a next certificate whose key cannot be opened is made again, with a new notice', (t) => {
+test('a next certificate whose key cannot be opened is made again, with a new notice', async (t) => {
   const dir = tmp(t);
   const start = Date.UTC(2027, 0, 1);
   const clock = { now: start, devices: [phone('a')] };
   const a = keeper(t, dir, clock).k;
-  const cur = a.current();
+  const cur = await a.current();
   clock.now = schedule(cur.certPem).announceAt;
-  a.check();
+  await a.check();
   const first = a.next().fingerprint;
   fs.writeFileSync(path.join(dir, 'phone-link-1-key.sealed'), 'from another computer');
   clock.now += 10 * DAY;
   const b = keeper(t, dir, clock).k;
-  assert.strictEqual(b.current().fingerprint, cur.fingerprint);
+  assert.strictEqual((await b.current()).fingerprint, cur.fingerprint);
   assert.notStrictEqual(b.next().fingerprint, first);
   assert.strictEqual(b.next().switchBy, clock.now + NOTICE_DAYS * DAY);
 });
 
-test('a current key that cannot be opened: a new certificate and no rollover (the phones pair again)', (t) => {
+test('a current key that cannot be opened: a new certificate and no rollover (the phones pair again)', async (t) => {
   const dir = tmp(t);
   const start = Date.UTC(2027, 0, 1);
   const clock = { now: start, devices: [phone('a')] };
   const a = keeper(t, dir, clock).k;
-  const cur = a.current();
+  const cur = await a.current();
   clock.now = schedule(cur.certPem).announceAt;
-  a.check();
+  await a.check();
   fs.writeFileSync(path.join(dir, 'phone-link-key.sealed'), 'from another computer');
   clock.now = start + DAY;                           // a new certificate, far from its own notice
   const b = keeper(t, dir, clock).k;
-  assert.notStrictEqual(b.current().fingerprint, cur.fingerprint);
+  assert.notStrictEqual((await b.current()).fingerprint, cur.fingerprint);
   assert.strictEqual(b.next(), null);
   assert.ok(!fs.existsSync(path.join(dir, 'phone-link-1-cert.pem')));
 });

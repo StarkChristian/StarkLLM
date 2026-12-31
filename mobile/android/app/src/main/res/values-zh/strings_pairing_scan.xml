@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- under the camera picture after 10 s without a code -->
+    <string name="scan_help">无法识别？请调暗电脑屏幕，或关闭摄像头并使用“粘贴链接”。</string>
+</resources>

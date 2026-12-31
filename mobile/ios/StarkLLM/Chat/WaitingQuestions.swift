@@ -36,7 +36,7 @@ struct WaitingSection: View {
                             open(pc.open(ChatSummary(id: a.chatID, title: a.question), in: a.workspace))
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(verbatim: a.question).lineLimit(2).foregroundStyle(Color.primary)
+                                Text(verbatim: a.question).lines(2).foregroundStyle(Color.primary)
                                 (Text(a.state) + Text(verbatim: " · ") + Text("queue_open")).appFont(.footnote)
                             }
                             .multilineTextAlignment(.leading)

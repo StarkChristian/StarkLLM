@@ -18,15 +18,16 @@ const TOKEN_IDLE_DAYS = 180;
 const SESSION_RENEW_DAYS = 30;
 
 // prefix: the file names (pin-rollover.js keeps the next certificate under another one); make: create one when none
-// is there (else null). A certificate made here comes back with created: true.
-function loadCertificate({ dir, seal = null, unseal = null, log = () => {}, create = createSelfSigned, prefix = 'phone-link', make = true }) {
+// is there (else null). A certificate made here comes back with created: true. seal/unseal may return a promise (a Mac
+// reads its Keychain off the main thread, keychain-gate.js), so this returns a promise.
+async function loadCertificate({ dir, seal = null, unseal = null, log = () => {}, create = createSelfSigned, prefix = 'phone-link', make = true }) {
   const plainPath = path.join(dir, `${prefix}-key.pem`);
   const sealedPath = path.join(dir, `${prefix}-key.sealed`);
   const certPath = path.join(dir, `${prefix}-cert.pem`);
-  const sealKey = (keyPem) => {
+  const sealKey = async (keyPem) => {
     if (!seal) return false;
     try {
-      fs.writeFileSync(sealedPath, seal(keyPem), { mode: 0o600 });
+      fs.writeFileSync(sealedPath, await seal(keyPem), { mode: 0o600 });
       return true;
     } catch (e) {
       log(`phone link: the certificate's key is kept as a file (${e.message})`);
@@ -37,14 +38,14 @@ function loadCertificate({ dir, seal = null, unseal = null, log = () => {}, crea
   try { certPem = fs.readFileSync(certPath, 'utf8'); } catch { /* none yet */ }
   if (certPem && fs.existsSync(sealedPath) && unseal) {
     try {
-      return { keyPem: unseal(fs.readFileSync(sealedPath, 'utf8')), certPem, fingerprint: fingerprintOf(certPem) };
+      return { keyPem: await unseal(fs.readFileSync(sealedPath, 'utf8')), certPem, fingerprint: fingerprintOf(certPem) };
     } catch (e) {
       log(`phone link: the sealed key could not be opened (${e.message}); a new certificate is made, phones pair again`);
       certPem = null;
     }
   } else if (certPem && fs.existsSync(plainPath)) {
     const keyPem = fs.readFileSync(plainPath, 'utf8');
-    if (sealKey(keyPem)) {
+    if (await sealKey(keyPem)) {
       fs.rmSync(plainPath, { force: true });
       log("phone link: the certificate's key is now sealed by the key store of this computer");
     }
@@ -53,7 +54,7 @@ function loadCertificate({ dir, seal = null, unseal = null, log = () => {}, crea
   if (!make) return null;
   const made = create(); // without the computer's name: with TLS 1.2 a certificate is sent in the clear
   fs.mkdirSync(dir, { recursive: true });
-  if (sealKey(made.keyPem)) fs.rmSync(plainPath, { force: true });
+  if (await sealKey(made.keyPem)) fs.rmSync(plainPath, { force: true });
   else { fs.writeFileSync(plainPath, made.keyPem, { mode: 0o600 }); fs.rmSync(sealedPath, { force: true }); }
   fs.writeFileSync(certPath, made.certPem);
   log('phone link: certificate created');

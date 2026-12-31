@@ -40,7 +40,7 @@ internal class PhoneUploads(
 ) {
     private val jobs = mutableSetOf<Job>()
     /** what went out from a chat's attach sheet: for its next question */
-    val fresh = FreshUploads()
+    val fresh = FreshUploads { names -> state.update { it.copy(attached = names) } }
     private val one = Mutex()
 
     /**
@@ -61,7 +61,7 @@ internal class PhoneUploads(
                     state.update { it.copy(uploadPart = null) }
                     a.upload(ws.id, fileName, body) { part -> state.update { it.copy(uploadPart = part) } }
                 }
-                chat?.let { fresh.add(it, sent.id) }
+                chat?.let { fresh.add(it, sent.id, fileName) }
                 state.update { it.copy(info = Info(R.string.uploaded, ws.name)) }
                 // not one of the jobs: the next document can go out meanwhile, and Cancel is not about this one
                 if (a === api()) watch { sayWhenRead(a, ws.id, sent.id, sent.readable) }
