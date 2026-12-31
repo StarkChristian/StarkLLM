@@ -2,7 +2,8 @@
 // documents and text. This file creates it, keeps it wrapped, and hands it to the engine. The engine never stores it.
 //
 // Wrapping goes through a KeyStore, so the same code runs with the real Windows key store and with a fake in tests:
-//   { name, isAvailable(), wrap(Buffer) -> Buffer, unwrap(Buffer) -> Buffer }
+//   { name, isAvailable(), wrap(Buffer) -> promise of a Buffer, unwrap(Buffer) -> promise of a Buffer }
+// (a promise: on a Mac the Keychain is read on a worker thread, never on the main thread, keychain-gate.js)
 // The real one (createSafeStorageKeyStore) uses Electron's safeStorage, which on Windows is protected by DPAPI: only
 // the same Windows user on the same PC can unwrap. Wrapped copies of the key in this folder:
 //   data-key.wrapped          key store (DPAPI) wrapped: the normal way to start without typing anything
@@ -39,10 +40,10 @@ function createSafeStorageKeyStore(safeStorage) {
       if (typeof safeStorage.getSelectedStorageBackend === 'function' && safeStorage.getSelectedStorageBackend() === 'basic_text') return false;
       return true;
     },
-    wrap(buf) {
+    async wrap(buf) {
       return safeStorage.encryptString(buf.toString('base64'));
     },
-    unwrap(buf) {
+    async unwrap(buf) {
       return Buffer.from(safeStorage.decryptString(buf), 'base64');
     }
   };
@@ -53,12 +54,12 @@ function createMemoryKeyStore({ secret = crypto.randomBytes(32), available = tru
   return {
     name: 'memory (test)',
     isAvailable: () => available,
-    wrap(buf) {
+    async wrap(buf) {
       const iv = crypto.randomBytes(12);
       const c = crypto.createCipheriv('aes-256-gcm', secret, iv);
       return Buffer.concat([iv, c.update(buf), c.final(), c.getAuthTag()]);
     },
-    unwrap(buf) {
+    async unwrap(buf) {
       const d = crypto.createDecipheriv('aes-256-gcm', secret, buf.subarray(0, 12));
       d.setAuthTag(buf.subarray(buf.length - 16));
       return Buffer.concat([d.update(buf.subarray(12, buf.length - 16)), d.final()]);
@@ -200,7 +201,7 @@ class DataKeyManager {
   }
 
   // New key: wrapped in the key store, plus a recovery key. The recovery key is returned once and never stored.
-  create({ keepOld = false } = {}) {
+  async create({ keepOld = false } = {}) {
     this.requireKeyStore();
     if (this.status().hasKey) throw new DataKeyError('exists', 'There is already a key.');
     // The key file is gone but its recovery envelope is here: the data of this PC may still be locked with that key. A new
@@ -211,13 +212,13 @@ class DataKeyManager {
 
   // Use this key (new, or from a restored backup): wrap it, make a new recovery key. A key that was there is kept
   // as data-key.previous so an undone restore can still open the older data.
-  install(key) {
+  async install(key) {
     this.requireKeyStore();
     if (!Buffer.isBuffer(key) || key.length !== KEY_BYTES) throw new DataKeyError('bad-key', 'The key must be 32 bytes.');
-    const wrapped = this.keyStore.wrap(key);      // what can fail comes before anything is written
+    const wrapped = await this.keyStore.wrap(key); // what can fail comes before anything is written
     this.keep('data-key.recovery.json');
     // the same key again (a restore on the same PC) is not a previous key: no second copy of it is made
-    if (fs.existsSync(this.file('data-key.wrapped')) && !this.wraps('data-key.wrapped', key)) this.keepPrevious();
+    if (fs.existsSync(this.file('data-key.wrapped')) && !(await this.wraps('data-key.wrapped', key))) this.keepPrevious();
     // in passphrase mode the older key is only wrapped with the passphrase: keep that envelope (still locked) for an undone restore
     if (fs.existsSync(this.file('data-key.passphrase.json'))) fs.copyFileSync(this.file('data-key.passphrase.json'), this.file(this.freeName('data-key.previous-passphrase', '.json')));
     const recovery = crypto.randomBytes(KEY_BYTES);
@@ -242,10 +243,10 @@ class DataKeyManager {
   }
 
   // the file holds this key, opened with the key store (false when it cannot be opened)
-  wraps(name, key) {
+  async wraps(name, key) {
     let k = null;
     try {
-      k = this.keyStore.unwrap(fs.readFileSync(this.file(name)));
+      k = await this.keyStore.unwrap(fs.readFileSync(this.file(name)));
       return k.length === key.length && crypto.timingSafeEqual(k, key);
     } catch {
       return false;
@@ -256,15 +257,15 @@ class DataKeyManager {
 
   // With a passphrase nothing that opens without it stays here: a previous key is wrapped with the passphrase too (the
   // undone restore it is kept for then needs the passphrase), a copy of the current key is removed.
-  lockPrevious(passphrase, currentKey) {
-    for (const name of this.previousFiles()) this.lockOne(name, passphrase, currentKey);
+  async lockPrevious(passphrase, currentKey) {
+    for (const name of this.previousFiles()) await this.lockOne(name, passphrase, currentKey);
   }
 
-  lockOne(name, passphrase, currentKey) {
-    if (!this.wraps(name, currentKey)) {
+  async lockOne(name, passphrase, currentKey) {
+    if (!(await this.wraps(name, currentKey))) {
       let old;
       try {
-        old = this.keyStore.unwrap(fs.readFileSync(this.file(name)));
+        old = await this.keyStore.unwrap(fs.readFileSync(this.file(name)));
       } catch {
         return; // the key store does not open it now (another Windows account): nobody else here can either
       }
@@ -277,14 +278,14 @@ class DataKeyManager {
   }
 
   // The key, for handing to the engine. Throws DataKeyError('passphrase-needed') in passphrase mode.
-  load(passphrase) {
+  async load(passphrase) {
     if (fs.existsSync(this.file('data-key.passphrase.json'))) {
       if (passphrase == null) throw new DataKeyError('passphrase-needed', 'Enter your passphrase to unlock StarkLLM.');
       const env = this.readJson('data-key.passphrase.json');
       const key = env && open(passphraseKek(passphrase, env.kdf), env);
       if (!key) throw new DataKeyError('wrong-passphrase', 'The passphrase is not right.');
       // left by versions up to 2.7.0: locked as well, as soon as the passphrase is known
-      try { this.lockPrevious(passphrase, key); } catch { /* tried again next time */ }
+      try { await this.lockPrevious(passphrase, key); } catch { /* tried again next time */ }
       return key;
     }
     let wrapped;
@@ -294,7 +295,7 @@ class DataKeyManager {
       throw new DataKeyError('no-key', 'There is no key on this computer.');
     }
     try {
-      const key = this.keyStore.unwrap(wrapped);
+      const key = await this.keyStore.unwrap(wrapped);
       if (key.length !== KEY_BYTES) throw new Error('length');
       return key;
     } catch {
@@ -351,23 +352,23 @@ class DataKeyManager {
 
   // New PC or new Windows account: the recovery key opens the data key, which is then wrapped for this account. A key of
   // older data does not take the place of the one in use: 'older-data' (see adopt).
-  recover(recoveryText) {
+  async recover(recoveryText) {
     this.requireKeyStore();
     const found = this.find(recoveryText);
     if (found.source === 'older') throw new DataKeyError('older-data', 'This recovery key belongs to older data.');
-    this.write('data-key.wrapped', this.keyStore.wrap(found.key));
+    this.write('data-key.wrapped', await this.keyStore.wrap(found.key));
     this.remove('data-key.passphrase.json');
     return found.key;
   }
 
   // An older key becomes the key of this PC again (the data is locked with it, see protection:recover in main.js). What
   // was in use is kept: its recovery envelope under a name with the time, its key as a previous key (as install does).
-  adopt(found) {
+  async adopt(found) {
     this.requireKeyStore();
-    const wrapped = this.keyStore.wrap(found.key);
+    const wrapped = await this.keyStore.wrap(found.key);
     const env = fs.readFileSync(this.file(found.file));
     this.keep('data-key.recovery.json');
-    if (fs.existsSync(this.file('data-key.wrapped')) && !this.wraps('data-key.wrapped', found.key)) this.keepPrevious();
+    if (fs.existsSync(this.file('data-key.wrapped')) && !(await this.wraps('data-key.wrapped', found.key))) this.keepPrevious();
     if (fs.existsSync(this.file('data-key.passphrase.json'))) fs.copyFileSync(this.file('data-key.passphrase.json'), this.file(this.freeName('data-key.previous-passphrase', '.json')));
     this.write('data-key.recovery.json', env);
     this.write('data-key.wrapped', wrapped);
@@ -377,18 +378,18 @@ class DataKeyManager {
 
   // Optional: also ask for a passphrase at every start. The key store copy is removed, so someone using the open
   // Windows session still cannot start StarkLLM's protected data without the passphrase.
-  enablePassphrase(passphrase, currentKey) {
+  async enablePassphrase(passphrase, currentKey) {
     if (String(passphrase || '').length < MIN_PASSPHRASE) throw new DataKeyError('weak-passphrase', 'Use a passphrase of at least 12 characters.');
     const kdf = { name: 'scrypt', ...this.scrypt, salt: b64(crypto.randomBytes(16)) };
     this.write('data-key.passphrase.json', JSON.stringify(seal(passphraseKek(passphrase, kdf), currentKey, { kdf })));
     this.remove('data-key.wrapped');
-    this.lockPrevious(passphrase, currentKey);
+    await this.lockPrevious(passphrase, currentKey);
   }
 
-  disablePassphrase(passphrase) {
+  async disablePassphrase(passphrase) {
     this.requireKeyStore();
-    const key = this.load(passphrase);
-    this.write('data-key.wrapped', this.keyStore.wrap(key));
+    const key = await this.load(passphrase);
+    this.write('data-key.wrapped', await this.keyStore.wrap(key));
     this.remove('data-key.passphrase.json');
   }
 

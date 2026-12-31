@@ -27,7 +27,7 @@ function createUnlockFlow({ keys, unlockEngine, onUnlocked = async () => {}, sle
 
     async recover(recoveryKey) {
       try {
-        keys.recover(recoveryKey);
+        await keys.recover(recoveryKey);
       } catch (e) {
         if (e.code === 'bad-recovery-key' || e.code === 'wrong-recovery-key') {
           wrong += 1;
