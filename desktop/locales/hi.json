@@ -465,5 +465,6 @@
   "Then the models it needs, from {host}": "फिर इसके लिए ज़रूरी मॉडल, {host} से",
   "Download about {download}; about {disk} on this computer": "डाउनलोड लगभग {download}; इस कंप्यूटर पर लगभग {disk}",
   "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "इस दस्तावेज़ में कोई टेक्स्ट नहीं मिला। इसके पन्ने शायद स्कैन या तस्वीरें हैं: फ़ाइल को सीधे StarkLLM में जोड़ें, वह उन्हें पढ़ सकता है।",
-  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "यह पता इंटरनेट पर है, आपके घरेलू नेटवर्क में नहीं। प्रोग्राम वहाँ इससे जुड़ता है, केवल https के साथ।"
+  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "यह पता इंटरनेट पर है, आपके घरेलू नेटवर्क में नहीं। प्रोग्राम वहाँ इससे जुड़ता है, केवल https के साथ।",
+  "Removing traces of deleted documents and chats. This happens once after the update and can take a few minutes...": "हटाए गए दस्तावेज़ों और चैट के निशान मिटाए जा रहे हैं। यह अपडेट के बाद केवल एक बार होता है और इसमें कुछ मिनट लग सकते हैं..."
 }
