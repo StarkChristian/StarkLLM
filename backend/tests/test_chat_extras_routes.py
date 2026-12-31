@@ -4,7 +4,11 @@ import os
 
 os.environ.setdefault("SECRET_KEY", "tests-" + "0" * 58)
 
-from app.api import api_router, chat, chat_extras  # noqa: E402
+import inspect  # noqa: E402
+
+import app.api as api_package  # noqa: E402
+from app.api import chat, chat_extras  # noqa: E402
+from app.core.config import settings  # noqa: E402
 from chat_code import patch_chat  # noqa: E402
 
 MOVED = [
@@ -14,12 +18,18 @@ MOVED = [
 
 
 def test_every_moved_route_is_served_once_and_in_the_old_order():
-    served = [(route.path, method) for route in api_router.routes for method in sorted(getattr(route, "methods", None) or [])]
-    for path_method in MOVED:
-        assert served.count(path_method) == 1, path_method
-    places = [served.index(path_method) for path_method in MOVED]
+    from app.main import app
+    of_extras = [(r.path, m) for r in chat_extras.router.routes for m in sorted(r.methods)]
+    paths = app.openapi()["paths"]
+    for path, method in MOVED:
+        assert of_extras.count((path.removeprefix("/chat"), method)) == 1, (path, method)
+        assert method.lower() in paths.get(settings.API_V1_STR + path, {}), (path, method)
+    places = [of_extras.index((path.removeprefix("/chat"), method)) for path, method in MOVED]
     assert places == sorted(places)
-    assert served.index(("/chat/", "POST")) > places[-1], "the answer route comes after them, as before"
+    # how FastAPI keeps included routers differs between versions: read the order from api/__init__.py
+    included = [line.split("include_router(")[1].split(",")[0]
+                for line in inspect.getsource(api_package).splitlines() if "include_router(" in line]
+    assert included[included.index("chat.router") - 1] == "chat_extras.router", "the answer route comes after them"
 
 
 def test_no_route_is_in_both_routers():
