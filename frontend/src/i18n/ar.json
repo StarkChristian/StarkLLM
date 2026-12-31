@@ -3551,7 +3551,7 @@
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "لا يزال StarkLLM يكتب إجابة في محادثة أخرى. قد يضطر سؤالك إلى الانتظار حتى تنتهي.",
   "Stop that answer": "إيقاف تلك الإجابة",
   "a deleted document": "مستند محذوف",
-  "Keep this computer awake while phones may connect from away": "إبقاء هذا الحاسوب مستيقظًا ما دامت الهواتف تستطيع الاتصال من خارج المنزل",
-  "Only on mains power, and only while a phone is allowed away from home. The screen can still turn off. When this is off, the computer sleeps as usual and a phone away from home cannot reach it then.": "فقط عند التوصيل بالكهرباء، وفقط ما دام هناك هاتف مسموح له خارج المنزل. قد تنطفئ الشاشة مع ذلك. عند إيقاف هذا الخيار ينام الحاسوب كالمعتاد، ولا يستطيع الهاتف خارج المنزل الوصول إليه حينها.",
-  "On battery: the computer may sleep as usual.": "على البطارية: قد ينام الحاسوب كالمعتاد."
+  "Keep this computer awake while phones may connect from away": "إبقاء هذا الكمبيوتر مستيقظًا ما دامت الهواتف تستطيع الاتصال من خارج المنزل",
+  "Only on mains power, and only while a phone is allowed away from home. The screen can still turn off. When this is off, the computer sleeps as usual and a phone away from home cannot reach it then.": "فقط عند التوصيل بالكهرباء، وفقط ما دام هناك هاتف مسموح له خارج المنزل. قد تنطفئ الشاشة مع ذلك. عند إيقاف هذا الخيار ينام الكمبيوتر كالمعتاد، ولا يستطيع الهاتف خارج المنزل الوصول إليه حينها.",
+  "On battery: the computer may sleep as usual.": "على البطارية: قد ينام الكمبيوتر كالمعتاد."
 }
