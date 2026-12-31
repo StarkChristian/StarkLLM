@@ -52,7 +52,7 @@ Pemberitahuan ini tidak dapat dinonaktifkan.
 
 - Suara Anda dituliskan di komputer ini dan tidak disimpan. Model pengenalan suara dan suara komputernya berjalan di komputer ini.
 - Kata-kata yang Anda ucapkan menjadi teks di chat, seperti pesan yang diketik. Kata-kata itu dikirim ke tempat yang sama seperti pesan yang diketik: ke model yang Anda pilih, dan, jika Anda memilih penyedia cloud di Pengaturan, ke layanan itu. Sebuah pemberitahuan menyebutkan yang mana. Saat **Pencarian web** aktif, pertanyaan dikirim ke layanan pencarian; dengan tugas web atau alat yang terhubung, pertanyaan juga bisa sampai ke situs web dan alatnya. Panel menyebutkan setiap tempat ini.
-- Jika model pengenalan suara membuat banyak kesalahan dalam bahasa Anda, panel menyatakannya; [mendikte](help:chat#dictation) menjelaskan cara mendapatkan model yang lebih baik. Jika belum ada suara untuk bahasa Anda, jawaban hanya ditulis.
+- Jika model pengenalan suara membuat banyak kesalahan dalam bahasa Anda, panel menyatakannya sebelum Anda berbicara pertama kali dan menawarkan model yang lebih baik: tekan **Unduh**. Model hanya diunduh jika Anda setuju, dan panel menunjukkan sejauh mana unduhannya. [Mendikte](help:chat#dictation) menjelaskan lebih lanjut. Jika belum ada suara untuk bahasa Anda, jawaban hanya ditulis.
 - Model pengenalan suara dan suara komputer hanya diunduh jika Anda setuju, dan setiap file diperiksa sebelum dipakai.
 
 ## Cara jawaban dibacakan {#reading}
@@ -74,6 +74,7 @@ StarkLLM memakai suaranya sendiri untuk bahasa jawaban jika suara itu ada di kom
 - Panel mengatakan StarkLLM tidak boleh memakai mikrofon: izinkan mikrofon untuk StarkLLM di pengaturan Windows (Privasi > Mikrofon) atau Mac (Privasi & Keamanan > Mikrofon).
 - Mikrofon tidak ditemukan: sambungkan mikrofon, lalu coba lagi.
 - Tidak ada yang terdengar: bicaralah sedikit lebih dekat ke mikrofon.
+- Mikrofon tidak dapat dimulai: mungkin sedang dipakai program lain. Tutup program itu, lalu coba lagi. Jika Anda melepas tombol terlalu cepat, panel memberitahukannya: tahan tombol selama Anda berbicara.
 - Model ucapan belum ada di komputer ini: model itu diunduh sekali, saat pertama kali Anda berbicara ketika StarkLLM boleh online.
 - Jawaban masih ditulis: tunggu sampai selesai, lalu tanyakan lagi.
 - Tidak ada jawaban: silakan coba lagi.

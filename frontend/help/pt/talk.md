@@ -52,7 +52,7 @@ Esses avisos não podem ser desativados.
 
 - Sua voz é escrita neste computador e não é guardada. O modelo de fala e a voz funcionam neste computador.
 - As palavras que você disse viram texto no chat, como uma mensagem digitada. Elas vão para onde iria uma mensagem digitada: para o modelo que você escolheu e, se você escolheu um provedor na nuvem nas Configurações, para esse serviço. Um aviso diz qual. Com a **Pesquisa na web** ligada, a pergunta vai para o serviço de pesquisa; com uma tarefa na web ou ferramentas conectadas, ela também pode chegar aos sites e às ferramentas deles. O painel nomeia cada um desses lugares.
-- Se o modelo de fala comete muitos erros no seu idioma, o painel avisa; em [Ditar](help:chat#dictation) você vê como obter um melhor. Se ainda não há voz para o seu idioma, a resposta só é escrita.
+- Se o modelo de fala comete muitos erros no seu idioma, o painel avisa antes de você falar pela primeira vez e oferece um modelo melhor: clique em **Baixar**. Ele só é baixado se você concordar, e o painel mostra o andamento. Em [Ditar](help:chat#dictation) você encontra mais detalhes. Se ainda não há voz para o seu idioma, a resposta só é escrita.
 - O modelo de fala e a voz só são baixados se você concordar, e cada arquivo é verificado antes de ser usado.
 
 ## Como a resposta é lida {#reading}
@@ -74,6 +74,7 @@ O StarkLLM usa a própria voz para o idioma da resposta quando essa voz está ne
 - O painel diz que o StarkLLM não tem permissão para usar o microfone: permita o microfone para o StarkLLM nas configurações do Windows (Privacidade > Microfone) ou nos Ajustes do Sistema do Mac (Privacidade e Segurança > Microfone).
 - Nenhum microfone foi encontrado: conecte um microfone e tente de novo.
 - Nada foi ouvido: fale um pouco mais perto do microfone.
+- Não foi possível iniciar o microfone: talvez outro programa o esteja usando. Feche esse programa e tente de novo. Se você soltar o botão cedo demais, o painel avisa: mantenha o botão pressionado enquanto fala.
 - O modelo de fala ainda não está neste computador: ele é baixado uma vez, na primeira vez que você fala enquanto o StarkLLM pode ficar on-line.
 - Uma resposta ainda está sendo escrita: espere até ela terminar e pergunte de novo.
 - Nenhuma resposta chegou: tente de novo.

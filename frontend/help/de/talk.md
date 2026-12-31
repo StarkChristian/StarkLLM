@@ -52,7 +52,7 @@ Diese Hinweise lassen sich nicht ausschalten.
 
 - Ihre Stimme wird auf diesem Computer aufgeschrieben und nicht aufbewahrt. Das Sprachmodell und die Stimme laufen auf diesem Computer.
 - Die Worte, die Sie gesagt haben, stehen als Text im Chat, wie eine getippte Nachricht. Sie gehen dorthin, wohin eine getippte Nachricht ginge: zum gewählten Modell und, wenn Sie in den Einstellungen einen Cloud-Anbieter gewählt haben, zu diesem Dienst. Ein Hinweis sagt, zu welchem. Ist die **Websuche** an, geht die Frage an den Suchdienst; bei einer Web-Aufgabe oder verbundenen Werkzeugen kann sie auch deren Websites und Werkzeuge erreichen. Das Feld nennt jeden dieser Orte.
-- Wenn das Sprachmodell in Ihrer Sprache viele Fehler macht, sagt das Feld es; beim [Diktieren](help:chat#dictation) steht, wie Sie ein besseres bekommen. Gibt es für Ihre Sprache noch keine Stimme, wird die Antwort nur geschrieben.
+- Wenn das Sprachmodell in Ihrer Sprache viele Fehler macht, sagt das Feld es, bevor Sie zum ersten Mal sprechen, und bietet ein besseres an: Drücken Sie **Herunterladen**. Es wird nur geladen, wenn Sie zustimmen, und das Feld zeigt, wie weit es ist. Beim [Diktieren](help:chat#dictation) steht mehr dazu. Gibt es für Ihre Sprache noch keine Stimme, wird die Antwort nur geschrieben.
 - Das Sprachmodell und die Stimme werden nur heruntergeladen, wenn Sie zustimmen, und jede Datei wird vor der Verwendung geprüft.
 
 ## So wird die Antwort vorgelesen {#reading}
@@ -74,6 +74,7 @@ StarkLLM nutzt seine eigene Stimme für die Sprache der Antwort, wenn sie auf di
 - Der Bereich sagt, dass StarkLLM das Mikrofon nicht verwenden darf: Erlauben Sie das Mikrofon für StarkLLM in den Windows-Einstellungen (Datenschutz > Mikrofon) oder in den Systemeinstellungen des Macs (Datenschutz & Sicherheit > Mikrofon).
 - Es wurde kein Mikrofon gefunden: Schließen Sie ein Mikrofon an und versuchen Sie es noch einmal.
 - Es war nichts zu hören: Sprechen Sie etwas näher am Mikrofon.
+- Das Mikrofon konnte nicht gestartet werden: Vielleicht verwendet es gerade ein anderes Programm. Schließen Sie dieses Programm und versuchen Sie es dann noch einmal. Lassen Sie die Taste zu früh los, sagt das Feld es: Halten Sie die Taste gedrückt, solange Sie sprechen.
 - Das Sprachmodell ist noch nicht auf diesem Computer: Es wird einmal geladen, wenn Sie zum ersten Mal sprechen, während StarkLLM online gehen darf.
 - Eine Antwort wird noch geschrieben: Warten Sie, bis sie fertig ist, und fragen Sie dann noch einmal.
 - Es kam keine Antwort: Bitte versuchen Sie es noch einmal.

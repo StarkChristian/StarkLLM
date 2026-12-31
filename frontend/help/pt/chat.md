@@ -42,7 +42,7 @@ Na primeira vez, o StarkLLM baixa um modelo de fala uma única vez (cerca de 150
 - Antes do seu primeiro ditado, o StarkLLM pergunta uma vez quais idiomas você fala. Os idiomas do aplicativo, deste computador com seus teclados e dos seus chats recentes já vêm marcados; basta um clique. É possível mudar isso em **Configurações** > **Aparência e idioma** > **Idiomas**, em **Idiomas que falo**. Com vários idiomas, botões após cada ditado oferecem a mesma gravação nos outros.
 - Os nomes do seu espaço de trabalho aberto e dos documentos dele ajudam a escrever nomes corretamente. Eles ficam neste computador.
 - Em um computador rápido o bastante, o StarkLLM pode oferecer um modelo de fala maior, que comete menos erros. Ele só é baixado se você disser sim; o tamanho é mostrado. Também é possível escolher o modelo nas mesmas configurações.
-- Persa e árabe: o modelo de fala padrão comete muitos erros nesses idiomas. O StarkLLM avisa isso antes do seu primeiro ditado e oferece um melhor. Em um computador potente, é o modelo grande: ele comete menos erros, mas a transcrição demora mais. Com o modelo médio, o persa ainda tem muitos erros.
+- Persa, árabe e híndi: o modelo de fala padrão comete muitos erros nesses idiomas. O StarkLLM avisa isso antes do seu primeiro ditado e oferece um melhor. Em um computador potente, é o modelo grande: ele comete menos erros, mas a transcrição demora mais. Com o modelo médio, o persa ainda tem muitos erros.
 
 ## Encontrar algo em um chat {#find}
 

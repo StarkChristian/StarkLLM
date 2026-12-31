@@ -52,7 +52,7 @@ Estos avisos no se pueden desactivar.
 
 - Su voz se escribe en este ordenador y no se guarda. El modelo de voz y la voz funcionan en este ordenador.
 - Las palabras que ha dicho quedan como texto en la conversación, igual que un mensaje escrito. Van adonde iría un mensaje escrito: al modelo que eligió y, si en los Ajustes eligió un proveedor en la nube, a ese servicio. Un aviso indica cuál. Si **Búsqueda web** está activada, la pregunta va al servicio de búsqueda; con una tarea web o herramientas conectadas puede llegar también a sus sitios web y herramientas. El panel nombra cada uno de estos lugares.
-- Si el modelo de voz comete muchos errores en su idioma, el panel lo indica; en [Dictar](help:chat#dictation) se explica cómo conseguir uno mejor. Si todavía no hay una voz para su idioma, la respuesta solo se escribe.
+- Si el modelo de voz comete muchos errores en su idioma, el panel lo indica antes de que hable por primera vez y ofrece un modelo mejor: pulse **Descargar**. Solo se descarga si usted lo acepta, y el panel muestra cómo avanza la descarga. En [Dictar](help:chat#dictation) encontrará más información. Si todavía no hay una voz para su idioma, la respuesta solo se escribe.
 - El modelo de voz y la voz solo se descargan si usted lo acepta, y cada archivo se comprueba antes de usarse.
 
 ## Cómo se lee la respuesta {#reading}
@@ -74,6 +74,7 @@ StarkLLM usa su propia voz para el idioma de la respuesta cuando esa voz está e
 - El panel dice que StarkLLM no tiene permiso para usar el micrófono: permita el micrófono para StarkLLM en la configuración de Windows (Privacidad > Micrófono) o en los Ajustes del Sistema del Mac (Privacidad y seguridad > Micrófono).
 - No se encontró ningún micrófono: conecte un micrófono y vuelva a intentarlo.
 - No se oyó nada: hable un poco más cerca del micrófono.
+- No se pudo iniciar el micrófono: puede que otro programa lo esté usando. Cierre ese programa y vuelva a intentarlo. Si suelta el botón demasiado pronto, el panel se lo indica: mantenga pulsado el botón mientras habla.
 - El modelo de voz todavía no está en este ordenador: se descarga una vez, la primera vez que habla mientras StarkLLM puede conectarse a internet.
 - Todavía se está escribiendo una respuesta: espere a que termine y vuelva a preguntar.
 - No llegó ninguna respuesta: vuelva a intentarlo.

@@ -52,7 +52,7 @@ Bu bildirimler kapatılamaz.
 
 - Sesiniz bu bilgisayarda yazıya dökülür ve saklanmaz. Konuşma modeli ve ses bu bilgisayarda çalışır.
 - Söylediğiniz sözler sohbette, yazılmış bir mesaj gibi metin olarak durur. Yazılmış bir mesajın gideceği yere giderler: seçtiğiniz modele ve Ayarlar'da bir bulut sağlayıcısı seçtiyseniz o hizmete. Bir bildirim hangisi olduğunu söyler. **Web Araması** açıksa soru arama hizmetine gider; bir web görevi veya bağlı araçlar varsa sorunuz onların web sitelerine ve araçlarına da ulaşabilir. Panel bu yerlerin her birini adıyla söyler.
-- Konuşma modeli sizin dilinizde çok hata yapıyorsa panel bunu söyler; daha iyisini nasıl alacağınız [Dikte etme](help:chat#dictation) bölümünde yazar. Dilinizde henüz bir ses yoksa yanıt yalnızca yazılır.
+- Konuşma modeli sizin dilinizde çok hata yapıyorsa panel bunu ilk kez konuşmanızdan önce söyler ve daha iyi bir model önerir: **İndir**'e basın. Model yalnızca siz kabul ederseniz indirilir ve panel ne kadarının indiğini gösterir. Daha fazlası [Dikte etme](help:chat#dictation) bölümünde yazar. Dilinizde henüz bir ses yoksa yanıt yalnızca yazılır.
 - Konuşma modeli ve ses yalnızca siz kabul ettiğinizde indirilir ve her dosya kullanılmadan önce denetlenir.
 
 ## Yanıt nasıl okunur {#reading}
@@ -74,6 +74,7 @@ StarkLLM, yanıtın dili için kendi sesi bu bilgisayarda varsa onu, yoksa bilgi
 - Panel, StarkLLM'in mikrofonu kullanamadığını söylüyor: Windows ayarlarında (Gizlilik > Mikrofon) ya da Mac'in Sistem Ayarları'nda (Gizlilik ve Güvenlik > Mikrofon) StarkLLM'in mikrofonu kullanmasına izin verin.
 - Mikrofon bulunamadı: bir mikrofon takın ve yeniden deneyin.
 - Hiçbir şey duyulmadı: mikrofona biraz daha yakın konuşun.
+- Mikrofon başlatılamadı: başka bir program kullanıyor olabilir. O programı kapatın, sonra yeniden deneyin. Düğmeyi çok erken bırakırsanız panel bunu söyler: konuşurken düğmeyi basılı tutun.
 - Konuşma modeli henüz bu bilgisayarda değil: StarkLLM'in internete çıkmasına izin verildiği bir sırada ilk kez konuştuğunuzda bir kez indirilir.
 - Bir yanıt hâlâ yazılıyor: bitmesini bekleyin, sonra yeniden sorun.
 - Yanıt gelmedi: lütfen yeniden deneyin.

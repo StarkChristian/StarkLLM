@@ -52,7 +52,7 @@ Ces avis ne peuvent pas être désactivés.
 
 - Votre voix est transcrite sur cet ordinateur et n'est pas conservée. Le modèle vocal et la voix fonctionnent sur cet ordinateur.
 - Les mots que vous avez dits sont du texte dans la conversation, comme un message tapé. Ils vont là où irait un message tapé : au modèle que vous avez choisi et, si vous avez choisi un fournisseur cloud dans les Paramètres, à ce service. Un avis indique lequel. Quand la **Recherche web** est activée, la question va au service de recherche ; avec une tâche web ou des outils connectés, elle peut aussi atteindre leurs sites et leurs outils. Le panneau nomme chacun de ces endroits.
-- Si le modèle vocal fait beaucoup d'erreurs dans votre langue, le panneau le dit ; la section [Dicter](help:chat#dictation) explique comment en obtenir un meilleur. S'il n'y a pas encore de voix pour votre langue, la réponse est seulement écrite.
+- Si le modèle vocal fait beaucoup d'erreurs dans votre langue, le panneau le dit avant que vous parliez pour la première fois et propose un meilleur modèle : appuyez sur **Télécharger**. Il n'est téléchargé que si vous êtes d'accord, et le panneau montre où en est le téléchargement. La section [Dicter](help:chat#dictation) en dit plus. S'il n'y a pas encore de voix pour votre langue, la réponse est seulement écrite.
 - Le modèle de reconnaissance vocale et la voix ne sont téléchargés que si vous êtes d’accord, et chaque fichier est vérifié avant d’être utilisé.
 
 ## Comment la réponse est lue {#reading}
@@ -74,6 +74,7 @@ StarkLLM utilise sa propre voix pour la langue de la réponse quand elle se trou
 - Le panneau dit que StarkLLM n’a pas le droit d’utiliser le microphone : autorisez le microphone pour StarkLLM dans les paramètres de Windows (Confidentialité > Microphone) ou dans les Réglages Système du Mac (Confidentialité et sécurité > Microphone).
 - Aucun microphone n’a été trouvé : branchez un microphone, puis réessayez.
 - Rien n’a été entendu : parlez un peu plus près du microphone.
+- Le micro n'a pas pu démarrer : un autre programme l'utilise peut-être. Fermez ce programme, puis réessayez. Si vous relâchez le bouton trop tôt, le panneau le signale : maintenez le bouton enfoncé pendant que vous parlez.
 - Le modèle vocal n’est pas encore sur cet ordinateur : il est téléchargé une fois, la première fois que vous parlez alors que StarkLLM peut aller en ligne.
 - Une réponse est encore en cours d’écriture : attendez qu’elle soit terminée, puis posez de nouveau votre question.
 - Aucune réponse n’est venue : veuillez réessayer.
