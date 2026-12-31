@@ -26083,6 +26083,95 @@
         }
       }
     },
+    "scan_help_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏لا تتم القراءة؟ اعرض الرمز كاملًا على الشاشة وأمسك هذا الجهاز على بُعد 30 سم تقريبًا. قد يساعد تعتيم شاشة الكمبيوتر. أو الصق الرابط في الأسفل."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klappt es nicht? Zeigen Sie den ganzen Code auf dem Bildschirm und halten Sie dieses Gerät etwa 30 cm entfernt. Ein dunklerer Computerbildschirm kann helfen. Oder fügen Sie unten den Link ein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not read yet? Show the whole code on the screen and hold this device about 30 cm away. A darker computer screen can help. Or paste the link below."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "¿No se lee? Muestre el código entero en la pantalla y sostenga este dispositivo a unos 30 cm. Bajar el brillo de la pantalla del ordenador puede ayudar. O pegue el enlace abajo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏خوانده نمی‌شود؟ کد را کامل روی صفحه نشان دهید و این دستگاه را حدود ۳۰ سانتی‌متر دورتر نگه دارید. تیره‌تر کردن صفحهٔ رایانه شاید کمک کند. یا پیوند را پایین جای‌گذاری کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le code n'est pas lu ? Affichez le code en entier à l'écran et tenez cet appareil à environ 30 cm. Baisser la luminosité de l'écran de l'ordinateur peut aider. Ou collez le lien ci-dessous."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "पढ़ नहीं पा रहा? पूरा कोड स्क्रीन पर दिखाएँ और इस डिवाइस को लगभग 30 सेमी दूर रखें। कंप्यूटर की स्क्रीन की चमक कम करने से मदद मिल सकती है। या नीचे लिंक पेस्ट करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Belum terbaca? Tampilkan seluruh kode di layar dan pegang perangkat ini sekitar 30 cm dari layar. Layar komputer yang lebih gelap bisa membantu. Atau tempel tautan di bawah."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Non viene letto? Mostri il codice intero sullo schermo e tenga questo dispositivo a circa 30 cm. Può aiutare abbassare la luminosità dello schermo del computer. Oppure incolli il link qui sotto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "読み取れませんか？コード全体を画面に表示し、このデバイスを約 30 cm 離してください。パソコンの画面を暗くすると読み取れることがあります。または、下にリンクを貼り付けてください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Não lê o código? Mostre o código inteiro na tela e segure este dispositivo a cerca de 30 cm. Escurecer a tela do computador pode ajudar. Ou cole o link abaixo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Код не считывается? Покажите его на экране целиком и держите это устройство примерно в 30 см. Может помочь более тёмный экран компьютера. Или вставьте ссылку ниже."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Okunmuyor mu? Kodun tamamını ekranda gösterin ve bu cihazı yaklaşık 30 cm uzakta tutun. Bilgisayar ekranını karartmak yardımcı olabilir. Ya da aşağıya bağlantıyı yapıştırın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "无法读取？请在屏幕上显示完整的二维码，并让这台设备距离屏幕约 30 厘米。调暗电脑屏幕可能会有帮助。也可以在下方粘贴链接。"
+          }
+        }
+      }
+    },
     "scan_hint": {
       "extractionState": "manual",
       "localizations": {
