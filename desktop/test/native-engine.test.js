@@ -633,3 +633,19 @@ test('native-start: at most two starts, and none again for a blocked file or ano
   assert.strictEqual((await startWithRetry(f.opts)).exited, 3);
   assert.strictEqual(f.calls.starts, 1);
 });
+
+test('engine-native.log keeps this start and the two before it, so what the engine wrote is gone after a few starts', () => {
+  const { keepLastRuns, START_MARKER: M } = require('../native-engine');
+  const dir = tmp();
+  const file = path.join(dir, 'engine-native.log');
+  assert.strictEqual(keepLastRuns(file), 0, 'no log yet');
+  fs.writeFileSync(file, `before markers\n${M}1\nletter-one.pdf\n${M}2\ntwo\nnot at a line start ${M}x\n${M}3\nthree\n${M}4\nfour\n`);
+  assert.strictEqual(keepLastRuns(file), 2);
+  assert.strictEqual(fs.readFileSync(file, 'utf8'), `${M}3\nthree\n${M}4\nfour\n`);
+  assert.strictEqual(keepLastRuns(file), 2, 'two earlier runs: nothing to remove');
+  const spawnImpl = () => ({ on() {}, exitCode: 0 });
+  for (let i = 0; i < 4; i++) startNative('/pkg', { port: 1, userDir: dir, env: {}, logFile: file, spawnImpl, platform: 'linux' });
+  const runs = fs.readFileSync(file, 'utf8').split('\n').filter((l) => l.startsWith(M));
+  assert.strictEqual(runs.length, 3, 'three runs after any number of starts');
+});
+
