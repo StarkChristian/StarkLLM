@@ -3550,5 +3550,6 @@
   "Talk settings": "Impostazioni della conversazione vocale",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM sta ancora scrivendo una risposta in un’altra chat. La sua domanda potrebbe dover attendere che finisca.",
   "Stop that answer": "Ferma quella risposta",
-  "a deleted document": "un documento eliminato"
+  "a deleted document": "un documento eliminato",
+  "Open the Windows network settings": "Apri le impostazioni di rete di Windows"
 }

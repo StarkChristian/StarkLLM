@@ -3550,5 +3550,6 @@
   "Talk settings": "Настройки голосового разговора",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM ещё пишет ответ в другом чате. Возможно, ваш вопрос подождёт, пока он не будет готов.",
   "Stop that answer": "Остановить тот ответ",
-  "a deleted document": "удалённый документ"
+  "a deleted document": "удалённый документ",
+  "Open the Windows network settings": "Открыть сетевые параметры Windows"
 }
