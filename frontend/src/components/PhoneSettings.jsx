@@ -4,6 +4,7 @@ import styles from './Settings.module.css';
 import { SettingRow, Switch, Experts, nameOf } from './SettingsParts';
 import { t, locale } from '../i18n';
 import { copyPairLink, minutesLeft } from '../utils/pairLink';
+import { qrLayout } from '../utils/qrLayout';
 import PhonePairRequest from './PhonePairRequest';
 
 // Settings > Phone: the StarkLLM app for Android on the home network (desktop/phonelink.js, docs/android-companion.md).
@@ -42,10 +43,11 @@ const LEVEL_HINTS = {
   manage: t('Also starts a backup now and can switch StarkLLM fully offline. The phone asks for your fingerprint first.'),
 };
 
-// The QR code as squares (the desktop app makes it; no library and no network here). Dark on white with a quiet zone,
-// also in the dark theme, so every phone camera reads it.
+// The QR code as squares (the desktop app makes it; no library and no network here). Dark on white with a quiet zone
+// and a white surround, also in the dark theme, at whole pixels per square (utils/qrLayout.js), so phone cameras read it.
 function QrSquares({ matrix }) {
   const n = matrix.length;
+  const { side, quiet, px, surround } = qrLayout(n);
   const runs = [];
   matrix.forEach((row, y) => {
     let x = 0;
@@ -53,15 +55,17 @@ function QrSquares({ matrix }) {
       if (!row[x]) { x += 1; continue; }
       let end = x;
       while (end < n && row[end]) end += 1;
-      runs.push(<rect key={`${y}-${x}`} x={x + 4} y={y + 4} width={end - x} height={1} />);
+      runs.push(<rect key={`${y}-${x}`} x={x + quiet} y={y + quiet} width={end - x} height={1} />);
       x = end;
     }
   });
   return (
-    <svg viewBox={`0 0 ${n + 8} ${n + 8}`} width={320} height={320} shapeRendering="crispEdges" role="img" aria-label={t('QR code for pairing a phone')}
-         style={{ background: '#fff', borderRadius: 8, alignSelf: 'center' }}>
-      <g fill="#000">{runs}</g>
-    </svg>
+    <div style={{ background: '#fff', padding: surround, borderRadius: 12, alignSelf: 'center', maxWidth: '100%', boxSizing: 'border-box', lineHeight: 0 }}>
+      <svg viewBox={`0 0 ${side} ${side}`} width={px} height={px} shapeRendering="crispEdges" role="img" aria-label={t('QR code for pairing a phone')}
+           style={{ background: '#fff', display: 'block', maxWidth: '100%', height: 'auto' }}>
+        <g fill="#000">{runs}</g>
+      </svg>
+    </div>
   );
 }
 

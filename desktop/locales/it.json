@@ -465,5 +465,6 @@
   "Then the models it needs, from {host}": "Poi i modelli di cui ha bisogno, da {host}",
   "Download about {download}; about {disk} on this computer": "Download di circa {download}; circa {disk} su questo computer",
   "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "In questo documento non è stato trovato testo. Le sue pagine forse sono scansioni o immagini: aggiunga il file direttamente a StarkLLM, che può leggerle.",
-  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "Questo indirizzo è su internet, non nella Sua rete domestica. Il programma vi si collega lì, solo con https."
+  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "Questo indirizzo è su internet, non nella Sua rete domestica. Il programma vi si collega lì, solo con https.",
+  "Removing traces of deleted documents and chats. This happens once after the update and can take a few minutes...": "Rimozione delle tracce di documenti e chat eliminati. Avviene una sola volta dopo l'aggiornamento e può richiedere alcuni minuti..."
 }

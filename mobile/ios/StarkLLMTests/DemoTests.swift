@@ -1,5 +1,6 @@
 import Foundation
 import StarkCore
+import StarkLink
 import Testing
 @testable import StarkLLM
 
@@ -15,5 +16,14 @@ struct DemoTests {
     @Test func amountsAreWrittenAsTheLanguageDoes() {
         #expect(DemoChatService.euros(35, locale: Locale(identifier: "de")) == "35,00\u{A0}\u{20AC}")
         #expect(DemoChatService.euros(52.40, locale: Locale(identifier: "en")) == "\u{20AC}52.40")
+    }
+
+    /// real pairings on this device are not listed in the demo, and are there again after it
+    @Test func theDemoListsOnlyItsOwnPC() {
+        let real = ["a", "b"].map { PairedPC(pcName: "PC \($0)", addresses: ["192.0.2.1"], port: 1, fingerprint: $0, deviceID: $0) }
+        let demo = DemoChatService.pc
+        #expect(DemoChatService.listed(demo, stored: real, demo: true).map(\.id) == [demo.id])
+        #expect(DemoChatService.listed(demo, stored: [], demo: true).map(\.id) == [demo.id])
+        #expect(DemoChatService.listed(real[0], stored: real, demo: false).map(\.id) == real.map(\.id))
     }
 }

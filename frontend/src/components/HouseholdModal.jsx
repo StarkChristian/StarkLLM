@@ -186,7 +186,7 @@ export default function HouseholdModal({ isOpen, onClose, token, onChanged }) {
                 {activity[ws.id].map((a) => (
                   <li key={a.id} style={{ ...row, alignItems: 'baseline' }}>
                     <span style={{ ...muted, minWidth: '7.5em' }}>{a.at ? new Date(`${a.at}Z`).toLocaleString(UI_LOCALE, { dateStyle: 'short', timeStyle: 'short' }) : ''}</span>
-                    <span>{(ACTION_TEXT[a.action] || (() => a.action))({ ...a, actor: a.actor || t('A former member'), target: a.target || t('a former member'), document: a.document || t('a document') })}</span>
+                    <span>{(ACTION_TEXT[a.action] || (() => a.action))({ ...a, actor: a.actor || t('A former member'), target: a.target || t('a former member'), document: a.document || (a.document_id == null ? t('a deleted document') : t('a document')) })}</span>
                   </li>
                 ))}
               </ul>

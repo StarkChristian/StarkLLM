@@ -20,6 +20,8 @@ struct QueuedQuestion: Codable, Equatable, Identifiable, Sendable {
     var useKnowledgeBase = false
     /// Optional: a question that an earlier version stored has none
     var useWebSearch: Bool?
+    /// the documents attached in its chat before it was asked. Optional for the same reason.
+    var freshDocumentIDs: [Int]?
     var language: String?
     var askedAt = Date()
     /// the PC refused it (the workspace is gone, the phone may no longer ask), or it is not known whether the PC got it:
