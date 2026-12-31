@@ -199,6 +199,16 @@ struct ReportTests {
             func rows(_ view: UIView) -> Int { (view as? UICollectionView)?.visibleCells.count ?? view.subviews.map(rows).max() ?? 0 }
             for _ in 0..<20 where rows(window) == 0 { try await Task.sleep(for: .milliseconds(100)) }
             #expect(rows(window) > 0, "\(done == nil ? "choose" : "done")")
+            // the title stands in the page, where it wraps: in the bar two buttons left it no room on a small iPhone
+            func bar(_ view: UIView) -> UINavigationBar? { view as? UINavigationBar ?? view.subviews.lazy.compactMap(bar).first }
+            func titles(_ object: NSObject) -> [NSObject] {
+                let below = (object as? UIView)?.subviews ?? []
+                let parts = (object.accessibilityElements ?? []).compactMap { $0 as? NSObject }
+                let own = object.accessibilityLabel == String(localized: "report_title") && object.accessibilityTraits.contains(.header) ? [object] : []
+                return own + (below + parts).flatMap(titles)
+            }
+            let low = try #require(bar(window)).accessibilityFrame.maxY
+            #expect(titles(window).contains { $0.accessibilityFrame.minY >= low }, "the title in the page")
         }
     }
 }
