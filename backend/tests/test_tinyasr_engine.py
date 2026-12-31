@@ -345,3 +345,21 @@ def test_tinyasr_and_its_training_data_are_credited_wherever_a_pack_is_used(monk
     audio, parts = _room_then_speech(db=30)
     got = _listen(audio, parts, ["de"])
     assert got["engine"] == "tinyasr" and got["credits"] == speech_packs.CREDITS
+
+
+def test_the_engine_packages_build_the_library_at_the_pinned_commit():
+    """Windows and macOS packages build TinyASR's library with packaging/build_tinyasr.sh, at the commit the real-library
+    check uses and the third-party list names; the engine finds it in backend/native."""
+    root = os.path.join(os.path.dirname(__file__), "..", "..")
+
+    def read(*path):
+        with open(os.path.join(root, *path), encoding="utf-8") as f:
+            return f.read()
+    script = read("packaging", "build_tinyasr.sh")
+    commit = re.search(r"^COMMIT=([0-9a-f]{40})$", script, re.M).group(1)
+    assert f"TINYASR_COMMIT: {commit}" in read(".github", "workflows", "tinyasr.yml")
+    assert f"dkaraush/tinyasr/tree/{commit}" in read("THIRD-PARTY.md")
+    assert "--features c-api --crate-type cdylib" in script
+    assert 'packaging/build_tinyasr.sh "$(cygpath -u "$PKG")/backend/native"' in read(".github", "workflows", "native-engine-package.yml")
+    assert '"$REPO/packaging/build_tinyasr.sh" "$PKG/backend/native"' in read("packaging", "macos", "build-engine.sh")
+    assert '"..", "..", "native"' in read("backend", "app", "services", "tinyasr.py")

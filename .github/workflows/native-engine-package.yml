@@ -194,6 +194,17 @@ jobs:
           @{ version = $version; commit = "$env:GITHUB_SHA"; python = '3.11.9' } | ConvertTo-Json | Set-Content "$env:PKG\engine.json"
           "VERSION=$version" | Out-File -Append $env:GITHUB_ENV
 
+      - name: TinyASR's library into the package (2.11, docs/tinyasr.md)
+        shell: bash
+        run: |
+          # built from its source at the pinned commit (packaging/build_tinyasr.sh); the engine finds it in backend\native
+          packaging/build_tinyasr.sh "$(cygpath -u "$PKG")/backend/native"
+      - name: The package's Python loads TinyASR's library
+        shell: pwsh
+        run: |
+          & "$env:PKG\runtime\python.exe" -c "import sys; sys.path.insert(0, r'$env:PKG\backend'); from app.services import tinyasr; assert tinyasr.available(), tinyasr.library_path(); print('tinyasr', tinyasr.library_path())"
+          if ($LASTEXITCODE -ne 0) { throw 'the package cannot load TinyASR' }
+
       - name: Tesseract (OCR) into the package
         shell: pwsh
         run: |

@@ -58,6 +58,7 @@ echo "== backend code and web UI"
 mkdir -p "$PKG/backend"
 rsync -a --exclude __pycache__ "$REPO/backend/app" "$REPO/backend/alembic" "$REPO/backend/alembic.ini" "$REPO/backend/serve_native.py" "$PKG/backend/"
 python3 "$REPO/packaging/bundled_voices.py" "$PKG/backend/app"   # the switch: do the two voices come with the setup?
+"$REPO/packaging/build_tinyasr.sh" "$PKG/backend/native"   # 2.11: TinyASR's library from its source, pinned (docs/tinyasr.md)
 cp -R "$REPO/frontend/dist" "$PKG/ui"
 cp "$REPO/LICENSE" "$REPO/NOTICE" "$REPO/THIRD-PARTY.md" "$PKG/"
 VERSION=$(sed -nE 's/.*VERSION: str = "([^"]+)".*/\1/p' "$REPO/backend/app/core/config.py")
