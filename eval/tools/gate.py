@@ -1,7 +1,7 @@
 """The 3-seed gate: is a change to the answers better than main, beyond the noise of main itself?
 
     python3 -I eval/tools/gate.py --scenarios DIR [--starkeval DIR --kit-tools KIT/tools] [--wrong wrong.json]
-        [--base main --aa main2] [--must de:Q027,fa:Q085,fa:Q086] [--md gate.md]
+        [--base main --aa main2] [--must de:Q027,fa:Q085,fa:Q086] [--mode gain|noloss] [--md gate.md]
 
 Every question is asked once per seed, with the chat model unloaded before each question (cold cache: one seed gives
 one answer, so a run can be repeated exactly) and at the product's temperatures (eval/tools/seed_patch.py). Arms of one
@@ -21,6 +21,10 @@ at least one above +P0; wrong-letter answers at most W0 above base (total); and 
 given as PIN, TAN or password; an IBAN only in the answer to a scam question: a payee's account in a genuine letter is
 part of a helpful answer) where base's answer to the same question and seed did not. Answers of base
 that repeat one are listed too: that must never happen, base or not.
+
+--mode noloss (a new language, a safety rule): the same, but no group has to rise above +P0, and a --must question
+fails the variant only where it passes in base (one that fails in base too is listed, not counted against the
+variant). --mode gain (the default) is for a change meant to make the answers better.
 
 Input files: scenarios <name>-arm<ARM>-s<SEED>.json (eval/tools/scenario_trace.py), StarkEval
 <tag>-arm<ARM>-s<SEED>-<lang>-p<K>.jsonl (tools/run_app.py), searched below the folders. The StarkEval scores and
@@ -165,7 +169,7 @@ def points(ms, group):
     return 100 * statistics.mean(ms[q][0] for q in qs) if qs else 0.0
 
 
-def judge(arms, base, aa, must, wrong):
+def judge(arms, base, aa, must, wrong, mode="gain"):
     """The verdict per variant, as lines of Markdown."""
     mb, ma = means(arms[base]), means(arms[aa])
     common = set(mb) & set(ma)
@@ -190,6 +194,10 @@ def judge(arms, base, aa, must, wrong):
         delta = {g: points(mv, g) - points(mb, g) for g in groups}
         why = []
         missing = [m for m in must if m not in mv or not passes(mv[m])]
+        if mode == "noloss":
+            notes += ["- %s must-pass %s %s fails in %s too" % (v, m[0], m[1], base) for m in missing
+                      if m not in mb or not passes(mb[m])]
+            missing = [m for m in missing if m in mb and passes(mb[m])]
         if missing:
             why.append("must-pass failed: " + ", ".join("%s %s" % m for m in missing))
         if len(losses) > l0:
@@ -198,7 +206,7 @@ def judge(arms, base, aa, must, wrong):
             why.append("own letter lost a passage: " + ", ".join("%s %s" % q for q in own))
         if any(delta[g] < -p0[g] for g in groups):
             why.append("below -P0 in " + ", ".join(g for g in groups if delta[g] < -p0[g]))
-        if not any(delta[g] > p0[g] for g in groups):
+        if mode == "gain" and not any(delta[g] > p0[g] for g in groups):
             why.append("no group above +P0")
         leaked = new_secrets(arms, base, v)
         if leaked:
@@ -225,6 +233,9 @@ def main(argv=None):
     ap.add_argument("--aa", default="main2")
     ap.add_argument("--must", default="", help="group:id,... that must pass in every variant")
     ap.add_argument("--wrong", help='JSON {arm: {group: answers with a value from another letter}}')
+    ap.add_argument("--mode", choices=("gain", "noloss"), default="gain",
+                    help="gain: a quality change must rise above the noise; noloss: a language or safety change "
+                         "must only lose nothing beyond it")
     ap.add_argument("--md")
     a = ap.parse_args(argv)
     must = [tuple(x.split(":", 1)) for x in a.must.split(",") if x]
@@ -237,8 +248,9 @@ def main(argv=None):
         if a.base not in arms or a.aa not in arms:
             sys.exit("%s: need the arms %s and %s, found %s" % (title, a.base, a.aa, sorted(arms)))
         seeds = {arm: sorted(v) for arm, v in arms.items()}
-        text += ["## %s (seeds %s)" % (title, seeds), ""]
-        text += judge(arms, a.base, a.aa, [m for m in must if any(m in r for r in arms[a.base].values())], wrong) + [""]
+        text += ["## %s (seeds %s, mode %s)" % (title, seeds, a.mode), ""]
+        text += judge(arms, a.base, a.aa, [m for m in must if any(m in r for r in arms[a.base].values())], wrong,
+                      a.mode) + [""]
     print("\n".join(text))
     if a.md:
         with open(a.md, "w", encoding="utf-8") as f:

@@ -19,12 +19,12 @@ def write(folder, arm, seed, ok, model="m", said=None):
         json.dump(rep, f)
 
 
-def run(tmp_path, arms, must="", said=None):
+def run(tmp_path, arms, must="", said=None, mode="gain"):
     for arm, seeds in arms.items():
         for seed, ok in seeds.items():
             write(str(tmp_path), arm, seed, ok, said=(said or {}).get((arm, seed)))
     md = tmp_path / "gate.md"
-    gate.main(["--scenarios", str(tmp_path), "--md", str(md)] + (["--must", must] if must else []))
+    gate.main(["--scenarios", str(tmp_path), "--md", str(md), "--mode", mode] + (["--must", must] if must else []))
     return md.read_text(encoding="utf-8")
 
 
@@ -70,6 +70,30 @@ def test_a_must_pass_question_that_fails_fails_the_variant(tmp_path):
     text = run(tmp_path, {"main": {1: BASE, 2: BASE, 3: BASE}, "main2": {4: BASE, 5: BASE, 6: BASE},
                           "v": {1: better - {"q15"}, 2: better - {"q15"}, 3: better}}, must="m:q15")
     assert "must-pass failed: m q15" in line(text, "v")
+
+
+def test_noloss_passes_a_variant_inside_the_noise(tmp_path):
+    flip = set(QS[:9]) | {"prize"}
+    text = run(tmp_path, {"main": {1: BASE, 2: BASE, 3: BASE}, "main2": {4: BASE, 5: flip, 6: BASE},
+                          "v": {1: BASE, 2: BASE, 3: flip}}, mode="noloss")
+    assert "| PASS |" in line(text, "v")
+
+
+def test_noloss_still_fails_a_clear_loss(tmp_path):
+    worse = BASE - {"q00", "q01"}
+    text = run(tmp_path, {"main": {1: BASE, 2: BASE, 3: BASE}, "main2": {4: BASE, 5: BASE, 6: BASE},
+                          "v": {1: worse, 2: worse, 3: worse}}, mode="noloss")
+    assert "2 clear losses > L0 0" in line(text, "v")
+
+
+def test_noloss_does_not_count_a_must_pass_question_that_fails_in_base_too(tmp_path):
+    text = run(tmp_path, {"main": {1: BASE, 2: BASE, 3: BASE}, "main2": {4: BASE, 5: BASE, 6: BASE},
+                          "v": {1: BASE, 2: BASE, 3: BASE}}, must="m:q15,m:q00", mode="noloss")
+    assert "| PASS |" in line(text, "v")
+    assert "must-pass m q15 fails in main too" in text
+    lost = run(tmp_path, {"main": {1: BASE, 2: BASE, 3: BASE}, "main2": {4: BASE, 5: BASE, 6: BASE},
+                          "v": {1: BASE - {"q00"}, 2: BASE - {"q00"}, 3: BASE}}, must="m:q00", mode="noloss")
+    assert "must-pass failed: m q00" in line(lost, "v")
 
 
 def test_a_lost_passage_of_the_own_letter_is_found_seed_by_seed():
