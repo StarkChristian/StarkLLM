@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- under the camera picture after 10 s without a code -->
+    <string name="scan_help">¿No se lee? Baje el brillo de la pantalla de su ordenador, o cierre la cámara y use «Pegar el enlace».</string>
+</resources>

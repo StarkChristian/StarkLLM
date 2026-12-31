@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- under the camera picture after 10 s without a code -->
+    <string name="scan_help">読み取れない場合は、パソコンの画面を暗くするか、カメラを閉じて「リンクを貼り付け」を使ってください。</string>
+</resources>
