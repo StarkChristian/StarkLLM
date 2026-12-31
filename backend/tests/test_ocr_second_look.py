@@ -121,3 +121,70 @@ def test_the_options_reach_tesseract(monkeypatch):
     svc._read_prepared(page, S.OPTIONS[1], flip=True)
     assert seen[0].startswith("--psm 3") and "thresholding_method" not in seen[0]
     assert "--psm 3 -c thresholding_method=2" in seen[1]
+
+
+# ---------------------------------------------------------------- a page in the Han script that osd took for another one
+
+SIGNS_PAGE = "D zunnunsanın nun. mr Sen 64 Wann nr: BAM 31202 INTERNE GM: 2027-01 " * 3     # what eng+deu made of it
+CHINESE = ("北京市朝阳区教育服务中心\n缴费通知书\n尊敬的家长：您好！本学期学费共计人民币肆仟捌佰元整（4,800.00元），"
+           "请于2027年01月12日前缴纳。\n联系电话：010-5555-0168")
+JAPANESE = "東京ガス株式会社\nご請求金額のお知らせ\nお支払い期限：2027/01/29\nご不明な点は、お客様センターまでお問い合わせください。"
+
+
+def _han_service(monkeypatch, readings, installed=("deu", "eng", "chi_sim", "chi_tra", "jpn"), first=SIGNS_PAGE):
+    """First reading: signs; then the reading of each language as given (code -> (text, confidence))."""
+    svc = O.OcrService()
+    monkeypatch.setattr(svc, "status", lambda: {"available": True, "languages": ["deu", "eng"], "orientation": False,
+                                                "installed": list(installed)})
+    monkeypatch.setattr(svc, "_read_prepared", lambda prepared, options="", flip=False: O.OcrResult(text=first, confidence=34.7))
+    asked = []
+
+    def read(img, languages=None, options=""):
+        asked.append(tuple(languages or ()))
+        text, confidence = readings.get(languages[0], ("", 0.0)) if languages else ("", 0.0)
+        return O.OcrResult(text=text, confidence=confidence, languages=list(languages or []))
+    monkeypatch.setattr(svc, "_read", read)
+    return svc, asked
+
+
+def test_a_page_osd_took_for_latin_is_read_in_the_han_script(tmp_path, monkeypatch):
+    svc, asked = _han_service(monkeypatch, {"chi_sim": (CHINESE, 86.6), "jpn": (CHINESE[:60], 53.8), "chi_tra": (SIGNS_PAGE, 31.0)})
+    called = _vision(monkeypatch)
+    pages = svc.text_of_picture(_picture(tmp_path, letter_image()))
+    assert [(p.method, p.text) for p in pages] == [("ocr", CHINESE)] and not called
+    assert asked == [("chi_sim", "eng"), ("chi_tra", "eng"), ("jpn", "eng")]       # each installed file once, the best kept
+
+
+def test_a_japanese_page_keeps_its_kana(tmp_path, monkeypatch):
+    svc, _ = _han_service(monkeypatch, {"chi_sim": ("東京株式会社 " * 6 + "ご請求", 51.9), "jpn": (JAPANESE, 85.3)})
+    _vision(monkeypatch)
+    assert [p.text for p in svc.text_of_picture(_picture(tmp_path, letter_image()))] == [JAPANESE]
+
+
+def test_signs_of_a_latin_page_stay_signs(tmp_path, monkeypatch):
+    # what the Han files make of a blurred Latin page: one Han character, or none
+    svc, _ = _han_service(monkeypatch, {"chi_sim": ("Sehr geehrte Frau Beispiel, bitte zahlen Sie 84,20 EUR 中", 69.5),
+                                        "jpn": ("Sehr geehrte Frau Beispiel, bitte zahlen Sie 84,20 EUR", 70.0)})
+    called = _vision(monkeypatch)
+    assert [p.method for p in svc.text_of_picture(_picture(tmp_path, letter_image()))] == ["vision"] and len(called) == 1
+
+
+def test_no_han_reading_file_no_second_reading(tmp_path, monkeypatch):
+    svc, asked = _han_service(monkeypatch, {"chi_sim": (CHINESE, 86.6)}, installed=("deu", "eng"))
+    _vision(monkeypatch)
+    assert [p.method for p in svc.text_of_picture(_picture(tmp_path, letter_image()))] == ["vision"] and asked == []
+
+
+def test_a_photo_with_a_few_signs_is_not_read_in_the_han_script(tmp_path, monkeypatch):
+    svc, asked = _han_service(monkeypatch, {"chi_sim": (CHINESE, 86.6)}, first="~ ., - | 88")
+    _vision(monkeypatch)
+    assert [p.method for p in svc.text_of_picture(_picture(tmp_path, letter_image()))] == ["vision"] and asked == []
+
+
+def test_a_file_the_first_reading_used_is_not_tried_again(tmp_path, monkeypatch):
+    svc, asked = _han_service(monkeypatch, {"chi_sim": (CHINESE, 86.6)})
+    monkeypatch.setattr(svc, "_read_prepared", lambda prepared, options="", flip=False: O.OcrResult(
+        text=SIGNS_PAGE, confidence=40.0, languages=["jpn", "eng"]))
+    _vision(monkeypatch)
+    assert [p.text for p in svc.text_of_picture(_picture(tmp_path, letter_image()))] == [CHINESE]
+    assert ("jpn", "eng") not in asked
