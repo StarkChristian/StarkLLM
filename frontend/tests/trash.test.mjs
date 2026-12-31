@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { appSource } from './appSource.mjs';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const { deleteUrl, namesShown } = await import('data:text/javascript,' + encodeURIComponent(
@@ -58,7 +59,7 @@ test('before a chat is deleted for good, the user says what happens to what Lucy
 });
 
 test('Manage Documents shows what arrived without this window (phone, watched folder, e-mail)', () => {
-  const app = read('../src/App.jsx');
+  const app = appSource();
   const effect = app.slice(app.indexOf('// Letters also arrive without this window'), app.indexOf('[activeWorkspace?.id, token, showDocManager]'));
   assert.match(effect, /if \(showDocManager\) fetchWorkspaceDocs\(activeWorkspace\.id\);/); // when it is opened
   assert.match(effect, /setInterval\(\(\) => fetchWorkspaceDocs\(activeWorkspace\.id\), 20000\)/); // and while it is open

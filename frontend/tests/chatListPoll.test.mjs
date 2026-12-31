@@ -6,9 +6,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CHAT_LIST_MS, keepIfSame } from '../src/utils/chatListPoll.js';
+import { appSource } from './appSource.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const app = fs.readFileSync(path.join(here, '..', 'src', 'App.jsx'), 'utf8').replace(/\r\n/g, '\n');
+const app = appSource();
 
 test('an unchanged list stays the same list; a new or changed chat gives the new one', () => {
   const shown = [{ id: 2, title: 'Rent', is_pinned: false }, { id: 1, title: 'Hello', is_pinned: false }];

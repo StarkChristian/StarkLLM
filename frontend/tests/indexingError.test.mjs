@@ -51,6 +51,6 @@ test('they are still what the engine writes', () => {
 });
 
 test('every place that shows the reason goes through it', () => {
-  for (const f of ['App.jsx', 'components/DocumentManager.jsx', 'components/KnowledgeBase.jsx', 'components/DocumentHealthModal.jsx'])
+  for (const f of ['hooks/useWorkspaceDocs.js', 'components/DocumentManager.jsx', 'components/KnowledgeBase.jsx', 'components/DocumentHealthModal.jsx'])
     assert.match(read(`../src/${f}`), /indexingError\(/, f);
 });

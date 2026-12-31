@@ -6,9 +6,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isolate, FSI, PDI } from '../src/utils/bidi.js';
+import { appSource } from './appSource.mjs';
 
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
-const app = fs.readFileSync(path.join(SRC, 'App.jsx'), 'utf8');
+const app = appSource();
 
 test('every upload note in the chat isolates its file names', () => {
   const notes = [...app.matchAll(/t\('([^']*\{(?:name|existing)\}[^']*)',\s*\{([^}]*)\}\)/g)]

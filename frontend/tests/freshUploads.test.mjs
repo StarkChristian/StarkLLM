@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { freshUploadIds } from '../src/utils/freshUploads.js';
+import { appSource } from './appSource.mjs';
 
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 
@@ -29,7 +30,7 @@ test('the greeting is no answer', () => {
 });
 
 test('the ready line keeps the document id and the chat request sends the fresh ids', () => {
-  const app = fs.readFileSync(path.join(src, 'App.jsx'), 'utf8');
+  const app = appSource();
   assert.match(app, /docId: m\.uploadId/);
   assert.match(app, /freshUploadIds\(messagesRef\.current\)/);
   assert.match(app, /fresh_document_ids: freshIds/);
