@@ -36,3 +36,5 @@ Acima da lista, você pode mostrar **Todas** as conexões, só as que **Saíram 
 A lista mostra o host e o tamanho, nunca o endereço de uma página, um termo de pesquisa ou um nome de arquivo. Ela fica guardada somente neste computador. O StarkLLM não envia dados de uso (telemetria) em nenhum modo.
 
 Programas que o StarkLLM não controla, como o próprio Ollama, o Docker ou o seu navegador, não aparecem nesta lista.
+
+O registro do motor do StarkLLM identifica um documento só por um número, não pelo nome nem pela pasta. O registro do motor sem Docker guarda só as três últimas inicializações.

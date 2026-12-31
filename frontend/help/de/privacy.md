@@ -36,3 +36,5 @@ In der Desktop-App zeigt auch das Menü im Infobereich der Taskleiste den aktuel
 Die Liste zeigt den Host und die Größe, nie eine Seitenadresse, einen Suchbegriff oder einen Dateinamen. Sie wird nur auf diesem Computer aufbewahrt. StarkLLM sendet in keinem Modus Nutzungsdaten (Telemetrie).
 
 Programme, die StarkLLM nicht steuert, etwa Ollama selbst, Docker oder Ihr eigener Browser, stehen nicht in dieser Liste.
+
+Das Protokoll der StarkLLM-Engine nennt ein Dokument nur mit einer Nummer, nicht mit seinem Namen oder seinem Ordner. Das Protokoll der Engine ohne Docker behält nur ihre letzten drei Starts.

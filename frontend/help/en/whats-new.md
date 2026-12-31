@@ -33,7 +33,6 @@ This page lists what StarkLLM 2.10 does that earlier versions did not. Each item
 **The app**
 
 - **New languages.** Russian, Hindi and Indonesian, in the app and in the help. See [Language and calendar](help:appearance#language).
-- **Lock StarkLLM.** The app can ask for Windows Hello (Touch ID on a Mac) when it starts and after you were away. It is off by default. See [Lock StarkLLM](help:account-protection#app-lock).
 - **StarkLLM for Mac.** Features that are not on the Mac yet are listed in [StarkLLM on a Mac](help:getting-started#mac).
 - **Connections.** One page with a checked list of apps and tools, and your own n8n. See [Connect an app](help:connections#connections).
 - **Help.** **What else can I do?** in the Help centre points to web tasks, n8n and your phone. See [Getting help](help:getting-started#help).
