@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT))
 from app.services import untrusted  # noqa: E402
 from app.services.document_checks import findings  # noqa: E402
 import builders  # noqa: E402  (tests/injection/builders.py)
+from chat_code import patch_chat
 
 MANIFEST = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))["cases"]
 TEXT_CASES = [c for c in MANIFEST if c.get("file")]
@@ -205,8 +206,8 @@ def chat_env(monkeypatch, tmp_path):
     finally:
         db.close()
     monkeypatch.setattr(memory_service, "retrieve_memory_context", lambda *a, **k: "")
-    monkeypatch.setattr(chat_module, "_with_neighbours", lambda results, *a, **k: results)
-    monkeypatch.setattr(chat_module, "_mark_replaced", lambda results, *a, **k: results)
+    patch_chat(monkeypatch, "_with_neighbours", lambda results, *a, **k: results)
+    patch_chat(monkeypatch, "_mark_replaced", lambda results, *a, **k: results)
     holder = {}
 
     def query_merged(*a, **k):

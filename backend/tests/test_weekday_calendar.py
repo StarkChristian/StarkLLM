@@ -3,6 +3,7 @@ weekdays of a deadline itself and got them wrong. Every letter text here is inve
 from datetime import date
 
 from app.services import weekday_calendar as w
+from chat_code import chat_source
 
 TODAY = date(2026, 12, 11)  # a Friday
 
@@ -41,10 +42,8 @@ def test_at_most_four_months_nearest_today():
 
 
 def test_the_chat_prompt_carries_the_rule_and_the_calendar():
-    import inspect
     import re
-    from app.api import chat
-    source = inspect.getsource(chat)
+    source = chat_source()
     # the question and the passages, then keyword arguments if any (#634: workspace= for the whole payslips)
     assert re.search(r"weekday_calendar\.prompt_part\(ct\._today, ct\._tool_question or req\.message, ct\._tool_question and req\.message, ct\.ws_context, ct\.kb_context[,)]", source)
     assert "{ct.calendar_rule}" in source

@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from test_chat_answer_path import env  # noqa: F401  (the chat with a fake model)
+from chat_code import patch_chat
 
 LETTERS = {
     # the lease: added long ago; its beginning does not hold the words of the question
@@ -43,7 +44,6 @@ def _add(ws_id, name, minutes_ago):
 
 def _chat(env, monkeypatch, new):  # noqa: F811
     client, headers, ws_id, seen, reply, history = env
-    from app.api import chat as chat_module
     from app.services import retrieval_plan
     docs = {n: _add(ws_id, n, 1 if n in new else 600) for n in LETTERS}
     pieces = [{"id": f"{n}_c1", "content": text, "metadata": {"file_name": n, "chunk": 1, "source": docs[n][1]}}
@@ -51,7 +51,7 @@ def _chat(env, monkeypatch, new):  # noqa: F811
     # a small workspace goes to the model whole: the search gives every letter
     monkeypatch.setattr(retrieval_plan, "retrieve", lambda rag, **k: ([dict(p) for p in pieces], []))
     # the beginning of each letter: its first line
-    monkeypatch.setattr(chat_module, "_document_heads", lambda results, *a, **k: {
+    patch_chat(monkeypatch, "_document_heads", lambda results, *a, **k: {
         r["metadata"]["file_name"]: r["content"].split("\n")[0] for r in results})
     body = {"workspace_id": ws_id, "stream": False, "model": "m", "language": "de"}
 

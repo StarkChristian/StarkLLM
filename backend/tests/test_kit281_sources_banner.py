@@ -19,6 +19,7 @@ import app.main  # noqa: F401  (creates the tables)
 from app.services import quote_check
 from app.services.answer_sources import used_labels
 from app.services.scam_contacts import TEXTS
+from chat_code import chat_source
 
 FIX = pathlib.Path(__file__).parent / "fixtures" / "kit281"
 FILES = ("contract.txt", "bill.txt", "sms.txt")
@@ -258,20 +259,17 @@ def test_a_leading_question_does_not_decide_the_verdict():
                      "\u0647\u0644 \u0647\u0630\u0647 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0627\u062d\u062a\u064a\u0627\u0644\u061f"):
         assert pasted_scam.judge_note(question) == note
     # the chat adds it to the prompt of every such question
-    import inspect
-    from app.api import chat
-    assert "pasted_scam.judge_note(req.message)" in inspect.getsource(chat)
+    assert "pasted_scam.judge_note(req.message)" in chat_source()
 
 
 def test_a_pasted_message_is_what_a_scam_question_is_about():
     from app.services import pasted_scam
     assert pasted_scam.pasted("Ist diese SMS ein Betrug?\n" + DHL_GENUINE)
     assert not pasted_scam.pasted("Which SMS is a scam?") and not pasted_scam.pasted("Ist das echt?\nJa?")
-    import inspect
     from app.api import chat
     # the letters the inbox marks are not read for a pasted message (services/judged_letter.py since 2.8.1)
     from app.services import judged_letter
-    assert "judged_letter.reads_flagged_letters(req.message, is_scam_question)" in inspect.getsource(chat)
+    assert "judged_letter.reads_flagged_letters(req.message, is_scam_question)" in chat_source()
     assert judged_letter.reads_flagged_letters("Which SMS is a scam?", chat.is_scam_question)
     assert not judged_letter.reads_flagged_letters("Ist diese SMS ein Betrug?\n" + DHL_GENUINE, chat.is_scam_question)
 

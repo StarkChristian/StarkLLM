@@ -16,6 +16,7 @@ import pytest
 from app.services.answer_guard import (AnswerStream, ToolHonestyGuard, listing_call, no_answer_message,
                                        tool_not_run_message)
 from app.services.answer_sanitizer import AnswerSanitizer, as_citation, sanitize_answer
+from chat_code import patch_chat
 
 SOURCE = "04-harbourline-insurance-renewal.pdf (Page 1)"
 PASSAGE = ("This year (2026) Next year (2027) Professional indemnity, limit £250,000 included included Equipment cover "
@@ -197,8 +198,8 @@ def env(monkeypatch, tmp_path):
     finally:
         db.close()
     monkeypatch.setattr(memory_service, "retrieve_memory_context", lambda *a, **k: "")
-    monkeypatch.setattr(chat_module, "_with_neighbours", lambda results, *a, **k: results)
-    monkeypatch.setattr(chat_module, "_mark_replaced", lambda results, *a, **k: results)
+    patch_chat(monkeypatch, "_with_neighbours", lambda results, *a, **k: results)
+    patch_chat(monkeypatch, "_mark_replaced", lambda results, *a, **k: results)
     monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: (
         [{"id": "c0", "content": PASSAGE,
           "metadata": {"source": "04-harbourline-insurance-renewal.pdf", "page": 0}, "score": 1.0}], []))

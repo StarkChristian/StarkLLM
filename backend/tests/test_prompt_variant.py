@@ -2,6 +2,7 @@
 import json
 
 from app.services import prompt_variant
+from chat_code import chat_source
 
 PROMPT = "You are StarkLLM.\n- You are knowledgeable, precise, and articulate.\nLANGUAGE: German.\n"
 
@@ -54,6 +55,5 @@ def test_a_file_that_is_too_large_is_not_used(monkeypatch, tmp_path):
 
 def test_the_chat_applies_the_variant_after_building_the_prompt():
     """api/chat.py passes the finished system prompt through apply(), once, right after building it."""
-    from pathlib import Path
-    src = (Path(__file__).resolve().parent.parent / "app" / "api" / "chat.py").read_text(encoding="utf-8")
+    src = chat_source()
     assert src.count("prompt_variant.apply(ct.system_prompt)") == 1

@@ -9,6 +9,7 @@ from PIL import Image
 
 from app.services import image_question as iq
 from app.services import picture_model
+from chat_code import patch_chat
 
 
 def _png(w=40, h=30, mode="RGB", fmt="PNG", exif=None):
@@ -123,7 +124,7 @@ def test_the_route_streams_the_answer_and_keeps_the_question_without_the_image(m
     sent = {}
     monkeypatch.setattr(iq.model_fit, "detect_hardware", lambda: {"ram_total": 16 * 1024 ** 3, "gpus": []})
     monkeypatch.setattr(chat_api.llm_service, "get_available_models", lambda: ["qwen3:14b", "llava:latest"])
-    monkeypatch.setattr(chat_api, "_ollama_show", lambda m: {"capabilities": ["vision"] if m == "llava:latest" else ["completion"]})
+    patch_chat(monkeypatch, "_ollama_show", lambda m: {"capabilities": ["vision"] if m == "llava:latest" else ["completion"]})
 
     def fake_chat(model, messages, stream=False, options=None, **kw):
         sent["model"], sent["messages"] = model, messages
@@ -159,7 +160,7 @@ def test_who_made_you_beside_an_image_is_answered_by_the_app(monkeypatch):
     from app.main import app
     from app.api import chat as chat_api
     monkeypatch.setattr(chat_api.llm_service, "get_available_models", lambda: ["qwen2.5vl:7b"])
-    monkeypatch.setattr(chat_api, "_ollama_show", lambda m: {"capabilities": ["vision"]})
+    patch_chat(monkeypatch, "_ollama_show", lambda m: {"capabilities": ["vision"]})
     monkeypatch.setattr(chat_api.llm_service, "generate_chat", lambda *a, **kw: iter(["I was made by Alibaba Cloud."]))
     iq._capabilities.clear()
     ws_id, headers = _user()
@@ -182,7 +183,7 @@ def test_the_route_says_which_model_to_install(monkeypatch):
     from app.main import app
     from app.api import chat as chat_api
     monkeypatch.setattr(chat_api.llm_service, "get_available_models", lambda: ["qwen3:14b"])
-    monkeypatch.setattr(chat_api, "_ollama_show", lambda m: {"capabilities": ["completion"]})
+    patch_chat(monkeypatch, "_ollama_show", lambda m: {"capabilities": ["completion"]})
     monkeypatch.setattr(iq.model_fit, "detect_hardware", lambda: {"ram_total": 16 * 1024 ** 3, "gpus": []})
     iq._capabilities.clear()
     ws_id, headers = _user()

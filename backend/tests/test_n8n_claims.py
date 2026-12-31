@@ -1,9 +1,9 @@
 """An answer that says a workflow was created in n8n with no n8n tool behind it (services/n8n_claims.py; Topol,
 16 Dec 2026, qwen3:14b in German): the next turn tells the model that nothing was created. The page shows a note under
 the answer (frontend/src/utils/n8nClaim.js). Persian and Arabic texts are written as escapes (scripts/check-languages.py)."""
-from pathlib import Path
 
 from app.services import n8n_claims
+from chat_code import chat_source
 
 N8N = [{"name": "ext__n8n__create_workflow_simple"}, {"name": "ext__n8n__list_workflows"}]
 CALL = '```tool_call\n{"name": "ext__n8n__create_workflow_simple", "arguments": {"template": "manual_set"}}\n```'
@@ -45,7 +45,7 @@ def test_the_topol_case_gets_the_note_a_verified_create_does_not():
 
 
 def test_the_chat_adds_the_note_after_the_history():
-    src = (Path(__file__).resolve().parents[1] / "app" / "api" / "chat.py").read_text(encoding="utf-8")
+    src = chat_source()
     assert "n8n_claims.system_notes(history, _texts, ct.req.extra_tools)" in src
     assert src.index("n8n_claims.system_notes(") > src.index("_texts := refused_calls.history_content(history)")
 

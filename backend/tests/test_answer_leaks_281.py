@@ -9,7 +9,6 @@
 5. "L'affitto (780) e piu alto della fattura (1050)": which amount is larger is now worked out by the program.
 Arabic and Persian script in escapes (scripts/check-languages.py).
 """
-import inspect
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -19,6 +18,7 @@ import pytest
 from app.services import (amount_facts, refused_calls, retrieval_plan, source_quality, summaries, weekday_calendar,
                           whole_question)
 from app.services.answer_sanitizer import AnswerSanitizer, as_citation, sanitize_answer
+from chat_code import chat_source
 
 TODAY = date(2026, 12, 12)
 FA_DUE = "\u0645\u0647\u0644\u062a \u067e\u0631\u062f\u0627\u062e\u062a \u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628 \u0686\u0647 \u0631\u0648\u0632\u06cc \u0627\u0633\u062a\u061f"
@@ -68,7 +68,7 @@ def test_the_chat_never_leaves_a_whole_workspace_or_a_summary_out():
     assert chat._answers_whole(["a.pdf (summary)"], [], "How does the book end?")
     assert not chat._answers_whole([], [{"content": "x"}], "How much is my gym membership?")
     assert not chat._answers_whole([], [], "Give me a brief summary of my documents.")
-    assert "whole_document=_answers_whole(ct.summary_sources, ct.ws_results, req.message)" in inspect.getsource(chat)
+    assert "whole_document=_answers_whole(ct.summary_sources, ct.ws_results, req.message)" in chat_source()
 
 
 @pytest.mark.parametrize("question", [

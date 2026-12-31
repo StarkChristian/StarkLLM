@@ -4,6 +4,7 @@ import pytest
 
 from app.services import ollama_restart as orr
 from app.services.llm_service import LLMBackendError
+from chat_code import chat_source
 
 LANGS = ["en", "de", "es", "fr", "it", "pt", "ru", "hi", "id", "tr", "zh", "ja", "ar", "fa"]
 
@@ -152,8 +153,6 @@ def test_the_start_command_is_the_one_of_the_desktop_start():
 
 
 def test_the_chat_asks_through_the_restart_and_shows_the_note():
-    import inspect
-    from app.api import chat
-    source = inspect.getsource(chat)
+    source = chat_source()
     assert "ollama_restart.once(lambda: llm_service.generate_chat(" in source
     assert "ollama_restart.note(e, req.language, req.provider, req.base_url)" in source

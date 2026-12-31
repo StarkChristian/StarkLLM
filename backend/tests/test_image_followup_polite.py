@@ -7,6 +7,7 @@ import uuid
 from PIL import Image
 
 from app.services import image_question as iq
+from chat_code import patch_chat
 
 
 def _png():
@@ -56,7 +57,7 @@ def test_the_route_passes_the_previous_turn_and_the_polite_rule(monkeypatch):
     headers = {"Authorization": f"Bearer {create_access_token({'sub': name})}"}
     sent = {}
     monkeypatch.setattr(chat_api.llm_service, "get_available_models", lambda: ["llava:latest"])
-    monkeypatch.setattr(chat_api, "_ollama_show", lambda m: {"capabilities": ["vision"]})
+    patch_chat(monkeypatch, "_ollama_show", lambda m: {"capabilities": ["vision"]})
 
     def fake_chat(model, messages, stream=False, options=None, **kw):
         sent["messages"] = messages

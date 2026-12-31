@@ -17,6 +17,7 @@ import pytest
 import app.main  # noqa: F401  (creates the tables)
 from app.services import payment_check as pc
 from app.services import replaced_notice
+from chat_code import patch_chat
 
 IBAN = "DE89 3704 0044 0532 0130 00"
 LETTER = ("Stadtwerke Musterstadt GmbH\nRechnung Nr. FF2026000000931 vom 12.11.2026\n"
@@ -200,8 +201,8 @@ def chat_env(monkeypatch, tmp_path):
     state = {"found": [], "reply": "OK."}
     prompts = []
     monkeypatch.setattr(memory_service, "retrieve_memory_context", lambda *a, **k: "")
-    monkeypatch.setattr(chat_module, "_with_neighbours", lambda results, *a, **k: results)
-    monkeypatch.setattr(chat_module, "_mark_replaced", lambda results, *a, **k: results)
+    patch_chat(monkeypatch, "_with_neighbours", lambda results, *a, **k: results)
+    patch_chat(monkeypatch, "_mark_replaced", lambda results, *a, **k: results)
     monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: ([dict(r) for r in state["found"]], []))
     monkeypatch.setattr(rag_service, "bridge_query", lambda *a, **k: None, raising=False)
 

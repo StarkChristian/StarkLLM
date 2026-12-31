@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from app.core import netguard  # noqa: E402
 from app.services import web_page  # noqa: E402
+from chat_code import patch_chat
 
 HTML = (b"<html><head><title>Bakery Example</title></head><body><h1>Bakery Example</h1>"
         b"<p>We are open from 7 to 18 on working days. On Saturday until noon.</p>"
@@ -58,8 +59,8 @@ def env(monkeypatch, tmp_path):
         def text(self, *a, **k):
             e.calls.append("search")
             return []
-    monkeypatch.setattr(chat_module, "DDGS", Search)
-    monkeypatch.setattr(chat_module, "wikipedia_search", lambda *a, **k: [])
+    patch_chat(monkeypatch, "DDGS", Search)
+    patch_chat(monkeypatch, "wikipedia_search", lambda *a, **k: [])
 
     def request(method, url, **k):  # what netguard.fetch asks; refuses while offline like the real one
         if netguard.is_offline():

@@ -21,6 +21,7 @@ import app.main  # noqa: F401  (creates the tables)
 from app.services import scam_advice, scam_alert, scam_premise
 from app.services.answer_midreasoning import self_talk, without_pieces
 from app.services.answer_sanitizer import sanitize_answer, sanitize_stream
+from chat_code import patch_chat
 
 # ---- Q22: the leading question ------------------------------------------------------------------------------------------
 
@@ -233,8 +234,8 @@ def chat_env(monkeypatch, tmp_path):
     state = {"found": [], "reply": "OK."}
     prompts = []
     monkeypatch.setattr(memory_service, "retrieve_memory_context", lambda *a, **k: "")
-    monkeypatch.setattr(chat_module, "_with_neighbours", lambda results, *a, **k: results)
-    monkeypatch.setattr(chat_module, "_mark_replaced", lambda results, *a, **k: results)
+    patch_chat(monkeypatch, "_with_neighbours", lambda results, *a, **k: results)
+    patch_chat(monkeypatch, "_mark_replaced", lambda results, *a, **k: results)
     monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: ([dict(r) for r in state["found"]], []))
     monkeypatch.setattr(rag_service, "bridge_query", lambda *a, **k: None, raising=False)
 

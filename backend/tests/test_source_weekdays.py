@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import test_web_search_check_page as page  # noqa: E402
 from app.services.date_check import weekday_name  # noqa: E402
 from app.services.source_weekdays import NAMED, named  # noqa: E402
+from chat_code import patch_chat
 
 env = page.env
 
@@ -67,7 +68,6 @@ def test_only_persian_answers_get_the_names():
 
 
 def test_the_model_reads_the_names(env, monkeypatch):
-    from app.api import chat
     ask, state = env
 
     class Library:
@@ -79,7 +79,7 @@ def test_the_model_reads_the_names(env, monkeypatch):
 
         def text(self, query, **k):
             return [{"title": "Museum Lindenhain", "href": "https://museum.example/visit", "body": "The Museum Lindenhain is closed on Mondays."}]
-    monkeypatch.setattr(chat, "DDGS", Library)
+    patch_chat(monkeypatch, "DDGS", Library)
     monkeypatch.setattr(page.web_search, "watch", lambda library, backend: [])
     ask("\u0645\u0648\u0632\u0647 Lindenhain \u0686\u0647 \u0631\u0648\u0632\u06cc \u0628\u0633\u062a\u0647 \u0627\u0633\u062a\u061f")
     assert "closed on \u062f\u0648\u0634\u0646\u0628\u0647." in state["prompts"][-1]

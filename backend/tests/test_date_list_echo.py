@@ -15,6 +15,7 @@ import pytest
 from app.services import date_list
 from app.services.date_list import (HEAD, NUDGE, Hold, asks_for_list, checked, dates_block, entries, for_question,
                                     guarded, is_copy)
+from chat_code import patch_chat
 
 TODAY = date(2026, 12, 13)
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "date_list_echo_topol_ja.json").read_text(encoding="utf-8"))
@@ -180,7 +181,7 @@ def env(monkeypatch, tmp_path):
         db.close()
     monkeypatch.setattr(memory_service, "retrieve_memory_context", lambda *a, **k: "")
     monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: ([], []))
-    monkeypatch.setattr(chat_module, "_dates_section", lambda *a, **k: (BLOCK, []))
+    patch_chat(monkeypatch, "_dates_section", lambda *a, **k: (BLOCK, []))
     seen, replies = [], []
 
     def fake(model_name, messages, stream=False, *a, **k):

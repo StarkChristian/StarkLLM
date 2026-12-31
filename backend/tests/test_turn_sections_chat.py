@@ -7,6 +7,7 @@ import uuid
 import pytest
 
 from app.services import context_budget, prompt_units
+from chat_code import patch_chat
 
 LONG = [
     "Ich habe einen Brief von meiner Hausverwaltung bekommen. Sie wollen die Miete ab März um 45 Euro erhöhen. Darf das sein?",
@@ -30,7 +31,6 @@ PIECES = [f"Mietvertrag Seite {i}: Die Kaltmiete beträgt 850 Euro, die Nebenkos
 @pytest.fixture
 def env(monkeypatch, tmp_path):
     from fastapi.testclient import TestClient
-    from app.api import chat as chat_module
     from app.api.auth import create_access_token, get_password_hash
     from app.db import models
     from app.db.session import SessionLocal
@@ -51,8 +51,8 @@ def env(monkeypatch, tmp_path):
         ids = {"plain": plain.id, "docs": docs.id}
     finally:
         db.close()
-    monkeypatch.setattr(chat_module, "_with_neighbours", lambda results, *a, **k: results)
-    monkeypatch.setattr(chat_module, "_mark_replaced", lambda results, *a, **k: results)
+    patch_chat(monkeypatch, "_with_neighbours", lambda results, *a, **k: results)
+    patch_chat(monkeypatch, "_mark_replaced", lambda results, *a, **k: results)
     client = TestClient(app)
     headers = {"Authorization": f"Bearer {create_access_token({'sub': name})}"}
     return client, headers, ids

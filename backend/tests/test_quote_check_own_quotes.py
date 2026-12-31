@@ -7,6 +7,7 @@ import json
 
 from app.api.chat import _sources_used
 from app.services import quote_check
+from chat_code import chat_source
 
 TOOL_RESULT = ('Result of the tool create_workflow_simple:\n\nCreated and read back from n8n: workflow "Daily news from '
                'the Tagesschau feed to a file" (id wf1), 4 nodes, switched off.\nSteps in n8n (read back): Every day '
@@ -51,6 +52,5 @@ def test_a_real_misquote_of_a_document_is_still_listed():
 
 
 def test_the_chat_passes_the_tool_result_as_known():
-    from pathlib import Path
-    src = Path(__file__).resolve().parents[1].joinpath("app", "api", "chat.py").read_text(encoding="utf-8")
+    src = chat_source()
     assert src.count("[req.message] if ct.tool_result_turn else ()") == 2

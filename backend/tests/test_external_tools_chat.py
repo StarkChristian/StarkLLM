@@ -7,6 +7,7 @@ import json
 import uuid
 
 import pytest
+from chat_code import patch_chat
 
 LIST_DIR = {"name": "ext__c1ab2cd__list_directory",
             "description": "Get a detailed listing of all files and directories in a specified path. (tool of \"Files (chosen folders)\")",
@@ -58,8 +59,8 @@ def env(monkeypatch, tmp_path):
     finally:
         db.close()
     monkeypatch.setattr(memory_service, "retrieve_memory_context", lambda *a, **k: "")
-    monkeypatch.setattr(chat_module, "_with_neighbours", lambda results, *a, **k: results)
-    monkeypatch.setattr(chat_module, "_mark_replaced", lambda results, *a, **k: results)
+    patch_chat(monkeypatch, "_with_neighbours", lambda results, *a, **k: results)
+    patch_chat(monkeypatch, "_mark_replaced", lambda results, *a, **k: results)
     searched = []
 
     def query_merged(*a, **k):

@@ -15,6 +15,7 @@ import pytest
 
 from app.services import current_info, web_relevance
 from app.services.current_info import detect, has_other_part, notice, notice_language
+from chat_code import patch_chat
 
 # (language of the notice, question): one about today's news, the weather, a price or rate, a score, what happened
 YES = [
@@ -306,8 +307,8 @@ def env(monkeypatch, tmp_path):
     monkeypatch.setattr(memory_service, "retrieve_memory_context", lambda *a, **k: "")
     monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: ([], []))
     monkeypatch.setattr(chat_module.llm_service, "generate_chat", model)
-    monkeypatch.setattr(chat_module, "DDGS", FakeDDGS)
-    monkeypatch.setattr(chat_module, "wikipedia_search", wiki)
+    patch_chat(monkeypatch, "DDGS", FakeDDGS)
+    patch_chat(monkeypatch, "wikipedia_search", wiki)
     monkeypatch.setattr(netguard, "external", external)
     client = TestClient(app)
     headers = {"Authorization": f"Bearer {create_access_token({'sub': name})}"}

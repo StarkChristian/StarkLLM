@@ -2,7 +2,6 @@
 P2  an app.log counted as a new letter and its timestamp showed as an expired deadline
 P5  the engine's warning instructions for suspicious documents were copied into answers about other documents
 P8  models invented legal deadlines and called future deadlines overdue"""
-import inspect
 import uuid
 from datetime import date, timedelta
 from pathlib import Path
@@ -10,7 +9,6 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api import chat
 from app.api.chat import DEADLINE_RULES, _dates_block, _document_warnings, _safety_section, relative_time
 from app.main import app
 from app.services.dates_service import find_dates
@@ -18,6 +16,7 @@ from app.services.document_checks import findings
 from app.services.facts_service import document_facts
 from app.services.rag_service import rag_service
 from test_document_inbox import _drop, _user
+from chat_code import chat_source
 
 FIXTURES = Path(__file__).parent / "fixtures" / "msi"
 client = TestClient(app)
@@ -184,9 +183,9 @@ def test_the_prompt_forbids_computing_or_inventing_legal_deadlines():
                    "depends on the day the letter was delivered", "unless the letter states it"):
         assert needle in DEADLINE_RULES, needle
     # both document modes of the system prompt carry the rule
-    assert inspect.getsource(chat).count("{DEADLINE_RULES}") == 2
+    assert chat_source().count("{DEADLINE_RULES}") == 2
     # and today's date is given once, in the identity block
-    assert inspect.getsource(chat).count("Today is {ct._today") == 1
+    assert chat_source().count("Today is {ct._today") == 1
 
 
 def test_the_tax_letter_gives_the_period_and_no_end_date():

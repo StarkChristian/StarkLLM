@@ -14,6 +14,7 @@ from app.services import memory_extras
 from app.services import memory_service as ms
 from app.services.memory_service import memory_service
 from tests.test_memory_safety import api, chat_env, embed, store  # noqa: F401  (the fixtures)
+from chat_code import chat_source
 
 APP = Path(__file__).resolve().parents[1] / "app"
 OLD = "I live in Graz, Hauptplatz 1."
@@ -79,7 +80,7 @@ def test_no_suggestions_are_made_when_memory_is_off(api, store, monkeypatch):
 
 
 def test_the_chat_passes_the_owner_so_the_switch_is_checked_at_the_source():
-    src = (APP / "api" / "chat.py").read_text(encoding="utf-8")
+    src = chat_source()
     assert src.count("memory_service.suggest_from_conversation") == 2 and src.count("owner=(current_user.id") == 2
 
 
@@ -354,6 +355,6 @@ def test_nothing_is_ever_deleted_for_being_old(api, store):
 
 
 def test_still_true_is_never_in_the_chat():
-    chat = (APP / "api" / "chat.py").read_text(encoding="utf-8")
+    chat = chat_source()
     assert "still_true" not in chat and "still-true" not in chat
     assert "still_true" not in (APP / "services" / "chat_recall.py").read_text(encoding="utf-8")

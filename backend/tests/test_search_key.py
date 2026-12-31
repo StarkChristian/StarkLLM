@@ -24,6 +24,7 @@ from app.db.session import SessionLocal, engine
 from app.main import app
 from app.services import search_keys, search_service
 from app_requests import app_request
+from chat_code import patch_chat
 
 KEY = "made-up-" + uuid.uuid4().hex
 URL = "/api/v1/search-key/"
@@ -77,7 +78,7 @@ def env(monkeypatch, tmp_path):
     def model(model_name, messages, stream=False, *a, **k):
         seen.prompts.append(repr(messages))
         return iter(["It costs 12 a year."]) if stream else {"message": {"content": "It costs 12 a year."}}
-    monkeypatch.setattr(chat_module, "DDGS", Usual)
+    patch_chat(monkeypatch, "DDGS", Usual)
     monkeypatch.setattr(chat_module.llm_service, "generate_chat", model)
     monkeypatch.setattr(memory_service, "retrieve_memory_context", lambda *a, **k: "")
     monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: ([], []))

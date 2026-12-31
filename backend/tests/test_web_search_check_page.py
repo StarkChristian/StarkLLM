@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from app.services import replaced_notice, web_failed_notice  # noqa: E402
 from app.services.chat_pipeline import web_search  # noqa: E402
 from app.services.chat_pipeline.web_search import BLOCKED, NOTHING, UNREACHABLE  # noqa: E402
+from chat_code import patch_chat
 
 DUCK = '<html><body><div class="anomaly-modal__title">Unfortunately, bots use DuckDuckGo too.</div></body></html>'
 START = "<html><head><title>Verifying your request...</title></head><body><p>Loading...</p></body></html>"
@@ -158,9 +159,9 @@ def env(monkeypatch, tmp_path):
             state["asked"].append((backend, region))
             raise RuntimeError("No results found.")
 
-    monkeypatch.setattr(chat_module, "DDGS", Library)
+    patch_chat(monkeypatch, "DDGS", Library)
     monkeypatch.setattr(web_search, "watch", lambda library, backend: [state["pages"][backend]])
-    monkeypatch.setattr(chat_module, "wikipedia_search", lambda *a, **k: [])
+    patch_chat(monkeypatch, "wikipedia_search", lambda *a, **k: [])
 
     def model(model_name, messages, stream=False, options=None, *a, **k):
         state["prompts"].append("\n".join(m["content"] for m in messages))

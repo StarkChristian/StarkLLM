@@ -8,6 +8,7 @@ import pytest
 
 from app.core import netguard
 from app.services import context_budget, model_window
+from chat_code import patch_chat
 
 MODEL = "m:latest"
 LETTER = "Please note that the delivery takes place on 4 May 2027 at 9:30 and that the meter readings are written down. " * 60
@@ -178,7 +179,6 @@ def test_a_figure_that_left_the_prompt_and_the_summary_stands_next_to_the_questi
 
 
 def test_web_search_and_documents_later_in_a_chat_do_not_change_its_window(account, monkeypatch):
-    from app.api import chat as chat_api
     from app.services.rag_service import rag_service
     client, ws_id, asked = account
     monkeypatch.setitem(context_budget._start, MODEL, 16384)         # this PC has the memory
@@ -205,8 +205,8 @@ def test_web_search_and_documents_later_in_a_chat_do_not_change_its_window(accou
         def text(self, *a, **k):
             searched.append(a)
             return [{"title": "t", "href": "https://example.com", "body": LETTER}] * 5
-    monkeypatch.setattr(chat_api, "DDGS", Library)
-    monkeypatch.setattr(chat_api, "wikipedia_search", lambda *a, **k: [])
+    patch_chat(monkeypatch, "DDGS", Library)
+    patch_chat(monkeypatch, "wikipedia_search", lambda *a, **k: [])
     ask("What do my documents say about the delivery?")
     ask("What is the weather in Berlin today?", use_web_search=True)
     assert searched, "the stand-in answers the search, no service is asked"

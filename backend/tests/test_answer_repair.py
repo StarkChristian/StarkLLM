@@ -13,6 +13,7 @@ from datetime import date
 import pytest
 
 from app.services import answer_repair as ar
+from chat_code import patch_chat
 
 
 @pytest.fixture(autouse=True)
@@ -126,8 +127,8 @@ def env(monkeypatch, tmp_path):
     finally:
         db.close()
     monkeypatch.setattr(memory_service, "retrieve_memory_context", lambda *a, **k: "")
-    monkeypatch.setattr(chat_module, "_with_neighbours", lambda results, *a, **k: results)
-    monkeypatch.setattr(chat_module, "_mark_replaced", lambda results, *a, **k: results)
+    patch_chat(monkeypatch, "_with_neighbours", lambda results, *a, **k: results)
+    patch_chat(monkeypatch, "_mark_replaced", lambda results, *a, **k: results)
     monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: (
         [{"id": "c0", "content": BILL, "metadata": {"source": "bill.pdf", "page": 0}, "score": 1.0}], []))
     monkeypatch.setattr(rag_service, "bridge_query", lambda *a, **k: None, raising=False)

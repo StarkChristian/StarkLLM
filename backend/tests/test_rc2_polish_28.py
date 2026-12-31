@@ -8,6 +8,7 @@ from app.api import chat as chat_api
 from app.services import current_info
 from app.services import llm_service as llm_module
 from app.services.chat_title import chat_title
+from chat_code import chat_source
 
 PARIS = "\u067e\u0627\u06cc\u062a\u062e\u062a \u0641\u0631\u0627\u0646\u0633\u0647 \u06a9\u062c\u0627\u0633\u062a\u061f"
 
@@ -37,7 +38,7 @@ def test_a_list_mark_in_front_is_not_part_of_the_title():
 
 
 def test_every_chat_title_of_the_engine_uses_the_rule():
-    src = open(chat_api.__file__, encoding="utf-8").read()
+    src = chat_source()
     assert "[:50]" not in src
     assert src.count("chat_title(") >= 6
 

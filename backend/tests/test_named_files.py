@@ -6,6 +6,7 @@ import pytest
 
 from app.services import named_files
 from app.services.rag_service import rag_service
+from chat_code import patch_chat
 
 NAMEH = "20-\u0646\u0627\u0645\u0647-\u0634\u0647\u0631\u062f\u0627\u0631\u06cc.txt"      # "20-letter-municipality.txt"
 NAMEH_ONLY = "\u0646\u0627\u0645\u0647.txt"                                                # "letter.txt"
@@ -109,8 +110,8 @@ def chat(monkeypatch):
     db.close()
     prompts, results = [], []
     monkeypatch.setattr(memory_service, "retrieve_memory_context", lambda *a, **k: "")
-    monkeypatch.setattr(chat_module, "_with_neighbours", lambda r, *a, **k: r)
-    monkeypatch.setattr(chat_module, "_mark_replaced", lambda r, *a, **k: r)
+    patch_chat(monkeypatch, "_with_neighbours", lambda r, *a, **k: r)
+    patch_chat(monkeypatch, "_mark_replaced", lambda r, *a, **k: r)
     monkeypatch.setattr(rag_service, "bridge_query", lambda *a, **k: None)
     monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: ([dict(r) for r in results], []))
     monkeypatch.setattr(rag_service, "embedding_model", "nomic-embed-text")

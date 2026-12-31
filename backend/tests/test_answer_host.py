@@ -8,6 +8,7 @@ import pytest
 
 from app.core import netguard
 from app.services import llm_service as L
+from chat_code import patch_chat
 
 REAL_HOST_OF = L.host_of   # conftest puts a name-only stand-in in its place for every test
 LIST = [
@@ -151,7 +152,7 @@ def _picture_question(monkeypatch, models, model):
     monkeypatch.setattr(iq.model_fit, "detect_hardware", lambda: {"ram_total": 16 * 1024 ** 3, "gpus": []})
     monkeypatch.setattr(chat_api.llm_service, "get_available_models", lambda: list(models))
     monkeypatch.setattr(chat_api.llm_service, "get_detailed_models", lambda: [{"name": m} for m in models])
-    monkeypatch.setattr(chat_api, "_ollama_show", lambda m: {"capabilities": ["vision"]})
+    patch_chat(monkeypatch, "_ollama_show", lambda m: {"capabilities": ["vision"]})
     monkeypatch.setattr(chat_api.llm_service, "generate_chat", lambda *a, **k: iter(["A red ", "square."]))
     iq._capabilities.clear()
     name = f"pic_{uuid.uuid4().hex[:8]}"

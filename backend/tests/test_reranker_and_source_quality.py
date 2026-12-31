@@ -8,6 +8,7 @@ import pytest
 from app.core import netguard
 from app.services import reranker, source_quality
 from app.services.rag_service import RAGService
+from chat_code import chat_source
 
 
 @pytest.fixture
@@ -248,7 +249,7 @@ def test_no_notice_when_the_passages_answer_or_for_whole_documents_named_files_a
 
 def test_the_chat_leaves_weak_passages_out_and_tells_the_model():
     from app.api import chat
-    src = open(chat.__file__, encoding="utf-8").read()
+    src = chat_source()
     assert "source_quality.no_good_source(" in src and "missing_section += NO_GOOD_SOURCE_NOTE" in src
     assert "do not guess" in chat.NO_GOOD_SOURCE_NOTE
     # the notice goes to the app, not into the safety checks of the prompt (document_checks.note would fail on it)

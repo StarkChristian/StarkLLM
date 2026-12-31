@@ -15,6 +15,7 @@ import uuid
 import pytest
 
 from app.services import refused_calls, tool_scope
+from chat_code import patch_chat
 
 N8N_LIST = {"name": "ext__n8n__list_workflows",
             "description": "Lists the workflows of n8n with their id, name and whether they are on. (tool of \"n8n\")",
@@ -186,8 +187,8 @@ def env(monkeypatch, tmp_path):
     finally:
         db.close()
     monkeypatch.setattr(memory_service, "retrieve_memory_context", lambda *a, **k: "")
-    monkeypatch.setattr(chat_module, "_with_neighbours", lambda results, *a, **k: results)
-    monkeypatch.setattr(chat_module, "_mark_replaced", lambda results, *a, **k: results)
+    patch_chat(monkeypatch, "_with_neighbours", lambda results, *a, **k: results)
+    patch_chat(monkeypatch, "_mark_replaced", lambda results, *a, **k: results)
     passage = {"text": CONTRACT_AR}
     monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: ([
         {"id": "c1", "content": passage["text"], "score": 1.0,

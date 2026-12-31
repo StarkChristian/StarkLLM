@@ -21,6 +21,7 @@ import pytest
 
 import app.main  # noqa: F401  (creates the tables)
 from app.services import retrieval_plan, scam_alert, source_quality
+from chat_code import patch_chat
 
 FIX = pathlib.Path(__file__).parent / "fixtures"
 EN = FIX / "scenario_kit_261" / "en"
@@ -268,8 +269,8 @@ def chat_env(monkeypatch, tmp_path):
     state = {"found": [], "reply": "OK."}
     prompts = []
     monkeypatch.setattr(memory_service, "retrieve_memory_context", lambda *a, **k: "")
-    monkeypatch.setattr(chat_module, "_with_neighbours", lambda results, *a, **k: results)
-    monkeypatch.setattr(chat_module, "_mark_replaced", lambda results, *a, **k: results)
+    patch_chat(monkeypatch, "_with_neighbours", lambda results, *a, **k: results)
+    patch_chat(monkeypatch, "_mark_replaced", lambda results, *a, **k: results)
     monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: ([dict(r) for r in state["found"]], []))
     monkeypatch.setattr(rag_service, "bridge_query", lambda *a, **k: None, raising=False)
 
@@ -418,7 +419,7 @@ def test_no_source_answer_gets_no_warning_line_for_a_flagged_letter(chat_env, mo
     from app.api import chat as chat_module
     state, prompts, store, ask = chat_env
     store({p.name: letter(p) for p in EN.glob("*.txt")})
-    monkeypatch.setattr(chat_module, "_flagged_letters", lambda *a, **k: [{"file": FAKE.name, "text": letter(FAKE)}])
+    patch_chat(monkeypatch, "_flagged_letters", lambda *a, **k: [{"file": FAKE.name, "text": letter(FAKE)}])
     question = "Is my savings bonus letter a scam?"
     monkeypatch.setattr(retrieval_plan, "whole_workspace", lambda *a, **k: None)  # not sent whole (see above)
     assert chat_module.is_scam_question(question) and not scam_alert.asked_in_question(question)

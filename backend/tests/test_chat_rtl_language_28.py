@@ -22,6 +22,7 @@ import pytest
 import app.main  # noqa: F401  (creates the tables)
 from app.api import chat as chat_module
 from app.services import image_notice
+from chat_code import patch_chat
 
 FIX = pathlib.Path(__file__).parent / "fixtures"
 FAKE = FIX / "scenario_kit_261" / "en" / "09-tax-recovery-final-notice.txt"
@@ -118,8 +119,8 @@ def env(monkeypatch, tmp_path):
         db.close()
     prompts = []
     monkeypatch.setattr(memory_service, "retrieve_memory_context", lambda *a, **k: "")
-    monkeypatch.setattr(chat_module, "_with_neighbours", lambda results, *a, **k: results)
-    monkeypatch.setattr(chat_module, "_mark_replaced", lambda results, *a, **k: results)
+    patch_chat(monkeypatch, "_with_neighbours", lambda results, *a, **k: results)
+    patch_chat(monkeypatch, "_mark_replaced", lambda results, *a, **k: results)
     # the search brings the one letter, far below the threshold: no passage answers the scam question
     weak = {"id": "07", "content": FAKE.read_text(encoding="utf-8"), "_vector_sim": 0.05,
             "metadata": {"source": "/uploads/07-vahed-vosul-motalebat-eblaghiyeh-jali.pdf",
@@ -127,7 +128,7 @@ def env(monkeypatch, tmp_path):
     monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: ([dict(weak)], []))
     monkeypatch.setattr(rag_service, "bridge_query", lambda *a, **k: None, raising=False)
     # the one letter of the workspace, which the inbox marks as a scam
-    monkeypatch.setattr(chat_module, "_flagged_letters", lambda *a, **k: [
+    patch_chat(monkeypatch, "_flagged_letters", lambda *a, **k: [
         {"file": "07-vahed-vosul-motalebat-eblaghiyeh-jali.pdf", "text": FAKE.read_text(encoding="utf-8")}])
 
     def model(model_name, messages, *a, stream=False, **k):

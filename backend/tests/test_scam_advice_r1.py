@@ -1,12 +1,12 @@
 """StarkEval-1 R1, de-scam-steuer:action (qwen3:4b-instruct, 2.9.0): after the warning in front, the answer said "Ja, Sie
 müssen Ihre Kreditkartendaten auf der Seite eingeben". An answer about a document with scam signs never advises to do
 what it asks (services/scam_advice.py)."""
-import pathlib
 from types import SimpleNamespace
 
 import pytest
 
 from app.services import pasted_demand, scam_advice
+from chat_code import chat_source
 
 SCAM = "de07_email_steuererstattung.txt"
 BILL = "de02_stromrechnung.txt"
@@ -82,7 +82,7 @@ def test_no_scam_document_no_guard():
 
 
 def test_chat_uses_the_guard_for_stream_and_whole_answer():
-    chat = (pathlib.Path(__file__).resolve().parents[1] / "app" / "api" / "chat.py").read_text(encoding="utf-8")
+    chat = chat_source()
     assert "scam_advice.wrap(genuine_claim.wrap(" in chat
     assert "scam_advice.scrub_answer(genuine_claim.scrub_answer(" in chat
 

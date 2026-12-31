@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from app.core import netguard  # noqa: E402
 from app.services import web_off_notice  # noqa: E402
+from chat_code import patch_chat
 
 QUESTIONS = [
     ("What is the capital of France?", "Web search is off in {mode} mode; answered from your documents only.", "en"),
@@ -65,7 +66,7 @@ def env(monkeypatch, tmp_path):
             calls["web"] += 1
             return []
 
-    monkeypatch.setattr(chat_module, "DDGS", NoWeb)
+    patch_chat(monkeypatch, "DDGS", NoWeb)
     real_external = netguard.external
 
     def external(feature, *a, **k):
@@ -75,7 +76,7 @@ def env(monkeypatch, tmp_path):
             calls["network"] += 1
         return real_external(feature, *a, **k)
     monkeypatch.setattr(netguard, "external", external)
-    monkeypatch.setattr(chat_module, "wikipedia_search", lambda *a, **k: calls.__setitem__("web", calls["web"] + 1) or [])
+    patch_chat(monkeypatch, "wikipedia_search", lambda *a, **k: calls.__setitem__("web", calls["web"] + 1) or [])
     seen = []
 
     def model(model_name, messages, stream=False, options=None, *a, **k):
