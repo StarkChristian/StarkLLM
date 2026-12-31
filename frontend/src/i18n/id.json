@@ -3549,5 +3549,6 @@
   "Hints for this letter are off.": "Pengingat untuk surat ini nonaktif.",
   "Talk settings": "Pengaturan Bicara",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM masih menulis jawaban di obrolan lain. Pertanyaan Anda mungkin harus menunggu sampai jawaban itu selesai.",
-  "Stop that answer": "Hentikan jawaban itu"
+  "Stop that answer": "Hentikan jawaban itu",
+  "a deleted document": "dokumen yang dihapus"
 }
