@@ -1,0 +1,80 @@
+name: R4 recheck of one StarkEval-1 question (fa part 5, seed 2) with the engine's INFO lines (CPU)
+
+# fa Q035 got 9 passages instead of 24 in one seed of the Ukrainian arm (run 52841216880). This runs fa part 5 (with
+# Q035) again at seed 2: base and uk, each twice in the same job, with the engine's INFO lines (retrieval plan) kept in
+# engine-<arm>-s2.log. Nothing is secret: the engine key is made in the job and thrown away. Only on this eval branch.
+
+on:
+  push:
+    branches: ['eval/lineb-r4']
+    paths: ['.github/workflows/eval-r4-q035-cpu.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  MAIN_REF: d7c2718316a6743418cef546008e6056d814a204
+  UK_REF: c023d760fe9dd6466a2d63ff094fe9d369e3ad85
+  ARMS: base:2 baseagain:2 uk:2 ukagain:2
+  EVAL_TEMPERATURE: model
+
+jobs:
+  starkeval:
+    name: starkeval gemma3:4b ${{ matrix.lang }} part ${{ matrix.part }} recheck base uk
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        lang: [fa]
+        part: ['5/10']
+    env:
+      MODEL: gemma3:4b
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Engine commit and name of this part
+        run: |
+          git fetch --no-tags origin "$MAIN_REF" "$UK_REF"
+          echo "PART_TAG=${{ matrix.lang }}-p$(echo '${{ matrix.part }}' | cut -d/ -f1)" >> "$GITHUB_ENV"
+
+      - name: Ollama with the model (CPU)
+        run: |
+          docker run -d --name ollama --network host -e OLLAMA_KEEP_ALIVE=30m \
+            ollama/ollama@sha256:0e59999e0e8f9fd4e704bd788a89b7e4cad399367fb1365f8c102ac662288761
+          for i in $(seq 60); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          docker exec ollama ollama pull "$MODEL"
+          docker exec ollama ollama pull nomic-embed-text
+
+      - name: Arms of part ${{ matrix.part }} of ${{ matrix.lang }}, one after the other
+        env:
+          ARM_OUT: eval/starkeval-1-public/runs
+          ARM_PATCH: >-
+            { case "$ARM" in uk*) rm -rf backend && git checkout "$UK_REF" -- backend;; *) true;; esac; } &&
+            printf '\nimport logging as _eval_logging\n_eval_logging.basicConfig(level=_eval_logging.INFO, format="%%(levelname)s:%%(name)s:%%(message)s")\n'
+            >> backend/app/main.py
+          ENGINE_LOG_GREP: 'error|traceback|warning|Retrieval plan|eval arm|One letter|No good source|focus|named|overview|language'
+
+          ARM_RUN: >-
+            cd eval/starkeval-1-public &&
+            python3 -I tools/run_app.py --api "$API" --ollama http://127.0.0.1:11434 --model "$MODEL"
+            --langs "${{ matrix.lang }}" --split dev --part "${{ matrix.part }}" --config "arm$ARM" --settle 0
+            --cold --seed "$SEED" --out "runs/gemma3-4b-arm$ARM-s$SEED-$PART_TAG.jsonl" 2>&1 | tee "runs/arm$ARM-s$SEED-$PART_TAG.log";
+            exit "${PIPESTATUS[0]}"
+        run: bash eval/tools/arm_loop.sh "$ARMS"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: r4-q035-${{ env.PART_TAG }}
+          path: eval/starkeval-1-public/runs/
+          retention-days: 14
+
