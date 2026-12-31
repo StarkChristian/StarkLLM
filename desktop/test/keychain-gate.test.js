@@ -1,6 +1,7 @@
 // The key store of the computer is asked when it is needed, never at the start (keychain-gate.js). A Mac may put a
 // question about its Keychain on the screen; the plain calls of Electron's safeStorage wait for the answer and hold the
-// whole app. These tests use a safeStorage whose plain calls count as "the app hangs" until macOS has said yes.
+// whole app. On a Mac only the calls that return a promise are used (a worker thread), also after the yes. These tests
+// use a safeStorage whose plain calls always count as "the app hangs", and whose other calls open only after the yes.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -14,10 +15,11 @@ const { CloudKeys } = require('../cloud-key');
 const { createSecretStore } = require('../secret-store');
 const i18n = require('../i18n');
 
-// a Mac: answer 'yes' | 'no' | 'throws' | 'never' (the question stays on the screen). hung: plain calls before the yes.
+// a Mac: answer 'yes' | 'no' | 'throws' | 'never' (the question stays on the screen). hung: plain calls (each one reads
+// the Keychain on the main thread).
 function macStorage(answer) {
   const s = { hung: 0, asked: 0, answer, open: false };
-  const plain = (fn) => (...args) => { if (!s.open) { s.hung += 1; throw new Error('the app would hang here'); } return fn(...args); };
+  const plain = () => () => { s.hung += 1; throw new Error('the app would hang here'); };
   s.api = {
     isEncryptionAvailable: plain(() => true),
     encryptString: plain((text) => Buffer.from(`sealed:${text}`)),
@@ -30,6 +32,7 @@ function macStorage(answer) {
       return Promise.resolve(s.open);
     },
     encryptStringAsync: async (text) => Buffer.from(`sealed:${text}`),
+    decryptStringAsync: async (buf) => { if (!s.open) throw new Error('the Keychain is closed'); return { shouldReEncrypt: false, result: String(buf).replace(/^sealed:/, '') }; },
   };
   return s;
 }
@@ -55,8 +58,8 @@ test('a Mac whose question stays on the screen: nothing waits for it, the featur
   assert.equal(gate.available(), false);
   assert.match(gate.note(), /macOS is asking/);
   await assert.rejects(gate.need(30), (e) => e instanceof KeyStoreError && e.code === 'keychain-asking' && /answer that question/.test(e.message));
-  assert.throws(() => gate.keyStore().wrap(Buffer.alloc(32)), (e) => e.code === 'keychain-asking');
-  assert.throws(() => gate.openText(Buffer.from('x')), (e) => e.code === 'keychain-asking');
+  await assert.rejects(gate.keyStore().wrap(Buffer.alloc(32)), (e) => e.code === 'keychain-asking');
+  await assert.rejects(gate.openText(Buffer.from('x')), (e) => e.code === 'keychain-asking');
   assert.deepEqual([s.hung, s.asked], [0, 1], 'asked once, in the background');
 });
 
@@ -66,7 +69,7 @@ test('a Mac that says no (or fails): the key store is closed, and the user is to
     assert.equal(await gate.ask(), false);
     assert.equal(gate.state(), 'refused');
     assert.equal(gate.available(), false);
-    assert.throws(() => gate.sealText('secret'), (e) => e.code === 'keychain-refused');
+    await assert.rejects(gate.sealText('secret'), (e) => e.code === 'keychain-refused');
     assert.match(gate.note(), /was not allowed/);
     assert.equal(s.hung, 0);
   }
@@ -93,7 +96,7 @@ test('a Mac: after a no, what the user asks for asks macOS again; reading in the
   assert.equal(s.asked, 2);
   assert.equal(gate.state(), 'ready');
   assert.deepEqual(ready, ['ready']);
-  assert.equal(gate.openText(gate.sealText('secret')), 'secret');
+  assert.equal(await gate.openText(await gate.sealText('secret')), 'secret');
   assert.equal(s.hung, 0);
 });
 
@@ -108,8 +111,8 @@ test('a Mac that says yes: the key store works as before, and what waited runs o
   const store = gate.keyStore();
   assert.equal(store.isAvailable(), true);
   const key = Buffer.from('0123456789abcdef0123456789abcdef');
-  assert.deepEqual(store.unwrap(store.wrap(key)), key);
-  assert.deepEqual([s.hung, s.asked], [0, 1]);
+  assert.deepEqual(await store.unwrap(await store.wrap(key)), key);
+  assert.deepEqual([s.hung, s.asked], [0, 1], 'no plain call, also after the yes');
 });
 
 test('Windows: the plain calls as before, no question, no waiting', async () => {
@@ -134,8 +137,8 @@ test('Windows: the plain calls as before, no question, no waiting', async () => 
   assert.equal(ran, 2);
   const store = gate.keyStore();
   assert.equal(store.name, 'electron-safe-storage');
-  assert.equal(String(store.wrap(Buffer.from('k'))), `dpapi:${Buffer.from('k').toString('base64')}`, 'the same bytes as createSafeStorageKeyStore');
-  assert.deepEqual(store.unwrap(store.wrap(Buffer.from('key'))), Buffer.from('key'));
+  assert.equal(String(await store.wrap(Buffer.from('k'))), `dpapi:${Buffer.from('k').toString('base64')}`, 'the same bytes as createSafeStorageKeyStore');
+  assert.deepEqual(await store.unwrap(await store.wrap(Buffer.from('key'))), Buffer.from('key'));
   assert.ok(!calls.includes('async'));
   // no key store (before Electron is ready, Linux without a keyring): not available, and still no question
   const none = createKeychainGate({ safeStorage: { isEncryptionAvailable: () => true, getSelectedStorageBackend: () => 'basic_text' }, platform: 'linux' });
@@ -151,18 +154,18 @@ test('a closed Keychain: no password or key is written in the clear, and what wa
 
   const keys = new DataKeyManager({ dir, keyStore: gate.keyStore() });
   assert.equal(keys.status().keyStoreAvailable, false);
-  assert.throws(() => keys.create(), (e) => e.code === 'no-key-store');
+  await assert.rejects(keys.create(), (e) => e.code === 'no-key-store');
 
   const mail = new MailSecrets({ dir, keyStore: gate.keyStore() });
   assert.equal(mail.available(), false);
-  assert.throws(() => mail.set(1, secret), (e) => e.code === 'no-key-store');
+  await assert.rejects(mail.set(1, secret), (e) => e.code === 'no-key-store');
 
   const cloud = new CloudKeys({ dir, keyStore: gate.keyStore() });
-  assert.equal(cloud.set({ id: 1, name: 'a' }, cloudSecret, ''), 'session', 'in memory until the app ends');
+  assert.equal(await cloud.set({ id: 1, name: 'a' }, cloudSecret, ''), 'session', 'in memory until the app ends');
 
   const file = path.join(dir, 'connections-secrets.json');
   const connections = createSecretStore({ platform: 'darwin', file,
-    seal: async (t) => { await gate.need(10, { again: false }); return gate.sealText(t).toString('base64'); },
+    seal: async (t) => { await gate.need(10, { again: false }); return (await gate.sealText(t)).toString('base64'); },
     unseal: async (d) => { await gate.need(10, { again: false }); return gate.openText(Buffer.from(d, 'base64')); } });
   await assert.rejects(connections.set('c1/token', secret), (e) => e.code === 'keychain-refused');
   assert.equal(fs.existsSync(file), false);
@@ -175,13 +178,12 @@ test('a key that was saved before: a closed Keychain does not ask for the recove
   const { s, gate } = mac('yes');
   await gate.ask();
   const dir = tmp();
-  new DataKeyManager({ dir, keyStore: gate.keyStore() }).create();
+  await new DataKeyManager({ dir, keyStore: gate.keyStore() }).create();
   const mail = new MailSecrets({ dir, keyStore: gate.keyStore() });
-  mail.set(7, 'invented-password');
+  await mail.set(7, 'invented-password');
 
   // the next start: macOS asks, the user says no
   const later = macStorage('no');
-  later.api.decryptString = (buf) => { if (!later.open) { later.hung += 1; throw new Error('the app would hang here'); } return String(buf).replace(/^sealed:/, ''); };
   const closed = createKeychainGate({ safeStorage: later.api, platform: 'darwin' });
   const keys = new DataKeyManager({ dir, keyStore: closed.keyStore() });
   assert.equal(keys.status().hasKey, true);
@@ -192,15 +194,15 @@ test('a key that was saved before: a closed Keychain does not ask for the recove
   assert.ok(!/recovery/i.test(closed.problem().message));
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8'), /if \(!keys\.status\(\)\.passphrase && keychain\.problem\(\)\) return keychain\.problem\(\);[^\n]*\n(?:.*\r?\n){0,2}.*keys\.load\(passphrase\)/);
   const mailLater = new MailSecrets({ dir, keyStore: closed.keyStore() });
-  assert.deepEqual(mailLater.passwords(), {}, 'not readable now');
+  assert.deepEqual(await mailLater.passwords(), {}, 'not readable now');
   assert.deepEqual(mailLater.ids(), [7], 'and not thrown away');
   assert.equal(later.hung, 0);
 
   later.answer = 'yes';
   await closed.need(10);
   assert.equal(closed.problem(), null);
-  assert.equal(keys.load().length, 32);
-  assert.deepEqual(mailLater.passwords(), { 7: 'invented-password' });
+  assert.equal((await keys.load()).length, 32);
+  assert.deepEqual(await mailLater.passwords(), { 7: 'invented-password' });
   assert.equal(s.hung + later.hung, 0);
 });
 

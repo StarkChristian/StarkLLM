@@ -74,6 +74,7 @@ function createCertKeeper({ dir, seal = null, unseal = null, log = () => {}, now
   let next = null;
   let timer = null;
   let pending = null;
+  let planning = false; // a check that still waits for the key store is not started twice
 
   function save() {
     fs.mkdirSync(dir, { recursive: true });
@@ -106,9 +107,9 @@ function createCertKeeper({ dir, seal = null, unseal = null, log = () => {}, now
   const allReady = () => Boolean(next) && inUse().every((d) => state.ready[d.id] === next.fingerprint);
 
   // makes the next certificate when it is due, and switches when every phone is ready or the latest date came
-  function plan() {
+  async function plan() {
     if (state.next && !next) {
-      next = load(state.next.gen, false);
+      next = await load(state.next.gen, false);
       if (!next || next.created) {
         log('phone link: the next certificate could not be opened; it is made again');
         dropNext();
@@ -118,7 +119,7 @@ function createCertKeeper({ dir, seal = null, unseal = null, log = () => {}, now
     if (!next && now() >= schedule(current.certPem).announceAt) {
       const gen = state.gen + 1;
       removeFiles(gen);
-      next = load(gen, true);
+      next = await load(gen, true);
       flushFiles(gen);
       state.next = { gen, announced: now(), switchBy: schedule(current.certPem, now()).switchBy };
       state.ready = {};
@@ -143,18 +144,21 @@ function createCertKeeper({ dir, seal = null, unseal = null, log = () => {}, now
     return true;
   }
 
-  function check() {
-    if (!current) return;
+  async function check() {
+    if (!current || planning) return;
+    planning = true;
     try {
-      if (plan()) onSwitch();
+      if (await plan()) onSwitch();
     } catch (e) {
       log(`phone link: certificate renewal (${e.message})`);
+    } finally {
+      planning = false;
     }
   }
 
   /** the certificate to listen with: { keyPem, certPem, fingerprint } */
-  function currentCertificate() {
-    current = load(state.gen, true);
+  async function currentCertificate() {
+    current = await load(state.gen, true);
     if (current.created) flushFiles(state.gen);
     if (clean && !current.created) for (const g of gens(dir)) if (g < state.gen) removeFiles(g);   // the ones before, once the plan read back
     clean = false;
@@ -163,10 +167,13 @@ function createCertKeeper({ dir, seal = null, unseal = null, log = () => {}, now
       state.behind = [];
       save();
     }
+    planning = true;
     try {
-      plan();
+      await plan();
     } catch (e) {
       log(`phone link: certificate renewal (${e.message})`);
+    } finally {
+      planning = false;
     }
     if (!timer) {
       timer = setInterval(check, CHECK_MS);

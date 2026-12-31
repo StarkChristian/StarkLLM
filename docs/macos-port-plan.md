@@ -243,6 +243,13 @@ Electron `safeStorage` on macOS stores its key in the login Keychain ("StarkLLM 
 Keychain item is bound to the app and macOS does not ask again after updates. With ad-hoc builds (P1) the user may be
 asked to allow Keychain access after each rebuild: expected during testing, not for users.
 
+On a Mac the app uses only the calls of `safeStorage` that return a promise (`isAsyncEncryptionAvailable`,
+`encryptStringAsync`, `decryptStringAsync`, through `desktop/keychain-gate.js`). They read the Keychain on a worker
+thread, once per run, so a question of macOS never holds the main thread (the window and Quit keep working while it
+waits). The plain calls (`encryptString`, `decryptString`, `isEncryptionAvailable`) read it on the main thread and are
+not used there. Both write the same sealed format, so what earlier versions sealed still opens
+(`desktop/test/keychain-mac-format.test.js`).
+
 ---
 
 ## 3. Packaging

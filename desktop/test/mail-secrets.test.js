@@ -15,33 +15,33 @@ function tmpDir() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'mail-secrets-'));
 }
 
-test('a password is stored wrapped by the key store, never in plain text', () => {
+test('a password is stored wrapped by the key store, never in plain text', async () => {
   const dir = tmpDir();
   const secrets = new MailSecrets({ dir, keyStore: createMemoryKeyStore() });
-  secrets.set(7, PASSWORD);
+  await secrets.set(7, PASSWORD);
   const raw = fs.readFileSync(path.join(dir, 'mail-secrets.json'), 'utf8');
   assert.ok(!raw.includes(PASSWORD));
   assert.ok(!raw.includes(Buffer.from(PASSWORD).toString('base64')));
   assert.deepEqual(secrets.ids(), [7]);
-  assert.deepEqual(secrets.passwords(), { 7: PASSWORD });
-  assert.deepEqual(secrets.passwords([8]), {});
+  assert.deepEqual(await secrets.passwords(), { 7: PASSWORD });
+  assert.deepEqual(await secrets.passwords([8]), {});
   assert.equal(secrets.remove(7), true);
-  assert.deepEqual(secrets.passwords(), {});
+  assert.deepEqual(await secrets.passwords(), {});
 });
 
-test('without a key store nothing is written', () => {
+test('without a key store nothing is written', async () => {
   const dir = tmpDir();
   const secrets = new MailSecrets({ dir, keyStore: createMemoryKeyStore({ available: false }) });
-  assert.throws(() => secrets.set(1, PASSWORD), (e) => e.code === 'no-key-store');
+  await assert.rejects(secrets.set(1, PASSWORD), (e) => e.code === 'no-key-store');
   assert.equal(fs.existsSync(path.join(dir, 'mail-secrets.json')), false);
-  assert.throws(() => new MailSecrets({ dir, keyStore: createMemoryKeyStore() }).set('x', PASSWORD), (e) => e.code === 'bad-account');
-  assert.throws(() => new MailSecrets({ dir, keyStore: createMemoryKeyStore() }).set(1, ''), (e) => e.code === 'bad-password');
+  await assert.rejects(new MailSecrets({ dir, keyStore: createMemoryKeyStore() }).set('x', PASSWORD), (e) => e.code === 'bad-account');
+  await assert.rejects(new MailSecrets({ dir, keyStore: createMemoryKeyStore() }).set(1, ''), (e) => e.code === 'bad-password');
 });
 
-test('a password of another Windows account (another key) is left out, not shown', () => {
+test('a password of another Windows account (another key) is left out, not shown', async () => {
   const dir = tmpDir();
-  new MailSecrets({ dir, keyStore: createMemoryKeyStore() }).set(3, PASSWORD);
-  assert.deepEqual(new MailSecrets({ dir, keyStore: createMemoryKeyStore() }).passwords(), {});
+  await new MailSecrets({ dir, keyStore: createMemoryKeyStore() }).set(3, PASSWORD);
+  assert.deepEqual(await new MailSecrets({ dir, keyStore: createMemoryKeyStore() }).passwords(), {});
 });
 
 test('our engine gets the passwords encrypted, and forgets them on request', async () => {

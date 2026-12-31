@@ -47,7 +47,7 @@ function setup({ engine = fakeEngine(), start = Date.UTC(2026, 10, 15, 10, 30), 
 
 test('a backup is made, saved under a safe name, tested again from the folder and reported', async () => {
   const { s, folder, engine } = setup();
-  s.configure({ folder, passphrase: PASS });
+  await s.configure({ folder, passphrase: PASS });
   const r = await s.runNow();
   assert.strictEqual(r.ok, true);
   const files = fs.readdirSync(folder);
@@ -60,19 +60,19 @@ test('a backup is made, saved under a safe name, tested again from the folder an
   assert.deepStrictEqual(st.lastReport, { documents: 3, rows: 40, protected: true, size: 28 });
 });
 
-test('the passphrase is stored wrapped, never in plain text', () => {
+test('the passphrase is stored wrapped, never in plain text', async () => {
   const { s, dir, folder } = setup();
-  s.configure({ folder, passphrase: PASS });
+  await s.configure({ folder, passphrase: PASS });
   for (const f of fs.readdirSync(dir)) assert.ok(!fs.readFileSync(path.join(dir, f)).includes(PASS), f);
   assert.strictEqual(s.status().hasPassphrase, true);
   // another Windows account cannot read it
   const other = new BackupScheduler({ dir, keyStore: createMemoryKeyStore(), getApi: () => null });
-  assert.strictEqual(other.passphrase(), null);
+  assert.strictEqual(await other.passphrase(), null);
 });
 
 test('only the newest N copies of this program are kept; other files are never touched', async () => {
   const { s, folder, clock } = setup();
-  s.configure({ folder, passphrase: PASS, keep: 3 });
+  await s.configure({ folder, passphrase: PASS, keep: 3 });
   const foreign = ['notes.txt', 'starkllm-old.zip', 'starkllm-2020-01-01_00-00.starkbackup.part', 'holiday.starkbackup', 'starkllm-2020-01-01.starkbackup'];
   for (const f of foreign) fs.writeFileSync(path.join(folder, f), 'mine');
   fs.mkdirSync(path.join(folder, 'starkllm-2020-01-01_00-00.starkbackup-folder'));
@@ -90,14 +90,14 @@ test('only the newest N copies of this program are kept; other files are never t
 
 test('keep = 1 keeps only the new copy', async () => {
   const { s, folder, clock } = setup();
-  s.configure({ folder, passphrase: PASS, keep: 1 });
+  await s.configure({ folder, passphrase: PASS, keep: 1 });
   for (let i = 0; i < 3; i++) { clock.t += DAY; await s.runNow(); }
   assert.strictEqual(fs.readdirSync(folder).length, 1);
 });
 
 test('a copy that fails the restore test is removed, older copies stay, the user is told', async () => {
   const good = setup();
-  good.s.configure({ folder: good.folder, passphrase: PASS });
+  await good.s.configure({ folder: good.folder, passphrase: PASS });
   await good.s.runNow();
   const before = fs.readdirSync(good.folder);
   const bad = new BackupScheduler({
@@ -114,7 +114,7 @@ test('a copy that fails the restore test is removed, older copies stay, the user
 
 test('folder problems are reported before anything is made', async () => {
   const { s, folder, engine } = setup();
-  s.configure({ folder, passphrase: PASS });
+  await s.configure({ folder, passphrase: PASS });
   fs.rmSync(folder, { recursive: true });
   const r = await s.runNow();
   assert.strictEqual(r.code, 'folder-missing');
@@ -125,7 +125,7 @@ test('folder problems are reported before anything is made', async () => {
 test('engine refusals give clear messages and a later retry, not a notification storm', async () => {
   for (const [detail, status, code] of [[{ code: 'busy' }, 409, 'busy'], [{ code: 'locked' }, 423, 'locked']]) {
     const { s, folder, notes, clock } = setup({ engine: fakeEngine({ createError: { status, detail } }) });
-    s.configure({ folder, passphrase: PASS });
+    await s.configure({ folder, passphrase: PASS });
     const r = await s.runNow();
     assert.strictEqual(r.code, code);
     assert.deepStrictEqual(fs.readdirSync(folder), []);
@@ -136,7 +136,7 @@ test('engine refusals give clear messages and a later retry, not a notification 
 
 test('a backup without the damaged search index is told', async () => {
   const { s, folder, notes } = setup({ engine: fakeEngine({ leftOut: true }) });
-  s.configure({ folder, passphrase: PASS });
+  await s.configure({ folder, passphrase: PASS });
   assert.strictEqual((await s.runNow()).ok, true);
   assert.strictEqual(s.status().lastReport.index_left_out, true);
   assert.match(JSON.stringify(notes), /made without it/);
@@ -151,7 +151,7 @@ test('copies without the index: the newest complete one stays beyond the number,
   for (const keep of [1, 2, 3]) {
     let leftOut = true;
     const { s, folder, clock } = setup({ engine: fakeEngine({ leftOut: () => leftOut }) });
-    s.configure({ folder, passphrase: PASS, keep });
+    await s.configure({ folder, passphrase: PASS, keep });
     put(folder, [copy('01'), copy('08'), copy('15')]);             // made before the mark existed: complete
     for (let i = 0; i < 6; i++) { clock.t += 7 * DAY; assert.strictEqual((await s.runNow()).ok, true); }
     const files = fs.readdirSync(folder);
@@ -168,7 +168,7 @@ test('copies without the index: the newest complete one stays beyond the number,
 
 test('a complete copy among the newest is enough: nothing is kept beyond the number', async () => {
   const { s, folder } = setup({ engine: fakeEngine({ leftOut: true }) });
-  s.configure({ folder, passphrase: PASS, keep: 3 });
+  await s.configure({ folder, passphrase: PASS, keep: 3 });
   put(folder, [copy('01'), copy('08'), copy('15'), copy('22', '-no-index')]);
   await s.runNow();
   assert.deepStrictEqual(fs.readdirSync(folder).slice(0, 2), [copy('15'), copy('22', '-no-index')]);
@@ -177,7 +177,7 @@ test('a complete copy among the newest is enough: nothing is kept beyond the num
 
 test('a copy that cannot be read does not count as complete and is kept, and so is the complete one behind it', async () => {
   const { s, folder } = setup({ engine: fakeEngine({ leftOut: true }) });
-  s.configure({ folder, passphrase: PASS, keep: 1 });
+  await s.configure({ folder, passphrase: PASS, keep: 1 });
   put(folder, [copy('01'), copy('08')]);
   put(folder, [copy('15')], '');                                   // empty
   put(folder, [copy('22', '-no-index')]);
@@ -190,7 +190,7 @@ test('a copy that cannot be read does not count as complete and is kept, and so 
 
 test('a complete copy that still waits for its test does not replace the tested one', async () => {
   const { s, folder } = setup({ engine: fakeEngine({ leftOut: true }) });
-  s.configure({ folder, passphrase: PASS, keep: 1 });
+  await s.configure({ folder, passphrase: PASS, keep: 1 });
   put(folder, [copy('01'), copy('08'), copy('15')]);
   s.record({ untested: { folder, file: copy('15') } });
   const r = await s.runNow();
@@ -200,7 +200,7 @@ test('a complete copy that still waits for its test does not replace the tested 
 test('a search index in use is a quiet retry, a damaged one is told with what to do', async () => {
   for (const [code, told] of [['index_busy', 0], ['index_not_whole', 1]]) {
     const { s, folder, notes } = setup({ engine: fakeEngine({ createError: { status: 409, detail: { code, message: 'x' } } }) });
-    s.configure({ folder, passphrase: PASS });
+    await s.configure({ folder, passphrase: PASS });
     const r = await s.runNow();
     assert.deepStrictEqual([r.code, notes.length], [code, told]);
     assert.match(r.message, told ? /open it again/ : /tried again later/);
@@ -209,7 +209,7 @@ test('a search index in use is a quiet retry, a damaged one is told with what to
 
 test('the engine not being ready (no token, no connection) is a quiet retry', async () => {
   const { s, folder, notes } = setup({ api: { url: 'u', token: null } });
-  s.configure({ folder, passphrase: PASS });
+  await s.configure({ folder, passphrase: PASS });
   assert.strictEqual((await s.runNow()).code, 'engine-not-ready');
   assert.strictEqual(notes.length, 0);
 });
@@ -217,7 +217,7 @@ test('the engine not being ready (no token, no connection) is a quiet retry', as
 test('due logic: weekly, retry after a failure, nothing when off', async () => {
   const { s, folder, clock } = setup();
   assert.strictEqual(await s.tick(), null);                      // not configured
-  s.configure({ folder, passphrase: PASS });
+  await s.configure({ folder, passphrase: PASS });
   assert.strictEqual((await s.tick()).ok, true);                 // first backup is due at once
   assert.strictEqual(await s.tick(), null);
   clock.t += 6 * DAY;
@@ -239,37 +239,37 @@ test('due logic: weekly, retry after a failure, nothing when off', async () => {
 
 test('two runs at the same time make one backup', async () => {
   const { s, folder, engine } = setup();
-  s.configure({ folder, passphrase: PASS });
+  await s.configure({ folder, passphrase: PASS });
   const [a, b] = await Promise.all([s.runNow(), s.runNow()]);
   assert.deepStrictEqual([a.ok, b.code], [true, 'running']);
   assert.strictEqual(engine.calls.filter((c) => c.url.endsWith('/create')).length, 1);
 });
 
-test('settings are checked: short passphrase, no folder, no key store, limits', () => {
+test('settings are checked: short passphrase, no folder, no key store, limits', async () => {
   const { s, folder } = setup();
-  assert.throws(() => s.configure({ folder, passphrase: 'short' }), (e) => e.code === 'weak-passphrase');
-  assert.throws(() => s.configure({ passphrase: PASS }), (e) => e.code === 'no-folder');
-  assert.throws(() => s.configure({ folder, keep: 4 }), (e) => e.code === 'no-passphrase');
+  await assert.rejects(s.configure({ folder, passphrase: 'short' }), (e) => e.code === 'weak-passphrase');
+  await assert.rejects(s.configure({ passphrase: PASS }), (e) => e.code === 'no-folder');
+  await assert.rejects(s.configure({ folder, keep: 4 }), (e) => e.code === 'no-passphrase');
   const none = setup({ keyStore: createMemoryKeyStore({ available: false }) });
-  assert.throws(() => none.s.configure({ folder: none.folder, passphrase: PASS }), (e) => e.code === 'no-key-store');
-  const st = s.configure({ folder, passphrase: PASS, keep: 500, intervalDays: 0 });
+  await assert.rejects(none.s.configure({ folder: none.folder, passphrase: PASS }), (e) => e.code === 'no-key-store');
+  const st = await s.configure({ folder, passphrase: PASS, keep: 500, intervalDays: 0 });
   assert.deepStrictEqual([st.keep, st.intervalDays], [52, 7]);
   assert.strictEqual(s.status().enabled, true);
 });
 
-test('a cloud-synced folder is recognised so the page can say it is fine', () => {
+test('a cloud-synced folder is recognised so the page can say it is fine', async () => {
   const { s } = setup();
-  s.configure({ folder: tmp('OneDrive-'), passphrase: PASS });
+  await s.configure({ folder: tmp('OneDrive-'), passphrase: PASS });
   assert.strictEqual(s.status().cloud, null);                    // the name alone is not enough
   const od = path.join(tmp('home-'), 'OneDrive', 'Backups');
   fs.mkdirSync(od, { recursive: true });
-  s.configure({ folder: od });
+  await s.configure({ folder: od });
   assert.strictEqual(s.status().cloud, 'OneDrive');
 });
 
 test('a write error while saving leaves no partial file', async () => {
   const { s, folder } = setup({ engine: fakeEngine({ blob: Buffer.alloc(10) }) });
-  s.configure({ folder, passphrase: PASS });
+  await s.configure({ folder, passphrase: PASS });
   const real = s.fs.createWriteStream;
   s.fs = Object.create(fs, { createWriteStream: { value: () => { const e = new Error('full'); e.code = 'ENOSPC'; const w = new (require('stream').Writable)({ write(c, enc, cb) { cb(e); } }); return w; } } });
   const r = await s.runNow();
@@ -291,7 +291,7 @@ function heldEngine(inner = fakeEngine()) {
 test('switched off while a backup runs: it stays off', async () => {
   const engine = heldEngine();
   const { s, folder } = setup({ engine });
-  s.configure({ folder, passphrase: PASS });
+  await s.configure({ folder, passphrase: PASS });
   const run = s.runNow();
   await engine.reached;
   s.disable();
@@ -305,11 +305,11 @@ test('a folder and a number of copies chosen while a backup runs are kept, also 
   for (const createError of [undefined, { status: 500, detail: 'broken' }]) {
     const engine = heldEngine(fakeEngine({ createError }));
     const { s, folder, clock } = setup({ engine });
-    s.configure({ folder, passphrase: PASS, keep: 2 });
+    await s.configure({ folder, passphrase: PASS, keep: 2 });
     const next = tmp('next-');
     const run = s.runNow();
     await engine.reached;
-    s.configure({ folder: next, keep: 9, intervalDays: 3 });
+    await s.configure({ folder: next, keep: 9, intervalDays: 3 });
     engine.open();
     await run;
     const c = s.load();
@@ -322,10 +322,10 @@ test('more copies to keep, chosen while a backup runs: none of them is removed',
   const engine = heldEngine();
   const { s, folder } = setup({ engine });
   for (const d of ['01', '02', '03']) fs.writeFileSync(path.join(folder, `starkllm-2026-10-${d}_10-00.starkbackup`), 'x');
-  s.configure({ folder, passphrase: PASS, keep: 1 });
+  await s.configure({ folder, passphrase: PASS, keep: 1 });
   const run = s.runNow();
   await engine.reached;
-  s.configure({ keep: 9 });
+  await s.configure({ keep: 9 });
   engine.open();
   await run;
   assert.strictEqual(fs.readdirSync(folder).length, 4);
@@ -347,7 +347,7 @@ test('the engine is away when the copy is tested: the copy stays and is tested l
   for (const answer of ['gone', { status: 401, detail: 'Not authenticated' }, { status: 500, detail: { code: 'locked_files' } }]) {
     const engine = verifyAnswers([answer, null]);
     const { s, folder, notes, clock } = setup({ engine });
-    s.configure({ folder, passphrase: PASS });
+    await s.configure({ folder, passphrase: PASS });
     const r = await s.tick();
     assert.deepStrictEqual([r.ok, r.code], [false, 'copy-not-tested']);
     const files = fs.readdirSync(folder);
@@ -367,7 +367,7 @@ test('the engine is away when the copy is tested: the copy stays and is tested l
 test('the copy turns out to be damaged at the later test: it goes and a new one is made', async () => {
   const engine = verifyAnswers(['gone', { status: 400, detail: { code: 'mismatch' } }, null]);
   const { s, folder, clock } = setup({ engine });
-  s.configure({ folder, passphrase: PASS });
+  await s.configure({ folder, passphrase: PASS });
   await s.tick();
   const [first] = fs.readdirSync(folder);
   clock.t += 2 * 3600 * 1000;
@@ -380,7 +380,7 @@ test('the copy turns out to be damaged at the later test: it goes and a new one 
 test('a passphrase changed in between does not make the earlier copy bad: it is left alone', async () => {
   const engine = verifyAnswers(['gone', { status: 403, detail: { code: 'wrong_passphrase' } }, null]);
   const { s, folder, clock } = setup({ engine });
-  s.configure({ folder, passphrase: PASS });
+  await s.configure({ folder, passphrase: PASS });
   await s.tick();
   clock.t += 2 * 3600 * 1000;
   assert.strictEqual((await s.tick()).ok, true);
@@ -390,7 +390,7 @@ test('a passphrase changed in between does not make the earlier copy bad: it is 
 test('"Back up now" makes a backup at once, whatever waits for its test', async () => {
   const engine = verifyAnswers(['gone', null]);
   const { s, folder, clock } = setup({ engine });
-  s.configure({ folder, passphrase: PASS });
+  await s.configure({ folder, passphrase: PASS });
   await s.tick();
   clock.t += 60 * 1000;
   assert.strictEqual((await s.runNow()).ok, true);
@@ -400,7 +400,7 @@ test('"Back up now" makes a backup at once, whatever waits for its test', async 
 test('a copy with the wrong passphrase or that is no backup is still removed right after it was made', async () => {
   for (const code of ['damaged', 'mismatch', 'wrong_passphrase', 'not_a_backup']) {
     const { s, folder, notes } = setup({ engine: fakeEngine({ verifyError: { code } }) });
-    s.configure({ folder, passphrase: PASS });
+    await s.configure({ folder, passphrase: PASS });
     assert.strictEqual((await s.runNow()).code, 'copy-failed');
     assert.deepStrictEqual([fs.readdirSync(folder), notes.length], [[], 1]);
   }
@@ -420,7 +420,7 @@ test('every notification text of the automatic backup is translated in all langu
       for (const k of Object.keys(english)) assert.notStrictEqual(MESSAGES[k], english[k], `${code}: ${k} is English`);
       assert.deepStrictEqual(titles(code).filter((x) => x.startsWith('StarkLLM backup')), [], `${code}: title is English`);
       const { s, folder, notes } = setup({ engine: fakeEngine({ leftOut: true }) });
-      s.configure({ folder, passphrase: PASS });
+      await s.configure({ folder, passphrase: PASS });
       await s.runNow();
       assert.strictEqual(notes[0][1], MESSAGES.index_left_out);
       assert.notStrictEqual(notes[0][0], 'StarkLLM backup', `${code}: notification title is English`);
