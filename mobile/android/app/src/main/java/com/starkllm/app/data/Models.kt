@@ -321,6 +321,8 @@ data class ChatRequest(
     @SerialName("use_web_search") val useWebSearch: Boolean = false,
     /** made up for this question; POST chat/stop with it stops its answer (a PC up to 2.8.3 drops it) */
     @SerialName("request_id") val requestId: String? = null,
+    /** documents attached in this chat since its last answer (FreshUploads); left out when there are none */
+    @SerialName("fresh_document_ids") val freshDocumentIds: List<Int>? = null,
 )
 
 /** Letters, digits and dashes, at most 36: the PC takes nothing else (desktop/phonelink.js, REQUEST_ID) */

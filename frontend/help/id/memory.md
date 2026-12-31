@@ -10,7 +10,7 @@ Memori jangka panjang menyimpan fakta-fakta singkat yang perlu diingat StarkLLM 
 
 StarkLLM hanya menyimpan apa yang Anda pilih. Teks dari dokumen, halaman web, email atau alat tidak pernah menjadi memori dengan sendirinya. Ada tiga cara menambahkan memori:
 
-- **Dari sebuah pesan.** Di bawah sebuah pesan di chat, tekan **Ingat ini**. Periksa atau persingkat teksnya, lalu tekan **Simpan ke memori**. Jika teksnya berasal dari sebuah jawaban, simpan hanya yang Anda tahu benar, karena jawaban bisa mengulang isi dokumen atau halaman web.
+- **Dari sebuah pesan.** Di bawah sebuah pesan di chat, tekan **Ingat ini**. Periksa atau persingkat teksnya, lalu tekan **Simpan ke memori**. Jika teksnya berasal dari sebuah jawaban, simpan hanya yang Anda tahu benar, karena jawaban bisa mengulang isi dokumen atau halaman web. Memori menyimpan ruang kerja dan chat dari pesan itu, meskipun Anda membuka chat lain sebelum menekan **Simpan ke memori**. Jika memori nonaktif di ruang kerja ini, jendela menyatakan “Memori nonaktif di ruang kerja ini: tidak ada jawaban yang menggunakan fakta ini sampai Anda mengaktifkannya.” Centang **Aktifkan juga memori di ruang kerja ini** untuk langsung memakai fakta itu. Jika teksnya terlihat seperti kata sandi, PIN, kode, nomor kartu, atau nomor rekening bank (IBAN), StarkLLM lebih dulu bertanya “Simpan ini di memori?”: **Jangan simpan** atau **Tetap simpan**.
 - **Dengan mengetiknya.** Buka memori, ketik sebuah fakta di kotaknya (misalnya “Saya lebih suka Python daripada JavaScript”) dan tekan **Tambah**.
 - **Dari sebuah saran.** StarkLLM dapat menyarankan fakta dari pesan Anda sendiri. Saran itu tercantum di bawah **Saran** dan tidak digunakan sampai Anda menekan **Terima**. Tekan **Tutup** untuk membuang sebuah saran, atau ikon pensil untuk mengeditnya dulu.
 
@@ -41,12 +41,21 @@ Jika sebuah jawaban menggunakan memori, baris **Memori** muncul di bawahnya. Ara
 
 Sebuah kalimat di bagian atas menjelaskan apa itu memori. Memori yang disematkan tampil lebih dulu, lalu yang lainnya. Di bawah setiap memori Anda melihat mengapa memori itu ada (misalnya “Anda memilih “Ingat ini” pada sebuah jawaban di ...”), berapa jawaban yang menggunakannya dan kapan terakhir digunakan. **Buka chat** membawa Anda ke chat asalnya.
 
+### Yang diketahui StarkLLM tentang Anda {#about-you}
+
+Jendela memori bernama **Yang diketahui StarkLLM tentang Anda**. Selain memori Anda, jendela ini menampilkan di bawah **Digunakan di semua ruang kerja Anda** apa yang digunakan StarkLLM tentang Anda di setiap ruang kerja:
+
+- **Tentang Anda dan cara menjawab**: **Bahasa jawaban**, cara Anda ingin disapa (**Panggil saya**), dan teks singkat tentang Anda.
+- **Data Anda untuk surat**: data yang masuk ke surat Anda, misalnya alamat Anda.
+
+Yang belum diberikan menampilkan “Belum diisi”. Tidak ada yang diubah di sini: tekan **Ubah di Pengaturan** di samping sebuah blok untuk mengubahnya di tempat asalnya. Dokumen dan chat Anda tidak disimpan di halaman ini, dan pengingat tenggat membaca surat Anda, tidak pernah halaman ini.
+
 ## Mengaktifkan atau menonaktifkan memori {#memory-switches}
 
 Setiap ruang kerja punya dua tombol alih. Anda menemukannya di bagian atas memori dan di **Pengaturan > Instruksi untuk ruang kerja ini**. Keduanya hanya berlaku untuk Anda, juga di ruang kerja bersama.
 
-- **Gunakan memori** (aktif kecuali Anda menonaktifkannya): memori yang Anda simpan disertakan dengan pertanyaan Anda. Saat nonaktif, tidak satu pun digunakan, mulai dari pertanyaan berikutnya. Daftarnya tetap ada, dan Anda dapat mengaktifkannya lagi.
-- **Lihat chat sebelumnya** (nonaktif kecuali Anda mengaktifkannya): lihat di bawah.
+- **Gunakan memori**: memori yang Anda simpan disertakan dengan pertanyaan Anda. Di ruang kerja baru, sakelar ini **nonaktif** sampai Anda mengaktifkannya; ruang kerja yang sudah ada sebelumnya tetap mengaktifkannya jika Anda tidak pernah memilih. Pilihan Anda sendiri selalu diutamakan. Saat nonaktif, tidak satu pun memori digunakan, mulai dari pertanyaan berikutnya, dan StarkLLM tidak memberi saran serta tidak menampilkan kartu akhir chat di ruang kerja itu. Daftarnya tetap ada, dan memori menyatakan: “Memori nonaktif di ruang kerja ini. Fakta di bawah tetap disimpan, tetapi tidak ada jawaban yang menggunakannya sampai Anda mengaktifkannya.”
+- **Lihat chat sebelumnya** (nonaktif kecuali Anda mengaktifkannya): lihat di bawah. Mengaktifkan sakelar ini saja tidak mengaktifkan **Gunakan memori**.
 
 ## Melihat chat sebelumnya {#earlier-chats}
 

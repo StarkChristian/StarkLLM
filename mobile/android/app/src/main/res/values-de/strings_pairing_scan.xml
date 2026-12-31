@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- under the camera picture after 10 s without a code -->
+    <string name="scan_help">Klappt es nicht? Stellen Sie den Bildschirm Ihres Computers dunkler oder schließen Sie die Kamera und tippen Sie auf „Link einfügen“.</string>
+</resources>

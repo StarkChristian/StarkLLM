@@ -74,7 +74,8 @@ const ALLOWED = [
   ['GET', /^\/api\/v1\/(brief(\/ahead)?|hints)$/, 'ask'], // the brief, its next 30 days, the hints: read only
   ['POST', /^\/api\/v1\/chat\/save-partial$/, 'work'],
   ['DELETE', /^\/api\/v1\/chat\/session\/\d+$/, 'work'],
-  ['POST', /^\/api\/v1\/documents\/\d+\/upload$/, 'work'], ['POST', /^\/api\/v1\/photo-quality\/check$/, 'work'], // and a small copy of a photo before it
+  ['POST', /^\/api\/v1\/documents\/\d+\/upload(-pages)?$/, 'work'], // upload-pages: the photos of one letter as one PDF
+  ['POST', /^\/api\/v1\/photo-quality\/check$/, 'work'], // and a small copy of a photo before it
   ['PUT', /^\/api\/v1\/dashboard\/deadlines\/done$/, 'work']
 ];
 // Actions on this PC itself (not the engine), for phones at the level "manage": POST /phone/v1/actions/<name>
@@ -83,7 +84,7 @@ const CHAT = /^\/api\/v1\/chat\/?$/;
 const STOP = /^\/api\/v1\/chat\/stop$/;
 const MODELS = /^\/api\/v1\/chat\/models$/;
 const LOGIN = /^\/api\/v1\/auth\/login$/;
-const UPLOAD = /^\/api\/v1\/documents\/\d+\/upload$/;
+const UPLOAD = /^\/api\/v1\/documents\/\d+\/upload(-pages)?$/;
 const VOICE = /^\/api\/v1\/voice\/transcribe$/;
 // the session is the one of this PC for that phone, never one the phone sends; the length is the one of what was read
 const FORWARDED_HEADERS = ['content-type', 'accept', 'accept-language', 'x-starkllm-calendar'];
@@ -154,9 +155,9 @@ function send(res, status, body) {
  * refreshToken(): signs in the local user again (after the engine said 401).
  * sessionFor(user): the session of that account in the PC's window, or null (a phone paired while that account was
  * signed in on the PC uses it); sessionExpired(user): the engine refused it (401). renewSession(session) -> a new one.
- * seal(text) -> string / unseal(string) -> text: the key store of the computer (safeStorage: DPAPI on Windows, the
- * Keychain on macOS) for each phone's own session in phone-link.json and the certificate's key; without it the
- * session stays in memory only.
+ * seal(text) -> string / unseal(string) -> text, or a promise of them: the key store of the computer (safeStorage: DPAPI
+ * on Windows, the Keychain on macOS, read off the main thread) for each phone's own session in phone-link.json and the
+ * certificate's key; without it the session stays in memory only.
  * relayUrl: the StarkLLM relay for phones away from home (docs/phone-away.md); createRelay: phone-relay.js (tests).
  * createDirect: phone-direct.js (the direct way for phones away from home, the relay stays the fallback); portMapper:
  * port-map.js (a port on the home router, only when the user turns it on); directListenHost: where that port listens.
@@ -226,7 +227,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
   function syncDirect() {
     const wanted = directWanted();
     if (wanted && !direct) {
-      direct = createDirect({ guard, log, now, allowed: () => relayAllowsDirect,
+      direct = createDirect({ guard, log, now, allowed: () => relayAllowsDirect, relayStun: () => (relays.stunPort() ? { url: relayUrl, port: relays.stunPort() } : null),
         onSocket: (raw, info) => {
           if (!server) { raw.destroy(); return; }
           if (info.kind === 'udp') { bridgeUdp(raw, info); return; }
@@ -451,33 +452,34 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
   // each phone's own session (POST /auth/phone-session): sealed in phone-link.json, or in memory without the
   // key store of the computer; it outlives restarts and closed windows until the account signs out here or its password changes
   const memorySessions = new Map();
+  // in memory at once; sealed into phone-link.json as soon as the key store has sealed it (a moment later on a Mac)
   function keepSession(device, session) {
     if (!session) return;
     device.sessionAt = new Date(now()).toISOString();
-    if (seal) {
-      try {
-        device.session = seal(session);
-        log("phone link: the phone keeps its own session, sealed by the key store of this computer");
-        return;
-      } catch (e) {
-        log(`phone link: the session is kept in memory only (${e.message})`);
-      }
-    }
     memorySessions.set(device.id, session);
-    log("phone link: the phone keeps its own session in memory only (until StarkLLM closes)");
+    if (!seal) return log("phone link: the phone keeps its own session in memory only (until StarkLLM closes)");
+    Promise.resolve().then(() => seal(session)).then((sealed) => {
+      if (memorySessions.get(device.id) !== session || !state.devices.includes(device)) return; // replaced or removed meanwhile
+      device.session = sealed;
+      save();
+      log("phone link: the phone keeps its own session, sealed by the key store of this computer");
+    }, (e) => log(`phone link: the session is kept in memory only (${e.message})`));
+  }
+  // the sealed sessions are opened before the link listens (openSessions); one the key store could not open then is
+  // tried again in the background, for the next request
+  const opening = new Map();
+  function openSession(device) {
+    if (memorySessions.has(device.id) || !device.session || !unseal) return Promise.resolve();
+    if (!opening.has(device.id)) {
+      const sealed = device.session; // signed out meanwhile: what it opens is not used
+      opening.set(device.id, Promise.resolve().then(() => unseal(sealed)).then((s) => { if (device.session === sealed && !memorySessions.has(device.id)) memorySessions.set(device.id, s); },
+        (e) => log(`phone link: a sealed session could not be read (${e.message})`)).finally(() => opening.delete(device.id)));
+    }
+    return opening.get(device.id);
   }
   function deviceSession(device) {
-    if (memorySessions.has(device.id)) return memorySessions.get(device.id);
-    if (device.session && unseal) {
-      try {
-        const s = unseal(device.session);
-        memorySessions.set(device.id, s);
-        return s;
-      } catch (e) {
-        log(`phone link: a sealed session could not be read (${e.message})`);
-      }
-    }
-    return null;
+    if (!memorySessions.has(device.id)) openSession(device);
+    return memorySessions.get(device.id) || null;
   }
   // the phone's own session is renewed while the phone is used, one renewal at a time (phone-keep.js, sessionDue)
   const renewing = new Set();
@@ -669,7 +671,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
       if (!(state.away && device.away)) return send(res, 403, { error: 'away-off' });
       if (!direct || !relayAllowsDirect) return send(res, 409, { error: 'direct-off' });
       const m = mapping && state.portMap ? { host: mapping.externalHost, port: mapping.externalPort } : null;
-      return send(res, 200, { ...direct.issue(device.id), ipv6: direct.hasIpv6(), mapped: m, udp: Boolean(direct.udpAvailable && direct.udpAvailable()) });
+      return send(res, 200, { ...direct.issue(device.id), ipv6: direct.hasIpv6(), mapped: m, udp: Boolean(direct.udpAvailable && direct.udpAvailable()), stun: direct.udpStun ? direct.udpStun() : [] });
     }
     // IPv4 through NAT over UDP: the phone names a session, the key of its offer and its public address and port (from
     // a public STUN server); the PC answers its own and both send probes now. Through the relay, inside the pinned TLS.
@@ -764,7 +766,8 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
     if (server) return;
     let tls;
     try {
-      tls = keys.current();
+      tls = await keys.current();
+      await Promise.all(state.devices.map(openSession));
     } catch (e) {
       lastError = 'certificate';
       log(`phone link: no certificate (${e.message})`);

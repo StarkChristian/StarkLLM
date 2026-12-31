@@ -52,6 +52,90 @@ def test_a_label_to_the_right_in_a_right_to_left_form():
     assert pdf_form.label_for([200, 98, 400, 112], lines, right_to_left=True) == "right words"
 
 
+def test_rows_marked_only_by_a_letter_take_the_tables_key_and_the_title_of_their_block():
+    # as the household table of a housing benefit form: the key in the header, one block of rows per person, the
+    # block's title printed sideways at the left, the rows marked "a)" .. "c)" only
+    lines = [("a) Familienname", (96, 743, 150, 750)), ("b) Verwandtschafts- bzw.", (96, 733, 176, 740)),
+             ("Partnerschaftsverh\u00e4ltnis", (106, 725, 181, 732)), ("c)", (96, 714, 100, 722)),
+             ("z. Zt. ausge\u00fcbte T\u00e4tigkeit", (106, 714, 185, 722)),
+             ("Art der Eink\u00fcnfte", (238, 755, 348, 764)),
+             ("Antragsteller/in", (70, 600, 78, 660)), ("c)", (85, 590, 91, 598)),
+             ("2. Haushaltsmitglied", (70, 480, 78, 540)),
+             ("a)", (85, 534, 91, 542)), ("b)", (85, 519, 91, 527)), ("c)", (85, 504, 91, 512)),
+             ("3. Haushaltsmitglied", (70, 380, 78, 440)), ("a)", (85, 434, 91, 442))]
+    assert pdf_form.label_for([94, 532, 225, 544], lines) == "2. Haushaltsmitglied: Familienname"
+    assert pdf_form.label_for([94, 517, 225, 529], lines) == \
+        "2. Haushaltsmitglied: Verwandtschafts- bzw. Partnerschaftsverh\u00e4ltnis"
+    assert pdf_form.label_for([94, 502, 225, 514], lines) == "2. Haushaltsmitglied: z. Zt. ausge\u00fcbte T\u00e4tigkeit"
+    assert pdf_form.label_for([94, 432, 225, 444], lines) == "3. Haushaltsmitglied: Familienname"
+    assert pdf_form.label_for([94, 588, 225, 600], lines) == "Antragsteller/in: z. Zt. ausge\u00fcbte T\u00e4tigkeit"
+    # a box in another column is not named by a key that stands over the first column
+    assert "Familienname" not in pdf_form.label_for([228, 532, 330, 544], lines)
+
+
+def test_a_box_to_tick_labelled_only_yes_or_no_gets_the_question_it_answers():
+    from app.services import pdf_form_question as q
+    lines = [("Wird sich in den kommenden Monaten die Anzahl der", (60, 520, 300, 530)),
+             ("Haushaltsmitglieder erh\u00f6hen oder verringern?", (60, 508, 290, 518)),
+             ("Nein", (210, 508, 230, 518)), ("Ja", (440, 508, 452, 518)),
+             ("Heizkosten", (60, 470, 110, 480)),
+             ("Name, Vorname (Rufname)", (60, 440, 160, 446))]
+    asked = "Wird sich in den kommenden Monaten die Anzahl der Haushaltsmitglieder erh\u00f6hen oder verringern?"
+    assert q.question((424, 507, 436, 519), lines) == asked          # the answers on the row are not the question
+    assert q.question((192, 469, 204, 481), lines) == "Heizkosten"
+    # a line above that is the label of a box to write in names that box, not the question
+    assert q.question((243, 425, 255, 436), lines, taken={"Name, Vorname (Rufname)"}) is None
+    assert q.is_answer("Nein") and q.is_answer(" ja ") and not q.is_answer("Heizkosten")
+    found = [{"kind": "check", "label": "Ja", "rect": (424, 507, 436, 519), "printed": "Ja"},
+             {"kind": "text", "label": "Name", "rect": (60, 425, 230, 436), "printed": "Name, Vorname (Rufname)"},
+             {"kind": "check", "label": "nein", "rect": (243, 425, 255, 436), "printed": ""},
+             {"kind": "check", "label": "verheiratet", "rect": (60, 400, 70, 410), "printed": ""}]
+    pdf_form._with_question(found, lines, False)
+    assert [f["label"] for f in found] == [f"{asked}: Ja", "Name", "nein", "verheiratet"]
+
+
+def test_one_help_text_copied_onto_the_yes_no_boxes_of_other_questions_stays_only_on_its_own_row():
+    # as a child supplement form: every "Ja" box carries the help text of the last question
+    lines = [("\u2022 sich die Gr\u00f6\u00dfe meiner Familie ge\u00e4ndert hat", (77, 571, 370, 584)),
+             ("\u2022 sich die H\u00f6he des Verm\u00f6gens ver\u00e4ndert hat, dass Verm\u00f6gen vorliegt", (77, 558, 448, 571)),
+             ("bzw. nicht mehr vorliegt", (85, 547, 188, 560)),   # the lines of one item overlap a little
+             ("\u2022 sich das Gesamtnettoeinkommen (dazu z\u00e4hlen auch Kranken-", (77, 535, 469, 548)),
+             ("geld) meiner Familie erh\u00f6ht hat", (85, 524, 448, 537)),
+             ("Mein letzter Antrag auf Kinderzuschlag war ein Kurzantrag?", (62, 489, 318, 502))]
+    help_text = "Ja, mein letzter Antrag war ein Kurzantrag."
+    found = [{"kind": "check", "tooltip": help_text, "printed": "Ja", "rect": (488, y, 498, y + 10)}
+             for y in (572, 549, 526, 490)]
+    for field in found:
+        field["label"] = field["tooltip"]
+    pdf_form._copied_answers(found, lines, False)
+    pdf_form._with_question(found, lines, False)
+    assert [f["tooltip"] for f in found] == ["", "", "", help_text]
+    assert [f["label"] for f in found] == [
+        "\u2022 sich die Gr\u00f6\u00dfe meiner Familie ge\u00e4ndert hat: Ja",   # one item of the list, not the next
+        "\u2022 sich die H\u00f6he des Verm\u00f6gens ver\u00e4ndert hat, dass Verm\u00f6gen vorliegt bzw. nicht mehr vorliegt: Ja",
+        "\u2022 sich das Gesamtnettoeinkommen (dazu z\u00e4hlen auch Krankengeld) meiner Familie erh\u00f6ht hat: Ja",
+        help_text]
+
+
+def test_a_question_set_justified_word_by_word_is_found_whole():
+    # as a housing form: each word of the question is a line of its own, the question number stands before it,
+    # and a table with two columns prints the same question twice side by side
+    first = ["8", "Hat", "das", "verstorbene", "Haushaltsmitglied", "eine", "der", "Transferleistungen"]
+    lines, left = [], 80.0
+    for word in first:
+        lines.append((word, (left, 686, left + 6 * len(word), 697)))
+        left += 6 * len(word) + 3
+    lines += [("bezogen?", (96, 673, 145, 684)), ("Nein", (207, 660, 223, 669)), ("Ja", (438, 660, 449, 669)),
+              ("Aus einem Fremdmittel", (97, 600, 315, 611)), ("Aus einem Fremdmittel", (316, 600, 534, 611)),
+              ("finanziert?", (97, 587, 150, 598)), ("finanziert?", (316, 587, 369, 598))]
+    found = [{"kind": "check", "tooltip": "Nein", "printed": "Nein", "label": "Nein", "rect": (193, 659, 204, 671)},
+             {"kind": "check", "tooltip": "Ja", "printed": "Ja", "label": "Ja", "rect": (230, 574, 241, 586)}]
+    pdf_form._with_question(found, lines, False)
+    assert [f["label"] for f in found] == [
+        "Hat das verstorbene Haushaltsmitglied eine der Transferleistungen bezogen?: Nein",
+        "Aus einem Fremdmittel finanziert?: Ja"]
+
+
 def test_no_form_an_xfa_form_and_a_broken_file(tmp_path):
     assert pdf_form.read(_file(tmp_path, plain()))["fields"] == []
     xfa = pdf_form.read(_file(tmp_path, form(fields=[], xfa=True), "xfa.pdf"))
@@ -127,7 +211,10 @@ def test_a_box_to_tick_is_labelled_by_the_word_after_it(tmp_path):
     fields = ["/FT /Btn /T (yes) /Rect [200 700 212 712]", "/FT /Btn /T (no) /Rect [260 700 272 712]"]
     lines = [(50, 703, "Do you own a house?"), (216, 703, "yes"), (276, 703, "no")]
     read = pdf_form.read(_file(tmp_path, form(fields=fields, lines=lines)))
-    assert {f["name"]: f["label"] for f in read["fields"]} == {"yes": "yes", "no": "no"}
+    assert {f["name"]: f["printed"] for f in read["fields"]} == {"yes": "yes", "no": "no"}
+    # shown with the question it answers
+    labels = {f["name"]: f["label"] for f in read["fields"]}
+    assert labels == {"yes": "Do you own a house?: yes", "no": "Do you own a house?: no"}
 
 
 def test_a_heading_right_over_the_box_wins_over_one_further_left(tmp_path):

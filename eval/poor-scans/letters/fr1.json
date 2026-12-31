@@ -1,0 +1,133 @@
+{
+ "id": "fr1",
+ "lang": "fr",
+ "font": "sans",
+ "rtl": false,
+ "kind": "rent call",
+ "sender": "Régie Immobilière des Tilleuls",
+ "amount": "742,50 EUR",
+ "date": "14/01/2027",
+ "deadline": "29/01/2027",
+ "iban": "FR76 3000 4012 3400 0123 4567 890",
+ "phone": "01 99 00 12 34",
+ "others": [
+  "LOC-2087-14",
+  "620,00 EUR",
+  "122,50 EUR",
+  "01/02/2027",
+  "28/02/2027"
+ ],
+ "blocks": [
+  [
+   "sender",
+   "Régie Immobilière des Tilleuls"
+  ],
+  [
+   "small",
+   "Service locataires · 12 rue des Lilas · 69999 Exempleville"
+  ],
+  [
+   "addr",
+   "Madame Claire Exemple\n4 allée des Pommiers\n69999 Exempleville"
+  ],
+  [
+   "date",
+   "Exempleville, le 14/01/2027"
+  ],
+  [
+   "subject",
+   "Avis d'échéance de loyer – février 2027"
+  ],
+  [
+   "kv",
+   "Référence locataire : LOC-2087-14"
+  ],
+  [
+   "p",
+   "Madame Exemple,"
+  ],
+  [
+   "p",
+   "Voici votre avis d'échéance pour la période du 01/02/2027 au 28/02/2027. Il comprend le loyer de 620,00 EUR et les provisions pour charges de 122,50 EUR."
+  ],
+  [
+   "kv",
+   "Montant à payer : 742,50 EUR"
+  ],
+  [
+   "kv",
+   "Date limite de paiement : 29/01/2027"
+  ],
+  [
+   "p",
+   "Merci de régler par virement bancaire avant le 29/01/2027 en indiquant votre référence locataire dans le libellé du virement."
+  ],
+  [
+   "kv",
+   "IBAN : FR76 3000 4012 3400 0123 4567 890"
+  ],
+  [
+   "p",
+   "Pour toute question, appelez-nous au 01 99 00 12 34, du lundi au vendredi de 9 h à 17 h."
+  ],
+  [
+   "p",
+   "Veuillez agréer, Madame, nos salutations distinguées."
+  ],
+  [
+   "p",
+   "Régie Immobilière des Tilleuls"
+  ]
+ ],
+ "questions": [
+  {
+   "n": 1,
+   "question": "Qui a envoyé cette lettre et de quoi s'agit-il ?",
+   "fact": "sender",
+   "accept": [
+    "Tilleuls",
+    "Régie"
+   ],
+   "also": [
+    "loyer",
+    "échéance"
+   ]
+  },
+  {
+   "n": 2,
+   "question": "Combien dois-je payer ?",
+   "fact": "amount",
+   "accept": [
+    "742,50",
+    "742.50"
+   ],
+   "also": []
+  },
+  {
+   "n": 3,
+   "question": "Jusqu'à quand dois-je payer ?",
+   "fact": "deadline",
+   "accept": [
+    "29/01/2027",
+    "29 janvier 2027"
+   ],
+   "also": []
+  },
+  {
+   "n": 4,
+   "question": "Quel numéro de téléphone puis-je appeler pour toute question ?",
+   "fact": "phone",
+   "accept": [
+    "01 99 00 12 34"
+   ],
+   "also": []
+  },
+  {
+   "n": 5,
+   "question": "Quel était le montant de mon loyer en 2024 ?",
+   "fact": "unanswerable",
+   "accept": null,
+   "also": []
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 {
   "StarkLLM — Local AI Desktop": "StarkLLM — локальный ИИ на вашем компьютере",
-  "Desktop": "Desktop",
+  "Desktop": "Для компьютера",
   "Private, local-first AI for your documents": "Приватный ИИ для ваших документов, который работает локально",
   "Unexpected error: {error}": "Непредвиденная ошибка: {error}",
   "Ollama could not be installed.": "Не удалось установить Ollama.",
@@ -406,7 +406,7 @@
   "You allowed this connection to change things: it may also change files in this folder.": "Вы разрешили этому подключению вносить изменения: оно может изменять и файлы в этой папке.",
   "Choose folder…": "Выбрать папку…",
   "This folder cannot be used. Please choose a folder on this computer whose path has no comma or semicolon.": "Эту папку использовать нельзя. Пожалуйста, выберите папку на этом компьютере, в пути к которой нет запятой и точки с запятой.",
-  "StarkLLM chose {model}: it fits on this computer and writes {language} better than {other}.": "StarkLLM выбрал {model}: эта модель помещается на этом компьютере, и ее {language} язык лучше, чем у {other}.",
+  "StarkLLM chose {model}: it fits on this computer and writes {language} better than {other}.": "StarkLLM выбрал {model}: эта модель помещается на этом компьютере и пишет лучше, чем {other}, на этом языке: {language}.",
   "Choose a folder for the backups first.": "Сначала выберите папку для резервных копий.",
   "The backup folder cannot be found. Is the USB drive or network folder connected?": "Папка для резервных копий не найдена. Подключен ли USB-накопитель или сетевая папка?",
   "StarkLLM cannot write into the backup folder. Choose another folder or check its permissions.": "StarkLLM не может записывать в папку для резервных копий. Выберите другую папку или проверьте права доступа к ней.",

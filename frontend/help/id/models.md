@@ -27,11 +27,32 @@ Di aplikasi desktop, model terinstal juga menunjukkan seberapa cocok model itu u
 
 > **Catatan:** Mengunduh memerlukan mode privasi pada **Online**. Model yang sudah ada di komputer ini berfungsi di setiap mode. Hanya administrator StarkLLM ini yang dapat menginstal atau menghapus model; akun lain memilih di antara model yang terinstal.
 
+## Model yang berjalan di cloud {#cloud}
+
+Di samping nama beberapa model, Anda melihat tanda **Cloud**. Arahkan penunjuk ke tanda itu untuk membaca: “Berjalan di server Ollama, bukan di komputer ini”. Model seperti itu tidak menjawab di komputer Anda: apa yang Anda tanyakan, beserta teks yang menyertainya, dikirim ke server Ollama. Model tanpa tanda itu berjalan di komputer ini. Tanda itu ditampilkan di Pusat Model, di Pengaturan, di bilah samping, dan di status sistem. Lihat juga [tiga mode privasi](help:privacy#levels).
+
+## Model tanpa sensor {#uncensored}
+
+Di akhir Pusat Model ada satu entri tertutup, **Model tanpa sensor**: “Model tanpa penolakan. Catatan dan modelnya ada di halaman tersendiri.” Tidak ada yang terbuka dengan sendirinya. Tekan entri itu untuk membuka halaman **Tanpa sensor** (“Tanpa filter. Tanggung jawab Anda.”). Halaman itu memuat catatan berikut:
+
+- **Apa ini**: Ini adalah model yang penolakannya dihapus oleh orang lain. Model ini menjawab hampir semua hal, juga hal yang salah, berbahaya, atau melanggar hukum.
+- **Siapa yang membuatnya**: Bukan StarkLLM. StarkLLM hanyalah program tempat model itu berjalan. Pembuatnya disebutkan di setiap kartu. Baik kami maupun pembuat model aslinya tidak memeriksa model ini.
+- **Hukum**: Model ini dipublikasikan secara terbuka, misalnya di Ollama dan Hugging Face, dengan lisensi terbuka. Itu tidak membuat setiap penggunaan menjadi legal. Hukum negara Anda menentukan apa yang boleh Anda lakukan dengan jawabannya.
+- **Tanggung jawab Anda**: Anda yang memutuskan apa yang Anda tanyakan dan apa yang Anda lakukan dengan jawabannya.
+- **Khusus dewasa**: Model ini untuk orang dewasa. Model ini bukan untuk rumah tempat anak-anak memakai komputer ini.
+- **Yang tetap aktif**: Pertanyaan konfirmasi dari StarkLLM sendiri sebelum mengirim, membayar, dan menghapus tetap aktif. Model berjalan di komputer Anda.
+
+Di bawah catatan, **Model-modelnya** mencantumkan model yang cocok untuk komputer ini, masing-masing dengan pembuatnya dan hasil uji kami. Di komputer tanpa kartu grafis, atau dengan memori grafis kurang dari 8 GB, halaman itu menyatakan: “Di sini tidak ada model seperti ini untuk komputer tanpa kartu grafis atau dengan memori grafis kurang dari 8 GB: model kecil yang kami uji memberi jawaban yang dapat membahayakan nyawa.”
+
+StarkLLM tidak pernah memilih atau menyarankan model seperti ini dengan sendirinya. Model jenis ini membawa tanda **tanpa sensor**. Untuk menginstalnya, tekan **Instal Model**. StarkLLM lalu bertanya sekali lagi (“Instal model tanpa sensor?”), menampilkan peringatan “Bukan untuk pertanyaan tentang kesehatan, obat-obatan, atau mengemudi: dalam pengujian kami, model seperti ini memberi saran yang berbahaya.” dan baru menginstal model setelah Anda mencentang “Saya sudah dewasa, sudah membaca ini, dan bertanggung jawab atas apa yang saya lakukan dengannya.” Sesudahnya, Anda sendiri yang memilih model itu.
+
 ## Pengaturan model {#settings}
 
 Buka **Pengaturan** > **Jawaban dan model AI**.
 
 Pilih model di bawah **Model AI**; daftarnya menunjukkan seberapa cocok setiap model untuk komputer ini.
+
+Sakelar **Pilih model sesuai bahasa pesan saya** aktif secara bawaan. Dengan begitu StarkLLM menjawab dengan model AI di komputer ini yang paling baik menulis dalam bahasa pesan Anda. StarkLLM hanya memilih di antara model yang sudah ada di sini, tidak mengunduh apa pun, dan model yang Anda pilih sendiri tetap dipakai. Jika model Anda membuat banyak kesalahan dalam bahasa chat, sebuah baris samar di atas chat memberitahukannya dan menyebutkan model yang lebih baik.
 
 Semua yang lain ada di bagian **Untuk ahli**, yang awalnya tertutup. Di bawah **Penyedia AI** pilih:
 

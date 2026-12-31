@@ -10,7 +10,7 @@ La mémoire à long terme contient de courts faits que StarkLLM doit garder à l
 
 StarkLLM ne retient que ce que vous choisissez. Le texte des documents, des pages web, des e-mails ou des outils ne devient jamais un souvenir de lui-même. Il y a trois façons d'ajouter un souvenir :
 
-- **À partir d'un message.** Sous un message de la conversation, appuyez sur **Mémoriser**. Vérifiez ou raccourcissez le texte, puis appuyez sur **Enregistrer dans la mémoire**. Si le texte provient d'une réponse, ne gardez que ce que vous savez être vrai, car les réponses peuvent reprendre des documents ou des pages web.
+- **À partir d'un message.** Sous un message de la conversation, appuyez sur **Mémoriser**. Vérifiez ou raccourcissez le texte, puis appuyez sur **Enregistrer dans la mémoire**. Si le texte provient d'une réponse, ne gardez que ce que vous savez être vrai, car les réponses peuvent reprendre des documents ou des pages web. Le souvenir garde l'espace de travail et la conversation de ce message, même si vous ouvrez une autre conversation avant d'appuyer sur **Enregistrer dans la mémoire**. Si la mémoire est désactivée dans cet espace de travail, la fenêtre indique « La mémoire est désactivée dans cet espace de travail : aucune réponse n’utilise ce fait tant que vous ne l’activez pas. » Cochez **Activer aussi la mémoire dans cet espace de travail** pour utiliser ce fait tout de suite. Si le texte ressemble à un mot de passe, un code PIN, un code, un numéro de carte ou un numéro de compte bancaire (IBAN), StarkLLM demande d'abord « Enregistrer ceci dans la mémoire ? » : **Ne pas enregistrer** ou **Enregistrer quand même**.
 - **En le tapant.** Ouvrez la mémoire, tapez un fait dans la zone (par exemple « Je préfère Python à JavaScript ») et appuyez sur **Ajouter**.
 - **À partir d'une suggestion.** StarkLLM peut proposer des faits tirés de vos propres messages. Ils sont listés sous **Suggestions** et ne sont pas utilisés tant que vous n'appuyez pas sur **Accepter**. Appuyez sur **Ignorer** pour écarter une suggestion, ou sur le crayon pour la modifier d'abord.
 
@@ -41,12 +41,21 @@ Lorsqu'une réponse a utilisé un souvenir, une ligne **Mémoire** apparaît en 
 
 Une phrase en haut explique ce qu’est la mémoire. Les entrées épinglées viennent d’abord, puis les autres. Sous chaque entrée, vous voyez pourquoi elle est là (par exemple « Vous avez choisi « Retenir ceci » sur une réponse dans ... »), combien de réponses l’ont utilisée et quand pour la dernière fois. **Ouvrir la conversation** vous mène à la conversation d’où elle vient.
 
+### Ce que StarkLLM sait de vous {#about-you}
+
+La fenêtre de la mémoire s’appelle **Ce que StarkLLM sait de vous**. En plus de vos entrées, elle montre sous **Utilisé dans tous vos espaces de travail** ce que StarkLLM utilise à votre sujet dans chaque espace de travail :
+
+- **À propos de vous et comment répondre** : la **Langue des réponses**, la façon dont vous voulez qu’on s’adresse à vous (**M’appeler**) et le court texte sur vous.
+- **Vos coordonnées pour les courriers** : les informations qui vont dans vos courriers, par exemple votre adresse.
+
+Ce qui n’est pas renseigné affiche « Non renseigné ». Rien n’est modifié ici : appuyez sur **Modifier dans les paramètres** à côté d’un bloc pour le changer là où il se trouve. Vos documents et vos conversations ne sont pas gardés sur cette page, et les rappels d’échéances lisent vos courriers, jamais cette page.
+
 ## Activer ou désactiver la mémoire {#memory-switches}
 
 Chaque espace de travail a deux interrupteurs. Vous les trouvez en haut de la mémoire et dans **Paramètres > Instructions pour cet espace de travail**. Ils ne valent que pour vous, aussi dans un espace de travail partagé.
 
-- **Utiliser la mémoire** (activé tant que vous ne le désactivez pas) : vos entrées enregistrées accompagnent vos questions. Désactivé, aucune n’est utilisée dès la question suivante. La liste reste et vous pouvez le réactiver.
-- **Consulter les conversations précédentes** (désactivé tant que vous ne l’activez pas) : voir ci-dessous.
+- **Utiliser la mémoire** : vos entrées enregistrées accompagnent vos questions. Dans un nouvel espace de travail, c’est **désactivé** tant que vous ne l’activez pas ; un espace qui existait déjà le garde activé là où vous n’avez jamais choisi. Votre propre choix l’emporte toujours. Désactivé, aucune entrée n’est utilisée dès la question suivante, et StarkLLM ne fait aucune suggestion et n’affiche pas de carte en fin de conversation dans cet espace. La liste reste, et la mémoire dit : « La mémoire est désactivée dans cet espace de travail. Les faits ci-dessous sont gardés, mais aucune réponse ne les utilise tant que vous ne l’activez pas. »
+- **Consulter les conversations précédentes** (désactivé tant que vous ne l’activez pas) : voir ci-dessous. Activer seulement ce réglage n’active pas **Utiliser la mémoire**.
 
 ## Consulter les conversations précédentes {#earlier-chats}
 

@@ -266,11 +266,6 @@ def test_the_catalog_is_ordered_by_total_speakers_then_by_english_name():
 ROOT = Path(__file__).resolve().parents[2]
 UI_TO_OCR = {"en": "eng", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "pt": "por", "ru": "rus", "uk": "ukr", "hi": "hin", "id": "ind", "tr": "tur", "ar": "ara", "fa": "fas",
              "zh": "chi_sim", "ja": "jpn"}
-# Russian, Hindi, Indonesian and Ukrainian are pinned by the id git gives their file in that commit and by its size (the file list of the commit), until
-# a build has printed its SHA-256
-GIT_PINNED = {"rus": ("b146cb2263acbc6383f8e92ea0ce759537687bb8", 3861738), "hin": ("a8f0aaec09378115b12a2c6287c57695d082aea2", 1122751),
-              "ind": ("3013f50cd2af9aceca00e865ed889144865f0848", 1122661),
-              "ukr": ("d02cf90b2911a3da66dac6ae380bcefb18dd7663", 3825102)}
 TESSDATA_COMMIT = "87416418657359cb625c412a48b6e1d6d41c29bd"
 
 
@@ -289,13 +284,9 @@ def test_the_packages_pin_every_bundled_reading_file_to_one_hash():
         pytest.skip("the packaging files are not next to the engine here")
     windows, mac = windows.read_text(encoding="utf-8"), mac.read_text(encoding="utf-8")
     assert TESSDATA_COMMIT in windows and TESSDATA_COMMIT in mac
-    for code, (blob, size) in GIT_PINNED.items():
-        assert code in L.BUNDLED and f'"{code} git:{blob}:{size}"' in mac
-        assert f"TESSDATA_{code.upper()}_GIT_BLOB: {blob}\n" in windows and f"TESSDATA_{code.upper()}_SIZE: {size}\n" in windows
-        assert f"'{code}'" in windows.split("$bundled = ", 1)[1].splitlines()[0], code
+    # every bundled file by its SHA-256, the same on both (a git id is only a first pin for a new language)
+    assert "_GIT_BLOB:" not in windows and '" git:' not in mac.split("TESSDATA_FILES=(", 1)[1].split(")", 1)[0]
     for code in L.BUNDLED:
-        if code in GIT_PINNED:
-            continue
         on_mac = re.search(rf'"{code} ([0-9a-f]{{64}})"', mac)
         assert on_mac, code
         if code != "eng":  # English comes with the Tesseract setup on Windows

@@ -1,0 +1,9 @@
+Novidades
+• A resposta trata da carta que acabou de anexar ou fotografar na conversa (StarkLLM 2.10 no computador)
+• Emparelhamento: permita o telemóvel no computador; ambos mostram os mesmos seis dígitos
+• Fora de casa: «Inacessível» aparece antes, com o motivo
+• Lembretes de prazos também com o computador desligado
+• Reportar uma resposta; fica no seu computador
+• Verificação de fotografias: também página cortada ou sombra
+• Russo, hindi e indonésio
+• Muitas correções

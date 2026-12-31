@@ -8,7 +8,7 @@ StarkLLM può collaborare con altri programmi su questo computer. A questo servo
 
 ## Collegare un'app {#connections}
 
-**Connessioni** elenca connessioni pronte per le app più diffuse. StarkLLM installa da solo ciò che serve.
+**Connessioni** elenca connessioni pronte per le app più diffuse. StarkLLM installa da solo ciò che serve. Ogni voce mostra i sistemi su cui funziona, e l'elenco comprende, per esempio, Paperless-ngx, Nextcloud, Time, MarkItDown e Docling. Una connessione che legge file riceve solo i file delle cartelle che ha scelto Lei. Un Nextcloud su Internet è consentito solo con https.
 
 1. Apra **Impostazioni** > **App e strumenti** > **Connessioni**.
 2. Trovi l'app e clicchi su **Installa**. Legga **Prima di iniziare**: alcune app richiedono prima un passaggio dalla loro parte.
@@ -52,7 +52,7 @@ Per escludere un programma, elimini la sua chiave (**Elimina chiave**) oppure di
 2. In ogni workflow che l'assistente può vedere, attivi **Available in MCP** nelle impostazioni del workflow. I nuovi workflow creati dall'assistente lo hanno. Se l'assistente non trova workflow, nessuno è ancora disponibile in MCP; non c'è nulla di guasto.
 3. In StarkLLM inserisca l'indirizzo di n8n (di solito http://127.0.0.1:5678) e il token, poi faccia clic su **Connetti**. Può anche incollare nel campo dell'indirizzo tutto il JSON che n8n mostra in **Connect a client**; StarkLLM ne ricava indirizzo e token.
 
-Nella chat può ora chiedere all'assistente di elencare, spiegare, creare, modificare e provare i workflow. Avviene senza domande. Attivare un workflow ed eliminarne uno attendono sempre il Suo **Conferma ed esegui** nella chat. La scheda mostra il nome del workflow.
+Nella chat può ora chiedere all'assistente di elencare, spiegare, creare, modificare, eseguire e provare i workflow. Elencare, spiegare, creare e modificare avvengono senza domande. Eseguire un workflow, eseguirlo in prova, attivarlo ed eliminarlo attendono sempre il Suo **Conferma ed esegui** nella chat. La scheda mostra il nome del workflow e dice che cosa succederà: un'esecuzione usa i Suoi servizi reali e può inviare, pubblicare, pagare o modificare dati; un'esecuzione di prova usa dati di prova per i trigger, gli accessi e le richieste web, e gli altri passaggi vengono eseguiti davvero.
 
 - **Backup:** prima di ogni modifica, eliminazione o ripristino, StarkLLM salva il workflow come file nella sua cartella dati (le ultime 20 versioni di ogni workflow). Sotto il risultato nella chat, **Ripristina la versione di prima di questa modifica** lo rimette com'era. La pagina elenca i backup di ogni workflow con la loro ora; **Ripristina** ne rimette uno dopo la Sua conferma. Un workflow eliminato torna come nuovo workflow, disattivato; quello vecchio resta nell'archivio di n8n.
 - **Verificato:** dopo ogni modifica, StarkLLM rilegge il workflow da n8n e riporta solo ciò che ha riletto.

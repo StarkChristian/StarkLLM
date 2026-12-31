@@ -8,7 +8,7 @@ StarkLLM can work together with other programs on this computer. There are three
 
 ## Connect an app {#connections}
 
-**Connections** lists ready-made connections to popular apps. StarkLLM installs what is needed by itself.
+**Connections** lists ready-made connections to popular apps. StarkLLM installs what is needed by itself. Each entry shows the systems it works on, and the list includes, for example, Paperless-ngx, Nextcloud, Time, MarkItDown and Docling. A connection that reads files gets only the files in the folders you chose. A Nextcloud on the internet is allowed only with https.
 
 1. Open **Settings** > **Apps and tools** > **Connections**.
 2. Find the app and click **Install**. Read **Before you start**: some apps need a step on their side first.
@@ -52,7 +52,7 @@ To cut off a program, delete its key (**Delete key**) or turn **Allow other apps
 2. In each workflow the assistant may see, turn on **Available in MCP** in the workflow settings. New workflows the assistant creates have it. If the assistant finds no workflows, none is available in MCP yet; nothing is broken.
 3. In StarkLLM, enter the address of n8n (usually http://127.0.0.1:5678) and the token, and click **Connect**. You can also paste the whole JSON that n8n shows under **Connect a client** into the address field; StarkLLM takes the address and the token from it.
 
-In the chat you can now ask the assistant to list, explain, create, change and test workflows. This runs without a question. Switching a workflow on and deleting one always wait for your **Confirm and run** in the chat. The card shows the name of the workflow.
+In the chat you can now ask the assistant to list, explain, create, change, run and test workflows. Listing, explaining, creating and changing run without a question. Running a workflow, test-running it, switching it on and deleting it always wait for your **Confirm and run** in the chat. The card shows the name of the workflow and says what will happen: a run uses your real services and can send, post, pay or change data; a test run uses test data for triggers, sign-ins and web requests, and its other steps run for real.
 
 - **Backups:** before every change, deletion or restore, StarkLLM saves the workflow as a file in its data folder (the last 20 versions of each workflow). Under the result in the chat, **Restore the version before this change** puts it back. The page lists the backups of each workflow with their time; **Restore** puts one back after you confirm. A deleted workflow comes back as a new workflow, switched off; the old one stays in n8n's archive.
 - **Checked:** after every change, StarkLLM reads the workflow back from n8n and reports only what it read back.

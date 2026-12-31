@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import { nextTurn, stepText, answerAfter, talkSettings, saveTalkSettings, engineNote, STEPS } from '../src/utils/voiceTurn.js';
 
 const read = (path) => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
-const PANEL = read('../src/components/TalkPanel.jsx');
+// the strip and its options (TalkOptions.jsx: the "Talk settings" popover and Settings)
+const PANEL = read('../src/components/TalkPanel.jsx') + read('../src/components/TalkOptions.jsx');
 const HOOK = read('../src/hooks/useTalkMode.js');
 const INPUT = read('../src/components/InputBar.jsx');
 
@@ -23,8 +24,8 @@ const run = (events, tap = false) => {
 };
 
 test('hold to speak: one turn from pressing to the end of the answer', () => {
-  const turn = run(['press', 'ready', 'release', 'heard', 'speaks', 'finished']);
-  assert.deepEqual(turn, { step: 'idle', actions: ['open', 'stop', 'send'] });
+  const turn = run(['press', 'ready', 'release', 'heard', 'send', 'speaks', 'finished']);
+  assert.deepEqual(turn, { step: 'idle', actions: ['open', 'stop', 'check', 'send'] });
 });
 
 test('tap mode: a first tap starts, a second one stops; letting go does nothing', () => {
@@ -33,8 +34,8 @@ test('tap mode: a first tap starts, a second one stops; letting go does nothing'
 });
 
 test('pressing while the answer is written or spoken interrupts it and listens', () => {
-  assert.deepEqual(run(['press', 'ready', 'release', 'heard', 'speaks', 'press']), { step: 'starting', actions: ['open', 'stop', 'send', 'interrupt'] });
-  assert.deepEqual(run(['press', 'ready', 'release', 'heard', 'press']), { step: 'starting', actions: ['open', 'stop', 'send', 'interrupt'] });
+  assert.deepEqual(run(['press', 'ready', 'release', 'heard', 'send', 'speaks', 'press']), { step: 'starting', actions: ['open', 'stop', 'check', 'send', 'interrupt'] });
+  assert.deepEqual(run(['press', 'ready', 'release', 'heard', 'send', 'press']), { step: 'starting', actions: ['open', 'stop', 'check', 'send', 'interrupt'] });
 });
 
 test('no second microphone: pressing while it opens or while the words are written does nothing', () => {
@@ -63,7 +64,8 @@ test('nothing heard, or a failure: back to the start, no message', () => {
 
 test('every step has words of its own', () => {
   const t = (s) => s;
-  const texts = STEPS.map((s) => stepText(s, t));
+  // 'checking' says the written-down text itself (checkText, tests/talkConfirm.test.mjs)
+  const texts = STEPS.filter((s) => s !== 'checking').map((s) => stepText(s, t));
   assert.equal(new Set(texts.slice(2)).size, 4);
   assert.match(stepText('listening', t, true), /Tap again/);
   assert.match(stepText('idle', t), /space bar/);
@@ -101,8 +103,8 @@ test('what the engine says about a language becomes a note', () => {
 });
 
 test('the panel says every step in words, has Esc and a tap mode, and states what happens to the voice', () => {
-  assert.match(PANEL, /aria-live="polite"/);
-  assert.match(PANEL, /aria-pressed=\{listening\}/);
+  assert.match(PANEL, /aria-live=\{micListens \? 'off' : 'polite'\}/);
+  assert.doesNotMatch(PANEL, /aria-pressed/, 'the changing label says the state');
   assert.match(PANEL, /'Escape'/);
   assert.match(PANEL, /Tap to start and stop/);
   assert.match(PANEL, /dir="auto"/);
@@ -116,6 +118,13 @@ test('the recording goes only to this PC, is released after use, and the microph
   assert.match(HOOK, /echoCancellation: true/);
   assert.doesNotMatch(HOOK, /https?:\/\//);
   assert.doesNotMatch(HOOK, /localStorage\.setItem\([^)]*audio/i);
+});
+
+test('opening the panel with answers read aloud loads the voice in advance, and only then', () => {
+  const opening = HOOK.slice(HOOK.indexOf('const opened'), HOOK.indexOf('const voiceFor'));
+  assert.match(opening, /if \(shown\.current\.settings\.voice\) \{\s*fetch\('\/api\/v1\/voice\/speak\/prepare'/);
+  assert.match(opening, /language: language\(\)/);
+  assert.match(opening, /\.catch\(\(\) => \{\}\)/, 'an engine without it changes nothing');
 });
 
 test('the Talk button promises only what is always true: the voice stays on this computer', () => {
@@ -136,12 +145,12 @@ test('Talk stops waiting when no answer comes, and does not send while an answer
   const speak = HOOK.slice(HOOK.indexOf('const speakAnswer'), HOOK.indexOf('const writeDown'));
   assert.match(speak, /if \(!noAnswerYet\(quiet, now\)\) return;\s*clearInterval\(watch\);\s*stopped\.abort\(\);\s*setNote\(t\('No answer came\. Please try again\.'\)\);\s*done\(\);/);
   assert.match(speak, /if \(speaking\.current !== stopped\) \{ clearInterval\(watch\); return; \}/, 'the check ends with its turn');
-  assert.match(HOOK, /if \(shown\.current\.isGenerating\) \{[^}]*An answer is still being written[^}]*go\('empty'\);\s*return;\s*\}\s*if \(go\('heard'\) !== 'send'\) return;/);
+  assert.match(HOOK, /if \(shown\.current\.isGenerating\) \{[^}]*An answer is still being written[^}]*go\('empty'\);\s*return;\s*\}\s*\/\/[^\n]*\n\s*if \(go\('heard'\) !== 'check'\) return;/);
 });
 
 test('one microphone at a time: Talk and dictating into the message box do not record together', () => {
   const inputBar = fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8');
-  assert.match(inputBar, /onClick=\{\(\) => \{ if \(!talking && \(isRecording \|\| isTranscribing\)\) cancelRecording\(\); setTalking\(!talking\); \}\}/);
+  assert.match(inputBar, /onClick=\{\(e\) => \{ if \(talking\) \{ closeTalk\(\); return; \} if \(isRecording \|\| isTranscribing\) cancelRecording\(\);/);
   assert.match(inputBar, /onClick=\{toggleRecording\}\s*disabled=\{isTranscribing \|\| talking\}/);
 });
 
@@ -152,6 +161,11 @@ test('closing the panel while the opening sentence plays never opens the microph
   assert.match(cancel, /closings\.current \+= 1;\s*held\.current = false;\s*if \(stepRef\.current === 'idle'\) silence\(\);/);
   const panel = fs.readFileSync(new URL('../src/components/TalkPanel.jsx', import.meta.url), 'utf8');
   assert.match(panel, /return \(\) => cancel\(\);/, 'the panel cancels when it closes');
+});
+
+test('a voice that cannot play shows a plain sentence, not the browser\'s technical message', () => {
+  assert.ok(HOOK.includes("toast?.error(t('The answer could not be read aloud.'));"));
+  assert.doesNotMatch(HOOK, /error\.message/, 'no raw error text is shown in Talk');
 });
 
 test('leaving the window while the opening sentence plays counts as letting go: no microphone afterwards', () => {
@@ -175,7 +189,7 @@ test('a new chat keeps reading its first answer when the chat gets its id; anoth
   assert.equal(sameConversation(null, 12, null), false, 'nothing awaited: a plain reset');
   assert.equal(sameConversation(7, 12, {}), false, 'another chat');
   assert.equal(sameConversation(12, null, {}), false, 'a new chat opened');
-  assert.match(HOOK, /if \(sameConversation\(before, chatId, speaking\.current\)\) return;\s*discard\(\); silence\(\);/);
+  assert.match(HOOK, /if \(sameConversation\(before, chatId, speaking\.current\)\) return;\s*dropChecked\(false\);[^\n]*\n\s*discard\(\); silence\(\);/);
 });
 
 test('turning reading aloud off while the answer is spoken stops the voice at once', () => {
@@ -195,7 +209,7 @@ test('another chat opened before the first answer came: its old answers are not 
   assert.match(speak, /const latest = \(\) => \{\s*if \(!here\(\)\) return \{ content: '', writing: true \};/, 'nothing is read from a chat without the question');
   assert.match(speak, /if \(left\(\)\) \{ clearInterval\(watch\); stopped\.abort\(\); done\(\); return; \}/, 'the turn ends once the question is gone');
   assert.match(speak, /const left = \(\) => !here\(\) && seen;/, 'not before the question was shown once (it shows a moment after sending)');
-  assert.match(HOOK, /speakAnswer\(base, text\);/);
+  assert.match(HOOK, /speakAnswer\(base, pending\.text\);/);
 });
 
 test('tap mode: leaving the window keeps the recording and its sign, under the same length cap', async () => {

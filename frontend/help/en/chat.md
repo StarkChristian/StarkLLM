@@ -23,7 +23,7 @@ Dates and weekdays in an answer are checked: if the AI model names a wrong deadl
 
 Is a contract among your documents? Then you can ask “Until when can I cancel?”. If the contract asks for notice a certain time before it ends, StarkLLM counts back from the end date in the contract, not from today. If the contract gives no clear end date, StarkLLM does not work out a day: please look at the contract yourself.
 
-If an answer writes a day in the Persian and in the Gregorian calendar and the two do not match, StarkLLM leaves out the Gregorian date when the Persian one stands in your messages or documents. It never changes the Persian date.
+If an answer writes a day in the Persian and in the Gregorian calendar, the two are the same day. When the Gregorian day comes from your documents, from your message or from a date that StarkLLM counted for this question, the Persian day beside it is the one that belongs to it, and the Gregorian date stays as it is. When the Persian day comes from your messages or documents and the Gregorian day beside it is another day, StarkLLM leaves out the Gregorian date.
 
 StarkLLM counts dates itself and does not leave this to the AI model: the days between two dates, the days until a date, a period such as "within 14 days of receipt", working days, and dates in the Persian calendar. It does not know public holidays, so they count as working days. Please check an important date against the letter.
 
@@ -89,5 +89,38 @@ A side question lets you ask about one passage without changing the chat.
 3. Type a short question and press `Enter`.
 
 It is answered on this computer from the selected text and the chat on screen; your documents are not searched again. Side questions are kept with the chat, and StarkLLM learns of them with your next message. Press `Esc` to close the panel.
+
+## Temporary chat {#temporary}
+
+For a question that nothing should keep, for example about debts or health, use a temporary chat.
+
+1. Open a new chat that is still empty. The empty start page of a workspace works too: it makes a new temporary chat.
+2. Turn on **Temporary chat**. Its hint says: “Turn on for a chat that is not saved and disappears when you close it.”
+3. Ask your questions. A note above the chat says: “Temporary chat: not saved, not remembered. It disappears when you close it.”
+
+Choose it before the first question: once you have asked, the chat stays what it is. A temporary chat is not in the chat list, in the search, on the dashboard or in **Look into earlier chats**. It neither reads nor writes the memory, and **Remember this** is not offered.
+
+When you close it (open another chat, press **+**, change the workspace, or close or reload the window), the chat, its messages and its side questions are removed for good, and so is the text you had typed but not sent. It does not go to the **Trash**. If the window was closed hard, the chat is removed when StarkLLM starts the next time.
+
+While the chat is open, its messages are kept on this computer only so that StarkLLM can answer; backups never contain a temporary chat. A web task that you start from a temporary chat leaves no page in the history of the browser window, and closing the chat ends the task.
+
+## Go back in a chat {#rewind}
+
+Under every question and every whole answer there is a menu, “Go back or start a new chat from here”, with two choices.
+
+- **Rewind to here**: the later messages leave the chat. On a question, the question goes too and its text comes back into the message box, so you can change it. Nothing is lost: the removed messages move, as a chat of their own, into the **Trash**.
+- **New chat from here**: a new chat in the same workspace and folder, with copies of the messages up to here, with their sources, and of the side questions and pins among them. Its title is “… (copy)”. The old chat stays as it is.
+
+After a rewind, the chat shows the note “Some messages were removed here. They are in the trash.” with the button **Bring them back**. Once you have asked something new, the note says “The chat has gone on since. The removed messages are in the trash.” Then you can restore them from the **Trash** as a chat of their own, or delete them for good.
+
+What belonged to the removed messages (side questions, pins, suggestions for the memory) goes with them and comes back with them. **Look into earlier chats** never finds the removed part.
+
+## Passwords and card numbers {#secrets}
+
+Before a message is sent, StarkLLM looks at what you typed. If it looks like a password, a PIN, a code or a card number, a window asks “This looks like a password, PIN or code”. StarkLLM does not need it in the chat: what you send here goes to the AI model and is saved with the chat. If a website asks for it, type it only in the website window. Press **Change the message** to go back to the box, or **Send anyway** to send it.
+
+A bank account number (IBAN) does not stop a message, because people ask about the one printed on a bill, but StarkLLM never keeps it in the memory. The check cannot find every secret, so look at your message before you send it.
+
+Under the message box a line says: “You are talking to an AI, not to a person. Answers can contain mistakes.”
 
 > **Note:** Answers are generated by AI and can contain mistakes. Check important details in the original document.

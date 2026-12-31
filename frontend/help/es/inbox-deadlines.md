@@ -37,3 +37,30 @@ La pestaña **Plazos** muestra todos los plazos, fechas de pago, fechas de preav
 También puede preguntar en el chat hasta cuándo puede dar de baja un contrato. Si el contrato indica un fin claro y un plazo de preaviso claro, la respuesta muestra el fin, el plazo y el último día, para que usted pueda comprobarlos. Si el contrato deja lugar a dudas, StarkLLM no indica ningún día y remite a la cláusula del contrato. La lista de plazos no muestra el fin de un contrato como último día para avisar. La respuesta puede ser errónea, así que compruebe un plazo importante en el contrato.
 
 Los recordatorios y los archivos de calendario se quedan en este ordenador hasta que usted mismo los abra o los comparta.
+
+Encima de los plazos, elija **Lista** o **Calendario**. El calendario muestra un mes: use **Mes anterior**, **Mes siguiente** y **Hoy**, y haga clic en un día para ver sus plazos. Puede mirar hasta dos meses atrás. Unas marcas indican un **Plazo**, un **Último día para avisar de la baja** y un plazo marcado como **Listo**. En el calendario, **Listo**, **No completado** y **Añadir al calendario** funcionan como en la lista. El calendario sigue el que eligió en **Apariencia e idioma**; para el persa es el calendario de la hégira solar.
+
+## Avisos antes de los plazos {#hints}
+
+Cuando se acerca un plazo, StarkLLM muestra un aviso con el archivo, la página y la línea de donde procede, por ejemplo «El último día para dar el aviso de baja a … es el … (dentro de 12 días).», «Un pago a … vence el … (…).», «Usted tiene una cita con … el … (…).» o «Ha vencido un plazo de la carta de …: … (…).». Los avisos proceden de las fechas encontradas con reglas fijas en sus cartas, no del modelo de IA, así que compruebe la carta antes de actuar. La última etapa antes de un plazo cuenta días laborables.
+
+- En el **Panel**, en **Avisos antes de los plazos**, cada plazo tiene su propia tarjeta. Se muestran como máximo tres a la vez, y una línea dice cuántos más hay.
+- **Abrir la carta** la muestra. **Listo** marca el plazo como resuelto; la carta sigue en la bandeja de entrada.
+- **Ahora no** oculta el aviso hasta que la fecha esté más cerca. **No para esta carta** detiene los avisos de este plazo.
+- Cuando una carta permite una baja o una reclamación, la tarjeta ofrece también **Preparar carta de baja** o **Preparar reclamación**. El borrador es suyo: revíselo y cámbielo.
+- En la pestaña **Plazos**, **Mostrar avisos antes de los plazos** desactiva y activa todos los avisos. Un plazo con los avisos desactivados dice «Los avisos están desactivados para esta carta.» con **Volver a activarlos**.
+
+## Revisar mi carta {#check-letter}
+
+**Revisar mi carta** repasa una carta que usted escribe o pega, antes de enviarla. Solo señala lugares que conviene mirar de nuevo: nunca cambia su carta y nunca dice que una carta esté bien.
+
+1. En la bandeja de entrada, haga clic en **Revisar mi carta**.
+2. Pegue o escriba su carta en el cuadro.
+3. Si su carta responde a una de su bandeja de entrada, elíjala en **La carta a la que responde**. Con **Ninguna: solo se revisan los días de la semana**, StarkLLM solo mira si cada día de la semana corresponde a su fecha.
+4. Haga clic en **Revisar la carta**. No se revisa nada antes de hacer clic.
+
+El panel **Segunda revisión** enumera los lugares que hay que mirar: una fecha, un importe, un IBAN o un número que no está en la carta a la que responde, o un día de la semana que no corresponde a su fecha. Cada lugar tiene dos botones. **Mostrar** selecciona sus palabras en su carta. **Ya lo he revisado** solo oculta el aviso; StarkLLM nunca confirma que un texto esté bien. Si no se encuentra nada, el panel dice que eso no significa que todo esté bien.
+
+**Leer otra vez** añade una segunda lectura por un modelo de IA de este ordenador. Lo que nota se marca con «Una segunda lectura notó esto; revíselo, por favor.» Si la carta es demasiado larga, el ordenador demasiado lento o ningún modelo puede hacerlo, el panel lo dice y conserva la revisión rápida.
+
+Los mismos avisos aparecen también debajo del borrador de una [carta de respuesta](help:inbox-deadlines#inbox).

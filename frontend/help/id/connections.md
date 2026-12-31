@@ -8,7 +8,7 @@ StarkLLM dapat bekerja sama dengan program lain di komputer ini. Ada tiga halama
 
 ## Hubungkan aplikasi {#connections}
 
-**Koneksi** mencantumkan koneksi siap pakai ke aplikasi populer. StarkLLM menginstal sendiri apa yang diperlukan.
+**Koneksi** mencantumkan koneksi siap pakai ke aplikasi populer. StarkLLM menginstal sendiri apa yang diperlukan. Setiap entri menampilkan sistem tempat koneksi itu berjalan, dan daftarnya mencakup, misalnya, Paperless-ngx, Nextcloud, Time, MarkItDown, dan Docling. Koneksi yang membaca file hanya mendapat file di folder yang Anda pilih. Nextcloud di internet hanya diizinkan dengan https.
 
 1. Buka **Pengaturan** > **Aplikasi dan alat** > **Koneksi**.
 2. Cari aplikasinya lalu klik **Instal**. Baca **Sebelum Anda mulai**: beberapa aplikasi memerlukan satu langkah di sisi aplikasi itu lebih dulu.
@@ -52,7 +52,7 @@ Untuk memutus sebuah program, hapus kuncinya (**Hapus kunci**) atau nonaktifkan 
 2. Di setiap alur kerja yang boleh dilihat asisten, aktifkan **Available in MCP** di pengaturan alur kerja. Alur kerja baru yang dibuat asisten sudah memilikinya. Jika asisten tidak menemukan alur kerja, belum ada yang tersedia di MCP; tidak ada yang rusak.
 3. Di StarkLLM, masukkan alamat n8n (biasanya http://127.0.0.1:5678) dan tokennya, lalu klik **Hubungkan**. Anda juga dapat menempelkan seluruh JSON yang ditampilkan n8n di bawah **Connect a client** ke kolom alamat; StarkLLM mengambil alamat dan token dari situ.
 
-Di chat, Anda sekarang dapat meminta asisten menampilkan daftar, menjelaskan, membuat, mengubah, dan menguji alur kerja. Ini berjalan tanpa pertanyaan. Mengaktifkan alur kerja dan menghapus alur kerja selalu menunggu **Konfirmasi dan jalankan** dari Anda di chat. Kartunya menampilkan nama alur kerja.
+Di chat, Anda sekarang dapat meminta asisten menampilkan daftar, menjelaskan, membuat, mengubah, menjalankan, dan menguji alur kerja. Menampilkan daftar, menjelaskan, membuat, dan mengubah berjalan tanpa pertanyaan. Menjalankan alur kerja, menjalankannya sebagai uji coba, mengaktifkannya, dan menghapusnya selalu menunggu **Konfirmasi dan jalankan** dari Anda di chat. Kartu menampilkan nama alur kerja dan menyebutkan apa yang akan terjadi: menjalankan memakai layanan Anda yang sebenarnya dan dapat mengirim, memposting, membayar, atau mengubah data; uji coba memakai data uji untuk pemicu, proses masuk, dan permintaan web, dan langkah-langkah lainnya berjalan sungguhan.
 
 - **Cadangan:** sebelum setiap perubahan, penghapusan, atau pemulihan, StarkLLM menyimpan alur kerja sebagai file di folder datanya (20 versi terakhir dari setiap alur kerja). Di bawah hasil di chat, **Pulihkan versi sebelum perubahan ini** mengembalikannya. Halaman ini mencantumkan cadangan setiap alur kerja beserta waktunya; **Pulihkan** mengembalikan salah satunya setelah Anda mengonfirmasi. Alur kerja yang dihapus kembali sebagai alur kerja baru, dalam keadaan nonaktif; yang lama tetap di arsip n8n.
 - **Diperiksa:** setelah setiap perubahan, StarkLLM membaca kembali alur kerja dari n8n dan hanya melaporkan apa yang dibacanya kembali.

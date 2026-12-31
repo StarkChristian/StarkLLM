@@ -129,3 +129,11 @@ export function beforeDictation(models, store = globalThis.localStorage) {
   const base = models.using === 'base' ? (models.choices || []).find((c) => c.model === 'base') : null;
   return base && !base.here && !offerDeclined('base', store) ? { model: 'base', size_mb: base.size_mb } : null;
 }
+
+// What Talk says when its panel opens (hooks/useSpeechModelOffer.js): only that the model in use makes many mistakes
+// in a language of the user, with the better model to fetch; the same "no" as before a dictation. Talk does not offer
+// the first download of the standard model: it is fetched when the microphone is first used, as for a dictation.
+export function beforeTalk(models, store = globalThis.localStorage) {
+  const found = beforeDictation(models, store);
+  return found && found.before && !offerDeclined(poorKey(found.before), store) ? found : null;
+}

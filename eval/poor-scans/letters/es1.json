@@ -1,0 +1,135 @@
+{
+ "id": "es1",
+ "lang": "es",
+ "font": "sans",
+ "rtl": false,
+ "kind": "insurance renewal",
+ "sender": "Seguros Montealegre S.A.",
+ "amount": "1.184,30 EUR",
+ "date": "13/01/2027",
+ "deadline": "27/01/2027",
+ "iban": "ES91 0182 6035 4102 0150 4421",
+ "phone": "910 555 214",
+ "others": [
+  "POL-77-310482",
+  "28/02/2027",
+  "01/03/2027",
+  "28/02/2028",
+  "1.089,20 EUR",
+  "95,10 EUR"
+ ],
+ "blocks": [
+  [
+   "sender",
+   "Seguros Montealegre S.A."
+  ],
+  [
+   "small",
+   "Atención al cliente · Calle del Olivar 21 · 28999 Ejemplópolis"
+  ],
+  [
+   "addr",
+   "Sra. Marta Ejemplo Ruiz\nCalle de los Almendros 9\n28999 Ejemplópolis"
+  ],
+  [
+   "date",
+   "Ejemplópolis, 13/01/2027"
+  ],
+  [
+   "subject",
+   "Renovación de su póliza de hogar"
+  ],
+  [
+   "kv",
+   "Número de póliza: POL-77-310482"
+  ],
+  [
+   "p",
+   "Estimada Sra. Ejemplo:"
+  ],
+  [
+   "p",
+   "Su póliza de hogar vence el 28/02/2027 y se renovará el 01/03/2027 hasta el 28/02/2028. La prima neta es de 1.089,20 EUR y los impuestos suman 95,10 EUR."
+  ],
+  [
+   "kv",
+   "Importe a pagar: 1.184,30 EUR"
+  ],
+  [
+   "kv",
+   "Fecha límite de pago: 27/01/2027"
+  ],
+  [
+   "p",
+   "Puede pagar por transferencia bancaria hasta el 27/01/2027, indicando su número de póliza en el concepto. Si no desea renovar, avísenos antes de esa fecha."
+  ],
+  [
+   "kv",
+   "IBAN: ES91 0182 6035 4102 0150 4421"
+  ],
+  [
+   "p",
+   "Para cualquier consulta, llame al 910 555 214, de lunes a viernes de 9 a 18 horas."
+  ],
+  [
+   "p",
+   "Reciba un cordial saludo."
+  ],
+  [
+   "p",
+   "Seguros Montealegre S.A."
+  ]
+ ],
+ "questions": [
+  {
+   "n": 1,
+   "question": "¿Quién envía esta carta y de qué trata?",
+   "fact": "sender",
+   "accept": [
+    "Montealegre",
+    "Seguros"
+   ],
+   "also": [
+    "póliza",
+    "renovación"
+   ]
+  },
+  {
+   "n": 2,
+   "question": "¿Cuánto tengo que pagar?",
+   "fact": "amount",
+   "accept": [
+    "1.184,30",
+    "1184,30",
+    "1184.30"
+   ],
+   "also": []
+  },
+  {
+   "n": 3,
+   "question": "¿Hasta qué fecha tengo que pagar?",
+   "fact": "deadline",
+   "accept": [
+    "27/01/2027",
+    "27 de enero de 2027"
+   ],
+   "also": []
+  },
+  {
+   "n": 4,
+   "question": "¿A qué IBAN debo hacer la transferencia?",
+   "fact": "iban",
+   "accept": [
+    "ES91 0182 6035 4102 0150 4421"
+   ],
+   "also": []
+  },
+  {
+   "n": 5,
+   "question": "¿Cuál es el valor asegurado de mi vivienda?",
+   "fact": "unanswerable",
+   "accept": null,
+   "also": []
+  }
+ ]
+}

@@ -5,7 +5,7 @@
 async function recoverWith({ keys, text, unlockEngine, deliver, engineStatus }) {
   let older;
   try {
-    keys.recover(text);
+    await keys.recover(text);
     const r = await unlockEngine();
     return r && r.ok ? { ...r, opens: 'current' } : r;
   } catch (e) {
@@ -18,12 +18,12 @@ async function recoverWith({ keys, text, unlockEngine, deliver, engineStatus }) 
   if (engine && engine.enabled && !engine.key_available) {
     const r = await deliver(older.key);
     if (r && r.ok) {
-      keys.adopt(older);
+      await keys.adopt(older);
       return { ok: true, opens: 'older', keptAt };
     }
   // nothing is locked and this PC has no key: the older one is its key again
   } else if (engine && !engine.enabled && !keys.status().hasKey) {
-    keys.adopt(older);
+    await keys.adopt(older);
     const r = await unlockEngine();
     return r && r.ok ? { ok: true, opens: 'older', keptAt } : r;
   }

@@ -81,3 +81,57 @@ test('a run that stops in its preflight ends no process and makes no folder', as
     fs.rmSync(home, { recursive: true, force: true });
   }
 });
+
+// a page as the script sees it: the Dashboard (no message box) or the Chat page, with or without the sidebar
+function page({ chat, nav = true }) {
+  const clicks = [];
+  const talk = { querySelector: (s) => (s === 'path[d="M10 3v18"]' || s === 'path[d="M6 6v11"]' ? {} : null) };
+  const other = { querySelector: () => null };
+  const item = { click: () => clicks.push('chat') };
+  const document = {
+    querySelectorAll: (s) => (s === 'button' ? (chat ? [other, talk] : [other]) : []),
+    querySelector: (s) => (nav && s === 'nav button[data-tour="chat"]' ? item : null),
+  };
+  return { document, clicks };
+}
+
+test('the check goes to the Chat page first when the app starts on the Dashboard', async () => {
+  const { TO_CHAT } = await core();
+  const run = (p) => new Function('document', `return ${TO_CHAT};`)(p.document);
+  const dashboard = page({ chat: false });
+  assert.strictEqual(run(dashboard), 'opened');
+  assert.deepStrictEqual(dashboard.clicks, ['chat']);
+  const chat = page({ chat: true });
+  assert.strictEqual(run(chat), 'here');
+  assert.deepStrictEqual(chat.clicks, []);
+  assert.strictEqual(run(page({ chat: false, nav: false })), 'no chat item');
+});
+
+test('the Talk button is found by its icon, in every language', async () => {
+  const { TALK_BUTTON } = await core();
+  const find = (p) => new Function('document', `return ${TALK_BUTTON};`)(p.document);
+  assert.ok(find(page({ chat: true })));
+  assert.strictEqual(find(page({ chat: false })), undefined);
+});
+
+test('a guided tour that is still open is skipped before the Talk button is clicked', async () => {
+  const { CLOSE_TOUR } = await core();
+  const run = (document) => new Function('document', `return ${CLOSE_TOUR};`)(document);
+  const clicks = [];
+  const skip = { click: () => clicks.push('skip') };
+  const card = { querySelector: (s) => (s === 'button[aria-label]' ? skip : null) };
+  const title = { closest: (s) => (s === '[role=dialog]' ? card : null) };
+  assert.strictEqual(run({ getElementById: (id) => (id === 'tour-title' ? title : null) }), 'closed');
+  assert.deepStrictEqual(clicks, ['skip']);
+  assert.strictEqual(run({ getElementById: () => null }), 'none');
+});
+
+test('the test copy turns the tour off together with the English texts', () => {
+  const script = fs.readFileSync(path.join(SCRIPTS, 'mac-talk.mjs'), 'utf8');
+  assert.match(script, /localStorage\.setItem\('starkllm_tour_off', '1'\)/);
+  const tour = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'src', 'utils', 'tour.js'), 'utf8');
+  assert.match(tour, /OFF_KEY = 'starkllm_tour_off'/, 'the key the script sets is the one the app reads');
+  const card = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'src', 'components', 'GuidedTour.jsx'), 'utf8');
+  assert.match(card, /id="tour-title"/);
+  assert.match(card, /className=\{styles\.close\}.*aria-label=/);
+});

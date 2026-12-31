@@ -8,7 +8,8 @@ import { rmsOf, createDetector, createSilence, speakingInterrupts, echoCancels, 
 import { nextTurn, talkSettings, saveTalkSettings } from '../src/utils/voiceTurn.js';
 
 const HOOK = fs.readFileSync(new URL('../src/hooks/useTalkMode.js', import.meta.url), 'utf8');
-const PANEL = fs.readFileSync(new URL('../src/components/TalkPanel.jsx', import.meta.url), 'utf8');
+// the strip and its options (TalkOptions.jsx: the "Talk settings" popover and Settings)
+const PANEL = ['TalkPanel.jsx', 'TalkOptions.jsx'].map((f) => fs.readFileSync(new URL(`../src/components/${f}`, import.meta.url), 'utf8')).join('');
 
 // levels every 20 ms: [level, how many frames]
 const feed = (detector, runs) => {
@@ -106,7 +107,7 @@ test('"Microphone on" is shown exactly while the microphone listens over the voi
   // every way the listening ends goes through stopMonitor: the end of the voice, closing, Esc, another chat
   assert.match(HOOK, /const closeMicrophone = \(\) => \{\s*stopMonitor\(\);/);
   assert.match(HOOK, /if \(monitor\.current && !monitor\.current\.handedOver\) stopMonitor\(\);/);
-  assert.match(PANEL, /\{micOn && <span className=\{styles\.mic\} role="status">\{t\('Microphone on'\)\}<\/span>\}/);
+  assert.match(PANEL, /\{micOn && <span className=\{styles\.mic\}><Mic size=\{14\} aria-hidden="true" \/>\{t\('Microphone on'\)\}<\/span>\}/);
   for (const code of ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'pt', 'tr', 'zh']) {
     const words = JSON.parse(fs.readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
     assert.ok(words['Microphone on'] && words['Microphone on'] !== 'Microphone on', code);

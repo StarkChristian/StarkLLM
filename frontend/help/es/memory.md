@@ -10,7 +10,7 @@ La memoria a largo plazo guarda datos breves que StarkLLM debe tener presentes e
 
 StarkLLM solo guarda lo que usted elige. El texto de documentos, páginas web, correos o herramientas nunca se convierte en memoria por sí solo. Hay tres formas de añadir un recuerdo:
 
-- **Desde un mensaje.** Debajo de un mensaje de la conversación, pulse **Recordar esto**. Revise o acorte el texto y luego pulse **Guardar en la memoria**. Si el texto procede de una respuesta, conserve solo lo que sepa que es cierto, porque las respuestas pueden repetir documentos o páginas web.
+- **Desde un mensaje.** Debajo de un mensaje de la conversación, pulse **Recordar esto**. Revise o acorte el texto y luego pulse **Guardar en la memoria**. Si el texto procede de una respuesta, conserve solo lo que sepa que es cierto, porque las respuestas pueden repetir documentos o páginas web. El recuerdo conserva el espacio de trabajo y la conversación de ese mensaje, aunque abra otra conversación antes de pulsar **Guardar en la memoria**. Si la memoria está desactivada en este espacio de trabajo, la ventana dice «La memoria está desactivada en este espacio de trabajo: ninguna respuesta usa este dato hasta que la active.» Marque **Activar también la memoria en este espacio de trabajo** para usar el dato enseguida. Si el texto parece una contraseña, un PIN, un código, un número de tarjeta o un número de cuenta bancaria (IBAN), StarkLLM pregunta primero «¿Guardar esto en la memoria?»: **No guardar** o **Guardar de todos modos**.
 - **Escribiéndolo.** Abra la memoria, escriba un dato en el cuadro (por ejemplo «Prefiero Python a JavaScript») y pulse **Añadir**.
 - **Desde una sugerencia.** StarkLLM puede sugerir datos sacados de sus propios mensajes. Aparecen en **Sugerencias** y no se usan hasta que pulse **Aceptar**. Pulse **Descartar** para desechar una sugerencia, o el lápiz para editarla antes.
 
@@ -41,12 +41,21 @@ Cuando una respuesta ha usado un recuerdo, aparece debajo una línea **Memoria**
 
 Una frase arriba explica qué es la memoria. Primero aparecen las entradas fijadas y después las demás. Debajo de cada entrada se ve por qué está ahí (por ejemplo «Eligió “Recordar esto” en una respuesta de ...»), cuántas respuestas la usaron y cuándo fue la última. **Abrir el chat** le lleva al chat del que procede.
 
+### Lo que StarkLLM sabe de usted {#about-you}
+
+La ventana de la memoria se llama **Lo que StarkLLM sabe de usted**. Además de sus entradas, muestra bajo **Se usa en todos sus espacios de trabajo** lo que StarkLLM usa sobre usted en cada espacio de trabajo:
+
+- **Sobre usted y cómo responder**: el **Idioma de las respuestas**, cómo quiere que se dirijan a usted (**Cómo llamarme**) y el texto breve sobre usted.
+- **Sus datos para cartas**: los datos que van en sus cartas, por ejemplo su dirección.
+
+Lo que no se ha indicado muestra «Sin indicar». Aquí no se cambia nada: pulse **Cambiar en Ajustes** junto a un bloque para cambiarlo donde corresponde. Sus documentos y chats no se guardan en esta página, y los recordatorios de plazos leen sus cartas, nunca esta página.
+
 ## Activar o desactivar la memoria {#memory-switches}
 
 Cada espacio de trabajo tiene dos interruptores. Están arriba en la memoria y en **Ajustes > Instrucciones para este espacio de trabajo**. Solo valen para usted, también en un espacio de trabajo compartido.
 
-- **Usar la memoria** (activado salvo que lo desactive): sus entradas guardadas acompañan a sus preguntas. Si está desactivado, no se usa ninguna a partir de la siguiente pregunta. La lista se conserva y puede volver a activarlo.
-- **Consultar chats anteriores** (desactivado salvo que lo active): vea abajo.
+- **Usar la memoria**: sus entradas guardadas acompañan a sus preguntas. En un espacio de trabajo nuevo está **desactivado** hasta que lo active; un espacio que ya existía lo conserva activado donde nunca eligió. Su propia elección siempre gana. Si está desactivado, no se usa ninguna entrada a partir de la siguiente pregunta, y StarkLLM no hace sugerencias ni muestra la tarjeta al final del chat en ese espacio. La lista se conserva, y la memoria dice: «La memoria está desactivada en este espacio de trabajo. Los datos de abajo se guardan, pero ninguna respuesta los usa hasta que la active.»
+- **Consultar chats anteriores** (desactivado salvo que lo active): vea abajo. Activar solo este ajuste no activa **Usar la memoria**.
 
 ## Consultar chats anteriores {#earlier-chats}
 

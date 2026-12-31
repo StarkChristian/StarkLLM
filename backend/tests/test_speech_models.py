@@ -110,16 +110,26 @@ def test_the_choice_of_the_user_counts_and_a_model_that_is_gone_is_replaced(monk
     (3.8, 2, [], ["small"]),
     (0.0, 8, [], ["small"]),               # the memory could not be read
 ])
-def test_persian_and_arabic_are_offered_the_best_model_the_pc_can_run(monkeypatch, memory, cores, german, persian):
+def test_persian_arabic_and_hindi_are_offered_the_best_model_the_pc_can_run(monkeypatch, memory, cores, german, persian):
     _pc(monkeypatch, cores, memory)
     assert _offered(["de"]) == german
-    for languages in (["fa"], ["ar"], ["de", "fa"]):
+    for languages in (["fa"], ["ar"], ["hi"], ["de", "fa"], ["en", "hi"]):
         assert _offered(languages) == persian, languages
         assert S.summary("auto", languages)["poor"] == languages[-1]      # said before the first dictation
         for best in persian:                                             # used by itself once it was fetched
             _pc(monkeypatch, cores, memory, here=("base", best))
             assert S.pick("auto", languages) == best
         _pc(monkeypatch, cores, memory)
+
+
+def test_hindi_is_poor_with_the_standard_model_and_said_before_the_first_dictation(monkeypatch):
+    """"base" writes Hindi in Urdu letters: the user hears of it, and of the better model, before speaking."""
+    _pc(monkeypatch, 4, 8)
+    assert S.poor("base", ["en", "hi"]) == "hi" and S.pick("auto", ["hi"]) == "base"
+    said = S.summary("auto", ["hi"])
+    assert said["poor"] == "hi" and [o["model"] for o in said["offers"]] == ["small"]
+    _pc(monkeypatch, 4, 8, here=("base", "small"))
+    assert S.pick("auto", ["hi"]) == "small" and S.summary("auto", ["hi"])["poor"] is None
 
 
 def test_the_offer_says_that_it_is_slower_and_where_it_still_makes_many_mistakes(monkeypatch):

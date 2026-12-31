@@ -12,6 +12,7 @@ Mit der StarkLLM-App für Android können Sie vom Telefon aus Fragen zu Ihren Do
 2. Verbinden Sie das Telefon mit demselben WLAN wie diesen Computer.
 3. Öffnen Sie auf dem Computer **Einstellungen** > **Telefon**. Klicken Sie neben **Ein Telefon im Heimnetz zulassen** auf **Einschalten**. Fragt Windows, ob StarkLLM in Netzwerken erreichbar sein darf, erlauben Sie es nur für private Netzwerke (Ihr Zuhause).
 4. Klicken Sie unter **Telefon koppeln** auf **QR-Code anzeigen** und scannen Sie ihn mit der StarkLLM-App. Der Code funktioniert nur einmal und nur kurze Zeit; ist er abgelaufen, lassen Sie einen neuen anzeigen.
+5. Telefon und Computer zeigen jetzt dieselben sechs Ziffern. Stimmen sie überein, drücken Sie auf dem Computer auf **Erlauben**. Ein Telefon ist erst gekoppelt, wenn Sie es erlauben; **Nicht erlauben** weist es ab. Tun Sie zwei Minuten lang nichts, wird das Koppeln abgebrochen.
 
 Zeigen Sie den QR-Code nur Ihrem eigenen Telefon: Wer ihn scannt, kann StarkLLM aus Ihrem Heimnetz nutzen. Bis zu zehn Telefone lassen sich koppeln.
 
@@ -34,6 +35,10 @@ Das Telefon sendet ein Dokument oder Foto an diesen Computer, und der Computer l
 - Eine Datei, die größer als 100 MB ist, wird nicht gesendet. Die App sagt es sofort: „Diese Datei ist größer als 100 MB. Der Computer nimmt sie nicht an.“
 
 Fotos werden auf dem Computer gelesen, in den Sprachen, die unter [Fotos und Scans lesen](help:letters-in#ocr) eingestellt sind. Wenn die Zahlen einer Antwort aus einem Foto oder Scan stammen könnten, zeigt die App unter der ersten Antwort dazu und auf der Seite mit ihren Quellen eine Zeile: „Aus einem Bild gelesen: Bitte prüfen Sie Beträge, Datumsangaben und Nummern am Original.“
+
+### Fristen und Erinnerungen auf dem Telefon
+
+Das Telefon zeigt die Fristen, die der Computer gefunden hat. Es behält außerdem die Fristen der nächsten 30 Tage, damit Erinnerungen auch kommen, wenn der Computer aus ist. **Erledigt** auf dem Telefon markiert die Frist auch auf dem Computer als erledigt, bei einem Telefon, das Dokumente senden darf. In der App können Sie unter **Erinnerungen an Fristen** Erinnerungen einschalten. Ist das Telefon zu Hause, fragt es den Computer alle paar Stunden. Ist der Computer aus, kommen die Erinnerungen trotzdem, aus der Liste, die das Telefon zuletzt gelesen hat. Es wird kein Cloud-Konto verwendet.
 
 ### Unterwegs
 

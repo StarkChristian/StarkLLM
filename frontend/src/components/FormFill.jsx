@@ -6,9 +6,10 @@ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { FileText, Save } from 'lucide-react';
 import styles from './FormFields.module.css';
 import FormPreview from './FormPreview';
+import FormPrint from './FormPrint';
 import FormRemember from './FormRemember';
 import { t } from '../i18n';
-import { fieldLabel, fillRequest, fillRows, formUrl, nextValues, shouldGuess, skipText } from '../utils/pdfForm';
+import { fieldLabel, fillRequest, fillRows, formUrl, nextValues, shouldGuess, skipText, splitTooLong } from '../utils/pdfForm';
 
 function Input({ row, value, onChange, describedBy, inputRef }) {
   const f = row.field;
@@ -106,7 +107,7 @@ export default function FormFill({ form, workspaceId, documentId, token, onOpen 
 
   if (state === 'loading') return <p className={styles.note} aria-hidden="true">…</p>;
   const labelOf = (id) => {
-    const row = rows.find((r) => r.id === id);
+    const row = rows.find((r) => r.id === id || r.members?.includes(id));
     return row ? fieldLabel(row.field) : id;
   };
 
@@ -128,6 +129,7 @@ export default function FormFill({ form, workspaceId, documentId, token, onOpen 
           const checking = p?.value && p.check && value !== p.value;
           const fromMemory = p?.value && value === p.value && p.source?.type === 'memory';
           const unknown = p?.kind && !p.value && empty && row.field.kind === 'text';
+          const tooLong = splitTooLong(row, value);
           return (
             <li key={row.id} className={styles.row}>
               <span className={styles.label} dir="auto">{fieldLabel(row.field)}</span>
@@ -135,7 +137,7 @@ export default function FormFill({ form, workspaceId, documentId, token, onOpen 
                 row={row}
                 value={value}
                 onChange={(v) => set(row.id, v)}
-                describedBy={checking || fromMemory || unknown ? metaId : undefined}
+                describedBy={checking || fromMemory || unknown || tooLong ? metaId : undefined}
                 inputRef={(el) => { inputs.current[row.id] = el; }}
               />
               {checking && (
@@ -148,9 +150,11 @@ export default function FormFill({ form, workspaceId, documentId, token, onOpen 
               {fromMemory && (
                 <span className={styles.meta} id={metaId} dir="auto">{t('From your memory: {text}', { text: p.source.text })}</span>
               )}
+              {tooLong && <span className={styles.meta} id={metaId}>{t('Too long for this box.')}</span>}
               {unknown && (
                 <span className={styles.meta} id={metaId}>
-                  {p.other_person ? t('About another person: please type it') : t('Not known: please type it')}
+                  {/* asked again: a later name box that does not say whose it is, so it is only not known */}
+                  {p.other_person && !p.asked_again ? t('About another person: please type it') : t('Not known: please type it')}
                 </span>
               )}
             </li>
@@ -162,6 +166,7 @@ export default function FormFill({ form, workspaceId, documentId, token, onOpen 
         <button type="button" className={styles.askBtn} onClick={save} aria-disabled={state === 'saving'}>
           <Save size={14} aria-hidden="true" /> {t('Save filled copy')}
         </button>
+        <FormPrint rows={rows} values={values} pages={form?.pages} title={form?.title} workspaceId={workspaceId} documentId={documentId} token={token} />
       </div>
       {state === 'failed' && <p className={styles.failed} role="alert">{t('The filled copy could not be saved.')}</p>}
       {state === 'saved' && result && (

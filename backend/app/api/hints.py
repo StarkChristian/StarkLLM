@@ -84,6 +84,14 @@ def put_hint_state(body: HintChoice, db: Session = Depends(get_db), current_user
     return {"ok": True}
 
 
+@router.get("/off")
+def get_hints_off(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    """The deadline keys with "Not for this letter": the deadline list shows "Hints for this letter are off." there,
+    with the way back. Reads the user's choices only (no deadline is looked up)."""
+    rows = _rows(db, current_user.id).filter(models.HintState.state == "never").all()
+    return {"keys": sorted({r.deadline_key for r in rows})}
+
+
 @router.post("/turn-back-on")
 def turn_back_on(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     """Undo every "Not for this letter": the hints of those deadlines come back at their next stage."""

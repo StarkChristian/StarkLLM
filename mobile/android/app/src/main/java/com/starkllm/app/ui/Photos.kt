@@ -62,8 +62,11 @@ object Photos {
     }
 }
 
-/** "Camera" of the attach sheet: takes a photo and sends it into the workspace */
-internal val LocalTakePhoto = compositionLocalOf<(Workspace) -> Unit> { {} }
+/**
+ * Takes a photo and sends it into the workspace. chat: the mark of the chat it was taken in (its attach sheet), so the
+ * photo goes with that chat's next question (FreshUploads); null outside a chat.
+ */
+internal val LocalTakePhoto = compositionLocalOf<(Workspace, Long?) -> Unit> { { _, _ -> } }
 
 /**
  * The camera for photos of letters, kept at the top of the app (StarkApp) and with saved state: the camera app is in
@@ -71,18 +74,19 @@ internal val LocalTakePhoto = compositionLocalOf<(Workspace) -> Unit> { {} }
  * receive the photo; this can, and it still knows the file and the workspace.
  */
 @Composable
-internal fun rememberPhotoCamera(vm: AppViewModel): (Workspace) -> Unit {
+internal fun rememberPhotoCamera(vm: AppViewModel): (Workspace, Long?) -> Unit {
     val context = LocalContext.current
     var path by rememberSaveable { mutableStateOf<String?>(null) }
     var workspaceId by rememberSaveable { mutableIntStateOf(0) }
     var workspaceName by rememberSaveable { mutableStateOf("") }
+    var chat by rememberSaveable { mutableStateOf<Long?>(null) }
     var denied by rememberSaveable { mutableStateOf(false) }
     // a photo the PC found too dark, blurred ... (PhoneUploads.problems): the user decides, "Use anyway" or "Take again"
     var asked by rememberSaveable { mutableStateOf<String?>(null) }
     var problem by rememberSaveable { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val send = { file: File ->
-        vm.upload(Workspace(workspaceId, workspaceName), file.name, file.asRequestBody("image/jpeg".toMediaType()), onDone = { file.delete() })
+        vm.upload(Workspace(workspaceId, workspaceName), file.name, file.asRequestBody("image/jpeg".toMediaType()), chat = chat, onDone = { file.delete() })
     }
     val take = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val file = path?.let(::File)
@@ -143,10 +147,11 @@ internal fun rememberPhotoCamera(vm: AppViewModel): (Workspace) -> Unit {
             }
         }
     }
-    return remember<(Workspace) -> Unit> {
-        { ws ->
+    return remember<(Workspace, Long?) -> Unit> {
+        { ws, inChat ->
             workspaceId = ws.id
             workspaceName = ws.name
+            chat = inChat
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) start.value()
             // refused for good (HarmonyOS: after one refusal): the dialog with the settings, not a prompt that never comes
             else context.askForPermission(Manifest.permission.CAMERA, { permission.launch(Manifest.permission.CAMERA) }, { denied = true })

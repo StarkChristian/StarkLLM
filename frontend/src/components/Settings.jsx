@@ -475,7 +475,7 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
                   </div>
                   <div className={styles.aboutGridItem}>
                     <span className={styles.aboutLabel}>{t('Location')}</span>
-                    <span className={styles.aboutValue}>{t('Maxstr. 14')}<br/><span className={styles.aboutMuted}>{t('52070 Aachen')}</span></span>
+                    <span className={styles.aboutValue} dir="ltr">{t('Maxstr. 14')}<br/><span className={styles.aboutMuted}>{t('52070 Aachen')}</span></span>
                   </div>
                 </div>
 

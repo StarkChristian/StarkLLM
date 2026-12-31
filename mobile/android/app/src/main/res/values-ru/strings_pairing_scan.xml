@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- under the camera picture after 10 s without a code -->
+    <string name="scan_help">Не считывается? Сделайте экран компьютера темнее или закройте камеру и нажмите «Вставить ссылку».</string>
+</resources>

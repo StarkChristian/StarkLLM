@@ -19,11 +19,11 @@ Di bawah sebuah jawaban, **Dokumen** atau **Basis pengetahuan** menyebutkan file
 
 **Putar audio** membacakan jawaban dalam bahasa penulisannya. Jika komputer ini tidak memiliki suara untuk bahasa itu, StarkLLM memberitahukannya di bawah jawaban dan, jika ada, menawarkan suara itu beserta ukurannya. Semua suara ada di **Pengaturan** > **Tampilan dan bahasa** > **Bahasa**; di sana Anda juga dapat menghapusnya.
 
-Tanggal dan hari dalam jawaban diperiksa: jika model AI menyebutkan tanggal tenggat atau hari yang salah, StarkLLM menambahkan satu baris dengan yang benar. Jika Anda bertanya apakah Anda harus membayar sebuah surat atau pesan teks tempelan yang menunjukkan tanda-tanda penipuan, jawaban dimulai dengan peringatan, dan nomor rekening serta penerima pembayaran dari pesan itu tidak diulang.
+Tanggal dan hari dalam jawaban diperiksa: jika model AI menyebutkan tanggal tenggat atau hari yang salah, StarkLLM menambahkan satu baris dengan yang benar. Jika Anda bertanya apakah Anda harus membayar sebuah surat atau pesan teks tempelan yang menunjukkan tanda-tanda penipuan, jawaban dimulai dengan peringatan, dan nomor rekening serta penerima pembayaran dari pesan itu tidak diulang. Jika Anda bertanya tentang dokumen dengan tanda-tanda penipuan, misalnya apakah Anda perlu memasukkan data kartu di halamannya, jawabannya tidak menyarankan Anda melakukan apa yang diminta dokumen itu: StarkLLM menaruh peringatan sebagai ganti saran seperti itu.
 
 Apakah ada kontrak di antara dokumen Anda? Maka Anda dapat bertanya “Sampai kapan saya bisa mengakhiri kontrak?”. Jika kontrak meminta pemberitahuan pengakhiran dalam waktu tertentu sebelum berakhir, StarkLLM menghitung mundur dari tanggal akhir dalam kontrak, bukan dari hari ini. Jika kontrak tidak memberikan tanggal akhir yang jelas, StarkLLM tidak menghitung harinya: mohon lihat sendiri kontraknya.
 
-Jika sebuah jawaban menulis satu hari dalam kalender Persia dan kalender Masehi dan keduanya tidak cocok, StarkLLM menghilangkan tanggal Masehi bila tanggal Persia tertulis dalam pesan atau dokumen Anda. StarkLLM tidak pernah mengubah tanggal Persia.
+Jika sebuah jawaban menulis satu hari dalam kalender Persia dan kalender Masehi, keduanya adalah hari yang sama. Bila hari Masehi itu berasal dari dokumen Anda, dari pesan Anda, atau dari tanggal yang dihitung StarkLLM untuk pertanyaan ini, hari Persia di sampingnya adalah hari yang sesuai dengannya, dan tanggal Masehi tetap seperti adanya. Bila hari Persia itu berasal dari pesan atau dokumen Anda dan hari Masehi di sampingnya adalah hari lain, StarkLLM menghilangkan tanggal Masehi.
 
 StarkLLM menghitung tanggal sendiri dan tidak menyerahkannya kepada model AI: jumlah hari di antara dua tanggal, jumlah hari sampai suatu tanggal, jangka waktu seperti “dalam 14 hari sejak diterima”, hari kerja, dan tanggal dalam kalender Persia. StarkLLM tidak mengenal hari libur nasional, jadi hari itu dihitung sebagai hari kerja. Periksalah tanggal yang penting dengan surat aslinya.
 
@@ -89,5 +89,38 @@ Dengan pertanyaan sampingan, Anda dapat bertanya tentang satu kutipan tanpa meng
 3. Ketik pertanyaan singkat lalu tekan `Enter`.
 
 Pertanyaan itu dijawab di komputer ini dari teks yang dipilih dan chat di layar; dokumen Anda tidak dicari lagi. Pertanyaan sampingan disimpan bersama chat, dan StarkLLM mengetahuinya bersama pesan Anda berikutnya. Tekan `Esc` untuk menutup panel.
+
+## Chat sementara {#temporary}
+
+Untuk pertanyaan yang sebaiknya tidak disimpan oleh apa pun, misalnya tentang utang atau kesehatan, gunakan chat sementara.
+
+1. Buka chat baru yang masih kosong. Halaman awal kosong sebuah ruang kerja juga bisa: halaman itu membuat chat sementara baru.
+2. Aktifkan **Chat sementara**. Petunjuknya berbunyi: “Aktifkan untuk chat yang tidak disimpan dan hilang saat Anda menutupnya.”
+3. Ajukan pertanyaan Anda. Catatan di atas chat berbunyi: “Chat sementara: tidak disimpan, tidak diingat. Chat ini hilang saat Anda menutupnya.”
+
+Pilih sebelum pertanyaan pertama: setelah Anda bertanya, chat tetap seperti semula. Chat sementara tidak ada di daftar chat, di pencarian, di dasbor, maupun di **Lihat chat sebelumnya**. Chat ini tidak membaca dan tidak menulis memori, dan **Ingat ini** tidak ditawarkan.
+
+Saat Anda menutupnya (membuka chat lain, menekan **+**, mengganti ruang kerja, atau menutup atau memuat ulang jendela), chat itu, pesan-pesannya, dan pertanyaan sampingannya dihapus permanen, begitu juga teks yang sudah Anda ketik tetapi belum dikirim. Chat itu tidak masuk ke **Sampah**. Jika jendela ditutup paksa, chat itu dihapus saat StarkLLM dimulai berikutnya.
+
+Selama chat terbuka, pesan-pesannya disimpan di komputer ini hanya agar StarkLLM dapat menjawab; cadangan tidak pernah berisi chat sementara. Tugas web yang Anda mulai dari chat sementara tidak meninggalkan halaman di riwayat jendela browser, dan menutup chat mengakhiri tugas itu.
+
+## Kembali ke titik sebelumnya dalam chat {#rewind}
+
+Di bawah setiap pertanyaan dan setiap jawaban utuh ada menu, “Kembali atau mulai chat baru dari sini”, dengan dua pilihan.
+
+- **Kembali ke titik ini**: pesan-pesan sesudahnya keluar dari chat. Pada sebuah pertanyaan, pertanyaan itu juga keluar dan teksnya kembali ke kotak pesan, sehingga Anda dapat mengubahnya. Tidak ada yang hilang: pesan yang dihapus dipindahkan, sebagai chat tersendiri, ke **Sampah**.
+- **Chat baru dari sini**: chat baru di ruang kerja dan folder yang sama, dengan salinan pesan sampai titik ini, beserta sumbernya, serta pertanyaan sampingan dan sematan di antaranya. Judulnya “… (salinan)”. Chat lama tetap seperti semula.
+
+Setelah kembali ke titik sebelumnya, chat menampilkan catatan “Beberapa pesan dihapus di sini. Pesan itu ada di sampah.” dengan tombol **Kembalikan**. Setelah Anda bertanya hal baru, catatan itu berbunyi “Chat sudah berlanjut sejak itu. Pesan yang dihapus ada di sampah.” Kemudian Anda dapat memulihkannya dari **Sampah** sebagai chat tersendiri, atau menghapusnya permanen.
+
+Apa yang menjadi bagian dari pesan yang dihapus (pertanyaan sampingan, sematan, saran untuk memori) ikut pergi bersamanya dan ikut kembali bersamanya. **Lihat chat sebelumnya** tidak pernah menemukan bagian yang dihapus.
+
+## Kata sandi dan nomor kartu {#secrets}
+
+Sebelum pesan dikirim, StarkLLM melihat apa yang Anda ketik. Jika terlihat seperti kata sandi, PIN, kode, atau nomor kartu, sebuah jendela menampilkan “Ini terlihat seperti kata sandi, PIN, atau kode”. StarkLLM tidak memerlukannya di chat: apa yang Anda kirim di sini masuk ke model AI dan disimpan bersama chat. Jika sebuah situs web memintanya, ketik hanya di jendela situs web itu. Tekan **Ubah pesan** untuk kembali ke kotak, atau **Tetap kirim** untuk mengirimnya.
+
+Nomor rekening bank (IBAN) tidak menahan pesan, karena orang sering bertanya tentang nomor yang tercetak di tagihan, tetapi StarkLLM tidak pernah menyimpannya di memori. Pemeriksaan ini tidak dapat menemukan setiap rahasia, jadi periksa pesan Anda sebelum mengirimnya.
+
+Di bawah kotak pesan ada satu baris: “Anda sedang berbicara dengan AI, bukan dengan manusia. Jawaban bisa mengandung kesalahan.”
 
 > **Catatan:** Jawaban dibuat oleh AI dan bisa mengandung kesalahan. Periksa detail penting di dokumen asli.

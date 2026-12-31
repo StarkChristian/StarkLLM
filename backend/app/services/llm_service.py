@@ -7,7 +7,8 @@ import time
 from typing import Generator, List
 from app.core.config import settings
 from app.core import eval_build, netguard
-from app.services import always_thinks, embed_job, endless_answer, model_list, ollama_first_token, ollama_version, one_system
+from app.services import always_thinks, embed_job, endless_answer, model_list, ollama_first_token, ollama_version, one_system, small_cpu
+from app.services import model_window, question_embed
 from app.services.model_window import CONTEXT_MAX, CONTEXT_MIN, _context_used, context_window, note_call, request_window  # noqa: F401
 from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, ask_again, status_marker, without_thinking  # noqa: F401
 
@@ -547,8 +548,8 @@ class LLMService:
             "model": model,
             "messages": messages,
             "stream": stream,
-            # Ollama ignores this for models without a thinking mode.
-            "think": settings.OLLAMA_THINK,
+            "think": settings.OLLAMA_THINK,  # Ollama ignores this for models without a thinking mode.
+            **small_cpu.hold(model),  # a small PC keeps the chat model loaded between questions
         }
         options = dict(options or {})
         if "num_ctx" not in options:
@@ -727,6 +728,7 @@ class LLMService:
         if netguard.is_phone_request() or netguard.is_offline():
             netguard.check_model(model)
 
+    @question_embed.shared     # the documents, the memories and the earlier chats share one request (question_embed.py)
     def generate_embeddings(self, model: str, prompt: str, timeout=None, keep_alive=None) -> list[float]:
         """One embedding. The embedding of a question keeps Ollama's normal keep_alive (keep_alive=None): when the
         embedding model and the chat model both fit on the graphics card, both stay loaded and nothing is swapped. When
@@ -735,16 +737,13 @@ class LLMService:
         model to every question on the PCs where both fit."""
         self._check_embedding_model(model)
         url = f"{self.base_url}/api/embeddings"
-        payload = {
-            "model": model,
-            "prompt": prompt
-        }
+        payload = {"model": model, "prompt": prompt}
         if keep_alive is not None:
             payload["keep_alive"] = keep_alive
         try:
             response = netguard.post(url, feature="ollama", json=payload, timeout=timeout or EMBED_TIMEOUT)
             response.raise_for_status()
-            return response.json().get("embedding", [])
+            return model_window.note_embed(model, 1, response.json()).get("embedding", [])
         except requests.exceptions.RequestException as e:
             logger.error(f"LLM Embeddings API Error: {e}")
             raise
@@ -777,7 +776,7 @@ class LLMService:
         try:
             response = netguard.post(url, feature="ollama", json=body, timeout=EMBED_TIMEOUT)
             response.raise_for_status()
-            embeddings = response.json().get("embeddings", [])
+            embeddings = model_window.note_embed(model, len(group), response.json(), "embed_batch").get("embeddings", [])
             if len(embeddings) != len(group):
                 raise ValueError(f"Ollama returned {len(embeddings)} embeddings for {len(group)} passages")
             return embeddings

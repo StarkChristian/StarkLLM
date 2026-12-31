@@ -32,6 +32,7 @@ Ab Version 2.9.0 gibt es StarkLLM für den Mac. Es ist die erste Mac-Version.
 
 - **Sie brauchen**: einen Mac mit Apple-Chip (M1 oder neuer), macOS 15 oder neuer, 8 GB Arbeitsspeicher (16 GB oder mehr sind besser), 15 GB freien Speicherplatz und Ollama, das die KI-Modelle ausführt. Intel-Macs werden nicht unterstützt.
 - **Installieren**: Öffnen Sie die .dmg-Datei und ziehen Sie StarkLLM in den Ordner „Programme“.
+- **Der erste Start**: macOS meldet vielleicht, dass StarkLLM eine aus dem Internet geladene App ist, und fragt, ob Sie sie öffnen möchten. Dazu steht, dass Apple die App auf Schadsoftware geprüft und keine gefunden hat. Klicken Sie auf **Öffnen**. macOS fragt nur beim ersten Mal. StarkLLM ist von Apple signiert und geprüft; Sie müssen keine Einstellung von macOS ändern.
 - **Der Schlüsselbund**: macOS fragt vielleicht, ob StarkLLM seinen Schlüssel im Schlüsselbund („StarkLLM Safe Storage“) benutzen darf. StarkLLM öffnet sich, ohne auf Ihre Antwort zu warten. Bis Sie „Erlauben“ wählen, kann es keine Passwörter und Schlüssel öffnen oder speichern, und es sagt Ihnen das.
 - **Auf dem Mac noch nicht verfügbar**: Web-Aufgaben im eigenen Browserfenster von StarkLLM, das Terminal, Verbindungen, die ein Programm starten, die Aufnahme des Tons des Macs selbst in einer Besprechung und das selbstständige Installieren von Updates. StarkLLM sagt Ihnen, wenn es eine neue Version gibt, und bietet an, die Download-Seite zu öffnen.
 
@@ -43,7 +44,7 @@ Das Hilfe-Center erklärt jeden Teil von StarkLLM. Sie können es auf drei Wegen
 - mit der Schaltfläche **?** auf einer Seite oder in einem Dialog; sie öffnet die Hilfe genau zu dieser Stelle,
 - mit der Taste `F1`.
 
-Das Hilfe-Center ist Teil der App und funktioniert ohne Internetverbindung. Mit seinem Suchfeld finden Sie einen Artikel: Tippen Sie ein paar Wörter ein, zum Beispiel „Frist“ oder „Sicherung“.
+Die Startseite des Hilfe-Centers hat außerdem eine Karte **Was kann ich noch tun?**: Neben Ihren Dokumenten kann StarkLLM Aufgaben auf Websites erledigen, mit Ihrem n8n arbeiten und auf Ihrem Telefon antworten. Jeder Titel öffnet seinen Hilfeartikel. Das Hilfe-Center ist Teil der App und funktioniert ohne Internetverbindung. Mit seinem Suchfeld finden Sie einen Artikel: Tippen Sie ein paar Wörter ein, zum Beispiel „Frist“ oder „Sicherung“.
 
 Sie können auch [Lucy fragen](help:support#ask-lucy) („Wie mache ich …?“) oder [dem Support eine Frage senden](help:support#support).
 

@@ -68,3 +68,40 @@ export function echoCancels(nav = globalThis.navigator) {
     return false;
   }
 }
+
+// The system's own voice (speechSynthesis) does not play in the page, and echo cancellation "true" may leave it in the
+// microphone. "all" takes out every sound of the computer; it is asked for where the browser offers it and read back.
+/** The echo cancellation now in effect on a microphone track: 'all', 'page' (only the page's own sound) or 'none'. */
+export function echoInEffect(track) {
+  try {
+    const now = track.getSettings().echoCancellation;
+    if (now === 'all') return 'all';
+    return now === true || now === 'remote-only' ? 'page' : 'none';
+  } catch {
+    return 'none';
+  }
+}
+
+/** Asks an open microphone track for echo cancellation of all sound where it is offered; returns what is in effect. */
+export async function cancelAllEcho(track) {
+  try {
+    const offered = track.getCapabilities ? track.getCapabilities().echoCancellation : undefined;
+    if (Array.isArray(offered) && offered.includes('all')) {
+      await track.applyConstraints({ echoCancellation: 'all', noiseSuppression: true, autoGainControl: true, channelCount: 1 });
+    }
+  } catch {
+    // stays as it was
+  }
+  return echoInEffect(track);
+}
+
+/**
+ * Whether speaking interrupts the voice that plays now. StarkLLM's own voice plays in the page; the system voice is
+ * heard back unless the echo of all sound is cancelled, so by default speaking does not interrupt it then. The user's
+ * own choice of "Interrupt by speaking" always counts.
+ */
+export function interruptsVoice(settings, echo, systemVoice, nav = globalThis.navigator) {
+  if (settings && typeof settings.speak === 'boolean') return settings.speak;
+  if (!speakingInterrupts(settings, nav)) return false;
+  return !systemVoice || echo === 'all';
+}

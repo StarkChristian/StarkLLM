@@ -37,3 +37,30 @@ The **Deadlines** tab lists every deadline, payment date, notice date and appoin
 You can also ask in the chat until when you can cancel a contract. When the contract states one clear end and one clear notice period, the answer shows the end, the period and the last day, so you can check them. When the contract leaves room for doubt, StarkLLM names no day and points to the clause in the contract. The list of deadlines does not show the end of a contract as the last day to give notice. The answer can be wrong, so check an important deadline against the contract.
 
 Reminders and calendar files stay on this computer until you open or share them yourself.
+
+Above the deadlines, choose **List** or **Calendar**. The calendar shows one month: use **Previous month**, **Next month** and **Today**, and click a day to see its deadlines. It can look back up to two months. Marks tell a **Deadline**, a **Last day to give notice** and a deadline that is **Done**. In the calendar, **Done**, **Not done** and **Add to calendar** work as in the list. The calendar follows the calendar you chose under **Look and language**; for Persian this is the Solar Hijri calendar.
+
+## Hints before deadlines {#hints}
+
+When a deadline comes close, StarkLLM shows a hint with the file, page and line it comes from, for example “The last day to give notice to … is … (in 12 days).”, “A payment to … is due on … (…).”, “You have an appointment with … on … (…).” or “A deadline from … has passed: … (…).”. The hints come from the dates found by fixed rules in your letters, not from the AI model, so check the letter before you act. The last stage before a deadline counts working days.
+
+- On the **Dashboard**, under **Hints before deadlines**, every deadline has its own card. At most three show at a time, and a line says how many more there are.
+- **Open the letter** shows it. **Done** marks the deadline as done; the letter stays in the inbox.
+- **Not now** hides the hint until the date comes closer. **Not for this letter** stops the hints for this deadline.
+- When a letter allows a cancellation or an objection, the card also offers **Prepare cancellation letter** or **Prepare objection letter**. The draft is yours to check and change.
+- On the **Deadlines** tab, **Show hints before deadlines** turns all hints off and on. A deadline whose hints are off says “Hints for this letter are off.” with **Turn them back on**.
+
+## Check my letter {#check-letter}
+
+**Check my letter** looks over a letter that you write or paste yourself, before you send it. It only points to places to look at again: it never changes your letter, and it never says that a letter is right.
+
+1. In the inbox, click **Check my letter**.
+2. Paste or write your letter into the box.
+3. If your letter answers one in your inbox, choose that one under **The letter you are answering**. With **None: only the weekdays are checked**, StarkLLM only looks at whether each weekday fits its date.
+4. Click **Check the letter**. Nothing is checked before you click.
+
+The **Second check** panel lists the places to look at: a date, an amount, an IBAN or a number that is not in the letter you answer, or a weekday that does not fit its date. Each place has two buttons. **Show** selects its words in your letter. **I checked it** only hides the hint; StarkLLM never confirms that a text is right. If nothing is found, the panel says that this does not mean that everything is right.
+
+**Read it once more** adds a second reading by an AI model on this computer. What it notices is marked "A second reading noticed this; please check." If the letter is too long, the computer is too slow or no model can do it, the panel says so and keeps the quick check.
+
+The same hints also appear under the draft of a [reply letter](help:inbox-deadlines#inbox).

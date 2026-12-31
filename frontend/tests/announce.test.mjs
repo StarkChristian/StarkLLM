@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { spokenText, chatAnnouncement } from '../src/utils/announce.js';
 
 const text = { writing: 'StarkLLM is writing the answer…', answer: 'Answer: {answer}' };
@@ -24,4 +25,16 @@ test('one line when the answer starts and one when it is finished, nothing per t
   assert.equal(chatAnnouncement(true, false, { role: 'assistant', content: 'Hello **you**' }, text), 'Answer: Hello you');
   assert.equal(chatAnnouncement(true, false, { role: 'assistant', isError: true, content: 'The model is not running.' }, text), 'The model is not running.');
   assert.equal(chatAnnouncement(false, false, { role: 'assistant', content: 'old' }, text), null);
+});
+
+test('the "writing" line does not stay when an answer ends with nothing to say, or in another chat', () => {
+  // the Mac Talk check of 30 Dec 2026: the hidden status still said "StarkLLM is writing the answer…" minutes later
+  const text = { writing: 'Writing…', answer: 'Answer: {answer}' };
+  assert.equal(chatAnnouncement(true, false, { role: 'assistant', content: 'Hi' }, text, true), '', 'Talk mode reads it');
+  assert.equal(chatAnnouncement(true, false, { role: 'assistant', content: '' }, text), '', 'an empty answer');
+  assert.equal(chatAnnouncement(true, false, undefined, text), '', 'a new chat without messages');
+  assert.equal(chatAnnouncement(true, true, { role: 'assistant', content: 'Hel' }, text), null, 'while it is written, the line stays');
+  const area = fs.readFileSync(new URL('../src/components/ChatArea.jsx', import.meta.url), 'utf8');
+  assert.match(area, /if \(announcedChat\.current !== chatId\) \{[\s\S]*?setAnnouncement\(isGenerating \? t\('StarkLLM is writing the answer…'\) : ''\);[\s\S]*?\}, \[isGenerating, messages, chatId\]\);/);
+  assert.match(area, /if \(said !== null\) setAnnouncement\(said\);/);
 });
