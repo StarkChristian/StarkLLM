@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODEL_HEADINGS, toLocalHeadings, toModelHeadings, dividerAfter, meterLevel, canSummariseAt, modelSettings, formatTokens, meterView, withContextSize, isPinned, unpinnedDocuments, everyFewMinutes, STILL_OPEN_MS } from '../src/utils/chatMemory.js';
+import { appSource } from './appSource.mjs';
 
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const read = (...p) => fs.readFileSync(path.join(src, ...p), 'utf8').replace(/\r\n/g, '\n');
@@ -80,7 +81,7 @@ test('the chat window shows the meter, the divider, the button and the dialog; t
   assert.match(area, /\{i === dividerAt && <SummaryDivider memory=\{memory\} \/>\}/);
   assert.match(area, /onSummariseUpTo=\{canSummariseAt\(messages, i, isGenerating\) \? steady\.summariseUpTo : null\}/);
   assert.match(area, /<SummaryDialog memory=\{memory\} \/>/);
-  assert.match(read('App.jsx'), /onOpenChat=\{\(id\) => \{.*loadChat\(id\)/);
+  assert.match(appSource(), /onOpenChat=\{\(id\) => \{.*loadChat\(id\)/);
   const memory = read('components', 'ChatMemory.jsx');
   for (const route of ['/context', "'summary'", "'summary/new-chat'"]) assert.ok(memory.includes(route), route);
 });

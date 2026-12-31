@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { aboutYouLines, shorten, ABOUT_CHARS } from '../src/utils/memoryAboutYou.js';
+import { appSource } from './appSource.mjs';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
@@ -28,7 +29,7 @@ test('a long "About you" text is shortened for a glance', () => {
 test('the page is renamed, shows the two sections and sends changes to Settings', () => {
   const manager = read('../src/components/MemoryManager.jsx');
   const about = read('../src/components/MemoryAboutYou.jsx');
-  const app = read('../src/App.jsx');
+  const app = appSource();
   assert.match(manager, /t\('What StarkLLM knows about you'\)/);
   assert.match(manager, /<MemoryAboutYou token=\{token\} onOpenSettings=\{onOpenSettings\} \/>/);
   assert.match(about, /change\('instructions'\)/);

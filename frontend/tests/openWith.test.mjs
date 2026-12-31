@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { problemText, readOpened, addTo, askAbout } from '../src/utils/openWith.js';
 import { isUploadable } from '../src/utils/uploadTypes.js';
+import { appSource } from './appSource.mjs';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
@@ -45,5 +46,5 @@ test('the dialog reads nothing before a click', () => {
   assert.ok(src.indexOf('readOpened(bridge') > src.indexOf('const withFile = async'));
   const effect = src.slice(src.indexOf('if (!bridge) return undefined;'), src.indexOf('}, [bridge]);'));
   assert.ok(!/withFile|add\(/.test(effect));
-  assert.match(read('../src/App.jsx'), /<OpenWith token=\{token\}/);
+  assert.match(appSource(), /<OpenWith token=\{token\}/);
 });

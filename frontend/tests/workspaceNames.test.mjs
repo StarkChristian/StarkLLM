@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { freeWorkspaceName, sameName, workspaceNamed } from '../src/utils/workspaceNames.js';
+import { appSource } from './appSource.mjs';
 
 test('the same name in other letters and spaces is the same', () => {
   assert.ok(sameName('Steuer 2026', ' steuer  2026 '));
@@ -25,7 +26,7 @@ test('the name of an unnamed workspace is free', () => {
 });
 
 test('the dialog shows the hint and the app gives it the list', () => {
-  const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  const app = appSource();
   const dialog = readFileSync(new URL('../src/components/WorkspaceNameModal.jsx', import.meta.url), 'utf8');
   assert.match(dialog, /workspaceNamed\(value, workspaces\)/);
   assert.match(app, /<WorkspaceNameModal[^>]*\n\s*workspaces=\{workspaces\}/);

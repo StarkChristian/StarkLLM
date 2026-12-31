@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { saveChatModel } from '../src/utils/accountModel.js';
+import { appSource } from './appSource.mjs';
 
 const src = (f) => fs.readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
 
@@ -30,7 +31,7 @@ test('a refused or failed save is reported, nothing is sent without a token or a
 });
 
 test('the app saves every chosen model to the account; Settings, which saves it itself, is not saved twice', () => {
-  const app = src('App.jsx');
+  const app = appSource();
   const choose = app.slice(app.indexOf('const chooseModel = '), app.indexOf('const handleWebTaskReply'));
   assert.match(choose, /saveChatModel\(token, modelName\)/);
   assert.match(app, /onModelSelect=\{chooseModel\}/, 'the Model Hub uses the same choice');

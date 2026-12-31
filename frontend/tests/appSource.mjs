@@ -2,7 +2,7 @@
 // code in "the app" read this, so moving code out of App.jsx does not change what they check.
 import { readFileSync } from 'node:fs';
 
-export const APP_PARTS = ['App.jsx'];
+export const APP_PARTS = ['App.jsx', 'components/AppModals.jsx'];
 
 export const appSource = () =>
   APP_PARTS.map((f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n')).join('\n');

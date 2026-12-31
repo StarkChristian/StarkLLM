@@ -14,7 +14,6 @@ import { CHAT_LIST_MS, keepIfSame } from './utils/chatListPoll';
 import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastPlace';
 import Sidebar from './components/Sidebar';
 import ChatArea from './components/ChatArea';
-import SideQuestion from './components/SideQuestion';
 import InputBar from './components/InputBar';
 import LoginSignup from './components/LoginSignup';
 import { renewSession } from './utils/renewSession';
@@ -25,16 +24,9 @@ import Dashboard from './components/Dashboard';
 import Inbox from './components/Inbox';
 import Settings from './components/Settings';
 import ErrorBoundary from './components/ErrorBoundary';
-import WorkspaceNameModal from './components/WorkspaceNameModal';
+import AppModals from './components/AppModals';
 import { Connecting, ConnectionFailed, FirstWorkspace } from './components/StartScreens';
-import DocumentManager from './components/DocumentManager';
-import MemoryManager from './components/MemoryManager';
 import { parseMemoryHeader, memorySources } from './utils/memory';
-import GlobalSearch from './components/GlobalSearch';
-import SummaryModal from './components/SummaryModal';
-import WorkspaceKBModal from './components/WorkspaceKBModal';
-import HouseholdModal from './components/HouseholdModal';
-import Trash from './components/Trash';
 import HealthBanner from './components/HealthBanner';
 import OfflineBanner from './components/OfflineBanner';
 import EngineRestartLine from './components/EngineRestartLine';
@@ -53,8 +45,6 @@ import { HELP_EVENT, TOUR_EVENT } from './utils/help';
 import { helpTopicOf } from './utils/helpArticles';
 import { markTourPending, tourDue, tourClosed } from './utils/tour';
 import { startWelcome, tourEndedForLucy } from './utils/lucy';
-import ModelHubModal from './components/ModelHubModal';
-import StudioModal from './components/StudioModal';
 import { useToast } from './components/Toast';
 import { usePhotoCoach } from './components/PhotoCoach';
 import { useChatFolders } from './hooks/useChatFolders';
@@ -80,7 +70,6 @@ import { UI_LOCALE, list } from './utils/locale';
 import { sizeText } from './utils/modelFit';
 import { mcpBridge } from './utils/mcpBridge';
 import { connectionsBridge } from './utils/connections';
-import OpenWith from './components/OpenWith';
 import { currentCloudHost } from './utils/cloud';
 import { isUploadable, isRecording } from './utils/uploadTypes';
 import { serverDate } from './utils/time';
@@ -2048,154 +2037,17 @@ export default function App() {
       </div>
       </main>
 
-      <HouseholdModal
-        isOpen={showHousehold}
-        onClose={() => setShowHousehold(false)}
-        token={token}
-        onChanged={() => { fetchWorkspaces(0); fetchHouseholdInvites(); }}
-      />
-
-      <WorkspaceKBModal
-        isOpen={showKbModal}
-        onClose={() => setShowKbModal(false)}
-        activeWorkspace={activeWorkspace}
-        token={token}
-        onWorkspaceUpdated={(updatedWs) => {
-          setActiveWorkspace(updatedWs);
-          setWorkspaces(prev => prev.map(w => w.id === updatedWs.id ? updatedWs : w));
-        }}
-      />
-
-      {/* Workspace name modal */}
-      {showWsModal && (
-        <WorkspaceNameModal
-          workspaces={workspaces}
-          value={newWsName}
-          onChange={setNewWsName}
-          onConfirm={() => handleNewWorkspace(newWsName)}
-          onCancel={() => setShowWsModal(false)}
-          inputRef={wsNameInputRef}
-        />
-      )}
-
-      <Trash token={token} onSignedOut={sessionEnded} />
-
-      {/* Document Manager Modal */}
-      {showDocManager && activeWorkspace && (
-        <DocumentManager
-          isOpen={showDocManager}
-          onClose={() => setShowDocManager(false)}
-          workspaceId={activeWorkspace.id}
-          documents={workspaceDocs}
-          onUpload={handleFileUpload}
-          onDocumentsChanged={() => { fetchWorkspaceDocs(activeWorkspace.id); startDocPolling(activeWorkspace.id); }}
-          onOpenSettings={() => { setShowDocManager(false); setActiveView('settings'); }}
-          token={token}
-          offline={offline}
-        />
-      )}
-
-      {/* Memory Manager Modal */}
-      {showMemoryManager && activeWorkspace && (
-        <MemoryManager
-          workspace={activeWorkspace}
-          token={token}
-          onClose={() => setShowMemoryManager(false)}
-          onOpenChat={(id) => { setShowMemoryManager(false); loadChat(id); }}
-          onOpenSettings={(section) => { setShowMemoryManager(false); setSettingsSection(section); setSettingsKey((k) => k + 1); setActiveView('settings'); }}
-        />
-      )}
-
-      {/* Global Search & Command Palette Modal */}
-      {showGlobalSearch && (
-        <GlobalSearch
-          token={token}
-          workspaces={workspaces}
-          activeWorkspace={activeWorkspace}
-          chats={chats}
-          currentModel={currentModel}
-          onClose={() => setShowGlobalSearch(false)}
-          onNavigate={handleNavigateFromSearch}
-          onNewChat={() => {
-            setShowGlobalSearch(false);
-            handleNewChat();
-          }}
-          onSelectWorkspace={(ws) => {
-            setShowGlobalSearch(false);
-            handleSelectWorkspace(ws);
-          }}
-          onOpenSettings={() => {
-            setShowGlobalSearch(false);
-            setSettingsSection(null); setSettingsKey((k) => k + 1); // the overview, also when Settings is open already
-            setActiveView('settings');
-          }}
-          onOpenDocuments={() => {
-            setShowGlobalSearch(false);
-            setShowDocManager(true);
-          }}
-          onOpenModelHub={() => {
-            setShowGlobalSearch(false);
-            setShowModelHub(true);
-          }}
-          onOpenPromptTemplates={() => {
-            setShowGlobalSearch(false);
-            setSettingsSection('instructions'); setSettingsKey((k) => k + 1);
-            setActiveView('settings');
-          }}
-          onOpenMemoryManager={() => {
-            setShowGlobalSearch(false);
-            setShowMemoryManager(true);
-          }}
-          onOpenKnowledgeBase={() => {
-            setShowGlobalSearch(false);
-            setActiveView('knowledge-base');
-          }}
-          onClearChat={() => {
-            setShowGlobalSearch(false);
-            setMessages([]);
-          }}
-        />
-      )}
-
-      {/* a file opened with StarkLLM in Explorer; the pause: changing the workspace ends a running poll first */}
-      <OpenWith token={token} workspaces={workspaces} activeWorkspace={activeWorkspace} model={currentModel} headers={getHeaders} toast={toast}
-        onAdded={(ws) => { handleSelectWorkspace(ws); setTimeout(() => startDocPolling(ws.id), 500); }} />
-
-      {/* Chat Summary Modal */}
-      {showSummaryModal && (
-        <SummaryModal
-          chatTitle={summaryChatTitle}
-          summary={summaryText}
-          loading={summaryLoading}
-          error={summaryError}
-          onClose={() => setShowSummaryModal(false)}
-          onCopy={handleCopySummary}
-          copied={summaryCopied}
-        />
-      )}
-
-      {/* StarkLLM Model Hub Modal */}
-      <ModelHubModal
-        isOpen={showModelHub}
-        onClose={() => setShowModelHub(false)}
-        token={token}
-        offline={offline}
-        currentModel={currentModel}
-        onModelSelect={chooseModel}
-      />
-
-      {/* AI Studio Modal - Offline Document Synthesis */}
-      <StudioModal
-        isOpen={showStudio}
-        onClose={() => setShowStudio(false)}
-        workspaceId={activeWorkspace?.id}
-        token={token}
-        selectedModel={currentModel}
-        offline={offline}
-      />
-
-      {/* A side question about a selected text: beside the chat, never part of it (components/SideQuestion.jsx) */}
-      <SideQuestion token={token} workspaceId={activeWorkspace?.id} chatId={activeChatId} chatVisible={activeView === 'chat'} messages={messages} model={currentModel} />
+      <AppModals {...{
+        activeChatId, activeView, activeWorkspace, chats, chooseModel, currentModel, fetchHouseholdInvites,
+        fetchWorkspaceDocs, fetchWorkspaces, getHeaders, handleCopySummary, handleFileUpload,
+        handleNavigateFromSearch, handleNewChat, handleNewWorkspace, handleSelectWorkspace, loadChat, messages,
+        newWsName, offline, sessionEnded, setActiveView, setActiveWorkspace, setMessages, setNewWsName,
+        setSettingsKey, setSettingsSection, setShowDocManager, setShowGlobalSearch, setShowHousehold, setShowKbModal,
+        setShowMemoryManager, setShowModelHub, setShowStudio, setShowSummaryModal, setShowWsModal, setWorkspaces,
+        showDocManager, showGlobalSearch, showHousehold, showKbModal, showMemoryManager, showModelHub, showStudio,
+        showSummaryModal, showWsModal, startDocPolling, summaryChatTitle, summaryCopied, summaryError,
+        summaryLoading, summaryText, toast, token, workspaceDocs, workspaces, wsNameInputRef
+      }} />
 
       {/* the guided tour and the help centre (2.8.1): above everything, the help also above an open dialog */}
       {tourOpen && <GuidedTour onClose={closeTour} />}

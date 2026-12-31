@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { detectLanguage, textLanguage, speechLanguage, pickVoice, localVoice, pageVoice, listVoices, speechParts, spokenText, systemVoicePlace, UNKNOWN } from '../src/utils/speech.js';
 import { partsOf, playParts, sameAnswer } from '../src/utils/playParts.js';
+import { appSource } from './appSource.mjs';
 
 const VOICES = [
   { id: 'en_US-mike-medium', language: 'en' },
@@ -82,7 +83,7 @@ test('Studio gets the switch from App and asks for the voice at every turn', () 
   assert.match(studio, /pageVoice\(voices, utterance\.lang, offlineRef\.current\)/);
   assert.match(studio, /if \(voice === null\) \{\s*setIsPlaying\(false\);/);
   assert.doesNotMatch(studio, /setIsPlaying\(true\);\s*speakTurn\(/, 'playing always goes through playFrom, which lists the voices first');
-  const app = fs.readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  const app = appSource();
   const at = app.indexOf('<StudioModal');
   assert.match(app.slice(at, app.indexOf('/>', at)), /offline=\{offline\}/);
   const msg = 'There is no voice on this computer that can read this aloud. Voices that work over the internet are not used.';

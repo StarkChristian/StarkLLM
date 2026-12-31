@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appSource } from './appSource.mjs';
 
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const read = (f) => fs.readFileSync(path.join(src, f), 'utf8');
@@ -39,7 +40,7 @@ test('Model Hub: the field and both download buttons are off while offline, and 
 });
 
 test('App passes the switch: offline means "not Connected", so Confidential counts too', () => {
-  const app = read('App.jsx');
+  const app = appSource();
   assert.match(app, /const offline = privacyLevel !== 'connected';/);
   for (const c of ['<DocumentManager', '<ModelHubModal']) {
     const at = app.indexOf(c);

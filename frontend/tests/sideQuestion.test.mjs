@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SCOPE, MAX_SELECTION, MAX_TURNS, MAX_TURN_CHARS, selectedIn, buttonPlace, chatContext, sideRequest, readStream } from '../src/utils/sideQuestion.js';
+import { appSource } from './appSource.mjs';
 
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const read = (...p) => fs.readFileSync(path.join(src, ...p), 'utf8').replace(/\r\n/g, '\n');
@@ -81,7 +82,7 @@ test('answers and the document view are marked, and the app shows the panel once
   assert.equal((chat.match(/data-side-ask=\{msg\.role === 'assistant' \? '' : undefined\}/g) || []).length, 2);
   assert.match(chat, /onClick=\{openSideQuestions\}/);
   assert.match(read('components', 'DocumentViewerModal.jsx'), /<div data-side-ask=\{sideSource\}>/);
-  const app = read('App.jsx');
+  const app = appSource();
   assert.equal((app.match(/<SideQuestion /g) || []).length, 1);
   assert.match(app, /<SideQuestion [^>]*chatVisible=\{activeView === 'chat'\}/);
   // the panel asks the engine's own endpoint and never the chat's
