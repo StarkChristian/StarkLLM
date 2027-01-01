@@ -28,6 +28,9 @@ def main():
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--langs", default="")
     ap.add_argument("--workdir", required=True, help="scratch folder (the app writes data/ below it)")
+    ap.add_argument("--psm", default="3", help="Tesseract page layout (the app reads with 3)")
+    ap.add_argument("--dpi400", action="store_true", help="pictures a third larger, as a 400 dpi scan of a 300 dpi page")
+    ap.add_argument("--japanese-once", action="store_true", help="no second reading as Chinese (before 26 Dec 2026)")
     ap.add_argument("--stretch", default="app", choices=["app", "cut1"],
                     help="contrast step: the app's own (default); cut1 = the 1%% cut only, no second reading with the "
                          "gentle stretch (main before 30 Dec 2026)")
@@ -41,6 +44,16 @@ def main():
     sys.path.insert(0, BACKEND)
     from app.services import document_health, garbled_ocr
     from app.services import ocr_service as O
+    from app.services import picture_text
+    if args.psm != "3":
+        config = O.OcrService._config
+        O.OcrService._config = lambda self, base="": config(self, base.replace("--psm 3", "--psm " + args.psm))
+    if args.dpi400:
+        O.MAX_LONG_SIDE = 4800
+        prepare = O.OcrService.prepare
+        O.OcrService.prepare = lambda self, img, gentle=False: prepare(self, img.resize((img.width * 4 // 3, img.height * 4 // 3)), gentle)
+    if args.japanese_once:
+        picture_text.chinese_not_japanese = lambda text: False
     from app.services import ocr_contrast
     if args.stretch == "cut1":
         ocr_contrast.cut_on_paper = lambda img: False
@@ -107,3 +120,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+    import resource
+    print("peak memory MB: tesseract %.0f, this process %.0f" % (resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024,
+                                                         resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024), flush=True)
