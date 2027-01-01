@@ -12,7 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** Owner, 14 Dec 2026: nothing chosen is "Automatic" with the warm colours (2.8.1: Doodle Night); a picked theme stays */
+/** Owner, 1 Jan 2027: nothing chosen is Doodle Night, as on Windows, Mac and iPhone; a picked theme stays, "Automatic" too */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class ThemeDefaultTest {
@@ -22,11 +22,29 @@ class ThemeDefaultTest {
     fun clean() = app.getSharedPreferences("app", Context.MODE_PRIVATE).edit().clear().commit().let { }
 
     @Test
-    fun nothingChosenIsTheWarmPaperOnALightAndTheWarmBrownOnADarkPhone() {
-        assertEquals(SYSTEM_THEME, DEFAULT_THEME)
-        assertEquals(DEFAULT_THEME, AppPrefs(app).theme)
+    fun aFreshProfileGetsDoodleNightOnALightAndOnADarkPhone() {
+        assertEquals("doodle-night", DEFAULT_THEME)
+        assertEquals("doodle-night", AppPrefs(app).theme)
+        assertEquals("doodle-night", themeFor(AppPrefs(app).theme, systemDark = false).id)
+        assertEquals("doodle-night", themeFor(AppPrefs(app).theme, systemDark = true).id)
+        assertEquals(null, app.getSharedPreferences("app", Context.MODE_PRIVATE).getString("theme", null))
+    }
+
+    /** Someone who picked "Automatic" before keeps the warm colours following the phone */
+    @Test
+    fun aSavedAutomaticStaysAutomatic() {
+        app.getSharedPreferences("app", Context.MODE_PRIVATE).edit().putString("theme", SYSTEM_THEME).commit()
+        assertEquals(SYSTEM_THEME, AppPrefs(app).theme)
         assertEquals("warm-light", themeFor(AppPrefs(app).theme, systemDark = false).id)
         assertEquals("warm-dark", themeFor(AppPrefs(app).theme, systemDark = true).id)
+    }
+
+    /** Any other saved theme stays as it was */
+    @Test
+    fun aSavedThemeIsKept() {
+        app.getSharedPreferences("app", Context.MODE_PRIVATE).edit().putString("theme", "paper").commit()
+        assertEquals("paper", AppPrefs(app).theme)
+        assertEquals("paper", themeFor(AppPrefs(app).theme, systemDark = true).id)
     }
 
     @Test
