@@ -1,0 +1,15 @@
+Bu sürümdeki yenilikler
+• Eşleme: Bilgisayar bu cihazla aynı altı rakamı gösteriyorsa orada "İzin ver" düğmesine tıklayın.
+• Kamera eşleme kodunu okuyamazsa uygulama neyin yardımcı olabileceğini söyler.
+• Son tarih hatırlatıcıları bilgisayar kapalıyken de gelir.
+• Bir yanıtı bildirin. Bildirim bilgisayarınızda kalır.
+• Yarıda kesilen yanıt, bilgisayar yeniden ulaşılabilir olunca tekrar okunur.
+• Yarıda kesilen gönderim tek dokunuşla yinelenir. Bilgisayar bir dosyayı almazsa uygulama nedenini söyler.
+• Sohbete eklediğiniz belge bir sonraki sorunuzla birlikte gider.
+• Uygulama, bilgisayardaki StarkLLM başlatılırken veya durmuşken bunu belirtir.
+• Bilgisayarın sertifikası yeniden eşleme gerekmeden yenilenir.
+• Tutarlar dilinizdeki biçimde yazılır.
+• VoiceOver tarihteki ayı sözcük olarak okur.
+• Birçok düzeltme.
+
+Bunların bazıları için bilgisayarda StarkLLM 2.10 gerekir.

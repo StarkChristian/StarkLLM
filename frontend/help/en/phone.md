@@ -20,8 +20,10 @@ Only show the QR code to your own phone: whoever scans it can use StarkLLM from 
 
 - Hold the phone steady, with the whole code in the picture, not too close and not too far.
 - A very bright screen can wash the code out. Make the screen of the computer a little darker.
+- The code on the computer is large and has a white border. Keep the border free: do not cover it, and do not make the window so narrow that the code gets small.
 - After about ten seconds without a result, the app suggests this too. You can also close the camera and press **Paste link**. On the computer, **Copy link** under the code gives the same link as the code. It works once, like the code, so use it only for your own phone.
 - If the computer did not accept the phone, the app says so. Press **Scan again** to open the camera once more. If the code has expired, show a new one on the computer.
+- The camera opens only when you tap the button to scan, not by itself.
 
 ### What a phone may do
 
