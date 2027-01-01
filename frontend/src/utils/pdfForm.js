@@ -129,6 +129,14 @@ export function fillRequest(rows, values) {
   return { values: out };
 }
 
+// How many characters the input of a box takes. A box of single cells (comb) gets room for the two dots of a date:
+// "01.02.2027" fits "Tag | Monat | Jahr" in 8 cells, and the engine writes its digits only (pdf_form_write.for_box).
+// Cutting what is typed at the number of cells would lose the end of the year.
+export function inputLimit(field) {
+  if (!field?.max_len) return 500;
+  return field.comb ? field.max_len + 2 : field.max_len;
+}
+
 // A row of one-character boxes whose value has more characters (without spaces) than there are boxes.
 export function splitTooLong(row, value) {
   return Boolean(row?.members) && String(value ?? '').replace(/\s/g, '').length > row.members.length;

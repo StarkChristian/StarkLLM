@@ -9,7 +9,7 @@ import FormPreview from './FormPreview';
 import FormPrint from './FormPrint';
 import FormRemember from './FormRemember';
 import { t } from '../i18n';
-import { fieldLabel, fillRequest, fillRows, formUrl, nextValues, shouldGuess, skipText, splitTooLong } from '../utils/pdfForm';
+import { fieldLabel, fillRequest, fillRows, formUrl, inputLimit, nextValues, shouldGuess, skipText, splitTooLong } from '../utils/pdfForm';
 
 function Input({ row, value, onChange, describedBy, inputRef }) {
   const f = row.field;
@@ -32,7 +32,7 @@ function Input({ row, value, onChange, describedBy, inputRef }) {
       type="text"
       value={value ?? ''}
       dir="auto"
-      maxLength={f.max_len || 500}
+      maxLength={inputLimit(f)}
       {...about}
       onChange={(e) => onChange(e.target.value)}
     />
