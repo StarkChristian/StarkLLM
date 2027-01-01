@@ -24,7 +24,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, execFile, execFileSync } from 'node:child_process';
-import { parsePs, descendants, toStop, runningStarkLLM, refusedApp, TALK_BUTTON, TO_CHAT, CLOSE_TOUR } from './mac-talk-core.mjs';
+import { parsePs, descendants, toStop, runningStarkLLM, refusedApp, PANEL, TALK_BUTTON, TALK_GEAR, TO_CHAT, CLOSE_TOUR } from './mac-talk-core.mjs';
 
 const [appArg, outArg = 'out-talk', part = 'check'] = process.argv.slice(2);
 if (!appArg || !fs.existsSync(path.join(appArg, 'Contents', 'MacOS', 'StarkLLM'))) {
@@ -84,12 +84,11 @@ async function preflight() {
 }
 
 // ---- clips, made with a voice already on this Mac
+// an ordinary voice first: the list starts with the Mac's joke voices ("Albert"), whose words are not understood
+const ORDINARY = ['Samantha', 'Daniel', 'Anna'];
 function voiceFor(locale) {
-  for (const line of sh('/usr/bin/say', '-v', '?').split('\n')) {
-    const m = /^(.+?)\s+([a-z]{2}_[A-Z0-9]+)\s+#/.exec(line);
-    if (m && m[2] === locale) return m[1].trim();
-  }
-  return null;
+  const names = sh('/usr/bin/say', '-v', '?').split('\n').map((line) => /^(.+?)\s+([a-z]{2}_[A-Z0-9]+)\s+#/.exec(line)).filter((m) => m && m[2] === locale).map((m) => m[1].trim());
+  return names.find((n) => ORDINARY.some((o) => n === o || n.startsWith(`${o} `))) || names[0] || null;
 }
 function clip(name, voice, text) {
   const file = path.join(out, `${name}.wav`);
@@ -200,8 +199,7 @@ async function started(extra = []) {
 }
 
 // ---- the Talk panel
-const PANEL = "[...document.querySelectorAll('section')].find((s) => s.querySelector('p[aria-live]') && s.querySelectorAll('input[type=checkbox]').length >= 2)";
-const STEPS = [[/^Listening/, 'listening'], [/^Writing down/, 'hearing'], [/^Thinking/, 'thinking'], [/^Speaking/, 'speaking'], [/^(Hold the button|Tap the button)/, 'idle']];
+const STEPS = [[/^Listening/, 'listening'], [/^Writing down/, 'hearing'], [/^Sending in a moment/, 'checking'], [/^Thinking/, 'thinking'], [/^Speaking/, 'speaking'], [/^(Hold the button|Tap the button)/, 'idle']];
 
 function talk(w) {
   const step = async () => {
@@ -211,18 +209,31 @@ function talk(w) {
     return hit ? hit[1] : `other: ${text}`;
   };
   const panelText = () => w.js(`(() => { const p = ${PANEL}; return p ? p.innerText : ''; })()`);
-  // how often a sentence shows in the chat (outside the panel): the questions that were sent
-  const sent = (re) => w.js(`(() => { const p = ${PANEL}; const n = (s) => (s.match(${re}) || []).length; return n(document.body.innerText) - (p ? n(p.innerText) : 0); })()`);
+  // the questions that were sent: the user's own messages in the chat (not the chat's title in the sidebar, which shows
+  // the first question too)
+  const sent = (re) => w.js(`[...document.querySelectorAll('span.sr-only')].filter((x) => x.textContent === 'You wrote:' && x.parentElement.textContent.match(${re})).length`);
   const center = () => w.js("(() => { const b = document.querySelector('[data-jt=hold]'); const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()");
   const mouse = async (type) => { const [x, y] = await center(); await w.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); };
   const key = async (type, k) => {
     const space = k === ' ';
     await w.send('Input.dispatchKeyEvent', { type, key: k, code: space ? 'Space' : 'Escape', windowsVirtualKeyCode: space ? 32 : 27, ...(space && type === 'keyDown' ? { text: ' ' } : {}) });
   };
-  const box = (label, on) => w.js(`(() => { const l = [...(${PANEL}).querySelectorAll('label')].find((x) => x.textContent.includes(${JSON.stringify(label)})); const i = l && l.querySelector('input'); if (i && !i.disabled && i.checked !== ${on}) i.click(); return i ? i.checked : null; })()`);
+  // a checkbox of the "Talk settings" behind the gear: opened for it and closed again
+  const gear = (open) => w.js(`(() => { const g = (${PANEL}).querySelector('${TALK_GEAR}'); if ((g.getAttribute('aria-expanded') === 'true') !== ${open}) g.click(); })()`);
+  const box = async (label, on) => {
+    await gear(true); await sleep(300);
+    const find = `[...(${PANEL}).querySelectorAll('label')].find((x) => x.textContent.includes(${JSON.stringify(label)}))`;
+    await w.js(`(() => { const i = ${find}?.querySelector('input'); if (i && !i.disabled && i.checked !== ${on}) i.click(); })()`); await sleep(200);
+    const now = await w.js(`${find}?.querySelector('input')?.checked ?? null`);
+    await gear(false); await sleep(200);
+    must(now === on, `the Talk setting "${label}" could not be set to ${on} (${now})`);
+    return now;
+  };
   const waitFor = async (want, ms) => { const end = Date.now() + ms; let s; while (Date.now() < end) { s = await step(); if (want(s)) return { s, at: Date.now() }; await sleep(80); } return { s, at: null }; };
+  // the microphone is open: before the first question of a conversation the app first says that it is a computer program
+  const listening = async () => { const r = await waitFor((s) => s === 'listening', 20000); if (!r.at) throw new Error(`the panel does not listen: ${r.s}`); };
   return {
-    step, panelText, sent, box, until: waitFor,
+    step, panelText, sent, box, listening, until: waitFor,
     focus: () => w.js("document.querySelector('[data-jt=hold]').focus()"),
     open: async () => {
       // a guided tour still open lies over the buttons: skip it (the clicks would miss the Talk button)
@@ -253,21 +264,29 @@ async function ready(t, api) {
 async function askHold(t, q, how = 'mouse') {
   const n0 = await t.sent(q.re);
   if (how === 'space') { await t.focus(); await t.keyDown(' '); } else if (how === 'tap') { await t.move(); await t.press(); await t.release(); } else { await t.move(); await t.press(); }
+  await t.listening();
   await sleep(q.ms + 300);
   if (how === 'space') await t.keyUp(' '); else if (how === 'tap') { await t.press(); await t.release(); } else await t.release();
   const letGo = Date.now();
-  const first = await t.until((s) => s === 'speaking', 120000);
+  await sleep(300);   // the step after "Listening"; "idle" from here on means that the turn is over, also without a voice
+  const first = await t.until((s) => s === 'speaking' || s === 'idle', 120000);
   const done = await t.until((s) => s === 'idle', 240000);
-  return { ms: first.at ? first.at - letGo : null, sent: (await t.sent(q.re)) - n0, end: done.s };
+  const sent = (await t.sent(q.re)) - n0;
+  return { ms: first.s === 'speaking' && first.at ? first.at - letGo : null, sent, end: done.s, ...(sent ? {} : { said: (await t.panelText()).split('\n').filter(Boolean).pop() }) };
 }
 
 async function partA(voices) {
   for (const q of voices.questions) {
-    const { app, w, api } = await started(['--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${q.file}%noloop`]);
+    // Chromium's audio process runs in a sandbox of its own, which may not read the clip: the fake microphone would stay
+    // silent. Off for this launch of the test copy only (the real microphone is not opened here); part B keeps it on
+    const { app, w, api } = await started(['--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${q.file}%noloop`, '--disable-features=AudioServiceSandbox']);
     try {
       const t = talk(w);
       await t.open();
       const { voice, model } = await ready(t, api);
+      // the fake microphone plays the clip each time it opens, also while the answer is spoken: with this on, the clip
+      // would interrupt every answer and be sent again and again. Part B checks it with the real microphone
+      await t.box('Interrupt by speaking', false);
       row({ case: 'talk-v1:setup', lang: q.lang, model, voice });
       await w.shot(`panel-idle-${q.lang}.png`);
       for (let i = 1; i <= 3; i += 1) { const r = await askHold(t, q); row({ case: 'talk-v1:hold', lang: q.lang, try: i, ...r, ok: r.sent === 1 && (!voice || r.ms !== null) }); }
@@ -275,7 +294,7 @@ async function partA(voices) {
       if (voice) {
         for (let i = 1; i <= 3; i += 1) {   // press while the answer is spoken: the voice stops, listening starts; Esc sends nothing
           const n0 = await t.sent(q.re);
-          await t.move(); await t.press(); await sleep(q.ms + 300); await t.release();
+          await t.move(); await t.press(); await t.listening(); await sleep(q.ms + 300); await t.release();
           await t.until((s) => s === 'speaking', 120000);
           await sleep(1500);
           if (i === 1) await w.shot(`panel-speaking-${q.lang}.png`);
@@ -347,7 +366,7 @@ async function partB(voices) {
     if (!voice) { row({ case: 'barge-v1:setup', skipped: 'no English voice in the test copy' }); return; }
     const on = await t.box('Interrupt by speaking', true);
     row({ case: 'barge-v1:setup', model, speaker_volume: output, interrupt_by_speaking: on });
-    const ask = async () => { await t.move(); await t.press(); await sleep(400); await play(q.file); await t.release(); return t.until((s) => s === 'speaking' || s === 'idle' || /^other/.test(s), 120000); };
+    const ask = async () => { await t.move(); await t.press(); await t.listening(); await sleep(400); await play(q.file); await t.release(); return t.until((s) => s === 'speaking' || s === 'idle' || /^other/.test(s), 120000); };
     // the microphone works for the test build at all (macOS may ask once whether it may use it: never answered here)
     const first = await ask();
     if (first.s !== 'speaking') { row({ case: 'barge-v1:setup', skipped: `the app heard nothing through the microphone (${first.s}; ${(await t.panelText()).slice(0, 160)}). Microphone access may not be allowed for this build` }); return; }
