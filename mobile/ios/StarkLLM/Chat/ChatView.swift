@@ -41,6 +41,7 @@ struct ChatView: View {
                             NoticeCard(pc: pc, inPage: true).background(.themeCard, in: .rect(cornerRadius: 12))
                             UploadCard(pc: pc)
                             WaitingInChat(pc: pc, chat: model)
+                            AttachedFiles(documents: model.fresh.documents)
                             LanguageOffer(dictation: dictation, pc: pc, text: $model.input)
                         }
                         .id("cards")
@@ -63,7 +64,7 @@ struct ChatView: View {
             .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { if $0.translation.height > 0 { follows = false } })
             .onChange(of: model.lines.last?.text) { if follows { toEnd(scroll) } }
             // said above the field with usual text, so it is always seen; here it has to come into sight
-            .onChange(of: [pc.notice, pc.info, pc.upload?.name, waitsHere ? "waits" : nil, dictation.offer?.id]) {
+            .onChange(of: [pc.notice, pc.info, pc.upload?.name, waitsHere ? "waits" : nil, model.fresh.documents.last?.name, dictation.offer?.id]) {
                 guard cardsInPage else { return }
                 Task {
                     for wait in [60, 300] {
@@ -89,6 +90,7 @@ struct ChatView: View {
                     NoticeCard(pc: pc)
                     UploadCard(pc: pc)
                     WaitingInChat(pc: pc, chat: model)
+                    AttachedFiles(documents: model.fresh.documents)
                 }
                 if switchesAtField { SearchSwitches(pc: pc) }
                 InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isAnswering, stopping: model.stopping,
@@ -139,10 +141,11 @@ struct ChatView: View {
 
     private var waitsHere: Bool { model.waits }
 
-    /// With very large text the notice, the upload, a waiting question and the languages of a dictation stand after the last message: above the field
-    /// they pushed the field itself behind the keyboard of a small iPhone.
+    /// With very large text the notice, the upload, a waiting question, the attached documents and the languages of a dictation
+    /// stand after the last message: above the field they pushed the field itself behind the keyboard of a small iPhone.
     private var cardsInPage: Bool {
-        size.isAccessibilitySize && (pc.notice != nil || pc.info != nil || pc.upload != nil || waitsHere || dictation.offer != nil)
+        size.isAccessibilitySize && (pc.notice != nil || pc.info != nil || pc.upload != nil || waitsHere || dictation.offer != nil
+                                       || model.fresh.documents.contains { !$0.name.isEmpty })
     }
 
     /// To the last message, not to the line under it: with only that line on the screen the lazy stack guesses the height
@@ -469,6 +472,9 @@ struct InputBar: View {
                     }
                 }
                 .padding(.vertical, 11)
+                // the whole field takes the tap, not only its line of text
+                .contentShape(.rect)
+                .onTapGesture { typing = true }
             if answering {
                 round("stop.fill", label: "stop", action: stop).opacity(stopping ? 0.5 : 1)
             } else if empty {

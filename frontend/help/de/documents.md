@@ -71,10 +71,10 @@ Gelöschte Chats und Dokumente kommen zuerst in den Papierkorb. Ein Dokument lö
 Der Knopf **Papierkorb** unten in der Seitenleiste zeigt, was dort liegt und seit wann. Was im Papierkorb liegt, ist noch auf diesem Computer, aber StarkLLM benutzt es nicht: nicht in Listen, Suche oder Antworten, nicht für Fristen und nicht auf Ihrem Handy.
 
 - **Wiederherstellen** bringt einen Chat oder ein Dokument zurück, mit allem, was Sie dazu festgelegt haben.
-- **Endgültig löschen** und **Papierkorb leeren** entfernen es von diesem Computer. StarkLLM fragt vorher; das kann nicht rückgängig gemacht werden. Frühere Sicherungen können es noch enthalten.
+- **Endgültig löschen** und **Papierkorb leeren** entfernen es von diesem Computer, und was StarkLLM davon gespeichert hat, wird überschrieben. StarkLLM fragt vorher; das kann nicht rückgängig gemacht werden. Frühere Sicherungen können es noch enthalten.
 - Aus dem Papierkorb wird nichts von selbst gelöscht: Nur Sie leeren ihn.
 
-Haben Sie aus einem Chat etwas im Langzeitgedächtnis gespeichert, fragt StarkLLM, bevor es den Chat endgültig löscht: **Im Gedächtnis behalten** oder **Auch vergessen**. Jedes Konto sieht nur seinen eigenen Papierkorb. Ein Chat, den Sie auf dem Handy löschen, kommt in den Papierkorb auf dem Computer.
+Haben Sie aus einem Chat etwas im Langzeitgedächtnis gespeichert, fragt StarkLLM, bevor es den Chat endgültig löscht: **Im Gedächtnis behalten** oder **Auch vergessen**. Jedes Konto sieht nur seinen eigenen Papierkorb. Ein Chat, den Sie auf dem Handy löschen, kommt in den Papierkorb auf dem Computer. In einem gemeinsamen Arbeitsbereich zeigt die Liste der Aktivitäten „ein gelöschtes Dokument“ statt des Namens eines endgültig gelöschten Dokuments. Der erste Start nach einem Update kann einige Minuten dauern: StarkLLM schreibt seine Daten einmal neu, nachdem es eine Kopie davon angelegt hat, und der Startbildschirm sagt das.
 
 ## Eine Besprechung aufnehmen {#meeting}
 

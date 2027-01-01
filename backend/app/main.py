@@ -1,5 +1,7 @@
 from app.core import onnx_quiet  # noqa: F401  (before anything that may load onnxruntime)
 import logging
+from app.core import log_privacy
+log_privacy.install()   # no file or folder of the user in the log, also not in the text of an error
 import time
 
 from fastapi import FastAPI, Request, HTTPException

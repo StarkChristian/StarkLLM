@@ -402,7 +402,7 @@ def load(filepath):
         data = json.loads(vault.read_text(path, encoding="utf-8"))
         return data if data.get("version") == VERSION else None
     except Exception as e:  # locked, damaged
-        logger.warning(f"Summaries of {os.path.basename(filepath)} not readable: {e}")
+        logger.warning(f"Summaries of a document not readable: {e}")
         return None
 
 
@@ -539,7 +539,7 @@ def _pdf_toc(path):
         with vault.plain_path(path) as readable, pdf_reader.open(readable) as doc:
             return [(t.strip(), page) for level, t, page in doc.outline() if level == 1 and page >= 1 and t.strip()]
     except Exception as e:
-        logger.info(f"No table of contents for {os.path.basename(path)}: {e}")
+        logger.info(f"No table of contents for a PDF: {e}")
         return None
 
 

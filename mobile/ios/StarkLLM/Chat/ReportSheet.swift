@@ -50,6 +50,11 @@ struct ReportSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                // not in the bar: between its two buttons a small iPhone cut "Diese Antwort melden" and left the Ukrainian out
+                Section {} header: {
+                    Text("report_title").appFont(.title3, weight: .bold).foregroundStyle(Color.primary).textCase(nil)
+                        .accessibilityAddTraits(.isHeader).accessibilityIdentifier("report_title")
+                }
                 if let done { thanks(done) } else { choose }
                 Section { ContactLine(desk: desk) }.themedRows()
                 if desk.noAccount { Section { NoMailAccount(desk: desk) }.themedRows() }
@@ -59,7 +64,6 @@ struct ReportSheet: View {
             .id(done == nil)
             .modifier(ShowsAddress(desk: desk))
             .themedScreen()
-            .navigationTitle(Text("report_title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if done == nil {
@@ -102,6 +106,7 @@ struct ReportSheet: View {
         Section {
             TextField("report_note", text: Binding(get: { note }, set: { note = AnswerReport.cut($0) }), axis: .vertical)
                 .lineLimit(2...4)
+                .frame(minHeight: 44)
                 .accessibilityIdentifier("report_note")
         } footer: {
             // only here: "nothing is sent anywhere else" is not said beside "Write to StarkLLM"
