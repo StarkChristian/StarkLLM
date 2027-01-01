@@ -177,7 +177,7 @@ Away from home: since 2.6.0, per phone and only when switched on, through the St
   unsigned release bundle (AAB) for every pull request. Play App Signing; the upload key belongs to the project owner
   and never leaves the owner's PC, so CI never signs a release (see "Release on Google Play").
 - Version: `versionCode` and `versionName` in `mobile/android/app/build.gradle.kts`; each release raises `versionCode`
-  by one (0.4.0 = 4). Debug builds are `com.starkllm.app.debug`, version `…-debug`.
+  by one (0.5.0 = 5). Debug builds are `com.starkllm.app.debug`, version `…-debug`.
 - Tests (`app/src/test`, `./gradlew testDebugUnitTest`): JVM tests of the data layer, and the screens' tests with
   Robolectric and Compose (`screens/`): home, deadlines, chat, This PC, settings and workspaces with demo data, at the
   Galaxy Z Flip5's size and 130 % text, at the largest text and display size, half folded and on the cover screen.
@@ -207,7 +207,7 @@ runs on phones and tablets without them.
 The debug APK from CI (artifact `starkllm-android-debug`) is for developing and testing on the project's own devices,
 not for everyday use: do not install it to use StarkLLM. On a test device it is installed from a PC with USB debugging
 on: `adb install -r app-debug.apk` (the debug build is `com.starkllm.app.debug` and installs next to a store version).
-Its version name carries its commit (`0.4.0-debug+<sha>`; `adb shell dumpsys package com.starkllm.app.debug` or
+Its version name carries its commit (`0.5.0-debug+<sha>`; `adb shell dumpsys package com.starkllm.app.debug` or
 Settings > About).
 
 **Huawei (HarmonyOS), test device MatePad Pro with HarmonyOS 4.2 (Android 12, API 31):** an app that does not come from
@@ -258,7 +258,7 @@ Google Play: Android updates one with the other, and no key of our own is used f
    Downloads > Signed, universal APK. Note the app signing key's certificate fingerprint from Test and release >
    App integrity > App signing ("SHA-256 certificate fingerprint").
 2. On the owner's PC (needs the Android SDK build-tools, a JDK and `ANDROID_HOME`):
-   `powershell -ExecutionPolicy Bypass -File mobile\android\play\prepare-github-apk.ps1 -Apk .\universal.apk -CertSha256 <fingerprint> -ExpectedVersion 0.4.0`
+   `powershell -ExecutionPolicy Bypass -File mobile\android\play\prepare-github-apk.ps1 -Apk .\universal.apk -CertSha256 <fingerprint> -ExpectedVersion 0.5.0`
    It checks that the APK is `com.starkllm.app`, no debug build, the expected version, and signed only with the app
    signing key's certificate. It writes `starkllm-android-<version>.apk`, `SHA256SUMS.txt` and `release-notes.md` to
    `github-release\`. It publishes nothing.
