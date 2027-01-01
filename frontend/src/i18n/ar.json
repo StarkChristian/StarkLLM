@@ -3549,5 +3549,7 @@
   "Hints for this letter are off.": "التنبيهات متوقفة لهذه الرسالة.",
   "Talk settings": "إعدادات المحادثة الصوتية",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "لا يزال StarkLLM يكتب إجابة في محادثة أخرى. قد يضطر سؤالك إلى الانتظار حتى تنتهي.",
-  "Stop that answer": "إيقاف تلك الإجابة"
+  "Stop that answer": "إيقاف تلك الإجابة",
+  "a deleted document": "مستند محذوف",
+  "Open the Windows network settings": "فتح إعدادات الشبكة في Windows"
 }

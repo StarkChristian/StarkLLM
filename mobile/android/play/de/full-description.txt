@@ -13,7 +13,7 @@ WAS DIE APP KANN
 • Diktieren: Halten Sie die Mikrofontaste gedrückt. Das Sprachmodell auf Ihrem Computer macht Text daraus, kein Online-Dienst.
 • Fristen: Überfällig, heute, diese Woche und später, wie am Computer. Erinnerungen (wahlweise) fragen den Computer, während das Handy zu Hause ist, und ein Widget auf dem Startbildschirm zeigt die nächsten drei.
 • Drei Stufen je Handy: Am Computer legen Sie fest, was jedes Handy darf: nur fragen; auch Dokumente senden; auch sofort sichern und StarkLLM vollständig offline schalten, jeweils mit Ihrem Fingerabdruck auf dem Handy bestätigt.
-• App-Sperre, Themes, Sprachen: App-Sperre mit Fingerabdruck, 25 Themes und die zwölf Sprachen von StarkLLM: Englisch, Deutsch, Spanisch, Französisch, Italienisch, Türkisch, Portugiesisch, Russisch, Arabisch, Persisch, Japanisch und Chinesisch.
+• App-Sperre, Themes, Sprachen: App-Sperre mit Fingerabdruck, 25 Themes und die vierzehn Sprachen von StarkLLM: Englisch, Deutsch, Spanisch, Französisch, Italienisch, Türkisch, Portugiesisch, Russisch, Hindi, Indonesisch, Arabisch, Persisch, Japanisch und Chinesisch.
 
 IHRE DOKUMENTE BLEIBEN AUF IHREM COMPUTER
 • Dokumente, Suchindex und KI-Modell bleiben auf dem Computer. Das Handy behält auch Arbeitsbereiche, Fristen und wartende Fragen, verschlüsselt, sowie die gekoppelten Computer und seine Einstellungen.

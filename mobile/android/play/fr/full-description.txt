@@ -13,7 +13,7 @@ CE QUE FAIT L’APPLICATION
 • Dictée: Maintenez le bouton du micro. Le modèle vocal de votre ordinateur transforme la voix en texte, pas un service en ligne.
 • Échéances: En retard, aujourd’hui, cette semaine et plus tard, comme sur l’ordinateur. Des rappels facultatifs interrogent l’ordinateur tant que le téléphone est à la maison, et un widget sur l’écran d’accueil affiche les trois prochaines.
 • Trois niveaux par téléphone: Sur l’ordinateur, vous choisissez ce que chaque téléphone peut faire : seulement poser des questions ; aussi envoyer des documents ; aussi lancer une sauvegarde immédiate et passer StarkLLM entièrement hors ligne, chaque fois confirmé par votre empreinte sur le téléphone.
-• Verrouillage, thèmes, langues: Verrouillage de l’application par empreinte, 25 thèmes et les douze langues de StarkLLM : anglais, allemand, espagnol, français, italien, turc, portugais, russe, arabe, persan, japonais et chinois.
+• Verrouillage, thèmes, langues: Verrouillage de l’application par empreinte, 25 thèmes et les quatorze langues de StarkLLM : anglais, allemand, espagnol, français, italien, turc, portugais, russe, hindi, indonésien, arabe, persan, japonais et chinois.
 
 VOS DOCUMENTS RESTENT SUR VOTRE ORDINATEUR
 • Les documents, l’index de recherche et le modèle d’IA restent sur l’ordinateur. Le téléphone garde aussi les espaces de travail, les échéances et les questions en attente, le tout chiffré, ainsi que les ordinateurs associés et ses réglages.

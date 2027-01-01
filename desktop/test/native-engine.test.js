@@ -633,3 +633,34 @@ test('native-start: at most two starts, and none again for a blocked file or ano
   assert.strictEqual((await startWithRetry(f.opts)).exited, 3);
   assert.strictEqual(f.calls.starts, 1);
 });
+
+test('native-start: the start screen says when the engine clears what was deleted, once, and keeps it shown', async () => {
+  const { startWithRetry, showStep } = require('../native-start');
+  const seen = [];
+  const f = fakeStart([null], [['2026-12-31 starting', 'STARKLLM-STEP overwrite-deleted']]);
+  const t0 = Date.now();   // answers after the slow-start text would have come: the step's text stays
+  const run = await startWithRetry({
+    ...f.opts, stepLookMs: 1, slowMs: 30, status: (text) => seen.push(text), answers: async () => Date.now() - t0 > 80,
+    waitFor: async (check) => { for (let i = 0; i < 500; i++) { if (await check()) return true; await new Promise((r) => setTimeout(r, 2)); } return false; }
+  });
+  assert.strictEqual(run.exited, null);
+  assert.deepStrictEqual(seen, ['Removing traces of deleted documents and chats. This happens once after the update and can take a few minutes...']);
+  assert.strictEqual(showStep(['STARKLLM-STEP something-else'], () => assert.fail('no text for an unknown step'), null), null);
+  assert.strictEqual(showStep(['no step here'], () => assert.fail('nothing to show'), null), null);
+});
+
+test('engine-native.log keeps this start and the two before it, so what the engine wrote is gone after a few starts', () => {
+  const { keepLastRuns, START_MARKER: M } = require('../native-engine');
+  const dir = tmp();
+  const file = path.join(dir, 'engine-native.log');
+  assert.strictEqual(keepLastRuns(file), 0, 'no log yet');
+  fs.writeFileSync(file, `before markers\n${M}1\nletter-one.pdf\n${M}2\ntwo\nnot at a line start ${M}x\n${M}3\nthree\n${M}4\nfour\n`);
+  assert.strictEqual(keepLastRuns(file), 2);
+  assert.strictEqual(fs.readFileSync(file, 'utf8'), `${M}3\nthree\n${M}4\nfour\n`);
+  assert.strictEqual(keepLastRuns(file), 2, 'two earlier runs: nothing to remove');
+  const spawnImpl = () => ({ on() {}, exitCode: 0 });
+  for (let i = 0; i < 4; i++) startNative('/pkg', { port: 1, userDir: dir, env: {}, logFile: file, spawnImpl, platform: 'linux' });
+  const runs = fs.readFileSync(file, 'utf8').split('\n').filter((l) => l.startsWith(M));
+  assert.strictEqual(runs.length, 3, 'three runs after any number of starts');
+});
+

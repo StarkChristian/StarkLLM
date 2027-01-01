@@ -73,6 +73,7 @@ function pageTexts(kind) {
     intro: t('Your chats and documents stay hidden until you unlock.'),
     button: mac ? t('Unlock with Touch ID') : t('Unlock with Windows Hello'),
     waiting: mac ? t('Waiting for Touch ID...') : t('Waiting for Windows Hello...'),
+    signIn: t('You can also open StarkLLM by locking the computer (Windows key + L) and signing in to Windows again.'),
     errors: {
       canceled: t('Not unlocked. Try again.'),
       'not-set-up': mac ? t('Touch ID is not set up on this Mac.') : t('Windows Hello is not set up on this computer. Set it up in Windows Settings > Accounts > Sign-in options.'),
@@ -209,6 +210,9 @@ function register({ ipcMain, app, fromApp, getWindow, log = () => {}, electron =
   if (powerMonitor) {
     // the PC is locked or goes to sleep: StarkLLM locks at once
     for (const ev of ['lock-screen', 'suspend']) powerMonitor.on(ev, () => { if (state.lockNow()) lockedNow(); });
+    powerMonitor.on('lock-screen', () => state.screenLocked());
+    // signed in to Windows again while Windows Hello could not be asked: StarkLLM opens (hello-lock-core.js)
+    powerMonitor.on('unlock-screen', () => { if (state.signedInAgain()) { log('app lock: opened after signing in to Windows again'); refresh(); } });
     for (const ev of ['unlock-screen', 'resume']) powerMonitor.on(ev, returned);
   }
   const timer = setInterval(() => {
@@ -231,7 +235,7 @@ function register({ ipcMain, app, fromApp, getWindow, log = () => {}, electron =
   ipcMain.handle('hello-lock:unlock', async (event) => {
     if (!fromLockPage(event)) return { error: 'not-allowed' };
     availableWas = null;
-    const r = await state.unlock(lock.verify, lock.reach ? { reach: lock.reach } : {});
+    const r = await state.unlock(lock.verify, { ...(lock.reach ? { reach: lock.reach } : {}), signIn: lock.kind === 'windows' });
     log(`app lock: ${r.switchedOff ? 'Touch ID not available, the lock switched itself off' : r.ok ? 'unlocked' : `not unlocked (${r.error})`}`);
     refresh();
     if (r.switchedOff) tellSwitchedOff();

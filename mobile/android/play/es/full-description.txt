@@ -13,7 +13,7 @@ QUÉ HACE LA APLICACIÓN
 • Dictado: Mantén pulsado el botón del micrófono. El modelo de voz de tu ordenador lo convierte en texto, no un servicio en línea.
 • Plazos: Vencidos, hoy, esta semana y más adelante, como en el ordenador. Los recordatorios opcionales consultan el ordenador mientras el móvil está en casa, y un widget en la pantalla de inicio muestra los tres próximos.
 • Tres niveles por móvil: En el ordenador eliges qué puede hacer cada móvil: solo preguntar; también enviar documentos; también hacer una copia de seguridad ahora y poner StarkLLM totalmente sin conexión, cada vez confirmado con tu huella en el móvil.
-• Bloqueo, temas e idiomas: Bloqueo de la aplicación con tu huella, 25 temas y los doce idiomas de StarkLLM: inglés, alemán, español, francés, italiano, turco, portugués, ruso, árabe, persa, japonés y chino.
+• Bloqueo, temas e idiomas: Bloqueo de la aplicación con tu huella, 25 temas y los catorce idiomas de StarkLLM: inglés, alemán, español, francés, italiano, turco, portugués, ruso, hindi, indonesio, árabe, persa, japonés y chino.
 
 TUS DOCUMENTOS SE QUEDAN EN TU ORDENADOR
 • Los documentos, el índice de búsqueda y el modelo de IA se quedan en el ordenador. El móvil también guarda los espacios de trabajo, los plazos y las preguntas en espera, todo cifrado, además de los ordenadores emparejados y sus ajustes.

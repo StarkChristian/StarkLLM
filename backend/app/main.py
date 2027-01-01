@@ -1,5 +1,7 @@
 from app.core import onnx_quiet  # noqa: F401  (before anything that may load onnxruntime)
 import logging
+from app.core import log_privacy
+log_privacy.install()   # no file or folder of the user in the log, also not in the text of an error
 import time
 
 from fastapi import FastAPI, Request, HTTPException
@@ -362,6 +364,9 @@ def on_startup():
     # the German and the English voice of the setup are copied to the data folder once, so that an update cannot lose them
     from app.services import voice_packages
     _threads.Timer(20.0, voice_packages.keep_the_voices_of_the_setup).start()
+    # the large patterns of the scam checks are compiled after the start, not while the engine starts (app/core/lazy_re.py)
+    from app.core import lazy_re
+    lazy_re.warm_in_background()
     try:  # after a repair in which text was missing: the documents are read again (as interrupted ones, below)
         from app.core import index_repair
         from app.db.session import SessionLocal

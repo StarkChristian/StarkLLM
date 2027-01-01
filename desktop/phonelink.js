@@ -849,7 +849,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
       state.enabled = Boolean(on);
       save();
       if (state.enabled) await start();
-      else stop();
+      else { stop(); lastError = null; }   // off: an earlier start problem is no longer shown
       return status();
     },
     // The QR code's content; null fields mean it cannot be shown (see error)

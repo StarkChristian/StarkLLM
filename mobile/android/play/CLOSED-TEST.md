@@ -13,22 +13,50 @@ Decided on 24 Dec 2026: the IP address seen by the STUN server is declared (Data
 own acquaintances (step 3); privacy policy `https://www.starkllm.com/privacy-policy` (step 7); feedback by email to
 `info@starkllm.com` (step 5).
 
-Do this only after StarkLLM 2.9.0 is published: nothing here changes the app.
+Do this only after StarkLLM 2.9.0 is published (the repository is at 2.9.2): nothing here changes the app.
+
+## Version 0.5.0 (versionCode 5): ready, and what only the owner can do
+
+Prepared in the repository (31 Dec 2026), nothing uploaded:
+
+- Store texts (`title`, `short-description`, `full-description`) in fifteen folders: `en de es fr it tr pt pt-PT ru ar fa
+  ja zh hi id`, all within the limits; they name the app's fourteen languages.
+- Release notes for 0.5.0 (`<lang>/whats-new.txt`, at most 500 characters) in the same fifteen folders. They describe
+  two changes that were still pull requests on 31 Dec: the notice within about 15 seconds when the computer goes away,
+  comes back or removed the phone, and the attached document above the message box. If either is not in the bundle you
+  upload, take its line out in every language first.
+- Data safety answers, checked against the 0.5.0 code: [DATA-SAFETY.md](DATA-SAFETY.md).
+- Screenshot plan: [SCREENSHOTS.md](SCREENSHOTS.md) (the pictures in the folders are older than the app; see there).
+- Tester mail: [TESTERS.md](TESTERS.md).
+
+Only the owner (account, keys, Console):
+
+1. Merge the pull request that sets `versionCode = 5` and `versionName = "0.5.0"` (on `main` today: 4 and 0.4.0) and
+   the pull requests the release notes describe.
+2. Sign the bundle with the upload key on his own computer (step 1). Nobody else holds or sees the key.
+3. Everything in the Play Console: Play App Signing, the closed-testing track, upload, release notes, testers, store
+   listing and pictures, App content and Data safety, sending for review, and later "Apply for production".
+4. The privacy policy page: put the paragraph of `PRIVACY-PARAGRAPH-phone.md` live before the Data safety form is sent.
+5. The reviewer video (App access), and choosing and writing to the testers.
 
 ## 0. Before you start
 
 - [ ] The Play Console account is verified and the app `com.starkllm.app` exists (name, default language English).
 - [ ] **The store texts match the app** (checked against the code on the day of the change): home and away from home
-      (direct or through the relay, only when switched on per phone, StarkLLM 2.6.0 or later on the PC), 25 themes
-      (`ui/Themes.kt`), twelve languages (`res/xml/locales_config.xml`), "no cloud storage". Read them once more against
-      the app version you upload, and change them in all twelve languages if the app changed since.
-- [ ] Testers need a **Windows PC with StarkLLM 2.4.0 or later** and must be on the same home network as the phone when
-      they pair (pairing is never possible through the relay). Choose testers who can do this, or give them the installer
+      (direct or through the relay, only when switched on per phone, StarkLLM 2.6.0 or later on the computer), 25 themes
+      (`ui/Themes.kt`), fourteen languages (`res/xml/locales_config.xml`), "no cloud storage". Checked for 0.5.0 on
+      31 Dec 2026. Read them once more against the app version you upload, and change them in all fifteen folders if
+      the app changed since.
+- [ ] Testers need a **computer with StarkLLM**: Windows with 2.4.0 or later, or a Mac with Apple silicon with 2.9.0 or
+      later. They must be on the same home network as the phone when they pair (pairing is never possible through the
+      relay). Choose testers who can do this, or give them the installer
       from `www.starkllm.com`. This is the hardest part of reaching 12.
 
 ## 1. Build and upload the bundle
 
 - [ ] Raise `versionCode` (and `versionName`) in `mobile/android/app/build.gradle.kts` in a pull request; merge it.
+      For this release: `versionCode = 5`, `versionName = "0.5.0"`. Play refuses a bundle whose `versionCode` it has
+      already seen.
 - [ ] Download the artifact **`starkllm-android-release-aab`** of the `android` workflow run on `main`
       (it holds the **unsigned** `.aab`; CI never signs).
 - [ ] Sign it on your PC, with the upload key that never leaves your PC (the script asks for the key password; it stores
@@ -42,7 +70,8 @@ Do this only after StarkLLM 2.9.0 is published: nothing here changes the app.
 ## 2. Create the closed-testing track
 
 - [ ] **Test and release > Testing > Closed testing > Create track** (a name such as "Testers"). Create the release,
-      upload `app-release-signed.aab`, write the release notes (what is new; one short text per language, at least `en`).
+      upload `app-release-signed.aab`, paste the release notes from `<lang>/whats-new.txt` (one per language, at least
+      `en`; the Console's language codes are in [README.md](README.md)).
 - [ ] **Countries/regions**: choose where testers live. **Testers**: see step 3. **Feedback**: step 5.
 - [ ] Send the release for review. The first review of a new app can take several days: do this early.
 
@@ -91,8 +120,9 @@ Owner decision (24 Dec 2026): the testers are the owner's own acquaintances. No 
 
 Send this list to testers. Day numbers are suggestions; the point is to use the app on different days.
 
-1. **Day 1, pairing.** On the PC: StarkLLM > Settings > Phone > turn on > "Show QR code". On the phone: scan it. The phone
-   and PC must be on the same home network. The PC then asks whether the phone may connect: click "Allow" (if the phone
+1. **Day 1, pairing.** On the PC: StarkLLM > Settings > Phone > turn on > "Show QR code". On the phone: tap to open the
+   camera and scan it (if it cannot read the code within 10 seconds, the app gives a tip; if the PC did not accept the
+   phone in time, use "Scan again"). The phone and PC must be on the same home network. The PC then asks whether the phone may connect: click "Allow" (if the phone
    shows a six-digit code, check that the PC shows the same one). Check the top bar says "Connected".
    A new phone may only ask questions at first. Before step 3, on the PC: Settings > Phone > your phone > "This phone
    may:" > "Ask and send documents". Without it, sending a letter or marking a deadline as done is refused.
@@ -109,18 +139,21 @@ Send this list to testers. Day numbers are suggestions; the point is to use the 
    deadlines, settings.
 10. **App lock**: turn it on, close the app, open it with the fingerprint.
 11. **Several PCs / unpair**: (if you have two PCs) pair a second one; in Settings remove one.
-12. Every day: note anything strange, a crash, a slow answer or text you did not understand.
+12. **Computer away**: with the app open, quit StarkLLM on the PC or turn the PC off, then start it again: the app
+    should say so within about 15 seconds each time.
+13. **A document in a chat**: attach a photo or file in a chat; it shows above the message box until the answer comes,
+    and the answer is about it (needs StarkLLM 2.10 on the PC).
+14. Every day: note anything strange, a crash, a slow answer or text you did not understand.
 
 ## 7. Store listing (Grow users > Store presence > Main store listing, and Custom/translated listings)
 
 - [ ] Default language **English**: `en/title.txt`, `short-description.txt`, `full-description.txt`.
-- [ ] **Manage translations > Add**: for each of `de es fr it tr pt ar fa ja zh` paste the three texts from the folder of
-      that language (Play's language names: German, Spanish, French, Italian, Turkish, Portuguese (Brazil) and/or
-      (Portugal), Arabic, Persian, Japanese, Chinese (Simplified)). The Portuguese text is neutral for Brazil and
-      Portugal: add it to both Portuguese entries, or to the one you want. Limits: 30 / 80 / 4000 characters, already
-      checked.
-- [ ] The texts of the five newer languages (`pt ar fa ja zh`) have **not been read by native speakers**: have one
-      person per language read them before the production release (not needed to start the closed test).
+- [ ] **Manage translations > Add**: for each of `de es fr it tr pt pt-PT ru ar fa ja zh hi id` paste the three texts
+      from the folder of that language (Play's language names: German, Spanish, French, Italian, Turkish, Portuguese
+      (Brazil) for `pt`, Portuguese (Portugal) for `pt-PT`, Russian, Arabic, Persian, Japanese, Chinese (Simplified),
+      Hindi, Indonesian). Limits: 30 / 80 / 4000 characters, checked on 31 Dec 2026.
+- [ ] The texts of the nine newer languages (`pt pt-PT ru ar fa ja zh hi id`) have **not been read by native speakers**:
+      have one person per language read them before the production release (not needed to start the closed test).
 - [ ] Pictures: see "Pictures" at the end.
 - [ ] **Contact details**: email `info@starkllm.com`, website `www.starkllm.com`, and the **privacy policy URL**
       `https://www.starkllm.com/privacy-policy` (owner decision, 24 Dec 2026; the English page, the site's default
@@ -174,49 +207,17 @@ phone; offer to be contacted.
 
 ## 9. Data safety form (App content > Data safety)
 
-Every answer below comes from the code (`AndroidManifest.xml`, `data/`, `docs/android-companion.md`), `docs/privacy-network.md`
-(rows D11, D14, D14b to D14d) and `docs/phone-away.md`. Where the form's wording does not fit exactly, the reason is given.
-
-**What the app does with data.** The phone sends the user's questions, photos/files of letters and dictation **to the
-user's own PC**, over TLS with the PC's own certificate, which the phone checks against the fingerprint from the pairing QR
-code (`data/Pinning.kt`; no plain HTTP, `network_security_config.xml`). Nothing is sent to the developer. There is no
-account, no analytics, no crash reporting, no advertising, no Firebase, no Google Play services.
-
-| Form question | Answer | Why |
-| --- | --- | --- |
-| Does the app collect or share any of the required user data types? | **Yes, collected: one item** (owner decision, 24 Dec 2026): the phone's **IP address**, seen by Cloudflare's STUN server, see below. Nothing else is collected; nothing is shared | Data goes only to the user's own PC. The optional relay passes **end-to-end encrypted** bytes between phone and PC and cannot read them (it sees encrypted bytes only, stores no content; `docs/phone-away.md`). Google does not count data sent end to end encrypted, which the developer cannot read, as collected. **Owner to confirm** this reading with the "collected" definition in the form's help. |
-| Is all of the user data collected by your app encrypted in transit? | **Yes** | Home network, direct and relay ways are all TLS with the PC's pinned certificate; the relay link itself is `wss://`. |
-| Do you provide a way for users to request that their data be deleted? | The only collected item, the IP address, is processed ephemerally and kept by no one on StarkLLM's side, so there is nothing to delete; the developer holds no user data. The user deletes what is on the phone by removing a PC in the app or uninstalling it (no cloud backup: `allowBackup="false"`, `data_extraction_rules.xml`); documents on the PC are deleted on the PC. **Owner to confirm** the form's wording. |
-| Account creation | **None** (no login, no account, so no account-deletion URL) | The app has no login screen. |
-| Data stored on the phone | Not declared (it never leaves the phone) | Workspaces, deadlines and waiting questions are stored encrypted (AES-256-GCM, Keystore key); device tokens encrypted; settings (`docs/android-companion.md`, "Stored on the phone"). |
-
-**IP address, declared (owner decision, 24 Dec 2026).** Fill the form like this:
-
-- Data type: **Device or other IDs** (the IP address). If the form's help at that time puts IP addresses under
-  **Approximate location** instead, use that category; the text stays the same.
-- Collected: **yes**. Shared: **no** (Cloudflare answers the request for the app; that is not sharing with a third party
-  in the form's sense, but say it in the privacy policy).
-- Processed ephemerally: **yes** (one request, nothing kept by StarkLLM). Required or optional: **optional** (only when
-  the user has allowed the phone away from home and "Try a direct connection first" is on at the PC).
-- Purpose: **App functionality**.
-- Privacy policy and the store text must say the same: "When you use the phone away from home, the app may ask
-  Cloudflare's public STUN server for the phone's public address. Cloudflare sees the phone's IP address for that request."
-
-**Background and remaining items:**
-
-- **IP addresses.** For the direct way over UDP the app sends one 20-byte STUN request to Cloudflare's public STUN server
-  (`stun.cloudflare.com:3478`), which sees the phone's public IP address for that request, and only when the user has
-  allowed the phone away from home (`docs/privacy-network.md` D14d). The relay's traffic also passes Cloudflare's network
-  (`docs/android-companion.md`). Declared as above.
-- Both away-from-home ways are **off until the user turns them on at the PC**, per phone.
-- If you change the answer to "collected", the page text and the privacy policy must say the same.
+The answers to enter are in [DATA-SAFETY.md](DATA-SAFETY.md) (owner decision of 26 Dec 2026, "A": the IP address is
+declared as **collected and shared**, processed ephemerally, optional, for app functionality; nothing else). That file
+replaces the draft that stood here before (24 Dec 2026, which said "not shared"); it was checked against the code for
+0.5.0 on 31 Dec 2026. Submit the form only after the privacy policy says the same (`PRIVACY-PARAGRAPH-phone.md`).
 
 **Permissions in the manifest, and why** (these are the ones the Console and the testers will see; each is also in
 `docs/android-companion.md`):
 
 | Permission | Why the app needs it |
 | --- | --- |
-| `INTERNET` | Talks to the user's own PC (home network), and, when allowed, directly or through the relay. No other server. |
+| `INTERNET` | Talks to the user's own PC (home network), and, when allowed, directly or through the relay; for the direct way over UDP, one address request to Cloudflare's STUN server (DATA-SAFETY.md). No other server. |
 | `ACCESS_NETWORK_STATE` | Notices a change between Wi-Fi and mobile data and finds the way to the PC again. |
 | `CAMERA` | Scans the pairing QR code and takes photos of letters, only after a tap; photos are deleted after sending. The camera feature is optional (`uses-feature ... required="false"`). |
 | `RECORD_AUDIO` | Dictation, only while the microphone button is held; the recording goes to the PC and is deleted on the phone. Optional feature (`required="false"`). |
@@ -235,9 +236,9 @@ Google Play needs, per language page (only the default is required; other langua
 
 | Language | Phone pictures (5: chat, deadlines, home, add, PC) | Feature graphic | Status |
 | --- | --- | --- | --- |
-| en (default) | `en/phone-1-chat.jpg` … `phone-5-pc.jpg` | `en/feature-graphic.jpg` | exists |
-| de, es, fr, it, tr | own pictures in each folder | own graphic in each folder | exists |
-| pt, ar, fa, ja, zh | **missing** | **missing** | Play shows the `en` pictures until `make-images.js` can render these languages; upload nothing for them now |
+| en (default) | `en/phone-1-chat.jpg` … `phone-5-pc.jpg` | `en/feature-graphic.jpg` | exists, but older than the app: redo first (SCREENSHOTS.md) |
+| de, es, fr, it, tr | own pictures in each folder | own graphic in each folder | exists, but older than the app (21 Nov 2026, captions say "PC"): see the 0.5.0 plan in [SCREENSHOTS.md](SCREENSHOTS.md) |
+| pt, pt-PT, ru, ar, fa, ja, zh, hi, id | **missing** | **missing** | Play shows the `en` pictures until `make-images.js` can render these languages; upload nothing for them now |
 | all | | | Icon: `icon-512.png` exists (512 × 512) |
 
 Not yet made, and optional: tablet screenshots (7" and 10") and a promo video. Play may ask for tablet pictures only if

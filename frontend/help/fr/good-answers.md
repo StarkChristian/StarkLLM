@@ -42,7 +42,7 @@ Si une réponse est nuisible, fausse ou trompeuse, vous pouvez la signaler. Un s
 
 Pour annuler, cliquez sur **Signalée** et choisissez **Retirer le signalement**.
 
-**Sur Android et iPhone :** sous une réponse, touchez **Signaler** et choisissez une raison de la même façon. Le téléphone demande à votre ordinateur de marquer la réponse : l’ordinateur doit donc être connecté et avoir une version de StarkLLM qui sait le faire. Sinon, le téléphone vous le dit. Si la réponse n’est plus sur l’ordinateur, il vous le dit aussi.
+**Sur Android et iPhone :** sous une réponse, touchez **Signaler** et choisissez une raison de la même façon. Le téléphone demande à votre ordinateur de marquer la réponse : l’ordinateur doit donc être connecté et avoir une version de StarkLLM qui sait le faire. Sinon, le téléphone vous le dit. Si la réponse n’est plus sur l’ordinateur, il vous le dit aussi. Un signalement que vous faites ou retirez sur le téléphone apparaît aussi sur l’ordinateur : une conversation ouverte là-bas le reprend en 20 secondes environ.
 
 **Écrivez-nous :** vous pouvez toujours nous écrire au sujet d’une réponse à info@starkllm.com. Dites ce qui n’allait pas et, si vous le souhaitez, copiez la réponse dans votre message. Nous répondons sous 14 jours. Sur l’iPhone, **Écrire à StarkLLM** ouvre un e-mail contenant la réponse. Vous voyez tout le message et pouvez le modifier avant de l’envoyer ; si aucun compte de messagerie n’est configuré sur l’appareil, l’app affiche l’adresse.
 

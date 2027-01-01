@@ -55,4 +55,4 @@ StarkLLM 在启动时以及您离开之后会要求 Windows Hello：即您在所
 
 StarkLLM 被锁定期间，一个标题为“StarkLLM 已锁定”的页面会盖住整个窗口：“解锁之前，您的聊天和文档会一直隐藏。” 按 **用 Windows Hello 解锁** 继续。应用会在页面下面继续运行，您输入的内容不会丢失。这段时间里，配对的手机不能使用 StarkLLM：它会说电脑上的 StarkLLM 已锁定，需要在那里解锁，并保留一个等待中的问题。
 
-StarkLLM 从不保存您的 PIN、密码或指纹；提问的是 Windows Hello。如果这台电脑上没有设置 Windows Hello，设置项会说明如何设置，并保持关闭。这个锁会隐藏 StarkLLM 并把手机挡在外面；它不加密任何东西。加密您的数据是上文所述单独的**保护**。
+StarkLLM 从不保存您的 PIN、密码或指纹；提问的是 Windows Hello。如果这台电脑上没有设置 Windows Hello，设置项会说明如何设置，并保持关闭。这个锁会隐藏 StarkLLM 并把手机挡在外面；它不加密任何东西。加密您的数据是上文所述单独的**保护**。 如果 StarkLLM 锁定时 Windows Hello 无法使用，请锁定电脑（Windows 键 + L）并重新登录 Windows：StarkLLM 就会打开。

@@ -191,7 +191,7 @@ def test_with_turns_the_page_hears_where_speech_starts_and_the_turn_ends(monkeyp
         ws.send_text(json.dumps({"ticket": t["ticket"]}))
         assert ws.receive_json()["type"] == "ready"
         ws.send_bytes(_second())
-        ws.send_bytes(np.zeros(RATE, dtype="<i2").tobytes())
+        ws.send_bytes(np.zeros(int(1.5 * RATE), dtype="<i2").tobytes())     # the long pause is 1.2 s
         ws.send_text(json.dumps({"type": "stop"}))
         events = []
         while not events or events[-1]["type"] != "done":

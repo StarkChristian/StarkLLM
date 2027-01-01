@@ -36,3 +36,5 @@ Listenin üstünde **Tümü**, yalnızca **Bu bilgisayardan çıktı** olanları
 Liste yalnızca ana bilgisayarı ve boyutu gösterir; asla bir sayfa adresini, arama terimini veya dosya adını göstermez. Liste yalnızca bu bilgisayarda tutulur. StarkLLM hiçbir modda kullanım verisi (telemetri) göndermez.
 
 StarkLLM'in denetlemediği programlar, örneğin Ollama'nın kendisi, Docker veya kendi tarayıcınız, bu listede yer almaz.
+
+StarkLLM motorunun günlüğü bir belgeyi adıyla veya klasörüyle değil, yalnızca bir numarayla anar. Docker olmadan çalışan motorun günlüğü yalnızca son üç açılışını saklar.

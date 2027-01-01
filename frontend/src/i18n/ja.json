@@ -3549,5 +3549,7 @@
   "Hints for this letter are off.": "この手紙のお知らせはオフです。",
   "Talk settings": "会話の設定",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM は別のチャットでまだ回答を書いています。この質問は、その回答が終わるまで待つことがあります。",
-  "Stop that answer": "その回答を止める"
+  "Stop that answer": "その回答を止める",
+  "a deleted document": "削除されたドキュメント",
+  "Open the Windows network settings": "Windows のネットワーク設定を開く"
 }

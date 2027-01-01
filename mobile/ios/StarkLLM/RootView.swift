@@ -169,8 +169,7 @@ struct RootView: View {
     }
 
     private func pcs(_ pc: PCModel) -> [PairedPC] {
-        let all = store.all
-        return all.isEmpty ? [pc.pc] : all      // the demo has no stored pairing
+        DemoChatService.listed(pc.pc, stored: store.all, demo: demo)
     }
 
     /// another of the paired PCs
@@ -373,14 +372,17 @@ struct DemoBar: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Spacer(minLength: 8)
-            Button("demo_end", action: end)
-                .appFont(.footnote, weight: .semibold)
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-                .tint(theme.tint)
+            Button(action: end) {
+                Text("demo_end").appFont(.footnote, weight: .semibold)
+                    .foregroundStyle(theme.tint)
+                    .padding(.horizontal, 10).padding(.vertical, 4)
+                    .background(theme.tint.opacity(0.18), in: .capsule)
+                    // a small button in a low bar, with room for a finger
+                    .frame(minHeight: 44).contentShape(.rect)
+            }
+            .buttonStyle(.plain)
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 8)
         .background(.bar)
         // at the largest text sizes it took a quarter of the screen above every page: the bar grows only so far
         // (VoiceOver reads it in full; a long press shows the large content viewer)

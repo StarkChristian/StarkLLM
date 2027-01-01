@@ -3549,5 +3549,7 @@
   "Hints for this letter are off.": "Hinweise sind für dieses Schreiben ausgeschaltet.",
   "Talk settings": "Einstellungen zum Sprechen",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM schreibt noch eine Antwort in einem anderen Chat. Ihre Frage muss vielleicht warten, bis sie fertig ist.",
-  "Stop that answer": "Diese Antwort anhalten"
+  "Stop that answer": "Diese Antwort anhalten",
+  "a deleted document": "ein gelöschtes Dokument",
+  "Open the Windows network settings": "Windows-Netzwerkeinstellungen öffnen"
 }
