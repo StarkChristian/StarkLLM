@@ -83,4 +83,16 @@ class FreshUploadsTest {
         assertEquals(ids.size, ids.toSet().size)
         assertFalse(1 in ids)
     }
+
+    @Test
+    fun theNamesAreToldForTheMessageBoxAndGoWithTheAnswer() = runBlocking {
+        var shown: Map<Long, List<String>> = emptyMap()
+        val fresh = FreshUploads { shown = it }
+        fresh.add(1L, 10, "Rechnung.pdf")
+        fresh.add(1L, 11, "Mahnung.pdf")
+        fresh.add(2L, 12, "Vertrag.pdf")
+        assertEquals(mapOf(1L to listOf("Rechnung.pdf", "Mahnung.pdf"), 2L to listOf("Vertrag.pdf")), shown)
+        fresh.sendWith(1L, question) { }
+        assertEquals("chat 1's went with its answer", mapOf(2L to listOf("Vertrag.pdf")), shown)
+    }
 }

@@ -36,3 +36,5 @@ Above the list you can show **All** connections, only those that **Left this com
 The list shows the host and the size, never a page address, a search term or a file name. It is kept on this computer only. StarkLLM sends no usage data (telemetry) in any mode.
 
 Programs that StarkLLM does not control, such as Ollama itself, Docker or your own browser, are not in this list.
+
+The log of StarkLLM's engine names a document only by a number, not by its name or its folder. The log of the engine without Docker keeps only its last three starts.

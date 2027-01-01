@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 KEEP = 5                                   # desktop/updates.js KEEP_BACKUPS
 NAME = re.compile(r"^starkllm-.*\.db$")    # desktop/updates.js BACKUP_NAME
 STAMP = re.compile(r"-(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z\.db$")
+CLEANUP = "before-cleanup"                 # in the name of a copy made only for the rewrite of db/deleted_data.py
 VERSION_FILE = "app-version"               # next to the database: the version that last brought it up to date
 _SAFE = re.compile(r"[^0-9A-Za-z.+_-]")
 
@@ -35,8 +36,19 @@ class BackupFailed(RuntimeError):
 
 
 def _schema(db: str) -> Tuple[Set[str], Dict[str, Set[str]], Optional[str]]:
-    """The tables, their columns and the Alembic revision of a database file, read without changing it."""
-    con = sqlite3.connect(Path(db).resolve().as_uri() + "?mode=ro", uri=True)
+    """The tables, their columns and the Alembic revision of a database file, read without changing it. After a crash or
+    a power cut in the middle of a write SQLite has to put the database back as it was before that write (its
+    -journal file), which a read-only connection cannot do: then it is read with a normal connection, which does it."""
+    try:
+        return _read_schema(sqlite3.connect(Path(db).resolve().as_uri() + "?mode=ro", uri=True))
+    except sqlite3.OperationalError:
+        if not os.path.isfile(db + "-journal"):
+            raise
+        logger.info("The database was left in the middle of a write: it is put back as it was before that write")
+        return _read_schema(sqlite3.connect(db))
+
+
+def _read_schema(con: sqlite3.Connection) -> Tuple[Set[str], Dict[str, Set[str]], Optional[str]]:
     try:
         tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
         columns = {t: {r[1] for r in con.execute(f'PRAGMA table_info("{t}")')} for t in tables}
@@ -115,6 +127,16 @@ def _prune(folder: str, keep_name: str) -> None:
         logger.warning("Older database backups could not be removed: %s", e)
 
 
+def _prune_cleanup(folder: str, keep_name: str) -> None:
+    """Only the newest copy made for the rewrite of deleted data is kept; copies made before an update stay."""
+    try:
+        for name in os.listdir(folder):
+            if NAME.match(name) and f"-{CLEANUP}-" in name and name != keep_name:
+                os.remove(os.path.join(folder, name))
+    except OSError as e:
+        logger.warning("Older copies of the database could not be removed: %s", e)
+
+
 def file_name(version: str, now: datetime) -> str:
     """starkllm-<version>-2026-12-29T10-00-00-000Z.db, as the in-app updater names its copies."""
     now = now.astimezone(timezone.utc)
@@ -155,18 +177,24 @@ def backup_if_older(db: str, folder: str, version: str, tables: Iterable[str], a
         logger.info("Database of an earlier version: the copy made before the update is there (%s)", saved)
         return None
     old = last_version(db) or f"before-{version or 'update'}"
-    name = file_name(old, now or datetime.now(timezone.utc))
+    # a copy only for the rewrite of deleted data has a name of its own: it never takes the place of a copy made before
+    # an update (_prune), only of an earlier one of its kind
+    name = file_name(old if required else f"{old}-{CLEANUP}", now or datetime.now(timezone.utc))
     target = os.path.join(folder, name)
+    part = target + ".part"   # under its own name only once it is whole: a copy cut off by a crash is no backup
     try:
         os.makedirs(folder, exist_ok=True)
-        shutil.copyfile(db, target)
+        shutil.copyfile(db, part)
+        with open(part, "rb+") as f:
+            os.fsync(f.fileno())
+        os.replace(part, target)
     except OSError as e:
         try:
-            os.remove(target)   # no half copy that looks like a backup
+            os.remove(part)   # no half copy that looks like a backup
         except OSError:
             pass
         raise BackupFailed(f"The database could not be copied before this version changes it ({e}). "
                            "Make sure there is enough free disk space, then start StarkLLM again.", required) from e
     logger.info("Database of an earlier version copied to %s before it is brought up to date", target)
-    _prune(folder, name)
+    _prune(folder, name) if required else _prune_cleanup(folder, name)
     return target

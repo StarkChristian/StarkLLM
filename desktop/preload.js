@@ -201,6 +201,8 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   phoneLink: {
     status: () => ipcRenderer.invoke('phone:status'),
     setEnabled: (on) => ipcRenderer.invoke('phone:enable', Boolean(on)),
+    // a Public network: opens the Windows network settings (network-settings.js); changes nothing
+    openNetworkSettings: () => ipcRenderer.invoke('phone:open-network-settings'),
     // the session of the account signed in in this window: a phone paired now belongs to that account
     startPairing: (session) => ipcRenderer.invoke('phone:pair', String(session || '')),
     setUserSession: (session) => ipcRenderer.invoke('phone:user-session', String(session || '')),

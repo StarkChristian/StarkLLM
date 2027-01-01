@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- spoken for a document chip in the message box (TalkBack): the name, then what happens with it -->
+    <string name="attached_for_next">%1$s، يُرسَل مع سؤالك التالي</string>
+</resources>

@@ -42,7 +42,7 @@ Se uma resposta for prejudicial, errada ou enganosa, você pode relatar o proble
 
 Para desfazer, clique em **Problema relatado** e escolha **Retirar o relato**.
 
-**No Android e no iPhone:** embaixo de uma resposta, toque em **Relatar problema** e escolha um motivo do mesmo jeito. O celular pede ao seu computador que marque a resposta; por isso, o computador precisa estar conectado e ter uma versão do StarkLLM que consiga fazer isso. Se não conseguir, o celular avisa. Se a resposta não estiver mais no computador, ele também avisa.
+**No Android e no iPhone:** embaixo de uma resposta, toque em **Relatar problema** e escolha um motivo do mesmo jeito. O celular pede ao seu computador que marque a resposta; por isso, o computador precisa estar conectado e ter uma versão do StarkLLM que consiga fazer isso. Se não conseguir, o celular avisa. Se a resposta não estiver mais no computador, ele também avisa. Um relato que você faz ou retira no celular também aparece no computador: um chat aberto lá o recebe em cerca de 20 segundos.
 
 **Escreva para nós:** você sempre pode nos escrever sobre uma resposta em info@starkllm.com. Diga o que estava errado e, se quiser, copie a resposta na sua mensagem. Respondemos em até 14 dias. No iPhone, **Escrever para o StarkLLM** abre um e-mail com a resposta. Você vê a mensagem inteira e pode alterá-la antes de enviar; se não houver nenhuma conta de e-mail configurada no dispositivo, o app mostra o endereço.
 
