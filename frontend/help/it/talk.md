@@ -23,9 +23,9 @@ Un turno può durare fino a due minuti. Con **Mostra le parole mentre parlo** ve
 Le opzioni sono dietro l'ingranaggio **Impostazioni della conversazione vocale** sulla barra di Parla, e anche in **Impostazioni** > **Aspetto e lingua** > **Lingue**:
 
 - **Tocca per iniziare e finire**: tocchi una volta per iniziare e una volta per inviare, invece di tenere premuto. È utile se non può tenere premuto un tasto.
-- **Invia quando smetto di parlare**: disattivata in modo predefinito, e funziona solo insieme a **Tocca per iniziare e finire**. Quando è attiva, StarkLLM invia il messaggio appena sente che ha finito, senza un secondo tocco. La lasci disattivata se Le piace fare pause mentre pensa: allora decide Lei quando inviare. Se tiene premuto il pulsante, rilasciarlo termina sempre il turno.
+- **Invia quando smetto di parlare**: disattivata in modo predefinito, e funziona solo insieme a **Tocca per iniziare e finire**. Quando è attiva, StarkLLM invia il messaggio appena sente che ha finito, senza un secondo tocco. StarkLLM aspetta circa 1,2 secondi di silenzio prima di inviare, così un breve respiro non termina il turno. La lasci disattivata se Le piace fare pause mentre pensa: allora decide Lei quando inviare. Se tiene premuto il pulsante, rilasciarlo termina sempre il turno.
 - **Leggi le risposte ad alta voce**: attiva in modo predefinito. La disattivi per avere le risposte solo come testo.
-- **Interrompere parlando**: permette di fermare la voce parlando. Usi le cuffie: senza, la voce può interrompersi da sola. È attiva in modo predefinito solo dove il computer può evitare che la voce senta se stessa. Mentre la voce parla, StarkLLM tiene aperto il microfono per sentire che Lei inizia a parlare, e il pannello mostra "Microfono acceso". Viene misurato solo il volume: nulla viene registrato o trascritto finché non parla.
+- **Interrompere parlando**: permette di fermare la voce parlando. Usi le cuffie: senza, la voce può interrompersi da sola. È attiva in modo predefinito solo dove il computer può evitare che la voce senta se stessa. Mentre la voce parla, StarkLLM tiene aperto il microfono per sentire che Lei inizia a parlare, e il pannello mostra "Microfono acceso". Quando parla sopra la voce, il turno finisce da solo dopo circa 1,2 secondi di silenzio, perché non c'è un pulsante da rilasciare. Viene misurato solo il volume, e gli ultimi 3 secondi di suono restano in memoria perché le Sue prime parole non vadano perse quando interrompe. Restano solo mentre Parla ascolta, non vengono mai salvati e vengono eliminati dopo ogni turno. Nulla viene trascritto finché non parla.
 - **Conferma sempre prima di inviare**: disattivata per impostazione predefinita. Quando è attiva, il testo non viene inviato dopo un attimo. Il pannello chiede «È corretto? …» e aspetta finché Lei non preme **Invia**; il focus è già su **Invia**, quindi `Enter` lo invia. **Annulla** o `Esc` lo scarta.
 - **Mostra le parole mentre parlo**: la stessa impostazione di quando [detta](help:chat#dictation).
 
@@ -52,7 +52,7 @@ Questi avvisi non si possono disattivare.
 
 - La Sua voce viene trascritta su questo computer e non viene conservata. Il modello vocale e la voce funzionano su questo computer.
 - Le parole che ha detto sono testo nella chat, come un messaggio digitato. Vanno dove andrebbe un messaggio digitato: al modello che ha scelto e, se nelle Impostazioni ha scelto un provider cloud, a quel servizio. Un avviso dice quale. Quando la **Ricerca web** è attiva, la domanda va al servizio di ricerca; con un'attività web o strumenti collegati può raggiungere anche i loro siti e strumenti. Il pannello nomina ciascuno di questi luoghi.
-- Se il modello vocale fa molti errori nella Sua lingua, il pannello lo dice; in [Dettare](help:chat#dictation) trova come averne uno migliore. Se per la Sua lingua non c'è ancora una voce, la risposta viene solo scritta.
+- Se il modello vocale fa molti errori nella Sua lingua, il pannello lo dice prima che Lei parli la prima volta e propone un modello migliore: prema **Scarica**. Viene scaricato solo se Lei è d'accordo, e il pannello mostra a che punto è. In [Dettare](help:chat#dictation) trova di più. Se per la Sua lingua non c'è ancora una voce, la risposta viene solo scritta.
 - Il modello vocale e la voce vengono scaricati solo se Lei è d'accordo, e ogni file viene controllato prima dell'uso.
 
 ## Come viene letta la risposta {#reading}
@@ -74,6 +74,7 @@ StarkLLM usa la propria voce per la lingua della risposta quando quella voce è 
 - Il pannello dice che StarkLLM non può usare il microfono: consenta il microfono a StarkLLM nelle impostazioni di Windows (Privacy > Microfono) o nelle Impostazioni di Sistema del Mac (Privacy e sicurezza > Microfono).
 - Non è stato trovato nessun microfono: colleghi un microfono e riprovi.
 - Non si è sentito nulla: parli un po’ più vicino al microfono.
+- Impossibile avviare il microfono: forse lo sta usando un altro programma. Chiuda quel programma, poi riprovi. Se lascia il pulsante troppo presto, il pannello lo dice: tenga premuto il pulsante mentre parla.
 - Il modello vocale non è ancora su questo computer: viene scaricato una volta, la prima volta che parla mentre StarkLLM può andare online.
 - Una risposta è ancora in scrittura: aspetti che sia finita, poi chieda di nuovo.
 - Non è arrivata nessuna risposta: riprovi.

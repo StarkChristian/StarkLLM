@@ -16,6 +16,10 @@ ANY = None                               # a backup: as large as it is
 ROUTES = (
     (re.compile(r"/api/v1/system/(restore|backup/restore|backup/verify)/?"), ANY),
     (re.compile(r"/api/v1/documents/\d+/upload/?"), 502 * MB),           # recordings.MAX_BYTES and the form around it
+    # the photos of one letter (api/document_pages.py): as much as the phone link lets through (desktop/phonelink.js
+    # MAX_UPLOAD), so the route itself answers too_large with the page it concerns (page_pdf.MAX_TOTAL_BYTES); the
+    # pictures wait on the disk until they are read, one at a time and each at most page_pdf.MAX_PAGE_BYTES
+    (re.compile(r"/api/v1/documents/\d+/upload-pages/?"), 110 * MB),
     (re.compile(r"/api/v1/voice/transcribe/?"), 502 * MB),
     (re.compile(r"/(v1|mcp)(/.*)?"), OTHER_PROGRAMS),
 )

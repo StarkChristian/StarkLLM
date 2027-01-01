@@ -9,6 +9,8 @@ struct PairingView: View {
     @State var model: PairingModel
     @State private var picked: PhotosPickerItem?
     @State private var camera = CameraAccess.now
+    /// the camera has read nothing for a while: the page says what helps
+    @State private var needsHelp = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
@@ -68,13 +70,22 @@ struct PairingView: View {
                         .aspectRatio(1, contentMode: .fit)
                         .clipShape(RoundedRectangle(cornerRadius: 16))
                         .accessibilityLabel(Text("scan_hint"))
+                        .task {
+                            needsHelp = false
+                            try? await Task.sleep(for: ScanCamera.help)
+                            guard !Task.isCancelled else { return }
+                            needsHelp = true
+                            // nobody who cannot see the page would notice the new line
+                            AccessibilityNotification.Announcement(String(localized: "scan_help_ios")).post()
+                        }
                 }
                 if camera == .denied {
-                    Text("camera_permission_needed").appFont(.callout).foregroundStyle(Brand.quiet)
+                    Text("camera_permission_needed").appFont(.callout).foregroundStyle(Brand.quiet).multilineTextAlignment(.center)
                     Button("open_settings") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
                         .buttonStyle(.borderedProminent).tint(theme.fill)
                 } else {
-                    Text("scan_hint").appFont(.callout).foregroundStyle(Brand.quiet)
+                    Text(camera == .allowed && needsHelp ? "scan_help_ios" : "scan_hint")
+                        .appFont(.callout).foregroundStyle(Brand.quiet).multilineTextAlignment(.center)
                 }
                 PhotosPicker(selection: $picked, matching: .images) {
                     Label { Text("choose_qr_picture").foregroundStyle(Color.primary) } icon: { Image(systemName: "photo") }
@@ -129,7 +140,7 @@ struct PairingView: View {
                 Image(systemName: "checkmark.circle.fill").font(.system(size: check)).foregroundStyle(.tint)
                     .accessibilityHidden(true)
                 Text("connected").appFont(.title2, weight: .bold)
-                Text(name).appFont(.headline)
+                Text(name).appFont(.headline).multilineTextAlignment(.center)
                 if !version.isEmpty { Text(L.format("pc_version", version)).foregroundStyle(Brand.quiet).multilineTextAlignment(.center) }
                 Button("close") { dismiss() }.buttonStyle(.borderedProminent).tint(theme.fill)
             }

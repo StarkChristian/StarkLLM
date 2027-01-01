@@ -52,11 +52,18 @@ function helloScript(mode) {
  * The state of the lock. settings: { enabled, minutes }; save(settings): writes them; now(): the time in ms.
  * verify(): asks Windows Hello / Touch ID, resolves to 'ok' or a word of WINDOWS_WORDS; available(): 'available' or why not.
  */
+// Windows Hello cannot be asked at all (removed, turned off by a policy, or the helper fails): then signing in to Windows
+// again opens StarkLLM (Windows checks the person). Never after a wrong or cancelled try, or too many tries.
+const NO_HELLO = new Set(['not-set-up', 'blocked', 'failed']);
+
 function createLockState({ settings, save = () => {}, now = () => Date.now() } = {}) {
   let s = normalSettings(settings);
   let locked = s.enabled;          // asked at the start of the app
   let asking = false;              // one question at a time
   let awaySince = null;            // the window is minimised or closed, the PC is locked or asleep
+  let noHelloAt = null;            // when Windows Hello last could not be asked (the way out by signing in is open)
+  let screenLockedAt = null;       // when the computer was last locked
+  const opened = () => { locked = false; awaySince = null; noHelloAt = null; screenLockedAt = null; };
   const limit = () => s.minutes * 60 * 1000;
 
   function lock() {
@@ -102,7 +109,9 @@ function createLockState({ settings, save = () => {}, now = () => Date.now() } =
     // all on a Mac where it was not there when the lock was turned on): the lock switches itself off and StarkLLM opens,
     // so there is never a dead end; anything else ('locked-out', or an error): StarkLLM stays locked. Too many wrong
     // fingers never switch the lock off: macOS allows Touch ID again after the Mac is unlocked with its password.
-    async unlock(verify, { reach = null } = {}) {
+    // signIn (Windows): when Windows Hello cannot be asked, the answer says so ({ error, signIn: true }), and locking the
+    // computer and signing in to Windows again opens StarkLLM (screenLocked, signedInAgain)
+    async unlock(verify, { reach = null, signIn = false } = {}) {
       if (!locked) return { ok: true };
       if (reach && !asking) {
         let a = 'locked-out';
@@ -117,10 +126,24 @@ function createLockState({ settings, save = () => {}, now = () => Date.now() } =
         if (a !== 'available') return { error: 'locked-out' };
       }
       const r = await ask(verify);
-      if (r !== 'ok') return { error: r };
-      locked = false;
-      awaySince = null;
+      if (r !== 'ok') {
+        if (signIn && NO_HELLO.has(r)) {
+          noHelloAt = now();
+          return { error: r, signIn: true };
+        }
+        return { error: r };
+      }
+      opened();
       return { ok: true };
+    },
+    // the computer was locked (powerMonitor 'lock-screen')
+    screenLocked(at = now()) { screenLockedAt = at; },
+    // the user signed in to Windows again (powerMonitor 'unlock-screen'): StarkLLM opens when Windows Hello could not be
+    // asked before the computer was locked; true when it opened now
+    signedInAgain() {
+      if (!locked || noHelloAt === null || screenLockedAt === null || screenLockedAt < noHelloAt) return false;
+      opened();
+      return true;
     },
     // turning the lock on or off needs a yes of Windows Hello; while locked nothing changes from the page
     async setEnabled(on, { available, verify, touchId = false }) {
@@ -147,4 +170,4 @@ function createLockState({ settings, save = () => {}, now = () => Date.now() } =
   };
 }
 
-module.exports = { MINUTES, DEFAULT_MINUTES, normalSettings, helloResult, helloScript, createLockState };
+module.exports = { MINUTES, DEFAULT_MINUTES, NO_HELLO, normalSettings, helloResult, helloScript, createLockState };

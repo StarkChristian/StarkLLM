@@ -1,9 +1,8 @@
 Novità
-• La risposta riguarda la lettera appena allegata o fotografata nella chat (StarkLLM 2.10 sul computer)
-• Associazione: autorizzi il telefono sul computer; entrambi mostrano le stesse sei cifre
-• Fuori casa: «Non raggiungibile» compare prima, con il motivo
-• Promemoria delle scadenze anche a computer spento
-• Segnalare una risposta; resta sul Suo computer
-• Controllo foto: anche pagina tagliata od ombra
-• Russo, hindi e indonesiano
+• Una lettera allegata resta sopra la casella del messaggio fino alla risposta, che riguarda lei (StarkLLM 2.10 sul computer)
+• Associazione: autorizzi sul computer; fotocamera solo con un tocco, migliore su schermi chiari, aiuto dopo 10 secondi; «Scansiona di nuovo»
+• Computer assente, tornato o telefono rimosso: l’app lo dice in circa 15 secondi
+• Promemoria anche a computer spento
+• Segnalare una risposta
+• Russo, hindi, indonesiano, portoghese del Portogallo
 • Molte correzioni

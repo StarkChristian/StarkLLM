@@ -158,6 +158,8 @@ def configure_logging(stream=None, level=logging.INFO):
     prepare_database) left the root logger at WARNING and switched off the loggers that existed then, so only print()
     lines and warnings reached engine-native.log. One handler on the root logger writes to stderr, which the desktop
     app sends to engine-native.log (desktop/native-engine.js); the app's loggers at INFO, everything else at WARNING."""
+    from app.core import log_privacy
+    log_privacy.install()   # also before app.main: the lines of the start name no file or folder of the user
     stream = stream or sys.stderr
     root = logging.getLogger()
     for old in list(root.handlers):
@@ -213,7 +215,7 @@ def backed_up_for_overwrite(cfg, engine, version, db):
     rewrite of deleted data (app/db/deleted_data.py). A copy that this version does not need otherwise and that cannot
     be made only puts the rewrite off."""
     from app.db import deleted_data, upgrade_backup
-    wanted = bool(db) and not deleted_data.is_done(db) and deleted_data.has_room(db, extra=1)
+    wanted = bool(db) and deleted_data.due(db) and deleted_data.has_room(db, extra=1)
     try:
         copy = backup_before_upgrade(cfg, engine, version, also_if_current=wanted)
     except upgrade_backup.BackupFailed as e:

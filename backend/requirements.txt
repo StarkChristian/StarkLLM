@@ -9,6 +9,9 @@ sqlalchemy==2.1.10
 python-multipart==0.0.37
 chromadb==1.5.9
 faster-whisper==1.2.1
+# PyAV, the audio decoder of faster-whisper. 18.1.1 is what the engine packages carry (docs/source-offer.md); 19.2.0
+# dropped an argument that faster-whisper 1.2.1 passes (metadata_errors), so speech stops. Raise it with faster-whisper.
+av==18.1.1
 piper-tts==1.9.2
 # reading Chinese aloud (app/services/speak_chinese.py): how a character is spoken, and numbers as words
 pypinyin==0.55.0

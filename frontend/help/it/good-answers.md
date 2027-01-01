@@ -42,7 +42,7 @@ Se una risposta è dannosa, sbagliata o fuorviante, può segnalarla. Una segnala
 
 Per annullare, clicchi su **Segnalata** e scelga **Ritira la segnalazione**.
 
-**Su Android e iPhone:** sotto una risposta, tocchi **Segnala** e scelga un motivo allo stesso modo. Il telefono chiede al Suo computer di contrassegnare la risposta, quindi il computer deve essere collegato e avere una versione di StarkLLM che lo sappia fare. Se non può, il telefono glielo dice. Se la risposta non è più sul computer, glielo dice anche.
+**Su Android e iPhone:** sotto una risposta, tocchi **Segnala** e scelga un motivo allo stesso modo. Il telefono chiede al Suo computer di contrassegnare la risposta, quindi il computer deve essere collegato e avere una versione di StarkLLM che lo sappia fare. Se non può, il telefono glielo dice. Se la risposta non è più sul computer, glielo dice anche. Una segnalazione che fa o ritira sul telefono compare anche sul computer: una chat aperta lì la riprende entro circa 20 secondi.
 
 **Ci scriva:** può sempre scriverci su una risposta a info@starkllm.com. Ci dica che cosa non andava e, se vuole, copi la risposta nel messaggio. Rispondiamo entro 14 giorni. Sull’iPhone, **Scrivi a StarkLLM** apre un’e-mail con la risposta. Vede tutto il messaggio e può modificarlo prima di inviarlo; se sul dispositivo non è configurato alcun account e-mail, l’app mostra l’indirizzo.
 

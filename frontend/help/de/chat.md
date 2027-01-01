@@ -42,7 +42,7 @@ Beim ersten Mal lädt StarkLLM einmalig eine Spracherkennung (etwa 150 MB) und z
 - Vor dem ersten Diktat fragt StarkLLM einmal, welche Sprachen Sie sprechen. Die Sprachen der App, dieses Computers mit seinen Tastaturen und Ihrer letzten Chats sind schon angekreuzt; ein Klick genügt. Ändern können Sie das unter **Einstellungen** > **Aussehen und Sprache** > **Sprachen** bei **Sprachen, die ich spreche**. Bei mehreren Sprachen bieten Schaltflächen nach jedem Diktat dieselbe Aufnahme in den anderen an.
 - Die Namen Ihres geöffneten Arbeitsbereichs und seiner Dokumente helfen, Namen richtig zu schreiben. Sie bleiben auf diesem Computer.
 - Auf einem schnellen Computer kann StarkLLM eine größere Spracherkennung anbieten, die weniger Fehler macht. Sie wird nur geladen, wenn Sie zustimmen; die Größe wird genannt. In denselben Einstellungen können Sie auch selbst wählen.
-- Persisch und Arabisch: In diesen Sprachen macht die Standard-Spracherkennung viele Fehler. StarkLLM sagt das vor dem ersten Diktat und bietet eine bessere an. Auf einem starken Computer ist das die große: Sie macht am wenigsten Fehler, das Aufschreiben dauert aber länger. Mit der mittleren hat Persisch noch viele Fehler.
+- Persisch, Arabisch und Hindi: In diesen Sprachen macht die Standard-Spracherkennung viele Fehler. StarkLLM sagt das vor dem ersten Diktat und bietet eine bessere an. Auf einem starken Computer ist das die große: Sie macht am wenigsten Fehler, das Aufschreiben dauert aber länger. Mit der mittleren hat Persisch noch viele Fehler.
 
 ## Etwas in einem Chat finden {#find}
 

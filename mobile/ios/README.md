@@ -38,6 +38,10 @@ and, with `AUDIT=1`, runs Apple's accessibility audit and prints what it finds (
     TEST_RUNNER_AUDIT_LANG=fa TEST_RUNNER_AUDIT_SIZE=UICTContentSizeCategoryAccessibilityXXXL TEST_RUNNER_AUDIT_DARK=1 \
       xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLMAudit -destination "id=<simulator>"
 
+`ControlsTests` (same scheme) is the part of this that every run of `scripts/mac-check.sh` does: it opens every screen
+of the demo and fails when a control says nothing, is read out by the name of its symbol, or is smaller than 44 x 44
+points. It does not judge contrast, text size or the wording, and it is no replacement for listening with VoiceOver.
+
 `AUDIT_ARGS` adds launch arguments, e.g. `TEST_RUNNER_AUDIT_ARGS="-StarkDemoTable YES"` for an answer that ends with a
 table. If the app comes up in the simulator's own language and text size, leave `AUDIT_SIZE` out and set the size on the
 simulator instead: `xcrun simctl ui <simulator> content_size accessibility-extra-extra-extra-large` (back with `large`).

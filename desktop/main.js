@@ -841,7 +841,7 @@ function registerPhoneLinkHandlers() {
       return { error: 'failed', message: e.message };
     }
   };
-  ipcMain.handle('phone:status', allowed(() => phone().status()));
+  ipcMain.handle('phone:status', allowed(() => phone().status())); require('./network-settings').register({ ipcMain, allowed, openExternal: (u) => shell.openExternal(u) });
   ipcMain.handle('phone:enable', allowed((on) => phone().setEnabled(Boolean(on))));
   const yes = async (what, name) => Boolean(questions) && questions.phone({ what, name });
   let browserOwner = { account: '', session: '' };

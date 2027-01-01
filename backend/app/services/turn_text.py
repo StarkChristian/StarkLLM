@@ -1,11 +1,12 @@
 """Does the sentence look finished? (J10, docs/design/live-voice.md section 3; Line N's research on turn ends.) The
-live text of what the user says so far decides, with no model and nothing fetched: a turn may end after the short
-pause (turn_detection.SHORT_PAUSE) when the text ends like a sentence and its last word does not lead on ("and",
-"because", ...). It only shortens the wait: when it is not sure, the long pause ends the turn as before. Whisper puts
-punctuation into its partial text by guessing, so a wrong "yes" costs a turn sent a little early, never a lost one.
+live text of what the user says so far: finished() is 1.0 when the text ends like a sentence and its last word does not
+lead on ("and", "because", ...).
 
-Languages that no end-of-turn model covers (Persian) wait longer for the long pause: END_PAUSE_FOR. The words are
-per language; non-Latin letters are written as escapes (scripts/check-languages.py)."""
+Since 2.10 Talk does not end a turn on it: whisper puts a full stop into its partial text at almost any pause, so the
+check said "finished" at about half of the thinking pauses inside a sentence as often as at real ends (measured on
+672 recordings in 14 languages, 31 Dec 2026). A turn ends only on the long pause (end_pause), the same for every
+language unless END_PAUSE_FOR says otherwise. finished() stays for an end-of-turn model to be measured against.
+The words are per language; non-Latin letters are written as escapes (scripts/check-languages.py)."""
 import re
 from typing import Dict, Optional, Tuple
 
@@ -45,7 +46,7 @@ LEAD_ON_ENDINGS: Dict[str, Tuple[str, ...]] = {
     "zh": ("\u548c", "\u4f46\u662f", "\u56e0\u4e3a", "\u6240\u4ee5", "\u800c\u4e14", "\u7136\u540e", "\u6216\u8005",
            "\u5982\u679c", "\u53ef\u662f", "\u8fd8\u6709", "\u8ddf", "\u800c", "\u4e0d\u8fc7", "\u5c31\u662f"),
 }
-END_PAUSE_FOR: Dict[str, float] = {"fa": 1.2}     # no end-of-turn model for Persian (Line N): a longer wait
+END_PAUSE_FOR: Dict[str, float] = {}     # a language that needs another long pause (Persian's 1.2 s is now everyone's)
 
 
 def end_pause(language: Optional[str]) -> float:

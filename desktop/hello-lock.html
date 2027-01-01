@@ -54,7 +54,8 @@
         try {
           const r = await window.helloLock.unlock();
           if (r && r.ok) return;                    // the page goes away
-          $('error').textContent = T.errors[r && r.error] || T.errors.failed;
+          const why = T.errors[r && r.error] || T.errors.failed;
+          $('error').textContent = r && r.signIn ? `${why} ${T.signIn}` : why;
         } catch {
           $('error').textContent = T.errors.failed;
         } finally {

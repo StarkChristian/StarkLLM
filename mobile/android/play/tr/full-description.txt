@@ -13,7 +13,7 @@ UYGULAMA NELER YAPAR
 • Dikte: Mikrofon düğmesini basılı tutun. Sesi metne bir çevrimiçi hizmet değil, bilgisayarınızdaki konuşma modeli çevirir.
 • Son tarihler: Bilgisayardaki gibi gecikmiş, bugün, bu hafta ve daha sonra. İsteğe bağlı hatırlatıcılar telefon evdeyken bilgisayarı yoklar, ana ekrandaki bir widget sonraki üç tarihi gösterir.
 • Telefon başına üç düzey: Her telefonun ne yapabileceğini bilgisayarda seçersiniz: yalnızca sormak; belge de göndermek; ayrıca hemen yedek almak ve StarkLLM’i tamamen çevrimdışı yapmak; her biri telefondaki parmak izinizle onaylanır.
-• Kilit, temalar, diller: Parmak iziyle uygulama kilidi, 25 tema ve StarkLLM’in on iki dili: İngilizce, Almanca, İspanyolca, Fransızca, İtalyanca, Türkçe, Portekizce, Rusça, Arapça, Farsça, Japonca ve Çince.
+• Kilit, temalar, diller: Parmak iziyle uygulama kilidi, 25 tema ve StarkLLM’in on dört dili: İngilizce, Almanca, İspanyolca, Fransızca, İtalyanca, Türkçe, Portekizce, Rusça, Hintçe, Endonezce, Arapça, Farsça, Japonca ve Çince.
 
 BELGELERINIZ BILGISAYARINIZDA KALIR
 • Belgeler, arama dizini ve yapay zekâ modeli bilgisayarda kalır. Telefon ayrıca çalışma alanlarını, son tarihleri ve bekleyen soruları şifreli olarak, ayrıca eşleştirilmiş bilgisayarları ve kendi ayarlarını saklar.

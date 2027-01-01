@@ -42,7 +42,7 @@ Bir yanıt zararlı, yanlış veya yanıltıcıysa onu bildirebilirsiniz. Bildir
 
 Geri almak için **Bildirildi**’ye tıklayın ve **Bildirimi geri al**’ı seçin.
 
-**Android ve iPhone’da:** bir yanıtın altında **Bildir**’e dokunun ve aynı şekilde bir neden seçin. Telefon, yanıtı işaretlemesini bilgisayarınızdan ister; bu yüzden bilgisayarın bağlı olması ve bunu yapabilen bir StarkLLM sürümüne sahip olması gerekir. Yapamıyorsa telefon bunu söyler. Yanıt artık bilgisayarda değilse bunu da söyler.
+**Android ve iPhone’da:** bir yanıtın altında **Bildir**’e dokunun ve aynı şekilde bir neden seçin. Telefon, yanıtı işaretlemesini bilgisayarınızdan ister; bu yüzden bilgisayarın bağlı olması ve bunu yapabilen bir StarkLLM sürümüne sahip olması gerekir. Yapamıyorsa telefon bunu söyler. Yanıt artık bilgisayarda değilse bunu da söyler. Telefonda yaptığınız veya geri aldığınız bir bildirim bilgisayarda da görünür: orada açık olan bir sohbet bunu yaklaşık 20 saniye içinde devralır.
 
 **Bize yazın:** bir yanıtla ilgili bize her zaman info@starkllm.com adresine yazabilirsiniz. Neyin yanlış olduğunu söyleyin ve isterseniz yanıtı mesajınıza kopyalayın. 14 gün içinde yanıt veririz. iPhone’da **StarkLLM'e yaz**, içinde yanıtın olduğu bir e-posta açar. Mesajın tamamını görür ve göndermeden önce değiştirebilirsiniz; cihazda kurulu bir e-posta hesabı yoksa uygulama adresi gösterir.
 

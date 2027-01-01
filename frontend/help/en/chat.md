@@ -42,7 +42,7 @@ The first time, StarkLLM fetches a speech model once (about 150 MB) and shows ho
 - Before your first dictation StarkLLM asks once which languages you speak. The languages of the app, of this computer with its keyboards and of your recent chats are already ticked; one click is enough. You can change this in **Settings** > **Look and language** > **Languages** under **Languages I speak**. With several languages, buttons after each dictation offer the same recording in the others.
 - The names of your open workspace and its documents help it to write names correctly. They stay on this computer.
 - On a fast enough computer, StarkLLM may offer a larger speech model that makes fewer mistakes. It is fetched only when you say yes; the size is shown. You can also choose the model in the same settings.
-- Persian and Arabic: the standard speech model makes many mistakes in these languages. StarkLLM says so before your first dictation and offers a better one. On a strong computer that is the large model: it makes the fewest mistakes, but writing down takes longer. With the medium model, Persian still has many mistakes.
+- Persian, Arabic and Hindi: the standard speech model makes many mistakes in these languages. StarkLLM says so before your first dictation and offers a better one. On a strong computer that is the large model: it makes the fewest mistakes, but writing down takes longer. With the medium model, Persian still has many mistakes.
 
 ## Find something in a chat {#find}
 

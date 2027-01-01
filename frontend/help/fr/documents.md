@@ -71,10 +71,10 @@ Les conversations et les documents que vous supprimez vont d'abord dans la corbe
 Le bouton **Corbeille**, en bas de la barre latérale, montre ce qui s'y trouve et depuis quand. Ce qui est dans la corbeille est encore sur cet ordinateur, mais StarkLLM ne l'utilise pas : ni dans les listes, la recherche ou les réponses, ni pour les échéances, ni sur votre téléphone.
 
 - **Restaurer** ramène une conversation ou un document avec tout ce que vous avez décidé à son sujet.
-- **Supprimer définitivement** et **Vider la corbeille** le retirent de cet ordinateur. StarkLLM demande d'abord ; cette action est définitive. Vos sauvegardes précédentes peuvent encore le contenir.
+- **Supprimer définitivement** et **Vider la corbeille** le retirent de cet ordinateur, et ce que StarkLLM en avait stocké est écrasé. StarkLLM demande d'abord ; cette action est définitive. Vos sauvegardes précédentes peuvent encore le contenir.
 - Rien n'est supprimé tout seul de la corbeille : vous seul la videz.
 
-Si vous avez enregistré des informations d'une conversation dans la mémoire à long terme, StarkLLM demande avant de la supprimer définitivement : **Les garder dans la mémoire** ou **Les oublier aussi**. Chaque compte ne voit que sa propre corbeille. Une conversation supprimée sur le téléphone va dans la corbeille de l'ordinateur.
+Si vous avez enregistré des informations d'une conversation dans la mémoire à long terme, StarkLLM demande avant de la supprimer définitivement : **Les garder dans la mémoire** ou **Les oublier aussi**. Chaque compte ne voit que sa propre corbeille. Une conversation supprimée sur le téléphone va dans la corbeille de l'ordinateur. Dans un espace de travail partagé, la liste d'activité affiche « un document supprimé » au lieu du nom d'un document supprimé définitivement. Le premier démarrage après une mise à jour peut prendre quelques minutes : StarkLLM réécrit ses données une fois, après en avoir fait une copie, et l'écran de démarrage l'indique.
 
 ## Enregistrer une réunion {#meeting}
 
@@ -113,7 +113,7 @@ Appuyez sur **Remplir** pour que StarkLLM propose des valeurs. Il ne propose une
 Après **Enregistrer la copie remplie**, le formulaire liste ce que vous avez saisi sur vous-même, sous **Retenir pour le prochain formulaire ?**. Chaque ligne est courte et reprend les mots du formulaire, par exemple « Date de naissance : 12/08/1964 ».
 
 - Toutes les lignes sont cochées. Décochez ce que vous ne voulez pas garder. Rien n'est enregistré tant que vous n'appuyez pas sur **Retenir ceux qui sont cochés**.
-- Les pièces d'identité, les numéros fiscaux et d'assurance, les coordonnées bancaires (IBAN), les cases sur d'autres personnes et les valeurs venues de votre mémoire ne sont jamais proposés.
+- Les numéros de pièce d'identité, les numéros fiscaux et d'assurance, les coordonnées bancaires (IBAN), les cases sur d'autres personnes et les valeurs venues de votre mémoire ne sont jamais proposés.
 - Si la mémoire est désactivée (**Utiliser la mémoire**), rien n'est proposé.
 - Une ligne retenue est un souvenir ordinaire. Vous la voyez sous **Mémoire à long terme** (voir [Mémoire à long terme](help:memory#memory)) et pouvez l'y supprimer avec **Supprimer ce souvenir**. Le formulaire suivant la propose.
 

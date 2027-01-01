@@ -442,6 +442,7 @@
   "Not unlocked. Try again.": "ロックは解除されませんでした。もう一度お試しください。",
   "Touch ID is not set up on this Mac.": "この Mac では Touch ID が設定されていません。",
   "Windows Hello is not set up on this computer. Set it up in Windows Settings > Accounts > Sign-in options.": "このパソコンでは Windows Hello が設定されていません。Windows の設定 > アカウント > サインイン オプションで設定してください。",
+  "You can also open StarkLLM by locking the computer (Windows key + L) and signing in to Windows again.": "パソコンをロックして（Windows キー + L）もう一度 Windows にサインインしても、StarkLLM を開けます。",
   "Busy. Try again in a moment.": "処理中です。少ししてからもう一度お試しください。",
   "Too many tries. Try again later.": "試行回数が多すぎます。しばらくしてからもう一度お試しください。",
   "The lock is turned off on this computer by your organisation.": "このパソコンでは、組織によってロックがオフにされています。",

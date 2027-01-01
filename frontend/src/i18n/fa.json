@@ -2966,7 +2966,7 @@
   "The recording is no longer in memory. Please dictate again.": "صدای ضبط‌شده دیگر در حافظه نیست. لطفاً دوباره دیکته کنید.",
   "The text could not be written down. Please try again.": "متن نوشته نشد. لطفاً دوباره امتحان کنید.",
   "No microphone was found. Connect one and try again.": "میکروفونی پیدا نشد. یک میکروفون وصل کنید و دوباره امتحان کنید.",
-  "The microphone could not be started. Another program may be using it.": "میکروفون راه‌اندازی نشد. شاید برنامهٔ دیگری از آن استفاده می‌کند.",
+  "The microphone could not be started. Another program may be using it.": "میکروفون راه‌اندازی نشد. شاید برنامهٔ دیگری از آن استفاده کند.",
   "Recording is not possible in this window.": "ضبط صدا در این پنجره ممکن نیست.",
   "The recording ended after {minutes} minutes. Dictate longer texts in parts.": "ضبط پس از {minutes} دقیقه پایان یافت. متن‌های طولانی را بخش‌بخش دیکته کنید.",
   "Written down as {language}.": "به این زبان نوشته شد: {language}.",
@@ -3550,5 +3550,6 @@
   "Talk settings": "تنظیمات گفتگوی صوتی",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM هنوز در گفتگوی دیگری پاسخی می‌نویسد. شاید پرسش شما تا پایان آن منتظر بماند.",
   "Stop that answer": "توقف آن پاسخ",
-  "a deleted document": "یک سند حذف‌شده"
+  "a deleted document": "یک سند حذف‌شده",
+  "Open the Windows network settings": "باز کردن تنظیمات شبکه Windows"
 }

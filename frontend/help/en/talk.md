@@ -23,9 +23,9 @@ One turn can be up to two minutes long. With **Show the words while I speak** yo
 The options are behind the gear **Talk settings** on the Talk strip, and also in **Settings** > **Look and language** > **Languages**:
 
 - **Tap to start and stop**: tap once to start and once to send, instead of holding. This helps when you cannot hold a key.
-- **Send when I stop speaking**: off by default, and it works only together with **Tap to start and stop**. When it is on, StarkLLM sends your message when it hears that you are done, so you need no second tap. Leave it off if you like to pause while you think: then you decide when it is sent. If you hold the button, letting go always ends your turn.
+- **Send when I stop speaking**: off by default, and it works only together with **Tap to start and stop**. When it is on, StarkLLM sends your message when it hears that you are done, so you need no second tap. StarkLLM waits for about 1.2 seconds of quiet before it sends, so a short breath does not end your turn. Leave it off if you like to pause while you think: then you decide when it is sent. If you hold the button, letting go always ends your turn.
 - **Read answers aloud**: on by default. Turn it off to get the answers only as text.
-- **Interrupt by speaking**: lets you stop the voice by speaking. Use headphones: without them the voice itself may interrupt. It is on by default only where the computer can keep the voice from hearing itself. While the voice speaks, StarkLLM keeps the microphone open so that it can hear you start to speak, and the panel shows “Microphone on”. Only the loudness is measured: nothing is recorded or written down until you speak.
+- **Interrupt by speaking**: lets you stop the voice by speaking. Use headphones: without them the voice itself may interrupt. It is on by default only where the computer can keep the voice from hearing itself. While the voice speaks, StarkLLM keeps the microphone open so that it can hear you start to speak, and the panel shows “Microphone on”. When you speak over the voice, your turn ends by itself after about 1.2 seconds of quiet, because there is no button to let go. Only the loudness is measured, and the last 3 seconds of sound are kept in memory so that your first words are not lost when you interrupt. They are kept only while Talk listens, are never saved, and are dropped after each turn. Nothing is written down until you speak.
 - **Always confirm before sending**: off by default. When it is on, the text is not sent after a moment. The panel asks “Is this right? …” and waits until you press **Send**; the focus is already on **Send**, so `Enter` sends it. **Cancel** or `Esc` drops it.
 - **Show the words while I speak**: the same setting as when you [dictate](help:chat#dictation).
 
@@ -52,7 +52,7 @@ These notices cannot be turned off.
 
 - Your voice is written down on this computer and is not kept. The speech model and the voice run on this computer.
 - The words you said are text in the chat, like a typed message. They go where a typed message would go: to the model you chose, and, if you chose a cloud provider in Settings, to that service. A notice says which. When **Web Search** is on, the question goes to the search service; with a web task or connected tools it can also reach their websites and tools. The panel names each of these places.
-- If the speech model makes many mistakes in your language, the panel says so; [dictating](help:chat#dictation) tells you how to get a better one. If there is no voice for your language yet, the answer is only written.
+- If the speech model makes many mistakes in your language, the panel says so before your first turn and offers a better model: press **Fetch it**. It is fetched only when you agree, and the panel shows how far it is. [Dictating](help:chat#dictation) tells you more. If there is no voice for your language yet, the answer is only written.
 - The speech model and the voice are downloaded only when you agree, and every file is checked before it is used.
 
 ## How the answer is read {#reading}
@@ -74,6 +74,7 @@ StarkLLM uses its own voice for the language of the answer when that voice is on
 - The panel says StarkLLM may not use the microphone: allow the microphone for StarkLLM in the settings of Windows (Privacy > Microphone) or of the Mac (Privacy & Security > Microphone).
 - No microphone was found: connect a microphone, then try again.
 - Nothing was heard: speak a little closer to the microphone.
+- The microphone could not be started: another program may be using it. Close that program, then try again. If you let go of the button too early, the panel says so: hold it while you speak.
 - The speech model is not on this computer yet: it is downloaded once, the first time you speak while StarkLLM may go online.
 - An answer is still being written: wait until it is finished, then ask again.
 - No answer came: please try again.

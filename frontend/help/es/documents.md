@@ -71,10 +71,10 @@ Las conversaciones y los documentos que elimina van primero a la papelera. Puede
 El botón **Papelera**, abajo en la barra lateral, muestra lo que hay y desde cuándo. Lo que está en la papelera sigue en este ordenador, pero StarkLLM no lo usa: ni en listas, búsquedas o respuestas, ni para los plazos, ni en su teléfono.
 
 - **Restaurar** devuelve una conversación o un documento con todo lo que usted decidió sobre él.
-- **Eliminar para siempre** y **Vaciar la papelera** lo quitan de este ordenador. StarkLLM pregunta antes; no se puede deshacer. Las copias de seguridad anteriores aún pueden contenerlo.
+- **Eliminar para siempre** y **Vaciar la papelera** lo quitan de este ordenador, y lo que StarkLLM guardó de él se sobrescribe. StarkLLM pregunta antes; no se puede deshacer. Las copias de seguridad anteriores aún pueden contenerlo.
 - Nada se elimina de la papelera por sí solo: solo usted la vacía.
 
-Si guardó datos de una conversación en la memoria a largo plazo, StarkLLM pregunta antes de eliminarla para siempre: **Conservarlos en la memoria** u **Olvidarlos también**. Cada cuenta ve solo su propia papelera. Una conversación que elimina en el teléfono va a la papelera del ordenador.
+Si guardó datos de una conversación en la memoria a largo plazo, StarkLLM pregunta antes de eliminarla para siempre: **Conservarlos en la memoria** u **Olvidarlos también**. Cada cuenta ve solo su propia papelera. Una conversación que elimina en el teléfono va a la papelera del ordenador. En un espacio de trabajo compartido, la lista de actividad muestra «un documento eliminado» en lugar del nombre de un documento eliminado para siempre. El primer inicio después de una actualización puede tardar unos minutos: StarkLLM reescribe sus datos una vez, después de hacer una copia de ellos, y la pantalla de inicio lo indica.
 
 ## Grabar una reunión {#meeting}
 
@@ -95,7 +95,7 @@ Seleccione la reunión en **Gestionar documentos** y pulse **Resumir la reunión
 Para leer una carta entera en su idioma, ábrala en la vista previa y pulse **Traducir**. El original y una traducción en palabras sencillas, en el idioma de StarkLLM, quedan lado a lado, párrafo por párrafo. En persa y árabe, la traducción va de derecha a izquierda.
 
 - Un texto largo va al modelo por partes. Una barra muestra cuántas están hechas, por ejemplo «Traduciendo: 3 de 8 partes». **Detener**, o cerrar la vista, lo detiene; lo traducido se queda.
-- Tras cada parte, StarkLLM revisa cada párrafo: importes, fechas, horas, IBAN, números de referencia, nombres tras un título, nombres de empresa con su forma jurídica, direcciones de correo y web deben estar en la traducción como en el original. Un párrafo que falla, o que el modelo omitió, se vuelve a pedir una vez, solo. Si sigue mal, una línea debajo dice «Compruébelo en el original: …» y muestra los valores. No se adivina nada.
+- Tras cada parte, StarkLLM revisa cada párrafo: importes, fechas, horas, IBAN, números de referencia, nombres tras un título, nombres de empresa con su forma jurídica, direcciones de correo y web deben estar en la traducción como en el original. Un párrafo que falla, o que el modelo omitió, se vuelve a pedir una vez por separado. Si sigue mal, una línea debajo dice «Compruébelo en el original: …» y muestra los valores. No se adivina nada.
 - Una línea sin palabras, como un número de cuenta, se copia sin el modelo.
 
 **Copiar la traducción** copia la traducción; también puede guardarla como Word o PDF. Lleva la nota «Traducción automática con palabras sencillas. Vale el original.» **Traducir de nuevo** empieza de nuevo.

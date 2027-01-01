@@ -42,7 +42,7 @@ Si una respuesta es dañina, incorrecta o engañosa, puede notificarla. Una noti
 
 Para deshacerlo, haga clic en **Notificada** y elija **Retirar la notificación**.
 
-**En Android y iPhone:** debajo de una respuesta, toque **Notificar** y elija un motivo de la misma manera. El móvil pide a su ordenador que marque la respuesta, así que el ordenador debe estar conectado y tener una versión de StarkLLM que pueda hacerlo. Si no puede, el móvil se lo indica. Si la respuesta ya no está en el ordenador, también se lo indica.
+**En Android y iPhone:** debajo de una respuesta, toque **Notificar** y elija un motivo de la misma manera. El móvil pide a su ordenador que marque la respuesta, así que el ordenador debe estar conectado y tener una versión de StarkLLM que pueda hacerlo. Si no puede, el móvil se lo indica. Si la respuesta ya no está en el ordenador, también se lo indica. Una notificación que hace o retira en el móvil también aparece en el ordenador: una conversación abierta allí la recoge en unos 20 segundos.
 
 **Escríbanos:** siempre puede escribirnos sobre una respuesta a info@starkllm.com. Diga qué estaba mal y, si quiere, copie la respuesta en su mensaje. Respondemos en un plazo de 14 días. En el iPhone, **Escribir a StarkLLM** abre un correo con la respuesta. Verá el mensaje completo y podrá cambiarlo antes de enviarlo; si no hay ninguna cuenta de correo configurada en el dispositivo, la aplicación muestra la dirección.
 

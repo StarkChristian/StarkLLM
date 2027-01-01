@@ -23,9 +23,9 @@ Un turno puede durar hasta dos minutos. Con **Mostrar las palabras mientras habl
 Las opciones están tras el engranaje **Ajustes de la conversación por voz** de la barra de Hablar, y también en **Ajustes** > **Apariencia e idioma** > **Idiomas**:
 
 - **Tocar para empezar y terminar**: toque una vez para empezar y otra para enviar, en lugar de mantener pulsado. Ayuda cuando no puede mantener una tecla pulsada.
-- **Enviar cuando deje de hablar**: desactivada de forma predeterminada y solo funciona junto con **Tocar para empezar y terminar**. Si está activada, StarkLLM envía su mensaje cuando oye que ha terminado, sin necesidad de un segundo toque. Déjela desactivada si le gusta hacer pausas mientras piensa: así decide usted cuándo se envía. Si mantiene pulsado el botón, soltarlo siempre termina su turno.
+- **Enviar cuando deje de hablar**: desactivada de forma predeterminada y solo funciona junto con **Tocar para empezar y terminar**. Si está activada, StarkLLM envía su mensaje cuando oye que ha terminado, sin necesidad de un segundo toque. StarkLLM espera aproximadamente 1,2 segundos de silencio antes de enviar, así que una breve pausa para respirar no termina su turno. Déjela desactivada si le gusta hacer pausas mientras piensa: así decide usted cuándo se envía. Si mantiene pulsado el botón, soltarlo siempre termina su turno.
 - **Leer las respuestas en voz alta**: activada de forma predeterminada. Desactívela para recibir las respuestas solo como texto.
-- **Interrumpir hablando**: permite detener la voz hablando. Use auriculares: sin ellos, la propia voz puede interrumpirse. Está activada de forma predeterminada solo donde el ordenador puede evitar que la voz se oiga a sí misma. Mientras habla la voz, StarkLLM mantiene el micrófono abierto para oír que empieza a hablar, y el panel muestra «Micrófono activado». Solo se mide el volumen: no se graba ni se escribe nada hasta que usted habla.
+- **Interrumpir hablando**: permite detener la voz hablando. Use auriculares: sin ellos, la propia voz puede interrumpirse. Está activada de forma predeterminada solo donde el ordenador puede evitar que la voz se oiga a sí misma. Mientras habla la voz, StarkLLM mantiene el micrófono abierto para oír que empieza a hablar, y el panel muestra «Micrófono activado». Si habla mientras habla la voz, su turno termina solo tras aproximadamente 1,2 segundos de silencio, porque no hay ningún botón que soltar. Solo se mide el volumen, y los últimos 3 segundos de sonido se guardan en la memoria para que sus primeras palabras no se pierdan cuando interrumpe. Se guardan solo mientras Hablar escucha, nunca se almacenan y se descartan después de cada turno. No se escribe nada hasta que usted habla.
 - **Confirmar siempre antes de enviar**: desactivada por defecto. Si está activada, el texto no se envía pasado un momento. El panel pregunta «¿Es correcto? …» y espera hasta que pulse **Enviar**; el foco ya está en **Enviar**, así que `Enter` lo envía. **Cancelar** o `Esc` lo descarta.
 - **Mostrar las palabras mientras hablo**: el mismo ajuste que al [dictar](help:chat#dictation).
 
@@ -52,7 +52,7 @@ Estos avisos no se pueden desactivar.
 
 - Su voz se escribe en este ordenador y no se guarda. El modelo de voz y la voz funcionan en este ordenador.
 - Las palabras que ha dicho quedan como texto en la conversación, igual que un mensaje escrito. Van adonde iría un mensaje escrito: al modelo que eligió y, si en los Ajustes eligió un proveedor en la nube, a ese servicio. Un aviso indica cuál. Si **Búsqueda web** está activada, la pregunta va al servicio de búsqueda; con una tarea web o herramientas conectadas puede llegar también a sus sitios web y herramientas. El panel nombra cada uno de estos lugares.
-- Si el modelo de voz comete muchos errores en su idioma, el panel lo indica; en [Dictar](help:chat#dictation) se explica cómo conseguir uno mejor. Si todavía no hay una voz para su idioma, la respuesta solo se escribe.
+- Si el modelo de voz comete muchos errores en su idioma, el panel lo indica antes de que hable por primera vez y ofrece un modelo mejor: pulse **Descargar**. Solo se descarga si usted lo acepta, y el panel muestra cómo avanza la descarga. En [Dictar](help:chat#dictation) encontrará más información. Si todavía no hay una voz para su idioma, la respuesta solo se escribe.
 - El modelo de voz y la voz solo se descargan si usted lo acepta, y cada archivo se comprueba antes de usarse.
 
 ## Cómo se lee la respuesta {#reading}
@@ -74,6 +74,7 @@ StarkLLM usa su propia voz para el idioma de la respuesta cuando esa voz está e
 - El panel dice que StarkLLM no tiene permiso para usar el micrófono: permita el micrófono para StarkLLM en la configuración de Windows (Privacidad > Micrófono) o en los Ajustes del Sistema del Mac (Privacidad y seguridad > Micrófono).
 - No se encontró ningún micrófono: conecte un micrófono y vuelva a intentarlo.
 - No se oyó nada: hable un poco más cerca del micrófono.
+- No se pudo iniciar el micrófono: puede que otro programa lo esté usando. Cierre ese programa y vuelva a intentarlo. Si suelta el botón demasiado pronto, el panel se lo indica: mantenga pulsado el botón mientras habla.
 - El modelo de voz todavía no está en este ordenador: se descarga una vez, la primera vez que habla mientras StarkLLM puede conectarse a internet.
 - Todavía se está escribiendo una respuesta: espere a que termine y vuelva a preguntar.
 - No llegó ninguna respuesta: vuelva a intentarlo.
