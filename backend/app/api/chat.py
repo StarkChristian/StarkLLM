@@ -16,7 +16,7 @@ from app.db import models
 from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, answer_host, status_marker
 from app.services.rag_service import rag_service
 from app.services.neighbours import with_neighbours as _with_neighbours  # noqa: F401 (tests patch it here)
-from app.services import answer_reports, engine_error, idle_work, small_cpu, summaries, trash, model_route
+from app.services import answer_reports, engine_error, idle_work, small_cpu, summaries, trash, model_route, absent_letter
 from app.services.payments_overview import (
     asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time as relative_time, replaced_rows,
 )
@@ -716,6 +716,12 @@ async def _gather_documents(ct):
     missing_terms = (await asyncio.to_thread(_terms_missing, req.message, req.workspace_id, current_user.id,
                                              bool(req.use_knowledge_base)) if ct.docs_available else [])
     ct.told = chat_reference.told(ct)  # what the user wrote earlier: figures of it are no proof that a passage was used
+    # an amount or a date of one letter, with no document here or none that holds its reference: not guessed (2.10.1)
+    if (_absent := await asyncio.to_thread(absent_letter.answer, ct, rag_service)) is not None:
+        ct.handed_over = ct.run is not None
+        _code = notice_language(req.message, req.language, (asked_languages(req.message) or [None])[0])
+        return _rule_answer(ct.request, ct.response, ct.run, db, ct.chat_obj, ct.user_msg, ct.question_id,
+                            absent_letter.text(_code, _absent), _code, ct.chat_renamed, bool(req.compare))
     missing_terms = chat_reference.unseen(ct, missing_terms)  # a word the chat itself uses is not missing from the documents
     # The model must not quote this note, and general knowledge must be marked and short (MSI night test of 2.3.0,
     # N41: "the text explicitly notes that no document contains this term", then a novel's landlord got an invented wife).
