@@ -45,6 +45,23 @@ def _wide(text: str):
     return ctypes.cast(ctypes.create_string_buffer(data, len(data)), c.FPDF_WIDESTRING)
 
 
+_DATE = re.compile(r"\s*(\d{1,2})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{4})\s*")
+
+
+def for_box(field: Dict, value):
+    """A date typed with its dots ("01.02.2027", "1.2.2027") for a box of single cells (comb) of 6 or 8 cells, one
+    per digit: the digits in the order typed, day and month with two each, the year with four digits in 8 cells ("01022027"), with its last two only in 6
+    cells (that form asks for a two-digit year: "010227"). Never cut silently: anything else stays as it is, and a
+    value still too long is left out with the reason "too_long"."""
+    if not (field.get("comb") and isinstance(value, str) and field.get("max_len") in (6, 8)):
+        return value
+    m = _DATE.fullmatch(value)
+    if not m:
+        return value
+    day, month, year = m.group(1).zfill(2), m.group(2).zfill(2), m.group(3)
+    return day + month + (year if field["max_len"] == 8 else year[2:])
+
+
 def _problem(field: Dict, value) -> str:
     """Why this value cannot go into this box, or ""."""
     kind = field["kind"]
@@ -136,6 +153,7 @@ def plan(fields: List[Dict], values: Dict) -> Tuple[Dict[str, object], List[Dict
                 skipped.append({"id": field_id, "reason": "not_an_option"})
                 continue
             field = next(g for g in groups[field["name"]] if g.get("option") == value)
+        value = for_box(field, value)
         problem = _problem(field, value)
         if problem:
             skipped.append({"id": field_id, "reason": problem})

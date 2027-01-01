@@ -100,6 +100,8 @@ def _widget(form, annot, page_number: int) -> Optional[Dict]:
         "required": bool(flags & c.FPDF_FORMFLAG_REQUIRED),
         "options": [],
         "max_len": _max_len(annot) if kind == "text" else None,
+        # one cell per character (comb, flag bit 25): "Tag | Monat | Jahr" as 8 cells takes the digits of a date only
+        "comb": kind == "text" and bool(flags & (1 << 24)),
     }
     if kind == "choice":
         count = max(0, min(c.FPDFAnnot_GetOptionCount(form, annot), MAX_OPTIONS))

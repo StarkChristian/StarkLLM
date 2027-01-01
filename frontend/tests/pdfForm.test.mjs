@@ -5,7 +5,7 @@ import fs from 'node:fs';
 // the module with a t() that shows which text was asked for (src/i18n needs the bundler)
 const src = fs.readFileSync(new URL('../src/utils/pdfForm.js', import.meta.url), 'utf8')
   .replace("import { t } from '../i18n';", "const t = (x, v = {}) => '<' + x.replace(/\\{(\\w+)\\}/g, (m, k) => v[k]) + '>';");
-const { aiTextNote, explainRequest, fieldLabel, formNote, formUrl, kindText, listedFields } =
+const { aiTextNote, explainRequest, fieldLabel, formNote, formUrl, inputLimit, kindText, listedFields } =
   await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
 
 test('a box whose help text and printed text do not match is marked as uncertain', () => {
@@ -160,4 +160,15 @@ test('printing: every page up to the limit, the values on screen, a sharp pictur
   assert.equal((html.match(/<img /g) || []).length, 2);
   assert.ok(!html.includes('<script>'), 'the form title is text, never markup');
   assert.match(html, /@page\{margin:0\}/);
+});
+
+test('a box of single cells takes a date with its dots; the input never cuts the year', () => {
+  // Anmeldung München, "Tag des Einzugs": 8 cells (comb, MaxLen 8), Tag | Monat | Jahr
+  assert.equal(inputLimit({ max_len: 8, comb: true }), 10);
+  assert.ok('01.02.2027'.length <= inputLimit({ max_len: 8, comb: true }));
+  assert.equal(inputLimit({ max_len: 10 }), 10);
+  assert.equal(inputLimit({ max_len: 5, comb: false }), 5);
+  assert.equal(inputLimit({}), 500);
+  const fill = fs.readFileSync(new URL('../src/components/FormFill.jsx', import.meta.url), 'utf8');
+  assert.match(fill, /maxLength=\{inputLimit\(f\)\}/);
 });

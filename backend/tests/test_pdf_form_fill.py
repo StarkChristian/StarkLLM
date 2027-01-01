@@ -574,3 +574,30 @@ def test_the_filled_copy_is_read_in_the_background_not_before_the_answer(env, mo
     assert r.status_code == 200, r.text
     assert inline == [], "not read inside the request"
     assert [(fn is documents._index_document_background, a[0]) for fn, a in started] == [(True, r.json()["document_id"])]
+
+
+def test_a_date_with_dots_in_a_box_of_single_cells_keeps_all_of_its_year(tmp_path):
+    """Anmeldung München: "Tag des Einzugs" is one box of 8 cells (comb, MaxLen 8) printed as Tag | Monat | Jahr.
+    "01.02.2027" has 10 characters; cut to 8 it became 01.02.20 and the year showed "20"."""
+    path = _file(tmp_path, form(fields=[
+        "/FT /Tx /T (einzug) /TU (Einzugsdatum: Reihenfolge: Tag - Monat - Jahr) /Ff 16777216 /MaxLen 8 "
+        "/Rect [118 673 249 687]",
+        "/FT /Tx /T (kurz) /TU (Datum: Tag - Monat - Jahr) /Ff 16777216 /MaxLen 6 /Rect [118 640 220 654]",
+        "/FT /Tx /T (Datum1) /TU (Datum der Ausstellung) /MaxLen 10 /Rect [240 35 300 57]",
+    ], lines=[]))
+    fields = {f["name"]: f for f in pdf_form.read(path)["fields"]}
+    assert (fields["einzug"]["comb"], fields["kurz"]["comb"], fields["Datum1"]["comb"]) == (True, True, False)
+    ids = {name: f["id"] for name, f in fields.items()}
+    data, skipped = pdf_form_write.fill(path, {ids["einzug"]: "01.02.2027", ids["kurz"]: "1.2.2027",
+                                               ids["Datum1"]: "01.02.2027"})
+    assert skipped == []
+    values = _values(_file(tmp_path, data, "copy.pdf"))
+    assert values["einzug"] == "01022027", "Tag 01, Monat 02, Jahr 2027: all four digits of the year"
+    assert values["kurz"] == "010227", "a form with 6 cells asks for a two-digit year"
+    assert values["Datum1"] == "01.02.2027", "a box without cells keeps the date as typed"
+    # never cut silently: what is not a date, or does not fit, is left out with the reason
+    _, skipped = pdf_form_write.fill(path, {ids["einzug"]: "01.02.2027 ab 8 Uhr", ids["kurz"]: "01.02.2027x"})
+    assert {s["reason"] for s in skipped} == {"too_long"} and len(skipped) == 2
+    assert pdf_form_write.for_box({**fields["Datum1"], "max_len": 8}, "01.02.2027") == "01.02.2027"
+    assert pdf_form_write.for_box(fields["einzug"], "1.2.2027") == "01022027", "8 characters, but not 8 digits"
+    assert pdf_form_write.for_box(fields["einzug"], "01022027") == "01022027"
