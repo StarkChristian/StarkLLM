@@ -5,17 +5,21 @@ the file is filled with zeros. Space that earlier versions freed still holds the
 the engine without Docker (serve_native.py) rewrites the database once, at the first start of this version: after the
 copy that is made before a version changes the database (db/upgrade_backup.py), never without it. Before the rewrite,
 the activity of a shared workspace forgets the names of documents that were deleted for good (older versions kept
-them there). The rewrite needs free disk space of twice the database; with less it waits for a later start."""
+them there). The rewrite needs free disk space of twice the database; with less it waits for a later start. A rewrite
+that fails is tried once more after WAIT_DAYS, then no more (TRIED_FILE): no start makes a copy for it again and again."""
+import json
 import os
 import shutil
 import sqlite3
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Callable
 
 DONE_FILE = "deleted-data-overwritten"   # next to the database: the one-time rewrite is done
 STEP = "STARKLLM-STEP overwrite-deleted"  # a line of the engine's output: the desktop app shows the step (native-start.js)
 ROOM = 2                                  # free disk space needed, as a multiple of the database's size
+TRIED_FILE = "deleted-data-overwrite-tried"   # next to the database: failed rewrites, {"failures": n, "last": time}
+MAX_TRIES, WAIT_DAYS = 2, 7               # a failed rewrite is tried once more, a week later
 
 
 def _say(text: str) -> None:
@@ -41,6 +45,41 @@ def is_done(db: str) -> bool:
     return os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(db)), DONE_FILE))
 
 
+def _tried_path(db: str) -> str:
+    return os.path.join(os.path.dirname(os.path.abspath(db)), TRIED_FILE)
+
+
+def failures(db: str):
+    """(failed rewrites so far, time of the last one) from TRIED_FILE; (0, None) when none failed."""
+    try:
+        with open(_tried_path(db), encoding="utf-8") as f:
+            data = json.load(f)
+        return int(data.get("failures", 0)), datetime.fromisoformat(data["last"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return 0, None
+
+
+def note_failure(db: str, now: datetime = None) -> int:
+    count = failures(db)[0] + 1
+    try:
+        with open(_tried_path(db), "w", encoding="utf-8") as f:
+            json.dump({"failures": count, "last": (now or datetime.now(timezone.utc)).isoformat()}, f)
+    except OSError as e:
+        _say(f"database: could not note the failed rewrite ({e})")
+    return count
+
+
+def due(db: str, now: datetime = None) -> bool:
+    """The rewrite is to be tried at this start: not done yet, and not after failures (once more WAIT_DAYS after the
+    first, then never)."""
+    if is_done(db):
+        return False
+    count, last = failures(db)
+    if count >= MAX_TRIES:
+        return False
+    return not count or last is None or (now or datetime.now(timezone.utc)) - last >= timedelta(days=WAIT_DAYS)
+
+
 def mark_done(db: str) -> None:
     try:
         with open(os.path.join(os.path.dirname(os.path.abspath(db)), DONE_FILE), "w", encoding="utf-8") as f:
@@ -57,12 +96,16 @@ def forget_deleted_names(con: sqlite3.Connection) -> int:
     return con.execute("UPDATE workspace_activity SET detail = NULL WHERE document_id IS NULL AND detail IS NOT NULL").rowcount
 
 
-def overwrite_once(db: str, backed_up: bool, free: Callable[[str], int] = None, say: Callable[[str], None] = _say) -> str:
+def overwrite_once(db: str, backed_up: bool, free: Callable[[str], int] = None, say: Callable[[str], None] = _say,
+                   now: datetime = None) -> str:
     """Rewrites the database once so that nothing deleted stays in its free space. Returns what happened: "done",
     "already" (an earlier start did it), "no-copy" (no copy of the database was made before: not now), "space" (not
-    enough free disk space: at a later start) or "failed" (at a later start)."""
+    enough free disk space: at a later start), "failed" (once more after WAIT_DAYS) or "later" (it failed before: not
+    yet, or no more)."""
     if is_done(db):
         return "already"
+    if not due(db, now):
+        return "later"
     if not os.path.isfile(db) or os.path.getsize(db) == 0:
         mark_done(db)          # a new database: every row in it was written with secure_delete
         return "done"
@@ -89,7 +132,9 @@ def overwrite_once(db: str, backed_up: bool, free: Callable[[str], int] = None, 
         finally:
             con.close()
     except sqlite3.Error as e:
-        say(f"database: overwriting deleted data of earlier versions failed ({e}); it is tried again at the next start")
+        count = note_failure(db, now)
+        again = f"it is tried once more in {WAIT_DAYS} days" if count < MAX_TRIES else "it is not tried again"
+        say(f"database: overwriting deleted data of earlier versions failed ({e}); {again}")
         return "failed"
     mark_done(db)
     say(f"database: deleted data of earlier versions overwritten in {time.monotonic() - started:.1f} s "

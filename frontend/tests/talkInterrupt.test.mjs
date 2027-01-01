@@ -1,6 +1,7 @@
 // Interrupting the answer by speaking (docs/design/live-voice.md, section 3.2): the loudness of the room with the voice
 // playing is learnt first; speech over it for 300 ms interrupts, a cough does not, a quiet frame inside a word is
-// forgiven; after an interruption by speaking the turn ends after a pause; nothing is recorded while listening for it.
+// forgiven; after an interruption by speaking the turn ends after a pause; no recorder runs while listening for it (only
+// its last seconds stay in memory, tests/talkPreRoll.test.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -78,7 +79,7 @@ test('on by default only where the echo is cancelled; the user\'s choice is kept
   assert.deepEqual(talkSettings(box), { tap: false, voice: true, speak: false });
 });
 
-test('while listening for an interruption only the loudness is measured, and the same microphone then records', () => {
+test('while listening for an interruption no recorder runs, and the same microphone then records', () => {
   const monitor = HOOK.slice(HOOK.indexOf('const startMonitor'), HOOK.indexOf('const closeMicrophone'));
   assert.doesNotMatch(monitor, /MediaRecorder/);
   assert.match(monitor, /echoCancellation: true/);
