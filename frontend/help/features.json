@@ -4,7 +4,7 @@
   "order": [
     "getting-started", "support", "dashboard", "chat", "talk", "good-answers", "chat-memory", "documents", "workspaces", "privacy", "inbox-deadlines", "scanning", "web-tasks",
     "phone", "knowledge-base", "models", "studio", "memory", "search", "settings", "appearance", "accessibility", "instructions",
-    "document-search", "letters-in", "account-protection", "backup", "connections", "about"
+    "document-search", "letters-in", "account-protection", "backup", "connections", "about", "whats-new"
   ],
   "features": [
     { "id": "first-start", "help": "getting-started#first-start" },
@@ -98,6 +98,7 @@
     { "id": "settings.phone", "help": "phone#phone" },
     { "id": "settings.mcp", "help": "connections#local-tools" },
     { "id": "settings.dev-api", "help": "connections#other-apps" },
-    { "id": "settings.about", "help": "about#about" }
+    { "id": "settings.about", "help": "about#about" },
+    { "id": "whats-new", "help": "whats-new#v2-10" }
   ]
 }
