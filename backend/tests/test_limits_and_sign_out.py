@@ -71,6 +71,10 @@ def test_with_a_session_every_route_has_its_limit(user):
     f = body_limit.limit_for
     assert f("/api/v1/chat/", h) == 32 * MB and f("/api/v1/meetings/sessions/abc/parts/1", h) == 32 * MB
     assert f("/api/v1/documents/7/upload", h) == 502 * MB and f("/api/v1/voice/transcribe", h) == 502 * MB
+    # the photos of one letter: what the phone link lets through (desktop/phonelink.js MAX_UPLOAD), more than the pages
+    # may hold together, so the route answers too_large with its page (2.10 review: 32 MB, a generic answer)
+    from app.services import page_pdf
+    assert f("/api/v1/documents/7/upload-pages", h) == 110 * MB > page_pdf.MAX_TOTAL_BYTES + page_pdf.MAX_PAGE_BYTES
     assert f("/api/v1/system/backup/restore", h) is None and f("/api/v1/system/restore", h) is None and f("/api/v1/system/backup/verify", h) is None
     assert f("/v1/chat/completions", "Bearer sk-x") == 4 * MB == f("/mcp", "") and f("/api/v1/mcp/config", h) == 32 * MB
     for p in ("/api/v1/documents/7/upload", "/api/v1/system/backup/restore", "/api/v1/system/restore/"):
