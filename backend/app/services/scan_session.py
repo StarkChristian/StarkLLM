@@ -109,15 +109,38 @@ def end(session_id: str, user_id: int) -> bool:
 # ---------------------------------------------------------------------------------------------------------------
 # pages
 # ---------------------------------------------------------------------------------------------------------------
-def _pictures(kind: str, data: bytes) -> List[Image.Image]:
-    """The page(s) of one answer of the scanner as upright pictures (L or RGB)."""
-    if kind == "application/pdf" or data[:5] == b"%PDF-":
-        import pypdfium2
-        pdf = pypdfium2.PdfDocument(data)
+def _pdf_pictures(data: bytes, limit: int) -> List[Image.Image]:
+    """The pages of a PDF the scanner sent, at 300 dpi, at most `limit`. Under the one PDFium lock of pdf_reader (PDFium
+    must not be used by two threads at once, and documents are read meanwhile) and within its page size: a larger page
+    is drawn smaller."""
+    import pypdfium2
+    from app.services import pdf_reader
+    with pdf_reader._LOCK:
         try:
-            return [pdf[i].render(scale=300 / 72).to_pil().convert("RGB") for i in range(min(len(pdf), MAX_PAGES))]
+            pdf = pypdfium2.PdfDocument(data)
+        except pypdfium2.PdfiumError as e:
+            raise ScannerError("bad_answer", f"page is no PDF: {e}") from None
+        try:
+            out = []
+            for i in range(min(len(pdf), max(0, limit))):
+                page = pdf[i]
+                try:
+                    width, height = page.get_size()
+                    scale = 300 / 72
+                    if width * height * scale * scale > pdf_reader.MAX_AREA:
+                        scale = 0.999 * (pdf_reader.MAX_AREA / max(1.0, width * height)) ** 0.5   # drawn pixels round up
+                    out.append(page.render(scale=scale).to_pil().convert("RGB"))
+                finally:
+                    page.close()
+            return out
         finally:
             pdf.close()
+
+
+def _pictures(kind: str, data: bytes, limit: int = MAX_PAGES) -> List[Image.Image]:
+    """The page(s) of one answer of the scanner as upright pictures (L or RGB)."""
+    if kind == "application/pdf" or data[:5] == b"%PDF-":
+        return _pdf_pictures(data, limit)
     try:
         img = Image.open(io.BytesIO(data))
         img.load()
@@ -150,7 +173,7 @@ def add_pages(s: Session, answers: List, duplex: bool = False) -> int:
     """The scanner's answers as pages of the session; returns how many were added."""
     added = 0
     for kind, data in answers:
-        for img in _pictures(kind, data):
+        for img in _pictures(kind, data, MAX_PAGES - len(s.pages)):
             if len(s.pages) >= MAX_PAGES:
                 return added
             if duplex and blank(img):
