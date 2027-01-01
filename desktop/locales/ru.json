@@ -445,6 +445,7 @@
   "Waiting for Touch ID...": "Ожидание Touch ID...",
   "Waiting for Windows Hello...": "Ожидание Windows Hello...",
   "Windows Hello is not set up on this computer. Set it up in Windows Settings > Accounts > Sign-in options.": "Windows Hello не настроен на этом компьютере. Настройте его в Параметрах Windows > Учетные записи > Варианты входа.",
+  "You can also open StarkLLM by locking the computer (Windows key + L) and signing in to Windows again.": "Можно также открыть StarkLLM, заблокировав компьютер (клавиша Windows + L) и снова войдя в Windows.",
   "Your chats and documents stay hidden until you unlock.": "Ваши чаты и документы скрыты, пока вы не разблокируете StarkLLM.",
   "unlock StarkLLM": "разблокировать StarkLLM",
   "The StarkLLM engine stopped and could not be started again. Its log is in {log}.": "Движок StarkLLM остановился, и его не удалось запустить снова. Его журнал находится в {log}.",
