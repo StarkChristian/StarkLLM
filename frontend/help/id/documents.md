@@ -71,10 +71,10 @@ Chat dan dokumen yang Anda hapus masuk ke sampah lebih dulu. Anda dapat menghapu
 Tombol **Sampah** di bagian bawah bilah sisi menunjukkan apa yang ada di sana dan sejak kapan. Apa yang ada di sampah masih ada di komputer ini, tetapi StarkLLM tidak memakainya: tidak dalam daftar, pencarian, atau jawaban, tidak untuk tenggat, dan tidak di ponsel Anda.
 
 - **Pulihkan** mengembalikan chat atau dokumen beserta semua yang Anda putuskan tentangnya.
-- **Hapus permanen** dan **Kosongkan sampah** menghapusnya dari komputer ini. StarkLLM bertanya lebih dulu; ini tidak dapat diurungkan. Cadangan yang Anda buat sebelumnya mungkin masih memuatnya.
+- **Hapus permanen** dan **Kosongkan sampah** menghapusnya dari komputer ini, dan apa yang disimpan StarkLLM darinya ditimpa. StarkLLM bertanya lebih dulu; ini tidak dapat diurungkan. Cadangan yang Anda buat sebelumnya mungkin masih memuatnya.
 - Tidak ada yang dihapus dari sampah dengan sendirinya: hanya Anda yang mengosongkannya.
 
-Jika Anda menyimpan fakta dari sebuah chat ke memori jangka panjang, StarkLLM bertanya sebelum menghapus chat itu secara permanen: **Simpan di memori** atau **Lupakan juga**. Setiap akun hanya melihat sampahnya sendiri. Chat yang Anda hapus di ponsel masuk ke sampah di komputer.
+Jika Anda menyimpan fakta dari sebuah chat ke memori jangka panjang, StarkLLM bertanya sebelum menghapus chat itu secara permanen: **Simpan di memori** atau **Lupakan juga**. Setiap akun hanya melihat sampahnya sendiri. Chat yang Anda hapus di ponsel masuk ke sampah di komputer. Di ruang kerja bersama, daftar aktivitas menampilkan “dokumen yang dihapus” sebagai ganti nama dokumen yang dihapus permanen. Mulai pertama setelah pembaruan bisa memakan beberapa menit: StarkLLM menulis ulang datanya sekali, setelah membuat salinannya, dan layar mulai memberi tahu hal ini.
 
 ## Rekam rapat {#meeting}
 

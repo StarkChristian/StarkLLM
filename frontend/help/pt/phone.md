@@ -20,8 +20,10 @@ Mostre o código QR somente para o seu próprio celular: quem o ler pode usar o 
 
 - Segure o celular parado, com o código inteiro na imagem, nem perto nem longe demais.
 - Uma tela muito clara pode apagar o código. Diminua um pouco o brilho da tela do computador.
+- O código no computador é grande e tem uma borda branca. Deixe a borda livre: não a cubra e não deixe a janela tão estreita que o código fique pequeno.
 - Depois de uns dez segundos sem resultado, o app também sugere isso. Você também pode fechar a câmera e tocar em **Colar link**. No computador, **Copiar link** embaixo do código dá o mesmo link que o código. Ele funciona uma vez só, como o código, então use-o só para o seu próprio celular.
 - Se o computador não aceitou o celular, o app avisa. Toque em **Ler de novo** para abrir a câmera outra vez. Se o código expirou, mostre um novo no computador.
+- A câmera só abre quando você toca no botão para ler o código, não sozinha.
 
 ### O que um celular pode fazer
 
