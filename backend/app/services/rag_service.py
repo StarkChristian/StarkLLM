@@ -343,7 +343,7 @@ class RAGService :
         try :
         # ---------------------------------------------------------------- PDF
             if file_ext ==".pdf":
-                logger.info (f"RAG: Starting PDF processing for {file_path }")
+                logger.info (f"RAG: Starting PDF processing for a {file_ext } file")
                 doc =pdf_reader .open (read_path )
                 logger.info (f"RAG: PDF opened — {len (doc )} page(s)")
                 pdf_chunks_created =0
@@ -535,7 +535,7 @@ class RAGService :
                                 })
                                 ids.append(f"{prefix}_{basename}_c{chunk_counter}")
                 except Exception as docx_err:
-                    logger.error(f"RAG: DOCX processing failed for {file_path}: {docx_err}")
+                    logger.error(f"RAG: DOCX processing failed for a {file_ext} file: {docx_err}")
                     raise
 
             # ---------------------------------------------------------------- CSV / JSON / XML / LOG (plain-text data)
@@ -645,7 +645,7 @@ class RAGService :
                     wb.close()
 
         except Exception as e :
-            logger.error (f"RAG: Error processing document {file_path }: {e }")
+            logger.error (f"RAG: Error processing a {file_ext } file: {e }")
             raise 
 
         if chunks and readable_text .unreadable ("\n".join (chunks )):
@@ -731,7 +731,7 @@ class RAGService :
     def _embed_and_store (self ,collection ,chunks ,metadatas ,ids ,label :str ,rebuild :bool =False ):
         """Embed a list of chunks and put them in place of what the collection has of this document."""
         if not chunks :
-            logger.info (f"RAG: No chunks to store for {label }")
+            logger.info (f"RAG: No chunks to store for a {os .path .splitext (label )[1 ].lower ()} file")
             return
         # a scan's "0ktober" is embedded as "Oktober"; the passage keeps its text (ocr_words.py)
         embeddings =llm_service .generate_embeddings_batch (self .embedding_model ,[ocr_words .readable (c )for c in chunks ])
@@ -950,7 +950,8 @@ class RAGService :
         """
         with embed_job .reading ():# the embedding model stays loaded between the pages, and goes at the end
             collection =self .get_or_create_collection (workspace_id ,user_id )
-            logger.info (f"RAG: Indexing '{file_path }' → collection '{collection .name }'")
+            kind =os .path .splitext (file_path )[1 ].lower ()
+            logger.info (f"RAG: Indexing a {kind } file → collection '{collection .name }'")
             chunks ,metadatas ,ids =self ._process_file_to_chunks (file_path )
             if on_read :
                 on_read ()
@@ -964,7 +965,8 @@ class RAGService :
         """Index a file into the user's personal Knowledge Base collection."""
         with embed_job .reading ():
             collection =self .get_or_create_kb_collection (user_id )
-            logger.info (f"RAG: Indexing '{file_path }' → KB collection '{collection .name }'")
+            kind =os .path .splitext (file_path )[1 ].lower ()
+            logger.info (f"RAG: Indexing a {kind } file → KB collection '{collection .name }'")
             chunks ,metadatas ,ids =self ._process_file_to_chunks (file_path )
             self ._embed_and_store (collection ,chunks ,metadatas ,ids ,file_path )
 

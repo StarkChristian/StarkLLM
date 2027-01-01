@@ -1,0 +1,30 @@
+Faça perguntas sobre os seus documentos a partir do telemóvel. O telemóvel pergunta, o computador responde: os documentos, o índice de pesquisa e o modelo de IA ficam no seu computador (Windows ou Mac).
+
+Esta aplicação é a companheira para telemóvel do StarkLLM, o assistente de documentos gratuito para Windows e Mac. Precisa do StarkLLM no seu computador, 2.4.0 ou mais recente no Windows ou 2.9.0 ou mais recente num Mac: www.starkllm.com
+
+COMO FUNCIONA
+• Ative no computador: no StarkLLM do seu computador, abra Configurações > Celular e ative a ligação ao telemóvel. Vem desativada.
+• Emparelhe com um código QR: escolha «Mostrar código QR» no computador e leia-o uma vez com a aplicação. Pode emparelhar vários computadores, por exemplo o de casa e o do escritório.
+• Em casa e fora de casa: em casa, o telemóvel chega ao computador pela sua rede de casa. Fora de casa, apenas se o ativar para este telemóvel no computador (StarkLLM 2.6.0 ou mais recente), chega ao computador diretamente ou através do relay do StarkLLM, com encriptação de ponta a ponta: o relay não consegue ler as suas perguntas nem os seus documentos. A ligação é encriptada com o certificado do próprio computador; o telemóvel recebe-o uma vez, a partir do código de emparelhamento mostrado no seu computador.
+
+O QUE A APLICAÇÃO FAZ
+• Pergunte sobre os seus documentos: as perguntas vão para o StarkLLM no seu computador; a resposta chega aos poucos, com os documentos usados.
+• Envie cartas e ficheiros: fotografe uma carta, escolha fotografias ou ficheiros (PDF, EPUB, Word, PowerPoint, texto, imagens) ou use «Partilhar» noutras aplicações. O computador lê-os, também o texto das fotografias; as fotografias são apagadas do telemóvel depois do envio.
+• Ditado: mantenha premido o botão do microfone. É o modelo de voz do seu computador que transforma a fala em texto, não um serviço online.
+• Prazos: em atraso, hoje, esta semana e mais tarde, como no computador. Os lembretes opcionais consultam o computador enquanto o telemóvel está em casa, e um widget no ecrã principal mostra os três próximos.
+• Três níveis por telemóvel: no computador escolhe o que cada telemóvel pode fazer: só perguntar; também enviar documentos; também iniciar já uma cópia de segurança e pôr o StarkLLM totalmente offline, cada uma confirmada com a sua impressão digital no telemóvel.
+• Bloqueio da aplicação, temas, idiomas: bloqueio da aplicação com a impressão digital, 25 temas e os catorze idiomas do StarkLLM: inglês, alemão, espanhol, francês, italiano, turco, português, russo, hindi, indonésio, árabe, persa, japonês e chinês.
+
+OS SEUS DOCUMENTOS FICAM NO SEU COMPUTADOR
+• Os documentos, o índice de pesquisa e o modelo de IA ficam no computador. O telemóvel também guarda, encriptados, os seus espaços de trabalho, prazos e perguntas em espera, bem como os computadores emparelhados e as suas definições.
+• Sem conta, sem armazenamento na nuvem, sem serviço de notificações push, sem análise de utilização.
+• Uma pergunta feita no telemóvel nunca vai para a internet: sem pesquisa na web e sem modelos na nuvem.
+
+REQUISITOS
+• Telemóvel: Android 10 ou mais recente
+• Computador: StarkLLM 2.4.0 ou mais recente no Windows 10 ou 11
+• Ou um Mac: StarkLLM 2.9.0 ou mais recente num Mac com chip Apple (macOS 15 ou mais recente)
+• Rede: telemóvel e computador na mesma rede de casa; fora de casa com StarkLLM 2.6.0 ou mais recente, ativado para cada telemóvel
+Ainda não nesta primeira versão: iniciar sessão a partir do telemóvel quando o StarkLLM do computador tem várias contas.
+
+Gratuita e de código aberto. Sem conta, sem anúncios, sem compras na aplicação.

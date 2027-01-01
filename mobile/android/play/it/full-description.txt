@@ -13,7 +13,7 @@ COSA FA L’APP
 • Dettatura: Tieni premuto il pulsante del microfono. Il modello vocale del tuo computer lo trasforma in testo, non un servizio online.
 • Scadenze: Scadute, oggi, questa settimana e più avanti, come sul computer. I promemoria facoltativi interrogano il computer mentre il telefono è a casa, e un widget sulla schermata Home mostra le prossime tre.
 • Tre livelli per telefono: Sul computer scegli cosa può fare ogni telefono: solo chiedere; anche inviare documenti; anche avviare subito un backup e mettere StarkLLM completamente offline, ogni volta confermato con la tua impronta sul telefono.
-• Blocco, temi, lingue: Blocco dell’app con l’impronta, 25 temi e le dodici lingue di StarkLLM: inglese, tedesco, spagnolo, francese, italiano, turco, portoghese, russo, arabo, persiano, giapponese e cinese.
+• Blocco, temi, lingue: Blocco dell’app con l’impronta, 25 temi e le quattordici lingue di StarkLLM: inglese, tedesco, spagnolo, francese, italiano, turco, portoghese, russo, hindi, indonesiano, arabo, persiano, giapponese e cinese.
 
 I TUOI DOCUMENTI RESTANO SUL TUO COMPUTER
 • I documenti, l’indice di ricerca e il modello di IA restano sul computer. Il telefono conserva anche le aree di lavoro, le scadenze e le domande in attesa, tutto cifrato, oltre ai computer associati e le sue impostazioni.

@@ -13,7 +13,7 @@ WHAT THE APP DOES
 • Dictation: Hold the microphone button. The speech model on your computer turns it into text, not an online service.
 • Deadlines: Overdue, today, this week and later, as on the computer. Optional reminders check the computer while the phone is at home, and a home-screen widget shows the next three.
 • Three levels per phone: On the computer you choose what each phone may do: ask only; also send documents; also start a backup now and switch StarkLLM fully offline, each confirmed with your fingerprint on the phone.
-• App lock, themes, languages: App lock with your fingerprint, 25 themes, and the twelve languages of StarkLLM: English, German, Spanish, French, Italian, Turkish, Portuguese, Russian, Arabic, Persian, Japanese and Chinese.
+• App lock, themes, languages: App lock with your fingerprint, 25 themes, and the fourteen languages of StarkLLM: English, German, Spanish, French, Italian, Turkish, Portuguese, Russian, Hindi, Indonesian, Arabic, Persian, Japanese and Chinese.
 
 YOUR DOCUMENTS STAY ON YOUR COMPUTER
 • Documents, the search index and the AI model stay on the computer. The phone also keeps your workspaces, deadlines and waiting questions, encrypted, as well as the paired computers and its settings.

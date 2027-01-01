@@ -36,3 +36,5 @@ Di atas daftar Anda dapat menampilkan **Semua** koneksi, hanya yang **Meninggalk
 Daftar ini menampilkan host dan ukurannya, tidak pernah alamat halaman, kata pencarian atau nama file. Daftar ini hanya disimpan di komputer ini. StarkLLM tidak mengirim data penggunaan (telemetri) dalam mode apa pun.
 
 Program yang tidak dikendalikan StarkLLM, seperti Ollama itu sendiri, Docker atau browser Anda sendiri, tidak ada dalam daftar ini.
+
+Log mesin StarkLLM menyebut dokumen hanya dengan nomor, bukan dengan nama atau foldernya. Log mesin tanpa Docker hanya menyimpan tiga kali terakhir mesin itu dimulai.

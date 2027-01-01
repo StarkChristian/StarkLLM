@@ -71,10 +71,10 @@ Le chat e i documenti che elimina vanno prima nel cestino. Può eliminare un doc
 Il pulsante **Cestino**, in basso nella barra laterale, mostra che cosa c'è e da quando. Ciò che è nel cestino si trova ancora su questo computer, ma StarkLLM non lo usa: né in elenchi, ricerca o risposte, né per le scadenze, né sul telefono.
 
 - **Ripristina** riporta una chat o un documento con tutto ciò che ha deciso al riguardo.
-- **Elimina per sempre** e **Svuota il cestino** lo tolgono da questo computer. StarkLLM chiede prima; non si può annullare. I backup fatti prima potrebbero contenerlo ancora.
+- **Elimina per sempre** e **Svuota il cestino** lo tolgono da questo computer, e ciò che StarkLLM ne aveva salvato viene sovrascritto. StarkLLM chiede prima; non si può annullare. I backup fatti prima potrebbero contenerlo ancora.
 - Nulla viene eliminato da solo dal cestino: solo Lei lo svuota.
 
-Se da una chat ha salvato informazioni nella memoria a lungo termine, StarkLLM chiede prima di eliminarla per sempre: **Tenerle nella memoria** o **Dimenticare anche queste**. Ogni account vede solo il proprio cestino. Una chat eliminata sul telefono va nel cestino del computer.
+Se da una chat ha salvato informazioni nella memoria a lungo termine, StarkLLM chiede prima di eliminarla per sempre: **Tenerle nella memoria** o **Dimenticare anche queste**. Ogni account vede solo il proprio cestino. Una chat eliminata sul telefono va nel cestino del computer. In un'area di lavoro condivisa, l'elenco delle attività mostra «un documento eliminato» al posto del nome di un documento eliminato per sempre. Il primo avvio dopo un aggiornamento può richiedere alcuni minuti: StarkLLM riscrive i suoi dati una volta, dopo averne fatto una copia, e la schermata di avvio lo indica.
 
 ## Registrare una riunione {#meeting}
 

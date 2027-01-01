@@ -71,10 +71,10 @@ Sildiğiniz sohbetler ve belgeler önce çöp kutusuna gider. Bir belgeyi **Belg
 Kenar çubuğunun altındaki **Çöp kutusu** düğmesi, orada ne olduğunu ve ne zamandan beri olduğunu gösterir. Çöp kutusundakiler hâlâ bu bilgisayardadır, ama StarkLLM onları kullanmaz: listelerde, aramada, yanıtlarda, son tarihlerde ve telefonunuzda yer almazlar.
 
 - **Geri yükle**, sohbeti veya belgeyi onunla ilgili tüm kararlarınızla birlikte geri getirir.
-- **Kalıcı olarak sil** ve **Çöp kutusunu boşalt** onu bu bilgisayardan kaldırır. StarkLLM önce sorar; bu geri alınamaz. Daha önce aldığınız yedeklerde hâlâ bulunabilir.
+- **Kalıcı olarak sil** ve **Çöp kutusunu boşalt** onu bu bilgisayardan kaldırır ve StarkLLM'in ondan sakladıklarının üzerine yazılır. StarkLLM önce sorar; bu geri alınamaz. Daha önce aldığınız yedeklerde hâlâ bulunabilir.
 - Çöp kutusundan hiçbir şey kendiliğinden silinmez: onu yalnızca siz boşaltırsınız.
 
-Bir sohbetten uzun süreli belleğe bilgi kaydettiyseniz StarkLLM sohbeti kalıcı olarak silmeden önce sorar: **Bellekte kalsınlar** veya **Onlar da unutulsun**. Her hesap yalnızca kendi çöp kutusunu görür. Telefonda sildiğiniz sohbet bilgisayardaki çöp kutusuna gider.
+Bir sohbetten uzun süreli belleğe bilgi kaydettiyseniz StarkLLM sohbeti kalıcı olarak silmeden önce sorar: **Bellekte kalsınlar** veya **Onlar da unutulsun**. Her hesap yalnızca kendi çöp kutusunu görür. Telefonda sildiğiniz sohbet bilgisayardaki çöp kutusuna gider. Ortak bir çalışma alanında etkinlik listesi, kalıcı olarak silinmiş bir belgenin adı yerine “silinmiş bir belge” gösterir. Bir güncellemeden sonraki ilk açılış birkaç dakika sürebilir: StarkLLM verilerinin bir kopyasını aldıktan sonra onları bir kez yeniden yazar ve açılış ekranı bunu belirtir.
 
 ## Toplantı kaydedin {#meeting}
 

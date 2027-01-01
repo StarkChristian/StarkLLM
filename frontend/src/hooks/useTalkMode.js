@@ -8,6 +8,8 @@ import { CHECK_MS, LONGEST_SECONDS, MIC_START_MS, SHORTEST_MS, answerAfter, earl
 import { cancelAllEcho, createDetector, createSilence, echoCancels, interruptsVoice, rmsOf, speakingInterrupts } from '../utils/voiceLevel';
 import { PLACE_WAIT_MS, answerMadeOnline, freshNotice, noticeDue, noticeKind, noticeSaid, talked, toolsOn, wentAway } from '../utils/aiNotice';
 import { createEchoDetector, createReference, wavEnvelope } from '../utils/voiceEcho';
+import { createPreRoll, decodeRecording, withPreRoll } from '../utils/preRoll';
+import workletUrl from '../audio/pcm-worklet.js?url&no-inline';
 import { mcpBridge } from '../utils/mcpBridge';
 import { currentCloudHost, currentProvider } from '../utils/cloud';
 import { setAnswerReader } from '../utils/announce';
@@ -18,7 +20,8 @@ import useSpeechModelOffer from './useSpeechModelOffer';
 // PC (/voice/transcribe, the dictation of the message box) and sent as a message; the answer is read aloud while it is
 // written, by StarkLLM's voice for its language, else the computer's voice, else it stays text. Pressing again while
 // the answer is spoken stops it and listens; with "Interrupt by speaking" talking over the voice does the same, and the
-// turn then ends after a pause. Nothing of the recording is kept: the engine drops it after /voice/done.
+// turn then ends after a pause; the last seconds before that are kept in memory meanwhile, so the first words of the
+// turn are sent too (utils/preRoll.js). Nothing of the recording is kept: the engine drops it after /voice/done.
 // A session starts with the spoken "Hello, this is StarkLLM. I am an AI voice, not a person. ..." and the written
 // "You are talking to a computer program (AI). ..." (utils/aiNotice.js); after a long pause or a time in the background
 // "This is still StarkLLM, a computer program." is said and written, and also after half an hour of unbroken talk.
@@ -51,6 +54,8 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
   const stream = useRef(null);
   const recorder = useRef(null);
   const chunks = useRef([]);
+  const lead = useRef(null);         // the pre-roll taken when speech over the voice was heard: the turn's first words
+  const dropped = useRef(0);         // counts discarded turns: a recording still being joined to its pre-roll is not sent
   const pressedAt = useRef(0);
   const opening = useRef(0);         // counts the openings of the microphone: one from before a newer one is over
   const limit = useRef(null);
@@ -114,6 +119,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     setMicOn(false);
     if (!m) return;
     clearInterval(m.timer);
+    m.preRoll.clear();      // the voice ended, Talk stopped or the turn is over: the kept seconds are gone
     m.context.close().catch(() => {});
     if (!m.handedOver) m.stream.getTracks().forEach((track) => track.stop());
   };
@@ -137,11 +143,13 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     }
     let context;
     let analyser;
+    let source;
     try {
       context = new AudioContext();
       analyser = context.createAnalyser();
       analyser.fftSize = 1024;
-      context.createMediaStreamSource(media).connect(analyser);
+      source = context.createMediaStreamSource(media);
+      source.connect(analyser);
     } catch {          // no way to listen: the microphone is closed again at once
       media.getTracks().forEach((track) => track.stop());
       if (context) context.close().catch(() => {});
@@ -149,7 +157,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     }
     const samples = new Float32Array(analyser.fftSize);
     const m = { stream: media, context, start: performance.now(), detector: createDetector(), echo: createEchoDetector(),
-      silence: null, handedOver: false };
+      silence: null, handedOver: false, preRoll: createPreRoll() };
     m.timer = setInterval(() => {
       analyser.getFloatTimeDomainData(samples);
       const level = rmsOf(samples);
@@ -162,8 +170,19 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
         act(go('voice'));
       }
     }, 20);
+    keepPreRoll(m, source);
     monitor.current = m;
     setMicOn(true);
+  };
+  // the last seconds of the microphone while the voice plays, as 16 kHz PCM16 in memory only (utils/preRoll.js)
+  const keepPreRoll = async (m, source) => {
+    try {
+      await m.context.audioWorklet.addModule(workletUrl);
+      if (monitor.current !== m) return;
+      const node = new AudioWorkletNode(m.context, 'starkllm-pcm16', { numberOfInputs: 1, numberOfOutputs: 0 });
+      node.port.onmessage = (frame) => { if (monitor.current === m && !m.handedOver) m.preRoll.push(frame.data); };
+      source.connect(node);
+    } catch { /* no pre-roll: the turn's recording starts when speech over the voice is heard, as before */ }
   };
   const closeMicrophone = () => {
     stopMonitor();
@@ -185,6 +204,9 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     const r = recorder.current;
     recorder.current = null;
     if (r && r.state !== 'inactive') { r.onstop = null; try { r.stop(); } catch { /* stopped */ } }
+    dropped.current += 1;
+    lead.current?.fill(0);
+    lead.current = null;
     closeMicrophone();
     liveText.clear();
   };
@@ -498,7 +520,11 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
         closeMicrophone();
         const blob = new Blob(chunks.current, { type: r.mimeType || 'audio/webm' });
         chunks.current = [];
-        writeDown(blob);
+        const first = lead.current;      // the words before speech over the voice was heard, if this turn has them
+        lead.current = null;
+        if (!first) { writeDown(blob); return; }
+        const turn = dropped.current;
+        withPreRoll(first, blob, decodeRecording).then((sound) => { if (dropped.current === turn) writeDown(sound); });
       };
       recorder.current = r;
       r.start();
@@ -536,7 +562,7 @@ export default function useTalkMode({ token, workspaceId, chatId, messages, isGe
     else if (action === 'interrupt-voice') {
       interrupt();
       const m = monitor.current;
-      if (m) { m.handedOver = true; openMicrophone(m.stream); }
+      if (m) { m.handedOver = true; lead.current = m.preRoll.take(); openMicrophone(m.stream); }
     } else if (action === 'stop') stopRecording();
     else if (action === 'discard') discard();
   };
