@@ -465,5 +465,6 @@
   "Then the models it needs, from {host}": "Ardından ihtiyaç duyduğu modeller, {host} adresinden",
   "Download about {download}; about {disk} on this computer": "İndirme yaklaşık {download}; bu bilgisayarda yaklaşık {disk}",
   "No text was found in this document. Its pages may be scans or pictures: add the file to StarkLLM directly, which can read them.": "Bu belgede metin bulunamadı. Sayfaları tarama veya resim olabilir: Dosyayı doğrudan StarkLLM'e ekleyin, StarkLLM bunları okuyabilir.",
-  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "Bu adres ev ağınızda değil, internette. Program oraya yalnızca https ile bağlanır."
+  "This address is on the internet, not in your home network. The program connects to it there, only with https.": "Bu adres ev ağınızda değil, internette. Program oraya yalnızca https ile bağlanır.",
+  "Removing traces of deleted documents and chats. This happens once after the update and can take a few minutes...": "Silinen belge ve sohbetlerin izleri kaldırılıyor. Bu, güncellemeden sonra yalnızca bir kez yapılır ve birkaç dakika sürebilir..."
 }

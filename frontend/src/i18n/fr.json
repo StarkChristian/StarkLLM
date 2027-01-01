@@ -3557,5 +3557,6 @@
   "Speech pack download": "Téléchargement du pack vocal",
   "Speech packs": "Packs vocaux",
   "A speech pack writes down what you say in its languages, often better than the speech model, and works without the internet. StarkLLM fetches one only when you click, and you can remove it again here.": "Un pack vocal écrit ce que vous dites dans ses langues, souvent mieux que le modèle vocal, et fonctionne sans Internet. StarkLLM n'en télécharge un que lorsque vous cliquez, et vous pouvez le supprimer ici.",
-  "StarkLLM is offline, so the speech pack cannot be fetched now.": "StarkLLM est hors ligne, le pack vocal ne peut donc pas être téléchargé maintenant."
+  "StarkLLM is offline, so the speech pack cannot be fetched now.": "StarkLLM est hors ligne, le pack vocal ne peut donc pas être téléchargé maintenant.",
+  "a deleted document": "un document supprimé"
 }

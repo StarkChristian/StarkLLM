@@ -71,10 +71,10 @@ Chats e documentos que você exclui vão primeiro para a Lixeira. Você pode exc
 O botão **Lixeira** na parte de baixo da barra lateral mostra o que está lá e desde quando. O que está na Lixeira continua neste computador, mas o StarkLLM não o usa: nem em listas, pesquisas ou respostas, nem para prazos, nem no seu celular.
 
 - **Restaurar** traz de volta um chat ou documento com tudo o que você decidiu sobre ele.
-- **Excluir definitivamente** e **Esvaziar a Lixeira** removem o item deste computador. O StarkLLM pergunta antes; isso não pode ser desfeito. Backups feitos antes ainda podem contê-lo.
+- **Excluir definitivamente** e **Esvaziar a Lixeira** removem o item deste computador, e o que o StarkLLM guardou dele é sobrescrito. O StarkLLM pergunta antes; isso não pode ser desfeito. Backups feitos antes ainda podem contê-lo.
 - Nada é excluído da Lixeira automaticamente: só você a esvazia.
 
-Se você salvou fatos de um chat na memória de longo prazo, o StarkLLM pergunta antes de excluir o chat definitivamente: **Manter na memória** ou **Esquecer também**. Cada conta vê apenas a própria Lixeira. Um chat que você exclui no celular vai para a Lixeira do computador.
+Se você salvou fatos de um chat na memória de longo prazo, o StarkLLM pergunta antes de excluir o chat definitivamente: **Manter na memória** ou **Esquecer também**. Cada conta vê apenas a própria Lixeira. Um chat que você exclui no celular vai para a Lixeira do computador. Em um espaço de trabalho compartilhado, a lista de atividades mostra “um documento excluído” no lugar do nome de um documento excluído definitivamente. A primeira inicialização depois de uma atualização pode levar alguns minutos: o StarkLLM reescreve seus dados uma vez, depois de fazer uma cópia deles, e a tela inicial avisa.
 
 ## Gravar uma reunião {#meeting}
 

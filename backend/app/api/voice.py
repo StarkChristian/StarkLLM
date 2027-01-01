@@ -29,7 +29,7 @@ def remove_file(path: str):
         if os.path.exists(path):
             os.unlink(path)
     except Exception as e:
-        logger.error(f"Failed to delete temp file {path}: {e}")
+        logger.error(f"Failed to delete a temporary file: {e}")
 
 @router.get("/voices")
 def voices():

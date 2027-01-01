@@ -81,9 +81,10 @@ class ReachTest {
     }
 
     @Test
-    fun theQuietChecksGrowRarerAndBeginAgainAfterAChange() {
+    fun theQuietChecksStayOftenEnoughToNoticeAComputerLeaving() {
         val pauses = generateSequence(RECHECK_FIRST_MS) { nextPause(it, changed = false) }.take(6).map { it / 1000 }.toList()
-        assertEquals(listOf(30L, 60L, 120L, 240L, 300L, 300L), pauses)
+        // within about 15 s, also after a long quiet time (2.10 phone test: the open app noticed only after minutes)
+        assertEquals(listOf(10L, 15L, 15L, 15L, 15L, 15L), pauses)
         assertEquals(RECHECK_FIRST_MS, nextPause(RECHECK_MAX_MS, changed = true))
     }
 

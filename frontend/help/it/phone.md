@@ -16,6 +16,15 @@ Con l'app StarkLLM per Android può fare domande sui Suoi documenti e inviare fo
 
 Mostri il codice QR solo al Suo telefono: chiunque lo scansioni può usare StarkLLM dalla Sua rete di casa. Si possono associare fino a dieci telefoni.
 
+### Se il telefono non legge il codice {#qr-tips}
+
+- Tenga fermo il telefono, con tutto il codice nell'immagine, né troppo vicino né troppo lontano.
+- Uno schermo molto luminoso può sbiadire il codice. Abbassi un po' la luminosità dello schermo del computer.
+- Il codice sul computer è grande e ha un bordo bianco. Lasci libero il bordo: non lo copra e non renda la finestra così stretta che il codice diventi piccolo.
+- Dopo circa dieci secondi senza risultato, anche l'app lo suggerisce. Può anche chiudere la fotocamera e toccare **Incolla il link**. Sul computer, **Copia link** sotto il codice dà lo stesso link del codice. Funziona una sola volta, come il codice, quindi lo usi solo per il Suo telefono.
+- Se il computer non ha accettato il telefono, l'app lo dice. Tocchi **Scansiona di nuovo** per riaprire la fotocamera. Se il codice è scaduto, ne mostri uno nuovo sul computer.
+- La fotocamera si apre solo quando tocca il pulsante per scansionare, non da sola.
+
 ### Che cosa può fare un telefono
 
 Ogni telefono associato è elencato in **Telefoni associati**. In **Questo telefono può:** scelga:

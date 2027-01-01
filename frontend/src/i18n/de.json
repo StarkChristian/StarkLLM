@@ -3557,5 +3557,6 @@
   "Speech pack download": "Download des Sprachpakets",
   "Speech packs": "Sprachpakete",
   "A speech pack writes down what you say in its languages, often better than the speech model, and works without the internet. StarkLLM fetches one only when you click, and you can remove it again here.": "Ein Sprachpaket schreibt auf, was Sie in seinen Sprachen sagen, oft besser als die Spracherkennung, und arbeitet ohne Internet. StarkLLM lädt eines nur, wenn Sie klicken, und Sie können es hier wieder entfernen.",
-  "StarkLLM is offline, so the speech pack cannot be fetched now.": "StarkLLM ist offline, daher kann das Sprachpaket jetzt nicht geladen werden."
+  "StarkLLM is offline, so the speech pack cannot be fetched now.": "StarkLLM ist offline, daher kann das Sprachpaket jetzt nicht geladen werden.",
+  "a deleted document": "ein gelöschtes Dokument"
 }

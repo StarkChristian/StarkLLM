@@ -16,6 +16,15 @@ Dengan aplikasi StarkLLM untuk Android, Anda dapat bertanya tentang dokumen Anda
 
 Tampilkan kode QR hanya kepada ponsel Anda sendiri: siapa pun yang memindainya dapat menggunakan StarkLLM dari jaringan rumah Anda. Hingga sepuluh ponsel dapat disandingkan.
 
+### Jika ponsel tidak membaca kodenya {#qr-tips}
+
+- Pegang ponsel dengan stabil, dengan seluruh kode di dalam gambar, tidak terlalu dekat dan tidak terlalu jauh.
+- Layar yang sangat terang bisa membuat kode tidak terbaca. Buat layar komputer sedikit lebih gelap.
+- Kode di komputer berukuran besar dan memiliki tepi putih. Biarkan tepinya kosong: jangan menutupinya, dan jangan membuat jendela begitu sempit sehingga kodenya menjadi kecil.
+- Setelah sekitar sepuluh detik tanpa hasil, aplikasi juga menyarankan ini. Anda juga dapat menutup kamera dan menekan **Tempel tautan**. Di komputer, **Salin tautan** di bawah kode memberikan tautan yang sama dengan kodenya. Tautan ini hanya berlaku sekali, seperti kodenya, jadi gunakan hanya untuk ponsel Anda sendiri.
+- Jika komputer tidak menerima ponsel, aplikasi memberi tahu Anda. Tekan **Pindai lagi** untuk membuka kamera sekali lagi. Jika kodenya sudah kedaluwarsa, tampilkan kode baru di komputer.
+- Kamera hanya terbuka saat Anda menekan tombol untuk memindai, tidak dengan sendirinya.
+
 ### Apa yang boleh dilakukan ponsel
 
 Setiap ponsel yang disandingkan tercantum di bawah **Ponsel yang disandingkan**. Di bawah **Ponsel ini boleh:** pilih:

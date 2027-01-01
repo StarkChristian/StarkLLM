@@ -1,5 +1,6 @@
 // Interrupting the answer by speaking (docs/design/live-voice.md, section 3.2). While the voice plays, the microphone is
-// open with echo cancellation and only its loudness is measured, every 20 ms; nothing is recorded. The first 500 ms of
+// open with echo cancellation and its loudness is measured every 20 ms; no recorder runs (only the last seconds stay in
+// memory for the first words of an interrupting turn: utils/preRoll.js). The first 500 ms of
 // each answer tell how loud the room is with the voice playing (what the speaker leaks into the microphone); speech is
 // assumed when the level stays clearly above that for 300 ms. A single quiet frame inside a word does not count.
 // After an interruption by speaking, the turn ends by itself after 1.2 s of quiet (there is no button to let go).
