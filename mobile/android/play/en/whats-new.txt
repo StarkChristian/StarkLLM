@@ -1,9 +1,8 @@
 What's new
-• The answer is about the letter you just attached or photographed in the chat (StarkLLM 2.10 on the computer)
-• Pairing: allow the phone on the computer; both show the same six digits
-• Away from home: "Not reachable" comes sooner, with the reason
-• Deadline reminders also while the computer is off
-• Report an answer; the report stays on your computer
-• Photo check: also a cut-off page or a shadow
-• Russian, Hindi and Indonesian
+• An attached letter stays above the message box until answered, and the answer is about it (StarkLLM 2.10 on the computer)
+• Pairing: allow it on the computer; camera only on a tap, better on bright screens, a tip after 10 seconds; "Scan again"
+• Computer gone, back, or this phone removed: the app says so within about 15 seconds
+• Reminders also while the computer is off
+• Report an answer
+• Russian, Hindi, Indonesian, European Portuguese
 • Many fixes

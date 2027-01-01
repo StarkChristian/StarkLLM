@@ -1,9 +1,8 @@
 Novidades
-• A resposta trata da carta que você acabou de anexar ou fotografar no chat (StarkLLM 2.10 no computador)
-• Pareamento: permita o celular no computador; os dois mostram os mesmos seis dígitos
-• Fora de casa: "Inacessível" aparece antes, com o motivo
-• Lembretes de prazos também com o computador desligado
-• Relatar uma resposta; o relato fica no seu computador
-• Verificação de fotos: também página cortada ou sombra
-• Russo, hindi e indonésio
+• Uma carta anexada fica acima da caixa de mensagem até a resposta, que trata dela (StarkLLM 2.10 no computador)
+• Pareamento: permita no computador; câmera só com um toque, melhor em telas claras, uma dica após 10 segundos; "Ler de novo"
+• Computador fora, de volta ou celular removido: o app avisa em cerca de 15 segundos
+• Lembretes também com o computador desligado
+• Relatar uma resposta
+• Russo, hindi, indonésio, português de Portugal
 • Muitas correções
