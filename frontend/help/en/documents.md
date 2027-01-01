@@ -71,10 +71,10 @@ Chats and documents you delete go to the trash first. You can delete a document 
 The button **Trash** at the bottom of the sidebar shows what is there and since when. What is in the trash is still on this computer, but StarkLLM does not use it: not in lists, search or answers, not for deadlines, and not on your phone.
 
 - **Restore** brings a chat or document back with everything you decided about it.
-- **Delete for good** and **Empty the trash** remove it from this computer. StarkLLM asks first; this cannot be undone. Backups you made before may still contain it.
+- **Delete for good** and **Empty the trash** remove it from this computer, and what StarkLLM stored of it is overwritten. StarkLLM asks first; this cannot be undone. Backups you made before may still contain it.
 - Nothing is deleted from the trash by itself: only you empty it.
 
-If you saved facts from a chat to the long-term memory, StarkLLM asks before it deletes the chat for good: **Keep them in the memory** or **Forget them too**. Every account sees only its own trash. A chat you delete on your phone goes to the trash on the computer.
+If you saved facts from a chat to the long-term memory, StarkLLM asks before it deletes the chat for good: **Keep them in the memory** or **Forget them too**. Every account sees only its own trash. A chat you delete on your phone goes to the trash on the computer. In a shared workspace, the list of activity shows “a deleted document” instead of the name of a document that was deleted for good. The first start after an update can take a few minutes: StarkLLM rewrites its data once, after it has made a copy of it, and the start screen says so.
 
 ## Record a meeting {#meeting}
 

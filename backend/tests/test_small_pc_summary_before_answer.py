@@ -1,5 +1,6 @@
-"""On a small PC the summary of a long chat is made before the answer when it is needed, never in the background after
-it (services/chat_compaction.schedule). Elsewhere nothing changes."""
+"""On a small PC the summary of a long chat is never made right after the answer (it pushed the chat out of the model's
+prompt cache): it waits for a quiet chat (services/idle_work.py), and neither does the answer wait for it
+(chat_compaction.in_time). Elsewhere nothing changes."""
 from app.services import chat_compaction as cc
 from app.services import small_cpu
 
@@ -14,13 +15,42 @@ class Tasks:
         self.added.append(a)
 
 
-def test_no_background_summary_on_a_small_pc(monkeypatch):
+class Timer:
+    made = []
+
+    def __init__(self, delay, fn, args):
+        self.delay, self.fn, self.args, self.daemon = delay, fn, args, False
+        Timer.made.append(self)
+
+    def start(self):
+        pass
+
+    def cancel(self):
+        pass
+
+
+def test_on_a_small_pc_the_summary_waits_for_a_quiet_chat_and_is_then_made(monkeypatch):
+    """2.10 review: in_time left it to schedule on a small PC, and schedule left it to in_time: long chats got no
+    summary there at all."""
+    import time
+    from app.services import idle_work, summaries
     monkeypatch.setenv(small_cpu.ENV, "1")
+    monkeypatch.setattr(idle_work, "_timer", Timer)
+    Timer.made = []
+    made = []
+    monkeypatch.setattr(cc, "compact", lambda chat_id, *a, **k: made.append(chat_id))
     assert cc.needs_summary(FULL)
     tasks = Tasks()
-    assert cc.schedule(tasks, 901, dict(FULL), "gemma3:4b") is False
-    assert tasks.added == []
-    assert cc.last_report(901)["fresh_tokens"] == 3200     # the numbers are still kept for the chat's memory display
+    try:
+        assert cc.schedule(tasks, 901, dict(FULL), "gemma3:4b") is True
+        assert tasks.added == [], "not right after the answer"
+        assert cc.last_report(901)["fresh_tokens"] == 3200     # the numbers are still kept for the chat's memory display
+        assert len(Timer.made) == 1 and Timer.made[0].delay == idle_work.QUIET_S
+        monkeypatch.setattr(summaries, "_last_chat", time.time() - idle_work.QUIET_S - 1)
+        Timer.made[0].fn(*Timer.made[0].args)                   # the chat has been quiet
+        assert made == [901]
+    finally:
+        idle_work.clear()
 
 
 def test_other_pcs_and_other_providers_keep_it(monkeypatch):
