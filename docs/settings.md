@@ -50,6 +50,7 @@ cannot be written, the engine does not start and says so.
 | `STARKLLM_ACTION_CARDS` | (none) | `on`: action cards for official letters in the inbox (what to do, by when, legal source, draft). Off until a lawyer has reviewed the cards (backend/app/services/action_cards). |
 | `STARKLLM_TESSERACT` | (found on the PC) | Path of the Tesseract program for photos and scans. |
 | `STARKLLM_VOICES_DIR` | (none) | Folder with more voices for reading aloud (docs/adding-a-language.md). |
+| `STARKLLM_TINYASR_LIB` | (none) | The file of TinyASR's library (tinyasr.dll, libtinyasr.dylib or libtinyasr.so) for the speech packs. Without it the engine looks in `backend/native`, then next to its Python. Without the library, dictation and Talk use the speech model. |
 | `STARKLLM_RERANKER_DIR` | `data/models/...` | Folder of the small reranker model that came with the installer or the Docker image. The engine never downloads it; without it, search works without re-ranking. When you run the engine from the source, put it into `backend/data/models` once: `cd backend && python -c "from flashrank import Ranker; Ranker(model_name='ms-marco-TinyBERT-L-2-v2', cache_dir='data/models')"`. |
 | `STARKLLM_MULTILINGUAL_RERANKER_DIR` | `data/models/...` | Folder of the multilingual reranker model. |
 
