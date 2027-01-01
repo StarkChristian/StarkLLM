@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import OSLog
 
 /// The microphone, only while the button is held; the tests use a stand-in
 @MainActor
@@ -26,6 +27,10 @@ final class MicrophoneRecorder: Recorder {
     /// the recording stops by itself (far below the PC's 25 MB)
     static let longest: TimeInterval = 300
 
+    /// .spokenAudio is only for playing: with .record an iPhone refuses it (error -50), so nothing was ever recorded
+    static let mode = AVAudioSession.Mode.default
+    private static let log = Logger(subsystem: "com.starkllm.app", category: "dictation")
+
     private var recorder: AVAudioRecorder?
     private var started = Date()
     private let file = FileManager.default.temporaryDirectory.appendingPathComponent("dictation-\(UUID().uuidString).m4a")
@@ -44,7 +49,7 @@ final class MicrophoneRecorder: Recorder {
         _ = stop()      // a recording that was not ended
         do {
             let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.record, mode: .spokenAudio)
+            try session.setCategory(.record, mode: Self.mode)
             try session.setActive(true)
             let r = try AVAudioRecorder(url: file, settings: Self.settings)
             guard r.record(forDuration: Self.longest) else { throw CocoaError(.fileWriteUnknown) }
@@ -52,6 +57,9 @@ final class MicrophoneRecorder: Recorder {
             started = Date()
             return true
         } catch {
+            // the person reads one message for every reason; the code tells a call from a fault of the app
+            let reason = error as NSError
+            Self.log.error("no recording: \(reason.domain, privacy: .public) \(reason.code)")
             release()
             return false
         }
