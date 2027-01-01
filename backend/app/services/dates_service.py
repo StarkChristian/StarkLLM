@@ -18,7 +18,7 @@ from app.services.locale_rules import (
     normalize_digits, rule, type_patterns,
 )
 from app.services import (
-    cancel_day, cjk_dates, date_math, date_roles, hijri_dates, letter_periods, locale_hi, locale_ru, notice_periods, replaced_dates,
+    cancel_day, cjk_dates, date_math, date_roles, hijri_dates, letter_periods, letter_title, locale_hi, locale_ru, notice_periods, replaced_dates,
 )
 
 _MONTH_NAMES = MONTH_PATTERN
@@ -1114,9 +1114,9 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
                     lead = prev  # the label of the date, on the line above
             ctx = f"{lead} {sentence}" if lead else sentence  # the words that say what the date is
             before = (f"{lead} " if lead else "") + sentence[: m.start()]
-            # "Datum: 03.11.2026" is the date of the letter, not something to do
+            # "Datum: 03.11.2026" is the date of the letter, not something to do; so is "Invoice 2 January 2027" (letter_title.py)
             # ("缴费截止日期" / "2026年12月14日" ends in the word for date, and is a due date all the same)
-            if LETTER_DATE.search(before[-34:]) and not NOT_LETTER_DATE.search(before[-34:]) \
+            if letter_title.own(letter_day, when, sentence, m) or LETTER_DATE.search(before[-34:]) and not NOT_LETTER_DATE.search(before[-34:]) \
                     and not BY_DATE.search(before[-34:].rstrip(": \t")):
                 continue
             clock = TIME_OF_DAY.search(sentence, m.end(), m.end() + 40)
@@ -1559,7 +1559,7 @@ def letter_date_line(text: str) -> Optional[Tuple[str, str]]:
         d = _first_date(m.group("rest"), order)
         if d:
             return d.isoformat(), m.group(0).strip()
-    return standing
+    return standing or letter_title.in_head(head, order)  # "Invoice 2 January 2027"
 
 
 _WEEKDAY = (r"(?:mon|tues|wednes|thurs|fri|satur|sun)day|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|lundi|mardi|"
