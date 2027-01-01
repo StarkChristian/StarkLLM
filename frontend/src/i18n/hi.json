@@ -3550,5 +3550,6 @@
   "Talk settings": "बात करने की सेटिंग्स",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM अभी किसी दूसरी चैट में जवाब लिख रहा है। हो सकता है आपके सवाल को उसके पूरा होने तक इंतज़ार करना पड़े।",
   "Stop that answer": "वह जवाब रोकें",
-  "a deleted document": "एक हटाया गया दस्तावेज़"
+  "a deleted document": "एक हटाया गया दस्तावेज़",
+  "Open the Windows network settings": "Windows की नेटवर्क सेटिंग्स खोलें"
 }

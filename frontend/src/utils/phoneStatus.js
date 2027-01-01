@@ -5,3 +5,9 @@
 export function isPhoneStatus(s) {
   return Boolean(s) && typeof s === 'object' && typeof s.enabled === 'boolean';
 }
+
+// The note about a Public network gets a button that opens the Windows network settings (desktop/network-settings.js),
+// when the desktop app offers it.
+export function offersNetworkSettings(s, api) {
+  return isPhoneStatus(s) && s.error === 'public-network' && Boolean(api) && typeof api.openNetworkSettings === 'function';
+}
