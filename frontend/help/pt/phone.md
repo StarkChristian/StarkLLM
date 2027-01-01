@@ -39,7 +39,7 @@ Cada celular pareado aparece em **Celulares pareados**. Em **Este celular pode:*
 
 O celular envia um documento ou uma foto para este computador, e o computador faz a leitura. O aplicativo informa como foi:
 
-- Quando o computador conseguiu ler: “O computador leu o arquivo. Agora você pode fazer perguntas sobre ele.”
+- Quando o computador conseguiu ler: “O computador leu o arquivo. Agora você pode perguntar sobre ele.”
 - Quando o computador não consegue ler: “O computador não consegue ler este arquivo.” Essa mensagem fica na tela até você fechá-la, porque nenhuma pergunta vai encontrar esse documento.
 - Um arquivo com mais de 100 MB não é enviado. O aplicativo avisa na hora: “Este arquivo tem mais de 100 MB, por isso o computador não o aceita.”
 - Em um chat, um documento que você anexa aparece como uma pequena etiqueta com o nome dele acima da caixa de mensagem, até chegar a resposta à sua próxima pergunta. O documento vai junto com essa pergunta, então o computador olha para ele primeiro.

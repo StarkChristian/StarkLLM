@@ -4,7 +4,7 @@ summary: StarkLLM ile konuşun ve yanıtı dinleyin. Ses bir bilgisayar sesidir 
 keywords: sesli sohbet, konuşmak, ses, mikrofon, sesli oku, yanıtı sesli oku, bilgisayar sesi, kesmek, dokunmak, boşluk tuşu, konuşmayı bitirdiğimde gönder, eller serbest, kalanını oku
 ---
 
-**Sesli sohbet** ile StarkLLM'ye konuşur ve yanıtı dinlersiniz. İstediğinizi söylersiniz, StarkLLM bunu yazıya döker, sohbette yanıtlar ve yanıtı yazılırken sesli okur. Konuşma, yazılmış bir sohbet gibi kaydedilir.
+**Sesli sohbet** ile StarkLLM'e konuşur ve yanıtı dinlersiniz. İstediğinizi söylersiniz, StarkLLM bunu yazıya döker, sohbette yanıtlar ve yanıtı yazılırken sesli okur. Konuşma, yazılmış bir sohbet gibi kaydedilir.
 
 ## Sohbet etme {#start}
 
@@ -31,12 +31,12 @@ Seçenekler, sesli sohbet şeridindeki **Sesli sohbet ayarları** çarkının ar
 
 ## Bunun bir bilgisayar olduğunu hep bilirsiniz {#computer-voice}
 
-StarkLLM'nin sesi bir bilgisayar sesidir ve Sesli sohbet bunu söyler:
+StarkLLM'in sesi bir bilgisayar sesidir ve Sesli sohbet bunu söyler:
 
 - Bir oturum başladığında ses şunu söyler: "Merhaba, ben StarkLLM. Bir yapay zekâ sesiyim, insan değilim. Bilgisayarınızda çalışıyorum."
 - Panel oturum boyunca şunu yazar: "Bir insanla değil, bir bilgisayar programıyla (yapay zekâ) konuşuyorsunuz. Sesiniz bu bilgisayarda kalır." İnternetteki bir yapay zekâ hizmeti yanıtları üretebiliyorsa (Ayarlar'da seçtiğiniz hizmet, bir bulut modeli ya da StarkLLM'in nerede çalıştığını bilemediği bir model), ses başlarken yanıtların çevrimiçi bir yapay zekâ hizmetinden geldiğini söyler. Sözleriniz internette bir yere ulaşabildiği her seferde panel "Sözleriniz şuraya gider: …. Yanıtlar oradan gelir." ekler ve bu yerlerin her birini sayar: çevrimiçi hizmet, **Web Araması** açıksa "bir web arama hizmeti", "web görevinin web siteleri", "bağladığınız araçlar" ya da StarkLLM'in bilemediği yerde "çevrimiçi olabilecek bir yapay zekâ hizmeti".
-- StarkLLM'nin sesi konuştuğu her an **Bilgisayar sesi** görünür.
-- Yaklaşık on dakikalık bir aradan sonra veya pencere arka plandayken, StarkLLM yeniden konuşmadan önce "Konuşan hâlâ StarkLLM, bir bilgisayar programı." diye söyler ve yazar.
+- StarkLLM'in sesi konuştuğu her an **Bilgisayar sesi** görünür.
+- Yaklaşık on dakikalık bir aradan sonra veya pencere arka planda kaldıktan sonra, StarkLLM yeniden konuşmadan önce "Konuşan hâlâ StarkLLM, bir bilgisayar programı." diye söyler ve yazar.
 - Bir insanla konuşup konuşmadığınızı sorarsanız, StarkLLM doğruyu söylemek üzere ayarlıdır: bir bilgisayar programıdır.
 
 Bu bildirimler kapatılamaz.

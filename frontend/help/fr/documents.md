@@ -113,7 +113,7 @@ Appuyez sur **Remplir** pour que StarkLLM propose des valeurs. Il ne propose une
 Après **Enregistrer la copie remplie**, le formulaire liste ce que vous avez saisi sur vous-même, sous **Retenir pour le prochain formulaire ?**. Chaque ligne est courte et reprend les mots du formulaire, par exemple « Date de naissance : 12/08/1964 ».
 
 - Toutes les lignes sont cochées. Décochez ce que vous ne voulez pas garder. Rien n'est enregistré tant que vous n'appuyez pas sur **Retenir ceux qui sont cochés**.
-- Les pièces d'identité, les numéros fiscaux et d'assurance, les coordonnées bancaires (IBAN), les cases sur d'autres personnes et les valeurs venues de votre mémoire ne sont jamais proposés.
+- Les numéros de pièce d'identité, les numéros fiscaux et d'assurance, les coordonnées bancaires (IBAN), les cases sur d'autres personnes et les valeurs venues de votre mémoire ne sont jamais proposés.
 - Si la mémoire est désactivée (**Utiliser la mémoire**), rien n'est proposé.
 - Une ligne retenue est un souvenir ordinaire. Vous la voyez sous **Mémoire à long terme** (voir [Mémoire à long terme](help:memory#memory)) et pouvez l'y supprimer avec **Supprimer ce souvenir**. Le formulaire suivant la propose.
 

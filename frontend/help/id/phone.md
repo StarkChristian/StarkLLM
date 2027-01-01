@@ -39,8 +39,8 @@ Setiap ponsel yang disandingkan tercantum di bawah **Ponsel yang disandingkan**.
 
 Ponsel mengirim dokumen atau foto ke komputer ini, dan komputer membacanya. Aplikasi memberi tahu Anda hasilnya:
 
-- Saat komputer sudah membacanya: “komputer sudah membacanya. Sekarang Anda dapat bertanya tentangnya.”
-- Saat komputer tidak dapat membacanya: “komputer tidak dapat membaca file ini.” Pesan ini tetap di layar sampai Anda menutupnya, karena tidak ada pertanyaan yang akan menemukan dokumen itu.
+- Saat komputer sudah membacanya: “Komputer sudah membacanya. Sekarang Anda dapat bertanya tentangnya.”
+- Saat komputer tidak dapat membacanya: “Komputer tidak dapat membaca file ini.” Pesan ini tetap di layar sampai Anda menutupnya, karena tidak ada pertanyaan yang akan menemukan dokumen itu.
 - File yang lebih besar dari 100 MB tidak dikirim. Aplikasi langsung memberi tahu: “File ini lebih besar dari 100 MB, jadi komputer tidak menerimanya.”
 - Di chat, dokumen yang Anda lampirkan tampil sebagai label kecil berisi namanya di atas kotak pesan sampai jawaban atas pertanyaan Anda berikutnya datang. Dokumen itu ikut bersama pertanyaan tersebut, jadi komputer melihatnya lebih dulu.
 

@@ -95,7 +95,7 @@ Wählen Sie die Besprechung in **Dokumente verwalten** aus und drücken Sie auf 
 Um einen ganzen Brief in Ihrer eigenen Sprache zu lesen, öffnen Sie ihn in der Vorschau und drücken **Übersetzen**. Das Original und eine Übersetzung in einfachen Worten, in der Sprache von StarkLLM, stehen nebeneinander, Absatz für Absatz. Für Persisch und Arabisch läuft die Übersetzung von rechts nach links.
 
 - Ein langer Text geht in Teilen an das Modell. Ein Balken zeigt, wie viele fertig sind, zum Beispiel „Übersetze: 3 von 8 Teilen“. **Stoppen** oder das Schließen der Ansicht beendet es; was übersetzt ist, bleibt.
-- Nach jedem Teil prüft StarkLLM jeden Absatz: Beträge, Daten, Uhrzeiten, IBANs, Aktenzeichen, Namen nach einem Titel, Firmennamen mit Rechtsform, E-Mail- und Webadressen müssen in der Übersetzung stehen wie im Original. Ein Absatz, der durchfällt oder den das Modell ausgelassen hat, wird einmal einzeln neu gefragt. Ist er dann noch falsch, steht darunter „Bitte im Original prüfen: …“ mit den Werten. Es wird nichts geraten.
+- Nach jedem Teil prüft StarkLLM jeden Absatz: Beträge, Daten, Uhrzeiten, IBANs, Aktenzeichen, Namen nach einem Titel, Firmennamen mit Rechtsform, E-Mail- und Webadressen müssen in der Übersetzung stehen wie im Original. Ein Absatz, der durchfällt oder den das Modell ausgelassen hat, wird einmal einzeln neu angefragt. Ist er dann noch falsch, steht darunter „Bitte im Original prüfen: …“ mit den Werten. Es wird nichts geraten.
 - Eine Zeile ohne Wörter, etwa eine Kontonummer, wird ohne das Modell kopiert.
 
 **Übersetzung kopieren** kopiert die Übersetzung; Sie können sie auch als Word oder PDF speichern. Sie trägt den Hinweis „Maschinelle Übersetzung in einfachen Worten. Es gilt das Original.“ **Neu übersetzen** beginnt von vorn.
@@ -112,7 +112,7 @@ Drücken Sie auf **Ausfüllen**, damit StarkLLM Werte vorschlägt. Es schlägt n
 
 Nach **Ausgefüllte Kopie speichern** listet das Formular auf, was Sie über sich selbst eingetippt haben, unter **Für das nächste Formular merken?**. Jede Zeile ist kurz und verwendet die Worte des Formulars, zum Beispiel „Geburtsdatum: 12.08.1964“.
 
-- Alle Zeilen sind angekreuzt. Nehmen Sie das Häkchen weg, was Sie nicht behalten möchten. Gespeichert wird erst, wenn Sie auf **Angekreuzte merken** drücken.
+- Alle Zeilen sind angekreuzt. Nehmen Sie das Häkchen bei allem weg, was Sie nicht behalten möchten. Gespeichert wird erst, wenn Sie auf **Angekreuzte merken** drücken.
 - Ausweis-, Steuer- und Versicherungsnummern, Bankangaben (IBAN), Felder zu anderen Personen und Werte, die aus Ihrem Gedächtnis stammen, werden nie angeboten.
 - Ist das Gedächtnis ausgeschaltet (**Gedächtnis verwenden**), wird nichts angeboten.
 - Eine gemerkte Zeile ist ein ganz normaler Eintrag im Gedächtnis. Sie sehen sie unter **Langzeitgedächtnis** (siehe [Langzeitgedächtnis](help:memory#memory)) und können sie dort mit **Eintrag löschen** entfernen. Das nächste Formular schlägt sie vor.

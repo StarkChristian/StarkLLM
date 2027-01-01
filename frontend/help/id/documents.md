@@ -95,10 +95,10 @@ Pilih rapat itu di **Kelola Dokumen** lalu tekan **Ringkas rapat** untuk mendapa
 Untuk membaca seluruh surat dalam bahasa Anda sendiri, buka surat itu di pratinjau dan tekan **Terjemahkan**. Teks asli dan terjemahan dengan kata-kata sederhana, dalam bahasa StarkLLM, ditampilkan berdampingan, paragraf demi paragraf. Untuk bahasa Persia dan Arab, terjemahannya berjalan dari kanan ke kiri.
 
 - Teks panjang dikirim ke model dalam beberapa bagian. Sebuah bilah menunjukkan berapa yang sudah selesai, misalnya “Menerjemahkan: 3 dari 8 bagian”. **Hentikan**, atau menutup tampilan, mengakhirinya; yang sudah diterjemahkan tetap ada.
-- Setelah setiap bagian, StarkLLM memeriksa setiap paragraf: jumlah uang, tanggal, jam, IBAN, kode referensi, nama setelah gelar, nama perusahaan beserta bentuk badan hukumnya, serta alamat email dan web harus ada di terjemahan sama seperti di teks asli. Paragraf yang tidak lolos, atau yang dilewatkan model, dimintakan sekali lagi secara terpisah. Jika masih salah, sebuah baris di bawahnya berbunyi “Mohon periksa di teks asli: …” dan menampilkan nilainya. Tidak ada yang ditebak.
+- Setelah setiap bagian, StarkLLM memeriksa setiap paragraf: jumlah uang, tanggal, jam, IBAN, kode referensi, nama setelah gelar, nama perusahaan beserta bentuk badan hukumnya, serta alamat email dan web harus ada di terjemahan sama seperti di teks asli. Paragraf yang tidak lolos, atau yang dilewatkan model, dimintakan sekali lagi secara terpisah. Jika masih salah, sebuah baris di bawahnya berbunyi “Silakan periksa di teks asli: …” dan menampilkan nilainya. Tidak ada yang ditebak.
 - Baris tanpa kata-kata, seperti nomor rekening, disalin tanpa model.
 
-**Salin terjemahan** menyalin terjemahan; Anda juga dapat menyimpannya sebagai Word atau PDF. Terjemahan itu memuat catatan “Terjemahan mesin dengan kata-kata sederhana. Teks asli yang berlaku.” **Terjemahkan lagi** memulai dari awal.
+**Salin terjemahan** menyalin terjemahan; Anda juga dapat menyimpannya sebagai Word atau PDF. Terjemahan itu memuat catatan “Terjemahan mesin dengan kata-kata sederhana. Yang berlaku adalah teks aslinya.” **Terjemahkan lagi** memulai dari awal.
 
 Hanya model yang berjalan di komputer ini yang menerjemahkan, tidak pernah model cloud. Tanpa model seperti itu, Anda membaca “Terjemahan memerlukan model yang berjalan di komputer ini.” Tidak ada bagian terjemahan yang disimpan.
 
