@@ -13,7 +13,6 @@ import androidx.core.view.WindowCompat
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.unit.Dp
@@ -69,12 +68,12 @@ fun StarkTheme(themeId: String = DEFAULT_THEME, content: @Composable () -> Unit)
     val density = LocalDensity.current
     val theme = themeFor(themeId, isSystemInDarkTheme())
     val app = dampedDensity(density.density, android.util.DisplayMetrics.DENSITY_DEVICE_STABLE / 160f)
-    // the look stays damped; only the room to touch around buttons and rows grows back to 48 dp of the phone
+    // the look and the layout stay damped; only where a tap lands around small buttons and rows grows back to 48 dp of
+    // the phone (Compose's touch target, which takes no room; Material's minimum size would push texts aside)
     val touch = touchTarget(density.density, app)
     val config = LocalViewConfiguration.current
     CompositionLocalProvider(
         LocalDensity provides Density(app, dampedFontScale(density.fontScale)),
-        LocalMinimumInteractiveComponentSize provides touch,
         LocalViewConfiguration provides object : ViewConfiguration by config {
             override val minimumTouchTargetSize: DpSize get() = DpSize(touch, touch)
         },
