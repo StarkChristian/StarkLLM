@@ -42,7 +42,7 @@ La prima volta StarkLLM scarica un modello vocale, una sola volta (circa 150 MB)
 - Prima della prima dettatura StarkLLM Le chiede una sola volta quali lingue parla. Le lingue dell'app, di questo computer con le sue tastiere e delle Sue ultime chat sono già selezionate; basta un clic. Può cambiare la scelta in **Impostazioni** > **Aspetto e lingua** > **Lingue**, alla voce **Lingue che parlo**. Se sono più di una, dopo ogni dettatura dei pulsanti propongono la stessa registrazione nelle altre.
 - I nomi dell'area di lavoro aperta e dei suoi documenti aiutano a scrivere bene i nomi. Restano su questo computer.
 - Su un computer abbastanza veloce StarkLLM può proporre un modello vocale più grande, che fa meno errori. Viene scaricato solo se Lei accetta; la dimensione è indicata. Può scegliere il modello anche nelle stesse impostazioni.
-- Persiano e arabo: il modello vocale standard fa molti errori in queste lingue. StarkLLM lo dice prima della prima dettatura e ne propone uno migliore. Su un computer potente è il modello grande: fa meno errori degli altri, ma la trascrizione richiede più tempo. Con il modello medio, in persiano restano molti errori.
+- Persiano, arabo e hindi: il modello vocale standard fa molti errori in queste lingue. StarkLLM lo dice prima della prima dettatura e ne propone uno migliore. Su un computer potente è il modello grande: fa meno errori degli altri, ma la trascrizione richiede più tempo. Con il modello medio, in persiano restano molti errori.
 
 ## Trovare qualcosa in una chat {#find}
 

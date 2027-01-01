@@ -52,7 +52,7 @@ Questi avvisi non si possono disattivare.
 
 - La Sua voce viene trascritta su questo computer e non viene conservata. Il modello vocale e la voce funzionano su questo computer.
 - Le parole che ha detto sono testo nella chat, come un messaggio digitato. Vanno dove andrebbe un messaggio digitato: al modello che ha scelto e, se nelle Impostazioni ha scelto un provider cloud, a quel servizio. Un avviso dice quale. Quando la **Ricerca web** è attiva, la domanda va al servizio di ricerca; con un'attività web o strumenti collegati può raggiungere anche i loro siti e strumenti. Il pannello nomina ciascuno di questi luoghi.
-- Se il modello vocale fa molti errori nella Sua lingua, il pannello lo dice; in [Dettare](help:chat#dictation) trova come averne uno migliore. Se per la Sua lingua non c'è ancora una voce, la risposta viene solo scritta.
+- Se il modello vocale fa molti errori nella Sua lingua, il pannello lo dice prima che Lei parli la prima volta e propone un modello migliore: prema **Scarica**. Viene scaricato solo se Lei è d'accordo, e il pannello mostra a che punto è. In [Dettare](help:chat#dictation) trova di più. Se per la Sua lingua non c'è ancora una voce, la risposta viene solo scritta.
 - Il modello vocale e la voce vengono scaricati solo se Lei è d'accordo, e ogni file viene controllato prima dell'uso.
 
 ## Come viene letta la risposta {#reading}
@@ -74,6 +74,7 @@ StarkLLM usa la propria voce per la lingua della risposta quando quella voce è 
 - Il pannello dice che StarkLLM non può usare il microfono: consenta il microfono a StarkLLM nelle impostazioni di Windows (Privacy > Microfono) o nelle Impostazioni di Sistema del Mac (Privacy e sicurezza > Microfono).
 - Non è stato trovato nessun microfono: colleghi un microfono e riprovi.
 - Non si è sentito nulla: parli un po’ più vicino al microfono.
+- Impossibile avviare il microfono: forse lo sta usando un altro programma. Chiuda quel programma, poi riprovi. Se lascia il pulsante troppo presto, il pannello lo dice: tenga premuto il pulsante mentre parla.
 - Il modello vocale non è ancora su questo computer: viene scaricato una volta, la prima volta che parla mentre StarkLLM può andare online.
 - Una risposta è ancora in scrittura: aspetti che sia finita, poi chieda di nuovo.
 - Non è arrivata nessuna risposta: riprovi.

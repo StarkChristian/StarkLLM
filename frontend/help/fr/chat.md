@@ -42,7 +42,7 @@ La première fois, StarkLLM télécharge un modèle vocal, une seule fois (envir
 - Avant la première dictée, StarkLLM vous demande une seule fois quelles langues vous parlez. Les langues de l'application, de cet ordinateur avec ses claviers et de vos dernières conversations sont déjà cochées ; un clic suffit. Vous pouvez modifier ce choix dans **Paramètres** > **Apparence et langue** > **Langues**, sous **Langues que je parle**. S'il y en a plusieurs, des boutons proposent après chaque dictée le même enregistrement dans les autres.
 - Les noms de l'espace de travail ouvert et de ses documents aident à bien écrire les noms. Ils restent sur cet ordinateur.
 - Sur un ordinateur assez rapide, StarkLLM peut proposer un modèle vocal plus grand qui fait moins d'erreurs. Il n'est téléchargé que si vous acceptez ; sa taille est indiquée. Vous pouvez aussi choisir le modèle dans ces mêmes paramètres.
-- Persan et arabe : le modèle vocal standard fait beaucoup d'erreurs dans ces langues. StarkLLM le dit avant la première dictée et en propose un meilleur. Sur un ordinateur puissant, c'est le grand modèle : il fait le moins d'erreurs, mais la transcription prend plus de temps. Avec le modèle moyen, il reste beaucoup d'erreurs en persan.
+- Persan, arabe et hindi : le modèle vocal standard fait beaucoup d'erreurs dans ces langues. StarkLLM le dit avant la première dictée et en propose un meilleur. Sur un ordinateur puissant, c'est le grand modèle : il fait le moins d'erreurs, mais la transcription prend plus de temps. Avec le modèle moyen, il reste beaucoup d'erreurs en persan.
 
 ## Retrouver quelque chose dans une conversation {#find}
 

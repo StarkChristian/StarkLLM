@@ -42,7 +42,7 @@ Mesaj kutusunun altındaki bir satır, yanıtların yapay zekâdan geldiğini ve
 - İlk dikteden önce StarkLLM bir kez hangi dilleri konuştuğunuzu sorar. Uygulamanın, bu bilgisayarın ve klavyelerinin ve son sohbetlerinizin dilleri zaten işaretlidir; tek tıklama yeter. Bunu **Ayarlar** > **Görünüm ve dil** > **Diller** bölümünde **Konuştuğum diller** altında değiştirebilirsiniz. Birden fazla dil varsa her dikteden sonra düğmeler aynı kaydı öteki dillerde sunar.
 - Açık çalışma alanınızın ve belgelerinin adları, adların doğru yazılmasına yardımcı olur. Bunlar bu bilgisayarda kalır.
 - Yeterince hızlı bir bilgisayarda StarkLLM daha az hata yapan daha büyük bir konuşma modeli önerebilir. Yalnızca siz kabul ederseniz indirilir; boyutu gösterilir. Modeli aynı ayarlardan kendiniz de seçebilirsiniz.
-- Farsça ve Arapça: Standart konuşma modeli bu dillerde çok hata yapar. StarkLLM bunu ilk dikteden önce söyler ve daha iyi bir model önerir. Güçlü bir bilgisayarda bu, büyük modeldir: En az hatayı o yapar, ama yazıya dökmek daha uzun sürer. Orta modelle Farsçada hâlâ çok hata olur.
+- Farsça, Arapça ve Hintçe: Standart konuşma modeli bu dillerde çok hata yapar. StarkLLM bunu ilk dikteden önce söyler ve daha iyi bir model önerir. Güçlü bir bilgisayarda bu, büyük modeldir: En az hatayı o yapar, ama yazıya dökmek daha uzun sürer. Orta modelle Farsçada hâlâ çok hata olur.
 
 ## Sohbette bir şey bulun {#find}
 

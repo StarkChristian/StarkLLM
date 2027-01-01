@@ -42,7 +42,7 @@ Pertama kali, StarkLLM mengunduh model pengenalan suara satu kali (sekitar 150 M
 - Sebelum dikte pertama Anda, StarkLLM bertanya satu kali bahasa apa saja yang Anda pakai. Bahasa aplikasi, bahasa komputer ini beserta keyboardnya, dan bahasa chat terbaru Anda sudah dicentang; satu klik sudah cukup. Anda dapat mengubahnya di **Pengaturan** > **Tampilan dan bahasa** > **Bahasa** di bawah **Bahasa yang saya kuasai**. Dengan beberapa bahasa, tombol setelah setiap dikte menawarkan rekaman yang sama dalam bahasa lainnya.
 - Nama ruang kerja yang terbuka dan dokumennya membantu menulis nama dengan benar. Nama itu tetap di komputer ini.
 - Di komputer yang cukup cepat, StarkLLM mungkin menawarkan model pengenalan suara yang lebih besar dengan lebih sedikit kesalahan. Model itu diunduh hanya jika Anda setuju; ukurannya ditampilkan. Anda juga dapat memilih model di pengaturan yang sama.
-- Bahasa Persia dan Arab: model pengenalan suara standar membuat banyak kesalahan dalam bahasa ini. StarkLLM memberitahukannya sebelum dikte pertama Anda dan menawarkan model yang lebih baik. Di komputer yang kuat, itu adalah model besar: kesalahannya paling sedikit, tetapi penulisan memakan waktu lebih lama. Dengan model sedang, bahasa Persia masih memiliki banyak kesalahan.
+- Bahasa Persia, Arab, dan Hindi: model pengenalan suara standar membuat banyak kesalahan dalam bahasa-bahasa ini. StarkLLM memberitahukannya sebelum dikte pertama Anda dan menawarkan model yang lebih baik. Di komputer yang kuat, itu adalah model besar: kesalahannya paling sedikit, tetapi penulisan memakan waktu lebih lama. Dengan model sedang, bahasa Persia masih memiliki banyak kesalahan.
 
 ## Cari sesuatu dalam chat {#find}
 
