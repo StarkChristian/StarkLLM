@@ -20,8 +20,10 @@ QR kodunu yalnızca kendi telefonunuza gösterin: onu tarayan herkes ev ağını
 
 - Telefonu sabit tutun; kodun tamamı görüntüde olsun, çok yakın da çok uzak da olmasın.
 - Çok parlak bir ekran kodu soldurabilir. Bilgisayarın ekranını biraz karartın.
+- Bilgisayardaki kod büyüktür ve beyaz bir kenarlığı vardır. Kenarlığı açık bırakın: üstünü kapatmayın ve pencereyi kod küçülecek kadar daraltmayın.
 - Yaklaşık on saniye sonuç alınamazsa uygulama da bunu önerir. Kamerayı kapatıp **Bağlantıyı yapıştır**'a da dokunabilirsiniz. Bilgisayarda, kodun altındaki **Bağlantıyı kopyala** kodla aynı bağlantıyı verir. Kod gibi yalnızca bir kez çalışır; bu yüzden yalnızca kendi telefonunuz için kullanın.
 - Bilgisayar telefonu kabul etmediyse uygulama bunu söyler. Kamerayı yeniden açmak için **Yeniden tara**'ya dokunun. Kodun süresi dolduysa bilgisayarda yeni bir kod gösterin.
+- Kamera kendiliğinden açılmaz, yalnızca taramak için düğmeye dokunduğunuzda açılır.
 
 ### Bir telefonun neler yapabileceği
 
@@ -40,6 +42,7 @@ Telefon bu bilgisayara bir belge veya fotoğraf gönderir, bilgisayar da onu oku
 - Bilgisayar okuduğunda: “Bilgisayar okudu. Artık bununla ilgili soru sorabilirsiniz.”
 - Bilgisayar okuyamadığında: “Bilgisayar bu dosyayı okuyamıyor.” Bu ileti siz kapatana kadar ekranda kalır, çünkü hiçbir soru bu belgeyi bulamaz.
 - 100 MB'tan büyük bir dosya gönderilmez. Uygulama bunu hemen söyler: “Bu dosya 100 MB'tan büyük; bilgisayar kabul etmiyor.”
+- Bir sohbette eklediğiniz belge, bir sonraki sorunuzun yanıtı gelene kadar mesaj kutusunun üstünde adını taşıyan küçük bir etiket olarak görünür. Belge o soruyla birlikte gider, bu yüzden bilgisayar önce ona bakar.
 
 Fotoğraflar bilgisayarda, [Fotoğrafları ve taramaları okuma](help:letters-in#ocr) altında ayarlanan dillerde okunur. Bir yanıttaki rakamlar bir fotoğraftan veya taramadan gelmiş olabilirse, uygulama bununla ilgili ilk yanıtın altında ve kaynaklarının sayfasında bir satır gösterir: “Bir görselden okundu: lütfen tutarları, tarihleri ve numaraları aslıyla karşılaştırın.”
 
@@ -58,3 +61,4 @@ Telefon bağlantısı açıkken **Evden uzaktaki telefonlar** seçeneğini de a�
 - Telefon StarkLLM'e yalnızca bu bilgisayar açıkken ve StarkLLM çalışırken ulaşır.
 - Çevrimdışı ve Gizli gizlilik modlarında telefon bağlantısı kapalıdır. Yeniden kullanmak için **Bağlı** moduna geri geçin. Bkz. [Gizlilik anahtarı](help:privacy).
 - Bağlantıyı tüm telefonlar için kapatmak üzere **Ev ağında bir telefona izin ver** seçeneğinin yanındaki **Kapat** düğmesine tıklayın.
+- Açık bir uygulama, bilgisayarın gittiğini, geri geldiğini veya telefonu kaldırdığını yaklaşık 15 saniye içinde fark eder. Bilgisayar telefonu kaldırdıysa uygulama artık eşli olmadığını söyler ve telefonu yeniden eşlersiniz.

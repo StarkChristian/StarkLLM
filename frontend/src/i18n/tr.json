@@ -3550,5 +3550,6 @@
   "Talk settings": "Sesli sohbet ayarları",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM başka bir sohbette hâlâ bir yanıt yazıyor. Sorunuz, o yanıt bitene kadar beklemek zorunda kalabilir.",
   "Stop that answer": "O yanıtı durdur",
-  "a deleted document": "silinmiş bir belge"
+  "a deleted document": "silinmiş bir belge",
+  "Open the Windows network settings": "Windows ağ ayarlarını aç"
 }

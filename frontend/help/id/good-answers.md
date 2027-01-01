@@ -42,7 +42,7 @@ Jika sebuah jawaban berbahaya, salah, atau menyesatkan, Anda bisa melaporkannya.
 
 Untuk membatalkan, klik **Dilaporkan** lalu pilih **Batalkan laporan**.
 
-**Di Android dan iPhone:** di bawah jawaban, ketuk **Laporkan** dan pilih alasan dengan cara yang sama. Ponsel meminta komputer Anda menandai jawaban itu, jadi komputer harus terhubung dan memakai versi StarkLLM yang bisa melakukannya. Jika tidak bisa, ponsel akan memberi tahu Anda. Jika jawabannya sudah tidak ada di komputer, ponsel juga memberi tahu.
+**Di Android dan iPhone:** di bawah jawaban, ketuk **Laporkan** dan pilih alasan dengan cara yang sama. Ponsel meminta komputer Anda menandai jawaban itu, jadi komputer harus terhubung dan memakai versi StarkLLM yang bisa melakukannya. Jika tidak bisa, ponsel akan memberi tahu Anda. Jika jawabannya sudah tidak ada di komputer, ponsel juga memberi tahu. Laporan yang Anda buat atau batalkan di ponsel juga tampil di komputer: chat yang terbuka di sana mengikutinya dalam sekitar 20 detik.
 
 **Tulis kepada kami:** Anda selalu bisa menulis kepada kami tentang sebuah jawaban di info@starkllm.com. Sebutkan apa yang salah dan, jika mau, salin jawabannya ke pesan Anda. Kami membalas dalam 14 hari. Di iPhone, **Tulis ke StarkLLM** membuka email yang berisi jawaban itu. Anda melihat seluruh pesan dan bisa mengubahnya sebelum mengirim; jika belum ada akun email di perangkat, aplikasi menampilkan alamatnya.
 

@@ -442,6 +442,7 @@
   "Not unlocked. Try again.": "未能解锁。请再试一次。",
   "Touch ID is not set up on this Mac.": "这台 Mac 上没有设置触控 ID。",
   "Windows Hello is not set up on this computer. Set it up in Windows Settings > Accounts > Sign-in options.": "这台电脑上没有设置 Windows Hello。请在 Windows 设置 > 帐户 > 登录选项中设置。",
+  "You can also open StarkLLM by locking the computer (Windows key + L) and signing in to Windows again.": "您也可以锁定电脑（Windows 键 + L），然后重新登录 Windows 来打开 StarkLLM。",
   "Busy. Try again in a moment.": "正忙。请稍后再试。",
   "Too many tries. Try again later.": "尝试次数过多。请稍后再试。",
   "The lock is turned off on this computer by your organisation.": "您的组织已在这台电脑上关闭了锁定。",

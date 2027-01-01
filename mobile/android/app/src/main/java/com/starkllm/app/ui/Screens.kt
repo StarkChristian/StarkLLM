@@ -370,7 +370,9 @@ internal fun Bar(
     TopAppBar(
         title = {
             Column {
-                Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // the screen's name is a heading: TalkBack's "headings" navigation starts on it
+                Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = if (title.isNotBlank()) Modifier.semantics { heading() } else Modifier)
                 val name = pc?.link?.pcName?.let { bidi(it) }
                 val state = pc?.let { s -> reachText(s.reach, s.hello, short = true, away = s.checkingAway, why = s.awayWhy)?.let { stringResource(it) } }
                 if (subtitle != null || name != null || state != null) {

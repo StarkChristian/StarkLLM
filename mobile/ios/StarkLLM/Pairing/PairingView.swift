@@ -80,7 +80,7 @@ struct PairingView: View {
                         }
                 }
                 if camera == .denied {
-                    Text("camera_permission_needed").appFont(.callout).foregroundStyle(Brand.quiet)
+                    Text("camera_permission_needed").appFont(.callout).foregroundStyle(Brand.quiet).multilineTextAlignment(.center)
                     Button("open_settings") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
                         .buttonStyle(.borderedProminent).tint(theme.fill)
                 } else {
@@ -140,7 +140,7 @@ struct PairingView: View {
                 Image(systemName: "checkmark.circle.fill").font(.system(size: check)).foregroundStyle(.tint)
                     .accessibilityHidden(true)
                 Text("connected").appFont(.title2, weight: .bold)
-                Text(name).appFont(.headline)
+                Text(name).appFont(.headline).multilineTextAlignment(.center)
                 if !version.isEmpty { Text(L.format("pc_version", version)).foregroundStyle(Brand.quiet).multilineTextAlignment(.center) }
                 Button("close") { dismiss() }.buttonStyle(.borderedProminent).tint(theme.fill)
             }

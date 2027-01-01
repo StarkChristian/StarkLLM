@@ -1,0 +1,30 @@
+Tanyakan dokumen Anda dari ponsel. Ponsel bertanya, komputer Anda menjawab: dokumen, indeks pencarian, dan model AI tetap di komputer Anda (Windows atau Mac).
+
+Aplikasi ini adalah pendamping ponsel untuk StarkLLM, asisten dokumen gratis untuk Windows dan Mac. Aplikasi ini memerlukan StarkLLM di komputer Anda, versi 2.4.0 atau yang lebih baru di Windows, atau 2.9.0 atau yang lebih baru di Mac: www.starkllm.com
+
+CARA KERJANYA
+• Nyalakan di komputer: Di StarkLLM pada komputer Anda, buka Pengaturan > Ponsel dan nyalakan tautan ponsel. Secara bawaan tautan ini mati.
+• Sandingkan dengan kode QR: Pilih "Tampilkan kode QR" di komputer dan pindai sekali dengan aplikasi. Anda dapat menyandingkan beberapa komputer, misalnya di rumah dan di kantor.
+• Di rumah dan di luar rumah: Di rumah, ponsel menjangkau komputer di jaringan rumah Anda. Di luar rumah, hanya jika Anda menyalakannya untuk ponsel ini di komputer (StarkLLM 2.6.0 atau yang lebih baru), ponsel menjangkau komputer secara langsung atau lewat relay StarkLLM, terenkripsi ujung ke ujung: relay tidak dapat membaca pertanyaan atau dokumen Anda. Koneksi dienkripsi dengan sertifikat milik komputer itu sendiri; ponsel menerimanya sekali, dari kode penyandingan yang ditampilkan di komputer Anda.
+
+APA YANG DILAKUKAN APLIKASI INI
+• Tanyakan dokumen Anda: Pertanyaan dikirim ke StarkLLM di komputer Anda; jawabannya muncul sedikit demi sedikit, beserta dokumen yang dipakai.
+• Kirim surat dan file: Foto sebuah surat, pilih foto atau file (PDF, EPUB, Word, PowerPoint, teks, gambar) atau gunakan "Bagikan" di aplikasi lain. Komputer membacanya, termasuk teks di dalam foto; foto dihapus dari ponsel setelah dikirim.
+• Dikte: Tahan tombol mikrofon. Model suara di komputer Anda yang mengubahnya menjadi teks, bukan layanan online.
+• Tenggat: Terlambat, hari ini, minggu ini, dan nanti, sama seperti di komputer. Pengingat opsional memeriksa komputer selama ponsel ada di rumah, dan widget di layar utama menampilkan tiga tenggat berikutnya.
+• Tiga tingkat per ponsel: Di komputer Anda memilih apa yang boleh dilakukan setiap ponsel: hanya bertanya; juga mengirim dokumen; juga memulai pencadangan sekarang dan membuat StarkLLM sepenuhnya offline, masing-masing dikonfirmasi dengan sidik jari Anda di ponsel.
+• Kunci aplikasi, tema, bahasa: Kunci aplikasi dengan sidik jari, 25 tema, dan empat belas bahasa StarkLLM: Inggris, Jerman, Spanyol, Prancis, Italia, Turki, Portugis, Rusia, Hindi, Indonesia, Arab, Persia, Jepang, dan Tionghoa.
+
+DOKUMEN ANDA TETAP DI KOMPUTER ANDA
+• Dokumen, indeks pencarian, dan model AI tetap di komputer. Ponsel juga menyimpan ruang kerja, tenggat, dan pertanyaan yang sedang menunggu secara terenkripsi, serta komputer yang disandingkan dan pengaturannya.
+• Tanpa akun, tanpa penyimpanan cloud, tanpa layanan notifikasi push, tanpa analitik.
+• Pertanyaan dari ponsel tidak pernah dikirim ke internet: tanpa pencarian web dan tanpa model cloud.
+
+PERSYARATAN
+• Ponsel: Android 10 atau yang lebih baru
+• Komputer: StarkLLM 2.4.0 atau yang lebih baru di Windows 10 atau 11
+• Atau Mac: StarkLLM 2.9.0 atau yang lebih baru di Mac dengan Apple silicon (macOS 15 atau yang lebih baru)
+• Jaringan: ponsel dan komputer di jaringan rumah yang sama; di luar rumah dengan StarkLLM 2.6.0 atau yang lebih baru, dinyalakan untuk setiap ponsel
+Belum ada di versi pertama ini: masuk dari ponsel jika StarkLLM di komputer memiliki beberapa akun.
+
+Gratis dan sumber terbuka. Tanpa akun, tanpa iklan, tanpa pembelian dalam aplikasi.

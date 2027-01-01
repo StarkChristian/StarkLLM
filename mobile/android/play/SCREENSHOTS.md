@@ -43,3 +43,34 @@ no addresses, no QR code, no pairing code on any picture.
 1. `PlayShotsTest` + caption texts (12 languages, Line D review), on a branch; CI makes the pictures.
 2. Check A against B on both devices once the test computer exists.
 3. The owner looks at all pictures; only then they go into `<lang>/` and, with his OK, into the Play Console.
+
+## Plan for 0.5.0 (checked 2026-12-31)
+
+**The pictures in the folders do not match 0.5.0.** `en de es fr it tr/phone-*.jpg` and the feature graphics were made
+on 21 Nov 2026 from the website tour (`make-images.js`), before the new chat page, Today page and drawer (#708, 20 Dec),
+before the app said "computer" instead of "PC" (#1043, 26 Dec), and before the add sheet and computer screen looked as
+they do now. Their captions also say "PC", and the chat caption speaks of the home network only, while the app also
+works away from home. `pt pt-PT ru ar fa ja zh hi id` have no pictures (Play shows the `en` ones).
+
+**What exists now:** step 1 of "Order of work" is done in code: `PlayShotsTest`
+(`app/src/test/java/com/starkllm/app/screens/PlayShotsTest.kt`) draws chat, deadlines, home, the add sheet, the computer
+screen (no address, StarkLLM version and model from the repository, never "PC") and the two-pane tablet picture, in
+12 languages (`SiteDemo.sites` and `storeOnly`: en de es fr it tr zh ja ar fa pt ru), and fails on cut-off text. The
+`android` workflow keeps them in its reports artifact (`outputs/screens/play-<language>-*.png`).
+
+**What 0.5.0 changes on these screens:** little. The new pairing camera, "Scan again" and the notice when the computer
+goes away are not on any store picture. A document attached in a chat now shows above the message box until it is
+answered; the demo chat has none attached, so `phone-1-chat` is still right. Nothing to change in `PlayShotsTest` for
+0.5.0.
+
+**To redo, and when:**
+
+1. Before the store listing goes into the Console for the closed test (Play wants at least two phone pictures on the
+   default page even for a test; **owner to confirm** in the Console): take `play-en-*` from the reports artifact of the `android` run on `main` that has
+   0.5.0, and give them new captions. `make-images.js` still reads the website tour and has "PC" in its captions: it
+   needs a change to take the `PlayShotsTest` pictures and new caption texts with "computer" (all languages, read by
+   Line D). Until then, the closed test can start with the English pictures only.
+2. Before production: the same for the other eleven languages of `PlayShotsTest`; `hi`, `id` and `pt-PT` need entries
+   in `SiteDemo.storeOnly` first (made-up letters in those languages), or they keep showing the English pictures.
+3. Compare with the debug app on the devices (way B) once the test computer exists; only then replace the files in
+   `<lang>/`, after the owner has looked at all pictures.

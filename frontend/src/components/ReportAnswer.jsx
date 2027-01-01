@@ -10,10 +10,14 @@ import box from './ConfirmDialog.module.css';
 import styles from './ReportAnswer.module.css';
 import { language, t } from '../i18n';
 import { pageDirection } from '../utils/bidi';
+import { reportKey } from '../utils/reportSync';
 
 export default function ReportAnswer({ msg, token, className }) {
   const id = useId();
   const [report, setReport] = useState(() => reportOf(msg));
+  // a report made or taken back on the phone reaches msg.report when the chat is read again: follow it
+  const [seen, setSeen] = useState(() => reportKey(msg));
+  if (seen !== reportKey(msg)) { setSeen(reportKey(msg)); setReport(reportOf(msg)); }
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
   const [note, setNote] = useState('');

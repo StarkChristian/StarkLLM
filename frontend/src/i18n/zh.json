@@ -3550,5 +3550,6 @@
   "Talk settings": "语音对话设置",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM 仍在另一个对话中写回答。您的问题可能需要等它写完。",
   "Stop that answer": "停止那个回答",
-  "a deleted document": "一份已删除的文档"
+  "a deleted document": "一份已删除的文档",
+  "Open the Windows network settings": "打开 Windows 网络设置"
 }

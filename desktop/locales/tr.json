@@ -442,6 +442,7 @@
   "Not unlocked. Try again.": "Kilit açılmadı. Yeniden deneyin.",
   "Touch ID is not set up on this Mac.": "Touch ID bu Mac'te kurulu değil.",
   "Windows Hello is not set up on this computer. Set it up in Windows Settings > Accounts > Sign-in options.": "Windows Hello bu bilgisayarda kurulu değil. Windows Ayarlar > Hesaplar > Oturum açma seçenekleri bölümünden kurun.",
+  "You can also open StarkLLM by locking the computer (Windows key + L) and signing in to Windows again.": "StarkLLM'i bilgisayarı kilitleyip (Windows tuşu + L) Windows'ta yeniden oturum açarak da açabilirsiniz.",
   "Busy. Try again in a moment.": "Meşgul. Birazdan yeniden deneyin.",
   "Too many tries. Try again later.": "Çok fazla deneme. Daha sonra yeniden deneyin.",
   "The lock is turned off on this computer by your organisation.": "Kilit, bu bilgisayarda kuruluşunuz tarafından kapatılmış.",

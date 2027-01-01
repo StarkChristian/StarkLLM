@@ -3,13 +3,6 @@ import Observation
 import StarkCore
 import StarkLink
 
-/// A chat with the workspace it belongs to (the home screen's "Recent")
-struct RecentChat: Identifiable, Equatable, Sendable {
-    let workspace: Workspace
-    let chat: ChatSummary
-    var id: Int { chat.id }
-}
-
 /// The paired PC in use: whether it answers, its workspaces and chats, and the choices for asking (the Android app's
 /// `AppViewModel.kt`, the parts for home and chat).
 @MainActor @Observable
@@ -113,9 +106,15 @@ final class PCModel {
     let pollEvery: Duration
     let pollLimit: Duration
     private var retry: Task<Void, Never>?
-    /// the first pause between two quiet checks, and the longest (Android's ConnectionWatch.kt)
+    /// The first pause between two quiet checks, and the longest (Android's ConnectionWatch.kt): a PC that goes away, comes
+    /// back or removes this device shows within about 15 s while the app is open. One small hello each, never in the background.
+    nonisolated static let firstCheck = Duration.seconds(10)
+    nonisolated static let longestCheck = Duration.seconds(15)
     private let checkEvery: Duration
     private let checkLimit: Duration
+    private let reportsEvery: Duration
+    private let clock = ContinuousClock()
+    private var reportsRead = ContinuousClock.now
     private var watching: Task<Void, Never>?
     private var pausing: Task<Void, Never>?
     private var changed = false
@@ -125,9 +124,9 @@ final class PCModel {
     /// kept as long as the model lives
     var networkWatch: NetworkWatch?
 
-    init(pc: PairedPC, service: ChatService, prefs: UserDefaults = .standard, queue: QuestionQueue? = nil,
+    init(pc: PairedPC, service: ChatService, prefs: UserDefaults = .standard, queue: QuestionQueue? = nil, reportsEvery: Duration = .seconds(60),
          kept: KeptData? = nil, helloLimit: Duration = .seconds(20), retryEvery: Duration = .seconds(30), pollEvery: Duration = .seconds(2), pollLimit: Duration = .seconds(120),
-         checkEvery: Duration = .seconds(30), checkLimit: Duration = .seconds(300),
+         checkEvery: Duration = PCModel.firstCheck, checkLimit: Duration = PCModel.longestCheck,
          onUnpaired: @escaping () -> Void = {}) {
         self.pc = pc
         self.queue = queue
@@ -138,6 +137,7 @@ final class PCModel {
         self.pollLimit = pollLimit
         self.checkEvery = checkEvery
         self.checkLimit = checkLimit
+        self.reportsEvery = reportsEvery
         self.service = service
         self.prefs = prefs
         self.onUnpaired = onUnpaired
@@ -350,7 +350,10 @@ final class PCModel {
     func checkConnection() async {
         guard !gone, !checking, !busy else { return }
         guard hello != nil, workspacesRead, readOn == dayHere(now(), timeZone: timeZone()) else { return await refresh() }
-        do { _ = try await askHello() } catch {
+        do {
+            _ = try await askHello()
+            syncReports()
+        } catch {
             let shown = notice
             failed(error, again: { [weak self] in await self?.refresh() })
             // nobody asked for this check: the line under the PC's name says it, no card comes up
@@ -419,23 +422,23 @@ final class PCModel {
             hello = h
             silent = false
             // a task of its own: leaving the app ends the checks, not a read that is on its way
-            if back { await Task { await refresh() }.value }
+            if back { await Task { await refresh() }.value } else if clock.now - reportsRead >= reportsEvery { syncReports() }
         case .failure(let error):
             let problem = (error as? APIError)?.problem ?? .unreachable
             if problem.removesPairing { failed(error) } else { noAnswer(problem) }
         }
     }
 
+    /// The open chat takes over the report marks from the PC: when the app is open again, and then at most once a minute,
+    /// because the whole chat is read for them, perhaps over mobile data. In a task of its own: the checks do not wait for it.
+    private func syncReports() {
+        guard let shownChat, offersReports else { return }
+        reportsRead = clock.now
+        Task { await shownChat.syncReports() }
+    }
+
     /// the workspaces whose chats Recent was read from
     private var recentRead: Set<Int> = []
-
-    /// The workspaces whose chats Recent reads, at most 8: the chosen one always, then the newest others. The PC lists
-    /// workspaces oldest first, so taking the first 8 left out the chats of every newer one (#672; Android #673).
-    nonisolated static func recentSources(_ workspaces: [Workspace], chosen: Int?) -> [Workspace] {
-        let mine = workspaces.filter { $0.id == chosen }
-        let others = workspaces.filter { $0.id != chosen }.sorted { $0.id > $1.id }
-        return Array((mine + others).prefix(8))
-    }
 
     /// the newest chats of the workspaces of `recentSources`
     func loadRecent() async {
@@ -767,18 +770,4 @@ final class PCModel {
 
     /// the language of the app: the PC answers in the language of the question, else in this one
     nonisolated static var language: String? { L.language }
-}
-
-/// `work`, given up after `limit`: the PC is then silent
-private func limited<T: Sendable>(_ limit: Duration, _ work: @escaping @Sendable () async throws -> T) async throws -> T {
-    try await withThrowingTaskGroup(of: T.self) { group in
-        group.addTask { try await work() }
-        group.addTask {
-            try await Task.sleep(for: limit)
-            throw APIError(.noAnswer)
-        }
-        defer { group.cancelAll() }
-        guard let first = try await group.next() else { throw APIError(.noAnswer) }
-        return first
-    }
 }

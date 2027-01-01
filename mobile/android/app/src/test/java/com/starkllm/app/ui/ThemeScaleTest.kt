@@ -18,4 +18,13 @@ class ThemeScaleTest {
         assertEquals(3f, dampedDensity(3f, 3f), 0.001f)
         assertEquals(2.5f, dampedDensity(2.5f, 3f), 0.001f)
     }
+
+    @Test
+    fun `48 dp of the phone to touch at any display zoom`() {
+        // the Flip5 at a raised zoom: 510 dpi on a 480 dpi screen; the app's dp is smaller, its touch size larger
+        val app = dampedDensity(510f / 160f, 480f / 160f)
+        assertEquals(48f, touchTarget(510f / 160f, app).value * app / (510f / 160f), 0.01f)
+        assertEquals(48f, touchTarget(3f, 3f).value, 0.001f)
+        assertEquals(48f, touchTarget(2.5f, 2.5f).value, 0.001f)
+    }
 }

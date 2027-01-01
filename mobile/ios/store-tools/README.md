@@ -7,10 +7,11 @@ Listing texts for the StarkLLM iPhone/iPad app, one folder per App Store locale,
     store/<locale>/promotional_text.txt  Promotional text (can be changed without a new build)
     store/<locale>/description.txt       Description (plain text, no markdown)
     store/<locale>/keywords.txt          Search keywords
+    store/<locale>/release_notes.txt     What's New: the next version, replaced with each release
 
 Locales: en-US, de-DE, es-ES, fr-FR, it, tr, ar-SA, zh-Hans, ja.
 
-Persian is not an App Store Connect language. The Persian texts (same five files) are in `../store-extra/fa/`, for the website only.
+Persian is not an App Store Connect language. The Persian texts (same six files) are in `../store-extra/fa/`, for the website only.
 
 These are drafts. Nothing is uploaded to App Store Connect without the owner's yes.
 
@@ -22,6 +23,7 @@ These are drafts. Nothing is uploaded to App Store Connect without the owner's y
 | subtitle         | 30 characters |
 | promotional text | 170 characters |
 | description      | 4000 characters |
+| release notes    | 4000 characters |
 | keywords         | 100 characters in total, comma-separated, no space after a comma, no words from the name |
 
 Check them with:
@@ -48,6 +50,13 @@ Plain, calm, short sentences; no hype words, no emoji, no prices, no ratings, no
 - App lock with Face ID.
 - Ten app languages: English, German, Spanish, French, Italian, Turkish, Arabic, Persian, Chinese (Simplified), Japanese.
 - A demo with sample letters works without a PC ("Try the demo"): it is in Release builds since #490 (merged 11 Dec 2026). The button names in the descriptions are the app's own labels (`demo_try` in Localizable.xcstrings).
+
+## Release notes
+
+`release_notes.txt` is written for the version that goes with StarkLLM 2.10 on the computer. It names only what is merged in
+the iPhone app; what needs an iPhone feature that is still missing, or a language that is not shipped (Portuguese, Russian,
+Hindi, Indonesian), stays out. The first version in the App Store has no "What's New" field: until then the text serves as
+"What to Test" in TestFlight. The full list with its pull requests is in `RELEASE-2.10.md` beside this file.
 
 ## Open points before upload
 

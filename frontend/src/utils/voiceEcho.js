@@ -4,7 +4,8 @@
 // of that loudness, from its loudest moments (so rather too high) and from the first moments of sound only, not from
 // the time before the first sound, which is quiet while the first sentence is still being made. Speech is assumed
 // when the microphone stays above twice "leak x voice" and three times the room for 300 ms; in a pause of the voice
-// only the room counts, so a softer "stop" there is heard too. Only loudness is used; nothing is recorded.
+// only the room counts, so a softer "stop" there is heard too. Only loudness decides; the sound itself is not kept here
+// (the first words of the turn: utils/preRoll.js).
 
 export const FRAME_MS = 20;
 export const UNKNOWN_LEVEL = 0.1;   // a sound whose loudness cannot be read counts as this loud all through

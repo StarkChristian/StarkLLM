@@ -109,7 +109,7 @@ def _purge_workspace_data(db: Session, ws: models.Workspace, user_id: int):
         try:
             trash.remove_files(d.filepath)
         except Exception as e:
-            log.warning(f"Could not remove {d.filepath}: {e}")
+            log.warning(f"Could not remove the files of document {d.id}: {e}")
         db.delete(d)
     # folders whose letters went into this workspace are no longer watched (the folders and files stay)
     watched = [f.id for f in db.query(models.WatchedFolder.id).filter(models.WatchedFolder.workspace_id == ws.id).all()]

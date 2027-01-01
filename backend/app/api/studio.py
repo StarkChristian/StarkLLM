@@ -71,7 +71,7 @@ def _document_text(collection, doc) -> str:
             if text.strip():
                 return text
         except Exception as e:
-            logger.warning(f"Studio: indexed text of {doc.filename} not readable: {e}")
+            logger.warning(f"Studio: indexed text of document {doc.id} not readable: {e}")
     if not doc.filepath or not os.path.exists(doc.filepath):
         return ""
     ext = (doc.file_type or os.path.splitext(doc.filepath)[1]).lower().strip(".")
@@ -81,7 +81,7 @@ def _document_text(collection, doc) -> str:
             with vault.plain_path(doc.filepath) as readable, pdf_reader.open(readable) as pdf:
                 return "\n".join(pdf[p].text() for p in range(min(len(pdf), 15)))
         except Exception as e:
-            logger.warning(f"Studio: PDF {doc.filename} not readable: {e}")
+            logger.warning(f"Studio: PDF of document {doc.id} not readable: {e}")
             return ""
     if ext in TEXT_FILES:
         return vault.read_text(doc.filepath, encoding="utf-8")[:8000]
@@ -125,7 +125,7 @@ def _extract_workspace_context(db: Session, workspace_id: int, user_id: int, max
             written = letter_date(raw_text) if solar_hijri.has_open_year(raw_text) else None
             clean_text = digit_notes.annotate(solar_hijri.annotate(" ".join(raw_text.split())[:share], written))
         except Exception as e:
-            logger.warning(f"Error extracting context for {doc.filename}: {e}")
+            logger.warning(f"Error extracting context for document {doc.id}: {e}")
             continue
         if clean_text:
             context_parts.append(f"=== Document: {doc.filename} ===\n{clean_text}\n")
