@@ -22,6 +22,11 @@ struct DictationTests {
         #expect(!recorder.running)
     }
 
+    /// A Simulator takes .spokenAudio with recording, a real iPhone refuses it (error -50): try another mode on a phone first
+    @Test func theMicrophonesModeIsOneAPhoneTakes() {
+        #expect(MicrophoneRecorder.mode == .default)
+    }
+
     @Test func aTapIsNotARecording() {
         let recorder = FakeRecorder()
         recorder.audio = nil
