@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { catalogProblems } from './mac-first-start-core.mjs';
 // the request of the desktop app, as the app itself makes it (desktop/engine-trust.js)
 const { appRequest } = createRequire(import.meta.url)('../../desktop/engine-trust.js');
 
@@ -82,10 +83,11 @@ try {
 
   // the page's bridge: Windows-only connections are not offered, the Keychain is there for secrets
   page("starkllmDesktop.connections.catalog('en').then((r) => { window.__cat = r; }), true");
-  const cat = await until('the catalog', 60, () => page('window.__cat ? { ids: window.__cat.entries.map((e) => e.id), store: window.__cat.secretStore, ready: window.__cat.entries.filter((e) => e.runtimeReady).length } : null'));
-  if (['windows', 'excel', 'word'].some((id) => cat.ids.includes(id))) fail(`Windows-only connections are offered: ${cat.ids}`);
-  say(`connections: ${cat.ids.join(', ')}; runtimes ready for ${cat.ready}; secrets: ${cat.store}`);
-  if (!cat.ids.length || cat.ready < 3) fail('the runtimes for connections are missing');
+  const cat = await until('the catalog', 60, () => page('window.__cat ? { entries: window.__cat.entries.map((e) => ({ id: e.id, here: e.here, marks: e.marks, runtimeReady: e.runtimeReady })), store: window.__cat.secretStore } : null'));
+  const onMac = cat.entries.filter((e) => e.here !== false);
+  say(`connections on the Mac: ${onMac.map((e) => e.id).join(', ')}; runtimes ready for ${onMac.filter((e) => e.runtimeReady).length}; secrets: ${cat.store}`);
+  const problems = catalogProblems(cat.entries);
+  if (problems.length) fail(problems.join('; '));
 
   // a scanned letter: OCR, search index, one question with the small model
   const secret = read(path.join(userData, 'secret.key')).trim();
