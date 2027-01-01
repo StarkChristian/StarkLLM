@@ -4,31 +4,65 @@
 // port as the TLS server on 127.0.0.1, which the relay and the direct way reach (phonelink.js). Each connection is
 // handed to that server, which checks it like any other. Every 30 seconds (and at start) the addresses are read
 // again: a listener on an address that went away (another Wi-Fi, a network Windows marks as Public: net-profile.js)
-// is closed, and the connections that came in on it end.
+// is closed, and the connections that came in on it end. When the computer wakes up and when its network adapters
+// change, the addresses are read again at once and twice more shortly after (Windows may call a network Public for a
+// moment while it identifies it again), and the 30-second timer is set anew. Every listen and unlisten is logged, and
+// so is each change of the networks Windows marks as Public.
 
 const net = require('net');
 const { homeAddresses } = require('./home-network');
 const { publicInterfaces } = require('./net-profile');
 
 const SYNC_MS = 30 * 1000;
+const WATCH_MS = 5 * 1000;            // the adapters are compared this often; a change is checked at once
+const SETTLE_MS = [3000, 15000];      // after waking up or a change of the adapters: checked again after these times
 const LOOPBACK = ['127.0.0.1', '::1'];
 const plain = (a) => String(a || '').replace(/^::ffff:/i, '');
+const named = (skip) => (skip === null ? 'not known' : [...skip].sort().join(', ') || 'none');
+
+// Electron's power events in the desktop app (null in tests and outside Electron)
+function electronPower() {
+  try {
+    const e = require('electron');
+    return e && typeof e === 'object' && e.powerMonitor && typeof e.powerMonitor.on === 'function' ? e.powerMonitor : null;
+  } catch {
+    return null;
+  }
+}
 
 function createHomeListeners({ interfaces, publicNets = publicInterfaces, log = () => {}, onChange = () => {},
-  createServer = (fn) => net.createServer(fn), syncMs = SYNC_MS } = {}) {
+  createServer = (fn) => net.createServer(fn), syncMs = SYNC_MS, watchMs = WATCH_MS, settleMs = SETTLE_MS, power = electronPower,
+  timers = { setInterval, clearInterval, setTimeout, clearTimeout } } = {}) {
   const listeners = new Map();   // address -> net.Server
   let skip = null;               // adapters on a Public network, or null (not Windows, or not known)
+  let told;                      // the Public networks last written to the log
   let timer = null;
+  let settling = [];
+  let adapters = '';             // the adapters and their addresses at the last look
+  let monitor = null;            // the power events listened to
   let target = null;             // { server, port, rawSockets }
+  const unref = (x) => { if (x && x.unref) x.unref(); return x; };
+  const seen = () => JSON.stringify(Object.entries(interfaces() || {}).map(([n, l]) => [n, (l || []).map((a) => a.address).sort()]).sort());
 
   const listen = (l, port, host) => new Promise((resolve, reject) => {
     l.once('error', reject);
     l.listen(port, host, () => { l.removeListener('error', reject); l.on('error', (e) => log(`phone link: ${e.message}`)); resolve(); });
   });
 
-  async function sync() {
+  // one check at a time: two at once could open two listeners on one address
+  let queue = Promise.resolve();
+  function sync() {
+    const next = queue.then(syncOnce, syncOnce);
+    queue = next.catch(() => {});
+    return next;
+  }
+
+  async function syncOnce() {
     const t = target;
-    if (t) skip = await publicNets();
+    if (t) {
+      skip = await publicNets();
+      if (named(skip) !== told) { told = named(skip); log(`phone link: networks Windows marks as Public: ${told}`); }
+    }
     const want = new Set(t ? homeAddresses(interfaces(), skip) : []);
     let changed = false;
     for (const [address, l] of listeners) {
@@ -43,7 +77,7 @@ function createHomeListeners({ interfaces, publicNets = publicInterfaces, log = 
       const l = createServer((raw) => t.server.emit('connection', raw));
       try {
         await listen(l, t.port, address);
-        if (target === t) { listeners.set(address, l); changed = true; } else l.close();
+        if (target === t) { listeners.set(address, l); changed = true; log(`phone link: listening on the home network at ${address}`); } else l.close();
       } catch (e) {
         log(`phone link: cannot listen on ${address} (${e.code || e.message})`);
       }
@@ -59,26 +93,57 @@ function createHomeListeners({ interfaces, publicNets = publicInterfaces, log = 
     return [...listeners.keys()];
   }
 
+  const run = () => sync().catch((e) => log(`phone link: ${e.message}`));
+
+  // one timer: the adapters every tick, everything every syncMs
+  function arm() {
+    timers.clearInterval(timer);
+    const tick = Math.min(watchMs, syncMs);
+    let waited = 0;
+    adapters = seen();
+    timer = unref(timers.setInterval(() => {
+      waited += tick;
+      if (seen() !== adapters) { log('phone link: the network adapters changed; checking again'); recheck(); return; }
+      if (waited >= syncMs) { waited = 0; run(); }
+    }, tick));
+  }
+
+  // now, and again while Windows identifies the network; the timer is set anew (it may not have run in sleep)
+  function recheck() {
+    if (!target) return Promise.resolve([]);
+    for (const x of settling) timers.clearTimeout(x);
+    settling = settleMs.map((ms) => unref(timers.setTimeout(run, ms)));
+    arm();
+    return run();
+  }
+
+  const woke = () => { log('phone link: the computer woke up; checking the home network again'); recheck(); };
+
   return {
     start(server, port, rawSockets) {
       target = { server, port, rawSockets };
-      clearInterval(timer);
-      timer = setInterval(() => sync().catch((e) => log(`phone link: ${e.message}`)), syncMs);
-      if (timer.unref) timer.unref();
+      arm();
+      if (!monitor) {
+        try { monitor = power && power(); if (monitor) monitor.on('resume', woke); } catch { monitor = null; }
+      }
       return sync();
     },
     stop() {
       target = null;
-      clearInterval(timer);
+      timers.clearInterval(timer);
       timer = null;
+      for (const x of settling) timers.clearTimeout(x);
+      settling = [];
+      if (monitor) { monitor.removeListener('resume', woke); monitor = null; }
       for (const l of listeners.values()) l.close();
       listeners.clear();
     },
     sync,
+    recheck,
     addresses: () => [...listeners.keys()],
     // why there is no address: 'public-network' when the only home networks are marked Public in Windows
     problem: () => (listeners.size === 0 && skip && skip.size && homeAddresses(interfaces()).length ? 'public-network' : null)
   };
 }
 
-module.exports = { createHomeListeners, SYNC_MS };
+module.exports = { createHomeListeners, SYNC_MS, WATCH_MS, SETTLE_MS };
