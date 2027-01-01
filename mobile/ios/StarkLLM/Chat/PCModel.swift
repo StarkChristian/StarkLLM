@@ -3,13 +3,6 @@ import Observation
 import StarkCore
 import StarkLink
 
-/// A chat with the workspace it belongs to (the home screen's "Recent")
-struct RecentChat: Identifiable, Equatable, Sendable {
-    let workspace: Workspace
-    let chat: ChatSummary
-    var id: Int { chat.id }
-}
-
 /// The paired PC in use: whether it answers, its workspaces and chats, and the choices for asking (the Android app's
 /// `AppViewModel.kt`, the parts for home and chat).
 @MainActor @Observable
@@ -447,14 +440,6 @@ final class PCModel {
     /// the workspaces whose chats Recent was read from
     private var recentRead: Set<Int> = []
 
-    /// The workspaces whose chats Recent reads, at most 8: the chosen one always, then the newest others. The PC lists
-    /// workspaces oldest first, so taking the first 8 left out the chats of every newer one (#672; Android #673).
-    nonisolated static func recentSources(_ workspaces: [Workspace], chosen: Int?) -> [Workspace] {
-        let mine = workspaces.filter { $0.id == chosen }
-        let others = workspaces.filter { $0.id != chosen }.sorted { $0.id > $1.id }
-        return Array((mine + others).prefix(8))
-    }
-
     /// the newest chats of the workspaces of `recentSources`
     func loadRecent() async {
         silent = false      // read after the PC answered something
@@ -785,18 +770,4 @@ final class PCModel {
 
     /// the language of the app: the PC answers in the language of the question, else in this one
     nonisolated static var language: String? { L.language }
-}
-
-/// `work`, given up after `limit`: the PC is then silent
-private func limited<T: Sendable>(_ limit: Duration, _ work: @escaping @Sendable () async throws -> T) async throws -> T {
-    try await withThrowingTaskGroup(of: T.self) { group in
-        group.addTask { try await work() }
-        group.addTask {
-            try await Task.sleep(for: limit)
-            throw APIError(.noAnswer)
-        }
-        defer { group.cancelAll() }
-        guard let first = try await group.next() else { throw APIError(.noAnswer) }
-        return first
-    }
 }
