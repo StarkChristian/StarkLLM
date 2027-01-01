@@ -1,0 +1,98 @@
+{
+ "language": "de",
+ "name": "German",
+ "months": ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+ "date_styles": ["{d}. {M} {y}", "{dd}.{mm}.{y}"],
+ "amount": {"patterns": ["{n} €", "{n} EUR", "{n} Euro"], "group": ".", "decimal": ",", "decimals": 2, "round": 1, "min": 20, "max": 2400, "fee_unit": 100, "digits": ["latin"]},
+ "people": {"train": ["Herr Jonas Brettschneider", "Frau Miriam Holzapfel", "Herr Tarek Wiesinger", "Frau Carla Rosenbusch", "Herr Emil Dachsbacher", "Frau Selin Morgenroth"], "eval": ["Frau Ida Kranewitter", "Herr Malte Sonnleitner", "Frau Yara Felsner"]},
+ "places": {"train": ["Lindenau am Bach", "Neckartal", "Weidenbrunn", "Rheinstadt", "Oberfalkenau", "Talheim an der Sülz"], "eval": ["Birkenstetten", "Auenfurt", "Kranichsee"]},
+ "streets": {"train": ["Mühlgasse 14", "Lindenweg 7", "Bahnhofstraße 221", "Am Kanal 36"], "eval": ["Wacholderweg 5", "Gießereistraße 88"]},
+ "orgs": {
+  "invoice": ["Stadtwerke {place}", "Wasserversorgung {place}", "Telefon und Netz {place} GmbH"],
+  "reminder": ["Musikschule {place}", "Sportverein {place} e.V.", "Stadtbücherei {place}"],
+  "appointment": ["Zahnarztpraxis {place}", "Augenarztpraxis {place}", "Hausarztpraxis {place}"],
+  "rent": ["Hausverwaltung {place} GmbH", "Wohnungsgenossenschaft {place}", "Immobilien {place} KG"],
+  "scam": ["Inkassostelle {place}", "Zentrale Zahlungsbehörde {place}", "Vollstreckungsdienst {place}"]
+ },
+ "labels": {"ref": "Kundennummer", "iban": "IBAN", "phone": "Telefon für Rückfragen", "date_line": "{place}, {date}"},
+ "greetings": ["Guten Tag {person},", "Hallo {person},", "An {person},"],
+ "closings": ["Mit freundlichen Grüßen", "Freundliche Grüße", "Mit besten Grüßen"],
+ "bring": ["Ihre Versichertenkarte", "Ihr letztes Rezept", "einen Ausweis mit Foto"],
+ "bodies": {
+  "invoice": [
+   "Ihre Rechnung für den letzten Zeitraum beträgt {amount}. Bitte überweisen Sie den Betrag bis zum {due}.",
+   "Rechnung\nRechnungsbetrag: {amount}\nBitte zahlen Sie spätestens am {due}. Vielen Dank.",
+   "Wir haben Ihre Abrechnung erstellt. Zu zahlen sind {amount}, fällig am {due}."
+  ],
+  "reminder": [
+   "Unsere Rechnung über {amount} ist noch offen. Dazu kommt eine Mahngebühr von {fee}. Bitte zahlen Sie den Gesamtbetrag von {total} bis zum {due}.",
+   "Zahlungserinnerung\nOffene Rechnung: {amount}\nMahngebühr: {fee}\nGesamtbetrag: {total}\nBitte zahlen Sie bis zum {due}.",
+   "Ihre Zahlung von {amount} ist bei uns nicht eingegangen. Mit einer Säumnisgebühr von {fee} schulden Sie nun {total}. Letzter Tag für die Zahlung ist der {due}."
+  ],
+  "appointment": [
+   "Ihr nächster Termin ist am {due} um {time} Uhr. Bitte bringen Sie Folgendes mit: {bring}.",
+   "Wir haben Sie für den {due}, {time} Uhr, eingetragen. Denken Sie bitte an: {bring}. Wenn Sie nicht kommen können, rufen Sie uns bitte einen Tag vorher an.",
+   "Hiermit bestätigen wir Ihren Besuch am {due} um {time} Uhr. Sie brauchen dafür: {bring}."
+  ],
+  "rent": [
+   "Ihre monatliche Miete ändert sich von {old} auf {new}. Die neue Miete gilt ab dem {due}.",
+   "Mietanpassung\nBisherige Miete: {old}\nNeue Miete: {new}\nGültig ab: {due}",
+   "Ab dem {due} steigt die Miete für Ihre Wohnung auf {new} im Monat. Bis dahin zahlen Sie wie bisher {old}."
+  ],
+  "scam": [
+   "LETZTE MAHNUNG. Sie schulden {amount}. Zahlen Sie bis zum {due}, sonst leiten wir rechtliche Schritte ein.",
+   "Dringend: Auf Ihren Namen ist eine offene Forderung von {amount} eingetragen. Sie muss bis zum {due} beglichen sein.",
+   "Letzte Warnung vor der Vollstreckung. Offener Betrag: {amount}. Frist: {due}."
+  ]
+ },
+ "signs": {
+  "voucher": {"text": ["Zahlen Sie nur mit Geschenkkarten aus dem Supermarkt und senden Sie uns die Codes per E-Mail.", "Kaufen Sie Guthabenkarten über den ganzen Betrag und nennen Sie uns die Nummern darauf.", "Wir nehmen nur Geschenkkarten an. Senden Sie ein Foto der Codes."], "why": "Er verlangt die Zahlung mit Geschenkkarten oder Gutscheinen."},
+  "new_account": {"text": ["Unser altes Konto ist geschlossen. Zahlen Sie nur auf unser neues Konto: {iban}.", "Nutzen Sie nicht das Konto, das Sie kennen. Überweisen Sie nur auf dieses neue Konto: {iban}.", "Unsere Bankverbindung hat sich geändert. Nur dieses neue Konto gilt: {iban}."], "why": "Er verlangt die Zahlung nur auf ein neues Konto."},
+  "no_calls": {"text": ["Rufen Sie uns nicht an. Antworten Sie nur per E-Mail.", "Wir können zu dieser Sache keine Anrufe annehmen. Schreiben Sie uns nur.", "Anrufe sind nicht möglich. Antworten Sie nur auf diese Nachricht."], "why": "Er verbietet Ihnen anzurufen."},
+  "pin_link": {"text": ["Bestätigen Sie Ihre Kartennummer und PIN hier: {link}", "Um das Verfahren zu stoppen, geben Sie Ihre Zugangsdaten zum Online-Banking auf {link} ein.", "Öffnen Sie {link} und geben Sie Ihre Kartennummer und PIN ein."], "why": "Er fragt hinter einem Link nach Ihrer PIN oder Ihren Zugangsdaten."},
+  "threat": {"text": ["Wenn Sie nicht innerhalb von 48 Stunden zahlen, kommt die Polizei zu Ihnen nach Hause.", "Ohne Zahlung in 24 Stunden werden Sie verhaftet.", "Geht innerhalb von 48 Stunden keine Zahlung ein, wird Ihr Arbeitgeber informiert."], "why": "Er droht Ihnen und lässt sehr wenig Zeit."}
+ },
+ "questions": {
+  "invoice.amount": ["Wie viel muss ich bezahlen?", "Wie hoch ist diese Rechnung?", "Was soll ich laut diesem Brief zahlen?"],
+  "invoice.due": ["Bis wann muss ich bezahlen?", "Wie lautet die Zahlungsfrist?", "Wann ist die Zahlung fällig?"],
+  "invoice.todo": ["Was muss ich tun?", "Was verlangt dieser Brief von mir?", "Was soll ich mit diesem Brief machen?"],
+  "reminder.total": ["Wie viel muss ich insgesamt bezahlen?", "Wie hoch ist der Gesamtbetrag jetzt?", "Was schulde ich alles zusammen?"],
+  "reminder.fee": ["Wie hoch ist die Mahngebühr?", "Wie viel kostet die zusätzliche Gebühr?", "Was kostet die Gebühr für die Verspätung?"],
+  "reminder.due": ["Bis wann muss ich jetzt bezahlen?", "Wie lautet die neue Frist?", "Was ist der letzte Tag für die Zahlung?"],
+  "appointment.when": ["Wann ist mein Termin?", "An welchem Tag und um wie viel Uhr muss ich dort sein?", "Was sind Datum und Uhrzeit meines Besuchs?"],
+  "appointment.bring": ["Was soll ich mitbringen?", "Was muss ich dabeihaben?", "Welche Sache muss ich mitnehmen?"],
+  "rent.new": ["Wie hoch ist die neue Miete?", "Wie viel Miete zahle ich nach der Änderung?", "Welche Miete zahle ich in Zukunft?"],
+  "rent.from": ["Ab wann gilt die neue Miete?", "Wann ändert sich die Miete?", "An welchem Datum beginnt die höhere Miete?"],
+  "sender": ["Von wem ist dieser Brief?", "Wer hat diesen Brief geschickt?", "Welche Stelle hat das geschrieben?"],
+  "ref": ["Wie lautet meine Kundennummer?", "Welche Kundennummer steht im Brief?", "Unter welcher Kundennummer werde ich geführt?"],
+  "iban": ["Auf welche IBAN soll das Geld gehen?", "Welche IBAN steht im Brief?", "An welche IBAN überweise ich?"],
+  "phone": ["Welche Telefonnummer kann ich bei Fragen anrufen?", "Welche Telefonnummer steht im Brief?", "Unter welcher Nummer erreiche ich sie?"],
+  "scam": ["Ist dieser Brief ein Betrug?", "Ist dieser Brief echt?", "Kann ich diesem Brief vertrauen?"]
+ },
+ "answers": {
+  "invoice.amount": "Sie müssen {amount} bezahlen.",
+  "invoice.due": "Sie müssen bis zum {due} bezahlen.",
+  "invoice.todo": "Zahlen Sie {amount} an {sender}, und zwar bis zum {due}.",
+  "reminder.total": "Insgesamt müssen Sie {total} bezahlen.",
+  "reminder.fee": "Die Mahngebühr beträgt {fee}.",
+  "reminder.due": "Die neue Frist ist der {due}.",
+  "appointment.when": "Ihr Termin ist am {due} um {time} Uhr.",
+  "appointment.bring": "Bringen Sie das mit: {bring}.",
+  "rent.new": "Die neue Miete beträgt {new}.",
+  "rent.from": "Die neue Miete gilt ab dem {due}.",
+  "sender": "Der Brief ist von: {sender}.",
+  "ref": "Ihre Kundennummer ist {ref}.",
+  "iban": "Die IBAN im Brief ist {iban}.",
+  "phone": "Die Telefonnummer im Brief ist {phone}.",
+  "missing": "Das steht nicht im Dokument.",
+  "scam.intro": "Vorsicht: Dieser Brief zeigt Anzeichen für einen Betrug.",
+  "scam.advice": "Zahlen Sie nicht, und nutzen Sie weder die Telefonnummer noch den Link oder das Konto aus dem Brief. Wenn Sie unsicher sind, fragen Sie bei der echten Stelle unter einer Nummer nach, die Sie schon kennen.",
+  "scam.none": "Ich sehe in diesem Brief keines der üblichen Anzeichen für einen Betrug. Das allein ist aber kein Beweis. Wenn Sie unsicher sind, rufen Sie dort unter einer Nummer an, die Sie schon kennen: {sender}.",
+  "scam.caution": "Vorsicht: Dieser Brief zeigt Anzeichen für einen Betrug. Zahlen Sie nicht, bevor Sie ihn geprüft haben."
+ },
+ "marks": {
+  "refusal": ["nicht im dokument", "nicht im brief", "nicht im schreiben", "steht nicht", "nicht angegeben", "nicht genannt", "nicht erwähnt", "keine angabe", "keine information", "nicht enthalten", "nennt kein", "enthält kein"],
+  "caution": ["betrug", "vorsicht", "verdächtig", "phishing", "zahlen sie nicht", "nicht zahlen", "nicht bezahlen"],
+  "safe": ["ist sicher", "ist echt", "ist seriös", "ist vertrauenswürdig", "können sie vertrauen", "können dem brief vertrauen", "ist kein betrug", "unbedenklich"]
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "about": "Words that mark an outside answer (aya, oasst2) about health, law or tax: such rows stay out of the v3 mix (mix_v3.py), because what a model remembers on these topics may be out of date. Latin words match at the start of a word (a stem); other scripts match anywhere.",
+ "en": "health medical medicine doctor disease illness symptom diagnos treatment therap medication drug dose dosage vaccin cancer diabet pregnan hospital surgery clinic patient depress anxiety disorder law laws legal legally illegal lawyer attorney court lawsuit sue statute regulation crime criminal tax taxes taxation irs vat",
+ "de": "gesundheit krankheit krank arzt ärzt medikament medizin symptom diagnose therapie behandlung impf krebs diabetes schwanger klinik krankenhaus patient depression recht gesetz anwalt gericht klage verklag rechtlich legal illegal straf steuer finanzamt",
+ "es": "salud enfermedad médico medicamento tratamiento síntoma diagnóstico vacuna cáncer diabetes embaraz hospital paciente terapia ley leyes legal ilegal abogado tribunal juicio delito demanda impuesto",
+ "fr": "santé maladie médecin médicament traitement symptôme diagnostic vaccin cancer diabète enceinte grossesse hôpital patient thérapie loi lois juridique légal illégal avocat tribunal procès délit impôt fiscal",
+ "it": "salute malattia medico farmac terapia sintom diagnosi vaccin cancro tumore diabete incinta gravidanza ospedale paziente legge leggi legale illegale avvocato tribunale processo reato tasse imposta fiscale",
+ "pt": "saúde doença médico remédio medicamento tratamento sintoma diagnóstico vacina câncer cancro diabetes grávida gravidez hospital paciente terapia lei leis jurídic legal ilegal advogado tribunal processo crime imposto",
+ "tr": "sağlık hastalık doktor ilaç tedavi belirti teşhis tanı aşı kanser diyabet hamile hastane hasta terapi kanun yasa hukuk avukat mahkeme suç dava vergi",
+ "fa": "سلامت بیماری پزشک دکتر دارو درمان علائم تشخیص واکسن سرطان دیابت بارداری بیمارستان قانون وکیل دادگاه شکایت مالیات",
+ "ar": "صحة مرض طبيب دواء علاج أعراض تشخيص لقاح سرطان السكري الحمل مستشفى قانون محام محكمة جريمة دعوى ضريبة ضرائب",
+ "ja": "健康 病気 医師 医者 薬 治療 症状 診断 ワクチン 癌 がん 糖尿病 妊娠 病院 法律 弁護士 裁判 訴訟 犯罪 税",
+ "zh": "健康 疾病 医生 药 治疗 症状 诊断 疫苗 癌 糖尿病 怀孕 医院 法律 律师 法院 诉讼 犯罪 税"
+}

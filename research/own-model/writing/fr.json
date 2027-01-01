@@ -1,0 +1,450 @@
+{
+ "about": "Lettres à rédiger, français. Écrites à la main ; writing.py remplit les trous entre accolades. Aucun chiffre dans les textes : chaque nombre vient du code.",
+ "marks": {
+  "opening": [
+   "madame",
+   "monsieur",
+   "bonjour"
+  ],
+  "closing": [
+   "salutations",
+   "cordialement",
+   "sentiments",
+   "respectueusement"
+  ]
+ },
+ "missing_name": "[Votre nom]",
+ "me": [
+  " Je m'appelle {name}.",
+  " Mon nom est {name}.",
+  " Signe avec mon nom, {name}."
+ ],
+ "addr": [
+  " Mon adresse : {street}, {city}.",
+  " J'habite au {street}, {city}."
+ ],
+ "pools": {
+  "train": {
+   "people": [
+    "Camille Verdier",
+    "Nathalie Roussel",
+    "Mehdi Benali",
+    "Sophie Lagarde",
+    "Antoine Mercadier",
+    "Fatou Diallo",
+    "Guillaume Brisset",
+    "Claire Dumontel",
+    "Yannick Le Goff",
+    "Amandine Perrot",
+    "Rachid Haddouche",
+    "Margaux Lefèvre",
+    "Thibault Garnier",
+    "Océane Martel",
+    "Pierre-Louis Chauvet",
+    "Léa Bouvier"
+   ],
+   "cities": [
+    "37150 Vernay-sur-Cher",
+    "21340 Combeau-le-Haut",
+    "56270 Pors-Kerlann",
+    "69480 Saint-Véran-des-Monts",
+    "13820 Port-Sainte-Mer",
+    "59830 Marcq-les-Prés",
+    "33610 Lacanau-les-Pins",
+    "74350 Val-d'Arvan",
+    "17590 Saint-Ciers-sur-Mer",
+    "88400 Gérardmont",
+    "31560 Montclar-du-Lauragais",
+    "49730 Chênehutte-la-Rive"
+   ],
+   "streets": [
+    "12 rue des Acacias",
+    "3 allée des Peupliers",
+    "27 boulevard Carnot",
+    "8 impasse du Lavoir",
+    "45 avenue Jean-Jaurès",
+    "6 place de l'Église",
+    "19 rue Pasteur",
+    "2 chemin de la Croix-Blanche",
+    "33 rue Victor-Hugo",
+    "11 rue des Tanneurs",
+    "58 avenue de Verdun",
+    "9 rue du Château"
+   ],
+   "contacts": [
+    [
+     "Monsieur Bernard Lacombe",
+     "Monsieur,"
+    ],
+    [
+     "Madame Christine Aubert",
+     "Madame,"
+    ],
+    [
+     "Monsieur Karim Bensaïd",
+     "Bonjour Monsieur Bensaïd,"
+    ],
+    [
+     "Madame Hélène Mazières",
+     "Chère Madame Mazières,"
+    ],
+    [
+     "Monsieur Didier Prévost",
+     "Monsieur,"
+    ],
+    [
+     "Madame Sylvie Charpentier",
+     "Madame,"
+    ],
+    [
+     "Monsieur Laurent Giraud",
+     "Cher Monsieur Giraud,"
+    ],
+    [
+     "Madame Nadia Belkacem",
+     "Bonjour Madame Belkacem,"
+    ],
+    [
+     "Monsieur Patrice Morvan",
+     "Monsieur,"
+    ],
+    [
+     "Madame Isabelle Fournel",
+     "Madame,"
+    ],
+    [
+     "Monsieur Éric Delmas",
+     "Bonjour Monsieur Delmas,"
+    ],
+    [
+     "Madame Corinne Ravel",
+     "Chère Madame Ravel,"
+    ]
+   ]
+  },
+  "eval": {
+   "people": [
+    "Manon Rivière",
+    "Olivier Ducasse",
+    "Aïcha Traoré",
+    "Bertrand Lemoine",
+    "Chloé Vasseur",
+    "Romain Teissier"
+   ],
+   "cities": [
+    "29870 Plouzéven",
+    "84220 Roussillac",
+    "67510 Niedersoultz",
+    "25300 Fontaine-le-Doubs",
+    "06830 Castelvieil"
+   ],
+   "streets": [
+    "4 rue des Lilas",
+    "17 quai des Bateliers",
+    "22 rue de la Poste",
+    "5 chemin des Prés",
+    "13 avenue Foch"
+   ],
+   "contacts": [
+    [
+     "Monsieur Gérard Lucas",
+     "Monsieur,"
+    ],
+    [
+     "Madame Martine Besson",
+     "Madame,"
+    ],
+    [
+     "Monsieur Youssef Amrani",
+     "Bonjour Monsieur Amrani,"
+    ],
+    [
+     "Madame Josiane Pellerin",
+     "Chère Madame Pellerin,"
+    ],
+    [
+     "Monsieur Alain Rochette",
+     "Monsieur,"
+    ]
+   ]
+  }
+ },
+ "scenarios": {
+  "cancel_contract": {
+   "orgs": {
+    "train": [
+     "Mobilis Azur",
+     "Journal L'Écho des Collines",
+     "Parc Auto Les Remparts",
+     "StreamFlux Premium",
+     "Assurances Habitat Sérénité",
+     "Livraison d'eau Clairefont",
+     "Autopartage Roulecité",
+     "École de langues Babelia"
+    ],
+    "eval": [
+     "Abonnements Magazine Horizons",
+     "Garde-Meubles Box Plus",
+     "Club du Vin Côteaux"
+    ]
+   },
+   "requests": [
+    "Écris-moi une lettre de résiliation pour mon contrat chez {org}. Mon numéro client est {ref} et le contrat doit se terminer le {date}.{me}{addr}",
+    "Je veux résilier mon contrat avec {org} au {date}, numéro client {ref}. Après, ils ne doivent plus rien prélever sur mon compte. Tu peux rédiger la lettre ?{me}{addr}",
+    "Je déménage, donc je dois résilier mon contrat chez {org}. Numéro client {ref}, dernier jour du contrat : le {date}.{me}{addr}"
+   ],
+   "letters": [
+    "{sender}{org}\n\nObjet : résiliation de mon contrat, numéro client {ref}\n\nMadame, Monsieur,\n\nPar la présente, je vous informe de ma décision de résilier mon contrat (numéro client {ref}) avec effet au {date}.\n\nJe vous remercie de bien vouloir me confirmer par écrit la résiliation ainsi que la date de fin du contrat, et de m'indiquer si des sommes restent dues ou ont été réglées d'avance.\n\nJe vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distinguées.\n\n{name}",
+    "{sender}{org}\n\nObjet : résiliation, numéro client {ref}\n\nMadame, Monsieur,\n\nJe souhaite résilier mon contrat, numéro client {ref}, au {date}.\n\nJe vous demande de ne plus effectuer de prélèvement sur mon compte après cette date. Je vous remercie également de m'adresser une confirmation écrite de la résiliation.\n\nVeuillez agréer, Madame, Monsieur, mes salutations distinguées.\n\n{name}",
+    "{sender}{org}\n\nObjet : résiliation pour cause de déménagement, numéro client {ref}\n\nMadame, Monsieur,\n\nEn raison de mon déménagement, je vous informe que je résilie mon contrat (numéro client {ref}). Le dernier jour du contrat sera le {date}.\n\nMerci de me confirmer cette résiliation par écrit et de me préciser si je dois vous restituer du matériel ou des documents.\n\nJe vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distinguées.\n\n{name}"
+   ]
+  },
+  "complaint_refund": {
+   "orgs": {
+    "train": [
+     "Maison Lumière Ameublement",
+     "Clicpanier",
+     "Grands Magasins Duvernay",
+     "Bazar du Quotidien",
+     "Vente Directe Horizon",
+     "Boutique Mode Céleste",
+     "Déco Express",
+     "Colis Malin"
+    ],
+    "eval": [
+     "Intérieurs Lanterne",
+     "Outlet Porte Bleue",
+     "Marché Nuage en ligne"
+    ]
+   },
+   "requests": [
+    "Écris une réclamation à {org}. La bouilloire de ma commande {ref} du {doc_date} ne marche plus au bout d'une semaine. Je veux récupérer mon argent, {amount}.{me}{addr}",
+    "L'étagère que j'ai achetée chez {org} (commande {ref} du {doc_date}) est arrivée avec des planches cassées. Écris une réclamation pour demander le remboursement de {amount}.{me}{addr}",
+    "Aide-moi à écrire un e-mail à {org} : commande {ref} du {doc_date}, la veste n'a pas la bonne couleur et ils refusent de l'échanger. Je veux le remboursement de {amount}.{me}{addr}"
+   ],
+   "letters": [
+    "{sender}{org}\n\nObjet : réclamation concernant la commande {ref} du {doc_date}\n\nMadame, Monsieur,\n\nLe {doc_date}, j'ai commandé chez vous une bouilloire (commande n° {ref}). Au bout d'une semaine d'utilisation normale, elle ne fonctionne déjà plus.\n\nJe vous demande donc le remboursement intégral de la somme de {amount}. Merci de m'indiquer comment vous renvoyer l'appareil.\n\nJe vous remercie par avance de traiter rapidement ma demande et vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.\n\n{name}",
+    "{sender}{org}\n\nObjet : commande {ref} du {doc_date}, étagère endommagée\n\nMadame, Monsieur,\n\nL'étagère de ma commande {ref} du {doc_date} m'a été livrée avec des planches cassées. Ces dégâts étaient présents dès la livraison, et le meuble est inutilisable en l'état.\n\nJe vous prie de bien vouloir me rembourser le prix d'achat de {amount} et de m'indiquer quand l'étagère sera reprise.\n\nDans l'attente de votre réponse, je vous adresse mes salutations distinguées.\n\n{name}",
+    "{sender}À : {org}\nObjet : remboursement de la commande {ref} du {doc_date}\n\nBonjour,\n\nJe vous écris au sujet de ma commande {ref} passée le {doc_date}. La veste reçue n'est pas de la bonne couleur, et vous avez refusé de l'échanger.\n\nJe vous demande donc le remboursement de {amount}. Pourriez-vous m'indiquer comment vous retourner la veste ?\n\nMerci pour votre aide.\n\nCordialement,\n{name}"
+   ]
+  },
+  "landlord_repair": {
+   "requests": [
+    "Écris une lettre à {contact}, qui me loue mon appartement au {street}, {city}. Il y a de la moisissure dans la salle de bains, je l'ai déjà signalé le {date}.{me}",
+    "Mon logement au {street}, {city} est loué par {contact}. Depuis le {date}, le volet roulant de la chambre est bloqué. Écris-lui pour demander une réparation.{me}",
+    "Écris à {contact}, qui me loue mon logement au {street}, {city} : l'interphone et la sonnette ne marchent plus depuis le {date}, et je ne reçois plus mes colis.{me}"
+   ],
+   "letters": [
+    "{contact_dear}\n\nJe me permets de vous écrire au sujet de mon appartement situé au {street}, {city}. De la moisissure s'est formée dans la salle de bains. Je vous l'ai déjà signalé le {date}, mais le problème n'a pas encore été traité.\n\nJe vous remercie de bien vouloir en faire rechercher la cause et faire éliminer la moisissure dans les meilleurs délais. Pourriez-vous m'indiquer quand un artisan pourra passer ?\n\nJe vous prie d'agréer l'expression de mes salutations distinguées.\n\n{name}",
+    "{contact_dear}\n\nDepuis le {date}, le volet roulant de la chambre de mon logement au {street}, {city} est bloqué et ne se lève plus. La pièce reste donc dans l'obscurité.\n\nJe vous remercie de bien vouloir le faire réparer dès que possible. Je suis disponible pour convenir d'un rendez-vous avec l'artisan.\n\nVeuillez agréer mes salutations distinguées.\n\n{name}",
+    "{contact_dear}\n\nJe souhaite vous signaler une panne dans mon logement au {street}, {city} : depuis le {date}, l'interphone et la sonnette ne fonctionnent plus. Les visiteurs et les livreurs ne peuvent donc plus me joindre.\n\nPourriez-vous faire procéder à la réparation au plus vite et me dire quand quelqu'un passera ?\n\nJe vous remercie de votre aide et vous prie d'agréer mes salutations distinguées.\n\n{name}"
+   ]
+  },
+  "change_appointment": {
+   "orgs": {
+    "train": [
+     "Garage Dufour Automobiles",
+     "Banque Mutuelle des Coteaux",
+     "Mairie de Combeau-le-Haut, service état civil",
+     "Cabinet de kinésithérapie du Parc",
+     "Service des titres d'identité de Marcq-les-Prés",
+     "École élémentaire Les Hirondelles",
+     "Optique Bel Regard",
+     "Cabinet comptable Fournier et Associés"
+    ],
+    "eval": [
+     "Centre auditif Clair Écho",
+     "Atelier mécanique de Roussillac",
+     "Office HLM de Castelvieil"
+    ]
+   },
+   "requests": [
+    "Écris un court e-mail à {org} : je ne peux pas venir à mon rendez-vous du {date}. Demande-leur un nouveau rendez-vous la semaine suivante. Ma référence est {ref}.{me}",
+    "Je dois déplacer mon rendez-vous chez {org} du {date} à un autre jour. Référence {ref}. Écris l'e-mail, s'il te plaît.{me}",
+    "Écris à {org} que je dois annuler mon rendez-vous du {date} et que je voudrais en avoir un nouveau. Numéro client {ref}.{me}"
+   ],
+   "letters": [
+    "À : {org}\nObjet : nouveau rendez-vous, référence {ref}\n\nMadame, Monsieur,\n\nJ'ai rendez-vous chez vous le {date}. Malheureusement, je ne pourrai pas venir ce jour-là.\n\nPourriez-vous me proposer un nouveau rendez-vous dans la semaine suivante ? Ma référence est {ref}.\n\nMerci de votre compréhension.\n\nCordialement,\n{name}",
+    "À : {org}\nObjet : report de mon rendez-vous du {date}\n\nBonjour,\n\nJe souhaiterais reporter à un autre jour mon rendez-vous du {date}, car je ne suis pas en mesure de m'y présenter. Ma référence est {ref}.\n\nPourriez-vous m'indiquer les autres dates possibles ? Je vous prie de m'excuser pour ce contretemps.\n\nBien cordialement,\n{name}",
+    "À : {org}\nObjet : annulation de mon rendez-vous, numéro client {ref}\n\nMadame, Monsieur,\n\nJe suis au regret de devoir annuler mon rendez-vous du {date}. Mon numéro client est {ref}.\n\nJe vous remercie de bien vouloir me proposer un nouveau rendez-vous. Vous pouvez me joindre en répondant à cet e-mail.\n\nMerci d'avance.\n\nCordialement,\n{name}"
+   ]
+  },
+  "leave_request": {
+   "requests": [
+    "Écris un court e-mail pour demander des congés du {date} au {date2}. Il est destiné à {contact}, qui dirige mon équipe.{me}",
+    "Je voudrais prendre un congé du {date} au {date2} pour le mariage de mon frère. Écris la demande à {contact}, qui est responsable de mon service.{me}",
+    "Rédige une demande de quelques jours de congé du {date} au {date2} pour mon déménagement, adressée à {contact}. Je m'occupe moi-même de mon remplacement.{me}"
+   ],
+   "letters": [
+    "Objet : demande de congés du {date} au {date2}\n\n{contact_dear}\n\nJe souhaiterais poser des congés du {date} au {date2}.\n\nAvant mon départ, je terminerai mes tâches en cours et transmettrai tous les dossiers importants. Pourriez-vous me dire si ces dates vous conviennent ?\n\nJe vous remercie par avance.\n\nBien cordialement,\n{name}",
+    "Objet : congé du {date} au {date2}\n\n{contact_dear}\n\nMon frère se marie, et je souhaiterais pour cette occasion prendre un congé du {date} au {date2}.\n\nD'ici là, je mettrai mon travail à jour et je conviendrai avec mes collègues de la personne qui me remplacera. Je vous remercie d'avance de bien vouloir accepter ma demande.\n\nCordialement,\n{name}",
+    "Objet : demande de jours de congé pour déménagement\n\n{contact_dear}\n\nEn raison de mon déménagement, je souhaiterais prendre quelques jours de congé du {date} au {date2}.\n\nJe m'occupe moi-même de mon remplacement pendant cette période, afin que le travail puisse continuer normalement. Pourriez-vous me faire savoir si vous acceptez cette demande ?\n\nAvec mes remerciements, je vous adresse mes sincères salutations.\n\n{name}"
+   ]
+  },
+  "object_bill": {
+   "orgs": {
+    "train": [
+     "Gaz de Vernay",
+     "Régie des eaux de Combeau",
+     "Distribution Gaz Val-d'Arvan",
+     "Syndicat des eaux du Lauragais",
+     "Eau Claire Services",
+     "Gaz et Réseaux de l'Ouest",
+     "Compagnie des eaux de Pors-Kerlann",
+     "Gazéo Distribution"
+    ],
+    "eval": [
+     "Régie des eaux de Roussillac",
+     "Gaz de Fontaine",
+     "Syndicat des eaux de Castelvieil"
+    ]
+   },
+   "documents": [
+    "{org}\nLe {doc_date}\n\nBonjour {name},\n\nNuméro de facture : {ref}\nMontant à payer : {amount}\nÀ régler avant le : {date}\n\nCette facture concerne votre consommation du dernier trimestre. Nous vous remercions de votre règlement.\n\nCordialement,\n{org}",
+    "{org}\nDate : {doc_date}\n\nBonjour {name},\n\nVotre facture {ref} est disponible. Montant total : {amount}. Date d'échéance : le {date}.\n\nBien cordialement,\n{org}"
+   ],
+   "requests": [
+    "Cette facture est fausse : on m'a facturé deux fois la même période. Écris-moi une contestation.",
+    "Je ne suis pas d'accord avec cette facture, le relevé du compteur qu'ils ont pris est beaucoup trop élevé. Écris une réponse pour la contester.",
+    "Écris une lettre pour contester cette facture. J'ai déjà payé ce montant le mois dernier."
+   ],
+   "letters": [
+    "{org}\n\nObjet : contestation de la facture {ref} du {doc_date}\n\nMadame, Monsieur,\n\nJe conteste votre facture {ref} du {doc_date} d'un montant de {amount}. La même période m'a été facturée deux fois.\n\nJe vous demande de vérifier cette facture et de m'adresser une facture rectifiée. D'ici là, je ne réglerai pas la somme contestée.\n\nJe vous remercie de votre attention et vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.\n\n{name}",
+    "{org}\n\nObjet : facture {ref} du {doc_date}\n\nMadame, Monsieur,\n\nJe ne suis pas d'accord avec votre facture {ref} du {doc_date} d'un montant de {amount}. Le relevé de compteur utilisé est bien plus élevé que l'index affiché sur mon compteur.\n\nMerci de vérifier ce relevé et de m'envoyer une facture corrigée. Je peux vous transmettre une photo du compteur.\n\nCordialement,\n{name}",
+    "{org}\n\nObjet : contestation de la facture {ref}\n\nMadame, Monsieur,\n\nJe me réfère à votre facture {ref} du {doc_date} d'un montant de {amount}. J'ai déjà réglé cette somme le mois dernier ; elle ne me semble donc plus due.\n\nJe vous prie de vérifier vos comptes et de me confirmer que cette facture est soldée.\n\nVeuillez agréer, Madame, Monsieur, mes salutations distinguées.\n\n{name}"
+   ]
+  },
+  "instalments": {
+   "orgs": {
+    "train": [
+     "Crédit Facile Finance",
+     "Garage Lambert Automobiles",
+     "Mobile Littoral",
+     "Agence immobilière Brunet",
+     "Centre hospitalier de Port-Sainte-Mer",
+     "Institut de formation Les Sources",
+     "Meubles Duval Financement",
+     "Gaz de Montclar"
+    ],
+    "eval": [
+     "Énergie Plouzéven",
+     "Crédit Roussillac",
+     "Trésorerie de Niedersoultz"
+    ]
+   },
+   "documents": [
+    "{org}\n\nRappel de paiement\nCompte client : {ref}\nMontant dû : {amount}\n\nBonjour {name},\n\nNous n'avons pas encore reçu votre paiement. Merci de régler le montant dû avant le {date}.\n\nCordialement,\n{org}",
+    "{org}\n\nBonjour {name},\n\nD'après nos relevés, une somme de {amount} reste impayée sur votre compte client {ref}. Merci de la régler avant le {date} afin d'éviter des frais supplémentaires.\n\nBien cordialement,\n{org}"
+   ],
+   "requests": [
+    "Je ne peux pas tout payer d'un coup. Écris une lettre pour demander à payer en {count} mensualités de {part}.",
+    "Écris-leur pour demander si je peux payer ça en {count} versements mensuels de {part} chacun.",
+    "Aide-moi à répondre : je veux rembourser la dette en {count} mensualités de {part}, parce que c'est difficile pour moi financièrement en ce moment."
+   ],
+   "letters": [
+    "{org}\n\nObjet : compte client {ref}, demande d'échéancier\n\nMadame, Monsieur,\n\nJe vous remercie de votre rappel concernant la somme de {amount} restant due sur mon compte client {ref}.\n\nJe ne suis malheureusement pas en mesure de régler ce montant en une seule fois. Je me permets donc de vous demander s'il serait possible de le payer en {count} mensualités de {part}.\n\nDans l'attente de votre accord, je vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.\n\n{name}",
+    "{org}\n\nObjet : compte client {ref}\n\nMadame, Monsieur,\n\nJ'ai bien reçu votre rappel de paiement de {amount}. Je souhaite régler cette somme, mais je ne peux pas la payer en une fois.\n\nSerait-il possible de l'acquitter en {count} versements mensuels de {part} chacun ? Je commencerai les paiements dès que vous m'aurez confirmé cet arrangement.\n\nJe vous remercie de votre compréhension.\n\nCordialement,\n{name}",
+    "{org}\n\nObjet : demande de paiement échelonné, compte client {ref}\n\nMadame, Monsieur,\n\nJe vous écris au sujet de la somme de {amount} restant due sur mon compte client {ref}. Ma situation financière étant difficile en ce moment, je souhaiterais régler cette dette en {count} mensualités de {part}.\n\nJe vous remercie par avance de bien vouloir me confirmer votre accord par écrit.\n\nVeuillez agréer, Madame, Monsieur, mes salutations distinguées.\n\n{name}"
+   ]
+  },
+  "deadline_extension": {
+   "orgs": {
+    "train": [
+     "Mairie de Vernay-sur-Cher, service des aides au logement",
+     "Caisse de retraite Centre-Ouest, service des demandes",
+     "Centre des finances publiques de Gérardmont",
+     "Service des bourses étudiantes de Lacanau-les-Pins",
+     "Agence pour l'emploi de Saint-Véran",
+     "Caisse des prestations familiales de Montclar",
+     "Centre communal d'action sociale de Marcq-les-Prés",
+     "Service de l'aide sociale du Val-d'Arvan"
+    ],
+    "eval": [
+     "Mairie de Roussillac, service social",
+     "Caisse de retraite Est-Rhin",
+     "Agence pour l'emploi de Plouzéven"
+    ]
+   },
+   "documents": [
+    "{org}\nLe {doc_date}\n\nNuméro de dossier : {ref}\n\nBonjour {name},\n\nPour traiter votre demande, nous avons besoin de documents complémentaires : vos trois derniers bulletins de salaire et une copie de votre bail. Merci de nous les faire parvenir avant le {date}.\n\nCordialement,\n{org}",
+    "{org}\nDate : {doc_date}\nRéférence : {ref}\n\nBonjour {name},\n\nMerci de nous transmettre un justificatif de vos revenus avant le {date}. Sans ce document, nous ne pourrons pas poursuivre l'examen de votre dossier.\n\nBien cordialement,\n{org}"
+   ],
+   "requests": [
+    "Je n'arrive pas à réunir les documents à temps. Écris une lettre pour demander de prolonger le délai jusqu'au {date2}.",
+    "Demande-leur plus de temps, jusqu'au {date2}, parce que mon employeur ne m'a pas encore envoyé les bulletins de salaire.",
+    "Écris une réponse pour demander une prolongation du délai jusqu'au {date2}."
+   ],
+   "letters": [
+    "{org}\n\nObjet : dossier {ref}, demande de délai\n\nMadame, Monsieur,\n\nJe vous remercie de votre courrier. Vous m'avez demandé de vous envoyer des documents complémentaires avant le {date}. Malheureusement, je ne pourrai pas tous les réunir d'ici là.\n\nJe vous demande donc de bien vouloir prolonger ce délai jusqu'au {date2}. Je vous transmettrai les documents dès que je les aurai.\n\nVeuillez agréer, Madame, Monsieur, mes salutations distinguées.\n\n{name}",
+    "{org}\n\nObjet : référence {ref}\n\nMadame, Monsieur,\n\nVous m'avez demandé de vous envoyer les documents avant le {date}. Mon employeur ne m'a pas encore remis mes bulletins de salaire, je ne peux donc pas respecter ce délai.\n\nPourriez-vous m'accorder un délai supplémentaire, jusqu'au {date2} ? Je vous remercie de votre compréhension.\n\nCordialement,\n{name}",
+    "{org}\n\nObjet : prolongation du délai, référence {ref}\n\nMadame, Monsieur,\n\nJ'ai bien reçu votre courrier me demandant des justificatifs avant le {date}. Il ne me sera pas possible de tout vous envoyer à cette date.\n\nJe vous remercie de bien vouloir m'accorder un report jusqu'au {date2}. Je vous ferai parvenir les documents dans les meilleurs délais.\n\nJe vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distinguées.\n\n{name}"
+   ]
+  },
+  "confirm_receipt": {
+   "orgs": {
+    "train": [
+     "Habitat Coopératif des Rives",
+     "Assurances Mutuelle Belvédère",
+     "Communauté de communes du Val-d'Arvan",
+     "Caisse de retraite complémentaire Hermine",
+     "Agence immobilière Les Arcades",
+     "Banque Coopérative du Lauragais",
+     "École élémentaire du Moulin-Neuf",
+     "Gaz Vert du Cher"
+    ],
+    "eval": [
+     "Logis Familial de Plouzéven",
+     "Assurances Phare Bleu",
+     "Mairie de Fontaine-le-Doubs"
+    ]
+   },
+   "documents": [
+    "{org}\nLe {doc_date}\n\nRéférence : {ref}\n\nBonjour {name},\n\nVous trouverez ci-joint vos nouvelles conditions contractuelles, applicables à partir du mois prochain. Merci de nous confirmer la réception de ce courrier.\n\nCordialement,\n{org}",
+    "{org}\nDate : {doc_date}\nNotre référence : {ref}\n\nBonjour {name},\n\nNous vous adressons le relevé annuel de votre compte. Merci de nous en confirmer la réception par écrit.\n\nBien cordialement,\n{org}"
+   ],
+   "requests": [
+    "Écris une courte réponse pour confirmer que j'ai bien reçu cette lettre.",
+    "Ils veulent une confirmation que j'ai reçu ça. Écris-la, s'il te plaît.",
+    "Rédige un bref accusé de réception pour ce courrier."
+   ],
+   "letters": [
+    "{org}\n\nObjet : votre courrier du {doc_date}, référence {ref}\n\nMadame, Monsieur,\n\nPar la présente, je confirme avoir bien reçu votre courrier du {doc_date} (référence {ref}) ainsi que les nouvelles conditions contractuelles.\n\nJe reviendrai vers vous si j'ai des questions.\n\nVeuillez agréer, Madame, Monsieur, mes salutations distinguées.\n\n{name}",
+    "{org}\n\nObjet : accusé de réception, référence {ref}\n\nMadame, Monsieur,\n\nJe vous remercie de votre courrier du {doc_date} et vous confirme l'avoir bien reçu (référence {ref}).\n\nJe reste à votre disposition pour toute question.\n\nCordialement,\n{name}",
+    "{org}\n\nObjet : référence {ref}\n\nMadame, Monsieur,\n\nPar ce courrier, j'accuse réception de votre lettre datée du {doc_date}, portant la référence {ref}.\n\nJe vous remercie de cet envoi et vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.\n\n{name}"
+   ]
+  },
+  "reply_documents": {
+   "orgs": {
+    "train": [
+     "Assurances Bouclier Habitat",
+     "Auto Sécurité Assurances",
+     "Mutuelle des Conducteurs du Centre",
+     "Protection Logis Assurances",
+     "Assurances Rempart",
+     "Garantie Vélo Plus",
+     "Assurances Côte Sauvage",
+     "Abri Sûr Assurances"
+    ],
+    "eval": [
+     "Assurances Tour de Garde",
+     "Mutuelle Auto Boussole",
+     "Assurances Habitat Nuée"
+    ]
+   },
+   "documents": [
+    "{org}\nLe {doc_date}\n\nNuméro de sinistre : {ref}\n\nBonjour {name},\n\nPour traiter votre déclaration de sinistre, nous avons besoin de la facture de réparation et de photos des dégâts. Merci de nous les envoyer avant le {date}.\n\nCordialement,\n{org}",
+    "{org}\nDate : {doc_date}\nSinistre : {ref}\n\nBonjour {name},\n\nAvant tout paiement, merci de nous envoyer le justificatif d'achat et une brève description des faits. Nous en avons besoin avant le {date}.\n\nBien cordialement,\n{org}"
+   ],
+   "requests": [
+    "Écris une réponse pour dire que j'envoie avec cette lettre les documents demandés.",
+    "Écris la réponse à ça : la facture et les photos sont en pièces jointes.",
+    "Aide-moi à répondre et dis que je joins les documents qu'ils demandent."
+   ],
+   "letters": [
+    "{org}\n\nObjet : sinistre {ref}, votre courrier du {doc_date}\n\nMadame, Monsieur,\n\nJe vous remercie de votre courrier du {doc_date}. Comme demandé, vous trouverez ci-joint la facture de réparation et les photos des dégâts concernant le sinistre {ref}.\n\nN'hésitez pas à me contacter si vous avez besoin d'autres éléments.\n\nVeuillez agréer, Madame, Monsieur, mes salutations distinguées.\n\n{name}",
+    "{org}\n\nObjet : sinistre {ref}\n\nMadame, Monsieur,\n\nEn réponse à votre courrier du {doc_date}, je vous adresse en pièces jointes la facture et les photos relatives à mon sinistre {ref}.\n\nJe vous remercie de bien vouloir poursuivre maintenant le traitement de mon dossier.\n\nCordialement,\n{name}",
+    "{org}\n\nObjet : documents pour le sinistre {ref}\n\nMadame, Monsieur,\n\nSuite à votre courrier du {doc_date}, je vous prie de trouver ci-joint les documents demandés pour le sinistre {ref}.\n\nMerci de bien vouloir m'en confirmer la réception.\n\nJe vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distinguées.\n\n{name}"
+   ]
+  }
+ }
+}

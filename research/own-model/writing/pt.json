@@ -1,0 +1,489 @@
+{
+ "about": "Letters to write, Portuguese (European standard). Hand-written; gaps in braces are filled by writing.py. No digits in any text: every number comes from the code.",
+ "format": {
+  "amount": {
+   "patterns": [
+    "{n} €"
+   ],
+   "group": ".",
+   "decimal": ",",
+   "decimals": 2,
+   "round": 1,
+   "min": 20,
+   "max": 2400,
+   "fee_unit": 100,
+   "digits": [
+    "latin"
+   ]
+  },
+  "date_styles": [
+   "{d} de {M} de {y}",
+   "{dd}/{mm}/{y}"
+  ],
+  "months": [
+   "janeiro",
+   "fevereiro",
+   "março",
+   "abril",
+   "maio",
+   "junho",
+   "julho",
+   "agosto",
+   "setembro",
+   "outubro",
+   "novembro",
+   "dezembro"
+  ],
+  "calendar": null
+ },
+ "marks": {
+  "opening": [
+   "exmo",
+   "exma",
+   "caro",
+   "cara",
+   "bom dia",
+   "venho por este meio",
+   "escrevo"
+  ],
+  "closing": [
+   "cumprimentos",
+   "agradeço",
+   "atenciosamente"
+  ]
+ },
+ "missing_name": "[O seu nome]",
+ "me": [
+  " Chamo-me {name}.",
+  " O meu nome é {name}.",
+  " Assina com o meu nome, {name}."
+ ],
+ "addr": [
+  " A minha morada é {street}, {city}.",
+  " Moro na {street}, {city}."
+ ],
+ "pools": {
+  "train": {
+   "people": [
+    "Inês Carvalhal",
+    "Tiago Monteiro Lobo",
+    "Mariana Seabra",
+    "João Pedro Valadares",
+    "Catarina Albuquerque",
+    "Rodrigo Fontinha",
+    "Beatriz Quintela",
+    "Duarte Sampaio",
+    "Sofia Brandão",
+    "Miguel Arruda",
+    "Leonor Teixeira Pinto",
+    "Gonçalo Mascarenhas",
+    "Rita Figueiredo",
+    "André Lourenço",
+    "Matilde Sequeira",
+    "Amadou Baldé"
+   ],
+   "cities": [
+    "Vila Nova de Alvarim",
+    "Santa Comba de Riba",
+    "Porto Salgado",
+    "Alcaria Branca",
+    "Monte da Lapa",
+    "Ribeira de Freixo",
+    "São Romão do Vale",
+    "Azenha Velha",
+    "Castelo de Mourões",
+    "Pinhal da Serra",
+    "Vale de Amieiro",
+    "Fonte Santa de Baixo"
+   ],
+   "streets": [
+    "Rua das Camélias, 14",
+    "Avenida da República, 87",
+    "Rua do Comércio, 5",
+    "Travessa do Forno, 3",
+    "Rua Dr. Afonso Cunha, 22",
+    "Avenida dos Combatentes, 140",
+    "Rua da Fonte, 9",
+    "Calçada do Castelo, 18",
+    "Rua das Flores, 41",
+    "Rua Nova do Carmo, 7",
+    "Estrada da Boavista, 63",
+    "Rua de São Bento, 26"
+   ],
+   "contacts": [
+    [
+     "Sr. Rui Gouveia",
+     "Exmo. Senhor Rui Gouveia,"
+    ],
+    [
+     "Sra. Teresa Lacerda",
+     "Exma. Senhora Teresa Lacerda,"
+    ],
+    [
+     "Sr. Paulo Simões",
+     "Exmo. Senhor Paulo Simões,"
+    ],
+    [
+     "Sra. Helena Cabral",
+     "Exma. Senhora Helena Cabral,"
+    ],
+    [
+     "Sr. Nuno Barreiros",
+     "Exmo. Senhor Nuno Barreiros,"
+    ],
+    [
+     "Sra. Fernanda Rocha",
+     "Exma. Senhora Fernanda Rocha,"
+    ],
+    [
+     "Sr. Jorge Madureira",
+     "Exmo. Senhor Jorge Madureira,"
+    ],
+    [
+     "Sra. Isabel Calado",
+     "Exma. Senhora Isabel Calado,"
+    ],
+    [
+     "Sr. Vítor Pestana",
+     "Exmo. Senhor Vítor Pestana,"
+    ],
+    [
+     "Sra. Cristina Moura",
+     "Exma. Senhora Cristina Moura,"
+    ],
+    [
+     "Sr. Samir Rahimo",
+     "Exmo. Senhor Samir Rahimo,"
+    ],
+    [
+     "Sra. Lúcia Antunes",
+     "Exma. Senhora Lúcia Antunes,"
+    ]
+   ]
+  },
+  "eval": {
+   "people": [
+    "Carolina Meireles",
+    "Henrique Bettencourt",
+    "Joana Vasconcelos Lima",
+    "Martim Fragoso",
+    "Aline Duarte Neves",
+    "Filipe Gaspar"
+   ],
+   "cities": [
+    "Ponte do Salgueiral",
+    "Aldeia das Corgas",
+    "Vila Franca do Cerrado",
+    "Moinhos de Areia",
+    "Senhora da Graça do Monte"
+   ],
+   "streets": [
+    "Rua do Pelourinho, 12",
+    "Avenida Bento Correia, 55",
+    "Travessa das Oliveiras, 4",
+    "Rua da Ribeira, 38",
+    "Calçada da Igreja, 6"
+   ],
+   "contacts": [
+    [
+     "Sr. Armando Pires",
+     "Exmo. Senhor Armando Pires,"
+    ],
+    [
+     "Sra. Graça Valente",
+     "Exma. Senhora Graça Valente,"
+    ],
+    [
+     "Sr. Carlos Esteves",
+     "Exmo. Senhor Carlos Esteves,"
+    ],
+    [
+     "Sra. Margarida Leitão",
+     "Exma. Senhora Margarida Leitão,"
+    ],
+    [
+     "Sr. Ibrahim Djaló",
+     "Exmo. Senhor Ibrahim Djaló,"
+    ]
+   ]
+  }
+ },
+ "scenarios": {
+  "cancel_contract": {
+   "orgs": {
+    "train": [
+     "Móvel Atlântico Comunicações",
+     "Jornal Voz da Ribeira",
+     "Parques do Centro, Lda.",
+     "CineCasa Streaming",
+     "Seguros Lar Tranquilo",
+     "Águas Nascente Ao Domicílio",
+     "PartilhAuto Car Sharing",
+     "Escola de Línguas Ponte"
+    ],
+    "eval": [
+     "Revista Horizonte Assinaturas",
+     "Guarda-Tudo Armazéns, Lda.",
+     "TeleVisão Mais Streaming"
+    ]
+   },
+   "requests": [
+    "Escreve-me uma carta a cancelar o meu contrato com a empresa {org}. O meu número de cliente é {ref} e o contrato deve terminar a {date}.{me}{addr}",
+    "Quero acabar a minha assinatura com a empresa {org} a {date}. Número de cliente {ref}. Podes escrever o pedido de cancelamento?{me}{addr}",
+    "Prepara-me uma carta de rescisão para a empresa {org}, por favor: número de cliente {ref}, último dia {date}. Gostava que me confirmassem por escrito.{me}{addr}"
+   ],
+   "letters": [
+    "{sender}{org}\n\nAssunto: Cancelamento do contrato, cliente n.º {ref}\n\nExmos. Senhores,\n\nVenho por este meio cancelar o meu contrato com a empresa {org}, número de cliente {ref}, com efeitos a {date}.\n\nSolicito que me confirmem por escrito o cancelamento e a data de fim do contrato. Caso existam pagamentos em dívida ou já efetuados antecipadamente, peço que me informem.\n\nAgradeço desde já a vossa atenção.\n\nCom os melhores cumprimentos,\n{name}",
+    "{sender}Para: {org}\nAssunto: Cancelamento da assinatura, cliente n.º {ref}\n\nExmos. Senhores,\n\nPretendo cancelar a minha assinatura com a empresa {org}. O meu número de cliente é {ref} e gostaria que o contrato terminasse a {date}.\n\nPeço que suspendam todas as cobranças a partir dessa data e que me enviem uma breve confirmação escrita do cancelamento.\n\nCom os melhores cumprimentos,\n{name}",
+    "{sender}{org}\n\nAssunto: Rescisão do contrato, cliente n.º {ref}\n\nExmos. Senhores,\n\nVenho por este meio comunicar a rescisão do meu contrato com a empresa {org} (número de cliente {ref}). O último dia do contrato deverá ser {date}.\n\nAgradeço que me confirmem esta rescisão por escrito e que me indiquem se devo devolver algum equipamento.\n\nCom os melhores cumprimentos,\n{name}"
+   ]
+  },
+  "complaint_refund": {
+   "orgs": {
+    "train": [
+     "Armazéns Estilo, Lda.",
+     "Clique e Compre Online",
+     "Armazéns Aurora",
+     "Bazar Fernandes",
+     "MercadoDireto Online",
+     "Grandes Armazéns Rebelo",
+     "Loja da Praça",
+     "EnviaJá Loja Online"
+    ],
+    "eval": [
+     "Armazéns Lua Nova",
+     "Outlet Porta Nova",
+     "Nuvem Mercado Online"
+    ]
+   },
+   "requests": [
+    "Escreve uma reclamação à loja {org}. O aspirador da minha encomenda {ref} de {doc_date} deixou de funcionar ao fim de dois dias. Quero o meu dinheiro de volta, {amount}.{me}{addr}",
+    "O sofá que comprei na loja {org} (encomenda {ref}, {doc_date}) chegou com o tecido rasgado. Escreve uma reclamação a pedir o reembolso de {amount}.{me}{addr}",
+    "Ajuda-me a escrever um e-mail à loja {org}: encomenda {ref} de {doc_date}, os sapatos são do tamanho errado e não os querem trocar. Quero o reembolso de {amount}.{me}{addr}"
+   ],
+   "letters": [
+    "{sender}{org}\n\nAssunto: Reclamação da encomenda n.º {ref} de {doc_date}\n\nExmos. Senhores,\n\nEm {doc_date} encomendei na vossa loja um aspirador (encomenda n.º {ref}). Ao fim de apenas dois dias de utilização normal, o aparelho deixou de funcionar.\n\nSolicito, por isso, o reembolso total de {amount}. Peço que me indiquem como devo devolver o aspirador.\n\nAgradeço desde já uma resposta rápida.\n\nCom os melhores cumprimentos,\n{name}",
+    "{sender}{org}\n\nAssunto: Encomenda n.º {ref} de {doc_date} – sofá danificado\n\nExmos. Senhores,\n\nO sofá da minha encomenda n.º {ref}, de {doc_date}, foi entregue com o tecido rasgado. Não fui eu que causei este dano e o sofá não pode ser usado neste estado.\n\nSolicito o reembolso do preço de compra, no valor de {amount}, e que me informem quando será feita a recolha do sofá.\n\nAguardo a vossa resposta.\n\nCom os melhores cumprimentos,\n{name}",
+    "{sender}Assunto: Reembolso da encomenda n.º {ref} de {doc_date}\n\nExmos. Senhores,\n\nEscrevo-vos a propósito da minha encomenda n.º {ref} na loja {org}, feita em {doc_date}. Os sapatos que recebi são do tamanho errado e não foi possível trocá-los.\n\nGostaria, por isso, de receber o reembolso de {amount}. Peço que me indiquem como devo devolver os sapatos.\n\nAgradeço a vossa ajuda.\n\nCom os melhores cumprimentos,\n{name}"
+   ]
+  },
+  "landlord_repair": {
+   "requests": [
+    "Escreve uma carta à pessoa a quem pago a renda ({contact}) a pedir que tirem o bolor da casa de banho do meu apartamento na {street}, {city}. Avisei pela primeira vez a {date}.{me}",
+    "A janela da cozinha da minha casa na {street}, {city} não fecha bem desde {date}. Escreve a pedir a reparação a quem me arrenda a casa: {contact}.{me}",
+    "Por favor escreve a quem me arrenda a casa, {contact}: a fechadura da porta de entrada na {street}, {city} está avariada desde {date} e preciso que a arranjem depressa.{me}"
+   ],
+   "letters": [
+    "{contact_dear}\n\nEscrevo-lhe a propósito do meu apartamento na {street}, {city}. Há bolor nas paredes e no teto da casa de banho. Comuniquei-lhe este problema pela primeira vez a {date}, mas ainda não foi resolvido.\n\nPeço-lhe que mande verificar a causa e remover o bolor o mais depressa possível. Agradeço que me diga quando poderá vir um técnico.\n\nAgradeço desde já.\n\nCom os melhores cumprimentos,\n{name}",
+    "{contact_dear}\n\nEscrevo-lhe porque, desde {date}, a janela da cozinha da minha casa na {street}, {city} não fecha bem. Entra ar frio e chuva, e não é possível trancar a janela.\n\nPeço-lhe que a mande reparar com a maior brevidade possível. Tenho todo o gosto em combinar uma hora para alguém vir vê-la.\n\nAgradeço a sua atenção.\n\nCom os melhores cumprimentos,\n{name}",
+    "{contact_dear}\n\nVenho por este meio comunicar um problema na {street}, {city}. A fechadura da porta de entrada está avariada desde {date}, pelo que não é possível fechar a casa em segurança.\n\nPeço-lhe que a fechadura seja reparada ou substituída em breve e que me informe quando isso poderá ser feito.\n\nAgradeço a sua ajuda.\n\nAtenciosamente,\n{name}"
+   ]
+  },
+  "change_appointment": {
+   "orgs": {
+    "train": [
+     "Oficina Auto Ribeiro & Filhos",
+     "Caixa de Crédito do Litoral",
+     "Loja do Cidadão de Alcaria Branca",
+     "Balcão de Passaportes de Porto Salgado",
+     "Escola Básica do Moinho",
+     "Ótica Visão Clara",
+     "Gabinete de Contabilidade Fonseca",
+     "Centro de Inspeções Auto Delta"
+    ],
+    "eval": [
+     "Centro Auditivo Harmonia",
+     "Garagem Moreira Lda.",
+     "Gabinete de Habitação de Ponte do Salgueiral"
+    ]
+   },
+   "requests": [
+    "Escreve um e-mail curto para {org}: não posso ir à marcação de {date}. Pede uma nova marcação para a semana seguinte. O meu número de referência é {ref}.{me}",
+    "Preciso de passar para outro dia a marcação que tenho a {date}. É com {org}, referência {ref}. Escreve o e-mail, por favor.{me}",
+    "Escreve para {org} a dizer que tenho de desmarcar a minha marcação de {date} e que gostava de uma nova. Número de cliente {ref}.{me}"
+   ],
+   "letters": [
+    "Para: {org}\nAssunto: Nova marcação, referência {ref}\n\nExmos. Senhores,\n\nTenho uma marcação convosco para {date}. Infelizmente, não poderei comparecer nesse dia.\n\nSeria possível agendarem-me uma nova marcação para a semana seguinte? O meu número de referência é {ref}.\n\nAgradeço a vossa compreensão.\n\nCom os melhores cumprimentos,\n{name}",
+    "Para: {org}\nAssunto: Alteração da marcação de {date}\n\nExmos. Senhores,\n\nGostaria de passar para outro dia a minha marcação convosco, prevista para {date}, uma vez que não poderei comparecer. O meu número de referência é {ref}.\n\nPeço que me indiquem que outras datas estão disponíveis. Peço desculpa pelo incómodo.\n\nCom os melhores cumprimentos,\n{name}",
+    "Para: {org}\nAssunto: Desmarcação, cliente n.º {ref}\n\nExmos. Senhores,\n\nLamento, mas tenho de desmarcar a minha marcação convosco de {date}. O meu número de cliente é {ref}.\n\nAgradeço que me proponham uma nova data. Podem contactar-me respondendo a este e-mail.\n\nCom os melhores cumprimentos,\n{name}"
+   ]
+  },
+  "leave_request": {
+   "requests": [
+    "Escreve um e-mail curto à pessoa responsável pela minha equipa, {contact}, a pedir férias de {date} a {date2}.{me}",
+    "Quero tirar uns dias de {date} até {date2} para o casamento da minha irmã. Escreve o pedido a quem chefia o meu departamento: {contact}.{me}",
+    "Prepara um pedido para a pessoa a quem respondo no trabalho ({contact}) para uns dias de folga de {date} a {date2}. Eu trato de deixar o meu trabalho assegurado.{me}"
+   ],
+   "letters": [
+    "Assunto: Pedido de férias\n\n{contact_dear}\n\nVenho por este meio pedir férias no período de {date} a {date2}.\n\nAntes de sair, concluirei as tarefas em curso e deixarei tudo o que é importante passado a um colega. Agradeço que me diga se estas datas são possíveis.\n\nCom os melhores cumprimentos,\n{name}",
+    "Assunto: Pedido de dias de ausência\n\n{contact_dear}\n\nEscrevo-lhe porque a minha irmã se vai casar e gostaria de tirar alguns dias, de {date} até {date2}.\n\nAntes da minha ausência, deixarei o meu trabalho em dia e combinarei com os colegas quem me substitui. Agradeço que possa aprovar este pedido.\n\nCom os melhores cumprimentos,\n{name}",
+    "Assunto: Pedido de dias de folga\n\n{contact_dear}\n\nEscrevo-lhe para pedir uns dias de folga de {date} a {date2}.\n\nDurante esse período, o meu trabalho ficará assegurado, e estou disponível para esclarecer qualquer questão antes disso. Agradeço que me diga se pode aprovar o pedido.\n\nAtenciosamente,\n{name}"
+   ]
+  },
+  "object_bill": {
+   "orgs": {
+    "train": [
+     "Águas do Vale do Alvarim",
+     "Gás Natural do Interior",
+     "Serviços Municipalizados de Água de Azenha Velha",
+     "GásLar Distribuição",
+     "Águas da Serra e Planície",
+     "Gás do Litoral Norte",
+     "Águas Públicas da Lapa",
+     "Distribuidora de Gás Ribeirinha"
+    ],
+    "eval": [
+     "Águas de Moinhos de Areia",
+     "Gás Corgas Distribuição",
+     "Águas do Cerrado"
+    ]
+   },
+   "documents": [
+    "{org}\n{doc_date}\n\nExmo.(a) Senhor(a) {name},\n\nFatura n.º: {ref}\nValor a pagar: {amount}\nData limite de pagamento: {date}\n\nEsta fatura refere-se ao consumo do último trimestre. Agradecemos o seu pagamento.\n\nCom os melhores cumprimentos,\n{org}",
+    "{org}\nData: {doc_date}\n\nCaro(a) {name},\n\na sua fatura {ref} já está disponível. Total a pagar: {amount}. O pagamento deve ser feito até {date}.\n\nCumprimentos,\n{org}"
+   ],
+   "requests": [
+    "Esta fatura está errada: cobraram-me duas vezes o mesmo período. Escreve uma reclamação.",
+    "Não concordo com esta fatura, a leitura do contador que usaram é demasiado alta. Escreve uma resposta a contestá-la.",
+    "Escreve uma carta a contestar esta fatura. Já paguei este valor no mês passado."
+   ],
+   "letters": [
+    "{org}\n\nAssunto: Reclamação da fatura n.º {ref} de {doc_date}\n\nExmos. Senhores,\n\nVenho por este meio reclamar da vossa fatura n.º {ref}, de {doc_date}, no valor de {amount}. Foi-me cobrado duas vezes o mesmo período.\n\nPeço que verifiquem a fatura e me enviem uma fatura corrigida. Até lá, não pagarei o valor contestado.\n\nAgradeço a vossa atenção.\n\nCom os melhores cumprimentos,\n{name}",
+    "{org}\n\nAssunto: Fatura n.º {ref} de {doc_date}\n\nExmos. Senhores,\n\nNão concordo com a vossa fatura n.º {ref}, de {doc_date}, no valor de {amount}. A leitura do contador usada é muito superior à que aparece no meu contador.\n\nPeço que verifiquem a leitura e me enviem uma fatura corrigida. Posso enviar-vos uma fotografia do contador.\n\nCom os melhores cumprimentos,\n{name}",
+    "{org}\n\nAssunto: Contestação da fatura n.º {ref}\n\nExmos. Senhores,\n\nEscrevo-vos a propósito da vossa fatura n.º {ref}, de {doc_date}, no valor de {amount}. Já paguei este valor no mês passado, pelo que considero que não está em dívida.\n\nPeço que verifiquem os vossos registos e me confirmem que a fatura se encontra paga.\n\nAgradeço desde já.\n\nCom os melhores cumprimentos,\n{name}"
+   ]
+  },
+  "instalments": {
+   "orgs": {
+    "train": [
+     "Gás Planalto",
+     "Crédito Estrela Financeira",
+     "Oficina Auto Ramos",
+     "Móvel Estrela Telecomunicações",
+     "Administração de Condomínios Faria",
+     "Hospital Privado de São Brás",
+     "Escola Profissional do Litoral",
+     "Mobiliário Crédito Casa"
+    ],
+    "eval": [
+     "Gás do Golfo Azul",
+     "Créditos Cobalto, S.A.",
+     "Serviço de Taxas Municipais de Aldeia das Corgas"
+    ]
+   },
+   "documents": [
+    "{org}\n\nExmo.(a) Senhor(a) {name},\n\nAviso de pagamento\nN.º de conta: {ref}\nValor em dívida: {amount}\n\nAinda não recebemos o seu pagamento. Pedimos que liquide o valor em dívida até {date}.\n\nCom os melhores cumprimentos,\n{org}",
+    "{org}\n\nCaro(a) {name},\n\nsegundo os nossos registos, continua por pagar o valor de {amount} na sua conta {ref}. Pedimos que o liquide até {date} para evitar custos adicionais.\n\nCumprimentos,\n{org}"
+   ],
+   "requests": [
+    "Não consigo pagar tudo de uma vez. Escreve uma carta a pedir para pagar em {count} prestações mensais de {part}.",
+    "Escreve-lhes a perguntar se posso pagar isto em {count} prestações mensais de {part} cada.",
+    "Ajuda-me a responder: quero pagar a dívida em {count} prestações mensais de {part}, porque neste momento estou com pouco dinheiro."
+   ],
+   "letters": [
+    "{org}\n\nAssunto: Conta n.º {ref} – pedido de pagamento em prestações\n\nExmos. Senhores,\n\nAgradeço o vosso aviso relativo ao valor em dívida de {amount} na conta n.º {ref}.\n\nNeste momento, não me é possível pagar a totalidade de uma só vez. Venho, por isso, perguntar se posso liquidar este valor em {count} prestações mensais de {part}.\n\nAgradeço que me informem se concordam.\n\nCom os melhores cumprimentos,\n{name}",
+    "{org}\n\nAssunto: Conta n.º {ref}\n\nExmos. Senhores,\n\nRecebi o vosso aviso no valor de {amount}. Pretendo pagar esta quantia, mas não consigo fazê-lo de uma só vez.\n\nSeria possível pagá-la em {count} prestações mensais de {part} cada? Começaria logo que me confirmassem o acordo.\n\nAgradeço a vossa compreensão.\n\nCom os melhores cumprimentos,\n{name}",
+    "{org}\n\nAssunto: Pedido de pagamento faseado, conta n.º {ref}\n\nExmos. Senhores,\n\nEscrevo-vos a propósito do valor em dívida de {amount} na minha conta n.º {ref}. Neste momento a minha situação financeira está difícil, por isso pergunto se posso pagar a dívida em {count} prestações mensais de {part}.\n\nAgradeço desde já a vossa confirmação por escrito.\n\nCom os melhores cumprimentos,\n{name}"
+   ]
+  },
+  "deadline_extension": {
+   "orgs": {
+    "train": [
+     "Câmara Municipal de Vila Nova de Alvarim, Ação Social",
+     "Instituto de Previdência Regional, Serviço de Processos",
+     "Serviço de Finanças de Porto Salgado",
+     "Serviço de Ação Social Escolar de Monte da Lapa",
+     "Câmara Municipal de Azenha Velha, Urbanismo",
+     "Centro de Emprego de Ribeira de Freixo",
+     "Conservatória do Registo Civil de Pinhal da Serra",
+     "Junta de Freguesia de São Romão do Vale"
+    ],
+    "eval": [
+     "Câmara Municipal de Ponte do Salgueiral, Apoios Sociais",
+     "Serviço de Finanças de Vila Franca do Cerrado",
+     "Serviço de Licenciamento de Moinhos de Areia"
+    ]
+   },
+   "documents": [
+    "{org}\n{doc_date}\n\nProcesso n.º: {ref}\n\nExmo.(a) Senhor(a) {name},\n\npara analisarmos o seu pedido, precisamos de mais documentos: os seus três últimos recibos de vencimento e uma cópia do contrato de arrendamento. Pedimos que os envie até {date}.\n\nCom os melhores cumprimentos,\n{org}",
+    "{org}\nData: {doc_date}\nReferência: {ref}\n\nCaro(a) {name},\n\npedimos que nos envie um comprovativo dos seus rendimentos até {date}. Caso não o recebamos, não poderemos dar seguimento ao seu pedido.\n\nCumprimentos,\n{org}"
+   ],
+   "requests": [
+    "Não consigo arranjar os documentos a tempo. Escreve uma carta a pedir que prolonguem o prazo até {date2}.",
+    "Pede-lhes mais tempo, até {date2}, porque a minha entidade patronal ainda não me mandou os recibos de vencimento.",
+    "Escreve uma resposta a pedir a prorrogação do prazo até {date2}."
+   ],
+   "letters": [
+    "{org}\n\nAssunto: Processo n.º {ref} – pedido de prorrogação de prazo\n\nExmos. Senhores,\n\nAgradeço a vossa carta, na qual me pedem que envie mais documentos até {date}. Infelizmente, não me será possível reunir todos até essa data.\n\nVenho, por isso, pedir que o prazo seja prorrogado até {date2}. Enviarei os documentos logo que os tenha.\n\nCom os melhores cumprimentos,\n{name}",
+    "{org}\n\nAssunto: Referência {ref}\n\nExmos. Senhores,\n\nPediram-me que enviasse os documentos até {date}. A minha entidade patronal ainda não me entregou os recibos de vencimento, pelo que não consigo cumprir este prazo.\n\nSeria possível concederem-me mais tempo, até {date2}? Agradeço a vossa compreensão.\n\nCom os melhores cumprimentos,\n{name}",
+    "{org}\n\nAssunto: Prorrogação de prazo, referência {ref}\n\nExmos. Senhores,\n\nRecebi a vossa carta em que me pedem documentos até {date}. Não me é possível enviar tudo até essa data.\n\nAgradeço que o prazo seja prorrogado até {date2}. Enviarei os documentos o mais depressa possível.\n\nCom os melhores cumprimentos,\n{name}"
+   ]
+  },
+  "confirm_receipt": {
+   "orgs": {
+    "train": [
+     "Cooperativa de Habitação O Farol",
+     "Seguros Brisa",
+     "Câmara Municipal de Castelo de Mourões",
+     "Fundo de Pensões Vértice",
+     "Imobiliária do Largo",
+     "Caixa Rural dos Montes",
+     "Escola Básica do Girassol",
+     "Gás Cidade Alta"
+    ],
+    "eval": [
+     "Cooperativa Habitacional Musgo",
+     "Seguros Âncora",
+     "Câmara Municipal de Senhora da Graça do Monte"
+    ]
+   },
+   "documents": [
+    "{org}\n{doc_date}\n\nReferência: {ref}\n\nExmo.(a) Senhor(a) {name},\n\njunto enviamos as novas condições contratuais, que se aplicam a partir do próximo mês. Pedimos que confirme a receção desta carta.\n\nCom os melhores cumprimentos,\n{org}",
+    "{org}\nData: {doc_date}\nA nossa referência: {ref}\n\nCaro(a) {name},\n\nenviamos-lhe o extrato anual da sua conta. Pedimos que confirme a receção por escrito.\n\nCumprimentos,\n{org}"
+   ],
+   "requests": [
+    "Escreve uma resposta curta a confirmar que recebi esta carta.",
+    "Querem uma confirmação de que recebi isto. Escreve-a, por favor.",
+    "Escreve uma breve confirmação de receção desta carta."
+   ],
+   "letters": [
+    "{org}\n\nAssunto: A vossa carta de {doc_date}, referência {ref}\n\nExmos. Senhores,\n\nVenho por este meio confirmar que recebi a vossa carta de {doc_date} (referência {ref}), juntamente com as novas condições contratuais.\n\nCaso tenha alguma dúvida, entrarei em contacto convosco.\n\nCom os melhores cumprimentos,\n{name}",
+    "{org}\n\nAssunto: Confirmação de receção, referência {ref}\n\nExmos. Senhores,\n\nAgradeço a vossa carta de {doc_date}. Confirmo que a recebi, com a referência {ref}.\n\nCom os melhores cumprimentos,\n{name}",
+    "{org}\n\nAssunto: Referência {ref}\n\nExmos. Senhores,\n\nPela presente, confirmo a receção da vossa carta datada de {doc_date}, com a referência {ref}.\n\nAgradeço o envio.\n\nCom os melhores cumprimentos,\n{name}"
+   ]
+  },
+  "reply_documents": {
+   "orgs": {
+    "train": [
+     "Escudo Lar Seguros",
+     "AutoProtegido Seguros",
+     "Viagem Segura Seguros",
+     "Mútua Saúde Mais",
+     "Farol Seguros de Recheio",
+     "Proteção Jurídica Prima",
+     "Patas Amigas Seguros",
+     "Serenidade Vida Seguros"
+    ],
+    "eval": [
+     "Dragão Seguros Habitação",
+     "Pedra Firme Seguros Automóvel",
+     "Pomar Saúde Mútua"
+    ]
+   },
+   "documents": [
+    "{org}\n{doc_date}\n\nSinistro n.º: {ref}\n\nExmo.(a) Senhor(a) {name},\n\npara tratarmos a sua participação, precisamos da fatura da reparação e de fotografias dos danos. Pedimos que no-las envie até {date}.\n\nCom os melhores cumprimentos,\n{org}",
+    "{org}\nData: {doc_date}\nSinistro: {ref}\n\nCaro(a) {name},\n\nantes de procedermos ao pagamento, pedimos que nos envie o recibo e uma breve descrição do que aconteceu. Precisamos deles até {date}.\n\nCumprimentos,\n{org}"
+   ],
+   "requests": [
+    "Escreve uma resposta a dizer que envio com esta carta os documentos que me pediram.",
+    "Escreve a resposta a isto, por favor: a fatura e as fotografias vão em anexo.",
+    "Ajuda-me a responder e a dizer que junto os documentos que eles querem."
+   ],
+   "letters": [
+    "{org}\n\nAssunto: Sinistro n.º {ref}, a vossa carta de {doc_date}\n\nExmos. Senhores,\n\nAgradeço a vossa carta de {doc_date}. Conforme solicitado, junto envio a fatura da reparação e as fotografias dos danos relativas ao sinistro n.º {ref}.\n\nPeço que me informem se precisarem de mais alguma coisa.\n\nCom os melhores cumprimentos,\n{name}",
+    "{org}\n\nAssunto: Sinistro n.º {ref}\n\nExmos. Senhores,\n\nEm resposta à vossa carta de {doc_date}, envio em anexo a fatura e as fotografias relativas ao meu sinistro n.º {ref}.\n\nAgradeço que deem agora seguimento ao processo.\n\nCom os melhores cumprimentos,\n{name}",
+    "{org}\n\nAssunto: Documentos do sinistro n.º {ref}\n\nExmos. Senhores,\n\nNa sequência da vossa carta de {doc_date}, junto os documentos solicitados relativos ao sinistro n.º {ref}.\n\nPeço que me confirmem a sua receção. Agradeço desde já.\n\nCom os melhores cumprimentos,\n{name}"
+   ]
+  }
+ }
+}

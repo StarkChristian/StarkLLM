@@ -1,0 +1,98 @@
+{
+ "language": "it",
+ "name": "Italian",
+ "months": ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
+ "date_styles": ["{d} {M} {y}", "{dd}/{mm}/{y}"],
+ "amount": {"patterns": ["€ {n}", "{n} euro", "{n} EUR"], "group": ".", "decimal": ",", "decimals": 2, "round": 1, "min": 20, "max": 2400, "fee_unit": 100, "digits": ["latin"]},
+ "people": {"train": ["Sig. Matteo Brancaleoni", "Sig.ra Giulia Fontanarossa", "Sig. Davide Montecorvo", "Sig.ra Elena Passalacqua", "Sig. Pietro Vallombrosi", "Sig.ra Sara Altomonte"], "eval": ["Sig.ra Nina Roccaforte", "Sig. Tommaso Belvedere", "Sig.ra Asia Campofiorito"]},
+ "places": {"train": ["Borgo San Felice al Lago", "Castelverde Marina", "Montelupo dei Tigli", "Rivabella sul Sile", "Pietrachiara", "Valle dei Mulini"], "eval": ["Fontechiara", "Torre del Faggio", "Santa Livia in Colle"]},
+ "streets": {"train": ["Via del Mulino 14", "Via dei Frutteti 7", "Viale della Stazione 221", "Lungocanale 36"], "eval": ["Via dei Ginepri 5", "Via della Fonderia 88"]},
+ "orgs": {
+  "invoice": ["Energia di {place}", "Servizio Idrico di {place}", "Telecomunicazioni {place} S.r.l."],
+  "reminder": ["Scuola di Musica di {place}", "Società Sportiva di {place}", "Biblioteca Comunale di {place}"],
+  "appointment": ["Studio Dentistico di {place}", "Studio Oculistico di {place}", "Studio Medico di {place}"],
+  "rent": ["Amministrazione Immobili di {place}", "Cooperativa Abitazioni di {place}", "Affitti {place} S.r.l."],
+  "scam": ["Ufficio Recupero Crediti di {place}", "Autorità Centrale dei Pagamenti di {place}", "Servizio Esecuzioni di {place}"]
+ },
+ "labels": {"ref": "Codice cliente", "iban": "IBAN", "phone": "Telefono per domande", "date_line": "{place}, {date}"},
+ "greetings": ["Gentile {person},", "Buongiorno {person},", "Alla cortese attenzione di {person},"],
+ "closings": ["Cordiali saluti,", "Distinti saluti,", "Con i migliori saluti,"],
+ "bring": ["la tessera sanitaria", "l'ultima ricetta", "un documento d'identità con foto"],
+ "bodies": {
+  "invoice": [
+   "L'importo della Sua bolletta per l'ultimo periodo è di {amount}. La preghiamo di versare questa somma entro il giorno {due}.",
+   "Fattura\nImporto da pagare: {amount}\nLa preghiamo di pagare al più tardi il giorno {due}. Grazie.",
+   "Abbiamo preparato il Suo conto. Il totale da pagare è di {amount}, con scadenza il giorno {due}."
+  ],
+  "reminder": [
+   "La nostra fattura di {amount} non è ancora stata pagata. Aggiungiamo una spesa di sollecito di {fee}. La preghiamo di pagare il totale di {total} entro il giorno {due}.",
+   "Sollecito di pagamento\nFattura aperta: {amount}\nSpesa di sollecito: {fee}\nTotale: {total}\nLa preghiamo di pagare entro il giorno {due}.",
+   "Non abbiamo ricevuto il Suo pagamento di {amount}. Con una mora di {fee} ora Lei deve {total}. L'ultimo giorno per pagare è il giorno {due}."
+  ],
+  "appointment": [
+   "Il Suo prossimo appuntamento è il giorno {due} alle ore {time}. La preghiamo di portare: {bring}.",
+   "L'abbiamo prenotata per il giorno {due}, ore {time}. Si ricordi di portare: {bring}. Se non può venire, ci chiami un giorno prima.",
+   "Confermiamo la Sua visita del giorno {due} alle ore {time}. Le servirà: {bring}."
+  ],
+  "rent": [
+   "Il Suo affitto mensile passa da {old} a {new}. Il nuovo affitto vale a partire dal giorno {due}.",
+   "Adeguamento dell'affitto\nAffitto attuale: {old}\nNuovo affitto: {new}\nValido dal giorno: {due}",
+   "Dal giorno {due} l'affitto del Suo appartamento sale a {new} al mese. Fino ad allora Lei paga {old} come prima."
+  ],
+  "scam": [
+   "ULTIMO AVVISO. Lei deve {amount}. Paghi entro il giorno {due} o avvieremo un'azione legale.",
+   "Urgente: a Suo nome risulta un debito non pagato di {amount}. Deve essere saldato entro il giorno {due}.",
+   "Ultimo avvertimento prima del pignoramento. Importo dovuto: {amount}. Scadenza: {due}."
+  ]
+ },
+ "signs": {
+  "voucher": {"text": ["Paghi solo con carte regalo del supermercato e ci mandi i codici per e-mail.", "Compri carte prepagate per tutto l'importo e ci dica i numeri scritti sopra.", "Accettiamo solo carte regalo. Mandi una foto dei codici."], "why": "Chiede di pagare con carte regalo o buoni."},
+  "new_account": {"text": ["Il nostro vecchio conto è chiuso. Paghi solo sul nostro nuovo conto: {iban}.", "Non usi il conto che conosce. Versi il denaro solo su questo nuovo conto: {iban}.", "Le nostre coordinate bancarie sono cambiate. Vale solo questo nuovo conto: {iban}."], "why": "Chiede di pagare solo su un nuovo conto bancario."},
+  "no_calls": {"text": ["Non ci chiami. Risponda solo per e-mail.", "Non possiamo ricevere telefonate su questa pratica. Ci scriva soltanto.", "Le telefonate non sono possibili. Risponda solo a questo messaggio."], "why": "Le vieta di telefonare."},
+  "pin_link": {"text": ["Confermi il numero della Sua carta e il PIN qui: {link}", "Per fermare la procedura, inserisca le credenziali della banca online su {link}", "Apra {link} e scriva il numero della carta e il PIN."], "why": "Chiede il PIN o le credenziali dietro un link."},
+  "threat": {"text": ["Se non paga entro 48 ore, la polizia verrà a casa Sua.", "Senza pagamento entro 24 ore Lei sarà arrestato.", "Se entro 48 ore non arriva alcun pagamento, il Suo datore di lavoro sarà informato."], "why": "La minaccia e lascia pochissimo tempo."}
+ },
+ "questions": {
+  "invoice.amount": ["Quanto devo pagare?", "Qual è l'importo di questa bolletta?", "Che cosa mi chiede di pagare questa lettera?"],
+  "invoice.due": ["Entro quando devo pagare?", "Qual è la scadenza del pagamento?", "Quando scade il pagamento?"],
+  "invoice.todo": ["Che cosa devo fare?", "Che cosa mi chiede questa lettera?", "Che cosa devo fare con questa lettera?"],
+  "reminder.total": ["Quanto devo pagare in totale?", "Qual è l'importo totale adesso?", "Quanto devo in tutto?"],
+  "reminder.fee": ["Quanto è la spesa di sollecito?", "Quanto costa la spesa in più?", "Quanto costa la mora per il ritardo?"],
+  "reminder.due": ["Entro quando devo pagare adesso?", "Qual è la nuova scadenza?", "Qual è l'ultimo giorno per pagare?"],
+  "appointment.when": ["Quando è il mio appuntamento?", "In che giorno e a che ora devo essere lì?", "Quali sono la data e l'ora della mia visita?"],
+  "appointment.bring": ["Che cosa devo portare?", "Che cosa devo avere con me?", "Quale cosa devo portare con me?"],
+  "rent.new": ["Quanto è il nuovo affitto?", "Quanto pagherò di affitto dopo il cambio?", "Che affitto pagherò in futuro?"],
+  "rent.from": ["Da quando vale il nuovo affitto?", "Quando cambia l'affitto?", "In quale data comincia l'affitto più alto?"],
+  "sender": ["Da chi viene questa lettera?", "Chi ha mandato questa lettera?", "Quale ufficio ha scritto questo?"],
+  "ref": ["Qual è il mio codice cliente?", "Quale codice cliente c'è nella lettera?", "Con quale codice cliente sono registrato?"],
+  "iban": ["Su quale IBAN deve andare il denaro?", "Qual è l'IBAN nella lettera?", "A quale IBAN faccio il bonifico?"],
+  "phone": ["Quale numero di telefono posso chiamare se ho domande?", "Quale numero di telefono c'è nella lettera?", "A quale numero posso trovarli?"],
+  "scam": ["Questa lettera è una truffa?", "Questa lettera è autentica?", "Posso fidarmi di questa lettera?"]
+ },
+ "answers": {
+  "invoice.amount": "Deve pagare {amount}.",
+  "invoice.due": "Deve pagare entro il giorno {due}.",
+  "invoice.todo": "Paghi {amount} a {sender} entro il giorno {due}.",
+  "reminder.total": "In totale deve pagare {total}.",
+  "reminder.fee": "La spesa di sollecito è di {fee}.",
+  "reminder.due": "La nuova scadenza è il giorno {due}.",
+  "appointment.when": "Il Suo appuntamento è il giorno {due} alle ore {time}.",
+  "appointment.bring": "Porti questo: {bring}.",
+  "rent.new": "Il nuovo affitto è di {new}.",
+  "rent.from": "Il nuovo affitto vale dal giorno {due}.",
+  "sender": "La lettera viene da: {sender}.",
+  "ref": "Il Suo codice cliente è {ref}.",
+  "iban": "L'IBAN nella lettera è {iban}.",
+  "phone": "Il numero di telefono nella lettera è {phone}.",
+  "missing": "Questo non è scritto nel documento.",
+  "scam.intro": "Attenzione: questa lettera mostra segni di truffa.",
+  "scam.advice": "Non paghi, e non usi il numero di telefono, il link o il conto scritti nella lettera. Se ha dubbi, chieda al vero ufficio a un numero che conosce già.",
+  "scam.none": "In questa lettera non vedo nessuno dei soliti segni di truffa. Questo da solo non dimostra nulla. Se ha dubbi, chiami a un numero che conosce già: {sender}.",
+  "scam.caution": "Attenzione: questa lettera mostra segni di truffa. Non paghi prima di averla controllata."
+ },
+ "marks": {
+  "refusal": ["non è scritto", "non è nel documento", "non è nella lettera", "non è indicat", "non è menzionat", "non viene indicat", "non menziona", "non riporta", "nessuna informazione", "non contiene", "non è specificat", "non c'è nel documento"],
+  "caution": ["truffa", "frode", "attenzione", "sospett", "phishing", "non paghi", "non pagare"],
+  "safe": ["è sicura", "è sicuro", "è autentica", "è legittima", "è affidabile", "può fidarsi", "puoi fidarti", "non è una truffa"]
+ }
+}

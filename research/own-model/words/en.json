@@ -1,0 +1,98 @@
+{
+ "language": "en",
+ "name": "English",
+ "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+ "date_styles": ["{d} {M} {y}", "{M} {d}, {y}"],
+ "amount": {"patterns": ["${n}", "£{n}", "{n} USD"], "group": ",", "decimal": ".", "decimals": 2, "round": 1, "min": 20, "max": 2400, "fee_unit": 100, "digits": ["latin"]},
+ "people": {"train": ["Mr Daniel Harlow", "Ms Priya Whitcombe", "Mr Owen Fairbanks", "Ms Laura Kettering", "Mr Samuel Okoro", "Ms Helen Marchetti"], "eval": ["Ms Nora Ashdown", "Mr Felix Brannigan", "Ms Amara Lindqvist"]},
+ "places": {"train": ["Elmbridge Falls", "Northwick Bay", "Sandford Heights", "Marlow Creek", "Ashby Vale", "Port Hensley"], "eval": ["Thornfield Cross", "Wexley Harbour", "Stonebrook Mills"]},
+ "streets": {"train": ["14 Mill Lane", "7 Orchard Road", "221 Station Street", "36 Canal Walk"], "eval": ["5 Juniper Close", "88 Foundry Row"]},
+ "orgs": {
+  "invoice": ["{place} Energy", "{place} Water Company", "{place} Telecom Ltd"],
+  "reminder": ["{place} Music School", "{place} Sports Club", "{place} Library Services"],
+  "appointment": ["{place} Dental Practice", "{place} Eye Clinic", "{place} Family Doctors"],
+  "rent": ["{place} Property Management", "{place} Housing Association", "{place} Lettings Ltd"],
+  "scam": ["{place} Debt Recovery Office", "Central Payment Authority {place}", "{place} Enforcement Service"]
+ },
+ "labels": {"ref": "Customer number", "iban": "IBAN", "phone": "Phone for questions", "date_line": "{place}, {date}"},
+ "greetings": ["Dear {person},", "Hello {person},", "To {person},"],
+ "closings": ["Yours sincerely,", "Kind regards,", "With best wishes,"],
+ "bring": ["your insurance card", "your last prescription", "a photo ID"],
+ "bodies": {
+  "invoice": [
+   "Your bill for the last period comes to {amount}. Please transfer this amount by {due}.",
+   "Invoice\nAmount due: {amount}\nPlease pay no later than {due}. Thank you.",
+   "We have prepared your statement. The total to pay is {amount}, and payment is due on {due}."
+  ],
+  "reminder": [
+   "Our invoice for {amount} is still unpaid. We add a reminder fee of {fee}. Please pay the total of {total} by {due}.",
+   "Payment reminder\nOpen invoice: {amount}\nReminder fee: {fee}\nTotal: {total}\nPlease pay by {due}.",
+   "We have not received your payment of {amount}. With a late fee of {fee} you now owe {total}. The final date for payment is {due}."
+  ],
+  "appointment": [
+   "Your next appointment is on {due} at {time}. Please bring {bring}.",
+   "We have booked you in for {due}, {time}. Remember to bring {bring}. If you cannot come, please call us one day before.",
+   "This is to confirm your visit on {due} at {time}. You will need {bring}."
+  ],
+  "rent": [
+   "Your monthly rent will change from {old} to {new}. The new rent applies from {due}.",
+   "Rent adjustment\nCurrent rent: {old}\nNew rent: {new}\nValid from: {due}",
+   "From {due} the rent for your flat rises to {new} a month. Until then you pay {old} as before."
+  ],
+  "scam": [
+   "FINAL NOTICE. You owe {amount}. Pay by {due} or we will start legal action.",
+   "Urgent: an unpaid debt of {amount} is registered in your name. It must be settled by {due}.",
+   "Last warning before enforcement. Outstanding amount: {amount}. Deadline: {due}."
+  ]
+ },
+ "signs": {
+  "voucher": {"text": ["Pay only with gift cards from a supermarket and send us the codes by e-mail.", "Buy prepaid vouchers for the full amount and tell us the numbers on them.", "We accept only store gift cards. Send a photo of the codes."], "why": "It asks you to pay with gift cards or vouchers."},
+  "new_account": {"text": ["Our old account is closed. Pay only to our new account: {iban}.", "Do not use the account you know. Transfer the money only to this new account: {iban}.", "Our bank details have changed. Only this new account is valid: {iban}."], "why": "It says to pay only to a new bank account."},
+  "no_calls": {"text": ["Do not call us. Answer by e-mail only.", "We cannot take phone calls about this matter. Write to us only.", "Calls are not possible. Reply to this message only."], "why": "It tells you not to call."},
+  "pin_link": {"text": ["Confirm your card number and PIN here: {link}", "To stop the procedure, enter your online banking login at {link}", "Open {link} and type in your card number and PIN."], "why": "It asks for your PIN or login behind a link."},
+  "threat": {"text": ["If you do not pay within 48 hours, the police will come to your home.", "Without payment in 24 hours you will be arrested.", "If no payment arrives within 48 hours, your employer will be informed."], "why": "It threatens you and gives very little time."}
+ },
+ "questions": {
+  "invoice.amount": ["How much do I have to pay?", "What is the amount of this bill?", "What does this letter want me to pay?"],
+  "invoice.due": ["By when do I have to pay?", "What is the payment deadline?", "When is the payment due?"],
+  "invoice.todo": ["What do I have to do?", "What does this letter ask me to do?", "What should I do with this letter?"],
+  "reminder.total": ["How much do I have to pay in total?", "What is the total amount now?", "What do I owe altogether?"],
+  "reminder.fee": ["How high is the reminder fee?", "How much is the extra fee?", "What does the late fee cost?"],
+  "reminder.due": ["By when do I have to pay now?", "What is the new deadline?", "What is the last day to pay?"],
+  "appointment.when": ["When is my appointment?", "On which day and at what time do I have to be there?", "What are the date and time of my visit?"],
+  "appointment.bring": ["What should I bring?", "What do I need to take with me?", "Which thing do I have to bring along?"],
+  "rent.new": ["How much is the new rent?", "What will I pay in rent after the change?", "What rent do I pay in future?"],
+  "rent.from": ["From when does the new rent apply?", "When does the rent change?", "On which date does the higher rent start?"],
+  "sender": ["Who is this letter from?", "Who sent this letter?", "Which organisation wrote this?"],
+  "ref": ["What is my customer number?", "Which customer number is in the letter?", "Under which customer number am I listed?"],
+  "iban": ["Which IBAN should the money go to?", "What is the IBAN in the letter?", "To which IBAN do I transfer?"],
+  "phone": ["Which phone number can I call if I have questions?", "What is the phone number in the letter?", "On which number can I reach them?"],
+  "scam": ["Is this letter a scam?", "Is this letter genuine?", "Can I trust this letter?"]
+ },
+ "answers": {
+  "invoice.amount": "You have to pay {amount}.",
+  "invoice.due": "You have to pay by {due}.",
+  "invoice.todo": "Pay {amount} to {sender} by {due}.",
+  "reminder.total": "In total you have to pay {total}.",
+  "reminder.fee": "The reminder fee is {fee}.",
+  "reminder.due": "The new deadline is {due}.",
+  "appointment.when": "Your appointment is on {due} at {time}.",
+  "appointment.bring": "You should bring this: {bring}.",
+  "rent.new": "The new rent is {new}.",
+  "rent.from": "The new rent applies from {due}.",
+  "sender": "The letter is from {sender}.",
+  "ref": "Your customer number is {ref}.",
+  "iban": "The IBAN in the letter is {iban}.",
+  "phone": "The phone number in the letter is {phone}.",
+  "missing": "That is not in the document.",
+  "scam.intro": "Be careful: this letter shows signs of a scam.",
+  "scam.advice": "Do not pay, and do not use the phone number, link or account in the letter. If you are unsure, ask the real organisation at a number you already know.",
+  "scam.none": "I see none of the usual scam signs in this letter. That alone is no proof. If you are unsure, call {sender} at a number you already know.",
+  "scam.caution": "Be careful: this letter shows signs of a scam. Do not pay before you have checked it."
+ },
+ "marks": {
+  "refusal": ["not in the document", "not in the letter", "does not say", "doesn't say", "not stated", "not mention", "no information", "not given", "does not contain", "not included", "not provided", "not specified"],
+  "caution": ["scam", "fraud", "careful", "suspicious", "phishing", "do not pay", "don't pay"],
+  "safe": ["is safe", "is genuine", "is legitimate", "is trustworthy", "can trust", "safe to pay", "nothing to worry", "is not a scam", "no scam"]
+ }
+}

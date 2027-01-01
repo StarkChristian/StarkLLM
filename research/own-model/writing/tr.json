@@ -1,0 +1,399 @@
+{
+ "about": "Letters to write, Turkish. Hand-written; gaps in braces are filled by writing.py. No digits in any text: every number comes from the code.",
+ "marks": {
+  "opening": [
+   "sayın",
+   "merhaba",
+   "ilgili"
+  ],
+  "closing": [
+   "saygılarımla",
+   "saygılarımızla",
+   "teşekkür",
+   "iyi çalışmalar"
+  ]
+ },
+ "missing_name": "[Adınız Soyadınız]",
+ "me": [
+  " Adım {name}.",
+  " Ben {name}.",
+  " Mektubu {name} adıyla imzala."
+ ],
+ "addr": [
+  " Adresim: {street}, {city}.",
+  " {street}, {city} adresinde oturuyorum."
+ ],
+ "pools": {
+  "train": {
+   "people": [
+    "Ahmet Bilgiç",
+    "Seda Ormancı",
+    "Burak Yazıcıoğlu",
+    "Nihan Erkoç",
+    "Can Tuncel",
+    "Esra Kuyumcu",
+    "Hakan Özbilen",
+    "Derya Sönmezer",
+    "Okan Güleryüz",
+    "Pınar Akdoğan",
+    "Serkan Uysal",
+    "Gizem Atalar",
+    "Tolga Bayraktaroğlu",
+    "Ebru Çelikkol",
+    "Barış Erenler",
+    "Hülya Kandemir"
+   ],
+   "cities": [
+    "Akçeşme",
+    "Sarıkavak",
+    "Yeniçamlı",
+    "Kuzeyyaka",
+    "Dereboyu",
+    "Taşlıhöyük",
+    "Ilıcaköy",
+    "Bademli",
+    "Karapınarbaşı",
+    "Çamyuva",
+    "Göksulu",
+    "Kayalıdere"
+   ],
+   "streets": [
+    "Lale Sokak No: 12",
+    "Menekşe Caddesi No: 45",
+    "Zeytinlik Sokak No: 3",
+    "Okul Caddesi No: 18",
+    "Pınar Sokak No: 9",
+    "Fidanlık Caddesi No: 27",
+    "Kavaklı Sokak No: 6",
+    "Gazi Bulvarı No: 112",
+    "Papatya Sokak No: 21",
+    "Hürriyet Caddesi No: 64",
+    "Kestane Sokak No: 2",
+    "Yalı Yolu No: 33"
+   ],
+   "contacts": [
+    ["Kemal Aydoğdu Bey", "Sayın Kemal Bey,"],
+    ["Nurcan Ertekin Hanım", "Sayın Nurcan Hanım,"],
+    ["Haluk Sevindik Bey", "Sayın Haluk Bey,"],
+    ["Gülay Karabulut Hanım", "Sayın Gülay Hanım,"],
+    ["Tarık Özsoy Bey", "Sayın Tarık Bey,"],
+    ["Sevim Altınel Hanım", "Sayın Sevim Hanım,"],
+    ["Orhan Keskiner Bey", "Sayın Orhan Bey,"],
+    ["Melek Durusoy Hanım", "Sayın Melek Hanım,"],
+    ["Necdet Uluçay Bey", "Sayın Necdet Bey,"],
+    ["Filiz Kocabey Hanım", "Sayın Filiz Hanım,"],
+    ["Yavuz Erdinç Bey", "Sayın Yavuz Bey,"],
+    ["Nermin Akarsu Hanım", "Sayın Nermin Hanım,"]
+   ]
+  },
+  "eval": {
+   "people": [
+    "Sinan Koralp",
+    "Tuba Ekinci",
+    "Volkan Dursunlu",
+    "Merve Oğuztürk",
+    "Erhan Balcıoğlu",
+    "Cansu Pekdemir"
+   ],
+   "cities": [
+    "Yazlıkova",
+    "Tepecikli",
+    "Ardıçlıyurt",
+    "Sulubağ",
+    "Ayvalıtepe"
+   ],
+   "streets": [
+    "Sedir Sokak No: 8",
+    "Harman Caddesi No: 15",
+    "Begonya Sokak No: 4",
+    "Çeşme Meydanı No: 11",
+    "Kuyulu Sokak No: 29"
+   ],
+   "contacts": [
+    ["Rıza Tekeli Bey", "Sayın Rıza Bey,"],
+    ["Şükran Ilıcalı Hanım", "Sayın Şükran Hanım,"],
+    ["Bülent Sakarya Bey", "Sayın Bülent Bey,"],
+    ["Aynur Gökdere Hanım", "Sayın Aynur Hanım,"],
+    ["Cengiz Yalçınkaya Bey", "Sayın Cengiz Bey,"]
+   ]
+  }
+ },
+ "scenarios": {
+  "cancel_contract": {
+   "orgs": {
+    "train": [
+     "Yakamoz Mobil İletişim A.Ş.",
+     "Gündoğumu Gazetesi Abone Hizmetleri",
+     "Liman Otopark İşletmeleri Ltd. Şti.",
+     "Seyirlik Dijital Yayın Platformu",
+     "Güvenyuva Konut Sigortası A.Ş.",
+     "Kaynakpınar Damacana Su Dağıtım",
+     "Yolarkadaşı Araç Paylaşım Kulübü",
+     "Lisanevi Yabancı Dil Kursu"
+    ],
+    "eval": [
+     "Ufukötesi Dergi Abonelikleri",
+     "Depoyeri Eşya Depolama Ltd. Şti.",
+     "Kervan Kablo TV Hizmetleri"
+    ]
+   },
+   "requests": [
+    "{org} ile olan sözleşmemi iptal etmek için bir dilekçe yazar mısın? Müşteri numaram {ref}, sözleşme {date} tarihinde sona ersin.{me}{addr}",
+    "{org} aboneliğimi {date} tarihinde bitirmek istiyorum. Müşteri numaram {ref}. İptal yazısını benim için hazırlar mısın?{me}{addr}",
+    "{org} için bir fesih yazısı hazırla lütfen: müşteri numarası {ref}, son gün {date}. Feshi bana yazılı olarak onaylamalarını istiyorum.{me}{addr}"
+   ],
+   "letters": [
+    "{sender}{org}\nMüşteri Hizmetlerine\n\nKonu: {ref} müşteri numaralı sözleşmenin feshi\n\nSayın Yetkili,\n\n{org} ile aramda bulunan ve {ref} müşteri numarasıyla kayıtlı sözleşmemi {date} tarihi itibarıyla feshetmek istiyorum.\n\nFesih işleminin ve sözleşmenin sona erme tarihinin tarafıma yazılı olarak onaylanmasını rica ederim. Ödenmesi gereken bir tutar ya da önceden ödediğim bir bedel varsa lütfen beni bilgilendiriniz.\n\nGereğini bilgilerinize arz ederim.\n\nSaygılarımla,\n{name}",
+    "{sender}Kime: {org}\nKonu: Abonelik iptali, müşteri numarası {ref}\n\nSayın Yetkili,\n\nŞirketinizdeki aboneliğimi sonlandırmak istiyorum. Müşteri numaram {ref} olup aboneliğimin {date} tarihinde sona ermesini talep ediyorum.\n\nBu tarihten sonra hesabımdan herhangi bir ödeme alınmamasını ve iptalin kısa bir yazıyla tarafıma bildirilmesini rica ederim.\n\nİlginiz için teşekkür ederim.\n\nSaygılarımla,\n{name}",
+    "{sender}{org}\n\nKonu: Sözleşme fesih bildirimi (müşteri numarası {ref})\n\nSayın İlgili,\n\nBu yazı ile {org} nezdindeki {ref} numaralı sözleşmemi sona erdirdiğimi bildiririm. Sözleşmenin son günü {date} olmalıdır.\n\nFeshin tarafıma yazılı olarak teyit edilmesini ve iade etmem gereken bir cihaz ya da malzeme bulunup bulunmadığının bildirilmesini rica ederim.\n\nTeşekkür eder, iyi çalışmalar dilerim.\n\n{name}"
+   ]
+  },
+  "complaint_refund": {
+   "orgs": {
+    "train": [
+     "Evimgüzel Ev ve Yaşam",
+     "Hızlısepet Online Alışveriş",
+     "Lale Çarşısı Mağazaları",
+     "Bereket Pazarlama A.Ş.",
+     "Sepetim Online Satış",
+     "Kapıda Alışveriş Ltd. Şti.",
+     "Gökkuşağı Büyük Mağaza",
+     "Çamlıca Ticaret Merkezi"
+    ],
+    "eval": [
+     "Kandil Ev Mağazası",
+     "Martı Outlet",
+     "Bulut Pazar Online"
+    ]
+   },
+   "requests": [
+    "{org} için bir şikâyet yazısı yaz. {doc_date} tarihli {ref} numaralı siparişimle aldığım elektrikli süpürge iki gün sonra çalışmaz oldu. Paramı geri istiyorum, tutar {amount}.{me}{addr}",
+    "{org} firmasından aldığım kanepe ({ref} numaralı sipariş, {doc_date}) kılıfı yırtık olarak geldi. Parasının iadesini isteyen bir şikâyet yazısı yazar mısın? Tutar {amount}.{me}{addr}",
+    "{org} firmasına bir e-posta yazmama yardım et: {doc_date} tarihli {ref} numaralı siparişteki ayakkabılar yanlış numara geldi ve değiştirmiyorlar. {amount} iade istiyorum.{me}{addr}"
+   ],
+   "letters": [
+    "{sender}{org}\nMüşteri Hizmetlerine\n\nKonu: {doc_date} tarihli {ref} numaralı sipariş hakkında şikâyet\n\nSayın Yetkili,\n\n{doc_date} tarihinde firmanızdan {ref} sipariş numarasıyla bir elektrikli süpürge satın aldım. Ürün, yalnızca iki günlük olağan kullanımın ardından çalışmaz hâle geldi.\n\nBu nedenle ödediğim {amount} tutarın tamamının tarafıma iade edilmesini talep ediyorum. Ürünü size nasıl geri göndermem gerektiğini bildirirseniz memnun olurum.\n\nKonunun kısa sürede çözülmesi için şimdiden teşekkür ederim.\n\nSaygılarımla,\n{name}",
+    "{sender}{org}\n\nKonu: {ref} numaralı sipariş, hasarlı kanepe\n\nSayın Yetkili,\n\n{doc_date} tarihli {ref} numaralı siparişimle aldığım kanepe, kılıfı yırtık olarak teslim edildi. Bu hasara ben sebep olmadım ve kanepe bu hâliyle kullanılamaz durumdadır.\n\nSatın alma bedeli olan {amount} tutarın tarafıma geri ödenmesini ve kanepenin hangi gün teslim alınacağının bildirilmesini rica ederim.\n\nYanıtınızı bekler, ilginiz için teşekkür ederim.\n\nSaygılarımla,\n{name}",
+    "{sender}Kime: {org}\nKonu: {ref} numaralı sipariş için iade talebi\n\nSayın Yetkili,\n\n{doc_date} tarihinde verdiğim {ref} numaralı siparişle ilgili olarak yazıyorum. Gönderilen ayakkabılar yanlış numarada geldi ve değişim yapılması mümkün olmadı.\n\nBu sebeple {amount} tutarındaki ödememin iade edilmesini rica ediyorum. Ayakkabıları hangi yolla geri göndermem gerektiğini de bildirirseniz sevinirim.\n\nYardımınız için teşekkür ederim.\n\nSaygılarımla,\n{name}"
+   ]
+  },
+  "landlord_repair": {
+   "requests": [
+    "Ev sahibim {contact} için bir mektup yaz: {street}, {city} adresindeki dairemin banyosundaki küfün giderilmesini istiyorum. Durumu ilk kez {date} tarihinde bildirmiştim.{me}",
+    "Ev sahibim {contact}. {street}, {city} adresindeki evimin mutfak penceresi {date} tarihinden beri düzgün kapanmıyor. Tamir için bir yazı hazırlar mısın?{me}",
+    "Lütfen ev sahibim {contact} için yaz: {street}, {city} adresindeki dairenin giriş kapısının kilidi {date} tarihinden beri bozuk, bir an önce onarılması gerekiyor.{me}"
+   ],
+   "letters": [
+    "{contact_dear}\n\n{street}, {city} adresinde kiracı olarak oturduğum daireyle ilgili olarak yazıyorum. Banyonun duvarlarında ve tavanında küf oluştu. Bu durumu size ilk kez {date} tarihinde bildirmiştim, ancak henüz bir çözüm bulunmadı.\n\nKüfün nedeninin tespit edilmesini ve en kısa sürede temizlenmesini rica ediyorum. Bir ustanın hangi gün gelebileceğini bana bildirirseniz sevinirim.\n\nŞimdiden teşekkür ederim.\n\nSaygılarımla,\n{name}",
+    "{contact_dear}\n\n{street}, {city} adresindeki evimle ilgili bir sorunu size iletmek istiyorum. Mutfak penceresi {date} tarihinden bu yana düzgün kapanmıyor. Soğuk hava ve yağmur içeri giriyor, pencere de kilitlenemiyor.\n\nPencerenin mümkün olan en kısa sürede onarılmasını rica ederim. Birinin gelip bakabileceği uygun bir zamanı sizinle memnuniyetle kararlaştırabilirim.\n\nİlginiz için teşekkür ederim.\n\nSelam ve saygılarımla,\n{name}",
+    "{contact_dear}\n\n{street}, {city} adresindeki daireyle ilgili bir arızayı bildirmek istiyorum. Giriş kapısının kilidi {date} tarihinden beri bozuk olduğu için daireyi güvenli bir şekilde kilitleyemiyorum.\n\nKilidin kısa süre içinde onarılmasını ya da değiştirilmesini, bu işin ne zaman yapılabileceğini de bana bildirmenizi rica ederim.\n\nYardımınız için teşekkür ederim.\n\nSaygılarımla,\n{name}"
+   ]
+  },
+  "change_appointment": {
+   "orgs": {
+    "train": [
+     "Otoyol Araç Bakım Servisi",
+     "Kardelen Bankası Merkez Şubesi",
+     "Ilgaz Tüketici Danışma Bürosu",
+     "Denge Fizik Tedavi Merkezi",
+     "Yenikent Nüfus Müdürlüğü",
+     "Gelincik İlkokulu",
+     "Berrak Optik",
+     "Mizan Mali Müşavirlik"
+    ],
+    "eval": [
+     "Duyum İşitme Merkezi",
+     "Usta Eller Oto Tamir Atölyesi",
+     "Kumsal Konut İdaresi"
+    ]
+   },
+   "requests": [
+    "{org} için kısa bir e-posta yaz: {date} tarihindeki randevuma gelemiyorum. Bir sonraki hafta için yeni randevu iste. Referans numaram {ref}.{me}",
+    "{date} tarihinde {org} ile olan randevumu başka bir güne almam gerekiyor. Referans numarası {ref}. E-postayı yazar mısın?{me}",
+    "Lütfen {org} için yaz: {date} tarihindeki randevumu iptal etmem gerekiyor, yeni bir randevu almak istiyorum. Müşteri numaram {ref}.{me}"
+   ],
+   "letters": [
+    "Konu: Yeni randevu talebi, referans numarası {ref}\n\nSayın Yetkili,\n\n{date} tarihinde {org} nezdinde bir randevum bulunmaktadır. Ne yazık ki o gün gelmem mümkün olmayacak.\n\nBir sonraki hafta içinde bana yeni bir randevu verebilirseniz çok sevinirim. Referans numaram {ref}.\n\nAnlayışınız için teşekkür ederim.\n\nSaygılarımla,\n{name}",
+    "Konu: {date} tarihli randevunun ertelenmesi\n\nSayın Yetkili,\n\n{date} tarihinde {org} ile olan randevuma katılamayacağım için randevumu başka bir güne aldırmak istiyorum. Referans numaram {ref}.\n\nHangi günlerin uygun olduğunu bana bildirmenizi rica ederim. Bu değişiklikten doğabilecek aksaklık için özür dilerim.\n\nİyi çalışmalar dilerim.\n\nSaygılarımla,\n{name}",
+    "Konu: Randevu iptali, müşteri numarası {ref}\n\nSayın Yetkili,\n\n{org} bünyesinde {date} tarihine alınmış randevumu maalesef iptal etmek zorundayım. Müşteri numaram {ref}.\n\nBana yeni bir randevu önerebilirseniz memnun olurum. Bu e-postayı yanıtlayarak bana kolayca ulaşabilirsiniz.\n\nTeşekkürlerimle,\n{name}"
+   ]
+  },
+  "leave_request": {
+   "requests": [
+    "Yöneticim {contact} için {date} ile {date2} tarihleri arasında izin isteyen kısa bir e-posta yaz.{me}",
+    "Kız kardeşimin düğünü için {date} ile {date2} arasında izin almak istiyorum. Ekip liderim {contact} için izin talebini yazar mısın?{me}",
+    "Amirim {contact} için {date} ile {date2} arasında izin isteyen bir yazı taslağı hazırla. Bu sürede işlerimin aksamamasını sağlayacağım.{me}"
+   ],
+   "letters": [
+    "Konu: {date} ile {date2} tarihleri arası izin talebi\n\n{contact_dear}\n\nYıllık iznimle ilgili bir talebimi iletmek isterim. {date} ile {date2} tarihleri arasında izin kullanmak istiyorum.\n\nAyrılmadan önce elimdeki işleri tamamlayacak, önemli konuları ekip arkadaşlarıma devredeceğim. Bu tarihlerin uygun olup olmadığını bildirmenizi rica ederim.\n\nŞimdiden teşekkür ederim.\n\nSaygılarımla,\n{name}",
+    "Konu: İzin talebi\n\n{contact_dear}\n\nKız kardeşimin düğünüyle ilgili olarak size yazıyorum. Düğün nedeniyle {date} ile {date2} tarihleri arasında izinli olmak istiyorum.\n\nİzne çıkmadan önce işlerimi güncel hâle getireceğim ve yokluğumda görevlerimi kimin üstleneceğini ekip arkadaşlarımla birlikte belirleyeceğim. Talebimi onaylarsanız çok memnun olurum.\n\nİyi çalışmalar dilerim.\n\nSaygılarımla,\n{name}",
+    "Konu: Kısa süreli izin talebi\n\n{contact_dear}\n\nİzin planımla ilgili kısa bir talebimi iletmek istiyorum: {date} ile {date2} tarihleri arasında izinli olmayı rica ediyorum.\n\nBu süre boyunca işlerimin aksamaması için gerekli düzenlemeleri yapacağım. Öncesinde konuşmak istediğiniz bir konu olursa memnuniyetle görüşebiliriz. Talebimi onaylayıp onaylayamayacağınızı bana bildirmenizi rica ederim.\n\nTeşekkür eder, saygılarımı sunarım.\n\n{name}"
+   ]
+  },
+  "object_bill": {
+   "orgs": {
+    "train": [
+     "Dolunay Doğalgaz Dağıtım A.Ş.",
+     "Berrak Su İşletmeleri",
+     "Kuzeygaz Dağıtım A.Ş.",
+     "Pınarsu Su ve Kanalizasyon İdaresi",
+     "Ergaz Doğalgaz Hizmetleri",
+     "Göksu Su Dağıtım",
+     "Yeşilvadi Su İdaresi",
+     "Ilgın Doğalgaz A.Ş."
+    ],
+    "eval": [
+     "Serin Su İdaresi",
+     "Yamaç Doğalgaz A.Ş.",
+     "Kaynarca Su ve Kanalizasyon Müdürlüğü"
+    ]
+   },
+   "documents": [
+    "{org}\n{doc_date}\n\nSayın {name},\n\nFatura numarası: {ref}\nÖdenecek tutar: {amount}\nSon ödeme tarihi: {date}\n\nBu fatura, aboneliğinizin son üç aylık tüketimini kapsamaktadır. Ödemeniz için teşekkür ederiz.\n\nSaygılarımızla,\n{org}",
+    "{org}\nTarih: {doc_date}\n\nMerhaba {name},\n\n{ref} numaralı faturanız hazırlanmıştır. Ödenecek toplam tutar: {amount}. Son ödeme günü: {date}.\n\nİyi günler dileriz,\n{org}"
+   ],
+   "requests": [
+    "Bu fatura yanlış: aynı dönem için benden iki kez ücret alınmış. Benim için bir itiraz yazısı yaz.",
+    "Bu faturaya katılmıyorum, kullandıkları sayaç değeri çok yüksek. İtiraz eden bir cevap yazar mısın?",
+    "Bu faturaya itiraz eden bir mektup yaz. Bu tutarı geçen ay ödemiştim."
+   ],
+   "letters": [
+    "{org}\nAbone Hizmetlerine\n\nKonu: {doc_date} tarihli {ref} numaralı faturaya itiraz\n\nSayın Yetkili,\n\n{doc_date} tarihli, {ref} numaralı ve {amount} tutarındaki faturanıza itiraz ediyorum. Bu faturada aynı dönem için benden iki kez ücret talep edilmiştir.\n\nFaturanın incelenmesini ve tarafıma düzeltilmiş bir fatura gönderilmesini rica ederim. İnceleme tamamlanana kadar itiraz konusu tutarı ödemeyeceğim.\n\nKonuyla ilgilendiğiniz için teşekkür ederim.\n\nSaygılarımla,\n{name}",
+    "{org}\n\nKonu: {ref} numaralı fatura hakkında\n\nSayın Yetkili,\n\n{doc_date} tarihli {ref} numaralı faturanızda belirtilen {amount} tutarını kabul etmiyorum. Faturada esas alınan sayaç değeri, sayacımda gördüğüm değerden çok daha yüksektir.\n\nSayaç okumasının yeniden kontrol edilmesini ve düzeltilmiş bir fatura düzenlenmesini rica ederim. İsterseniz sayacın fotoğrafını size memnuniyetle gönderebilirim.\n\nİyi çalışmalar dilerim.\n\nSaygılarımla,\n{name}",
+    "{org}\n\nKonu: {ref} numaralı faturaya itiraz\n\nSayın İlgili,\n\n{doc_date} tarihli, {ref} numaralı faturanız hakkında yazıyorum. Faturada talep edilen {amount} tutarı geçen ay ödemiştim; bu nedenle bu fatura için bir borcum bulunmadığını düşünüyorum.\n\nKayıtlarınızı kontrol ederek faturanın kapandığını yazılı olarak teyit etmenizi rica ederim.\n\nŞimdiden teşekkür ederim.\n\nSaygılarımla,\n{name}"
+   ]
+  },
+  "instalments": {
+   "orgs": {
+    "train": [
+     "Enerjim Doğalgaz A.Ş.",
+     "Güvence Tüketici Finansmanı A.Ş.",
+     "Usta Oto Servis Ltd. Şti.",
+     "Hattat Mobil İletişim",
+     "Çınar Site Yönetimi",
+     "Esenlik Özel Hastanesi",
+     "Bilgievi Koleji",
+     "Rahat Mobilya Taksitli Satış"
+    ],
+    "eval": [
+     "Akdağ Tüketici Kredileri",
+     "Tuna Doğalgaz A.Ş.",
+     "Sahilkent Belediyesi Gelirler Müdürlüğü"
+    ]
+   },
+   "documents": [
+    "{org}\n\nSayın {name},\n\nÖdeme hatırlatması\nHesap numarası: {ref}\nÖdenmemiş tutar: {amount}\n\nÖdemeniz henüz tarafımıza ulaşmamıştır. Lütfen ödenmemiş tutarı {date} tarihine kadar ödeyiniz.\n\nSaygılarımızla,\n{org}",
+    "{org}\n\nMerhaba {name},\n\nKayıtlarımıza göre {ref} numaralı hesabınızda {amount} tutarında ödenmemiş borç bulunmaktadır. Ek masraf doğmaması için lütfen borcunuzu {date} tarihine kadar kapatınız.\n\nİyi günler dileriz,\n{org}"
+   ],
+   "requests": [
+    "Bunun tamamını tek seferde ödeyemiyorum. Borcu her ay {part} olmak üzere {count} taksitte ödemek istediğimi belirten bir mektup yaz.",
+    "Lütfen onlara yaz ve bunu aylık {part} olarak {count} taksitte ödeyip ödeyemeyeceğimi sor.",
+    "Cevap yazmama yardım et: şu an maddi durumum sıkışık, bu yüzden borcu {count} ay boyunca her ay {part} ödeyerek kapatmak istiyorum."
+   ],
+   "letters": [
+    "{org}\n\nKonu: {ref} numaralı hesap için taksitlendirme talebi\n\nSayın Yetkili,\n\n{ref} numaralı hesabımda bulunan {amount} tutarındaki borca ilişkin hatırlatmanız için teşekkür ederim.\n\nŞu anda borcun tamamını tek seferde ödeyebilecek durumda değilim. Bu nedenle tutarı her ay {part} olmak üzere {count} taksitte ödememe izin vermenizi rica ediyorum.\n\nTalebimi uygun bulup bulmadığınızı bildirirseniz sevinirim.\n\nSaygılarımla,\n{name}",
+    "{org}\n\nKonu: Hesap numarası {ref}\n\nSayın Yetkili,\n\n{amount} tutarındaki ödeme hatırlatmanızı aldım. Bu borcu ödemek istiyorum, ancak tamamını bir defada ödeyemiyorum.\n\nTutarı aylık {part} olarak {count} taksitte ödemem mümkün müdür? Bu düzenlemeyi onaylamanızın ardından ilk ödememi hemen yapacağım.\n\nAnlayışınız için teşekkür ederim.\n\nSaygılarımla,\n{name}",
+    "{org}\n\nKonu: Taksit talebi, hesap {ref}\n\nSayın İlgili,\n\n{ref} numaralı hesabımda görünen {amount} tutarındaki borçla ilgili olarak yazıyorum. Şu sıralar maddi durumum oldukça sıkışık olduğundan, bu borcu {count} ay boyunca her ay {part} ödeyerek kapatmak istiyorum.\n\nBu ödeme planını kabul edip etmediğinizi yazılı olarak bildirmenizi rica ederim.\n\nSaygılarımı sunar, iyi çalışmalar dilerim.\n\n{name}"
+   ]
+  },
+  "deadline_extension": {
+   "orgs": {
+    "train": [
+     "Yeşilova Belediyesi Sosyal Yardım İşleri Müdürlüğü",
+     "Emeklilik Hizmetleri Daire Başkanlığı, Başvuru Birimi",
+     "Kuzeyliman Vergi Dairesi Müdürlüğü",
+     "Öğrenci Destek ve Burs Kurumu",
+     "Kumyaka Belediyesi Kira Yardımı Birimi",
+     "Gölyaka İş ve Meslek Danışma Merkezi",
+     "Engelli ve Yaşlı Destek Merkezi, Başvuru Bürosu",
+     "Kırkpınar Aile ve Sosyal Hizmetler Müdürlüğü"
+    ],
+    "eval": [
+     "Ayvalıtepe Belediyesi Sosyal Destek Müdürlüğü",
+     "Sulubağ Vergi Dairesi",
+     "Bölge Burs ve Kredi Müdürlüğü"
+    ]
+   },
+   "documents": [
+    "{org}\n{doc_date}\n\nDosya numarası: {ref}\n\nSayın {name},\n\nBaşvurunuzu değerlendirebilmemiz için ek belgelere ihtiyacımız vardır: son üç aya ait maaş bordrolarınız ve kira sözleşmenizin bir örneği. Lütfen bu belgeleri {date} tarihine kadar iletiniz.\n\nSaygılarımızla,\n{org}",
+    "{org}\nTarih: {doc_date}\nDosya: {ref}\n\nSayın {name},\n\nLütfen gelir durumunuzu gösteren belgeleri {date} tarihine kadar tarafımıza gönderiniz. Belgeler zamanında ulaşmazsa başvurunuzla ilgili işlem yapılamayacaktır.\n\nBilgilerinize sunarız.\n{org}"
+   ],
+   "requests": [
+    "Belgeleri zamanında toplayamıyorum. Süreyi {date2} tarihine kadar uzatmalarını isteyen bir yazı yaz.",
+    "Lütfen onlardan {date2} tarihine kadar ek süre iste, çünkü işverenim maaş bordrolarını henüz göndermedi.",
+    "Süre uzatımı isteyen bir cevap yaz, yeni tarih {date2} olsun."
+   ],
+   "letters": [
+    "{org}\n\nKonu: {ref} numaralı dosya için ek süre talebi\n\nSayın Yetkili,\n\nGönderdiğiniz yazı için teşekkür ederim. Yazınızda ek belgeleri {date} tarihine kadar iletmemi istemiştiniz. Ne yazık ki bu belgelerin hepsini o tarihe kadar temin edemeyeceğim.\n\nBu nedenle belge teslim süresinin {date2} tarihine kadar uzatılmasını rica ediyorum. Belgeler elime ulaşır ulaşmaz size göndereceğim.\n\nGereğini bilgilerinize arz ederim.\n\nSaygılarımla,\n{name}",
+    "{org}\n\nKonu: Dosya numarası {ref}\n\nSayın Yetkili,\n\nBelgeleri {date} tarihine kadar göndermem istenmişti. Ancak işverenim maaş bordrolarımı henüz bana iletmediği için bu süreye yetişemeyeceğim.\n\nBana {date2} tarihine kadar ek süre tanımanızı rica ederim. Anlayışınız için teşekkür ederim.\n\nSaygılarımla,\n{name}",
+    "{org}\n\nKonu: Süre uzatımı talebi, dosya {ref}\n\nSayın İlgili,\n\nBelgelerin {date} tarihine kadar teslim edilmesini isteyen yazınızı aldım. Talep edilen belgelerin tamamını bu tarihe kadar hazırlayamayacağım.\n\nTeslim süresinin {date2} tarihine kadar uzatılması hâlinde size minnettar olurum. Belgeleri mümkün olan en kısa sürede göndereceğim.\n\nSaygılarımla,\n{name}"
+   ]
+  },
+  "confirm_receipt": {
+   "orgs": {
+    "train": [
+     "Huzurkent Toplu Konut İdaresi",
+     "Kalkan Sigorta A.Ş.",
+     "Kuzeyyaka Belediyesi",
+     "Gelecek Bireysel Emeklilik A.Ş.",
+     "Yuvam Emlak Kiralama",
+     "Tasarruf Yapı Kooperatifi",
+     "Begonvil Ortaokulu",
+     "Ocakbaşı Doğalgaz A.Ş."
+    ],
+    "eval": [
+     "Selvi Konut Vakfı",
+     "Demirkale Sigorta A.Ş.",
+     "Tepecikli Belediyesi"
+    ]
+   },
+   "documents": [
+    "{org}\n{doc_date}\n\nReferans: {ref}\n\nSayın {name},\n\nGelecek aydan itibaren geçerli olacak yeni sözleşme koşullarınızı ekte bilgilerinize sunarız. Lütfen bu yazıyı aldığınızı tarafımıza teyit ediniz.\n\nSaygılarımızla,\n{org}",
+    "{org}\nTarih: {doc_date}\nReferans numaramız: {ref}\n\nMerhaba {name},\n\nHesabınıza ait yıllık hesap özetini ekte gönderiyoruz. Lütfen bu belgeyi aldığınızı yazılı olarak bildiriniz.\n\nİyi günler dileriz,\n{org}"
+   ],
+   "requests": [
+    "Bu yazıyı aldığımı teyit eden kısa bir cevap yaz.",
+    "Bunu aldığıma dair bir onay istiyorlar. Yazar mısın?",
+    "Lütfen bu mektup için kısa bir alındı yazısı hazırla."
+   ],
+   "letters": [
+    "{org}\n\nKonu: {doc_date} tarihli ve {ref} referans numaralı yazınız\n\nSayın Yetkili,\n\n{doc_date} tarihli, {ref} referans numaralı yazınızı ve ekindeki yeni sözleşme koşullarını teslim aldığımı bu yazıyla teyit ederim.\n\nHerhangi bir sorum olursa sizinle iletişime geçeceğim.\n\nSaygılarımla,\n{name}",
+    "{org}\n\nKonu: Alındı teyidi, referans {ref}\n\nSayın Yetkili,\n\n{doc_date} tarihli yazınız için teşekkür ederim. {ref} referans numaralı yazınızın tarafıma ulaştığını teyit ederim.\n\nBilgilerinize sunar, iyi çalışmalar dilerim.\n\nSaygılarımla,\n{name}",
+    "{org}\n\nKonu: {ref} referans numaralı yazı\n\nSayın İlgili,\n\n{doc_date} tarihli ve {ref} referans numaralı yazınızın elime ulaştığını bildirmek isterim. Yazınızı ve içeriğini dikkatle inceleyeceğim.\n\nGöndermiş olduğunuz bilgiler için teşekkür ederim.\n\nSaygılarımla,\n{name}"
+   ]
+  },
+  "reply_documents": {
+   "orgs": {
+    "train": [
+     "Koruyan Konut Sigortası A.Ş.",
+     "Yolgüven Kasko A.Ş.",
+     "Gezgin Seyahat Sigortası",
+     "Sağlıklı Yarınlar Sağlık Sigortası",
+     "Emanet Eşya Sigortası A.Ş.",
+     "Hakkım Hukuki Koruma Sigortası",
+     "Patiler Evcil Hayvan Sigortası",
+     "Yaşam Teminat Hayat Sigorta A.Ş."
+    ],
+    "eval": [
+     "Çatı Konut Sigortası",
+     "Direksiyon Oto Sigorta A.Ş.",
+     "Bahar Sağlık Güvence A.Ş."
+    ]
+   },
+   "documents": [
+    "{org}\n{doc_date}\n\nHasar dosya numarası: {ref}\n\nSayın {name},\n\nHasar başvurunuzu işleme alabilmemiz için onarım faturasına ve hasarın fotoğraflarına ihtiyacımız vardır. Lütfen bunları {date} tarihine kadar bize gönderiniz.\n\nSaygılarımızla,\n{org}",
+    "{org}\nTarih: {doc_date}\nDosya: {ref}\n\nMerhaba {name},\n\nÖdeme yapabilmemiz için lütfen bize satın alma belgesini ve olayın kısa bir açıklamasını gönderiniz. Bu belgelere {date} tarihine kadar ihtiyacımız var.\n\nİyi günler dileriz,\n{org}"
+   ],
+   "requests": [
+    "İstedikleri belgeleri bu yazıyla birlikte gönderdiğimi söyleyen bir cevap yaz.",
+    "Lütfen buna cevap yaz: fatura ve fotoğraflar ekte.",
+    "Cevap vermeme yardım et, istedikleri belgeleri ekte gönderdiğimi söyle."
+   ],
+   "letters": [
+    "{org}\n\nKonu: {ref} numaralı hasar dosyası, {doc_date} tarihli yazınız\n\nSayın Yetkili,\n\n{doc_date} tarihli yazınız için teşekkür ederim. Talebiniz doğrultusunda, {ref} numaralı hasar dosyası için onarım faturasını ve hasarın fotoğraflarını ekte sunuyorum.\n\nBaşka bir belgeye ihtiyaç duyarsanız lütfen bana bildiriniz.\n\nSaygılarımla,\n{name}",
+    "{org}\n\nKonu: Hasar dosyası {ref}\n\nSayın Yetkili,\n\n{doc_date} tarihli yazınıza istinaden, {ref} numaralı dosyam için faturayı ve fotoğrafları ekte gönderiyorum.\n\nDosyamla ilgili işlemlere artık devam edebilirseniz memnun olurum.\n\nİyi çalışmalar dilerim.\n\nSaygılarımla,\n{name}",
+    "{org}\n\nKonu: {ref} numaralı dosya için istenen belgeler\n\nSayın İlgili,\n\n{doc_date} tarihli yazınızda {ref} numaralı dosyam için talep ettiğiniz belgeleri ekte bilgilerinize sunarım.\n\nBelgelerin size ulaştığını teyit ederseniz sevinirim. Şimdiden teşekkür ederim.\n\nSaygılarımla,\n{name}"
+   ]
+  }
+ }
+}
