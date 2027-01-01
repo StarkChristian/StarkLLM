@@ -44,6 +44,8 @@ import java.io.File
  *   phone's own dp: the app follows a larger display zoom only by half (Theme.dampedDensity), so with a raised zoom its
  *   controls are smaller in the phone's dp. Robolectric's device density is 160 dpi, so the walk sees the strongest
  *   shrinking (an icon button of 40 app dp shows as about 26 dp; on the Flip5 at its zoom about 36 dp);
+ * - everything that can be tapped can be touched on at least 48 x 48 dp of the phone, at any display zoom (owner, 31 Dec
+ *   2026): the touch area Compose uses for it (and TalkBack reports), not only what is drawn;
  * - no element says the same words twice (a description that repeats its own text), and two elements read one after
  *   the other do not say the same words;
  * - every full screen has a heading (TalkBack's "headings" navigation jumps to the screen's name).
@@ -66,6 +68,12 @@ class AccessibilityWalkTest(private val setup: Setup) : ScreenTest() {
             Setup("persian", FLIP5.replaceFirst("de-", "fa-"), 1.0f),
             Setup("tablet", TabletTest.MATEPAD, 1.0f),
         )
+
+        /** Android's smallest touch target, in the phone's dp */
+        const val TOUCH_DP = 48f
+
+        /** the touch area Compose gives a node (internal in Compose: what its pointer input and TalkBack use) */
+        private val touchBounds = SemanticsNode::class.java.methods.firstOrNull { it.name.startsWith("getTouchBoundsInRoot") }
 
         /** the smallest target to see (WCAG 2.2, 2.5.8) */
         const val TARGET_DP = 24f
@@ -121,6 +129,10 @@ class AccessibilityWalkTest(private val setup: Setup) : ScreenTest() {
             val b = s.node.boundsInRoot
             val cut = b.top <= root.top + 1 || b.bottom >= root.bottom - 1 || b.left <= root.left + 1 || b.right >= root.right - 1
             val disabled = SemanticsProperties.Disabled in c
+            val touch = (touchBounds ?: error("Compose has no touch bounds any more: check AccessibilityWalkTest")).invoke(s.node) as androidx.compose.ui.geometry.Rect
+            val least = TOUCH_DP * density - 1
+            if (!cut && !disabled && (touch.width < least || touch.height < least))
+                findings += "touch area under 48 dp (${size(touch, density)}): \"${s.said}\" ${where(s.node, density)}"
             val min = TARGET_DP * density - 1
             if (!cut && !disabled && (b.width < min || b.height < min)) {
                 // smaller than 24 dp: a 24 dp circle on its middle must not touch another target (WCAG 2.2 spacing)
