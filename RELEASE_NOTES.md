@@ -22,11 +22,11 @@
 - **The model that suits your language.** StarkLLM answers with the AI model on your computer that writes the language of your message best. It only chooses between models that are already there and downloads nothing. A switch in the settings turns this off, and a model you chose yourself stays. A one-time tip names a better model that is not installed. New installations on small computers get a model that writes Arabic and Japanese better.
 - **Translate a letter.** The original and a translation in plain words stand side by side. StarkLLM checks amounts, dates and names in every paragraph.
 - **PDF forms.** StarkLLM shows the boxes of a PDF form and explains "What do I put here?". Details it knows fill the boxes, and you can print the filled-in form.
-- **Lock StarkLLM.** The app can ask for Windows Hello (Touch ID on a Mac) when it starts and after you were away. It is off by default.
+- **Lock StarkLLM.** The app can ask for Windows Hello (Touch ID on a Mac) when it starts and after you were away. It is off by default. If Windows Hello cannot be used at all (removed, turned off or not working), the lock page says that StarkLLM also opens after you lock the computer (Windows key + L) and sign in to Windows again.
 - **New languages.** Russian, Hindi and Indonesian, in the app, in the help and on Android. Android also speaks Portuguese of Portugal, and ten texts that still showed Brazilian words are now Portuguese of Portugal.
 - **Say "computer", not "PC".** The app, the phone apps and the help now say "computer". The privacy line says: "StarkLLM sends nothing unless you turn on an online feature."
 - **Report this answer.** You can report an answer from the computer and from Android. The report stays on the computer.
-- **Help.** "What else can I do?" in the Help centre points to web tasks, n8n and your phone. New help pages for Talk, the keyboard and the screen reader, forms, memory, the temporary chat, scanning, terminal questions and n8n versions.
+- **Help.** "What else can I do?" in the Help centre points to web tasks, n8n and your phone. New help pages for Talk, the keyboard and the screen reader, forms, memory, the temporary chat, scanning, terminal questions and n8n versions. A page "What is new in StarkLLM 2.10" lists the changes in plain words.
 - **Connections.** One page with a checked list: each entry shows its platforms. Paperless-ngx, Nextcloud and Time are new, and MarkItDown and Docling can be installed. A tool gets only the files in the folders you chose. Every installation asks you first. A Nextcloud on the internet needs https.
 - **Questions before steps.** Web tasks and tools use one confirmation card for risky steps. The question about a terminal command shows the command itself, its parts and hidden characters. "Allow for this task" is offered only for commands that only look at a Git project. Web tasks are more careful with web pages.
 - **n8n.** StarkLLM asks you to use a current n8n version and to keep it up to date.
@@ -38,7 +38,7 @@
 - **Busy database.** When another part of StarkLLM is saving, a request now waits up to 30 seconds instead of failing after 5.
 - **Mac: no freeze.** A question from macOS about the Keychain no longer freezes StarkLLM.
 - **Mac: phones stay paired.** If the Keychain question is not answered yet, or you answer "Don't allow", StarkLLM keeps the phone link's certificate. Your phones stay paired and do not have to pair again.
-- **Delete for good.** Data you delete for good is overwritten in the database, not only marked as free. The first start after the update rewrites the database once, after a copy of it and only when there is enough free disk space. The start screen says so, and it can take a few minutes. In a shared workspace, the activity shows "a deleted document" instead of the name of a document you deleted for good.
+- **Delete for good.** Data you delete for good is overwritten in the database, not only marked as free. The first start after the update rewrites the database once, after a copy of it and only when there is enough free disk space. The start screen says so, and it can take a few minutes. In a shared workspace, the activity shows "a deleted document" instead of the name of a document you deleted for good. If the rewrite fails, for example because there is no room, it is tried once more a week later and not at every start, and the copy made for it never replaces the copy made before an update.
 - **29 February.** A sentence about 29 February without a year, for example about leap years, no longer gets a wrong correction line.
 - **Talk: the first words are kept.** When you speak over the voice, the first words you say are no longer lost: they are sent with the rest of your turn.
 - **Talk: the pause.** "Send when I stop speaking" waits for 1.2 seconds of quiet in every language, so a pause to think no longer sends your turn too early.
@@ -50,6 +50,14 @@
 - **iPhone: VoiceOver and large text.** VoiceOver reads the month of a date as a word. With large text, Lucy and the dot of a deadline grow, and chat titles are not cut.
 - **Report this answer, on the phone.** A report made or taken back on the phone shows in the chat that is open on the computer within about 20 seconds.
 - **Menus.** The menus under the first answer lie above the buttons beside the chat.
+- **The log names no documents.** The engine log names a document only by a number, not by its name. The log of the engine without Docker keeps only its last three starts.
+- **Small computers: the summary waits.** On a small computer, the summary of a long chat is made when the chat is quiet, so it no longer competes with your next question.
+- **Russian, Hindi and Indonesian: the message box asks first.** The check before a PIN, a one-time code or a password is sent or saved now knows the words for these in Russian, Hindi and Indonesian.
+- **Phone: a public network.** When Windows marks your home network as "Public", Settings → Phone offers a button that opens the network settings of Windows. StarkLLM changes nothing there itself.
+- **Android: easier to touch.** Every button of the Android app has at least 48 dp to touch, also when the display is zoomed. The look stays as it was.
+- **Phone: photos of a letter.** A letter with several photos from the phone is no longer refused by the computer when the phone link lets it through.
+- **Scanner: PDF pages.** Pages of a PDF that come from a scanner are read one at a time and at a safe size, and a session holds only as many pages as it allows. A broken PDF gives a scanner error instead of a crash.
+- **Speech.** The audio library of the engine is fixed to the version that works with the speech model, so a newer version can no longer stop speech.
 - **Everyday safety of your data.** StarkLLM copies an older database before this version changes it. A backup test checks the stored search data exactly. There is never a second engine on the same data. The tray says that "Confidential" sends no documents out.
 - **Source code of the GPL parts.** The exact versions, the written offer and the source files come with every release.
 - **Themes.** The contrast of every theme is checked as it is drawn, and fixed where it was low.
