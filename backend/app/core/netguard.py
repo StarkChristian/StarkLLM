@@ -57,6 +57,7 @@ FEATURES: Dict[str, str] = {
     "market_prices": "Live prices in the dashboard widget the user switched on",
     "cloud_llm": "Chat with the online AI provider the user configured",
     "speech_model_download": "One-time download of the speech recognition model",
+    "speech_pack_download": "Download of one speech pack for dictation the user asked for (about 35 MB)",
     "ocr_language_pack": "Download of one OCR language file the user asked for in Settings",
     "reranker_model_download": "One-time download of the search reranker model the user asked for in Settings",
     "voice_download": "Download of one voice for reading aloud the user asked for",

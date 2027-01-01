@@ -231,6 +231,14 @@
    "where": "engine (OCR)"
   },
   {
+   "part": "Runtimes and tools",
+   "name": "tinyasr (library)",
+   "version": "commit c2e03f2",
+   "licence": "Apache-2.0",
+   "link": "https://github.com/dkaraush/tinyasr/tree/c2e03f26442ab2e4b9e14c3919a85eede2f86d84",
+   "where": "engine from 2.11 (dictation with speech packs), built from its source; docs/tinyasr.md"
+  },
+  {
    "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
    "name": "libarchive",
    "licence": "BSD-2-Clause",
@@ -448,6 +456,21 @@
    "licence": "voice data CC0-1.0, base voice Hi-Fi TTS CC BY 4.0 (see MODEL_CARD); voice collection MIT",
    "link": "https://huggingface.co/rhasspy/piper-voices/blob/c6f97394e50f7b497d4c739188a49a0f1b532767/zh/zh_CN/chaowen/medium/MODEL_CARD",
    "where": "not in the setup: fetched when the user asks for it (read aloud)"
+  },
+  {
+   "part": "Models, voices and fonts",
+   "name": "TinyASR speech packs (*.tzf), tinylid",
+   "version": "revision 0b8ad96",
+   "licence": "Apache-2.0; trained primarily on YODAS v3 (CC BY 3.0, next row); speech finder Silero VAD (MIT)",
+   "link": "https://huggingface.co/TelegramMessenger/TinyASR/blob/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/README.md",
+   "where": "not in the setup: fetched when the user asks for it (dictation, from 2.11)"
+  },
+  {
+   "part": "Models, voices and fonts",
+   "name": "YODAS v3 (training data of the TinyASR speech packs)",
+   "licence": "recordings CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), per-source attribution on the dataset card; ESPnet: William Chen, Shinnosuke Takamichi, Sayaka Shiota, Satoru Fukayama, Samuele Cornell, Shinji Watanabe, Interspeech 2026, doi:10.21437/Interspeech.2026-386",
+   "link": "https://huggingface.co/datasets/espnet/yodas3",
+   "where": "not shipped: the speech packs were trained on it; credit in NOTICE"
   },
   {
    "part": "Models, voices and fonts",

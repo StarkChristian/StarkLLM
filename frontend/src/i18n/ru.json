@@ -3550,6 +3550,14 @@
   "Talk settings": "Настройки голосового разговора",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM ещё пишет ответ в другом чате. Возможно, ваш вопрос подождёт, пока он не будет готов.",
   "Stop that answer": "Остановить тот ответ",
+  "Dictation in {language} gets better with a speech pack. It is fetched once ({size} MB) and then works without the internet.": "С речевым пакетом диктовка (язык: {language}) станет точнее. Он скачивается один раз ({size} МБ) и потом работает без интернета.",
+  "The speech pack could not be fetched. Please try again later.": "Не удалось скачать речевой пакет. Повторите попытку позже.",
+  "The speech pack is here. StarkLLM uses it from your next recording.": "Речевой пакет готов. StarkLLM будет использовать его со следующей записи.",
+  "The speech pack is coming in…": "Речевой пакет скачивается…",
+  "Speech pack download": "Скачивание речевого пакета",
+  "Speech packs": "Речевые пакеты",
+  "A speech pack writes down what you say in its languages, often better than the speech model, and works without the internet. StarkLLM fetches one only when you click, and you can remove it again here.": "Речевой пакет записывает сказанное вами на его языках, часто точнее модели распознавания речи, и работает без интернета. StarkLLM скачивает пакет только по вашему нажатию, и его можно снова удалить здесь.",
+  "StarkLLM is offline, so the speech pack cannot be fetched now.": "StarkLLM работает офлайн, поэтому речевой пакет сейчас нельзя скачать.",
   "a deleted document": "удалённый документ",
   "Open the Windows network settings": "Открыть сетевые параметры Windows"
 }

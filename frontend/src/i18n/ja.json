@@ -3550,6 +3550,14 @@
   "Talk settings": "会話の設定",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM は別のチャットでまだ回答を書いています。この質問は、その回答が終わるまで待つことがあります。",
   "Stop that answer": "その回答を止める",
+  "Dictation in {language} gets better with a speech pack. It is fetched once ({size} MB) and then works without the internet.": "音声パックを使うと、{language}の音声入力がよくなります。ダウンロードは一度だけ（{size} MB）で、その後はインターネットなしで動きます。",
+  "The speech pack could not be fetched. Please try again later.": "音声パックをダウンロードできませんでした。しばらくしてからもう一度お試しください。",
+  "The speech pack is here. StarkLLM uses it from your next recording.": "音声パックの準備ができました。次の録音から StarkLLM で使われます。",
+  "The speech pack is coming in…": "音声パックをダウンロードしています…",
+  "Speech pack download": "音声パックのダウンロード",
+  "Speech packs": "音声パック",
+  "A speech pack writes down what you say in its languages, often better than the speech model, and works without the internet. StarkLLM fetches one only when you click, and you can remove it again here.": "音声パックは、対応する言語で話した内容を文字にします。音声モデルより正確なことが多く、インターネットなしで動きます。StarkLLM はクリックしたときだけダウンロードし、ここでまた削除できます。",
+  "StarkLLM is offline, so the speech pack cannot be fetched now.": "StarkLLM はオフラインのため、今は音声パックをダウンロードできません。",
   "a deleted document": "削除されたドキュメント",
   "Open the Windows network settings": "Windows のネットワーク設定を開く"
 }

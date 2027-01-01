@@ -3550,6 +3550,14 @@
   "Talk settings": "Sesli sohbet ayarları",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM başka bir sohbette hâlâ bir yanıt yazıyor. Sorunuz, o yanıt bitene kadar beklemek zorunda kalabilir.",
   "Stop that answer": "O yanıtı durdur",
+  "Dictation in {language} gets better with a speech pack. It is fetched once ({size} MB) and then works without the internet.": "Dikte ({language}) bir konuşma paketiyle daha iyi olur. Bir kez indirilir ({size} MB) ve sonra internet olmadan çalışır.",
+  "The speech pack could not be fetched. Please try again later.": "Konuşma paketi indirilemedi. Lütfen daha sonra yeniden deneyin.",
+  "The speech pack is here. StarkLLM uses it from your next recording.": "Konuşma paketi hazır. StarkLLM bir sonraki kaydınızdan itibaren onu kullanacak.",
+  "The speech pack is coming in…": "Konuşma paketi indiriliyor…",
+  "Speech pack download": "Konuşma paketi indirme",
+  "Speech packs": "Konuşma paketleri",
+  "A speech pack writes down what you say in its languages, often better than the speech model, and works without the internet. StarkLLM fetches one only when you click, and you can remove it again here.": "Konuşma paketi, kendi dillerinde söylediklerinizi yazıya döker; çoğu zaman konuşma modelinden daha iyidir ve internet olmadan çalışır. StarkLLM bir paketi yalnızca siz tıkladığınızda indirir ve onu burada yeniden kaldırabilirsiniz.",
+  "StarkLLM is offline, so the speech pack cannot be fetched now.": "StarkLLM çevrimdışı, bu yüzden konuşma paketi şimdi indirilemez.",
   "a deleted document": "silinmiş bir belge",
   "Open the Windows network settings": "Windows ağ ayarlarını aç"
 }

@@ -3,6 +3,7 @@ import { t, language } from '../i18n';
 import { useToast } from '../components/Toast';
 import useLiveDictation from './useLiveDictation';
 import { MAX_RECORDING_SECONDS, nextStep, recordingFile, microphoneProblem, outcome, addDictated, replaceDictated, keptIn, offersOtherLanguage, offerDeclined, declineOffer, beforeDictation, poorKey } from '../utils/dictation';
+import useSpeechPackOffer from './useSpeechPackOffer';
 
 // Dictation in the message box (InputBar.jsx). The steps of the record button are in utils/dictation.js (nextStep); the
 // engine chooses the language among the user's languages (Settings, Language) and keeps the recording in memory for
@@ -43,6 +44,7 @@ export default function useDictation({ token, workspaceId, chat, textNow, setTex
   dictationRef.current = dictation;
   const auth = token ? { Authorization: `Bearer ${token}` } : {};
   const jsonHeaders = { ...auth, 'Content-Type': 'application/json' };
+  const { packOffer, answerPack, consider: considerPack, fetchingPack } = useSpeechPackOffer({ auth, toast });
 
   const problems = () => ({
     no_speech: t('Nothing was heard. Speak a little closer to the microphone and try again.'),
@@ -142,7 +144,10 @@ export default function useDictation({ token, workspaceId, chat, textNow, setTex
       if (before) tellDone(before.id, keptIn(before.textNow(), before.text));
       setText(prev => addDictated(prev, body.text));
       setDictation(body.id ? { ...body, text: body.text.trim(), alternatives: body.alternatives || [], chat, textNow } : null);
-      setOffer((body.offers || []).find(o => !offerDeclined(o.model)) || null);
+      const modelOffer = (body.offers || []).find(o => !offerDeclined(o.model)) || null;
+      setOffer(modelOffer);
+      // 2.11: a speech pack writes this language better (asked only when no speech model is offered)
+      if (!modelOffer && body.pack_offer) considerPack(body.pack_offer, body.language);
     } catch (error) {
       if (!discardedRef.current) { console.error('Dictation', error); toast.error(problems().failed); }
     } finally {
@@ -337,5 +342,5 @@ export default function useDictation({ token, workspaceId, chat, textNow, setTex
 
   const keepText = () => setDictation(d => (d ? { ...d, settled: true } : d));
   return { isRecording, isTranscribing, duration, toggleRecording, cancelRecording, dictationSent, lookForModel, live: liveText.live,
-    notes: { dictation: dictation?.chat === chat ? dictation : null, rewriting, writeAgain, keepText, proposal, answerProposal, offer, answerOffer, question, answerQuestion, progress, isTranscribing } };
+    notes: { dictation: dictation?.chat === chat ? dictation : null, rewriting, writeAgain, keepText, proposal, answerProposal, offer, answerOffer, packOffer, answerPack, fetchingPack, question, answerQuestion, progress, isTranscribing } };
 }

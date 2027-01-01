@@ -217,6 +217,7 @@ offer: `NOTICE` and `docs/source-offer.md`.
 | Leptonica |  | BSD-2-Clause | http://www.leptonica.org/ | engine (OCR) |
 | libpng (macOS) | 1.6 | libpng-2.0 | http://www.libpng.org/pub/png/libpng.html | engine (OCR, macOS) |
 | tessdata_fast (osd, eng, deu, fra, spa, ita, por, rus, hin, ind, tur, ara, fas, chi_sim, jpn) |  | Apache-2.0 | https://github.com/tesseract-ocr/tessdata_fast | engine (OCR) |
+| tinyasr (library) | commit c2e03f2 | Apache-2.0 | https://github.com/dkaraush/tinyasr/tree/c2e03f26442ab2e4b9e14c3919a85eede2f86d84 | engine from 2.11 (dictation with speech packs), built from its source; docs/tinyasr.md |
 
 ## Tesseract OCR for Windows (libraries of the UB Mannheim build)
 
@@ -258,6 +259,8 @@ offer: `NOTICE` and `docs/source-offer.md`.
 | it_IT-paola-medium |  | voice data CC0-1.0, base voice Hi-Fi TTS CC BY 4.0 (see MODEL_CARD); voice collection MIT | https://huggingface.co/rhasspy/piper-voices/blob/c6f97394e50f7b497d4c739188a49a0f1b532767/it/it_IT/paola/medium/MODEL_CARD | not in the setup: fetched when the user asks for it (read aloud) |
 | tr_TR-antalia-medium |  | voice and voice data CC BY 4.0 (Antalia, Patientdesk.ai), base voice LJ Speech, public domain (see MODEL_CARD) | https://huggingface.co/ozgurguler/piper-tr-antalia-medium/blob/22b2a016887632416c2a5fb2de515c3957077e47/MODEL_CARD.md | not in the setup: fetched when the user asks for it (read aloud) |
 | zh_CN-chaowen-medium |  | voice data CC0-1.0, base voice Hi-Fi TTS CC BY 4.0 (see MODEL_CARD); voice collection MIT | https://huggingface.co/rhasspy/piper-voices/blob/c6f97394e50f7b497d4c739188a49a0f1b532767/zh/zh_CN/chaowen/medium/MODEL_CARD | not in the setup: fetched when the user asks for it (read aloud) |
+| TinyASR speech packs (*.tzf), tinylid | revision 0b8ad96 | Apache-2.0; trained primarily on YODAS v3 (CC BY 3.0, next row); speech finder Silero VAD (MIT) | https://huggingface.co/TelegramMessenger/TinyASR/blob/0b8ad96c026b90e3d47e20fa2b3d7b0c87a68239/README.md | not in the setup: fetched when the user asks for it (dictation, from 2.11) |
+| YODAS v3 (training data of the TinyASR speech packs) |  | recordings CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), per-source attribution on the dataset card; ESPnet: William Chen, Shinnosuke Takamichi, Sayaka Shiota, Satoru Fukayama, Samuele Cornell, Shinji Watanabe, Interspeech 2026, doi:10.21437/Interspeech.2026-386 | https://huggingface.co/datasets/espnet/yodas3 | not shipped: the speech packs were trained on it; credit in NOTICE |
 | ms-marco-TinyBERT-L-2-v2 |  | model Apache-2.0; ONNX export CC-BY-SA-4.0 (FlashRank, Prithiviraj Damodaran, https://huggingface.co/prithivida/flashrank) | https://huggingface.co/cross-encoder/ms-marco-TinyBERT-L2-v2 | engine (search) |
 | Geist and Geist Mono |  | OFL-1.1 | https://github.com/vercel/geist-font | desktop app |
 | Inter | 5.3.2 (Fontsource) | OFL-1.1 | https://github.com/rsms/inter | app (standard font); iOS app (Settings, Text, Font) |

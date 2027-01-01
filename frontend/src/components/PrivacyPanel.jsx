@@ -32,6 +32,7 @@ function featureLabel(key) {
     case 'market_prices': return t('Live prices widget');
     case 'cloud_llm': return t('Online AI provider');
     case 'speech_model_download': return t('Speech model download');
+    case 'speech_pack_download': return t('Speech pack download');
     case 'ocr_language_pack': return t('OCR language download');
     case 'reranker_model_download': return t('Reranker model download');
     case 'voice_download': return t('Voice download');

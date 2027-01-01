@@ -3550,6 +3550,14 @@
   "Talk settings": "تنظیمات گفتگوی صوتی",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM هنوز در گفتگوی دیگری پاسخی می‌نویسد. شاید پرسش شما تا پایان آن منتظر بماند.",
   "Stop that answer": "توقف آن پاسخ",
+  "Dictation in {language} gets better with a speech pack. It is fetched once ({size} MB) and then works without the internet.": "نوشتن گفتهٔ شما به {language} با یک بستهٔ گفتار بهتر می‌شود. یک بار دانلود می‌شود ({size} مگابایت) و بعد بدون اینترنت کار می‌کند.",
+  "The speech pack could not be fetched. Please try again later.": "بستهٔ گفتار دانلود نشد. لطفاً بعداً دوباره امتحان کنید.",
+  "The speech pack is here. StarkLLM uses it from your next recording.": "بستهٔ گفتار آماده است. StarkLLM از ضبط بعدی شما از آن استفاده می‌کند.",
+  "The speech pack is coming in…": "بستهٔ گفتار در حال دانلود است…",
+  "Speech pack download": "دانلود بستهٔ گفتار",
+  "Speech packs": "بسته‌های گفتار",
+  "A speech pack writes down what you say in its languages, often better than the speech model, and works without the internet. StarkLLM fetches one only when you click, and you can remove it again here.": "بستهٔ گفتار آنچه را به زبان‌های آن می‌گویید می‌نویسد، اغلب بهتر از مدل گفتار، و بدون اینترنت کار می‌کند. StarkLLM فقط وقتی کلیک کنید یک بسته را دانلود می‌کند و می‌توانید آن را دوباره همین‌جا حذف کنید.",
+  "StarkLLM is offline, so the speech pack cannot be fetched now.": "StarkLLM آفلاین است، پس بستهٔ گفتار الان دانلود نمی‌شود.",
   "a deleted document": "یک سند حذف‌شده",
   "Open the Windows network settings": "باز کردن تنظیمات شبکه Windows"
 }

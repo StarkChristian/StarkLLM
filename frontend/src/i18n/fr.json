@@ -3550,6 +3550,14 @@
   "Talk settings": "Paramètres de la conversation vocale",
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM écrit encore une réponse dans une autre conversation. Votre question devra peut-être attendre qu’elle soit terminée.",
   "Stop that answer": "Arrêter cette réponse",
+  "Dictation in {language} gets better with a speech pack. It is fetched once ({size} MB) and then works without the internet.": "La dictée en {language} s'améliore avec un pack vocal. Il est téléchargé une seule fois ({size} Mo) et fonctionne ensuite sans Internet.",
+  "The speech pack could not be fetched. Please try again later.": "Le pack vocal n'a pas pu être téléchargé. Veuillez réessayer plus tard.",
+  "The speech pack is here. StarkLLM uses it from your next recording.": "Le pack vocal est prêt. StarkLLM l'utilisera dès votre prochain enregistrement.",
+  "The speech pack is coming in…": "Téléchargement du pack vocal…",
+  "Speech pack download": "Téléchargement du pack vocal",
+  "Speech packs": "Packs vocaux",
+  "A speech pack writes down what you say in its languages, often better than the speech model, and works without the internet. StarkLLM fetches one only when you click, and you can remove it again here.": "Un pack vocal écrit ce que vous dites dans ses langues, souvent mieux que le modèle vocal, et fonctionne sans Internet. StarkLLM n'en télécharge un que lorsque vous cliquez, et vous pouvez le supprimer ici.",
+  "StarkLLM is offline, so the speech pack cannot be fetched now.": "StarkLLM est hors ligne, le pack vocal ne peut donc pas être téléchargé maintenant.",
   "a deleted document": "un document supprimé",
   "Open the Windows network settings": "Ouvrir les paramètres réseau de Windows"
 }
