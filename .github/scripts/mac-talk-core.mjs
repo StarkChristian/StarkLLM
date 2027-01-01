@@ -56,6 +56,12 @@ export function refusedApp(realPath, home) {
 /** In the page: the Talk button of the message box, the one with the sound-wave icon (its bars, so in every language). */
 export const TALK_BUTTON = `[...document.querySelectorAll('button')].find((b) => b.querySelector('path[d="M10 3v18"]') && b.querySelector('path[d="M6 6v11"]'))`;
 
+/** In the page: the gear of the Talk panel , which opens and closes the "Talk settings". */
+export const TALK_GEAR = 'button[aria-expanded][aria-controls]';
+
+/** In the page: the open Talk panel: the section with the step's line and the gear (the checkboxes are behind the gear). */
+export const PANEL = `[...document.querySelectorAll('section')].find((s) => s.querySelector('p[aria-live]') && s.querySelector('${TALK_GEAR}'))`;
+
 /**
  * In the page: opens the Chat page when the message box is not shown (the app may start on the Dashboard), with the
  * Chat item of the sidebar (data-tour="chat", the same in every language). Gives 'here', 'opened' or 'no chat item'.

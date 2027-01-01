@@ -114,6 +114,19 @@ test('the Talk button is found by its icon, in every language', async () => {
   assert.strictEqual(find(page({ chat: false })), undefined);
 });
 
+test('the open Talk panel is found by its step line and its gear, as TalkPanel.jsx draws them', async () => {
+  const { PANEL, TALK_GEAR } = await core();
+  const section = (...has) => ({ querySelector: (s) => (has.includes(s) ? {} : null) });
+  const find = (...sections) => new Function('document', `return ${PANEL};`)({ querySelectorAll: (s) => (s === 'section' ? sections : []) });
+  const panel = section('p[aria-live]', TALK_GEAR);
+  assert.strictEqual(find(section('p[aria-live]'), section(TALK_GEAR), panel), panel);
+  assert.strictEqual(find(section('p[aria-live]')), undefined, 'closed');
+  const jsx = fs.readFileSync(path.join(__dirname, '..', '..', 'frontend', 'src', 'components', 'TalkPanel.jsx'), 'utf8');
+  assert.match(jsx, /<section [^>]*aria-label=\{t\('Talk'\)\}/);
+  assert.match(jsx, /<p aria-live=/);
+  assert.match(jsx, /<button ref=\{gear\}[^>]*aria-expanded=\{optionsOpen\} aria-controls=/);
+});
+
 test('a guided tour that is still open is skipped before the Talk button is clicked', async () => {
   const { CLOSE_TOUR } = await core();
   const run = (document) => new Function('document', `return ${CLOSE_TOUR};`)(document);
