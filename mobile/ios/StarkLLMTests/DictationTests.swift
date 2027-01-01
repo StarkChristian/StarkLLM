@@ -22,9 +22,9 @@ struct DictationTests {
         #expect(!recorder.running)
     }
 
-    /// the stand-in cannot see this: iOS itself refuses some modes together with recording
-    @Test func iOSTakesTheMicrophonesMode() throws {
-        try AVAudioSession.sharedInstance().setCategory(.record, mode: MicrophoneRecorder.mode)
+    /// A Simulator takes .spokenAudio with recording, a real iPhone refuses it (error -50): try another mode on a phone first
+    @Test func theMicrophonesModeIsOneAPhoneTakes() {
+        #expect(MicrophoneRecorder.mode == .default)
     }
 
     @Test func aTapIsNotARecording() {
