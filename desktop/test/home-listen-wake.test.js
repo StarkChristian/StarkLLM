@@ -19,7 +19,7 @@ function handTimers() {
     clearInterval: (x) => intervals.delete(x),
     setTimeout: (fn, ms) => { const x = { fn, ms }; timeouts.add(x); return x; },
     clearTimeout: (x) => timeouts.delete(x),
-    tickAll() { for (const x of [...intervals]) x.fn(); },
+    tickAll() { for (const x of Array.from(intervals)) x.fn(); },   // a copy: a tick may set the interval anew
     runTimeouts() { const due = [...timeouts]; timeouts.clear(); for (const x of due) x.fn(); },
   };
 }
