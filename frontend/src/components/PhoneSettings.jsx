@@ -5,6 +5,7 @@ import { SettingRow, Switch, Experts, nameOf } from './SettingsParts';
 import { t, locale } from '../i18n';
 import { copyPairLink, minutesLeft } from '../utils/pairLink';
 import { qrLayout } from '../utils/qrLayout';
+import { isPhoneStatus } from '../utils/phoneStatus';
 import PhonePairRequest from './PhonePairRequest';
 
 // Settings > Phone: the StarkLLM app for Android on the home network (desktop/phonelink.js, docs/android-companion.md).
@@ -85,7 +86,7 @@ export default function PhoneSettings() {
   const refresh = useCallback(async () => {
     if (!api) return;
     const s = await api.status();
-    if (!s || s.error) return;
+    if (!isPhoneStatus(s)) return;   // a status with the phone link's own problem is shown, not dropped
     setStatus(s);
     const p = pairingRef.current;
     if (p && s.devices.length > p.devicesBefore) {
@@ -148,7 +149,8 @@ export default function PhoneSettings() {
   const direct = status && status.direct;
 
   const toggle = () => run('enable', async () => {
-    const s = check(await api.setEnabled(!(status && status.enabled)));
+    const s = await api.setEnabled(!(status && status.enabled));
+    if (!isPhoneStatus(s)) check(s);
     if (!s.enabled) setPairing(null);
     setJustPaired('');
   });

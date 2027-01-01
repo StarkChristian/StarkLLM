@@ -4,7 +4,8 @@
 //  * The certificate's private key is sealed by the key store of the computer (seal/unseal: DPAPI on Windows, the
 //    Keychain on macOS) in phone-link-key.sealed. A plain phone-link-key.pem of an older version is sealed and removed
 //    at the next start. Without the key store the key stays a file only this user may read. A sealed key that cannot be
-//    opened (another computer or user) gives a new certificate: phones then pair again.
+//    opened (another computer or user) gives a new certificate: phones then pair again. A key store that is closed
+//    (the Keychain question of a Mac not answered, or answered no) is no such key: then nothing is made or removed.
 //  * A phone that has not been used for TOKEN_IDLE_DAYS is no longer let in (its token stays unusable); it pairs again.
 //  * A phone's own session at the engine (POST /auth/phone-session, 90 days) is renewed by this PC while the phone is
 //    used, once it is older than SESSION_RENEW_DAYS; a phone left unused that long needs its account signed in again.
@@ -16,6 +17,9 @@ const { createSelfSigned, fingerprintOf } = require('./selfcert');
 const DAY = 24 * 60 * 60 * 1000;
 const TOKEN_IDLE_DAYS = 180;
 const SESSION_RENEW_DAYS = 30;
+
+// keychain-gate.js KeyStoreError: the store is not open now, which says nothing about the sealed key
+const storeClosed = (e) => Boolean(e) && typeof e.code === 'string' && e.code.startsWith('keychain-');
 
 // prefix: the file names (pin-rollover.js keeps the next certificate under another one); make: create one when none
 // is there (else null). A certificate made here comes back with created: true. seal/unseal may return a promise (a Mac
@@ -40,6 +44,9 @@ async function loadCertificate({ dir, seal = null, unseal = null, log = () => {}
     try {
       return { keyPem: await unseal(fs.readFileSync(sealedPath, 'utf8')), certPem, fingerprint: fingerprintOf(certPem) };
     } catch (e) {
+      // the key store is closed (a Mac whose Keychain question was not answered or answered no): the key is still good
+      // and is opened once the store is; a new certificate now would make every phone pair again
+      if (storeClosed(e)) throw e;
       log(`phone link: the sealed key could not be opened (${e.message}); a new certificate is made, phones pair again`);
       certPem = null;
     }

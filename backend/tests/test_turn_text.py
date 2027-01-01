@@ -52,10 +52,10 @@ def test_quotes_after_the_mark_and_regional_codes_count_the_same():
     assert X.finished("I will come.", None) == 1.0, "a language not known yet: the mark alone"
 
 
-def test_persian_waits_longer_for_the_long_pause_and_no_language_goes_below_the_short_one():
-    assert X.end_pause("fa") == 1.2 and X.end_pause("fa-IR") == 1.2
-    for code in ("de", "en", "ar", "tr", None):
-        assert X.end_pause(code) == T.END_PAUSE, code
+def test_every_language_waits_1_2_seconds_for_the_long_pause_and_none_goes_below_the_short_one():
+    assert T.END_PAUSE == 1.2
+    for code in ("fa", "fa-IR", "de", "en", "ar", "tr", None):
+        assert X.end_pause(code) == 1.2, code
     assert all(X.end_pause(code) >= T.SHORT_PAUSE for code in list(SAMPLES) + [None])
 
 
@@ -84,17 +84,35 @@ def test_a_turn_never_ends_before_the_short_pause_even_when_the_text_is_sure():
     assert _end_frame(tiny) == FRAMES(T.SHORT_PAUSE), "a long pause set too short is raised to the short one"
 
 
-def test_persian_turns_end_after_1_2_seconds_unless_the_sentence_looks_finished():
-    def session(text, language):
-        tracker = T.TurnTracker(_scripted())
-        talk = L.LiveSession(object(), [language], speech=lambda audio: [], turns=tracker)
-        talk.text = text
-        talk.feed(b"")           # the language is known: its long pause is set
-        return tracker
-    assert _end_frame(session(SAMPLES["fa"][1], "fa")) == FRAMES(1.2)
-    assert _end_frame(session(SAMPLES["fa"][0], "fa")) == FRAMES(T.SHORT_PAUSE)
-    assert _end_frame(session(SAMPLES["de"][1], "de")) == FRAMES(T.END_PAUSE)
-    assert _end_frame(session(SAMPLES["de"][0], "de")) == FRAMES(T.SHORT_PAUSE)
+def _session(text, language):
+    tracker = T.TurnTracker(_scripted())
+    talk = L.LiveSession(object(), [language], speech=lambda audio: [], turns=tracker)
+    talk.text = text
+    talk.feed(b"")           # the language is known: its long pause is set
+    return tracker
+
+
+def test_a_turn_ends_after_1_2_seconds_of_quiet_also_when_the_text_looks_finished():
+    """"Send when I stop speaking" (owner, 31 Dec 2026): the text check no longer ends a turn early."""
+    for code in SAMPLES:
+        for text in SAMPLES[code]:       # a finished sentence and one that leads on
+            assert _end_frame(_session(text, code), pause=80) == FRAMES(1.2), (code, text)
+
+
+def test_a_thinking_pause_of_0_8_seconds_does_not_send_and_1_2_seconds_does():
+    def pauses(*seconds):
+        """Speech, then each pause followed by more speech: the turn ends heard."""
+        script = [0.9] * 20
+        for s in seconds:
+            script += [0.0] * FRAMES(s) + [0.9] * 20
+        tracker, ends = _session("Ich komme morgen.", "de"), []
+        tracker.detector = lambda frame, it=iter(script): next(it, 0.0)
+        for _ in script:
+            ends += [e for e in tracker.feed(np.zeros(F, dtype=np.float32)) if e["state"] == "end"]
+        return ends
+    assert pauses(0.3, 0.8, 1.1) == [], "pauses shorter than 1.2 s never end the turn, whatever was said"
+    assert len(pauses(0.8, 1.2)) == 1
+    assert len(pauses(1.2, 1.2)) == 2
 
 
 def test_the_live_session_reads_the_committed_and_the_partial_words():
@@ -102,7 +120,7 @@ def test_the_live_session_reads_the_committed_and_the_partial_words():
     talk.text = "Ich komme"
     talk.agreement.previous = [L.Word(" morgen.", 0.0, 0.5)]
     assert talk.heard_text() == "Ich komme morgen."
-    assert talk.turns.ender(None) == 1.0
+    assert talk.turns.ender is None, "the live text does not end a turn"
     model = lambda audio: 0.2
     kept = L.LiveSession(object(), ["de"], speech=lambda audio: [], turns=T.TurnTracker(_scripted(), model))
     assert kept.turns.ender is model, "an end-of-turn model, once there, is kept"

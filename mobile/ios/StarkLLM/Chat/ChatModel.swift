@@ -24,7 +24,7 @@ final class ChatModel {
     private(set) var fresh = FreshUploads()
 
     /// a document attached in this chat arrived on the PC
-    func attached(_ document: Int) { fresh.add(document) }
+    func attached(_ document: Int, name: String = "") { fresh.add(document, name: name) }
 
     /// Stop was tapped and the PC has not confirmed it yet
     private(set) var stopping = false
@@ -178,6 +178,7 @@ final class ChatModel {
             let result = try await pc.service.reportAnswer(messageID: id, report: report)
             switch result {
             case .done:
+                reportsMade += 1
                 if let i = lines.firstIndex(where: { $0.id == id }) { lines[i].report = report }
                 AccessibilityNotification.Announcement(String(localized: report == nil ? "report_taken_back" : "report_marked")).post()
             case .pcCannot:
@@ -190,6 +191,21 @@ final class ChatModel {
         } catch {
             pc.failed(error)
             return nil
+        }
+    }
+
+    /// reports made or taken back here: a chat read from the PC before that does not undo it
+    private var reportsMade = 0
+
+    /// Reports made or taken back on the PC or on another device, while this chat stays open (the app window does the same,
+    /// frontend/src/utils/reportSync.js). Only the marks are taken over, by the number of the message.
+    func syncReports() async {
+        guard let chatID, !isWriting, !loading, lines.contains(where: offersReport) else { return }
+        let made = reportsMade
+        guard let session = try? await pc.service.session(chatID: chatID), made == reportsMade else { return }
+        for saved in session.lines {
+            guard let id = saved.id, let i = lines.firstIndex(where: { $0.id == id }), lines[i].report != saved.report else { continue }
+            lines[i].report = saved.report
         }
     }
 
