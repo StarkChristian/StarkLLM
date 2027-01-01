@@ -3551,5 +3551,8 @@
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM 仍在另一个对话中写回答。您的问题可能需要等它写完。",
   "Stop that answer": "停止那个回答",
   "a deleted document": "一份已删除的文档",
-  "Open the Windows network settings": "打开 Windows 网络设置"
+  "Open the Windows network settings": "打开 Windows 网络设置",
+  "Keep this computer awake while phones may connect from away": "在手机可以从外面连接期间,让这台电脑保持唤醒",
+  "Only on mains power, and only while a phone is allowed away from home. The screen can still turn off. When this is off, the computer sleeps as usual and a phone away from home cannot reach it then.": "仅在接通电源时,且仅在有手机被允许在外使用期间。屏幕仍可能关闭。关闭此项时,电脑照常进入睡眠,此时在外的手机无法连接到它。",
+  "On battery: the computer may sleep as usual.": "使用电池时:电脑可以照常进入睡眠。"
 }

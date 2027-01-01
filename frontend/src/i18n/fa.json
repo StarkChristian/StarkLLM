@@ -3551,5 +3551,8 @@
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM هنوز در گفتگوی دیگری پاسخی می‌نویسد. شاید پرسش شما تا پایان آن منتظر بماند.",
   "Stop that answer": "توقف آن پاسخ",
   "a deleted document": "یک سند حذف‌شده",
-  "Open the Windows network settings": "باز کردن تنظیمات شبکه Windows"
+  "Open the Windows network settings": "باز کردن تنظیمات شبکه Windows",
+  "Keep this computer awake while phones may connect from away": "تا وقتی تلفن‌ها از بیرون خانه می‌توانند وصل شوند، این رایانه بیدار بماند",
+  "Only on mains power, and only while a phone is allowed away from home. The screen can still turn off. When this is off, the computer sleeps as usual and a phone away from home cannot reach it then.": "فقط وقتی به برق وصل است و فقط تا وقتی به یک تلفن اجازهٔ استفاده بیرون از خانه داده شده است. صفحه‌نمایش باز هم ممکن است خاموش شود. اگر این خاموش باشد، رایانه مثل همیشه به خواب می‌رود و تلفنی که بیرون از خانه است در آن مدت به آن نمی‌رسد.",
+  "On battery: the computer may sleep as usual.": "روی باتری: رایانه می‌تواند مثل همیشه به خواب برود."
 }

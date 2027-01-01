@@ -164,7 +164,7 @@ function send(res, status, body) {
  * pcStatus(): what the desktop app knows about this PC for the phone (backup, protection); no secrets. locked(): the app lock is on.
  * actions: { name: async () => result } for PHONE_ACTIONS, run for phones at the level "manage". createConfirm: pair-confirm.js (tests).
  */
-function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, locked = () => false, refreshToken = async () => {}, sessionFor = () => null, sessionExpired = () => {}, renewSession = null, seal = null, unseal = null, relayUrl = '', createRelay = null, log = () => {}, version = '', pcName = require('./computer-name').computerName(),
+function createPhoneLink({ dir, guard, getApi, answerHold = () => {}, engineReady = async () => true, locked = () => false, refreshToken = async () => {}, sessionFor = () => null, sessionExpired = () => {}, renewSession = null, seal = null, unseal = null, relayUrl = '', createRelay = null, log = () => {}, version = '', pcName = require('./computer-name').computerName(),
   interfaces = () => os.networkInterfaces(), now = () => Date.now(), firstPort = FIRST_PORT, listenHost = '127.0.0.1',
   remoteAllowed = (address) => ['lan', 'this_pc'].includes(classify(plainAddress(address))), onChange = () => {},
   pcStatus = () => ({}), actions = {}, createDirect = null, portMapper = null, directListenHost = '0.0.0.0', createConfirm = createPairConfirm, createHome = createHomeListeners }) {
@@ -537,7 +537,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, l
         return send(res, e.status || 400, { error: 'bad-request' });
       }
       if (isCloudModel(model)) return send(res, 403, { error: 'cloud-model-not-on-phone' });
-      headers['content-type'] = 'application/json';
+      headers['content-type'] = 'application/json'; answerHold(res);   // 2.11: awake while this answer is written (answer-hold.js)
     } else if (req.method === 'POST' && STOP.test(url.pathname)) {
       try {
         body = Buffer.from(JSON.stringify(phoneChat.stop(device, await readBody(req, 4096))));

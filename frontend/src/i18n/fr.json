@@ -3551,5 +3551,8 @@
   "StarkLLM is still writing an answer in another chat. Your question may have to wait until it is finished.": "StarkLLM écrit encore une réponse dans une autre conversation. Votre question devra peut-être attendre qu’elle soit terminée.",
   "Stop that answer": "Arrêter cette réponse",
   "a deleted document": "un document supprimé",
-  "Open the Windows network settings": "Ouvrir les paramètres réseau de Windows"
+  "Open the Windows network settings": "Ouvrir les paramètres réseau de Windows",
+  "Keep this computer awake while phones may connect from away": "Garder cet ordinateur éveillé tant que des téléphones peuvent se connecter à distance",
+  "Only on mains power, and only while a phone is allowed away from home. The screen can still turn off. When this is off, the computer sleeps as usual and a phone away from home cannot reach it then.": "Seulement sur secteur, et seulement tant qu'un téléphone est autorisé hors de la maison. L'écran peut tout de même s'éteindre. Si c'est désactivé, l'ordinateur se met en veille comme d'habitude et un téléphone hors de la maison ne peut alors pas le joindre.",
+  "On battery: the computer may sleep as usual.": "Sur batterie : l'ordinateur peut se mettre en veille comme d'habitude."
 }

@@ -18,6 +18,15 @@ Two more switches under "Phones away from home": "Try a direct connection first"
 one UDP port bound until the switch is off, answering only packets with a paired phone's key) and "Open a
 port on the router for direct connections (UPnP / NAT-PMP)" (off until the user turns it on).
 
+2.11: "Keep this computer awake while phones may connect from away" (off until the user turns it on; shown while
+"Phones away from home" is on). While it is on, a phone is allowed away and the PC runs on mains power, the desktop
+app holds Electron's `powerSaveBlocker` 'prevent-app-suspension' (desktop/keep-awake.js): the PC does not suspend, but
+the screen may still turn off. On battery, or when no phone may connect from away, nothing is held. The choice is
+kept in the profile folder as keep-awake.json. There is no Wake-on-LAN: a PC that is already asleep stays out of reach
+until it wakes. No new network connection. Also in 2.11, with or without that switch: while an answer for a phone is being
+written, the desktop app holds the same request (desktop/answer-hold.js, also on battery), and lets go when the answer
+is done, broken off or the phone goes away, at the latest after 15 minutes.
+
 ## How it works
 
 ```

@@ -80,6 +80,7 @@ export default function PhoneSettings() {
   const [clock, setClock] = useState(Date.now());
   const [copied, setCopied] = useState('');        // '', 'yes' (the link of this pairing is on the clipboard) or 'failed'
   const [copyFlash, setCopyFlash] = useState(false);
+  const [awake, setAwake] = useState(null);         // 2.11: { on, holding, onBattery } (desktop/keep-awake.js)
   const pairingRef = useRef(null);
   pairingRef.current = pairing;
 
@@ -88,6 +89,7 @@ export default function PhoneSettings() {
     const s = await api.status();
     if (!isPhoneStatus(s)) return;   // a status with the phone link's own problem is shown, not dropped
     setStatus(s);
+    if (api.keepAwake) setAwake(await api.keepAwake());
     const p = pairingRef.current;
     if (p && s.devices.length > p.devicesBefore) {
       setJustPaired(s.devices[s.devices.length - 1].name);
@@ -129,6 +131,7 @@ export default function PhoneSettings() {
   const check = (r) => { if (r && r.error) throw new Error(say(r.error, r.message)); return r; };
 
   const setAway = (on) => run('away', async () => { check(await api.setAway(on)); });
+  const setKeepAwake = (on) => run('awake', async () => { check(await api.setKeepAwake(on)); });
   const setDeviceAway = (d, on) => run(`away-${d.id}`, async () => { check(await api.setDeviceAway(d.id, on)); });
   const relayText = (s) => ({
     online: t('Connected to the StarkLLM relay.'), connecting: t('Connecting to the StarkLLM relay…'),
@@ -220,6 +223,13 @@ export default function PhoneSettings() {
               {busy === 'away' ? <Loader size={16} className="spinner" /> : null} {status.away ? t('Turn off') : t('Turn on')}
             </button>
           </div>
+          {status.away && awake && (
+            <SettingRow id="keep-awake" name={t('Keep this computer awake while phones may connect from away')}
+              hint={t('Only on mains power, and only while a phone is allowed away from home. The screen can still turn off. When this is off, the computer sleeps as usual and a phone away from home cannot reach it then.')}
+              below={awake.on && awake.onBattery ? <p className={styles.hint}>{t('On battery: the computer may sleep as usual.')}</p> : null}>
+              <Switch checked={Boolean(awake.on)} disabled={busy === 'awake'} onChange={setKeepAwake} label={t('Keep this computer awake while phones may connect from away')} />
+            </SettingRow>
+          )}
         </div>
       )}
 

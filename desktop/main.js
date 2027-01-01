@@ -778,6 +778,9 @@ function registerBackupHandlers() {
 // Settings > Phone (phonelink.js): the Android app on the home network. Off until the user turns it on; it starts once
 // the engine runs and stops while the app is fully offline.
 let phoneLink = null;
+let keepAwakeNow = null;   // 2.11, Settings > Phone (keep-awake.js)
+const keepAwake = () => keepAwakeNow || (keepAwakeNow = require('./keep-awake').createKeepAwake({ blocker: require('electron').powerSaveBlocker,
+  power: require('electron').powerMonitor, file: path.join(app.getPath('userData'), 'keep-awake.json'), fs, log: logLine }));
 const pairAttention = createPairAttention({ getWindow: () => mainWindow, open: () => openMainWindow(), app });   // a phone asking to pair
 function phone() {
   if (!phoneLink) {
@@ -795,6 +798,7 @@ function phone() {
       renewSession: (session) => phoneSessionFor(session),   // a phone's own session, renewed while it is used
       // phones away from home (docs/phone-away.md); STARKLLM_RELAY_URL for tests
       relayUrl: process.env.STARKLLM_RELAY_URL || 'wss://relay.starkllm.com',
+      answerHold: require('./answer-hold').createAnswerHold({ blocker: require('electron').powerSaveBlocker, log: logLine }).hold,   // 2.11
       createRelay: (opts) => require('./phone-relay').createRelayClient(opts),
       // the direct way for phones away from home, relay as fallback; the router port only if turned on (docs/phone-away.md)
       createDirect: (opts) => require('./phone-direct').createDirect(opts),
@@ -806,7 +810,7 @@ function phone() {
       unseal: (data) => keychain.openText(Buffer.from(data, 'base64')),
       log: logLine,
       version: app.getVersion(),
-      onChange: () => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('phone:changed'); if (phoneLink) pairAttention(phoneLink.status()); },
+      onChange: () => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('phone:changed'); if (phoneLink) { pairAttention(phoneLink.status()); keepAwake().update(phoneLink.status()); } },
       // what the phone's "This PC" page shows; no paths, keys or file names
       pcStatus: () => {
         const b = backupScheduler().status();
@@ -881,15 +885,7 @@ function registerPhoneLinkHandlers() {
   ipcMain.handle('phone:cancel-pair', allowed(() => phone().cancelPairing()));
   ipcMain.handle('phone:answer-pair', allowed((id, allow) => phone().answerPairing(String(id || ''), allow === true)));
   ipcMain.handle('phone:remove', allowed((id) => phone().removeDevice(String(id || ''))));
-  ipcMain.handle('phone:set-level', allowed(async (id, level) => {
-    const d = (phone().status().devices || []).find((x) => x.id === String(id || ''));
-    if (level === 'manage' && d && d.level !== 'manage' && !(await yes('manage', d.name))) return notDone();
-    return phone().setLevel(String(id || ''), String(level || ''));
-  }));
-  ipcMain.handle('phone:set-away', allowed(async (on) => (on && !phone().status().away && !(await yes('away')) ? notDone() : phone().setAway(Boolean(on)))));
-  ipcMain.handle('phone:set-device-away', allowed((id, on) => phone().setDeviceAway(String(id || ''), Boolean(on))));
-  ipcMain.handle('phone:set-direct', allowed((on) => phone().setDirect(Boolean(on))));
-  ipcMain.handle('phone:set-port-map', allowed(async (on) => (on && !(await yes('router')) ? notDone() : phone().setPortMap(Boolean(on)))));
+  require('./phone-ipc').registerPhoneSettings({ ipcMain, allowed, phone, yes, notDone, keepAwake });   // level, away, keep awake
 }
 
 let backupTimer = null;
@@ -915,7 +911,7 @@ async function showApp() {
   await wait(SPLASH_FADE_MS);
   if (!(await loadApp())) return;
   // the backup passphrase and the phones' sessions are sealed by the key store: after its answer (keychain-start.js)
-  keyStart.open(() => { startBackupSchedule(); phone().start().catch((e) => logLine(`phone link: ${e.message}`)); });
+  keyStart.open(() => { startBackupSchedule(); phone().start().then(() => keepAwake().update(phone().status())).catch((e) => logLine(`phone link: ${e.message}`)); });
 }
 
 async function askPassphrase() { await lockEngine({ apiUrl: apiUrl(), secret: engineSecret() }); if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadFile(UNLOCK_PAGE, { query: { lang: i18n.language(), ...(process.platform === 'darwin' ? { computer: 'Mac' } : {}) } }); }
