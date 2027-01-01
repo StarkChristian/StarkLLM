@@ -20,8 +20,10 @@ Ne montrez le code QR qu'à votre propre téléphone : quiconque le scanne peut 
 
 - Tenez le téléphone immobile, avec tout le code dans l'image, ni trop près ni trop loin.
 - Un écran très lumineux peut effacer le code. Baissez un peu la luminosité de l'écran de l'ordinateur.
+- Le code sur l'ordinateur est grand et entouré d'une bordure blanche. Laissez la bordure libre : ne la couvrez pas et ne rendez pas la fenêtre si étroite que le code devient petit.
 - Après une dizaine de secondes sans résultat, l'application le propose aussi. Vous pouvez aussi fermer l'appareil photo et appuyer sur **Coller le lien**. Sur l'ordinateur, **Copier le lien** sous le code donne le même lien que le code. Il ne fonctionne qu'une fois, comme le code : utilisez-le seulement pour votre propre téléphone.
 - Si l'ordinateur n'a pas accepté le téléphone, l'application le dit. Appuyez sur **Scanner à nouveau** pour rouvrir l'appareil photo. Si le code a expiré, affichez-en un nouveau sur l'ordinateur.
+- L'appareil photo s'ouvre seulement quand vous appuyez sur le bouton pour scanner, pas tout seul.
 
 ### Ce qu'un téléphone peut faire
 
@@ -40,6 +42,7 @@ Le téléphone envoie un document ou une photo à cet ordinateur, et l'ordinateu
 - Quand l'ordinateur l'a lu : « L'ordinateur l'a lu. Vous pouvez maintenant poser des questions à ce sujet. »
 - Quand l'ordinateur ne peut pas le lire : « L'ordinateur ne peut pas lire ce fichier. » Ce message reste affiché jusqu'à ce que vous le fermiez, car aucune question ne trouvera ce document.
 - Un fichier de plus de 100 Mo n'est pas envoyé. L'application le dit tout de suite : « Ce fichier dépasse 100 Mo ; l'ordinateur ne l'accepte pas. »
+- Dans une conversation, un document que vous joignez apparaît comme une petite étiquette avec son nom au-dessus de la zone de message, jusqu'à ce que la réponse à votre question suivante soit arrivée. Le document accompagne cette question, donc l'ordinateur le regarde en premier.
 
 Les photos sont lues sur l'ordinateur, dans les langues réglées sous [Lecture des photos et des scans](help:letters-in#ocr). Quand les chiffres d'une réponse peuvent venir d'une photo ou d'un scan, l'application affiche une ligne sous la première réponse à ce sujet et sur la page de ses sources : « Lu dans une image : veuillez vérifier les montants, les dates et les numéros sur l'original. »
 
@@ -58,3 +61,4 @@ Deux autres options apparaissent : **Essayer d’abord une connexion directe (pl
 - Le téléphone ne peut joindre StarkLLM que si cet ordinateur est allumé et que StarkLLM est en cours d'exécution.
 - Dans les modes de confidentialité Hors ligne et Confidentiel, la liaison avec le téléphone est fermée. Repassez en mode **Connecté** pour l'utiliser à nouveau. Voir [Sélecteur de confidentialité](help:privacy).
 - Cliquez sur **Désactiver** à côté de **Autoriser un téléphone sur le réseau domestique** pour fermer la liaison pour tous les téléphones.
+- Une application ouverte remarque en 15 secondes environ quand l'ordinateur n'est plus là, quand il est revenu ou quand il a retiré le téléphone. Si l'ordinateur a retiré le téléphone, l'application dit qu'il n'est plus associé, et vous l'associez à nouveau.

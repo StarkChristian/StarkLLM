@@ -1,9 +1,8 @@
 Yang baru
-• Jawaban membahas surat yang baru Anda lampirkan atau foto di obrolan (StarkLLM 2.10 di komputer)
-• Menghubungkan: izinkan ponsel di komputer; keduanya menampilkan enam angka yang sama
-• Di luar rumah: "Tidak dapat dijangkau" lebih cepat, beserta alasannya
-• Pengingat tenggat tetap datang saat komputer mati
-• Laporkan jawaban; laporan tetap di komputer Anda
-• Pemeriksaan foto: juga halaman terpotong atau bayangan
-• Bahasa Rusia, Hindi, dan Indonesia
+• Surat yang dilampirkan tetap di atas kotak pesan sampai dijawab, dan jawabannya membahasnya (StarkLLM 2.10 di komputer)
+• Menghubungkan: izinkan di komputer; kamera hanya saat diketuk, lebih baik di layar terang, petunjuk setelah 10 detik; "Pindai lagi"
+• Komputer hilang, kembali, atau menghapus ponsel ini: aplikasi memberi tahu dalam sekitar 15 detik
+• Pengingat juga saat komputer mati
+• Laporkan jawaban
+• Bahasa Rusia, Hindi, Indonesia, Portugis Portugal
 • Banyak perbaikan

@@ -250,6 +250,9 @@ class FakeChat: ChatService, @unchecked Sendable {
     var stops: [String] { lock.withLock { _stops } }
     var stopFails = false
     var sessionFails = false
+    /// the PC has read the chat and its answer is still on the way
+    var sessionWaits = false
+    private(set) var sessionWaiting = false
     /// what the PC says about the chat, one after the other; the last one stays
     var sessions: [ChatSession] = []
     private var _transcribed: [String] = []
@@ -324,6 +327,9 @@ class FakeChat: ChatService, @unchecked Sendable {
         try call("session")
         if sessionFails { throw APIError(.unreachable) }
         if let next = lock.withLock({ sessions.count > 1 ? sessions.removeFirst() : sessions.first }) { return next }
+        let messages = self.messages
+        if sessionWaits { sessionWaiting = true }
+        while sessionWaits { try await Task.sleep(for: .milliseconds(5)) }
         if let messages { return ChatSession(chatID: chatID, title: "Bill", messages: messages) }
         return ChatSession(chatID: chatID, title: "Bill", messages: [
             SessionMessage(role: "user", content: "How much?"),

@@ -73,7 +73,8 @@ _CODE_LATIN = (r"pin|pins|pin[- ]?code|pincode|pin[- ]?nummer|pin[- ]?number|tan
                r"code de s\u00e9curit\u00e9|code secret|c\u00f3digo de verificaci\u00f3n|c\u00f3digo de seguridad|"
                r"c\u00f3digo pin|codice di verifica|codice di sicurezza|codice pin|c\u00f3digo de seguran\u00e7a|"
                r"c\u00f3digo de verifica\u00e7\u00e3o|senha|do\u011frulama kodu|g\u00fcvenlik kodu|onay kodu|\u015fifre(?:m|n|niz|miz|si)?|"
-               r"password|passwort|kennwort|contrase\u00f1a|clave|mot de passe|parola")
+               r"password|passwort|kennwort|contrase\u00f1a|clave|mot de passe|parola|"
+               r"\u043f\u0438\u043d-\u043a\u043e\u0434|\u043f\u0438\u043d\u043a\u043e\u0434|\u043f\u0438\u043d \u043a\u043e\u0434|\u043f\u0438\u043d|\u043a\u043e\u0434 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u044f|\u043e\u0434\u043d\u043e\u0440\u0430\u0437\u043e\u0432\u044b\u0439 \u043a\u043e\u0434|\u0441\u043c\u0441-\u043a\u043e\u0434|\u043a\u043e\u0434 \u0438\u0437 \u0441\u043c\u0441|\u043f\u0430\u0440\u043e\u043b\u044c|kode verifikasi|kode otp|kode keamanan|kata sandi|sandi")   # ru, id
 _CODE_OTHER = (r"\u9a8c\u8bc1\u7801|\u52a8\u6001\u7801|\u6821\u9a8c\u7801|\u5bc6\u7801|\u53e3\u4ee4|"           # zh
                r"\u6697\u8a3c\u756a\u53f7|\u8a8d\u8a3c\u30b3\u30fc\u30c9|\u78ba\u8a8d\u30b3\u30fc\u30c9|"           # ja
                r"\u30d1\u30b9\u30ef\u30fc\u30c9|\u30ef\u30f3\u30bf\u30a4\u30e0\u30d1\u30b9\u30ef\u30fc\u30c9|"
@@ -83,7 +84,8 @@ _CODE_OTHER = (r"\u9a8c\u8bc1\u7801|\u52a8\u6001\u7801|\u6821\u9a8c\u7801|\u5bc6
                r"\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631|"
                r"\u0631\u0645\u0632 \u0639\u0628\u0648\u0631|\u0631\u0645\u0632 \u062f\u0648\u0645|\u0631\u0645\u0632 \u067e\u0648\u06cc\u0627|"  # fa
                r"\u0631\u0645\u0632 \u06a9\u0627\u0631\u062a|\u06a9\u062f \u062a\u0627\u06cc\u06cc\u062f|\u06a9\u062f \u062a\u0623\u06cc\u06cc\u062f|"
-               r"\u06af\u0630\u0631\u0648\u0627\u0698\u0647")
+               r"\u06af\u0630\u0631\u0648\u0627\u0698\u0647|"
+               r"\u092a\u093f\u0928|\u0913\u091f\u0940\u092a\u0940|\u092a\u093e\u0938\u0935\u0930\u094d\u0921|\u0938\u0924\u094d\u092f\u093e\u092a\u0928 \u0915\u094b\u0921")   # hi
 _CODE = re.compile(r"(?:(?<![^\W\d_])(?:" + _CODE_LATIN + r")(?![^\W\d_])|" + _CODE_OTHER + r")"
                    r"[^\d\n]{0,25}?(?<!\d)(\d(?:[ -]?\d){3,7})(?!\d|[.,/:]\d)", re.IGNORECASE)
 # the three or four digits on the back of a card
@@ -95,9 +97,10 @@ _YEAR = re.compile(r"^(?:19|20)\d\d$")
 # words for a password, then "is" or ":" and the password itself
 _PASSWORD_WORD = (r"password|passwort|kennwort|mot de passe|contrase\u00f1a|clave|senha|parola d.ordine|\u015fifre|parola|"
                   r"\u5bc6\u7801|\u30d1\u30b9\u30ef\u30fc\u30c9|\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631|"
-                  r"\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631|\u0631\u0645\u0632 \u0639\u0628\u0648\u0631|\u06af\u0630\u0631\u0648\u0627\u0698\u0647")
+                  r"\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631|\u0631\u0645\u0632 \u0639\u0628\u0648\u0631|\u06af\u0630\u0631\u0648\u0627\u0698\u0647|"
+                  r"\u043f\u0430\u0440\u043e\u043b\u044c|kata sandi|sandi|\u092a\u093e\u0938\u0935\u0930\u094d\u0921")
 _PASSWORD = re.compile(r"(?:" + _PASSWORD_WORD + r")\s*([:=\uff1a]|\s(?:is|ist|lautet|est|es|\u00e8|\u00e9|e|\u00e9 o|"
-                       r"\u662f|\u306f|\u0647\u064a|\u0647\u06cc|\u0627\u0633\u062a)\s|[\u662f\u306f])\s*(\S{4,})", re.IGNORECASE)
+                       r"\u662f|\u306f|\u0647\u064a|\u0647\u06cc|\u0627\u0633\u062a|adalah|saya adalah)\s|[\u662f\u306f])\s*(\S{4,})", re.IGNORECASE)
 
 
 def _strong(token: str, after_colon: bool) -> bool:

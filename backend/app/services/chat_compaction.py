@@ -369,15 +369,18 @@ def schedule(background_tasks, chat_id: int, report: dict, model: str, provider:
              base_url: str = None, api_key: str = None) -> bool:
     """After an answer: fold the older turns into the summary in the background when the history is getting full.
 
-    Not on a small PC (small_cpu.active): there it was never done before the next question and only pushed the chat out
-    of the model's prompt cache, so the next answer read the whole chat again. The summary is made before the answer
-    instead, when older turns would leave the prompt (in_time)."""
-    from app.services import small_cpu
+    On a small PC (small_cpu.active) not right after the answer: there it was never done before the next question and
+    only pushed the chat out of the model's prompt cache, so the next answer read the whole chat again. It waits for a
+    quiet chat instead (idle_work), as memory suggestions do; the answer does not wait for it either (in_time)."""
+    from app.services import idle_work
     note_report(chat_id, report)
-    if not needs_summary(report) or small_cpu.active(provider, base_url):
+    if not needs_summary(report):
         return False
     report = dict(report, at=time.time())
-    background_tasks.add_task(compact, chat_id, model, provider, base_url, api_key, None, False, report.get("window"), report)
+    work = (compact, chat_id, model, provider, base_url, api_key, None, False, report.get("window"), report)
+    if small_cpu.active(provider, base_url) and idle_work.later(("summary", chat_id), *work):
+        return True
+    background_tasks.add_task(*work)
     return True
 
 

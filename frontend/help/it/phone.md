@@ -20,8 +20,10 @@ Mostri il codice QR solo al Suo telefono: chiunque lo scansioni può usare Stark
 
 - Tenga fermo il telefono, con tutto il codice nell'immagine, né troppo vicino né troppo lontano.
 - Uno schermo molto luminoso può sbiadire il codice. Abbassi un po' la luminosità dello schermo del computer.
+- Il codice sul computer è grande e ha un bordo bianco. Lasci libero il bordo: non lo copra e non renda la finestra così stretta che il codice diventi piccolo.
 - Dopo circa dieci secondi senza risultato, anche l'app lo suggerisce. Può anche chiudere la fotocamera e toccare **Incolla il link**. Sul computer, **Copia link** sotto il codice dà lo stesso link del codice. Funziona una sola volta, come il codice, quindi lo usi solo per il Suo telefono.
 - Se il computer non ha accettato il telefono, l'app lo dice. Tocchi **Scansiona di nuovo** per riaprire la fotocamera. Se il codice è scaduto, ne mostri uno nuovo sul computer.
+- La fotocamera si apre solo quando tocca il pulsante per scansionare, non da sola.
 
 ### Che cosa può fare un telefono
 
@@ -40,6 +42,7 @@ Il telefono invia un documento o una foto a questo computer, e il computer lo le
 - Quando il computer lo ha letto: «Il computer lo ha letto. Ora può fare domande al riguardo.»
 - Quando il computer non riesce a leggerlo: «Il computer non può leggere questo file.» Il messaggio resta sullo schermo finché non lo chiude, perché nessuna domanda troverà quel documento.
 - Un file più grande di 100 MB non viene inviato. L'app lo dice subito: «Questo file supera i 100 MB; il computer non lo accetta.»
+- In una chat, un documento che allega compare come una piccola etichetta con il suo nome sopra la casella del messaggio, finché non arriva la risposta alla Sua domanda successiva. Il documento va insieme a quella domanda, così il computer lo guarda per primo.
 
 Le foto vengono lette sul computer, nelle lingue impostate in [Lettura di foto e scansioni](help:letters-in#ocr). Quando le cifre di una risposta possono provenire da una foto o da una scansione, l'app mostra una riga sotto la prima risposta al riguardo e nella pagina delle sue fonti: «Letto da un'immagine: controlli gli importi, le date e i numeri sull'originale.»
 
@@ -58,3 +61,4 @@ Compaiono altre due opzioni: **Prova prima una connessione diretta (più veloce;
 - Il telefono raggiunge StarkLLM solo mentre questo computer è acceso e StarkLLM è in esecuzione.
 - Nelle modalità di privacy Offline e Riservato il collegamento con il telefono è chiuso. Torni a **Connesso** per usarlo di nuovo. Veda [Interruttore della privacy](help:privacy).
 - Clicchi su **Disattiva** accanto a **Consentire un telefono sulla rete di casa** per chiudere il collegamento per tutti i telefoni.
+- Un'app aperta si accorge entro circa 15 secondi quando il computer non c'è più, quando è tornato o quando ha rimosso il telefono. Se il computer ha rimosso il telefono, l'app dice che non è più associato, e Lei lo associa di nuovo.

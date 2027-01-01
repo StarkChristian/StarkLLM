@@ -20,8 +20,10 @@ Mostre o código QR somente para o seu próprio celular: quem o ler pode usar o 
 
 - Segure o celular parado, com o código inteiro na imagem, nem perto nem longe demais.
 - Uma tela muito clara pode apagar o código. Diminua um pouco o brilho da tela do computador.
+- O código no computador é grande e tem uma borda branca. Deixe a borda livre: não a cubra e não deixe a janela tão estreita que o código fique pequeno.
 - Depois de uns dez segundos sem resultado, o app também sugere isso. Você também pode fechar a câmera e tocar em **Colar link**. No computador, **Copiar link** embaixo do código dá o mesmo link que o código. Ele funciona uma vez só, como o código, então use-o só para o seu próprio celular.
 - Se o computador não aceitou o celular, o app avisa. Toque em **Ler de novo** para abrir a câmera outra vez. Se o código expirou, mostre um novo no computador.
+- A câmera só abre quando você toca no botão para ler o código, não sozinha.
 
 ### O que um celular pode fazer
 
@@ -40,6 +42,7 @@ O celular envia um documento ou uma foto para este computador, e o computador fa
 - Quando o computador conseguiu ler: “O computador leu o arquivo. Agora você pode fazer perguntas sobre ele.”
 - Quando o computador não consegue ler: “O computador não consegue ler este arquivo.” Essa mensagem fica na tela até você fechá-la, porque nenhuma pergunta vai encontrar esse documento.
 - Um arquivo com mais de 100 MB não é enviado. O aplicativo avisa na hora: “Este arquivo tem mais de 100 MB, por isso o computador não o aceita.”
+- Em um chat, um documento que você anexa aparece como uma pequena etiqueta com o nome dele acima da caixa de mensagem, até chegar a resposta à sua próxima pergunta. O documento vai junto com essa pergunta, então o computador olha para ele primeiro.
 
 As fotos são lidas no computador, nos idiomas definidos em [Leitura de fotos e documentos digitalizados](help:letters-in#ocr). Quando os números de uma resposta podem vir de uma foto ou de um documento digitalizado, o aplicativo mostra uma linha sob a primeira resposta sobre ele e na página com as fontes: “Lido de uma imagem: confira valores, datas e números com o original.”
 
@@ -58,3 +61,4 @@ Aparecem mais duas opções: **Tentar primeiro uma conexão direta (mais rápida
 - O celular só acessa o StarkLLM enquanto este computador está ligado e o StarkLLM está em execução.
 - Nos modos de privacidade Offline e Confidencial, a conexão com o celular fica fechada. Volte para **Conectado** para usá-la de novo. Veja [Modo de privacidade](help:privacy).
 - Clique em **Desativar** ao lado de **Permitir um celular na rede doméstica** para fechar a conexão para todos os celulares.
+- Um aplicativo aberto percebe em cerca de 15 segundos quando o computador sumiu, quando voltou ou quando removeu o celular. Se o computador removeu o celular, o aplicativo avisa que ele não está mais pareado, e você o pareia de novo.
