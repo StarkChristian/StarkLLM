@@ -24,6 +24,8 @@ export default function FormFields({ form, workspaceId, documentId, token, onOpe
   const [answer, setAnswer] = useState('');
   const [state, setState] = useState('idle');   // idle | running | done | failed
   const [filling, setFilling] = useState(false);
+  // once opened, the filling stays mounted (hidden while the boxes are shown): what the user typed is kept
+  const [fillOpened, setFillOpened] = useState(false);
   const abortRef = useRef(null);
   const field = fields.find((f) => f.id === chosen) || null;
   const note = formNote(form, fields.length);
@@ -68,13 +70,15 @@ export default function FormFields({ form, workspaceId, documentId, token, onOpe
       {note && <p className={styles.note} role="status">{note}</p>}
       {fields.length > 0 && (
         <div className={styles.actions}>
-          <button type="button" className={styles.askBtn} onClick={() => setFilling((v) => !v)}>
+          <button type="button" className={styles.askBtn} onClick={() => { setFillOpened(true); setFilling((v) => !v); }}>
             <PenLine size={14} aria-hidden="true" /> {filling ? t('Back to the boxes') : t('Fill in')}
           </button>
         </div>
       )}
-      {filling && fields.length > 0 && (
-        <FormFill form={form} workspaceId={workspaceId} documentId={documentId} token={token} onOpen={onOpen} />
+      {fillOpened && fields.length > 0 && (
+        <div hidden={!filling}>
+          <FormFill form={form} workspaceId={workspaceId} documentId={documentId} token={token} onOpen={onOpen} />
+        </div>
       )}
       {!filling && fields.length > 0 && (
         <div className={styles.layout}>

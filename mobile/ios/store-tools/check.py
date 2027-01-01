@@ -12,8 +12,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOTS = [os.path.join(os.path.dirname(HERE), "store"), os.path.join(os.path.dirname(HERE), "store-extra")]
 
-FILES = ("name", "subtitle", "promotional_text", "description", "keywords")
-LIMITS = {"name": 30, "subtitle": 30, "promotional_text": 170, "description": 4000, "keywords": 100}
+FILES = ("name", "subtitle", "promotional_text", "description", "keywords", "release_notes")
+LIMITS = {"name": 30, "subtitle": 30, "promotional_text": 170, "description": 4000, "keywords": 100, "release_notes": 4000}
+LINES = ("description", "release_notes")     # may have more than one line
 
 EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿️]")
 
@@ -48,7 +49,7 @@ def check_locale(folder, labels):
             errors.append(f"{key} is empty")
         if len(text) > LIMITS[key]:
             errors.append(f"{key} is {len(text)} characters (limit {LIMITS[key]})")
-        if key != "description" and "\n" in text:
+        if key not in LINES and "\n" in text:
             errors.append(f"{key} has a line break")
         if EMOJI.search(text):
             errors.append(f"{key} contains an emoji")

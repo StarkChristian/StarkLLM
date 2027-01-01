@@ -109,10 +109,9 @@ class LiveSession:
         self._sentences: List[float] = [] # where committed sentences end
         self._lock = threading.Lock()     # the sound (feed runs while a pass decodes)
         self._work = threading.Lock()     # one pass at a time
-        self.turns = turns                # turn_detection.TurnTracker: where speech starts and a turn ends (or None)
-        if turns is not None and turns.ender is None:
-            # no end-of-turn model: the live text tells whether the sentence looks finished (turn_text.py)
-            turns.ender = lambda audio: turn_text.finished(self.heard_text(), self.language)
+        # turn_detection.TurnTracker: where speech starts and a turn ends (or None). Without an end-of-turn model only
+        # the long pause ends a turn: the live text's full stop is no sign of a real end (turn_text.py)
+        self.turns = turns
         self._closed = False              # the session ended: no pass starts any more
 
     # ------------------------------------------------------------------------------------------- sound in

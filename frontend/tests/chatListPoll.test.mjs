@@ -23,7 +23,7 @@ test('an unchanged list stays the same list; a new or changed chat gives the new
 
 test('the window reads the chat list again like the documents, while it is visible', () => {
   assert.equal(CHAT_LIST_MS, 20000);
-  assert.match(app, /setInterval\(\(\) => \{ if \(!document\.hidden\) refreshChatList\(activeWorkspace\.id\); \}, CHAT_LIST_MS\)/);
+  assert.match(app, /setInterval\(\(\) => \{ if \(!document\.hidden\) \{ refreshChatList\(activeWorkspace\.id\); refreshReports\(\); \} \}, CHAT_LIST_MS\)/);
   assert.match(app, /setChats\(\(shown\) => keepIfSame\(shown, data\)\)/);
   assert.match(app, /setInterval\(\(\) => fetchWorkspaceDocs\(activeWorkspace\.id\), 20000\)/);   // the documents' cadence
 });

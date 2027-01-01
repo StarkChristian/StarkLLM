@@ -192,7 +192,7 @@ def fill_form(workspace_id: int, document_id: int, req: FillRequest, db: Session
               current_user: models.User = Depends(get_current_user)):
     """Writes the values the user confirmed into a copy of the form; the copy becomes a new document of the workspace.
     Boxes that could not take their value come back in `skipped` with the reason."""
-    from app.api.documents import store_document_bytes
+    from app.api.scanner import save_pdf
     from app.services import pdf_form_write, pdf_reader
     doc = _document(workspace_id, document_id, db, current_user)
     if (doc.file_type or "").lower().strip(".") != "pdf" or not doc.filepath or not os.path.exists(doc.filepath):
@@ -206,7 +206,8 @@ def fill_form(workspace_id: int, document_id: int, req: FillRequest, db: Session
         raise HTTPException(status_code=503, detail="Another PDF file is being read. Please try again in a moment.")
     except ValueError:
         raise HTTPException(status_code=422, detail="This form cannot be filled in here.")
-    copy, _ = store_document_bytes(db, workspace_id, current_user.id, pdf_form_write.filled_name(doc.filename), data)
+    # saved like a scan: the copy is read in the background, so the answer with its document id comes at once
+    copy, _ = save_pdf(db, workspace_id, current_user.id, pdf_form_write.filled_name(doc.filename), data)
     return {"document_id": copy.id, "filename": copy.filename, "skipped": skipped,
             "remember": _remember(workspace_id, document_id, req.values, db, current_user)}
 
