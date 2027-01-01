@@ -215,7 +215,7 @@ def backed_up_for_overwrite(cfg, engine, version, db):
     rewrite of deleted data (app/db/deleted_data.py). A copy that this version does not need otherwise and that cannot
     be made only puts the rewrite off."""
     from app.db import deleted_data, upgrade_backup
-    wanted = bool(db) and not deleted_data.is_done(db) and deleted_data.has_room(db, extra=1)
+    wanted = bool(db) and deleted_data.due(db) and deleted_data.has_room(db, extra=1)
     try:
         copy = backup_before_upgrade(cfg, engine, version, also_if_current=wanted)
     except upgrade_backup.BackupFailed as e:
