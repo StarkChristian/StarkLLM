@@ -3558,5 +3558,6 @@
   "Speech packs": "Речевые пакеты",
   "A speech pack writes down what you say in its languages, often better than the speech model, and works without the internet. StarkLLM fetches one only when you click, and you can remove it again here.": "Речевой пакет записывает сказанное вами на его языках, часто точнее модели распознавания речи, и работает без интернета. StarkLLM скачивает пакет только по вашему нажатию, и его можно снова удалить здесь.",
   "StarkLLM is offline, so the speech pack cannot be fetched now.": "StarkLLM работает офлайн, поэтому речевой пакет сейчас нельзя скачать.",
-  "a deleted document": "удалённый документ"
+  "a deleted document": "удалённый документ",
+  "Open the Windows network settings": "Открыть сетевые параметры Windows"
 }

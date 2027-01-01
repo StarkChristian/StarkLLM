@@ -3558,5 +3558,6 @@
   "Speech packs": "语音包",
   "A speech pack writes down what you say in its languages, often better than the speech model, and works without the internet. StarkLLM fetches one only when you click, and you can remove it again here.": "语音包能把您用其支持的语言说的话写下来，往往比语音模型更准确，而且无需联网。只有在您点击时 StarkLLM 才会下载语音包，您也可以在这里再次删除它。",
   "StarkLLM is offline, so the speech pack cannot be fetched now.": "StarkLLM 处于离线状态，因此现在无法下载语音包。",
-  "a deleted document": "一份已删除的文档"
+  "a deleted document": "一份已删除的文档",
+  "Open the Windows network settings": "打开 Windows 网络设置"
 }

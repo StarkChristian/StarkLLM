@@ -5,7 +5,7 @@ import { SettingRow, Switch, Experts, nameOf } from './SettingsParts';
 import { t, locale } from '../i18n';
 import { copyPairLink, minutesLeft } from '../utils/pairLink';
 import { qrLayout } from '../utils/qrLayout';
-import { isPhoneStatus } from '../utils/phoneStatus';
+import { isPhoneStatus, offersNetworkSettings } from '../utils/phoneStatus';
 import PhonePairRequest from './PhonePairRequest';
 
 // Settings > Phone: the StarkLLM app for Android on the home network (desktop/phonelink.js, docs/android-companion.md).
@@ -203,7 +203,8 @@ export default function PhoneSettings() {
           </button>
         </div>
         {status && status.offline && <div style={note(false)}><WifiOff size={18} style={{ flexShrink: 0 }} />{MESSAGES.offline}</div>}
-        {status && on && !status.offline && status.error && <div style={note(false)}><AlertTriangle size={18} style={{ flexShrink: 0 }} />{say(status.error)}</div>}
+        {status && on && !status.offline && status.error && <div style={note(false)}><AlertTriangle size={18} style={{ flexShrink: 0 }} /><span>{say(status.error)}{offersNetworkSettings(status, api) && (
+          <> <button className="btn-secondary" onClick={() => api.openNetworkSettings()}>{t('Open the Windows network settings')}</button></>)}</span></div>}
         {on && <div className={styles.hint}>{t('Windows may ask once whether StarkLLM may be reached on networks. Allow it for private networks (your home) only.')}</div>}
       </div>
 

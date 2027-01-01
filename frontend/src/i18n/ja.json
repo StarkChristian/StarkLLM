@@ -3558,5 +3558,6 @@
   "Speech packs": "音声パック",
   "A speech pack writes down what you say in its languages, often better than the speech model, and works without the internet. StarkLLM fetches one only when you click, and you can remove it again here.": "音声パックは、対応する言語で話した内容を文字にします。音声モデルより正確なことが多く、インターネットなしで動きます。StarkLLM はクリックしたときだけダウンロードし、ここでまた削除できます。",
   "StarkLLM is offline, so the speech pack cannot be fetched now.": "StarkLLM はオフラインのため、今は音声パックをダウンロードできません。",
-  "a deleted document": "削除されたドキュメント"
+  "a deleted document": "削除されたドキュメント",
+  "Open the Windows network settings": "Windows のネットワーク設定を開く"
 }

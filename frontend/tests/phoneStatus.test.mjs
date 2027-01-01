@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { isPhoneStatus } from '../src/utils/phoneStatus.js';
+import { isPhoneStatus, offersNetworkSettings } from '../src/utils/phoneStatus.js';
 
 const page = fs.readFileSync(new URL('../src/components/PhoneSettings.jsx', import.meta.url), 'utf8');
 
@@ -27,4 +27,14 @@ test('the page keeps such a status and shows its problem; turning on or off does
   assert.doesNotMatch(page, /if \(!s \|\| s\.error\) return;/);
   assert.match(page, /const s = await api\.setEnabled\(!\(status && status\.enabled\)\);\s+if \(!isPhoneStatus\(s\)\) check\(s\);/);
   assert.match(page, /status && on && !status\.offline && status\.error && <div/);   // where the problem is shown
+});
+
+test('on a Public network the note offers to open the Windows network settings', () => {
+  const api = { openNetworkSettings: () => {} };
+  assert.equal(offersNetworkSettings({ enabled: true, listening: true, error: 'public-network' }, api), true);
+  assert.equal(offersNetworkSettings({ enabled: true, error: 'port-busy' }, api), false);
+  assert.equal(offersNetworkSettings({ enabled: true, error: null }, api), false);
+  assert.equal(offersNetworkSettings({ error: 'public-network' }, api), false);          // not a status
+  assert.equal(offersNetworkSettings({ enabled: true, error: 'public-network' }, {}), false);   // an older desktop app
+  assert.match(page, /offersNetworkSettings\(status, api\) && \(\s*<> <button className="btn-secondary" onClick=\{\(\) => api\.openNetworkSettings\(\)\}>\{t\('Open the Windows network settings'\)\}<\/button>/);
 });

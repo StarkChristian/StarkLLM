@@ -42,6 +42,7 @@ El teléfono envía un documento o una foto a este ordenador, y el ordenador lo 
 - Cuando el ordenador lo ha leído: «El ordenador lo ha leído. Ya puede preguntar sobre ello.»
 - Cuando el ordenador no puede leerlo: «El ordenador no puede leer este archivo.» Este aviso permanece en la pantalla hasta que lo cierre, porque ninguna pregunta encontrará ese documento.
 - Un archivo de más de 100 MB no se envía. La aplicación lo dice enseguida: «Este archivo supera los 100 MB; el ordenador no lo acepta.»
+- En una conversación, un documento que adjunta aparece como una pequeña etiqueta con su nombre encima del cuadro de mensaje hasta que llega la respuesta a su siguiente pregunta. El documento va con esa pregunta, así que el ordenador lo mira primero.
 
 Las fotos se leen en el ordenador, en los idiomas configurados en [Lectura de fotos y escaneos](help:letters-in#ocr). Cuando las cifras de una respuesta pueden proceder de una foto o un escaneo, la aplicación muestra una línea bajo la primera respuesta sobre ello y en la página de sus fuentes: «Leído de una imagen: compruebe los importes, las fechas y los números en el original.»
 
@@ -60,3 +61,4 @@ Aparecen dos opciones más: **Intentar primero una conexión directa (más rápi
 - El teléfono solo llega a StarkLLM mientras este ordenador está encendido y StarkLLM está en marcha.
 - En los modos de privacidad Sin conexión y Confidencial, la conexión con el teléfono está cerrada. Vuelva a **Conectado** para usarla de nuevo. Consulte [Interruptor de privacidad](help:privacy).
 - Haga clic en **Desactivar** junto a **Permitir un teléfono en la red doméstica** para cerrar la conexión para todos los teléfonos.
+- Una aplicación abierta nota en unos 15 segundos cuando el ordenador ya no está, cuando vuelve o cuando ha quitado el teléfono. Si el ordenador ha quitado el teléfono, la aplicación dice que ya no está vinculado, y usted lo vincula de nuevo.

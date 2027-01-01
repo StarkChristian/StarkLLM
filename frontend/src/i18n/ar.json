@@ -3558,5 +3558,6 @@
   "Speech packs": "حزم الكلام",
   "A speech pack writes down what you say in its languages, often better than the speech model, and works without the internet. StarkLLM fetches one only when you click, and you can remove it again here.": "تكتب حزمة الكلام ما تقوله بلغاتها، وغالبًا أفضل من نموذج الكلام، وتعمل من دون إنترنت. لا ينزّل StarkLLM حزمة إلا عندما تنقر، ويمكنك إزالتها هنا مرة أخرى.",
   "StarkLLM is offline, so the speech pack cannot be fetched now.": "StarkLLM غير متصل، لذلك لا يمكن تنزيل حزمة الكلام الآن.",
-  "a deleted document": "مستند محذوف"
+  "a deleted document": "مستند محذوف",
+  "Open the Windows network settings": "فتح إعدادات الشبكة في Windows"
 }

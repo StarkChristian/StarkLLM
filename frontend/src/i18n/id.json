@@ -3558,5 +3558,6 @@
   "Speech packs": "Paket suara",
   "A speech pack writes down what you say in its languages, often better than the speech model, and works without the internet. StarkLLM fetches one only when you click, and you can remove it again here.": "Paket suara menuliskan apa yang Anda ucapkan dalam bahasanya, sering lebih baik daripada model pengenalan suara, dan bekerja tanpa internet. StarkLLM mengunduhnya hanya saat Anda mengeklik, dan Anda dapat menghapusnya lagi di sini.",
   "StarkLLM is offline, so the speech pack cannot be fetched now.": "StarkLLM sedang offline, jadi paket suara tidak dapat diunduh sekarang.",
-  "a deleted document": "dokumen yang dihapus"
+  "a deleted document": "dokumen yang dihapus",
+  "Open the Windows network settings": "Buka pengaturan jaringan Windows"
 }

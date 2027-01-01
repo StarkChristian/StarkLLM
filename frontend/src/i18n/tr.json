@@ -3558,5 +3558,6 @@
   "Speech packs": "Konuşma paketleri",
   "A speech pack writes down what you say in its languages, often better than the speech model, and works without the internet. StarkLLM fetches one only when you click, and you can remove it again here.": "Konuşma paketi, kendi dillerinde söylediklerinizi yazıya döker; çoğu zaman konuşma modelinden daha iyidir ve internet olmadan çalışır. StarkLLM bir paketi yalnızca siz tıkladığınızda indirir ve onu burada yeniden kaldırabilirsiniz.",
   "StarkLLM is offline, so the speech pack cannot be fetched now.": "StarkLLM çevrimdışı, bu yüzden konuşma paketi şimdi indirilemez.",
-  "a deleted document": "silinmiş bir belge"
+  "a deleted document": "silinmiş bir belge",
+  "Open the Windows network settings": "Windows ağ ayarlarını aç"
 }

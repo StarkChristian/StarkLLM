@@ -42,7 +42,7 @@ If an answer is harmful, wrong or misleading, you can report it. A report only m
 
 To undo it, click **Reported** and choose **Take back the report**.
 
-**On Android and iPhone:** under an answer, tap **Report** and choose a reason in the same way. The phone asks your computer to mark the answer, so the computer must be connected and must have a version of StarkLLM that can do this. If it cannot, the phone says so. If the answer is no longer on the computer, it says that too.
+**On Android and iPhone:** under an answer, tap **Report** and choose a reason in the same way. The phone asks your computer to mark the answer, so the computer must be connected and must have a version of StarkLLM that can do this. If it cannot, the phone says so. If the answer is no longer on the computer, it says that too. A report you make or take back on the phone also shows on the computer: a chat that is open there takes it over within about 20 seconds.
 
 **Write to us:** you can always write to us about an answer at info@starkllm.com. Say what was wrong and, if you like, copy the answer into your message. We reply within 14 days. On the iPhone, **Write to StarkLLM** opens an e-mail with the answer in it. You see the whole message and can change it before you send it; if no e-mail account is set up on the device, the app shows the address.
 

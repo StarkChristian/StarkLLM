@@ -42,6 +42,7 @@ Das Telefon sendet ein Dokument oder Foto an diesen Computer, und der Computer l
 - Wenn der Computer es gelesen hat: „Der Computer hat es gelesen. Sie können jetzt danach fragen.“
 - Wenn der Computer es nicht lesen kann: „Der Computer kann diese Datei nicht lesen.“ Das bleibt auf dem Bildschirm, bis Sie es schließen, denn keine Frage wird dieses Dokument finden.
 - Eine Datei, die größer als 100 MB ist, wird nicht gesendet. Die App sagt es sofort: „Diese Datei ist größer als 100 MB. Der Computer nimmt sie nicht an.“
+- In einem Chat erscheint ein Dokument, das Sie anhängen, als kleines Schild mit seinem Namen über dem Nachrichtenfeld, bis die Antwort auf Ihre nächste Frage da ist. Das Dokument geht mit dieser Frage mit, daher sieht der Computer es sich zuerst an.
 
 Fotos werden auf dem Computer gelesen, in den Sprachen, die unter [Fotos und Scans lesen](help:letters-in#ocr) eingestellt sind. Wenn die Zahlen einer Antwort aus einem Foto oder Scan stammen könnten, zeigt die App unter der ersten Antwort dazu und auf der Seite mit ihren Quellen eine Zeile: „Aus einem Bild gelesen: Bitte prüfen Sie Beträge, Datumsangaben und Nummern am Original.“
 
@@ -60,3 +61,4 @@ Zwei weitere Optionen erscheinen: **Zuerst eine direkte Verbindung versuchen (sc
 - Das Telefon erreicht StarkLLM nur, solange dieser Computer eingeschaltet ist und StarkLLM läuft.
 - In den Datenschutz-Modi Offline und Vertraulich ist die Telefonverbindung geschlossen. Wechseln Sie zurück zu **Verbunden**, um sie wieder zu nutzen. Siehe [Datenschutz-Schalter](help:privacy).
 - Klicken Sie neben **Ein Telefon im Heimnetz zulassen** auf **Ausschalten**, um die Verbindung für alle Telefone zu schließen.
+- Eine geöffnete App merkt innerhalb von etwa 15 Sekunden, wenn der Computer weg ist, wieder da ist oder das Telefon entfernt hat. Hat der Computer das Telefon entfernt, sagt die App, dass es nicht mehr gekoppelt ist, und Sie koppeln es erneut.

@@ -42,6 +42,7 @@ Ponsel mengirim dokumen atau foto ke komputer ini, dan komputer membacanya. Apli
 - Saat komputer sudah membacanya: “komputer sudah membacanya. Sekarang Anda dapat bertanya tentangnya.”
 - Saat komputer tidak dapat membacanya: “komputer tidak dapat membaca file ini.” Pesan ini tetap di layar sampai Anda menutupnya, karena tidak ada pertanyaan yang akan menemukan dokumen itu.
 - File yang lebih besar dari 100 MB tidak dikirim. Aplikasi langsung memberi tahu: “File ini lebih besar dari 100 MB, jadi komputer tidak menerimanya.”
+- Di chat, dokumen yang Anda lampirkan tampil sebagai label kecil berisi namanya di atas kotak pesan sampai jawaban atas pertanyaan Anda berikutnya datang. Dokumen itu ikut bersama pertanyaan tersebut, jadi komputer melihatnya lebih dulu.
 
 Foto dibaca di komputer, dalam bahasa yang diatur di [Membaca foto dan hasil pindai](help:letters-in#ocr). Jika angka dalam sebuah jawaban mungkin berasal dari foto atau hasil pindai, aplikasi menampilkan sebuah baris di bawah jawaban pertama tentangnya dan di halaman sumbernya: “Dibaca dari gambar: mohon periksa jumlah, tanggal dan angka dengan dokumen aslinya.”
 
@@ -60,3 +61,4 @@ Dua pilihan lagi muncul: **Coba koneksi langsung lebih dulu (lebih cepat; relay 
 - Ponsel hanya menjangkau StarkLLM selama komputer ini menyala dan StarkLLM sedang berjalan.
 - Dalam mode privasi Offline dan Rahasia, koneksi ponsel ditutup. Beralihlah kembali ke **Online** untuk menggunakannya lagi. Lihat [Mode privasi](help:privacy).
 - Klik **Nonaktifkan** di samping **Izinkan ponsel di jaringan rumah** untuk menutup koneksi bagi semua ponsel.
+- Aplikasi yang terbuka menyadari dalam sekitar 15 detik jika komputer tidak ada, sudah kembali, atau telah menghapus ponsel. Jika komputer menghapus ponsel, aplikasi memberi tahu bahwa ponsel tidak lagi disandingkan, dan Anda menyandingkannya lagi.

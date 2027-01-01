@@ -192,7 +192,8 @@ Away from home: since 2.6.0, per phone and only when switched on, through the St
   TalkBack would read, in order, to `outputs/screens/a11y/<setup>-<screen>.txt` (in the `android-reports` artifact):
   read these files instead of walking the phone with TalkBack by hand. A real TalkBack run on a device is still worth
   doing before a release for gestures and announcements, which the walk does not cover.
-- Google Play "Data safety": no data collected, none shared; what the app keeps stays on the phone (see "Stored on the phone").
+- Google Play "Data safety": the answers are in `mobile/android/play/DATA-SAFETY.md` (only the IP address, seen by the
+  relay and by Cloudflare away from home, is declared); what the app keeps stays on the phone (see "Stored on the phone").
 - Play path for a personal developer account: internal test, then a closed test with at least 12 testers for 14 days,
   then production.
 

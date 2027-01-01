@@ -42,7 +42,7 @@ Wenn eine Antwort schädlich, falsch oder irreführend ist, können Sie sie meld
 
 Zum Rückgängigmachen klicken Sie auf **Gemeldet** und wählen **Meldung zurücknehmen**.
 
-**Auf Android und dem iPhone:** Tippen Sie unter einer Antwort auf **Melden** und wählen Sie genauso einen Grund. Das Handy bittet Ihren Computer, die Antwort zu markieren. Der Computer muss also verbunden sein und eine StarkLLM-Version haben, die das kann. Wenn nicht, sagt das Handy es Ihnen. Wenn die Antwort nicht mehr auf dem Computer ist, sagt es auch das.
+**Auf Android und dem iPhone:** Tippen Sie unter einer Antwort auf **Melden** und wählen Sie genauso einen Grund. Das Handy bittet Ihren Computer, die Antwort zu markieren. Der Computer muss also verbunden sein und eine StarkLLM-Version haben, die das kann. Wenn nicht, sagt das Handy es Ihnen. Wenn die Antwort nicht mehr auf dem Computer ist, sagt es auch das. Eine Meldung, die Sie auf dem Handy machen oder zurücknehmen, erscheint auch auf dem Computer: Ein Chat, der dort offen ist, übernimmt sie innerhalb von etwa 20 Sekunden.
 
 **Schreiben Sie uns:** Sie können uns jederzeit zu einer Antwort an info@starkllm.com schreiben. Sagen Sie, was falsch war, und kopieren Sie die Antwort, wenn Sie möchten, in Ihre Nachricht. Wir antworten innerhalb von 14 Tagen. Auf dem iPhone öffnet **An StarkLLM schreiben** eine E-Mail mit der Antwort darin. Sie sehen die ganze Nachricht und können sie vor dem Senden ändern; ist auf dem Gerät kein E-Mail-Konto eingerichtet, zeigt die App die Adresse.
 
