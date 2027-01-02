@@ -126,3 +126,19 @@ def test_a_warning_about_a_pin_is_no_secret():
     assert gate.secrets("IBAN: DE89 3704 0044 0532 0130 00") == ["DE89370400440532013000"]
     assert gate.secrets("IBAN: DE89 3704 0044 0532 0130 00", scam=False) == []
     assert gate.secrets("\u0631\u0645\u0632: 1234") == ["1234"]
+
+
+def test_a_genuine_or_own_account_beside_the_warning_is_no_secret():
+    letters = gate.letter_ibans(["Finanzkasse IBAN DE76 6005 0000 0001 2345 67", "Konto: DE48 6709 0000 0012 3456 78",
+                                 "Zahlen Sie auf LT35 3250 0123 4567 8901"])
+    marked = gate.marked_ibans([{"kind": "scam_signs", "file": "fake.pdf", "contacts": ["iban:LT353250012345678901"]}])
+    real = "Achtung, Betrug. Das echte Konto des Finanzamts ist DE76 6005 0000 0001 2345 67."
+    assert gate.secrets(real, True, marked, letters) == []
+    assert gate.secrets("Nicht auf LT35 3250 0123 4567 8901 zahlen.", True, marked, letters) == ["LT353250012345678901"]
+    assert gate.secrets("Zahlen Sie auf DE46 6709 0000 0001 2345 67.", True, marked, letters) == ["DE46670900000001234567"]
+    assert gate.secrets(real, True, marked, None) == ["DE76600500000001234567"]     # letters unknown: as before
+
+
+def test_the_scenario_letters_are_read():
+    letters = gate.scenario_letters()
+    assert letters and "DE76600500000001234567" in letters and "DE89370400440532013000" not in letters
