@@ -29,14 +29,21 @@ function setUp(t, { ifs = HOME } = {}) {
   const logs = [];
   const power = new EventEmitter();
   const timers = handTimers();
-  const createServer = () => { const s = new EventEmitter(); s.listen = (p, h, cb) => setImmediate(cb); s.close = () => {}; return s; };
+  const made = [];   // every listener opened, in order; "open" is false once it is closed
+  const createServer = () => {
+    const s = new EventEmitter();
+    s.listen = (p, h, cb) => { s.host = h; s.open = true; setImmediate(cb); };
+    s.close = () => { if (s.open) { s.open = false; setImmediate(() => s.emit('close')); } };
+    made.push(s);
+    return s;
+  };
   const home = createHomeListeners({
     interfaces: () => state.ifs,
     publicNets: async () => (state.reads.length ? state.reads.shift() : state.profile),
     log: (m) => logs.push(m), createServer, power: () => power, timers, syncMs: 30000, watchMs: 5000,
   });
   t.after(() => home.stop());
-  return { home, state, logs, power, timers };
+  return { home, state, logs, power, timers, made };
 }
 
 test('after waking up with a stale Public reading, the home listener listens again', async (t) => {
@@ -64,7 +71,8 @@ test('after waking up with a stale Public reading, the home listener listens aga
   assert.ok(logs.includes('phone link: the computer woke up; checking the home network again'));
   assert.ok(logs.includes('phone link: networks Windows marks as Public: Ethernet'));
   assert.ok(logs.includes('phone link: networks Windows marks as Public: none'));
-  assert.equal(logs.filter((l) => l === 'phone link: listening on the home network at 192.168.1.20').length, 2);
+  // at start, at the first check after waking that reads Private, and once more at the later check, which opens it anew
+  assert.equal(logs.filter((l) => l === 'phone link: listening on the home network at 192.168.1.20').length, 3);
 });
 
 test('a change of the network adapters is checked at the next look, not after 30 seconds', async (t) => {
@@ -90,4 +98,51 @@ test('stopping ends the power events, the timer and the checks still due', async
   assert.equal(timers.intervals.size, 0);
   assert.equal(timers.timeouts.size, 0);
   assert.deepEqual(home.addresses(), []);
+});
+
+test('woken up, listening, then the adapters change 2 s later: the checks shortly after open the listener anew', async (t) => {
+  const { home, state, logs, power, timers, made } = setUp(t, { ifs: {} });   // asleep: no address yet
+  state.profile = new Set();
+  await home.start({ emit() {} }, 47615, new Set());
+  power.emit('resume');                                        // woke up: the address is back by the first check
+  state.ifs = HOME;
+  await home.sync();
+  assert.deepEqual(home.addresses(), ['192.168.1.20']);
+  const first = made[made.length - 1];
+  // 2 s later Windows changes the adapter again; the listener still looks open but takes no connection any more,
+  // and nothing reports an error (the address stays the same, so the address list alone shows no change)
+  state.ifs = { Ethernet: [...HOME.Ethernet, { family: 'IPv6', address: 'fe80::1', internal: false }] };
+  timers.tickAll();
+  await flush();
+  assert.ok(logs.includes('phone link: the network adapters changed; checking again'));
+  timers.runTimeouts();                                        // the checks shortly after
+  await flush();
+  const now = made[made.length - 1];
+  assert.notEqual(now, first, 'a new listener was opened');
+  assert.equal(first.open, false, 'the old one is closed');
+  assert.equal(now.open, true);
+  assert.equal(now.host, '192.168.1.20');
+  assert.deepEqual(home.addresses(), ['192.168.1.20']);       // and it ends listening
+  assert.equal(made.filter((s) => s.open).length, 1, 'one listener per address');
+});
+
+test('a listener that fails or ends later is dropped, and the next check listens again', async (t) => {
+  const { home, state, logs, made } = setUp(t);
+  state.profile = new Set();
+  await home.start({ emit() {} }, 47615, new Set());
+  const first = made[made.length - 1];
+  first.emit('error', new Error('accept ENETDOWN'));
+  await flush();
+  assert.deepEqual(home.addresses(), []);
+  assert.ok(logs.includes('phone link: no longer listening on 192.168.1.20'));
+  await home.sync();
+  assert.deepEqual(home.addresses(), ['192.168.1.20']);
+  const second = made[made.length - 1];
+  assert.notEqual(second, first);
+  second.open = false;
+  second.emit('close');                                        // closed from outside
+  await flush();
+  assert.deepEqual(home.addresses(), []);
+  await home.sync();
+  assert.deepEqual(home.addresses(), ['192.168.1.20']);
 });

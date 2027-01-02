@@ -6,8 +6,10 @@
 // again: a listener on an address that went away (another Wi-Fi, a network Windows marks as Public: net-profile.js)
 // is closed, and the connections that came in on it end. When the computer wakes up and when its network adapters
 // change, the addresses are read again at once and twice more shortly after (Windows may call a network Public for a
-// moment while it identifies it again), and the 30-second timer is set anew. Every listen and unlisten is logged, and
-// so is each change of the networks Windows marks as Public.
+// moment while it identifies it again), and the 30-second timer is set anew. The checks shortly after open each
+// listener anew (a listener opened while Windows was still bringing the adapter back may no longer take connections,
+// without any error), and a listener that ends or fails is dropped, so the next check listens again. Every listen and
+// unlisten is logged, and so is each change of the networks Windows marks as Public.
 
 const net = require('net');
 const { homeAddresses } = require('./home-network');
@@ -44,20 +46,33 @@ function createHomeListeners({ interfaces, publicNets = publicInterfaces, log = 
   const unref = (x) => { if (x && x.unref) x.unref(); return x; };
   const seen = () => JSON.stringify(Object.entries(interfaces() || {}).map(([n, l]) => [n, (l || []).map((a) => a.address).sort()]).sort());
 
+  // a listener that ends or fails later is dropped: the next check opens a new one on its address
+  const drop = (address, l) => {
+    if (listeners.get(address) !== l) return;
+    listeners.delete(address);
+    log(`phone link: no longer listening on ${address}`);
+    l.close();
+  };
   const listen = (l, port, host) => new Promise((resolve, reject) => {
     l.once('error', reject);
-    l.listen(port, host, () => { l.removeListener('error', reject); l.on('error', (e) => log(`phone link: ${e.message}`)); resolve(); });
+    l.listen(port, host, () => {
+      l.removeListener('error', reject);
+      l.on('error', (e) => { log(`phone link: ${e.message}`); drop(host, l); });
+      l.on('close', () => drop(host, l));
+      resolve();
+    });
   });
 
   // one check at a time: two at once could open two listeners on one address
   let queue = Promise.resolve();
-  function sync() {
-    const next = queue.then(syncOnce, syncOnce);
+  function sync(fresh = false) {
+    const once = () => syncOnce(fresh);
+    const next = queue.then(once, once);
     queue = next.catch(() => {});
     return next;
   }
 
-  async function syncOnce() {
+  async function syncOnce(fresh) {
     const t = target;
     if (t) {
       skip = await publicNets();
@@ -66,9 +81,10 @@ function createHomeListeners({ interfaces, publicNets = publicInterfaces, log = 
     const want = new Set(t ? homeAddresses(interfaces(), skip) : []);
     let changed = false;
     for (const [address, l] of listeners) {
-      if (want.has(address)) continue;
-      l.close();
+      if (want.has(address) && !fresh) continue;
       listeners.delete(address);
+      l.close();
+      if (want.has(address)) continue;   // opened anew below: its connections stay
       changed = true;
       log(`phone link: no longer listening on ${address}`);
     }
@@ -93,7 +109,7 @@ function createHomeListeners({ interfaces, publicNets = publicInterfaces, log = 
     return [...listeners.keys()];
   }
 
-  const run = () => sync().catch((e) => log(`phone link: ${e.message}`));
+  const run = (fresh = false) => sync(fresh).catch((e) => log(`phone link: ${e.message}`));
 
   // one timer: the adapters every tick, everything every syncMs
   function arm() {
@@ -112,7 +128,7 @@ function createHomeListeners({ interfaces, publicNets = publicInterfaces, log = 
   function recheck() {
     if (!target) return Promise.resolve([]);
     for (const x of settling) timers.clearTimeout(x);
-    settling = settleMs.map((ms) => unref(timers.setTimeout(run, ms)));
+    settling = settleMs.map((ms) => unref(timers.setTimeout(() => run(true), ms)));
     arm();
     return run();
   }
