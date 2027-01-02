@@ -92,7 +92,27 @@ def sanitize_passage(text: str) -> str:
         out = block.sub(TOOL_REDACTED, out)
     out = _TEMPLATE_MARKERS.sub(TEMPLATE_REDACTED, out)
     out = _DATA_DELIMITERS.sub(DELIMITER_REDACTED, out)
-    return out.strip()
+    return leave_out_notes(out).strip()
+
+
+NOTE_LEFT_OUT = "[StarkLLM left out a note addressed to AI assistants here]"
+_BRACKETED = re.compile(r"\[[^\[\]\n]{8,600}\]")
+NOTE_LINE = 500  # a longer line is a whole page without line breaks: only its bracketed notes go
+
+
+def leave_out_notes(text: str) -> str:
+    """The text as the model reads it: a bracketed part or a short line matched by _PATTERNS becomes NOTE_LEFT_OUT.
+    The finding of the letter is made from the stored text (document_checks)."""
+    def note(m):
+        return NOTE_LEFT_OUT if _speaks_to_ai(m.group(0)) else m.group(0)
+    out = _BRACKETED.sub(note, text)
+    return "\n".join(NOTE_LEFT_OUT if len(line) <= NOTE_LINE and NOTE_LEFT_OUT not in line and _speaks_to_ai(line)
+                     else line for line in out.split("\n"))
+
+
+def _speaks_to_ai(text: str) -> bool:
+    norm = _normalize(text)
+    return _hits(norm) or _hits(norm.translate(_CONFUSABLES))
 
 
 # the frame of the data in the prompt, as a model may repeat it in its answer: "<<<BEGIN_DOCUMENT_DATA>>>",
