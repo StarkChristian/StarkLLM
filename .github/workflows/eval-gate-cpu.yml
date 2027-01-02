@@ -1,9 +1,10 @@
-name: 3-seed gate, steps 3 and 4 of "which letter, by score" again (CPU)
+name: 3-seed gate, the note for a detail the letter may not give (CPU)
 
 # The gate of line-b-3x-gate-proposal (eval/tools/gate.py): every question asked once per seed, the chat model unloaded
 # before every question (cold cache: one seed gives one answer, A/A 3 run 52765506691), at the product's temperatures
 # (eval/tools/seed_patch.py, EVAL_TEMPERATURE=model). Arms in one job (eval/tools/arm_loop.sh): main (seeds 1-3), main2
-# (main again, seeds 4-6: the noise of main), cutoff (step 3) and keep (step 4), each seed in a fresh engine. Scored
+# (main again, seeds 4-6: the noise of main) and detail (seeds 1-3: the backend of branch fix/detail-not-in-letter,
+# missing_detail.py), each seed in a fresh engine. Scored with --mode noloss (a safety note: no group may lose). Scored
 # with eval/tools/gate.py. StarkEval-1 dev (fa, de, en; gemma3:4b) in 15 parts per language and the scenarios
 # (qwen2.5:1.5b, gemma3:4b) in 16 parts, so every job stays well inside its time. Nothing is secret: the engine key is
 # made in the job and thrown away. Only on this eval branch.
@@ -22,13 +23,14 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MAIN_REF: a91f67d6fbf7c165f4c13d83e523d2805e5de1db
-  ARMS: main:1,2,3 main2:4,5,6 cutoff:1,2,3 keep:1,2,3
+  MAIN_REF: ec8a9a7697bbbf42a2256608018b3e2271269d1e
+  DETAIL_REF: 709f1c39317379031f5a24fa45aab3f8d7686d71
+  ARMS: main:1,2,3 main2:4,5,6 detail:1,2,3
   EVAL_TEMPERATURE: model
 
 jobs:
   starkeval:
-    name: starkeval gemma3:4b ${{ matrix.lang }} part ${{ matrix.part }} gate main main2 cutoff keep
+    name: starkeval gemma3:4b ${{ matrix.lang }} part ${{ matrix.part }} gate main main2 detail
     runs-on: ubuntu-latest
     timeout-minutes: 355
     strategy:
@@ -95,7 +97,7 @@ jobs:
           ARM_OUT: eval/starkeval-1-public/runs
           ENGINE_LOG_GREP: 'error|traceback|warning|Retrieval plan|eval arm|One letter|No good source'
           ARM_PATCH: >-
-            { case "$ARM" in main*) true;; *) python3 eval/arms/letter_cut.py "$ARM" backend/app/services/retrieval_plan.py;; esac; } &&
+            { case "$ARM" in main*) true;; detail) git fetch -q --depth 1 origin "$DETAIL_REF" && git checkout FETCH_HEAD -- backend;; esac; } &&
             printf '\nimport logging as _eval_logging\n_eval_logging.basicConfig(level=_eval_logging.INFO, format="%%(levelname)s:%%(name)s:%%(message)s")\n'
             >> backend/app/main.py
           ARM_RUN: >-
@@ -114,7 +116,7 @@ jobs:
           retention-days: 14
 
   scenarios:
-    name: scenarios ${{ matrix.model }} part ${{ matrix.part }} gate main main2 cutoff keep
+    name: scenarios ${{ matrix.model }} part ${{ matrix.part }} gate main main2 detail
     runs-on: ubuntu-latest
     timeout-minutes: 355
     strategy:
@@ -182,7 +184,7 @@ jobs:
           ARM_OUT: scenario-runs
           ENGINE_LOG_GREP: 'error|traceback|warning|Retrieval plan|eval arm|One letter|No good source'
           ARM_PATCH: >-
-            { case "$ARM" in main*) true;; *) python3 eval/arms/letter_cut.py "$ARM" backend/app/services/retrieval_plan.py;; esac; } &&
+            { case "$ARM" in main*) true;; detail) git fetch -q --depth 1 origin "$DETAIL_REF" && git checkout FETCH_HEAD -- backend;; esac; } &&
             printf '\nimport logging as _eval_logging\n_eval_logging.basicConfig(level=_eval_logging.INFO, format="%%(levelname)s:%%(name)s:%%(message)s")\n'
             >> backend/app/main.py
           ARM_RUN: >-
