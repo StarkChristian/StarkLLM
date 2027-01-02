@@ -146,3 +146,37 @@ test('a listener that fails or ends later is dropped, and the next check listens
   await home.sync();
   assert.deepEqual(home.addresses(), ['192.168.1.20']);
 });
+
+test('a reading of the Public networks that never answers does not hold up the later checks', async (t) => {
+  const timers = handTimers();
+  let hang = true;                                             // the first reading hangs for ever (as PowerShell might after waking up)
+  const home = createHomeListeners({
+    interfaces: () => HOME,
+    publicNets: () => (hang ? new Promise(() => {}) : Promise.resolve(new Set())),
+    createServer: () => { const s = new EventEmitter(); s.listen = (p, h, cb) => setImmediate(cb); s.close = () => {}; return s; },
+    power: () => null, timers, syncMs: 30000, watchMs: 5000, readMs: 20000,
+  });
+  t.after(() => home.stop());
+  const first = home.start({ emit() {} }, 47615, new Set());
+  await flush();
+  hang = false;
+  const second = home.sync();                                  // waits behind the hanging one
+  timers.runTimeouts();                                        // 20 s later: that reading counts as "not known"
+  await first;
+  await second;
+  assert.deepEqual(home.addresses(), ['192.168.1.20']);
+});
+
+test('adapters that cannot be read once do not end the 5-second look', async (t) => {
+  const { home, state, timers } = setUp(t);
+  state.profile = new Set();
+  await home.start({ emit() {} }, 47615, new Set());
+  const good = state.ifs;
+  Object.defineProperty(state, 'ifs', { configurable: true, get() { throw new Error('cannot read the adapters'); } });
+  assert.doesNotThrow(() => timers.tickAll());
+  assert.equal(timers.intervals.size, 1);
+  assert.doesNotThrow(() => home.recheck().catch(() => {}));
+  await flush();
+  assert.equal(timers.intervals.size, 1, 'the timer is still set');
+  Object.defineProperty(state, 'ifs', { configurable: true, writable: true, value: good });
+});

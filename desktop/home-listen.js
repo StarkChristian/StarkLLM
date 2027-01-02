@@ -18,6 +18,7 @@ const { publicInterfaces } = require('./net-profile');
 const SYNC_MS = 30 * 1000;
 const WATCH_MS = 5 * 1000;            // the adapters are compared this often; a change is checked at once
 const SETTLE_MS = [3000, 15000];      // after waking up or a change of the adapters: checked again after these times
+const READ_MS = 20 * 1000;            // the Public networks are read at most this long; then "not known" (no check waits for ever)
 const LOOPBACK = ['127.0.0.1', '::1'];
 const plain = (a) => String(a || '').replace(/^::ffff:/i, '');
 const named = (skip) => (skip === null ? 'not known' : [...skip].sort().join(', ') || 'none');
@@ -33,7 +34,7 @@ function electronPower() {
 }
 
 function createHomeListeners({ interfaces, publicNets = publicInterfaces, log = () => {}, onChange = () => {},
-  createServer = (fn) => net.createServer(fn), syncMs = SYNC_MS, watchMs = WATCH_MS, settleMs = SETTLE_MS, power = electronPower,
+  createServer = (fn) => net.createServer(fn), syncMs = SYNC_MS, watchMs = WATCH_MS, settleMs = SETTLE_MS, readMs = READ_MS, power = electronPower,
   timers = { setInterval, clearInterval, setTimeout, clearTimeout } } = {}) {
   const listeners = new Map();   // address -> net.Server
   let skip = null;               // adapters on a Public network, or null (not Windows, or not known)
@@ -44,7 +45,19 @@ function createHomeListeners({ interfaces, publicNets = publicInterfaces, log = 
   let monitor = null;            // the power events listened to
   let target = null;             // { server, port, rawSockets }
   const unref = (x) => { if (x && x.unref) x.unref(); return x; };
-  const seen = () => JSON.stringify(Object.entries(interfaces() || {}).map(([n, l]) => [n, (l || []).map((a) => a.address).sort()]).sort());
+  // the adapters and their addresses; if they cannot be read this time, the last reading (no change seen, the timer stays)
+  const seen = () => {
+    try {
+      return JSON.stringify(Object.entries(interfaces() || {}).map(([n, l]) => [n, (l || []).map((a) => a.address).sort()]).sort());
+    } catch {
+      return adapters;
+    }
+  };
+  // the Public networks, or null (not known) when the reading takes too long: the checks after it still run
+  const readPublic = () => new Promise((resolve) => {
+    const late = unref(timers.setTimeout(() => resolve(null), readMs));
+    Promise.resolve().then(publicNets).then((v) => v, () => null).then((v) => { timers.clearTimeout(late); resolve(v); });
+  });
 
   // a listener that ends or fails later is dropped: the next check opens a new one on its address
   const drop = (address, l) => {
@@ -75,7 +88,7 @@ function createHomeListeners({ interfaces, publicNets = publicInterfaces, log = 
   async function syncOnce(fresh) {
     const t = target;
     if (t) {
-      skip = await publicNets();
+      skip = await readPublic();
       if (named(skip) !== told) { told = named(skip); log(`phone link: networks Windows marks as Public: ${told}`); }
     }
     const want = new Set(t ? homeAddresses(interfaces(), skip) : []);
@@ -113,10 +126,10 @@ function createHomeListeners({ interfaces, publicNets = publicInterfaces, log = 
 
   // one timer: the adapters every tick, everything every syncMs
   function arm() {
+    adapters = seen();
     timers.clearInterval(timer);
     const tick = Math.min(watchMs, syncMs);
     let waited = 0;
-    adapters = seen();
     timer = unref(timers.setInterval(() => {
       waited += tick;
       if (seen() !== adapters) { log('phone link: the network adapters changed; checking again'); recheck(); return; }
@@ -162,4 +175,4 @@ function createHomeListeners({ interfaces, publicNets = publicInterfaces, log = 
   };
 }
 
-module.exports = { createHomeListeners, SYNC_MS, WATCH_MS, SETTLE_MS };
+module.exports = { createHomeListeners, SYNC_MS, WATCH_MS, SETTLE_MS, READ_MS };
