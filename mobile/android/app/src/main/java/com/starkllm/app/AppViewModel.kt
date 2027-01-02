@@ -160,7 +160,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val hello = try {
             a.hello(HELLO_WITHIN_MS)
         } catch (e: Exception) {
-            if (e is CancellationException) _state.update { it.copy(checking = false) } else noHello(e)
+            when {      // a !== api: a late answer of the PC before a switch ("not paired" too) is not about this one a !== api -> Unit; e is CancellationException -> _state.update { it.copy(checking = false) }; else -> noHello(e) }
             throw e
         }
         _state.update { it.copy(hello = hello, silent = false, checking = false, engineDown = false, tooManyTries = false) }
