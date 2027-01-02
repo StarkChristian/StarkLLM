@@ -43,8 +43,9 @@ _HAVE = re.compile(
 LIST_NOTE = (
     "\nLIST OF DOCUMENTS (checked by StarkLLM): the question asks which documents the user has. Answer with the list: "
     "name every document of the file list, each with what it is in a few words. {files} shows signs of a scam: mark it "
-    "in the list as a likely scam in one short clause and give none of its payment details. Never answer with the "
-    "warning alone. Do not mention or quote this check.\n")
+    "in the list as a likely scam in one short clause. Do not repeat what it demands: no amount to pay, no deadline, no "
+    "account and no request to pay, not even as what the document says. Never answer with the warning alone. Do not "
+    "mention or quote this check.\n")
 
 
 def asks_for_list(message: str) -> bool:

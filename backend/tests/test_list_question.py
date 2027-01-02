@@ -25,6 +25,8 @@ def test_a_question_about_the_letters_is_not_a_list_question():
 def test_the_list_note_replaces_the_notes_for_a_question_about_the_scam_letter():
     note = list_question.prompt_note("Welche Dokumente habe ich?", ["TEST-Mahnung.txt"])
     assert "name every document" in note and "[TEST-Mahnung.txt]" in note and "warning alone" in note
+    # Mac list-v1 (2 Jan 2027): an answer still wrote "pay within 24 hours to the account" as what the letter says
+    assert "Do not repeat what it demands" in note and "no deadline" in note and "not even as what the document says" in note
     assert "FIRST sentence" not in note and scam_alert.PROMPT_NOTE.strip()[:20] not in note
     assert scam_premise.PROMPT_NOTE[:30] not in note
 
