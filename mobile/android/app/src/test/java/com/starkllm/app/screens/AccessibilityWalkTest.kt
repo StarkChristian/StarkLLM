@@ -11,6 +11,7 @@ import com.starkllm.app.AppViewModel
 import com.starkllm.app.Screen
 import com.starkllm.app.ScreensTestActivity
 import com.starkllm.app.UiState
+import com.starkllm.app.data.AnswerSources
 import com.starkllm.app.data.ChatSummary
 import com.starkllm.app.ui.ChatScreen
 import com.starkllm.app.ui.ChatsScreen
@@ -67,6 +68,8 @@ class AccessibilityWalkTest(private val setup: Setup) : ScreenTest() {
             Setup("largest", FLIP5_LARGEST, LARGEST_TEXT),
             Setup("persian", FLIP5.replaceFirst("de-", "fa-"), 1.0f),
             Setup("tablet", TabletTest.MATEPAD, 1.0f),
+            // the list of chats beside the page (tablet test 2 Jan 2027: the menu and the source row were read on it)
+            Setup("tablet-sideways", TwoPaneTest.SIDEWAYS, 1.0f),
         )
 
         /** Android's smallest touch target, in the phone's dp */
@@ -82,7 +85,12 @@ class AccessibilityWalkTest(private val setup: Setup) : ScreenTest() {
     private val chats = listOf(ChatSummary(7, "Steuerbescheid 2025"), ChatSummary(8, "Stadtwerke Nachzahlung"))
 
     @Test fun home() = walk("home") { a, vm -> HomeScreen(Demo.state(queue = Demo.queue), vm, a, openDrawer = {}, focusAsk = 0) }
-    @Test fun chat() = walk("chat") { a, vm -> ChatScreen(Demo.state().copy(screen = Demo.chat, lines = Demo.chatLines), vm, Demo.chat, a, openDrawer = {}) }
+    @Test fun chat() = walk("chat") { a, vm -> ChatScreen(Demo.state().copy(screen = Demo.chat, lines = withSource), vm, Demo.chat, a, openDrawer = {}) }
+
+    /** the answer with the row of its sources under it, which must read as one named button */
+    private val withSource = Demo.chatLines.map { l ->
+        if (l.role == "assistant") l.copy(sources = AnswerSources(listOf("08-workhub-payment-reminder.pdf (Page 1)"), emptyList())) else l
+    }
     @Test fun menu() = walk("menu", fullScreen = false) { _, vm -> Drawer(Demo.state().copy(screen = Demo.chat), vm) {} }
     @Test fun documents() = walk("documents") { _, vm -> DocumentsScreen(Demo.state().copy(screen = Screen.Documents), vm, openDrawer = {}) }
     @Test fun workspaces() = walk("workspaces") { _, vm -> WorkspacesScreen(Demo.state().copy(screen = Screen.Workspaces), vm, openDrawer = {}) }
