@@ -11,6 +11,8 @@ import pytest
 os.environ.setdefault("SECRET_KEY", "tests-" + "0" * 58)
 # the tests run as on a PC with a graphics card, also on a small test machine (services/small_cpu.py)
 os.environ.setdefault("STARKLLM_SMALL_CPU", "0")
+# Piper spoken by a process per part, as the tests of voice_service expect; tests/test_piper_worker.py turns workers on
+os.environ.setdefault("STARKLLM_PIPER_WORKER", "0")
 # no test fetches a model from Hugging Face: one that is not on the machine fails at once instead of downloading in a
 # background thread that runs on into later tests (and into their network-guard records)
 os.environ.setdefault("HF_HUB_OFFLINE", "1")

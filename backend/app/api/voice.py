@@ -268,3 +268,11 @@ def synthesize(req: SynthesizeRequest, background_tasks: BackgroundTasks):
             os.unlink(temp_audio_path)
         raise HTTPException(status_code=500, detail=str(e))
 
+
+
+@router.post("/speak/prepare")
+def prepare_speaking(req: SynthesizeRequest):
+    """Talk mode opened with answers read aloud: the voice for its language is loaded now and stays loaded between
+    parts (services/piper_worker.py), so the first sentence of the answer is heard sooner. `text` is not used."""
+    voice = req.voice or (voice_for_language(req.language) if req.language else None)
+    return {"voice": voice, "loading": bool(voice) and voice_service.prepare_voice(voice)}
