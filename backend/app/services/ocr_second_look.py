@@ -1,0 +1,48 @@
+"""A second look at a grainy photo that Tesseract could not read (E9, 26 Dec 2026).
+
+A phone photo taken in poor light is full of grain. On such a page Tesseract finds no words at all (its one threshold for
+the whole page turns the grain into thousands of dots), and the page went to the picture model. Before that, the page
+is now read once more with the grain taken out: each pixel takes the middle value of the pixels around it (a median
+filter). If that is not enough, it is read with Tesseract's own local threshold (Sauvola), which decides dark or light
+for each small part of the page. Each of the two is also read turned upside down, because Tesseract's own guess of the
+page's direction is unsure on such photos. The first reading that counts as text (the same rule as for any page) is
+taken.
+
+Only a grainy picture that could not be read is looked at again: every page that is read today is read exactly as
+before, and a clean page that cannot be read goes to the picture model as before.
+
+Measured on the invented test pictures of eval/poor-scans (results/noisy-E9.md).
+"""
+import numpy as np
+from PIL import Image, ImageFilter, ImageOps
+
+# How grainy the paper is: the middle difference (0-255) between a pixel of the paper and the median of its 3 x 3
+# neighbours, on the picture at most SAMPLE_SIDE pixels long. Clean scans and photos of the test pictures: 0-2; grainy
+# photos: 4-9.
+NOISY = 3.0
+SAMPLE_SIDE = 1800
+# the median filter of the second look (pixels)
+MEDIAN = 5
+# Tesseract's options for each reading of the second look, in order: its usual threshold, then Sauvola's local one
+OPTIONS = ("", "-c thresholding_method=2")
+
+
+def noise_level(img: Image.Image) -> float:
+    grey = ImageOps.exif_transpose(img).convert("L")
+    if max(grey.size) > SAMPLE_SIDE:
+        scale = SAMPLE_SIDE / max(grey.size)
+        grey = grey.resize((max(1, int(grey.width * scale)), max(1, int(grey.height * scale))))
+    pixels = np.asarray(grey, dtype=np.float32)
+    median = np.asarray(grey.filter(ImageFilter.MedianFilter(3)), dtype=np.float32)
+    paper = median > np.percentile(median, 60)
+    if not paper.any():
+        return 0.0
+    return float(np.median(np.abs(pixels - median)[paper]))
+
+
+def grainy(img: Image.Image) -> bool:
+    return noise_level(img) >= NOISY
+
+
+def without_grain(img: Image.Image) -> Image.Image:
+    return ImageOps.exif_transpose(img).convert("L").filter(ImageFilter.MedianFilter(MEDIAN))

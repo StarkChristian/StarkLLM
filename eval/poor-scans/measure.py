@@ -32,6 +32,8 @@ def main():
                     help="contrast step: the app's own (default); cut1 = the 1%% cut only, no second reading with the "
                          "gentle stretch (main before 30 Dec 2026)")
     ap.add_argument("--only", default="", help="file with one picture name per line: measure only these")
+    ap.add_argument("--second-look", default="on", choices=["on", "off"],
+                    help="off = no second look at a grainy photo that could not be read (as before 26 Dec 2026, E9)")
     args = ap.parse_args()
     os.makedirs(args.workdir, exist_ok=True)
     os.chdir(args.workdir)
@@ -47,6 +49,8 @@ def main():
     only = {l.strip() for l in open(args.only, encoding="ascii") if l.strip()} if args.only else None
 
     svc = O.OcrService()
+    if args.second_look == "off":
+        svc._second_look = lambda img, label: None
     st = svc.status()
     print("status", st["available"], st["version"], st["languages"], flush=True)
     seen = {}
@@ -77,7 +81,7 @@ def main():
                 continue
             seen.clear()
             t = time.time()
-            outcome, err, page_text = "accepted", "", None
+            outcome, err, page, page_text = "accepted", "", None, None
             try:
                 frame = next(iter(svc.frames(os.path.join(args.pics, entry["file"]))))
                 page = svc._text_of_frame(frame, 0, entry["file"])
@@ -93,9 +97,12 @@ def main():
             results = seen.get("results") or [None]
             # the reading the app kept: the one whose text became the page, else the first
             r = next((x for x in results if page_text is not None and x is not None and x.text == page_text), results[0])
-            text = r.text if r else ""
-            row = {"file": entry["file"], "outcome": outcome, "error": err, "text": text,
-                   "confidence": r.confidence if r else None, "rotated": r.rotated if r else None,
+            # a page read at the second look (ocr_second_look.py) is none of them: its own text
+            again = page_text is not None and (r is None or r.text != page_text)
+            text = page_text if again else (r.text if r else "")
+            row = {"file": entry["file"], "outcome": outcome, "error": err, "text": text, "second_look": again,
+                   "unsure": list(page.unsure) if page is not None and page.method == "ocr" else [],
+                   "confidence": page.confidence if again else (r.confidence if r else None), "rotated": r.rotated if r else None,
                    "script": r.script if r else None, "languages": (r.languages or st["languages"]) if r else None,
                    "readable": r.readable if r else False, "little_text": len(text.strip()) < document_health.LITTLE_TEXT_CHARS,
                    "gentle": bool(seen.get("gentle")),
