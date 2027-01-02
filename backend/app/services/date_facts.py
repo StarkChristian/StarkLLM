@@ -223,14 +223,17 @@ def hi_dates(text: str) -> List[Tuple[int, int, date]]:
         except ValueError:
             pass
     return out
+def _dates_at(text: str) -> List[Tuple[int, date]]:
+    """(place, date) of every date written in the text (normalized digits), in order of place."""
+    order = date_order(text)
+    return sorted([(m.start(), _parse(m, order)) for p in DATE_PATTERNS for m in p.finditer(text)]
+                  + [(s, d) for s, _, d in pt_dates(text) + ru_dates(text) + hi_dates(text)])
+
+
 def dates_in(text: str) -> List[date]:
     """The dates written in the text, in order (all the calendars of dates_service, and Portuguese, Russian and Hindi dates)."""
-    text = normalize_digits(text or "")
-    order = date_order(text)
-    hits = sorted([(m.start(), _parse(m, order)) for p in DATE_PATTERNS for m in p.finditer(text)]
-                  + [(s, d) for s, _, d in pt_dates(text) + ru_dates(text) + hi_dates(text)])
     out = []
-    for _, d in hits:
+    for _, d in _dates_at(normalize_digits(text or "")):
         if d and d not in out:
             out.append(d)
     return out
@@ -358,6 +361,29 @@ def calendar_of(question: str, passages: str) -> str:
 
 
 MAX_UNTIL = 2
+NEAR = 150  # characters around a date, within its paragraph, where the question's words count
+STEM = 5    # a word of the question counts by its first letters (Turkish and German endings)
+
+
+def asked_first(day: date, question: str, passages: str) -> List[date]:
+    """The dates after day (at most FAR days on) in the passages: first those with words of the question near them
+    (most words first), then the rest, nearest first. Topol RC3 (2 Jan 2027): with eight letters, "how many days are
+    left to apply for the restructuring?" got the two nearest dates of other letters (4 and 6 January) and no count to
+    26 February, the date next to "Yapilandirma ... basvurursaniz"; the answer counted 25 days instead of 55."""
+    text = normalize_digits(passages or "")
+    stems = {w[:STEM] for w in re.findall(r"[^\W\d_]{%d,}" % STEM, (question or "").casefold())}
+    score = {}
+    for at, d in _dates_at(text):
+        if not d or not (day < d and (d - day).days <= FAR):
+            continue
+        start, end = max(0, at - NEAR), min(len(text), at + NEAR)
+        cut = text.rfind("\n\n", start, at)
+        start = cut + 2 if cut >= 0 else start
+        cut = text.find("\n\n", at, end)
+        end = cut if cut >= 0 else end
+        near = {w[:STEM] for w in re.findall(r"[^\W\d_]{%d,}" % STEM, text[start:end].casefold())}
+        score[d] = max(score.get(d, 0), len(stems & near))
+    return sorted(score, key=lambda d: (-score[d], d))
 
 
 def _until_letter_dates(day: date, question: str, passages: str, sums: List[str]) -> List[str]:
@@ -370,7 +396,7 @@ def _until_letter_dates(day: date, question: str, passages: str, sums: List[str]
     named = stated_today(question)
     if [d for d in dates_in(question) if d != named]:
         return []
-    ahead = sorted(d for d in dates_in(passages) if day < d and (d - day).days <= FAR)[:MAX_UNTIL]
+    ahead = asked_first(day, question, passages)[:MAX_UNTIL]
     code = date_tool.code_of(question)
     return [date_tool.between_line(day, d, code, code == "fa", date_tool.counting(question),
                                    bool(_WORKING.search(question)), today=True) for d in ahead]
