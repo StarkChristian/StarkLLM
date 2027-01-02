@@ -96,3 +96,29 @@ def radio_form(options=("cash", "bank")) -> bytes:
         objects.append(f"<< /Type /Annot /Subtype /Widget /P 3 0 R /Parent 7 0 R /F 4 /Rect [{x} 700 {x + 14} 714] "
                        f"/AS /Off /AP << /N << /{value} 6 0 R /Off 6 0 R >> >> >>")
     return _pdf(objects)
+
+
+def parent_form(fields) -> bytes:
+    """A one-page form whose text fields keep their entries (/T, /Ff, /MaxLen ...) on a parent field, each with one
+    kid widget that has only its place: as in Anmeldung München. `fields`: (parent entries, rect) pairs."""
+    content = _text([(50, 800, "Anmeldung")])
+    first = 6  # objects 1..5 are fixed; then the parents, then their widgets
+    count = len(fields)
+    parents = " ".join(f"{first + i} 0 R" for i in range(count))
+    kids = " ".join(f"{first + count + i} 0 R" for i in range(count))
+    objects = [
+        f"<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [{parents}] /DA (/Helv 0 Tf 0 g) "
+        "/DR << /Font << /Helv 5 0 R >> >> >> >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R "
+        f"/Resources << /Font << /F1 5 0 R >> >> /Annots [{kids}] >>",
+        f"<< /Length {len(content)} >>\nstream\n{content}\nendstream",
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+    ]
+    for i, (entries, _rect) in enumerate(fields):
+        objects.append(f"<< /FT /Tx {entries} /DA (/Helv 10 Tf 0 g) /Kids [{first + count + i} 0 R] >>")
+    for i, (_entries, rect) in enumerate(fields):
+        x0, y0, x1, y1 = rect
+        objects.append(f"<< /Type /Annot /Subtype /Widget /P 3 0 R /Parent {first + i} 0 R /F 4 "
+                       f"/Rect [{x0} {y0} {x1} {y1}] >>")
+    return _pdf(objects)

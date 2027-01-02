@@ -48,18 +48,29 @@ def _wide(text: str):
 _DATE = re.compile(r"\s*(\d{1,2})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{4})\s*")
 
 
-def for_box(field: Dict, value):
-    """A date typed with its dots ("01.02.2027", "1.2.2027") for a box of single cells (comb) of 6 or 8 cells, one
-    per digit: the digits in the order typed, day and month with two each, the year with four digits in 8 cells ("01022027"), with its last two only in 6
-    cells (that form asks for a two-digit year: "010227"). Never cut silently: anything else stays as it is, and a
-    value still too long is left out with the reason "too_long"."""
-    if not (field.get("comb") and isinstance(value, str) and field.get("max_len") in (6, 8)):
-        return value
+def for_box_choices(field: Dict, value) -> List:
+    """What to type into the box, best first. A date typed with its dots ("01.02.2027", "1.2.2027") for a box of single
+    cells (comb), one per digit: the digits in the order typed, day and month with two each, the year with four digits
+    in 8 cells ("01022027"), with its last two only in 6 cells (that form asks for a two-digit year: "010227"). When
+    the number of cells is set on the field above the box and not on the box itself (Anmeldung München: "einzug"),
+    PDFium does not show it here: then both, and the box itself shows which one it takes (_write). Never cut
+    silently: anything else stays as it is, and a value still too long is left out with the reason "too_long"."""
+    if not (field.get("comb") and isinstance(value, str)):
+        return [value]
     m = _DATE.fullmatch(value)
     if not m:
-        return value
+        return [value]
     day, month, year = m.group(1).zfill(2), m.group(2).zfill(2), m.group(3)
-    return day + month + (year if field["max_len"] == 8 else year[2:])
+    whole, short = day + month + year, day + month + year[2:]
+    cells = field.get("max_len")
+    if not cells:
+        return [whole, short]
+    return [whole] if cells == 8 else [short] if cells == 6 else [value]
+
+
+def for_box(field: Dict, value):
+    """The first choice of for_box_choices: what is checked before the form is touched."""
+    return for_box_choices(field, value)[0]
 
 
 def _problem(field: Dict, value) -> str:
@@ -127,6 +138,36 @@ def _set(form, page, annot, field: Dict, value) -> bool:
     return True
 
 
+def _stored(form, annot) -> str:
+    """The text the box holds now, exactly (not shortened or tidied like pdf_form's reading)."""
+    size = c.FPDFAnnot_GetFormFieldValue(form, annot, None, 0)
+    if not size or size <= 2:
+        return ""
+    size = min(int(size), 8 * MAX_VALUE + 2)
+    buffer = ctypes.create_string_buffer(size)
+    c.FPDFAnnot_GetFormFieldValue(form, annot, ctypes.cast(buffer, ctypes.POINTER(c.FPDF_WCHAR)), size)
+    return buffer.raw[: size - 2].decode("utf-16-le", errors="replace")
+
+
+def _cut(wanted: str, got: str) -> bool:
+    """The box kept only the start of the text: it takes fewer characters (MaxLen, also one set above the box)."""
+    return len(got) < len(wanted) and wanted.startswith(got)
+
+
+def _write(form, page, annot, field: Dict, choices: List) -> object:
+    """The first of `choices` the box takes whole: True; "too_long" when the box cut every one (it then keeps what it
+    held); False when the box cannot be written."""
+    if field["kind"] != "text":
+        return _set(form, page, annot, field, choices[0])
+    for value in choices:
+        if not _set(form, page, annot, field, value):
+            return False
+        if not _cut(str(value), _stored(form, annot)):
+            return True
+    _set(form, page, annot, field, field.get("value") or "")
+    return "too_long"
+
+
 def _radio_groups(fields: List[Dict]) -> Dict[str, List[Dict]]:
     groups: Dict[str, List[Dict]] = {}
     for f in fields:
@@ -136,8 +177,8 @@ def _radio_groups(fields: List[Dict]) -> Dict[str, List[Dict]]:
 
 
 def plan(fields: List[Dict], values: Dict) -> Tuple[Dict[str, object], List[Dict]]:
-    """Which widget gets which value, and the boxes left out with the reason. A value for one button of a radio group
-    goes to the button whose option it is."""
+    """Which widget gets which values (best first, for_box_choices), and the boxes left out with the reason. A value for
+    one button of a radio group goes to the button whose option it is."""
     by_id = {f["id"]: f for f in fields}
     groups = _radio_groups(fields)
     todo: Dict[str, object] = {}
@@ -153,12 +194,12 @@ def plan(fields: List[Dict], values: Dict) -> Tuple[Dict[str, object], List[Dict
                 skipped.append({"id": field_id, "reason": "not_an_option"})
                 continue
             field = next(g for g in groups[field["name"]] if g.get("option") == value)
-        value = for_box(field, value)
-        problem = _problem(field, value)
+        choices = for_box_choices(field, value)
+        problem = _problem(field, choices[0])
         if problem:
             skipped.append({"id": field_id, "reason": problem})
         else:
-            todo[field["id"]] = value
+            todo[field["id"]] = choices
     return todo, skipped
 
 
@@ -203,10 +244,13 @@ def _fill_page(pdf, form, number: int, wanted: Dict, skipped: List[Dict]):
                 widget = pdf_form._widget(form, annot, number - 1) if c.FPDFAnnot_GetSubtype(annot) == c.FPDF_ANNOT_WIDGET else None
                 if widget is None:
                     continue
-                for field_id, (field, value) in wanted.items():
+                for field_id, (field, choices) in wanted.items():
                     if field_id not in done and widget["name"] == field["name"] and widget["rect"] == field["rect"]:
-                        if _set(form, page, annot, field, value):
+                        written = _write(form, page, annot, field, choices)
+                        if written:
                             done.add(field_id)
+                        if written == "too_long":
+                            skipped.append({"id": field_id, "reason": "too_long"})
                         break
             finally:
                 c.FPDFPage_CloseAnnot(annot)
