@@ -31,7 +31,7 @@
     <string name="confirm_pair_body">StarkLLM verbindet sich mit diesem Computer in Ihrem Heimnetz (%1$s). Fahren Sie nur fort, wenn der Code auf Ihrem eigenen Computer angezeigt wird.</string>
     <string name="pair_button">Koppeln</string>
     <string name="pairing_progress">Verbinden…</string>
-    <string name="error_unreachable">Der Computer ist nicht erreichbar. Ist er an, läuft StarkLLM, und sind Telefon und Computer im selben WLAN?</string>
+    <string name="error_unreachable">Der Computer ist nicht erreichbar. Ist er an, läuft StarkLLM, und sind Telefon und Computer im selben WLAN? Ist am Computer die Telefonverbindung eingeschaltet (Einstellungen &gt; Telefon)?</string>
     <string name="error_wrong_pc">An der Adresse des Computers hat ein anderes Gerät geantwortet, nicht der gekoppelte Computer (sein Zertifikat ist anders). Es wurde nichts gesendet, die Kopplung bleibt bestehen. Wurde StarkLLM auf dem Computer neu installiert oder dieses Telefon lange nicht verwendet, koppeln Sie neu mit einem neuen QR-Code.</string>
     <string name="error_code_closed">Dieser Code ist abgelaufen oder wurde schon verwendet. Zeigen Sie auf dem Computer einen neuen QR-Code an.</string>
     <string name="error_wrong_code">Der Computer hat den Code nicht angenommen. Zeigen Sie auf dem Computer einen neuen QR-Code an.</string>
@@ -265,7 +265,7 @@
     <string name="error_pair_at_home">Koppeln Sie das Telefon im Heimnetz, im selben WLAN wie der Computer.</string>
     <string name="connected_away">Verbunden · unterwegs · über das Relay</string>
     <string name="connected_away_direct">Verbunden · unterwegs · direkt</string>
-    <string name="error_unreachable_away">Der Computer ist nicht erreichbar. Ist er an und läuft StarkLLM? Zu Hause: Sind Telefon und Computer im selben WLAN? Unterwegs: Ist dieses Telefon auf dem Computer für unterwegs erlaubt (Einstellungen &gt; Telefon)?</string>
+    <string name="error_unreachable_away">Der Computer ist nicht erreichbar. Ist er an und läuft StarkLLM? Ist am Computer die Telefonverbindung eingeschaltet (Einstellungen &gt; Telefon)? Zu Hause: Sind Telefon und Computer im selben WLAN? Unterwegs: Ist dieses Telefon auf dem Computer für unterwegs erlaubt (Einstellungen &gt; Telefon)?</string>
     <string name="src_page">Seite %1$s</string>
     <string name="src_photo">Foto</string>
     <string name="src_part">Teil %1$s</string>

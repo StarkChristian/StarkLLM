@@ -31,7 +31,7 @@
     <string name="confirm_pair_body">StarkLLM si collegherà a questo computer nella rete di casa (%1$s). Continui solo se il codice è mostrato sul Suo computer.</string>
     <string name="pair_button">Associa</string>
     <string name="pairing_progress">Connessione…</string>
-    <string name="error_unreachable">Il computer non è raggiungibile. È acceso, StarkLLM è in funzione, e telefono e computer sono sulla stessa Wi-Fi?</string>
+    <string name="error_unreachable">Il computer non è raggiungibile. È acceso, StarkLLM è in funzione, e telefono e computer sono sulla stessa Wi-Fi? Il collegamento con il telefono è attivato sul computer (Impostazioni &gt; Telefono)?</string>
     <string name="error_wrong_pc">All\'indirizzo del computer ha risposto un altro dispositivo, non il computer associato (il suo certificato è diverso). Non è stato inviato nulla e l\'associazione resta. Se StarkLLM è stato reinstallato sul computer o questo telefono non è stato usato per molto tempo, associ di nuovo con un nuovo codice QR.</string>
     <string name="error_code_closed">Questo codice è scaduto o è già stato usato. Mostri un nuovo codice QR sul computer.</string>
     <string name="error_wrong_code">Il computer non ha accettato il codice. Mostri un nuovo codice QR sul computer.</string>
@@ -266,7 +266,7 @@
     <string name="error_pair_at_home">Associ il telefono nella rete di casa, nella stessa rete Wi-Fi del computer.</string>
     <string name="connected_away">Connesso · fuori casa · tramite il relay</string>
     <string name="connected_away_direct">Connesso · fuori casa · diretto</string>
-    <string name="error_unreachable_away">Il computer non è raggiungibile. È acceso e StarkLLM è in esecuzione? A casa: telefono e computer sono nella stessa rete Wi-Fi? Fuori casa: questo telefono è consentito fuori casa sul computer (Impostazioni &gt; Telefono)?</string>
+    <string name="error_unreachable_away">Il computer non è raggiungibile. È acceso e StarkLLM è in esecuzione? Il collegamento con il telefono è attivato sul computer (Impostazioni &gt; Telefono)? A casa: telefono e computer sono nella stessa rete Wi-Fi? Fuori casa: questo telefono è consentito fuori casa sul computer (Impostazioni &gt; Telefono)?</string>
     <string name="src_page">Pagina %1$s</string>
     <string name="src_photo">Foto</string>
     <string name="src_part">Parte %1$s</string>

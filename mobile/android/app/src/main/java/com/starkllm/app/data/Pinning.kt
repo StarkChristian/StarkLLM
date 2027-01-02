@@ -86,6 +86,17 @@ internal object RelayUnder {
     fun of(tls: Socket?): RelaySocket? = tls?.let { under[it] }
 }
 
+/** all home addresses of a PC together may take this long to connect: then the relay still gets its turn in the hello */
+internal const val HOME_ALL_MS = 10_000L
+
+/**
+ * How long one home address may take to connect. At home the PC answers within a few ms; a firewall that drops the
+ * connection silently only times out. One address: 4 s. Several: at most 2.5 s each and [HOME_ALL_MS] for all of them,
+ * because the hello is given up after HELLO_WITHIN_MS and the relay comes after them (the same as on iPhone).
+ */
+internal fun homeConnectMs(addresses: Int): Long =
+    minOf(if (addresses > 1) 2_500L else 4_000L, HOME_ALL_MS / maxOf(addresses, 1))
+
 /** the longest silence of the PC between two pieces of the answer to a read, and during the TLS handshake */
 const val READ_SILENCE_MS = 30_000L
 

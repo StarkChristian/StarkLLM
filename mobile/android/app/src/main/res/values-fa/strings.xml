@@ -31,7 +31,7 @@
     <string name="confirm_pair_body">StarkLLM در شبکهٔ خانگی شما به این رایانه وصل می‌شود (%1$s). فقط اگر این کد روی رایانه خودتان نمایش داده شده ادامه دهید.</string>
     <string name="pair_button">جفت کردن</string>
     <string name="pairing_progress">در حال اتصال…</string>
-    <string name="error_unreachable">دسترسی به رایانه ممکن نیست. آیا روشن است، StarkLLM در حال اجراست و گوشی و رایانه به یک Wi-Fi وصل هستند؟</string>
+    <string name="error_unreachable">دسترسی به رایانه ممکن نیست. آیا روشن است، StarkLLM در حال اجراست و گوشی و رایانه به یک Wi-Fi وصل هستند؟ آیا اتصال گوشی روی رایانه روشن است (تنظیمات ← گوشی)؟</string>
     <string name="error_wrong_pc">دستگاه دیگری در نشانی رایانه پاسخ داد، نه رایانه جفت‌شده (گواهی آن فرق دارد). چیزی ارسال نشد و جفت‌سازی حفظ شده است. اگر StarkLLM روی رایانه دوباره نصب شده یا این گوشی مدت زیادی استفاده نشده است، با یک کد QR جدید دوباره جفت کنید.</string>
     <string name="error_code_closed">این کد منقضی شده یا قبلاً استفاده شده است. یک کد QR جدید روی رایانه نمایش دهید.</string>
     <string name="error_wrong_code">رایانه این کد را نپذیرفت. یک کد QR جدید روی رایانه نمایش دهید.</string>
@@ -265,7 +265,7 @@
     <string name="error_pair_at_home">گوشی را در شبکهٔ خانگی خود و در همان Wi-Fi رایانه جفت کنید.</string>
     <string name="connected_away">متصل · بیرون از خانه · از راه سرور واسط</string>
     <string name="connected_away_direct">متصل · بیرون از خانه · مستقیم</string>
-    <string name="error_unreachable_away">دسترسی به رایانه ممکن نیست. آیا روشن است و StarkLLM در حال اجراست؟ در خانه: آیا گوشی و رایانه به یک Wi-Fi وصل هستند؟ بیرون از خانه: آیا این گوشی روی رایانه برای استفاده بیرون از خانه مجاز شده است (تنظیمات ← گوشی)؟</string>
+    <string name="error_unreachable_away">دسترسی به رایانه ممکن نیست. آیا روشن است و StarkLLM در حال اجراست؟ آیا اتصال گوشی روی رایانه روشن است (تنظیمات ← گوشی)؟ در خانه: آیا گوشی و رایانه به یک Wi-Fi وصل هستند؟ بیرون از خانه: آیا این گوشی روی رایانه برای استفاده بیرون از خانه مجاز شده است (تنظیمات ← گوشی)؟</string>
     <string name="src_page">صفحهٔ %1$s</string>
     <string name="src_photo">عکس</string>
     <string name="src_part">بخش %1$s</string>

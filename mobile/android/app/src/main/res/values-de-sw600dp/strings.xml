@@ -5,7 +5,7 @@
     <string name="pair_subtitle">Fragen Sie die Dokumente auf Ihrem Computer vom Gerät aus.</string>
     <string name="pair_step3">Scannen Sie den Code mit diesem Gerät. Gerät und Computer müssen im selben WLAN sein.</string>
     <string name="privacy_note">Ihre Dokumente und das KI-Modell bleiben auf Ihrem Computer. Das Gerät verbindet sich über Ihr Heimnetz oder, wenn Sie es auf dem Computer erlauben, unterwegs direkt oder über das StarkLLM-Relay; in beiden Fällen verschlüsselt vom Gerät bis zum Computer. Dieses Gerät behält auch Ihre Arbeitsbereiche, Fristen und wartenden Fragen, verschlüsselt.</string>
-    <string name="error_unreachable">Der Computer ist nicht erreichbar. Ist er an, läuft StarkLLM, und sind Gerät und Computer im selben WLAN?</string>
+    <string name="error_unreachable">Der Computer ist nicht erreichbar. Ist er an, läuft StarkLLM, und sind Gerät und Computer im selben WLAN? Ist am Computer die Telefonverbindung eingeschaltet (Einstellungen &gt; Telefon)?</string>
     <string name="error_too_many">Mit diesem Computer sind bereits zehn Geräte gekoppelt. Entfernen Sie zuerst eines auf dem Computer (Einstellungen &gt; Telefon).</string>
     <string name="error_unpaired">Dieses Gerät ist nicht mehr mit dem Computer gekoppelt. Koppeln Sie es erneut.</string>
     <string name="error_pc_offline">StarkLLM auf dem Computer ist vollständig offline und nimmt das Gerät gerade nicht an.</string>
@@ -32,7 +32,7 @@
     <string name="camera_unavailable">Die Kamera lässt sich gerade nicht nutzen (das Gerät hat keine, oder eine andere App verwendet sie). Schließen Sie andere Kamera-Apps und versuchen Sie es erneut.</string>
     <string name="error_away_off">Dieses Gerät darf den Computer nur im Heimnetz erreichen. Um es unterwegs zu nutzen, erlauben Sie es auf dem Computer unter Einstellungen &gt; Telefon.</string>
     <string name="error_pair_at_home">Koppeln Sie das Gerät im Heimnetz, im selben WLAN wie der Computer.</string>
-    <string name="error_unreachable_away">Der Computer ist nicht erreichbar. Ist er an und läuft StarkLLM? Zu Hause: Sind Gerät und Computer im selben WLAN? Unterwegs: Ist dieses Gerät auf dem Computer für unterwegs erlaubt (Einstellungen &gt; Telefon)?</string>
+    <string name="error_unreachable_away">Der Computer ist nicht erreichbar. Ist er an und läuft StarkLLM? Ist am Computer die Telefonverbindung eingeschaltet (Einstellungen &gt; Telefon)? Zu Hause: Sind Gerät und Computer im selben WLAN? Unterwegs: Ist dieses Gerät auf dem Computer für unterwegs erlaubt (Einstellungen &gt; Telefon)?</string>
     <string name="calendar_unavailable">Keine Kalender-App auf diesem Gerät kann den Termin übernehmen.</string>
     <string name="queue_saved">Der Computer ist nicht erreichbar. Ihre Frage bleibt auf diesem Gerät und wird gesendet, sobald der Computer erreichbar ist.</string>
     <string name="queue_hint">Fragen bleiben verschlüsselt nur auf diesem Gerät und gehen nur an Ihren Computer.</string>

@@ -110,7 +110,9 @@ class StarkApi(
     private val onTryingAway: () -> Unit = {},
 ) {
     @Volatile private var pins = Pins(fingerprint, nextPin)
-    private val client = Pinning.client({ pins }, base, silenceMs)
+    // the home addresses' connect time (homeConnectMs); the direct way and the relay set their own
+    private val client = Pinning.client({ pins }, base, silenceMs).newBuilder()
+        .connectTimeout(homeConnectMs(addresses.size), java.util.concurrent.TimeUnit.MILLISECONDS).build()
     // away from home: the same pinned TLS, over a WebSocket to the StarkLLM relay (RelaySocket.kt)
     // the relay of the pairing; a pairing without one may be given one in hello (relay_url, RelayIds.kt relayToTake)
     private val pairedRelayUrl = relayUrl

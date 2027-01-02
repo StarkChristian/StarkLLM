@@ -5,7 +5,7 @@
     <string name="pair_subtitle">Pregunte por los documentos de su ordenador desde el dispositivo.</string>
     <string name="pair_step3">Escanee el código con este dispositivo. El dispositivo y el ordenador deben estar en la misma wifi.</string>
     <string name="privacy_note">Sus documentos y el modelo de IA se quedan en su ordenador. El dispositivo se conecta por su red doméstica o, si lo permite en el ordenador, fuera de casa directamente o a través del relé de StarkLLM; en ambos casos cifrado del dispositivo al ordenador. Este dispositivo también guarda sus espacios de trabajo, sus plazos y sus preguntas en espera, todo cifrado.</string>
-    <string name="error_unreachable">No se puede acceder al ordenador. ¿Está encendido, funciona StarkLLM y están el dispositivo y el ordenador en la misma wifi?</string>
+    <string name="error_unreachable">No se puede acceder al ordenador. ¿Está encendido, funciona StarkLLM y están el dispositivo y el ordenador en la misma wifi? ¿Está activada en el ordenador la conexión con el teléfono (Ajustes &gt; Teléfono)?</string>
     <string name="error_too_many">Ya hay diez dispositivos vinculados con este ordenador. Quite uno primero en el ordenador (Ajustes &gt; Teléfono).</string>
     <string name="error_unpaired">Este dispositivo ya no está vinculado con el ordenador. Vuelva a vincularlo.</string>
     <string name="error_pc_offline">StarkLLM en el ordenador está completamente sin conexión, así que ahora no acepta el dispositivo.</string>
@@ -32,7 +32,7 @@
     <string name="camera_unavailable">Ahora no se puede usar la cámara (este dispositivo no tiene o la está usando otra app). Cierre otras apps de cámara e inténtelo de nuevo.</string>
     <string name="error_away_off">Este dispositivo solo puede llegar al ordenador en su red doméstica. Para usarlo fuera de casa, permítalo en el ordenador en Ajustes &gt; Teléfono.</string>
     <string name="error_pair_at_home">Vincule el dispositivo en su red doméstica, en la misma red wifi que el ordenador.</string>
-    <string name="error_unreachable_away">No se puede llegar al ordenador. ¿Está encendido y StarkLLM en marcha? En casa: ¿están el dispositivo y el ordenador en la misma red wifi? Fuera de casa: ¿está este dispositivo permitido fuera de casa en el ordenador (Ajustes &gt; Teléfono)?</string>
+    <string name="error_unreachable_away">No se puede llegar al ordenador. ¿Está encendido y StarkLLM en marcha? ¿Está activada en el ordenador la conexión con el teléfono (Ajustes &gt; Teléfono)? En casa: ¿están el dispositivo y el ordenador en la misma red wifi? Fuera de casa: ¿está este dispositivo permitido fuera de casa en el ordenador (Ajustes &gt; Teléfono)?</string>
     <string name="calendar_unavailable">Ninguna aplicación de calendario de este dispositivo puede recibir la fecha.</string>
     <string name="queue_saved">No se puede acceder al ordenador. Su pregunta se queda en este dispositivo y se enviará en cuanto el ordenador esté disponible.</string>
     <string name="queue_hint">Las preguntas se guardan cifradas solo en este dispositivo y se envían solo a su ordenador.</string>

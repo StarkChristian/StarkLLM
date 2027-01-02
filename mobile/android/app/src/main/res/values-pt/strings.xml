@@ -33,7 +33,7 @@
     <string name="confirm_pair_body">O StarkLLM vai se conectar a este computador na sua rede de casa (%1$s). Só continue se o código estiver aparecendo no seu próprio computador.</string>
     <string name="pair_button">Parear</string>
     <string name="pairing_progress">Conectando…</string>
-    <string name="error_unreachable">Não é possível acessar o computador. Ele está ligado, o StarkLLM está aberto, e o celular e o computador estão no mesmo Wi-Fi?</string>
+    <string name="error_unreachable">Não é possível acessar o computador. Ele está ligado, o StarkLLM está aberto, e o celular e o computador estão no mesmo Wi-Fi? A conexão com o celular está ativada no computador (Configurações &gt; Celular)?</string>
     <string name="error_wrong_pc">Outro aparelho respondeu no endereço do computador, não o computador pareado (o certificado dele é diferente). Nada foi enviado e o pareamento continua. Se o StarkLLM foi reinstalado no computador ou este celular não foi usado por muito tempo, pareie de novo com um novo código QR.</string>
     <string name="error_code_closed">Este código expirou ou já foi usado. Mostre um novo código QR no computador.</string>
     <string name="error_wrong_code">O computador não aceitou o código. Mostre um novo código QR no computador.</string>
@@ -268,7 +268,7 @@
     <string name="error_pair_at_home">Pareie o celular na sua rede de casa, no mesmo Wi-Fi do computador.</string>
     <string name="connected_away">Conectado · fora de casa · via relay</string>
     <string name="connected_away_direct">Conectado · fora de casa · direto</string>
-    <string name="error_unreachable_away">Não é possível acessar o computador. Ele está ligado e o StarkLLM está aberto? Em casa: o celular e o computador estão no mesmo Wi-Fi? Fora de casa: este celular tem permissão para uso fora de casa no computador (Configurações &gt; Celular)?</string>
+    <string name="error_unreachable_away">Não é possível acessar o computador. Ele está ligado e o StarkLLM está aberto? A conexão com o celular está ativada no computador (Configurações &gt; Celular)? Em casa: o celular e o computador estão no mesmo Wi-Fi? Fora de casa: este celular tem permissão para uso fora de casa no computador (Configurações &gt; Celular)?</string>
     <string name="src_page">Página %1$s</string>
     <string name="src_photo">Foto</string>
     <string name="src_part">Parte %1$s</string>

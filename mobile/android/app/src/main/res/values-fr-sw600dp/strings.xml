@@ -5,7 +5,7 @@
     <string name="pair_subtitle">Interrogez les documents de votre ordinateur depuis votre appareil.</string>
     <string name="pair_step3">Scannez le code avec cet appareil. L\'appareil et l\'ordinateur doivent être sur le même Wi-Fi.</string>
     <string name="privacy_note">Vos documents et le modèle d’IA restent sur votre ordinateur. L\'appareil se connecte via votre réseau domestique ou, si vous l’autorisez sur l\'ordinateur, hors de chez vous directement ou via le relais StarkLLM ; dans les deux cas chiffré de l\'appareil jusqu’à l\'ordinateur. Cet appareil garde aussi vos espaces de travail, vos échéances et vos questions en attente, le tout chiffré.</string>
-    <string name="error_unreachable">L\'ordinateur est injoignable. Est-il allumé, StarkLLM fonctionne-t-il, et l\'appareil et l\'ordinateur sont-ils sur le même Wi-Fi ?</string>
+    <string name="error_unreachable">L\'ordinateur est injoignable. Est-il allumé, StarkLLM fonctionne-t-il, et l\'appareil et l\'ordinateur sont-ils sur le même Wi-Fi ? La liaison avec le téléphone est-elle activée sur l\'ordinateur (Paramètres &gt; Téléphone) ?</string>
     <string name="error_too_many">Dix appareils sont déjà associés à cet ordinateur. Retirez-en d\'abord un sur l\'ordinateur (Paramètres &gt; Téléphone).</string>
     <string name="error_unpaired">Cet appareil n\'est plus associé à l\'ordinateur. Associez-le à nouveau.</string>
     <string name="error_pc_offline">StarkLLM sur l\'ordinateur est entièrement hors ligne et n\'accepte pas l\'appareil pour le moment.</string>
@@ -32,7 +32,7 @@
     <string name="camera_unavailable">L\'appareil photo n\'est pas utilisable pour l\'instant (cet appareil n\'en a pas, ou une autre app l\'utilise). Fermez les autres apps photo et réessayez.</string>
     <string name="error_away_off">Cet appareil ne peut joindre l\'ordinateur que sur votre réseau domestique. Pour l’utiliser hors de chez vous, autorisez-le sur l\'ordinateur dans Paramètres &gt; Téléphone.</string>
     <string name="error_pair_at_home">Associez l\'appareil sur votre réseau domestique, sur le même Wi-Fi que l\'ordinateur.</string>
-    <string name="error_unreachable_away">L\'ordinateur est injoignable. Est-il allumé et StarkLLM est-il lancé ? À la maison : l\'appareil et l\'ordinateur sont-ils sur le même Wi-Fi ? Hors de chez vous : cet appareil est-il autorisé hors de chez vous sur l\'ordinateur (Paramètres &gt; Téléphone) ?</string>
+    <string name="error_unreachable_away">L\'ordinateur est injoignable. Est-il allumé et StarkLLM est-il lancé ? La liaison avec le téléphone est-elle activée sur l\'ordinateur (Paramètres &gt; Téléphone) ? À la maison : l\'appareil et l\'ordinateur sont-ils sur le même Wi-Fi ? Hors de chez vous : cet appareil est-il autorisé hors de chez vous sur l\'ordinateur (Paramètres &gt; Téléphone) ?</string>
     <string name="calendar_unavailable">Aucune application d\'agenda de cet appareil ne peut recevoir la date.</string>
     <string name="queue_saved">L\'ordinateur est injoignable. Votre question reste sur cet appareil et sera envoyée dès que l\'ordinateur sera joignable.</string>
     <string name="queue_hint">Les questions restent chiffrées sur cet appareil uniquement et ne sont envoyées qu\'à votre ordinateur.</string>

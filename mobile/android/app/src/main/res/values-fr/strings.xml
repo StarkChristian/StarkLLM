@@ -31,7 +31,7 @@
     <string name="confirm_pair_body">StarkLLM va se connecter à cet ordinateur sur votre réseau domestique (%1$s). Ne continuez que si le code est affiché sur votre propre ordinateur.</string>
     <string name="pair_button">Associer</string>
     <string name="pairing_progress">Connexion…</string>
-    <string name="error_unreachable">L\'ordinateur est injoignable. Est-il allumé, StarkLLM fonctionne-t-il, et le téléphone et l\'ordinateur sont-ils sur le même Wi-Fi ?</string>
+    <string name="error_unreachable">L\'ordinateur est injoignable. Est-il allumé, StarkLLM fonctionne-t-il, et le téléphone et l\'ordinateur sont-ils sur le même Wi-Fi ? La liaison avec le téléphone est-elle activée sur l\'ordinateur (Paramètres &gt; Téléphone) ?</string>
     <string name="error_wrong_pc">Un autre appareil a répondu à l\'adresse de l\'ordinateur, pas l\'ordinateur associé (son certificat est différent). Rien n\'a été envoyé et l\'association est conservée. Si StarkLLM a été réinstallé sur l\'ordinateur ou si ce téléphone n\'a pas été utilisé depuis longtemps, associez à nouveau avec un nouveau code QR.</string>
     <string name="error_code_closed">Ce code a expiré ou a déjà été utilisé. Affichez un nouveau code QR sur l\'ordinateur.</string>
     <string name="error_wrong_code">L\'ordinateur n\'a pas accepté le code. Affichez un nouveau code QR sur l\'ordinateur.</string>
@@ -266,7 +266,7 @@
     <string name="error_pair_at_home">Associez le téléphone sur votre réseau domestique, sur le même Wi-Fi que l\'ordinateur.</string>
     <string name="connected_away">Connecté · hors de chez vous · via le relais</string>
     <string name="connected_away_direct">Connecté · hors de chez vous · direct</string>
-    <string name="error_unreachable_away">L\'ordinateur est injoignable. Est-il allumé et StarkLLM est-il lancé ? À la maison : le téléphone et l\'ordinateur sont-ils sur le même Wi-Fi ? Hors de chez vous : ce téléphone est-il autorisé hors de chez vous sur l\'ordinateur (Paramètres &gt; Téléphone) ?</string>
+    <string name="error_unreachable_away">L\'ordinateur est injoignable. Est-il allumé et StarkLLM est-il lancé ? La liaison avec le téléphone est-elle activée sur l\'ordinateur (Paramètres &gt; Téléphone) ? À la maison : le téléphone et l\'ordinateur sont-ils sur le même Wi-Fi ? Hors de chez vous : ce téléphone est-il autorisé hors de chez vous sur l\'ordinateur (Paramètres &gt; Téléphone) ?</string>
     <string name="src_page">Page %1$s</string>
     <string name="src_photo">Photo</string>
     <string name="src_part">Partie %1$s</string>

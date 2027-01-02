@@ -31,7 +31,7 @@
     <string name="confirm_pair_body">StarkLLM akan terhubung ke komputer ini lewat jaringan rumah Anda (%1$s). Lanjutkan hanya jika kodenya ditampilkan di komputer Anda sendiri.</string>
     <string name="pair_button">Sandingkan</string>
     <string name="pairing_progress">Menghubungkan…</string>
-    <string name="error_unreachable">Komputer tidak dapat dijangkau. Apakah komputer menyala, StarkLLM berjalan, dan ponsel serta komputer berada di Wi-Fi yang sama?</string>
+    <string name="error_unreachable">Komputer tidak dapat dijangkau. Apakah komputer menyala, StarkLLM berjalan, dan ponsel serta komputer berada di Wi-Fi yang sama? Apakah koneksi ponsel di komputer aktif (Pengaturan &gt; Ponsel)?</string>
     <string name="error_wrong_pc">Perangkat lain menjawab di alamat komputer, bukan komputer yang disandingkan (sertifikatnya berbeda). Tidak ada yang dikirim, dan penyandingan tetap tersimpan. Jika StarkLLM dipasang ulang di komputer atau ponsel ini sudah lama tidak dipakai, sandingkan lagi dengan kode QR baru.</string>
     <string name="error_code_closed">Kode ini sudah kedaluwarsa atau sudah dipakai. Tampilkan kode QR baru di komputer.</string>
     <string name="error_wrong_code">Komputer tidak menerima kode ini. Tampilkan kode QR baru di komputer.</string>
@@ -262,7 +262,7 @@
     <string name="error_pair_at_home">Sandingkan ponsel di jaringan rumah Anda, di Wi-Fi yang sama dengan komputer.</string>
     <string name="connected_away">Terhubung · di luar rumah · lewat relay</string>
     <string name="connected_away_direct">Terhubung · di luar rumah · langsung</string>
-    <string name="error_unreachable_away">Komputer tidak dapat dijangkau. Apakah komputer menyala dan StarkLLM berjalan? Di rumah: apakah ponsel dan komputer berada di Wi-Fi yang sama? Di luar rumah: apakah ponsel ini diizinkan di luar rumah di komputer (Pengaturan &gt; Ponsel)?</string>
+    <string name="error_unreachable_away">Komputer tidak dapat dijangkau. Apakah komputer menyala dan StarkLLM berjalan? Apakah koneksi ponsel di komputer aktif (Pengaturan &gt; Ponsel)? Di rumah: apakah ponsel dan komputer berada di Wi-Fi yang sama? Di luar rumah: apakah ponsel ini diizinkan di luar rumah di komputer (Pengaturan &gt; Ponsel)?</string>
     <string name="src_page">Halaman %1$s</string>
     <string name="src_photo">Foto</string>
     <string name="src_part">Bagian ke-%1$s</string>

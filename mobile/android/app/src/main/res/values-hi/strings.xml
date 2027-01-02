@@ -31,7 +31,7 @@
     <string name="confirm_pair_body">StarkLLM आपके घर के नेटवर्क (%1$s) पर इस कंप्यूटर से जुड़ेगा। तभी आगे बढ़ें जब कोड आपके अपने कंप्यूटर पर दिख रहा हो।</string>
     <string name="pair_button">जोड़ें</string>
     <string name="pairing_progress">कनेक्ट हो रहा है…</string>
-    <string name="error_unreachable">कंप्यूटर से संपर्क नहीं हो पा रहा। क्या वह चालू है, क्या StarkLLM चल रहा है, और क्या फ़ोन और कंप्यूटर एक ही Wi-Fi पर हैं?</string>
+    <string name="error_unreachable">कंप्यूटर से संपर्क नहीं हो पा रहा। क्या वह चालू है, क्या StarkLLM चल रहा है, और क्या फ़ोन और कंप्यूटर एक ही Wi-Fi पर हैं? क्या कंप्यूटर पर फ़ोन लिंक चालू है (सेटिंग्स &gt; फ़ोन)?</string>
     <string name="error_wrong_pc">कंप्यूटर के पते पर जुड़े हुए कंप्यूटर की जगह किसी दूसरे डिवाइस ने जवाब दिया (उसका सर्टिफ़िकेट अलग है)। कुछ भी भेजा नहीं गया, और जुड़ाव बना हुआ है। अगर कंप्यूटर पर StarkLLM दोबारा इंस्टॉल किया गया है या यह फ़ोन लंबे समय से इस्तेमाल नहीं हुआ है, तो नए QR कोड से फिर जोड़ें।</string>
     <string name="error_code_closed">यह कोड पुराना हो गया है या पहले ही इस्तेमाल हो चुका है। कंप्यूटर पर नया QR कोड दिखाएँ।</string>
     <string name="error_wrong_code">कंप्यूटर ने कोड स्वीकार नहीं किया। कंप्यूटर पर नया QR कोड दिखाएँ।</string>
@@ -264,7 +264,7 @@
     <string name="error_pair_at_home">फ़ोन को अपने घर के नेटवर्क में जोड़ें, कंप्यूटर वाले उसी Wi-Fi पर।</string>
     <string name="connected_away">कनेक्ट है · बाहर · रिले से</string>
     <string name="connected_away_direct">कनेक्ट है · बाहर · सीधे</string>
-    <string name="error_unreachable_away">कंप्यूटर से संपर्क नहीं हो पा रहा। क्या वह चालू है और StarkLLM चल रहा है? घर पर: क्या फ़ोन और कंप्यूटर एक ही Wi-Fi पर हैं? घर से बाहर: क्या कंप्यूटर पर इस फ़ोन को घर से बाहर की अनुमति है (सेटिंग्स &gt; फ़ोन)?</string>
+    <string name="error_unreachable_away">कंप्यूटर से संपर्क नहीं हो पा रहा। क्या वह चालू है और StarkLLM चल रहा है? क्या कंप्यूटर पर फ़ोन लिंक चालू है (सेटिंग्स &gt; फ़ोन)? घर पर: क्या फ़ोन और कंप्यूटर एक ही Wi-Fi पर हैं? घर से बाहर: क्या कंप्यूटर पर इस फ़ोन को घर से बाहर की अनुमति है (सेटिंग्स &gt; फ़ोन)?</string>
     <string name="src_page">पृष्ठ %1$s</string>
     <string name="src_photo">फ़ोटो</string>
     <string name="src_part">भाग %1$s</string>

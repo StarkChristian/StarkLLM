@@ -5,7 +5,7 @@
     <string name="pair_subtitle">Bilgisayarınızdaki belgelere cihazınızdan soru sorun.</string>
     <string name="pair_step3">Kodu bu cihazla tarayın. Cihaz ve bilgisayar aynı Wi-Fi ağında olmalıdır.</string>
     <string name="privacy_note">Belgeleriniz ve yapay zekâ modeli bilgisayarınızda kalır. Cihaz ev ağınız üzerinden ya da bilgisayarda izin verirseniz evden uzakta doğrudan ya da StarkLLM aktarıcısı üzerinden bağlanır; her iki durumda da cihazdan bilgisayara kadar şifrelidir. Bu cihaz ayrıca çalışma alanlarınızı, son tarihlerinizi ve bekleyen sorularınızı şifreli olarak saklar.</string>
-    <string name="error_unreachable">Bilgisayara ulaşılamıyor. Açık mı, StarkLLM çalışıyor mu, cihaz ve bilgisayar aynı Wi-Fi ağında mı?</string>
+    <string name="error_unreachable">Bilgisayara ulaşılamıyor. Açık mı, StarkLLM çalışıyor mu, cihaz ve bilgisayar aynı Wi-Fi ağında mı? Bilgisayarda telefon bağlantısı açık mı (Ayarlar &gt; Telefon)?</string>
     <string name="error_too_many">Bu bilgisayarla zaten on cihaz eşlendi. Önce bilgisayarda birini kaldırın (Ayarlar &gt; Telefon).</string>
     <string name="error_unpaired">Bu cihaz artık bilgisayarla eşli değil. Yeniden eşleyin.</string>
     <string name="error_pc_offline">Bilgisayardaki StarkLLM tamamen çevrimdışı olduğu için şu anda cihazı kabul etmiyor.</string>
@@ -32,7 +32,7 @@
     <string name="camera_unavailable">Kamera şu anda kullanılamıyor (bu cihazda kamera yok veya başka bir uygulama kullanıyor). Diğer kamera uygulamalarını kapatıp yeniden deneyin.</string>
     <string name="error_away_off">Bu cihaz bilgisayara yalnızca ev ağınızda ulaşabilir. Evden uzakta kullanmak için bilgisayarda Ayarlar &gt; Telefon bölümünden izin verin.</string>
     <string name="error_pair_at_home">Cihazı ev ağınızda, bilgisayarla aynı Wi-Fi’da eşleyin.</string>
-    <string name="error_unreachable_away">Bilgisayara ulaşılamıyor. Açık mı ve StarkLLM çalışıyor mu? Evde: cihaz ve bilgisayar aynı Wi-Fi’da mı? Evden uzakta: bu cihaza bilgisayarda evden uzakta izin verildi mi (Ayarlar &gt; Telefon)?</string>
+    <string name="error_unreachable_away">Bilgisayara ulaşılamıyor. Açık mı ve StarkLLM çalışıyor mu? Bilgisayarda telefon bağlantısı açık mı (Ayarlar &gt; Telefon)? Evde: cihaz ve bilgisayar aynı Wi-Fi’da mı? Evden uzakta: bu cihaza bilgisayarda evden uzakta izin verildi mi (Ayarlar &gt; Telefon)?</string>
     <string name="calendar_unavailable">Bu cihazdaki hiçbir takvim uygulaması tarihi alamıyor.</string>
     <string name="queue_saved">Bilgisayara ulaşılamıyor. Sorunuz bu cihazda kalır ve bilgisayara ulaşılır ulaşılmaz gönderilir.</string>
     <string name="queue_hint">Sorular yalnızca bu cihazda şifreli tutulur ve yalnızca bilgisayarınıza gönderilir.</string>

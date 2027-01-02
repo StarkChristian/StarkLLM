@@ -32,7 +32,7 @@
     <string name="confirm_pair_body">StarkLLM will connect to this computer on your home network (%1$s). Only continue if the code is shown on your own computer.</string>
     <string name="pair_button">Pair</string>
     <string name="pairing_progress">Connecting…</string>
-    <string name="error_unreachable">The computer cannot be reached. Is it on, is StarkLLM running, and are the phone and the computer on the same Wi-Fi?</string>
+    <string name="error_unreachable">The computer cannot be reached. Is it on, is StarkLLM running, and are the phone and the computer on the same Wi-Fi? Is the phone link on the computer turned on (Settings &gt; Phone)?</string>
     <string name="error_wrong_pc">Another device answered at the computer\'s address, not the paired computer (its certificate differs). Nothing was sent, and the pairing is kept. If StarkLLM was reinstalled on the computer or this phone was not used for a long time, pair again with a new QR code.</string>
     <string name="error_code_closed">This code has expired or was already used. Show a new QR code on the computer.</string>
     <string name="error_wrong_code">The computer did not accept the code. Show a new QR code on the computer.</string>
@@ -266,7 +266,7 @@
     <string name="error_pair_at_home">Pair the phone in your home network, in the same Wi-Fi as the computer.</string>
     <string name="connected_away">Connected · away · via relay</string>
     <string name="connected_away_direct">Connected · away · direct</string>
-    <string name="error_unreachable_away">The computer cannot be reached. Is it on and is StarkLLM running? At home: are the phone and the computer on the same Wi-Fi? Away from home: is this phone allowed away from home on the computer (Settings &gt; Phone)?</string>
+    <string name="error_unreachable_away">The computer cannot be reached. Is it on and is StarkLLM running? Is the phone link on the computer turned on (Settings &gt; Phone)? At home: are the phone and the computer on the same Wi-Fi? Away from home: is this phone allowed away from home on the computer (Settings &gt; Phone)?</string>
     <string name="src_page">Page %1$s</string>
     <string name="src_photo">Photo</string>
     <string name="src_part">Part %1$s</string>

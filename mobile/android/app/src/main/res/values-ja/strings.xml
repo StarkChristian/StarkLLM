@@ -31,7 +31,7 @@
     <string name="confirm_pair_body">StarkLLM はホームネットワーク上のこのパソコン (%1$s) に接続します。コードがご自身のパソコンに表示されている場合にのみ続行してください。</string>
     <string name="pair_button">ペアリング</string>
     <string name="pairing_progress">接続中…</string>
-    <string name="error_unreachable">パソコンに接続できません。パソコンの電源は入っていますか? StarkLLM は起動していますか? スマートフォンとパソコンは同じ Wi-Fi に接続していますか?</string>
+    <string name="error_unreachable">パソコンに接続できません。パソコンの電源は入っていますか? StarkLLM は起動していますか? スマートフォンとパソコンは同じ Wi-Fi に接続していますか? パソコンでスマートフォン連携はオンになっていますか (設定 &gt; スマートフォン)?</string>
     <string name="error_wrong_pc">パソコンのアドレスで応答したのは、ペアリング済みのパソコンではなく別の機器でした (証明書が異なります)。何も送信されず、ペアリングはそのまま残っています。パソコンで StarkLLM を再インストールした場合や、このスマートフォンを長い間使っていなかった場合は、新しい QR コードでもう一度ペアリングしてください。</string>
     <string name="error_code_closed">このコードは有効期限が切れたか、すでに使用されています。パソコンで新しい QR コードを表示してください。</string>
     <string name="error_wrong_code">パソコンがコードを受け付けませんでした。パソコンで新しい QR コードを表示してください。</string>
@@ -263,7 +263,7 @@
     <string name="error_pair_at_home">ホームネットワーク内で、パソコンと同じ Wi-Fi に接続してスマートフォンをペアリングしてください。</string>
     <string name="connected_away">接続済み · 外出先 · リレー経由</string>
     <string name="connected_away_direct">接続済み · 外出先 · 直接</string>
-    <string name="error_unreachable_away">パソコンに接続できません。パソコンの電源は入っていて、StarkLLM は起動していますか? 自宅の場合: スマートフォンとパソコンは同じ Wi-Fi に接続していますか? 外出先の場合: パソコンでこのスマートフォンの外出先での接続を許可していますか (設定 &gt; スマートフォン)?</string>
+    <string name="error_unreachable_away">パソコンに接続できません。パソコンの電源は入っていて、StarkLLM は起動していますか? パソコンでスマートフォン連携はオンになっていますか (設定 &gt; スマートフォン)? 自宅の場合: スマートフォンとパソコンは同じ Wi-Fi に接続していますか? 外出先の場合: パソコンでこのスマートフォンの外出先での接続を許可していますか (設定 &gt; スマートフォン)?</string>
     <string name="src_page">%1$s ページ</string>
     <string name="src_photo">写真</string>
     <string name="src_part">パート %1$s</string>

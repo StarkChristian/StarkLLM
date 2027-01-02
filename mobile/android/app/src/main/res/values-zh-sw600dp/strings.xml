@@ -5,7 +5,7 @@
     <string name="pair_subtitle">用设备询问您电脑上的文档。</string>
     <string name="pair_step3">用这台设备扫描二维码。设备和电脑必须连接同一个 Wi-Fi。</string>
     <string name="privacy_note">您的文档和 AI 模型保留在您的电脑上。设备通过家庭网络连接；如果您在电脑上允许，外出时也可以直接连接或通过 StarkLLM 中继连接。无论哪种方式，从设备到电脑全程加密。此设备还会加密保存您的工作区、截止日期和等待中的问题。</string>
-    <string name="error_unreachable">无法连接电脑。电脑是否已开机、StarkLLM 是否正在运行，设备和电脑是否连接同一个 Wi-Fi？</string>
+    <string name="error_unreachable">无法连接电脑。电脑是否已开机、StarkLLM 是否正在运行，设备和电脑是否连接同一个 Wi-Fi？电脑上是否已开启手机连接（设置 &gt; 手机）？</string>
     <string name="error_too_many">这台电脑已配对十台设备。请先在电脑上移除一台（设置 &gt; 手机）。</string>
     <string name="error_unpaired">这台设备已不再与电脑配对。请重新配对。</string>
     <string name="error_pc_offline">电脑上的 StarkLLM 处于完全离线状态，因此目前不接受设备连接。</string>
@@ -32,7 +32,7 @@
     <string name="camera_unavailable">目前无法使用摄像头（这台设备没有摄像头，或其他应用正在使用）。请关闭其他相机应用后重试。</string>
     <string name="error_away_off">这台设备只能在您的家庭网络中连接电脑。如需外出时使用，请在电脑上的“设置 &gt; 手机”中允许。</string>
     <string name="error_pair_at_home">请在家庭网络中、与电脑连接同一个 Wi-Fi 时配对设备。</string>
-    <string name="error_unreachable_away">无法连接电脑。电脑是否已开机、StarkLLM 是否正在运行？在家时：设备和电脑是否连接同一个 Wi-Fi？外出时：电脑上是否允许这台设备在外出时使用（设置 &gt; 手机）？</string>
+    <string name="error_unreachable_away">无法连接电脑。电脑是否已开机、StarkLLM 是否正在运行？电脑上是否已开启手机连接（设置 &gt; 手机）？在家时：设备和电脑是否连接同一个 Wi-Fi？外出时：电脑上是否允许这台设备在外出时使用（设置 &gt; 手机）？</string>
     <string name="calendar_unavailable">这台设备上没有可以接收该日期的日历应用。</string>
     <string name="queue_saved">无法连接电脑。您的问题会保留在这台设备上，并在可以连接电脑时立即发送。</string>
     <string name="queue_hint">问题仅在这台设备上加密保存，并且只发送到您的电脑。</string>

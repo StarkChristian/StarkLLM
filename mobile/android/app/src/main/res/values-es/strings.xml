@@ -31,7 +31,7 @@
     <string name="confirm_pair_body">StarkLLM se conectará a este ordenador en su red doméstica (%1$s). Continúe solo si el código se muestra en su propio ordenador.</string>
     <string name="pair_button">Vincular</string>
     <string name="pairing_progress">Conectando…</string>
-    <string name="error_unreachable">No se puede acceder al ordenador. ¿Está encendido, funciona StarkLLM y están el teléfono y el ordenador en la misma wifi?</string>
+    <string name="error_unreachable">No se puede acceder al ordenador. ¿Está encendido, funciona StarkLLM y están el teléfono y el ordenador en la misma wifi? ¿Está activada en el ordenador la conexión con el teléfono (Ajustes &gt; Teléfono)?</string>
     <string name="error_wrong_pc">En la dirección del ordenador respondió otro dispositivo, no el ordenador vinculado (su certificado es distinto). No se envió nada y la vinculación se mantiene. Si se reinstaló StarkLLM en el ordenador o este teléfono no se ha usado durante mucho tiempo, vuelva a vincular con un código QR nuevo.</string>
     <string name="error_code_closed">Este código ha caducado o ya se usó. Muestre un código QR nuevo en el ordenador.</string>
     <string name="error_wrong_code">El ordenador no aceptó el código. Muestre un código QR nuevo en el ordenador.</string>
@@ -266,7 +266,7 @@
     <string name="error_pair_at_home">Vincule el teléfono en su red doméstica, en la misma red wifi que el ordenador.</string>
     <string name="connected_away">Conectado · fuera de casa · a través del relé</string>
     <string name="connected_away_direct">Conectado · fuera de casa · directo</string>
-    <string name="error_unreachable_away">No se puede llegar al ordenador. ¿Está encendido y StarkLLM en marcha? En casa: ¿están el teléfono y el ordenador en la misma red wifi? Fuera de casa: ¿está este teléfono permitido fuera de casa en el ordenador (Ajustes &gt; Teléfono)?</string>
+    <string name="error_unreachable_away">No se puede llegar al ordenador. ¿Está encendido y StarkLLM en marcha? ¿Está activada en el ordenador la conexión con el teléfono (Ajustes &gt; Teléfono)? En casa: ¿están el teléfono y el ordenador en la misma red wifi? Fuera de casa: ¿está este teléfono permitido fuera de casa en el ordenador (Ajustes &gt; Teléfono)?</string>
     <string name="src_page">Página %1$s</string>
     <string name="src_photo">Foto</string>
     <string name="src_part">Parte %1$s</string>

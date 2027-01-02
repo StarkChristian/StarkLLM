@@ -53,7 +53,7 @@ import java.util.Locale
 import java.util.UUID
 
 private const val RETRY_MS = 30_000L
-/** the longest wait for the hello over all ways together: home addresses (4 s each, twice), direct, then the relay */
+/** the longest wait for the hello over all ways together: home addresses (10 s for all, HOME_ALL_MS), direct, then the relay */
 /** "Not reachable" after this at the latest, also away from home (item 18: it took about 70 s on a tablet) */
 internal const val HELLO_WITHIN_MS = 15_000L
 
