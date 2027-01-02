@@ -15,6 +15,9 @@ name: Checks
 #             for every change that backend tests read (backend/, frontend/src, docs/, ...)
 #   gate      always runs and fails when any job above failed or was cancelled; a job skipped because the change does
 #             not touch what it reads counts as passed. This one job is meant to be the required check on main.
+#             On pull requests it also checks the pull request rules (scripts/release/pr_rules.py): clean commit
+#             messages, title and description, and the label second-review-ok where second-review-paths.txt asks
+#             for it. pr-rules-refresh.yml runs it again when that label, the title or the description changes.
 # frontend and accessibility are skipped when a pull request changes nothing they read; on main and when started by
 # hand they always run. backend is skipped when a pull request or a push to main changes nothing it reads.
 # Changes to the answers of the model are measured separately with backend/scenarios (see docs/CHANGES.md).
@@ -253,6 +256,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: File and function size budgets, layer rules
         run: python3 scripts/check-architecture.py
+      - name: The pull request rules' own tests (this change's copy; the gate runs the base branch's copy)
+        run: python3 scripts/release/test_pr_rules.py
       - name: Workflows stop their older pull request runs (scripts/check-workflows.py)
         run: |
           python3 scripts/check-workflows.py --self-test
@@ -349,13 +354,44 @@ jobs:
     needs: [changes, frontend, accessibility, contrast, languages, relay, architecture, lint, backend]
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read   # commit messages, labels and changed files of the pull request (pr_rules.py)
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - name: Every job of this workflow is part of the gate
+      # First, before any code of the pull request runs in this job: the results of the needed jobs, and the pull
+      # request rules as they are on the base branch, so a pull request cannot change the rules it is checked by.
+      # Plain git instead of actions/checkout in this job: the repository is public, so no token is needed and none
+      # is stored, and no submodule step runs.
+      - name: The pull request rules of the base branch
+        if: github.event_name == 'pull_request'
+        env:
+          URL: ${{ github.server_url }}/${{ github.repository }}
+          SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          python3 scripts/release/test_release_gate.py
-          python3 scripts/release/check_gate.py
+          git init -q base
+          git -C base fetch -q --depth=1 --no-tags --no-recurse-submodules "$URL" "$SHA"
+          git -C base -c advice.detachedHead=false checkout -q FETCH_HEAD
+      - name: Pull request rules (messages, second review)
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          rules=base/scripts/release
+          if [ ! -f "$rules/pr_rules.py" ]; then
+            if [ "$PR" = 1069 ]; then
+              # only the pull request that adds the rules: its own copy runs in the step after the checkout below
+              echo "::notice::the base branch has no pull request rules yet: pull request 1069 is checked by its own copy"
+              exit 0
+            fi
+            echo "::error::the base branch has no pull request rules (scripts/release/pr_rules.py)"
+            exit 1
+          fi
+          python3 "$rules/test_pr_rules.py"
+          python3 "$rules/pr_rules.py" --pr "$PR"
       - name: No needed job failed or was cancelled
+        if: success() || failure()
         env:
           NEEDS: ${{ toJSON(needs) }}
         run: |
@@ -363,3 +399,27 @@ jobs:
           bad=$(echo "$NEEDS" | jq -r '[to_entries[] | select(.value.result != "success" and .value.result != "skipped") | "\(.key) (\(.value.result))"] | join(", ")')
           if [ -n "$bad" ]; then echo "::error::not passed: $bad"; exit 1; fi
           echo "all needed jobs passed or were skipped"
+      # From here on, the pull request's own code.
+      - name: The code of the pull request
+        if: success() || failure()
+        env:
+          URL: ${{ github.server_url }}/${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          git init -q .
+          git fetch -q --depth=1 --no-tags --no-recurse-submodules "$URL" "$SHA"
+          git -c advice.detachedHead=false checkout -q FETCH_HEAD
+      - name: The pull request that adds the rules, by its own copy (only until they are on the base branch)
+        if: (success() || failure()) && github.event_name == 'pull_request' && github.event.pull_request.number == 1069
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          python3 scripts/release/test_pr_rules.py
+          python3 scripts/release/pr_rules.py --pr "$PR"
+      - name: Every job of this workflow is part of the gate
+        if: success() || failure()
+        run: |
+          python3 scripts/release/test_release_gate.py
+          python3 scripts/release/check_gate.py
