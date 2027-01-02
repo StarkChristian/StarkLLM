@@ -92,6 +92,33 @@ def test_the_same_whole_workspace_documents_move_up_and_stay():
     assert third[:len(second) - 2] == second[:-2]                              # the start of the prompt is reused
 
 
+def test_the_rule_that_names_the_markers_is_not_taken_for_the_documents():
+    # the rules of document mode name the markers in a sentence before the passages; the passages still move up
+    from app.services import untrusted
+    docs = untrusted.data_block("[Document: lease.txt (Chunk 1)]\n" + "The deposit is 350 million. " * 300)
+    history = _chat(20)
+
+    def turn(q, h):
+        return ([{"role": "system", "content": "lasting rules\n" + M + "RAG MODE\n" + untrusted.UNTRUSTED_RULE + "\n"
+                  + "[passages]\n" + docs + "\nLANGUAGE: English"}] + h + [{"role": "user", "content": q}])
+    prompt_cache.arrange(turn("q1", history), chat_key="chat-rule")
+    second = prompt_cache.arrange(turn("q2", history + [{"role": "user", "content": "q1"},
+                                                        {"role": "assistant", "content": "a1"}]), chat_key="chat-rule")
+    assert second[1]["content"].startswith(prompt_cache.DOCS_HEAD) and docs in second[1]["content"]
+    assert docs not in second[-2]["content"] and untrusted.UNTRUSTED_RULE in second[-2]["content"]
+
+
+def test_a_summarised_chat_keeps_its_order_when_few_turns_are_left():
+    # right after a summary only a turn or two are left: the part of this turn still goes next to the question
+    from app.services.chat_compaction import PROMPT_HEAD
+    summary = {"role": "system", "content": PROMPT_HEAD + "\nearlier: the rent and the school letter"}
+    messages = ([{"role": "system", "content": "lasting rules\n" + M + "TODAY\nCALENDAR\n" + "rule " * 200},
+                 summary] + _chat(1, words=10) + [{"role": "user", "content": "and the school meeting?"}])
+    out = prompt_cache.arrange(messages, chat_key="chat-sum")
+    assert "CALENDAR" not in out[0]["content"] and out[1] == summary
+    assert out[-2]["content"].startswith(prompt_cache.TURN_HEAD) and "CALENDAR" in out[-2]["content"]
+
+
 def test_passages_that_change_with_the_question_stay_next_to_it():
     from app.services import untrusted
     history = _chat(20)

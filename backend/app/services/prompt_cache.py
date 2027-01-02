@@ -76,10 +76,15 @@ def _same_docs_as_before(chat_key, block: str) -> bool:
 
 
 def _docs_block(text: str) -> str:
+    """The first block of data (untrusted.data_block): its marker stands on a line of its own. The rule that names the
+    markers in a sentence (untrusted.UNTRUSTED_RULE) comes before the passages and is not a block."""
     from app.services import untrusted
-    start = text.find(f"<<<{untrusted.BEGIN_DATA}>>>")
-    end = text.find(f"<<<{untrusted.END_DATA}>>>", start)
-    return text[start:end + len(untrusted.END_DATA) + 6] if start >= 0 and end > start else ""
+    begin, end_mark = f"<<<{untrusted.BEGIN_DATA}>>>\n", f"\n<<<{untrusted.END_DATA}>>>"
+    start = text.find(begin)
+    while start > 0 and text[start - 1] != "\n":
+        start = text.find(begin, start + 1)
+    end = text.find(end_mark, start) if start >= 0 else -1
+    return text[start:end + len(end_mark)] if start >= 0 and end > start else ""
 
 
 def _summarised(head: list) -> bool:
@@ -105,7 +110,10 @@ def _arrange(messages: list, chat_key=None, small: bool = False) -> list:
     if small and chat_key is not None and ask is not None and turn.strip():
         from app.services import prompt_units
         return prompt_units.arrange(out, lasting, turn, ask, chat_key, TURN_HEAD)
-    if ask is None or not turn.strip() or context_budget.estimate_messages(history) < MOVE_FROM_TOKENS:
+    # a chat with a summary is a long chat, also right after the summary left only a few turns (the order must not
+    # change back and forth: each change makes Ollama read the whole prompt again)
+    short = context_budget.estimate_messages(history) < MOVE_FROM_TOKENS and not _summarised(head)
+    if ask is None or not turn.strip() or short:
         out[0] = dict(out[0], content=lasting + turn)
         return out
     out[0] = dict(out[0], content=lasting.rstrip() + "\n")
