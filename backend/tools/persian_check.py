@@ -12,6 +12,8 @@ import sys
 import time
 import wave
 
+import numpy as np
+
 from app.services import persian_text, voice_packages, voice_service
 from tools.measure_voices import distance, words
 from tools.persian_samples import load, reading, said_plain
@@ -33,6 +35,13 @@ json.dump(out, open(sys.argv[2], "w", encoding="utf-8"))
 """
 
 
+def level(frames):
+    """(loudest point, mean level) of 16-bit sound in dB below full level; silence is -120."""
+    sound = np.frombuffer(frames, dtype="<i2").astype(np.float64) / 32768
+    db = lambda v: round(20 * float(np.log10(max(float(v), 1e-6))), 1)
+    return (db(np.abs(sound).max(initial=0)), db(np.sqrt(np.mean(sound ** 2)) if len(sound) else 0))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default="voices")
@@ -44,7 +53,6 @@ def main():
         report.append(line)
         print(line, flush=True)
 
-    voice_packages.PACKAGES["fa"]["offered"] = True            # only in this process: the button for it is not there yet
     voice_packages.download("fa")                              # the files as the app fetches them, with their checksums
     voice = voice_packages.PACKAGES["fa"]["voice"]
     model = voice_service.voice_models()[voice]
@@ -88,7 +96,7 @@ def main():
 
     from faster_whisper import WhisperModel
     ear = WhisperModel("large-v3-turbo", device="cpu", compute_type="int8")
-    tell("| answer | seconds to make | seconds of sound | wrong letters % | heard |\n|---|---|---|---|---|")
+    tell("| answer | seconds to make | seconds of sound | loudest point dB | mean level dB | wrong letters % | heard |\n|---|---|---|---|---|---|---|")
     for i, a in enumerate([*({"text": s["text"], "spoken": persian_text.spoken(s["text"])} for s in everyday[:3]), *answers], 1):
         wav = os.path.join(out, f"answer-{i:02}.wav")
         start = time.perf_counter()
@@ -96,9 +104,10 @@ def main():
         took = time.perf_counter() - start
         with wave.open(wav) as w:
             length = w.getnframes() / w.getframerate()
+            top, mean = level(w.readframes(w.getnframes()))
         heard = " ".join(s.text.strip() for s in ear.transcribe(wav, language="fa", beam_size=5)[0])
         want, got = "".join(words(a["spoken"], "fa")), "".join(words(persian_text.spoken(heard), "fa"))
-        tell(f"| {i} | {took:.2f} | {length:.1f} | {round(100 * distance(want, got) / len(want))} | {heard} |")
+        tell(f"| {i} | {took:.2f} | {length:.1f} | {top} | {mean} | {round(100 * distance(want, got) / len(want))} | {heard} |")
 
     long = " ".join(persian_text.spoken(a["text"]).replace("\n", " ") for a in answers) * 3
     wav = os.path.join(out, "long.wav")

@@ -214,3 +214,11 @@ def test_the_sound_is_written_piece_by_piece_with_the_arguments_of_piper(tmp_pat
 def test_the_app_speaks_with_the_program_of_this_voice():
     assert V.speak_command("/x/fa_IR-mana-tinyava.onnx")[-1].endswith("speak_persian.py")
     assert V.speak_command("/x/fa_IR-other-medium.onnx") == V.piper_command()
+
+
+def test_the_voice_is_as_loud_as_the_others_and_silence_stays_silence():
+    import numpy as np
+    quiet = np.array([0.0, 0.25, -0.5], dtype=np.float32)
+    assert np.allclose(S.loud(quiet), [0, 0.495, -0.99])
+    assert np.abs(S.loud(quiet / 100)).max() < 0.021 and not S.loud(np.zeros(5, dtype=np.float32)).any()
+    assert np.abs(S.loud(quiet * 9)).max() <= 0.99

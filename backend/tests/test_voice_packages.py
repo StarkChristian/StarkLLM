@@ -57,7 +57,7 @@ def test_every_package_is_pinned_and_has_a_licence_a_free_app_may_use():
         assert all(len(f.get("revision", "0" * 40)) == 40 for f in package["files"])
         assert all(len(f["sha256"]) == 64 and f["size"] > 0 for f in package["files"])
     assert "{revision}" in P.PLACES[0] and "ja" not in P.PACKAGES and len(P.PLACES) == 2
-    assert not P.PACKAGES["fa"]["offered"]
+    assert all(p["offered"] for p in P.PACKAGES.values()) and P.PACKAGES["fa"]["voice"] == "fa_IR-mana-tinyava"
 
 
 def test_the_german_and_english_packages_are_the_files_of_the_setup():
@@ -106,10 +106,9 @@ def test_the_voices_of_the_setup_are_here_and_cannot_be_removed(folder):
 
 
 def test_a_language_without_an_allowed_voice_is_not_offered(folder):
-    assert entry("fa") is None and entry("ja") is None
-    for language in ("fa", "ja"):
-        with pytest.raises(LookupError):
-            P.start_download(language)
+    assert entry("ja") is None and not entry("fa")["installed"]
+    with pytest.raises(LookupError):
+        P.start_download("ja")
 
 
 def test_the_download_checks_the_file_and_leaves_nothing_behind(tmp_path, monkeypatch):

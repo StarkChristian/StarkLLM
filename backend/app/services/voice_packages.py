@@ -86,14 +86,14 @@ PACKAGES: Dict[str, Dict] = {
                               ("tr_TR-antalia-medium.onnx.json", 5259, "e6ff7446c60e0f7e62fc972bd99f3c68a9f0a45ee48d3f508dcde764e8501f3f"),
                               ("MODEL_CARD.md", 5030, "954eb246bb8e6e53b39af88537a5e6d568ca90abacd8f92c901aace888bad4ab"),
                               ("tr_TR-antalia-medium.onnx", 63516050, "8da26b23b8855ce9fcd600a8756dc2cbeed6f9014e899d90df637c899e03cdf4"))),
-    # The Persian voice "mana" of tiny-ava with its reader of the letters (services/speak_persian.py). Not offered until
-    # the choice of the voice is made (docs/reading-aloud.md).
+    # The Persian voice "mana" of tiny-ava with its reader of the letters (services/speak_persian.py): the owner's choice
+    # of 20 December 2026 among the samples (docs/reading-aloud.md).
     "fa": _from_its_maker("fa_IR-mana-tinyava", "CC BY 4.0", "Powered by tiny-ava (Mehdi Allahyari / OncillaAI)", "mehdi-hf/tiny-ava",
                           "3640815e1b1b428421b48f4a4b760e678f27dd39", (
                               ("onnx/tiny-ava-v2.json", 1146, "a7dbdd2752ca4052431d2bd4bfb710f0decc8095b435c78893f8a0f64e70ea8c"),
                               ("README.md", 7351, "623da48a174ae4733e9361e0090e50c74e5f0245092e9353c55bae6a63c466b5"),
                               ("onnx/tiny-ava-v2.onnx", 36034045, "ee49d4f51882cd7acbcd28ce7ace570e47897018d03db410b6b883bcc818bed2")),
-                          offered=False, more=(
+                          more=(
                               {"name": "fa_IR-mana-tinyava.reader.safetensors", "path": "model.safetensors", "size": 33062296,
                                "sha256": "ae2161d5062610ad9d12071cb6fc98c54c92703c31944fce04e0a3cea0a8158f",
                                "repo": "mehdi-hf/persian-g2p-tiny", "revision": "3f6994c82e52628fe948102a7009d281fc9aa99d"},

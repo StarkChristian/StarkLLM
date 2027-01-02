@@ -48,7 +48,7 @@ https://huggingface.co/ozgurguler/piper-tr-antalia-medium.
 | Italian | it_IT-paola-medium | CC0 | Hi-Fi TTS 92, CC BY 4.0 |
 | Arabic | ar_JO-clartts-medium: classical Arabic, every ending spoken | CC BY 4.0 (ClArTTS) | rdh, CC0 |
 | Chinese | zh_CN-chaowen-medium | CC0 | Hi-Fi TTS 92, CC BY 4.0 |
-| Persian | fa_IR-mana-tinyava (tiny-ava v2, voice "mana", 69 MB with its reader): built, **not offered** until the owner has chosen | CC0 (Mana-TTS); the voice is CC BY 4.0, the reader MIT | nothing, from scratch |
+| Persian | fa_IR-mana-tinyava (tiny-ava v2, voice "mana", 69 MB with its reader): chosen by the owner on 20 December 2026 | CC0 (Mana-TTS); the voice is CC BY 4.0, the reader MIT | nothing, from scratch |
 | Japanese | none of our own: the voice needs OpenJTalk, a native library the setup does not have | - | - |
 | Turkish | tr_TR-antalia-medium, **not yet heard by a native speaker** (the one in Piper's collection, dfki, is not for commercial use) | CC BY 4.0, the speaker agreed in writing | LJ Speech, public domain |
 
@@ -121,7 +121,10 @@ Persian: Whisper splits words that are written together and gets 26 of 100 words
 say more here. Reading takes about a tenth of the length of the sound. Japanese is left to the computer's voice: what its
 voice needs to find out how a word is read takes 338 MB (OpenJTalk with two dictionaries).
 
-## Persian, waiting for a choice
+## The choice of the Persian voice
+
+The owner heard the samples and chose tiny-ava "mana" (sample fa-8). It also makes the fewest mistakes. Its sound is raised
+to the level of the other voices (`loud` in `speak_persian.py`).
 
 Run 50561757241 (20 December 2026, `backend/tools/persian_samples.py`): three everyday sentences with a date, an amount and
 a name, read by every voice whose licences are clear. The sound files are the artifact `persian-samples`.
