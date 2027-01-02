@@ -41,7 +41,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,7 +51,6 @@ import okhttp3.RequestBody
 import java.util.Locale
 import java.util.UUID
 
-private const val RETRY_MS = 30_000L
 /** the longest wait for the hello over all ways together: home addresses (4 s each, twice), direct, then the relay */
 /** "Not reachable" after this at the latest, also away from home (item 18: it took about 70 s on a tablet) */
 internal const val HELLO_WITHIN_MS = 15_000L
@@ -66,6 +64,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var retry: Job? = null
     private var pairJob: Job? = null
     private val _state = MutableStateFlow(UiState())
+    /** the app is in the foreground (MainActivity onStart/onStop): the check for waiting questions runs only then */
+    internal val foreground = MutableStateFlow(true)
     val state: StateFlow<UiState> = _state
     private var api: StarkApi? = null
     private var answer: Job? = null
@@ -572,26 +572,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun dismissAnswered(id: String) = _state.update { s -> s.copy(answered = s.answered.filter { it.id != id }) }
 
-    /**
-     * While questions wait and the app is open: asks the PC every half minute whether it can be reached again (only the
-     * small hello, to the paired PC); then everything is read again and the questions are sent.
-     */
+    /** While questions wait and the app is in the foreground: the PC is asked again every half minute (WaitForPc.kt) */
     private fun waitForPc() {
         if (retry?.isActive == true) return
         retry = launchForPc {
-            while (isActive && _state.value.queue.any { !it.failed }) {
-                delay(RETRY_MS)
-                if (_state.value.hello?.signedIn == true) {
-                    sendWaiting()
-                    flushing?.join()
-                    // the PC was still starting when its workspaces were asked for
-                    val s = _state.value
-                    if (!s.workspacesRead && s.hello != null && s.queue.none { !it.failed }) refreshAll()
-                    continue
-                }
-                val a = api ?: break
-                // nobody is signed in on the PC yet: asked again quietly, without its notice every half minute
-                val hello = runCatching { a.hello() }.getOrNull()?.takeIf { it.signedIn } ?: continue
+            retryWhileWaiting(foreground, waiting = { api != null && _state.value.queue.any { !it.failed } }, signedIn = { _state.value.hello?.signedIn == true }, send = {
+                sendWaiting()
+                flushing?.join()
+                // the PC was still starting when its workspaces were asked for
+                val s = _state.value
+                if (!s.workspacesRead && s.hello != null && s.queue.none { !it.failed }) refreshAll()
+            }, hello = { within -> api?.let { a -> runCatching { a.hello(within) }.getOrNull() } }) { hello ->
                 _state.update { it.copy(hello = hello, notice = it.noticeAfter(null), silent = false, engineDown = false, tooManyTries = false) }
                 refreshAll()
             }
@@ -673,7 +664,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (sent.isEmpty()) return true
         val a = api ?: return false
         try {
-            a.hello()
+            a.hello(HELLO_WITHIN_MS)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

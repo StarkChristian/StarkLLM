@@ -105,11 +105,13 @@ class MainActivity : FragmentActivity() {
     override fun onStop() {
         super.onStop()
         stoppedAt = SystemClock.elapsedRealtime()
+        vm.foreground.value = false
     }
 
     // App lock: after half a minute in the background the app asks for the fingerprint again
     override fun onStart() {
         super.onStart()
+        vm.foreground.value = true
         if (vm.state.value.appLock && stoppedAt > 0 && SystemClock.elapsedRealtime() - stoppedAt > 30_000) locked = true
         // back from the background: whether the PC can still be reached is asked again, not taken from before (#645)
         if (stoppedAt > 0) vm.checkConnection(awayMs = SystemClock.elapsedRealtime() - stoppedAt)
