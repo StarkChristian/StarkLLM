@@ -5,7 +5,7 @@ import uuid
 import pytest
 
 from app.services import pdf_form, pdf_form_fill, pdf_form_write
-from pdf_form_samples import form, radio_form
+from pdf_form_samples import form, parent_form, radio_form
 
 
 def _file(tmp_path, data: bytes, name="form.pdf") -> str:
@@ -601,3 +601,32 @@ def test_a_date_with_dots_in_a_box_of_single_cells_keeps_all_of_its_year(tmp_pat
     assert pdf_form_write.for_box({**fields["Datum1"], "max_len": 8}, "01.02.2027") == "01.02.2027"
     assert pdf_form_write.for_box(fields["einzug"], "1.2.2027") == "01022027", "8 characters, but not 8 digits"
     assert pdf_form_write.for_box(fields["einzug"], "01022027") == "01022027"
+
+
+def test_the_cells_of_a_date_box_set_on_the_field_above_it_still_get_all_of_the_year(tmp_path):
+    """Anmeldung München as it is: "einzug" keeps /Ff (comb) and /MaxLen 8 on the field, and its box (the widget) has
+    only its place. PDFium does not show that MaxLen on the box, but its own typing keeps to it: "01.02.2027" became
+    "01.02.20" on paper (the #1225 print check). The box now shows what it took, and nothing is cut silently."""
+    path = _file(tmp_path, parent_form([
+        ("/T (einzug) /TU (Einzugsdatum: Reihenfolge: Tag - Monat - Jahr) /Ff 29360130 /MaxLen 8",
+         (118, 673, 249, 687)),
+        ("/T (kurz) /TU (Datum: Tag - Monat - Jahr) /Ff 16777216 /MaxLen 6", (118, 640, 220, 654)),
+        ("/T (ort) /TU (Ort) /MaxLen 10", (118, 600, 260, 614)),
+        ("/T (frei) /TU (Bemerkung)", (118, 560, 400, 574)),
+    ]))
+    fields = {f["name"]: f for f in pdf_form.read(path)["fields"]}
+    assert (fields["einzug"]["comb"], fields["kurz"]["comb"], fields["ort"]["comb"]) == (True, True, False)
+    ids = {name: f["id"] for name, f in fields.items()}
+    data, skipped = pdf_form_write.fill(path, {ids["einzug"]: "01.02.2027", ids["kurz"]: "1.2.2027",
+                                               ids["frei"]: "ab 8 Uhr "})
+    assert skipped == []
+    values = _values(_file(tmp_path, data, "copy.pdf"))
+    assert values["einzug"] == "01022027", "Tag 01, Monat 02, Jahr 2027: not 01.02.20"
+    assert values["kurz"] == "010227", "6 cells: the two-digit year"
+    assert values["frei"].rstrip() == "ab 8 Uhr", "a box without a limit keeps what was typed"
+    # longer than the field allows: left out with the reason, the box keeps what it held, never "Munchen-Sc"
+    data, skipped = pdf_form_write.fill(path, {ids["ort"]: "München-Schwabing", ids["einzug"]: "01.02.2027 ab 8"})
+    assert sorted(s["reason"] for s in skipped) == ["too_long", "too_long"]
+    values = _values(_file(tmp_path, data, "copy2.pdf"))
+    assert not values.get("ort") and not values.get("einzug")
+    assert pdf_form_write.for_box_choices(fields["einzug"], "01.02.2027")[0] == "01022027"
