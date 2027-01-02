@@ -49,11 +49,12 @@ class AwayWhyTest {
     }
 
     @Test
-    fun theHelloEndsWithinFifteenSeconds() {
-        // it took about 70 s on a tablet: every way waited for its own time limit, some of them twice
-        assertTrue("$HELLO_WITHIN_MS ms", HELLO_WITHIN_MS <= 15_000)
-        // the relay gets its 10 s for the PC (relay/server.js, pcWaitMs) inside it, after a home address that does not answer
+    fun theHelloEndsWithinTwentySeconds() {
+        // it took about 70 s on a tablet: every way waited for its own time limit, some of them twice. 20 s as on iPhone
+        assertTrue("$HELLO_WITHIN_MS ms", HELLO_WITHIN_MS <= 20_000)
+        // the relay gets its 10 s for the PC (relay/server.js, pcWaitMs) inside it, after home addresses that do not answer
         assertTrue(RELAY_CONNECT_S * 1000 < HELLO_WITHIN_MS)
+        assertTrue(HOME_ALL_MS + 10_000 <= HELLO_WITHIN_MS)
     }
 
     @Test

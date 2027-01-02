@@ -66,10 +66,10 @@ class SilentHomeTest {
         }
     }
 
-    /** After all home addresses the relay still has a third of the hello's time */
+    /** After all home addresses the relay still has the 10 s it waits for the PC (relay/server.js, pcWaitMs) */
     @Test
     fun theRelayKeepsItsTurn() {
         for (count in 1..16) assertTrue("$count", count * homeConnectMs(count) <= HOME_ALL_MS)
-        assertTrue(HELLO_WITHIN_MS - HOME_ALL_MS >= 5_000)
+        assertTrue(HELLO_WITHIN_MS - HOME_ALL_MS >= 10_000)
     }
 }
