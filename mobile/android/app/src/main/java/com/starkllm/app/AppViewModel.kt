@@ -582,10 +582,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 // the PC was still starting when its workspaces were asked for
                 val s = _state.value
                 if (!s.workspacesRead && s.hello != null && s.queue.none { !it.failed }) refreshAll()
-            }, hello = { within -> api?.let { a -> runCatching { a.hello(within) }.getOrNull() } }) { hello ->
+            }, hello = { within -> api?.let { a -> runCatching { a.hello(within) }.getOrNull() } }, back = { hello ->
                 _state.update { it.copy(hello = hello, notice = it.noticeAfter(null), silent = false, engineDown = false, tooManyTries = false) }
                 refreshAll()
-            }
+            })
         }
     }
 
