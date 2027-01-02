@@ -28,7 +28,7 @@ class AppPrefs(context: Context, box: Box = KeystoreBox("starkllm_kept")) {
 
     /**
      * The chosen theme (ui/Themes.kt). Only a pick in the settings writes it, so nothing saved means nobody chose: that
-     * gives DEFAULT_THEME, "Automatic" with the warm colours (14 Dec 2026; 2.8.1: Doodle Night). A saved theme stays.
+     * gives DEFAULT_THEME, Doodle Night as on the PC and iPhone (1 Jan 2027). A saved theme stays, "Automatic" included.
      */
     var theme: String
         get() = (prefs.getString("theme", null) ?: DEFAULT_THEME).let { if (it == "glass") "midnight" else it }
