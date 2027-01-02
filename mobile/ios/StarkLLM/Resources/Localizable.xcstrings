@@ -11174,85 +11174,85 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏تعذّر الوصول إلى الكمبيوتر. هل هو قيد التشغيل وهل StarkLLM يعمل؟ هل رابط الهاتف مشغّل على الكمبيوتر (الإعدادات > الهاتف)؟ في المنزل: هل الجهاز والكمبيوتر على شبكة Wi-Fi نفسها؟ خارج المنزل: هل يُسمح لهذا الجهاز بالاتصال من خارج المنزل على الكمبيوتر (الإعدادات > الهاتف)؟"
+            "value": "‏تعذّر الوصول إلى الكمبيوتر. هل هو قيد التشغيل وهل StarkLLM يعمل؟ هل الاتصال بأجهزتك مشغّل على الكمبيوتر (الإعدادات > الهاتف)؟ في المنزل: هل الجهاز والكمبيوتر على شبكة Wi-Fi نفسها؟ خارج المنزل: هل يُسمح لهذا الجهاز بالاتصال من خارج المنزل على الكمبيوتر (الإعدادات > الهاتف)؟"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Computer ist nicht erreichbar. Ist er an und läuft StarkLLM? Ist am Computer die Telefonverbindung eingeschaltet (Einstellungen > Telefon)? Zu Hause: Sind Gerät und Computer im selben WLAN? Unterwegs: Ist dieses Gerät auf dem Computer für unterwegs erlaubt (Einstellungen > Telefon)?"
+            "value": "Der Computer ist nicht erreichbar. Ist er an und läuft StarkLLM? Ist am Computer die Verbindung zu Ihren Geräten eingeschaltet (Einstellungen > Telefon)? Zu Hause: Sind Gerät und Computer im selben WLAN? Unterwegs: Ist dieses Gerät auf dem Computer für unterwegs erlaubt (Einstellungen > Telefon)?"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The computer cannot be reached. Is it on and is StarkLLM running? Is the phone link on the computer turned on (Settings > Phone)? At home: are the device and the computer on the same Wi-Fi? Away from home: is this device allowed away from home on the computer (Settings > Phone)?"
+            "value": "The computer cannot be reached. Is it on and is StarkLLM running? On the computer, is the connection to your devices turned on (Settings > Phone)? At home: are the device and the computer on the same Wi-Fi? Away from home: is this device allowed away from home on the computer (Settings > Phone)?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se puede llegar al ordenador. ¿Está encendido y StarkLLM en marcha? ¿Está activada en el ordenador la conexión con el teléfono (Ajustes > Teléfono)? En casa: ¿están el dispositivo y el ordenador en la misma red wifi? Fuera de casa: ¿está este dispositivo permitido fuera de casa en el ordenador (Ajustes > Teléfono)?"
+            "value": "No se puede llegar al ordenador. ¿Está encendido y StarkLLM en marcha? ¿Está activada en el ordenador la conexión con sus dispositivos (Ajustes > Teléfono)? En casa: ¿están el dispositivo y el ordenador en la misma red wifi? Fuera de casa: ¿está este dispositivo permitido fuera de casa en el ordenador (Ajustes > Teléfono)?"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏دسترسی به رایانه ممکن نیست. آیا روشن است و StarkLLM در حال اجراست؟ آیا اتصال گوشی روی رایانه روشن است (تنظیمات > گوشی)؟ در خانه: آیا دستگاه و رایانه به یک Wi-Fi وصل هستند؟ بیرون از خانه: آیا این دستگاه روی رایانه برای استفاده بیرون از خانه مجاز شده است (تنظیمات > گوشی)؟"
+            "value": "‏دسترسی به رایانه ممکن نیست. آیا روشن است و StarkLLM در حال اجراست؟ آیا اتصال به دستگاه‌های شما روی رایانه روشن است (تنظیمات > گوشی)؟ در خانه: آیا دستگاه و رایانه به یک Wi-Fi وصل هستند؟ بیرون از خانه: آیا این دستگاه روی رایانه برای استفاده بیرون از خانه مجاز شده است (تنظیمات > گوشی)؟"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'ordinateur est injoignable. Est-il allumé et StarkLLM est-il lancé ? La liaison avec le téléphone est-elle activée sur l'ordinateur (Paramètres > Téléphone) ? À la maison : l'appareil et l'ordinateur sont-ils sur le même Wi-Fi ? Hors de chez vous : cet appareil est-il autorisé hors de chez vous sur l'ordinateur (Paramètres > Téléphone) ?"
+            "value": "L'ordinateur est injoignable. Est-il allumé et StarkLLM est-il lancé ? La liaison avec vos appareils est-elle activée sur l'ordinateur (Paramètres > Téléphone) ? À la maison : l'appareil et l'ordinateur sont-ils sur le même Wi-Fi ? Hors de chez vous : cet appareil est-il autorisé hors de chez vous sur l'ordinateur (Paramètres > Téléphone) ?"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कंप्यूटर से संपर्क नहीं हो पा रहा। क्या वह चालू है और StarkLLM चल रहा है? क्या कंप्यूटर पर फ़ोन लिंक चालू है (सेटिंग्स > फ़ोन)? घर पर: क्या डिवाइस और कंप्यूटर एक ही Wi-Fi पर हैं? घर से बाहर: क्या कंप्यूटर पर इस डिवाइस को घर से बाहर की अनुमति है (सेटिंग्स > फ़ोन)?"
+            "value": "कंप्यूटर से संपर्क नहीं हो पा रहा। क्या वह चालू है और StarkLLM चल रहा है? क्या कंप्यूटर पर आपके डिवाइस से कनेक्शन चालू है (सेटिंग्स > फ़ोन)? घर पर: क्या डिवाइस और कंप्यूटर एक ही Wi-Fi पर हैं? घर से बाहर: क्या कंप्यूटर पर इस डिवाइस को घर से बाहर की अनुमति है (सेटिंग्स > फ़ोन)?"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Komputer tidak dapat dijangkau. Apakah komputer menyala dan StarkLLM berjalan? Apakah koneksi ponsel di komputer aktif (Pengaturan > Ponsel)? Di rumah: apakah perangkat dan komputer berada di Wi-Fi yang sama? Di luar rumah: apakah perangkat ini diizinkan di luar rumah di komputer (Pengaturan > Ponsel)?"
+            "value": "Komputer tidak dapat dijangkau. Apakah komputer menyala dan StarkLLM berjalan? Apakah koneksi ke perangkat Anda di komputer aktif (Pengaturan > Ponsel)? Di rumah: apakah perangkat dan komputer berada di Wi-Fi yang sama? Di luar rumah: apakah perangkat ini diizinkan di luar rumah di komputer (Pengaturan > Ponsel)?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il computer non è raggiungibile. È acceso e StarkLLM è in esecuzione? Il collegamento con il telefono è attivato sul computer (Impostazioni > Telefono)? A casa: dispositivo e computer sono nella stessa rete Wi-Fi? Fuori casa: questo dispositivo è consentito fuori casa sul computer (Impostazioni > Telefono)?"
+            "value": "Il computer non è raggiungibile. È acceso e StarkLLM è in esecuzione? Il collegamento con i Suoi dispositivi è attivato sul computer (Impostazioni > Telefono)? A casa: dispositivo e computer sono nella stessa rete Wi-Fi? Fuori casa: questo dispositivo è consentito fuori casa sul computer (Impostazioni > Telefono)?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "パソコンに接続できません。パソコンの電源は入っていて、StarkLLM は起動していますか? パソコンでスマートフォン連携はオンになっていますか (設定 > スマートフォン)? 自宅の場合: デバイスとパソコンは同じ Wi-Fi に接続していますか? 外出先の場合: パソコンでこのデバイスの外出先での接続を許可していますか (設定 > スマートフォン)?"
+            "value": "パソコンに接続できません。パソコンの電源は入っていて、StarkLLM は起動していますか? パソコンでデバイスとの接続はオンになっていますか (設定 > スマートフォン)? 自宅の場合: デバイスとパソコンは同じ Wi-Fi に接続していますか? 外出先の場合: パソコンでこのデバイスの外出先での接続を許可していますか (設定 > スマートフォン)?"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não é possível acessar o computador. Ele está ligado e o StarkLLM está em execução? A conexão com o celular está ativada no computador (Configurações > Celular)? Em casa: o dispositivo e o computador estão na mesma rede Wi-Fi? Fora de casa: este dispositivo tem permissão para uso fora de casa no computador (Configurações > Celular)?"
+            "value": "Não é possível acessar o computador. Ele está ligado e o StarkLLM está em execução? A conexão com os seus dispositivos está ativada no computador (Configurações > Celular)? Em casa: o dispositivo e o computador estão na mesma rede Wi-Fi? Fora de casa: este dispositivo tem permissão para uso fora de casa no computador (Configurações > Celular)?"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Компьютер недоступен. Он включен и StarkLLM запущен? Включена ли на компьютере связь с телефоном (Настройки > Телефон)? Дома: устройство и компьютер в одной сети Wi-Fi? Вне дома: разрешено ли этому устройству работать вне дома на компьютере (Настройки > Телефон)?"
+            "value": "Компьютер недоступен. Он включен и StarkLLM запущен? Включена ли на компьютере связь с вашими устройствами (Настройки > Телефон)? Дома: устройство и компьютер в одной сети Wi-Fi? Вне дома: разрешено ли этому устройству работать вне дома на компьютере (Настройки > Телефон)?"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bilgisayara ulaşılamıyor. Açık mı ve StarkLLM çalışıyor mu? Bilgisayarda telefon bağlantısı açık mı (Ayarlar > Telefon)? Evde: cihaz ve bilgisayar aynı Wi-Fi'da mı? Evden uzakta: bu cihaza bilgisayarda evden uzakta izin verildi mi (Ayarlar > Telefon)?"
+            "value": "Bilgisayara ulaşılamıyor. Açık mı ve StarkLLM çalışıyor mu? Bilgisayarda cihazlarınızla bağlantı açık mı (Ayarlar > Telefon)? Evde: cihaz ve bilgisayar aynı Wi-Fi'da mı? Evden uzakta: bu cihaza bilgisayarda evden uzakta izin verildi mi (Ayarlar > Telefon)?"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法连接电脑。电脑是否已开机、StarkLLM 是否正在运行？电脑上是否已开启手机连接（设置 > 手机）？在家时：设备和电脑是否连接同一个 Wi-Fi？外出时：电脑上是否允许这台设备在外出时使用（设置 > 手机）？"
+            "value": "无法连接电脑。电脑是否已开机、StarkLLM 是否正在运行？电脑上是否已开启与您设备的连接（设置 > 手机）？在家时：设备和电脑是否连接同一个 Wi-Fi？外出时：电脑上是否允许这台设备在外出时使用（设置 > 手机）？"
           }
         }
       }
@@ -11264,85 +11264,85 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏تعذّر الوصول إلى الكمبيوتر. هل هو قيد التشغيل، وهل StarkLLM يعمل، وهل الجهاز والكمبيوتر على شبكة Wi-Fi نفسها؟ هل رابط الهاتف مشغّل على الكمبيوتر (الإعدادات > الهاتف)؟"
+            "value": "‏تعذّر الوصول إلى الكمبيوتر. هل هو قيد التشغيل، وهل StarkLLM يعمل، وهل الجهاز والكمبيوتر على شبكة Wi-Fi نفسها؟ هل الاتصال بأجهزتك مشغّل على الكمبيوتر (الإعدادات > الهاتف)؟"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Computer ist nicht erreichbar. Ist er an, läuft StarkLLM, und sind Gerät und Computer im selben WLAN? Ist am Computer die Telefonverbindung eingeschaltet (Einstellungen > Telefon)?"
+            "value": "Der Computer ist nicht erreichbar. Ist er an, läuft StarkLLM, und sind Gerät und Computer im selben WLAN? Ist am Computer die Verbindung zu Ihren Geräten eingeschaltet (Einstellungen > Telefon)?"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The computer cannot be reached. Is it on, is StarkLLM running, and are the device and the computer on the same Wi-Fi? Is the phone link on the computer turned on (Settings > Phone)?"
+            "value": "The computer cannot be reached. Is it on, is StarkLLM running, and are the device and the computer on the same Wi-Fi? On the computer, is the connection to your devices turned on (Settings > Phone)?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se puede acceder al ordenador. ¿Está encendido, funciona StarkLLM y están el dispositivo y el ordenador en la misma wifi? ¿Está activada en el ordenador la conexión con el teléfono (Ajustes > Teléfono)?"
+            "value": "No se puede acceder al ordenador. ¿Está encendido, funciona StarkLLM y están el dispositivo y el ordenador en la misma wifi? ¿Está activada en el ordenador la conexión con sus dispositivos (Ajustes > Teléfono)?"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏دسترسی به رایانه ممکن نیست. آیا روشن است، StarkLLM در حال اجراست و دستگاه و رایانه به یک Wi-Fi وصل هستند؟ آیا اتصال گوشی روی رایانه روشن است (تنظیمات > گوشی)؟"
+            "value": "‏دسترسی به رایانه ممکن نیست. آیا روشن است، StarkLLM در حال اجراست و دستگاه و رایانه به یک Wi-Fi وصل هستند؟ آیا اتصال به دستگاه‌های شما روی رایانه روشن است (تنظیمات > گوشی)؟"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'ordinateur est injoignable. Est-il allumé, StarkLLM fonctionne-t-il, et l'appareil et l'ordinateur sont-ils sur le même Wi-Fi ? La liaison avec le téléphone est-elle activée sur l'ordinateur (Paramètres > Téléphone) ?"
+            "value": "L'ordinateur est injoignable. Est-il allumé, StarkLLM fonctionne-t-il, et l'appareil et l'ordinateur sont-ils sur le même Wi-Fi ? La liaison avec vos appareils est-elle activée sur l'ordinateur (Paramètres > Téléphone) ?"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कंप्यूटर से संपर्क नहीं हो पा रहा। क्या वह चालू है, क्या StarkLLM चल रहा है, और क्या डिवाइस और कंप्यूटर एक ही Wi-Fi पर हैं? क्या कंप्यूटर पर फ़ोन लिंक चालू है (सेटिंग्स > फ़ोन)?"
+            "value": "कंप्यूटर से संपर्क नहीं हो पा रहा। क्या वह चालू है, क्या StarkLLM चल रहा है, और क्या डिवाइस और कंप्यूटर एक ही Wi-Fi पर हैं? क्या कंप्यूटर पर आपके डिवाइस से कनेक्शन चालू है (सेटिंग्स > फ़ोन)?"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Komputer tidak dapat dijangkau. Apakah komputer menyala, StarkLLM berjalan, dan perangkat serta komputer berada di Wi-Fi yang sama? Apakah koneksi ponsel di komputer aktif (Pengaturan > Ponsel)?"
+            "value": "Komputer tidak dapat dijangkau. Apakah komputer menyala, StarkLLM berjalan, dan perangkat serta komputer berada di Wi-Fi yang sama? Apakah koneksi ke perangkat Anda di komputer aktif (Pengaturan > Ponsel)?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il computer non è raggiungibile. È acceso, StarkLLM è in funzione, e dispositivo e computer sono sulla stessa Wi-Fi? Il collegamento con il telefono è attivato sul computer (Impostazioni > Telefono)?"
+            "value": "Il computer non è raggiungibile. È acceso, StarkLLM è in funzione, e dispositivo e computer sono sulla stessa Wi-Fi? Il collegamento con i Suoi dispositivi è attivato sul computer (Impostazioni > Telefono)?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "パソコンに接続できません。パソコンの電源は入っていますか? StarkLLM は起動していますか? デバイスとパソコンは同じ Wi-Fi に接続していますか? パソコンでスマートフォン連携はオンになっていますか (設定 > スマートフォン)?"
+            "value": "パソコンに接続できません。パソコンの電源は入っていますか? StarkLLM は起動していますか? デバイスとパソコンは同じ Wi-Fi に接続していますか? パソコンでデバイスとの接続はオンになっていますか (設定 > スマートフォン)?"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não é possível acessar o computador. Ele está ligado, o StarkLLM está em execução e o dispositivo e o computador estão na mesma rede Wi-Fi? A conexão com o celular está ativada no computador (Configurações > Celular)?"
+            "value": "Não é possível acessar o computador. Ele está ligado, o StarkLLM está em execução e o dispositivo e o computador estão na mesma rede Wi-Fi? A conexão com os seus dispositivos está ativada no computador (Configurações > Celular)?"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Компьютер недоступен. Он включен, StarkLLM запущен, а устройство и компьютер в одной сети Wi-Fi? Включена ли на компьютере связь с телефоном (Настройки > Телефон)?"
+            "value": "Компьютер недоступен. Он включен, StarkLLM запущен, а устройство и компьютер в одной сети Wi-Fi? Включена ли на компьютере связь с вашими устройствами (Настройки > Телефон)?"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bilgisayara ulaşılamıyor. Açık mı, StarkLLM çalışıyor mu, cihaz ve bilgisayar aynı Wi-Fi ağında mı? Bilgisayarda telefon bağlantısı açık mı (Ayarlar > Telefon)?"
+            "value": "Bilgisayara ulaşılamıyor. Açık mı, StarkLLM çalışıyor mu, cihaz ve bilgisayar aynı Wi-Fi ağında mı? Bilgisayarda cihazlarınızla bağlantı açık mı (Ayarlar > Telefon)?"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法连接电脑。电脑是否已开机、StarkLLM 是否正在运行，设备和电脑是否连接同一个 Wi-Fi？电脑上是否已开启手机连接（设置 > 手机）？"
+            "value": "无法连接电脑。电脑是否已开机、StarkLLM 是否正在运行，设备和电脑是否连接同一个 Wi-Fi？电脑上是否已开启与您设备的连接（设置 > 手机）？"
           }
         }
       }
