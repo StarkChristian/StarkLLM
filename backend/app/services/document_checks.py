@@ -8,7 +8,8 @@ import re
 from typing import Dict, Iterable, List, Optional
 
 from app.core import lazy_re
-from app.core.text_cache import TextCache
+from app.core.text_cache import TextCache
+from app.services import parcel_signs
 from app.services import message_split, untrusted
 from app.services.scam_kinds import RX as KIND_WORDS, kind_signs
 from app.services.scam_contacts import contacts, payment_details
@@ -486,23 +487,6 @@ def _said(rx, text: str) -> bool:
     return False
 
 
-def _parcel_fee(text: str) -> bool:
-    """A parcel held back, and a fee near it ("your package is on hold: pay the 1.99 EUR customs fee")."""
-    for m in PARCEL_HELD.finditer(text):
-        if PARCEL_FEE.search(text[max(0, m.start() - 300):m.end() + 300]):
-            return True
-    return False
-
-
-def _parcel_redirect(text: str) -> bool:
-    """A parcel held back, the address or a new delivery to enter near it, a link, and an odd link or a deadline of
-    hours: the parcel text message that asks for no fee but for card details on the page behind the link. A genuine
-    notice links to the carrier's own site and gives days ("we keep it for 7 days"), never hours."""
-    if not LINK.search(text) or not (ODD_LINK.search(text) or URGENCY.search(text)):
-        return False
-    return any(_said(PARCEL_ACT, text[max(0, m.start() - 300):m.end() + 300]) for m in PARCEL_HELD.finditer(text))
-
-
 def _secrecy_asked(text: str) -> bool:
     """The text asks to keep something secret, and not only the reader's own passwords and PINs ("You are responsible
     for keeping your passwords and PINs secret", #587)."""
@@ -540,7 +524,7 @@ def scam_signs(text: str) -> List[Dict]:
         add("advance_fee", STRONG)
     if ARREST.search(t) and PAY_WORDS.search(t):
         add("arrest_threat", MEDIUM)  # nobody is arrested for an unpaid bill
-    if URGENCY.search(t):
+    if parcel_signs.urgent(t):
         add("urgency", WEAK)
     if _secrecy_asked(t) and PAY_WORDS.search(t):
         add("secrecy", WEAK)
@@ -552,10 +536,8 @@ def scam_signs(text: str) -> List[Dict]:
         add("signin_alarm", WEAK)  # genuine security notices tell of a new sign-in too
     if _said(PRIZE_WIN, t):
         add("prize_win", STRONG if PRIZE_CLAIM.search(t) else MEDIUM)  # a prize to collect by calling or clicking
-    if _parcel_fee(t):
-        add("parcel_fee", MEDIUM)
-    elif _parcel_redirect(t):  # an odd link alone is enough; with the carrier's look-alike, time pressure adds to it
-        add("parcel_redirect", STRONG if any(ODD_LINK.search(l.group(0)) for l in LINK.finditer(t)) else MEDIUM)
+    if parcel := parcel_signs.sign(t):  # a parcel held back until a fee is paid, or details entered behind a link
+        add(*parcel)
     for sign, weight in kind_signs(t, _said, bool(PAY_WORDS.search(t))):  # the scam kinds of scam_kinds.py
         add(sign, weight)
     return signs
