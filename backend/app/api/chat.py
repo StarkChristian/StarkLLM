@@ -1828,6 +1828,9 @@ async def _call_streamed(ct):
                         run.emit(note)
         except Exception as e:
             put_rest()
+            note = "" if run.stopped else answer_repair.after_break(ct, "".join(said))
+            if note:
+                run.emit(note)
             if not run.stopped:  # a stop closes the model's connection: that is no error
                 text = empty_answer.note(ct._answer_code, ct._steps, getattr(e, "thought", False)) if empty_answer.is_empty(e) else None
                 if text and ct._steps:  # what was done is part of the chat

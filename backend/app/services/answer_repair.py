@@ -216,3 +216,16 @@ def streamed(ct, ask: Callable[[list], Iterable[str]], said: str) -> str:
     except Exception as e:
         logger.warning(f"answer repair: second try failed, the first answer stays: {e}")
         return notes(said)
+
+
+def after_break(ct, said: str) -> str:
+    """The notes after the answer (ct._after_notes) for the part of a streamed answer that was shown before the model's
+    stream broke off (api/chat.py _call_streamed), or "" when nothing was shown. Without them, a partial answer that
+    uses a letter with scam signs, or gives a date or a payment, was saved without the line the whole answer gets."""
+    if not (said or "").strip():
+        return ""
+    try:
+        return ct._after_notes(said)
+    except Exception as e:  # a note may never cost what was shown
+        logger.warning(f"notes after a broken answer not added: {e}")
+        return ""
