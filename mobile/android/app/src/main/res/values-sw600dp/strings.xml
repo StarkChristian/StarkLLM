@@ -5,7 +5,7 @@
     <string name="pair_subtitle">Ask about the documents on your computer from your device.</string>
     <string name="pair_step3">Scan the code with this device. Device and computer must be on the same Wi-Fi.</string>
     <string name="privacy_note">Your documents and the AI model stay on your computer. The device connects over your home network, or away from home, directly or through the StarkLLM relay, if you allow it on the computer; it is encrypted from the device to the computer either way. This device also keeps your workspaces, deadlines and waiting questions, encrypted.</string>
-    <string name="error_unreachable">The computer cannot be reached. Is it on, is StarkLLM running, and are the device and the computer on the same Wi-Fi? Is the phone link on the computer turned on (Settings &gt; Phone)?</string>
+    <string name="error_unreachable">The computer cannot be reached. Is it on, is StarkLLM running, and are the device and the computer on the same Wi-Fi? Is the device link on the computer turned on (Settings &gt; Phone)?</string>
     <string name="error_too_many">Ten devices are paired with this computer already. Remove one on the computer first (Settings &gt; Phone).</string>
     <string name="error_unpaired">This device is no longer paired with the computer. Pair it again.</string>
     <string name="error_pc_offline">StarkLLM on the computer is fully offline, so it does not accept the device right now.</string>
@@ -32,7 +32,7 @@
     <string name="camera_unavailable">The camera cannot be used right now (this device has none, or another app is using it). Close other camera apps and try again.</string>
     <string name="error_away_off">This device may only reach the computer in your home network. To use it away from home, allow it on the computer under Settings &gt; Phone.</string>
     <string name="error_pair_at_home">Pair the device in your home network, in the same Wi-Fi as the computer.</string>
-    <string name="error_unreachable_away">The computer cannot be reached. Is it on and is StarkLLM running? Is the phone link on the computer turned on (Settings &gt; Phone)? At home: are the device and the computer on the same Wi-Fi? Away from home: is this device allowed away from home on the computer (Settings &gt; Phone)?</string>
+    <string name="error_unreachable_away">The computer cannot be reached. Is it on and is StarkLLM running? Is the device link on the computer turned on (Settings &gt; Phone)? At home: are the device and the computer on the same Wi-Fi? Away from home: is this device allowed away from home on the computer (Settings &gt; Phone)?</string>
     <string name="calendar_unavailable">No calendar app on this device can take the date.</string>
     <string name="queue_saved">The computer cannot be reached. Your question stays on this device and is sent as soon as the computer can be reached.</string>
     <string name="queue_hint">Questions are kept encrypted on this device only, and sent only to your computer.</string>

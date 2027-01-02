@@ -4,7 +4,7 @@
     <string name="pair_subtitle">Tanyakan tentang dokumen di komputer Anda dari perangkat Anda.</string>
     <string name="pair_step3">Pindai kodenya dengan perangkat ini. Perangkat dan komputer harus berada di Wi-Fi yang sama.</string>
     <string name="privacy_note">Dokumen dan model AI Anda tetap di komputer Anda. Perangkat terhubung lewat jaringan rumah Anda, atau di luar rumah, secara langsung atau lewat relay StarkLLM, jika Anda mengizinkannya di komputer; keduanya terenkripsi dari perangkat sampai ke komputer. Perangkat ini juga menyimpan ruang kerja, tenggat, dan pertanyaan yang sedang menunggu, secara terenkripsi.</string>
-    <string name="error_unreachable">Komputer tidak dapat dijangkau. Apakah komputer menyala, StarkLLM berjalan, dan perangkat serta komputer berada di Wi-Fi yang sama? Apakah koneksi ponsel di komputer aktif (Pengaturan &gt; Ponsel)?</string>
+    <string name="error_unreachable">Komputer tidak dapat dijangkau. Apakah komputer menyala, StarkLLM berjalan, dan perangkat serta komputer berada di Wi-Fi yang sama? Apakah koneksi perangkat di komputer aktif (Pengaturan &gt; Ponsel)?</string>
     <string name="error_too_many">Sepuluh perangkat sudah disandingkan dengan komputer ini. Hapus satu di komputer terlebih dahulu (Pengaturan &gt; Ponsel).</string>
     <string name="error_unpaired">Perangkat ini tidak lagi disandingkan dengan komputer. Sandingkan lagi.</string>
     <string name="error_pc_offline">StarkLLM di komputer sedang offline sepenuhnya, jadi tidak menerima perangkat saat ini.</string>
@@ -31,7 +31,7 @@
     <string name="camera_unavailable">Kamera tidak dapat dipakai saat ini (perangkat ini tidak punya kamera, atau aplikasi lain sedang memakainya). Tutup aplikasi kamera lain dan coba lagi.</string>
     <string name="error_away_off">Perangkat ini hanya boleh menjangkau komputer di jaringan rumah Anda. Untuk memakainya di luar rumah, izinkan di komputer pada Pengaturan &gt; Ponsel.</string>
     <string name="error_pair_at_home">Sandingkan perangkat di jaringan rumah Anda, di Wi-Fi yang sama dengan komputer.</string>
-    <string name="error_unreachable_away">Komputer tidak dapat dijangkau. Apakah komputer menyala dan StarkLLM berjalan? Apakah koneksi ponsel di komputer aktif (Pengaturan &gt; Ponsel)? Di rumah: apakah perangkat dan komputer berada di Wi-Fi yang sama? Di luar rumah: apakah perangkat ini diizinkan di luar rumah di komputer (Pengaturan &gt; Ponsel)?</string>
+    <string name="error_unreachable_away">Komputer tidak dapat dijangkau. Apakah komputer menyala dan StarkLLM berjalan? Apakah koneksi perangkat di komputer aktif (Pengaturan &gt; Ponsel)? Di rumah: apakah perangkat dan komputer berada di Wi-Fi yang sama? Di luar rumah: apakah perangkat ini diizinkan di luar rumah di komputer (Pengaturan &gt; Ponsel)?</string>
     <string name="calendar_unavailable">Tidak ada aplikasi kalender di perangkat ini yang dapat menerima tanggalnya.</string>
     <string name="queue_saved">Komputer tidak dapat dijangkau. Pertanyaan Anda tetap ada di perangkat ini dan dikirim begitu komputer dapat dijangkau.</string>
     <string name="queue_hint">Pertanyaan disimpan terenkripsi hanya di perangkat ini, dan hanya dikirim ke komputer Anda.</string>
