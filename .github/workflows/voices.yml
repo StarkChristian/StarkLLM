@@ -7,7 +7,7 @@ name: Voices (samples and measurement)
 on:
   push:
     branches: [feat/read-aloud-voices]
-    paths: ['backend/tools/measure_voices.py', 'backend/tools/persian_samples.py', 'backend/tools/persian_check.py', 'backend/tools/persian_words_check.py', '.github/workflows/voices.yml']
+    paths: ['backend/tools/listening_test.py', 'backend/tools/measure_voices.py', 'backend/tools/persian_samples.py', 'backend/tools/persian_check.py', 'backend/tools/persian_words_check.py', '.github/workflows/voices.yml']
   workflow_dispatch:
     inputs:
       only:
@@ -53,6 +53,37 @@ jobs:
         with:
           name: voice-samples
           path: backend/voices
+          retention-days: 30
+
+  # Talk mode's listening test (docs/design/live-voice.md, section 6): the Persian and the Arabic voice read 40 and 20
+  # everyday answers, Whisper large-v3-turbo writes them down again; the artifact holds the sound files, the counts and
+  # the sheet native listeners fill in. The owner decides on the voices with the ratings (tools/listening_test.py score).
+  listening:
+    if: github.event_name == 'workflow_dispatch'      # long: only when started by hand
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [fa, ar]
+    env:
+      PYTHONUTF8: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11'
+      - run: pip install -q -r requirements.txt    # the voice is fetched as the app fetches it (pinned, checked)
+      - run: python -m tools.listening_test kit --language ${{ matrix.language }} --fetch --out listening
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: listening-${{ matrix.language }}
+          path: backend/listening
           retention-days: 30
 
   persian:
