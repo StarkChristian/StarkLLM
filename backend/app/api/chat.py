@@ -23,7 +23,7 @@ from app.services.payments_overview import (
 from app.services.locale_rules import language_name
 from app.services.language_detect import language_of
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
-from app.services import answer_guard, asked_subject, genuine_claim, note_echo, pasted_demand, pasted_scam, scam_advice, scam_aside, scam_contacts, scam_premise, reading_notice, replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
+from app.services import answer_guard, asked_subject, genuine_claim, list_question, note_echo, pasted_demand, pasted_scam, scam_advice, scam_aside, scam_contacts, scam_premise, reading_notice, replaced_notice, scam_alert, web_failed_notice, web_off_notice, web_page, web_relevance
 from app.services import answer_facts, answer_runs, prompt_labels, prompt_variant, sum_facts, answer_reminders, change_claims, n8n_claims, refused_calls, tool_args, tool_scope
 from app.services.chat_title import chat_title
 from app.services.date_question import DATE_QUESTION  # questions about what is due when, ten languages
@@ -1482,7 +1482,7 @@ WEB SEARCH
     if _polite:
         language_rule += f"Address the user politely ({_polite}), as the app does.\n"
     ct.safety_section = _safety_section([w for w in ct.warnings if w.get("kind") != "no_good_source"])
-    ct.safety_section += (scam_alert.PROMPT_NOTE if ct.scam else "") + pasted_scam.judge_note(req.message) + scam_premise.prompt_note(ct.warnings) + scam_aside.prepare(ct) + pasted_demand.prepare(ct) + about_question.prepare(ct) + asked_subject.prompt_fact(ct) + web_page.prompt_fact(req, answer_language_code(req.message, req.language))  # #586
+    ct.safety_section += (list_question.prompt_note(req.message, scam_premise.files(ct.warnings)) or (scam_alert.PROMPT_NOTE if ct.scam else "") + scam_premise.prompt_note(ct.warnings)) + pasted_scam.judge_note(req.message) + scam_aside.prepare(ct) + pasted_demand.prepare(ct) + about_question.prepare(ct) + asked_subject.prompt_fact(ct) + web_page.prompt_fact(req, answer_language_code(req.message, req.language))  # #586
     ct.system_prompt = f"""You are StarkLLM, a private AI assistant with Retrieval-Augmented Generation (RAG) capabilities.
 {ct.custom_instructions_section}
 {workspace_persona_section}

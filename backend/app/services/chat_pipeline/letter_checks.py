@@ -8,7 +8,7 @@ from app.services.document_checks import findings, ibans, sender_key
 from app.services.locale_rules import ARITHMETIC, bounded, compiled, normalize_digits
 from app.services import pasted_scam, scam_contacts
 from app.services import picture_text
-from app.services import source_quality, whole_question, judged_letter, cjk_question
+from app.services import source_quality, whole_question, judged_letter, cjk_question, list_question
 from app.services import abbreviations, named_files, search_rank
 from app.services import meant_letter, scam_alert, scam_premise
 from app.services.without_documents import asked_without_documents
@@ -428,6 +428,15 @@ def _document_heads(results, workspace_id: int, user_id: int, kb_results=()) -> 
     return heads
 
 
+def _about_all(message: str, ranked, texts, about) -> bool:
+    """A summary of all the documents, or a question which documents there are ("Which documents do I have?",
+    list_question.py), is about every one of them, not about the best match of the search."""
+    if list_question.asks_for_list(message):
+        return True
+    return (whole_question.is_summary_question(message) and not named_files.named(message, set(ranked))
+            and (whole_question.names_several(message) or not any(about(f) for f in texts)))
+
+
 def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, message: str = "",
                        web_answered: bool = False, listed=(), flagged=(), removal: Optional[list] = None,
                        unasked: Optional[list] = None) -> list:
@@ -502,8 +511,7 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
     # brevemente los tres documentos."): the parcel SMS was summed up as a fee of 1,50 EUR, never called suspicious,
     # because no warning about it reached the prompt.
     # A summary of one letter ("Riassumi l'avviso TARI.") is about that letter alone.
-    whole = (whole_question.is_summary_question(message) and not named_files.named(message, set(ranked))
-             and (whole_question.names_several(message) or not any(about(f) for f in texts)))
+    whole = _about_all(message, ranked, texts, about)
 
     def relevant(file, listing=True):
         text = texts.get(file, "")
