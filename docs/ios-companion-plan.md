@@ -148,7 +148,8 @@ Errors are `{"error": "<code>"}` and are mapped as in `StarkApi.check`:
 | anything else | `SERVER` |
 
 Timeouts and limits:
-- connecting takes at most 4 s per home address;
+- connecting takes at most 4 s per home address (iOS, with several addresses: one try of at most 2.5 s each, 10 s for
+  all of them, so that the relay gets its turn within the 20 s the app waits for a hello);
 - reads take at most 5 minutes, because a large model can be slow to start;
 - request bodies are at most 1 MB;
 - the PC closes idle connections after 30 s, so the phone drops its own idle connections after 20 s;

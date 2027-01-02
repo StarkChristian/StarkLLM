@@ -51,6 +51,19 @@ struct PhoneLinkTests {
         #expect(worked.values == ["127.0.0.1"])
     }
 
+    /// A firewall drops the connection instead of refusing it: every address takes its whole time. All of them together
+    /// must leave the relay its turn within the 20 s the app waits for a hello.
+    @Test(arguments: [(1, 8_000), (2, 5_000), (4, 10_000), (8, 10_000)])
+    func silentHomeAddressesLeaveTimeForTheRelay(count: Int, atMost: Int64) async throws {
+        let silent = SilentHome()
+        let link = try PhoneLink(addresses: (1...count).map { "192.168.0.\($0)" }, port: 1, fingerprint: "x", token: "TOKEN")
+        await link.setHomeForTesting { silent.at($0) }
+        await #expect { _ = try await link.hello() } throws: { ($0 as? APIError)?.problem == .unreachable }
+        #expect(silent.tries.count == (count == 1 ? 2 : count), "one try for each of several addresses")
+        #expect(Set(silent.tries.map(\.address)).count == count)
+        #expect(silent.tries.reduce(0) { $0 + $1.ms } <= atMost)
+    }
+
     @Test func nothingAnswersIsUnreachable() async throws {
         let link = try PhoneLink(addresses: ["no-such-pc.invalid"], port: 47615, fingerprint: String(repeating: "A", count: 43), token: nil)
         await #expect {
@@ -456,4 +469,23 @@ final class Recorder: @unchecked Sendable {
     private var _values: [String] = []
     func add(_ v: String) { lock.withLock { _values.append(v) } }
     var values: [String] { lock.withLock { _values } }
+}
+
+/// Home addresses that never answer, without the waiting: it notes how long each would have been waited for
+final class SilentHome: @unchecked Sendable {
+    private let lock = NSLock()
+    private var _tries: [(address: String, ms: Int64)] = []
+    var tries: [(address: String, ms: Int64)] { lock.withLock { _tries } }
+
+    func at(_ address: String) -> any Transport { Way(home: self, address: address) }
+
+    private struct Way: Transport {
+        let home: SilentHome
+        let address: String
+
+        func connect(group: EventLoopGroup, timeout: TimeAmount) async throws -> Channel {
+            home.lock.withLock { home._tries.append((address, timeout.nanoseconds / 1_000_000)) }
+            throw ChannelError.connectTimeout(timeout)
+        }
+    }
 }

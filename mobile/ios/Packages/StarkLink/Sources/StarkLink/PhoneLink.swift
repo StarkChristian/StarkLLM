@@ -46,6 +46,8 @@ public actor PhoneLink {
     /// stores the PC's ids at the relay when they change, with the relay's address when a pairing without a relay takes
     /// one (nil: the address stays); false: they could not be stored, and nothing changes here either
     private let keepRelayIDs: @Sendable (RelayIDs, String?) -> Bool
+    /// tests only: what stands for a home address
+    private var homeForTesting: (@Sendable (String) -> any Transport)?
     /// called when the way to the PC changes (home, direct, relay), for the top bar
     private let onRouteChanged: @Sendable (Route) -> Void
 
@@ -184,6 +186,8 @@ public actor PhoneLink {
                     }
                     last = error
                     if way == .direct { dropDirect() }
+                    // the PC has more addresses: the next one, or the relay, is worth more than this one again
+                    if way.isHome, addresses.count > 1, !outcome.wasVerified { break }
                     // the relay knows no PC with these ids: asked again at once it says the same
                     if case LinkError.relayUnknownPC = error { break }
                     // the request went out, then the connection broke: the PC may be working on it already. Only a
@@ -277,7 +281,7 @@ public actor PhoneLink {
 
     private func transport(for way: Way) -> Transport? {
         switch way {
-        case .home(let address): HomeTransport(host: address, port: port)
+        case .home(let address): homeForTesting?(address) ?? HomeTransport(host: address, port: port)
         case .direct: direct
         case .relay: relay.map(RelayTry.init)
         }
@@ -301,11 +305,18 @@ public actor PhoneLink {
         if route != before { onRouteChanged(route) }
     }
 
+    /// How long one home address may take to connect. At home the PC answers within a few ms; elsewhere, or behind a
+    /// firewall that drops the connection silently, the address only times out. Away last time: with 4 s twice the app
+    /// waited 8 s at every start. Several addresses: 10 s for all of them together, because the app gives up its hello
+    /// after 20 s (PCModel) and the relay, which comes after them, must still get its turn.
+    static func homeTimeout(addresses: Int, lastAway: Bool) -> TimeAmount {
+        let most: Int64 = lastAway ? 1500 : addresses > 1 ? 2500 : 4000
+        return .milliseconds(min(most, 10_000 / Int64(max(addresses, 1))))
+    }
+
     private func exchange(_ request: LinkRequest, transport: Transport, way: Way, outcome: PinOutcome) async throws -> LinkResponse {
-        // away from home last time: the PC at home answers a connect within a few ms; away, the home address only times
-        // out, and with 4 s twice the app waited 8 s at every start
         let timeout: TimeAmount = switch way {
-        case .home: lastAway ? .milliseconds(1500) : .seconds(4)
+        case .home: Self.homeTimeout(addresses: addresses.count, lastAway: lastAway)
         case .direct: .seconds(9)
         case .relay: .seconds(20)
         }
@@ -639,6 +650,9 @@ extension PhoneLink {
 
     /// tests only: a direct way to this machine, which `useDirect` refuses (only public addresses)
     func setDirectForTesting(_ transport: DirectTransport) { direct = transport }
+
+    /// tests only: home addresses that are not on this machine
+    func setHomeForTesting(_ make: @escaping @Sendable (String) -> any Transport) { homeForTesting = make }
 
     /// tests only: the UDP way against a STUN stand-in and a PC on this machine
     func setUDPForTesting(_ config: UDPConfig) { udpConfig = config }

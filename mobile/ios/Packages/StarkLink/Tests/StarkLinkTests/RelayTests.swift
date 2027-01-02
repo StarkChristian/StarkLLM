@@ -49,6 +49,14 @@ struct RelayTests {
                                            onProgress: { pieces.add($0) }))
         #expect(pieces.values.last == 1)
 
+        // the same with four home addresses that say nothing (a firewall): each is tried once, then the relay answers
+        let silent = SilentHome()
+        let behind = try PhoneLink(addresses: (1...4).map { "192.168.0.\($0)" }, port: pc.homePort, fingerprint: pc.fingerprint, token: paired.token)
+        await behind.setHomeForTesting { silent.at($0) }
+        await behind.setRelayForTesting(url: pc.relayURL, id: pc.relayID)
+        #expect(try await behind.hello().route == .relay)
+        #expect(silent.tries.count == 4 && silent.tries.reduce(0) { $0 + $1.ms } <= 10_000)
+
         // pairing never through the relay
         await #expect {
             _ = try await away.pair(code: pc.code, deviceName: "x")
