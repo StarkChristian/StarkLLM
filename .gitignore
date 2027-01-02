@@ -58,3 +58,7 @@ github-release/
 
 # the Windows launcher is built from launcher_src/main.go (PACKAGING.md), never committed
 /start.exe
+
+# the voices of the setup: fetched at build time, pinned by SHA-256 (backend/tools/setup_voices.py)
+backend/app/en_US-mike-medium.onnx
+backend/app/de_DE-thorsten-medium.onnx

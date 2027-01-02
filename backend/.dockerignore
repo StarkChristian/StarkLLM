@@ -11,3 +11,6 @@ knowledge_base_data/
 venv/
 .venv/
 tests/
+# the voices of the setup are fetched in the image (tools/setup_voices.py), never copied from a checkout
+app/en_US-mike-medium.onnx
+app/de_DE-thorsten-medium.onnx
